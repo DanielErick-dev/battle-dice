@@ -127,7 +127,7 @@ export function CharacterStage({ characterId, className }: { characterId: Charac
           ) : (
             !meditates && <RunePedestal color={color} />
           )}
-          {!scenery?.weather && (
+          {!scenery?.weather && !dim && (
             <RisingMotes key={color} color={color} count={(quality === "high" ? 48 : 18) / (dim ? 2 : 1)} />
           )}
           <StageShake gust={gust} />

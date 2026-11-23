@@ -98,7 +98,7 @@ export function CharacterModel({
   });
 
   return (
-    <primitive object={figure} scale={scale}>
+    <primitive object={figure} scale={scale} name="personagem">
       {children?.(figure)}
     </primitive>
   );

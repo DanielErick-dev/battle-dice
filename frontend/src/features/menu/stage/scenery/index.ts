@@ -28,7 +28,7 @@ export interface Scenery {
   component: ComponentType<SceneryProps>;
   /** Tints the stage's coloured lights instead of the character's accent. */
   light?: string;
-  /** A darker stage: dimmer lights and a black glow under the canvas. */
+  /** A darker stage: dimmer lights, a black glow under the canvas and no bright rising motes. */
   dim?: boolean;
   /** Brings its own weather (snow, ash…), so the rising motes stay off. */
   weather?: boolean;
@@ -41,7 +41,7 @@ export const SCENERY = {
   tundra: { component: FrozenWastes, weather: true },
   sanctuary: { component: Sanctuary },
   voidRift: { component: VoidRift, dim: true },
-  mistRuins: { component: MistRuins, dim: true },
+  mistRuins: { component: MistRuins, light: "#5a6e9a", dim: true },
   burningShrine: { component: BurningShrine, weather: true },
   bloodRoseGarden: { component: BloodRoseGarden, weather: true },
   // Lit gold like her sacred fire, not the character's blue; no blue motes drifting over the stone either.

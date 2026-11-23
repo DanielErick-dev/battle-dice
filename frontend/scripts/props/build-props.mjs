@@ -93,12 +93,67 @@ const PROPS = {
   kageStage: { file: "kage/props/torii-stage.glb", vertices: 60_000, texture: 2048 },
   witchCauldron: { file: "witch/props/cauldron.glb", vertices: 8_000 },
   kageTree: { file: "kage/props/tree.glb", vertices: 20_000, texture: 1024, sloppy: true },
-  auricPillars: { file: "auric/props/pillars.glb", vertices: 10_000, texture: 1024, sloppy: true },
-  auricChest: { file: "auric/props/chest.glb", vertices: 8_000, sloppy: true },
   auricCoral: { file: "auric/props/coral.glb", vertices: 10_000, sloppy: true },
   cronosGlobe: { file: "cronos/props/globe.glb", vertices: 8_000 },
   // The island's woods: many copies on the board, so light.
   islandPine: { file: "island/props/pine.glb", vertices: 9_000, texture: 1024 },
+  // Far-away stand-ins (LOD): drawn past LOD_DISTANCE with the full model's material, so a tiny texture will do.
+  islandPineLow: {
+    file: "island/props/pine.glb",
+    vertices: 1_200,
+    texture: 128,
+    sloppy: true,
+    out: "island/pine-low.glb",
+  },
+  islandRockyTreeLow: {
+    file: "island/props/rockyTree.glb",
+    vertices: 1_800,
+    texture: 128,
+    sloppy: true,
+    out: "island/rockyTree-low.glb",
+  },
+  islandCottageLow: {
+    file: "island/props/cottage.glb",
+    vertices: 5_000,
+    texture: 128,
+    sloppy: true,
+    out: "island/cottage-low.glb",
+  },
+  islandWindHouseLow: {
+    file: "island/props/wind-house.glb",
+    vertices: 5_000,
+    texture: 128,
+    sloppy: true,
+    out: "island/wind-house-low.glb",
+  },
+  islandRockLow: {
+    file: "island/props/rock.glb",
+    vertices: 700,
+    texture: 128,
+    sloppy: true,
+    out: "island/rock-low.glb",
+  },
+  islandShrubLow: {
+    file: "island/props/shrub.glb",
+    vertices: 900,
+    texture: 128,
+    sloppy: true,
+    out: "island/shrub-low.glb",
+  },
+  islandDeadTreeLow: {
+    file: "island/props/dead-tree.glb",
+    vertices: 1_400,
+    texture: 128,
+    sloppy: true,
+    out: "island/dead-tree-low.glb",
+  },
+  islandMossyRocksLow: {
+    file: "island/props/mossy-rocks.glb",
+    vertices: 900,
+    texture: 128,
+    sloppy: true,
+    out: "island/mossy-rocks-low.glb",
+  },
   islandRockyTree: { file: "island/props/rockyTree.glb", vertices: 12_000, sloppy: true },
   bjornCrystal: { file: "bjorn/props/crystal.glb", vertices: 6_000 },
   roseCandelabra: { file: "enchantress/props/candelabra.glb", vertices: 9_000, sloppy: true },
@@ -134,10 +189,11 @@ const PROPS = {
   islandCrow: { file: "island/props/midnight-sentinel.glb", vertices: 20_000, texture: 1024, sloppy: true },
   // The same crow with its wings spread and rigged: swapped in when a perched one takes off.
   islandCrowFlight: { file: "island/props/crow-flight.glb", vertices: 12_000, texture: 1024, sloppy: true },
-  // Variety among the bushes: two dark glowing flowers (many copies) and the river's sea dragon (moved in code).
+  // Variety among the bushes: two dark glowing flowers (many copies).
   shadowFlower: { file: "island/props/shadow-flower.glb", vertices: 3_000, texture: 512, sloppy: true },
   nebulaBloom: { file: "island/props/nebula-bloom.glb", vertices: 3_000, texture: 512, sloppy: true },
-  seaDragon: { file: "island/props/sea-dragon.glb", vertices: 12_000, texture: 1024, sloppy: true },
+  // Auric's Leviathan, rigged (a 12-bone tail swayed in code): it also replaces the old sea dragon off the shore.
+  leviathan: { file: "island/props/tidewyrm.glb", vertices: 20_000, texture: 1024, sloppy: true },
   hangingSign: { file: "island/props/sign.glb", vertices: 6_000, texture: 1024, sloppy: true },
   campfire: { file: "island/props/campfire.glb", vertices: 9_000, texture: 1024, sloppy: true },
   // Card tiles: the lid is split off in code so it can open (see CardChest).
@@ -152,6 +208,17 @@ const PROPS = {
   // Her menu habitat: an emerald ritual circle as the floor, an alchemist's sanctuary behind her, a cauldron.
   alchemyCircle: { file: "alchemist/props/ritual-circle.glb", vertices: 24_000, texture: 2048, sloppy: true },
   alchemySanctuary: { file: "alchemist/props/sanctuary.glb", vertices: 14_000, texture: 1024, sloppy: true },
+  // The Shadow Warden's menu habitat: a graveyard portal behind him in the mist.
+  // Seraphiel's menu habitat: the Celestial Oracle sanctuary behind his dais.
+  oracleSanctuary: { file: "seraphiel/props/oracle-sanctuary.glb", vertices: 40_000, texture: 2048 },
+  // Bjorn's and the Flesh Scribe's menu habitats (shown one at a time, so kept whole with a sharp texture).
+  cronosObservatory: { file: "cronos/props/observatory.glb", vertices: 40_000, texture: 2048 },
+  fairyHollow: { file: "fairy/props/crystal-hollow.glb", vertices: 40_000, texture: 2048 },
+  monkShrine: { file: "monk/props/tempest-shrine.glb", vertices: 40_000, texture: 2048 },
+  auricTemple: { file: "auric/props/sunken-temple.glb", vertices: 40_000, texture: 2048 },
+  frozenAltar: { file: "bjorn/props/frozen-altar.glb", vertices: 40_000, texture: 2048 },
+  arcaneAltar: { file: "scribe/props/arcane-altar.glb", vertices: 40_000, texture: 2048 },
+  graveyardPortal: { file: "warden/props/graveyard-portal.glb", vertices: 40_000, texture: 2048 },
   alchemyCauldron: { file: "alchemist/props/cauldron.glb", vertices: 14_000, texture: 1024, sloppy: true },
   alchemyCounter: { file: "alchemist/props/counter.glb", vertices: 9_000, texture: 1024, sloppy: true },
   witchStaff: { file: "witch/props/staff.glb", vertices: 5_000, texture: 1024 },
@@ -169,7 +236,7 @@ await MeshoptSimplifier.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
 await mkdir(OUTPUT_DIR, { recursive: true });
 
-for (const [id, { file, vertices, texture = TEXTURE_SIZE, sloppy = false, cropZ, error = 0.01 }] of Object.entries(
+for (const [id, { file, vertices, texture = TEXTURE_SIZE, sloppy = false, cropZ, error = 0.01, out }] of Object.entries(
   PROPS,
 )) {
   if (values.only && values.only !== id) continue;
@@ -193,7 +260,7 @@ for (const [id, { file, vertices, texture = TEXTURE_SIZE, sloppy = false, cropZ,
     meshopt({ encoder: MeshoptEncoder, level: "medium" }),
   );
   // Same layout as the source: one folder per character (props/<codeId>/<name>.glb).
-  const output = path.join(OUTPUT_DIR, file.replace("/props/", "/"));
+  const output = path.join(OUTPUT_DIR, out ?? file.replace("/props/", "/"));
   await mkdir(path.dirname(output), { recursive: true });
   await io.write(output, document);
   const { size } = await stat(output);

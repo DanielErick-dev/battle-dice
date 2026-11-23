@@ -23,6 +23,7 @@ export function MatchSetupScreen() {
   const seats = parseCharacterList(usePreference(preferences.players));
   const chargedAbilities = usePreference(preferences.chargedAbilities);
   const hourglass = usePreference(preferences.hourglass);
+  const fastPace = usePreference(preferences.fastPace);
   /** The seat the character picker fills. */
   const [picking, setPicking] = useState(0);
   const seat = Math.min(picking, seats.length - 1);
@@ -208,6 +209,15 @@ export function MatchSetupScreen() {
               icon={<Hourglass className="size-3.5 text-amber-300" />}
               label="Ampulheta"
               hint={`${TURN_SECONDS} segundos para pensar a cada vez; ${PAUSES_PER_PLAYER} pausas por jogador.`}
+            />
+          )}
+          {!party && (
+            <Toggle
+              on={fastPace}
+              onChange={preferences.fastPace.set}
+              icon={<Zap className="size-3.5 text-amber-300" />}
+              label="Partida rápida"
+              hint="Menos espera entre os avisos, a caminhada e as cartas; as animações das habilidades seguem inteiras."
             />
           )}
           <Toggle

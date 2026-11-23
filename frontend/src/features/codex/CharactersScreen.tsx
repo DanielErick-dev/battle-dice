@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { abilityCycle } from "@/game/domain/abilities/charge";
-import { isPassive } from "@/game/domain/abilities/ability";
+import { isPassive, type AbilityId } from "@/game/domain/abilities/ability";
 import { CARD_CATALOG } from "@/game/domain/cards/catalog";
 import { CHARACTER_IDS, CHARACTERS, isCharacterId, type CharacterId } from "@/features/characters";
 import { CHARACTER_GUIDES } from "@/features/characters/guide";
@@ -25,10 +25,14 @@ const TABS: readonly { id: Tab; label: string }[] = [
 export function CharactersScreen({ initial }: { initial?: string }) {
   const [selected, setSelected] = useState<CharacterId>(initial && isCharacterId(initial) ? initial : "zephyr");
   const [tab, setTab] = useState<Tab>("style");
+  /** Seraphiel's second form, the Fallen Angel: its own ability and deck. */
+  const [fallenForm, setFallenForm] = useState(false);
   const character = CHARACTERS[selected];
   const guide = CHARACTER_GUIDES[selected];
-  const ability = ABILITY_TEXT[character.ability];
-  const ownCards = Object.values(CARD_CATALOG).filter((card) => card.exclusive === character.ability);
+  const hasFallenForm = character.ability === "seraphielBlessing";
+  const shownAbility: AbilityId = hasFallenForm && fallenForm ? "hellsDrag" : character.ability;
+  const ability = ABILITY_TEXT[shownAbility];
+  const ownCards = Object.values(CARD_CATALOG).filter((card) => card.exclusive === shownAbility);
 
   return (
     <MenuPage title="Personagens" subtitle="Conheça cada um antes de escolher." wide>
@@ -41,7 +45,10 @@ export function CharactersScreen({ initial }: { initial?: string }) {
             <li key={id} className="shrink-0">
               <button
                 type="button"
-                onClick={() => setSelected(id)}
+                onClick={() => {
+                  setSelected(id);
+                  setFallenForm(false);
+                }}
                 aria-pressed={id === selected}
                 className={cn(
                   "flex w-44 items-center gap-3 rounded-xl px-3 py-2.5 text-left ring-1 transition lg:w-full",
@@ -65,8 +72,13 @@ export function CharactersScreen({ initial }: { initial?: string }) {
         </ul>
 
         <div className="flex flex-col items-center">
-          <CharacterStage characterId={selected} className="h-80 w-72 sm:h-[28rem] sm:w-96" />
-          <p className="relative z-10 mt-20 text-2xl font-black tracking-[0.2em] uppercase">{character.name}</p>
+          <CharacterStage
+            characterId={selected}
+            className="h-80 w-72 sm:h-[28rem] sm:w-96 xl:h-[36rem] xl:w-[32rem] 2xl:h-[42rem] 2xl:w-[38rem]"
+          />
+          <p className="relative z-10 mt-20 text-2xl font-black tracking-[0.2em] uppercase xl:mt-28 2xl:mt-36">
+            {character.name}
+          </p>
           <p className="relative z-10 text-xs font-semibold tracking-widest text-zinc-400 uppercase">
             {character.epithet}
           </p>
@@ -97,15 +109,48 @@ export function CharactersScreen({ initial }: { initial?: string }) {
             ))}
           </div>
 
+          {hasFallenForm && (tab === "ability" || tab === "cards") && (
+            <div role="group" aria-label="Forma" className="grid grid-cols-2 gap-1 rounded-xl bg-black/30 p-1">
+              {[
+                { fallen: false, label: "Anjo de Luz" },
+                { fallen: true, label: "Anjo Caído" },
+              ].map(({ fallen, label }) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={fallenForm === fallen}
+                  onClick={() => setFallenForm(fallen)}
+                  className={cn(
+                    "rounded-lg py-1.5 text-[11px] font-black tracking-wider uppercase transition",
+                    fallenForm === fallen
+                      ? fallen
+                        ? "bg-red-700/60 text-white"
+                        : "bg-amber-300/30 text-white"
+                      : "text-zinc-400 hover:text-zinc-200",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+
           {tab === "style" && <p className="text-sm leading-relaxed text-zinc-200">{guide.style}</p>}
 
           {tab === "ability" && (
             <div className="flex flex-col gap-2">
               <p className="text-base font-black tracking-wide text-violet-200 uppercase">{ability.name}</p>
               <p className="text-[11px] font-bold tracking-widest text-zinc-400 uppercase">
-                {isPassive(character.ability) ? "Passiva" : `Carga ${abilityCycle(character.ability)} turnos`}
+                {isPassive(shownAbility) ? "Passiva" : `Carga ${abilityCycle(shownAbility)} turnos`}
               </p>
               <p className="text-sm leading-relaxed text-zinc-200">{ability.description}</p>
+              {hasFallenForm && (
+                <p className="text-xs leading-relaxed text-zinc-400">
+                  {fallenForm
+                    ? "Ao pisar no Inferno, o Seraphiel cai para sempre: as cartas de luz queimam e as 5 cartas caídas entram no baralho."
+                    : "Se pisar no Inferno, cai para sempre e vira o Anjo Caído (veja a outra forma)."}
+                </p>
+              )}
             </div>
           )}
 
