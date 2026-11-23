@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from "react";
+import { useContext, useEffect, useMemo } from "react";
+import { cellTexture, FaceAtlasContext, paintCell } from "./faceAtlas";
 import { CanvasTexture, SRGBColorSpace } from "three";
 import { seededRandom } from "@/game/domain/core/random";
 import { SIZE, type TileFace } from "./canvas";
@@ -20,8 +21,16 @@ export function useTileFaceTexture({
   runeless,
   numberless,
 }: TileFace): CanvasTexture | null {
+  const atlas = useContext(FaceAtlasContext);
   const texture = useMemo(() => {
     if (resolution === 0) return null;
+    // On a board with an atlas, the face is painted into its cell and the tile gets a view of it.
+    if (atlas?.slots.has(tileId)) {
+      paintCell(atlas, tileId, SIZE, (ctx) =>
+        paintFace(ctx, { tileId, theme, accent, arrowAngle, resolution, bare, runeless, numberless }),
+      );
+      return cellTexture(atlas, tileId);
+    }
     const canvas = document.createElement("canvas");
     canvas.width = resolution;
     canvas.height = resolution;
@@ -35,7 +44,7 @@ export function useTileFaceTexture({
     result.colorSpace = SRGBColorSpace;
     result.anisotropy = 8;
     return result;
-  }, [tileId, theme, accent, arrowAngle, resolution, bare, runeless, numberless]);
+  }, [atlas, tileId, theme, accent, arrowAngle, resolution, bare, runeless, numberless]);
 
   useEffect(() => () => texture?.dispose(), [texture]);
   return texture;

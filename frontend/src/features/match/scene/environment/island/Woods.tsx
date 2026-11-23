@@ -4,6 +4,7 @@ import { useEffect, useMemo } from "react";
 import { floatCopy } from "@/features/characters/core/floatCopy";
 import { PROP_HEIGHT, usePropMesh, type PropId } from "@/features/characters/core/props";
 import { Instances, type Placed } from "../shared/Instances";
+import { useWind } from "../shared/wind";
 
 /** A prop's mesh stood on its base and one unit tall, so an instance's size is its height. */
 function useUnitProp(id: PropId) {
@@ -23,10 +24,15 @@ function useUnitProp(id: PropId) {
 export function Woods({ trees, groves }: { trees: readonly Placed[]; groves: readonly Placed[] }) {
   const pine = useUnitProp("islandPine");
   const grove = useUnitProp("islandRockyTree");
+  const pineLow = useUnitProp("islandPineLow");
+  const groveLow = useUnitProp("islandRockyTreeLow");
+  // Their crowns sway in the wind (the trunk's foot stays put); `sway` is in world units at the very top.
+  const pineSway = useWind(pine.material, { sway: 0.55, height: 1 });
+  const groveSway = useWind(grove.material, { sway: 0.35, height: 1 });
   return (
     <group>
-      <Instances geometry={pine.geometry} material={pine.material} items={trees} shadows />
-      <Instances geometry={grove.geometry} material={grove.material} items={groves} shadows />
+      <Instances name="pinheiros" geometry={pine.geometry} low={pineLow.geometry} material={pineSway} items={trees} shadows />
+      <Instances name="árvores do penhasco" geometry={grove.geometry} low={groveLow.geometry} material={groveSway} items={groves} shadows />
     </group>
   );
 }

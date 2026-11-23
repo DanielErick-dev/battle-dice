@@ -1,5 +1,6 @@
 "use client";
 
+import { lightning, moonCover } from "./weather";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { AdditiveBlending, BackSide, Color, type Group, type MeshBasicMaterial, type ShaderMaterial } from "three";
@@ -38,6 +39,7 @@ export function SkyDome({ radius, moonPosition, moonRadius }: SkyDomeProps) {
       uInfernal: { value: 0 },
       uCelestial: { value: 0 },
       uTime: { value: 0 },
+      uFlash: { value: 0 },
     }),
     [],
   );
@@ -62,6 +64,12 @@ export function SkyDome({ radius, moonPosition, moonRadius }: SkyDomeProps) {
     halos.current.forEach(
       (halo) => halo && blendRealm(halo.color, HALO.mortal, HALO.infernal, HALO.celestial, current),
     );
+    // A passing cloud veils the mortal moon; lightning lights the clouds from within.
+    const time = uniform(shader, "uTime").value;
+    const veil = moonCover(time) * (1 - current.infernal) * (1 - current.celestial);
+    if (orb.current) orb.current.color.multiplyScalar(1 - veil * 0.7);
+    halos.current.forEach((halo) => halo?.color.multiplyScalar(1 - veil * 0.85));
+    uniform(shader, "uFlash").value = lightning(time) * (1 - current.infernal) * (1 - current.celestial);
     // The blood moon swells; the sun is a touch bigger too.
     moon.current?.scale.setScalar(1 + current.infernal * 0.35 + current.celestial * 0.2);
   });

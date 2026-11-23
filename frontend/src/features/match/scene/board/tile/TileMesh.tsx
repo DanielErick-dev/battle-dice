@@ -165,7 +165,7 @@ export function TileMesh({
   });
 
   return (
-    <group position={position}>
+    <group name="casas do tabuleiro" position={position}>
       {/* Over a modelled walkway the glow lies on top of it (beneath, its stones poke through and flicker). */}
       <mesh
         ref={underglowMesh}

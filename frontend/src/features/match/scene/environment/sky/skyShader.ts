@@ -16,6 +16,7 @@ export const SKY_FRAGMENT = /* glsl */ `
   uniform float uInfernal;
   uniform float uCelestial;
   uniform float uTime;
+  uniform float uFlash;
   varying vec3 vDirection;
 
   ${NOISE_GLSL}
@@ -32,6 +33,8 @@ export const SKY_FRAGMENT = /* glsl */ `
       float storm = fbm(layer * 0.9 + vec2(uTime * 0.01, uTime * 0.004));
       float body = smoothstep(0.38, 0.78, storm) * smoothstep(0.0, 0.22, height);
       color = mix(color, vec3(0.03, 0.038, 0.05), body * 0.75 * overcast);
+      // Lightning glows inside the clouds.
+      color += vec3(0.55, 0.6, 0.75) * uFlash * (0.3 + body) * overcast;
     }
 
     if (uInfernal > 0.001) {

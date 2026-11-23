@@ -7,6 +7,7 @@ import { createLocalMatch, type LocalMatchOptions } from "../model/createLocalMa
 import type { MatchStore } from "../model/matchStore";
 import type { MatchView } from "../model/matchView";
 import { startReplay, type Replay } from "../model/replay";
+import { preferences } from "@/features/settings/preferences";
 
 interface UseMatchResult {
   /** The live match, or the replay while one is showing. */
@@ -28,7 +29,7 @@ export function useMatch(
   roster: readonly RosterEntry[],
   options?: LocalMatchOptions,
 ): UseMatchResult {
-  const [match] = useState(() => createLocalMatch(board, roster, options));
+  const [match] = useState(() => createLocalMatch(board, roster, { fast: preferences.fastPace.get(), ...options }));
   const [replay, setReplay] = useState<Replay | null>(null);
 
   useEffect(() => {

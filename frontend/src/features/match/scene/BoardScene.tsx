@@ -2,10 +2,11 @@
 
 import { PerformanceMonitor, Preload } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { Vector3 } from "three";
 import { getTile } from "@/game/domain/board/board";
 import { withRifts } from "@/game/domain/characters/zarek/rifts";
+import { isUnseen } from "@/game/domain/characters/warden/shadow";
 import { frozenTiles } from "@/game/domain/characters/fairy/winter";
 import type { Board, PlayerId } from "@/game/domain/types";
 import { characterFor, characterIdFor, playerColor } from "@/features/characters";
@@ -32,6 +33,9 @@ import { WarmGroup } from "./WarmGroup";
 import { directionBetween, openTrackPortals, reachableTiles } from "./board/boardState";
 import { TileLinks } from "./board/TileLinks";
 import { TileMesh } from "./board/tile/TileMesh";
+import { WindDriver } from "./environment/shared/wind";
+import { LowDetailContext } from "./environment/shared/detail";
+import { createFaceAtlas, FaceAtlasContext } from "./board/tile/face/faceAtlas";
 import { pathColor } from "./board/tile/theme/pathColor";
 import { themeFor } from "./board/tile/theme/tileTheme";
 import { showsRune, TileNumbers } from "./board/tile/TileNumber";
@@ -56,8 +60,12 @@ interface BoardSceneProps {
   onDiceImpact: (strength: number) => void;
   /** "low" also renders at 1× pixel density. */
   quality: EffectsQuality;
-  /** Sees what their own seals and apparitions are; null shows no secrets. */
+  /** Sees what their own seals are; null shows no secrets. */
   viewerId: PlayerId | null;
+  /** Whose hidden things this screen shows (an unseen Warden himself, his clone and traps): see secrecy.ts. */
+  seerId: PlayerId | null;
+  /** Unseen Wardens with no clone in their place: drawn nowhere on this screen. */
+  hiddenIds: ReadonlySet<PlayerId>;
   /** The scene waits for every one of these models before it shows. */
   models: readonly string[];
   /** Everything has loaded and been compiled on the GPU. */
@@ -71,6 +79,9 @@ interface BoardSceneProps {
 /** Zarek's violet, on the rifts his Void opens. */
 const RIFT_ACCENT = "#8b5cf6";
 
+/** A face's cell in the shared atlas: the whole face fits a 256 px square without visible loss at play distance. */
+const ATLAS_CELL = 256;
+
 /** Above this many tiles, face textures drop to half resolution to save GPU memory. */
 const HIGH_RES_TILE_LIMIT = 50;
 
@@ -83,6 +94,8 @@ export default function BoardScene({
   onDiceImpact,
   quality,
   viewerId,
+  seerId,
+  hiddenIds,
   models,
   onReady,
   freeLook,
@@ -129,6 +142,16 @@ export default function BoardScene({
   const scale = boardScaleFor(layout);
   const shadowExtent = Math.max(layout.width, layout.depth) / 2 + 3;
   const textureSize = board.finishTile > HIGH_RES_TILE_LIMIT ? 256 : 512;
+  // Off the island every slab paints a face: all of them share one atlas texture (the island draws none).
+  const mainTileKey = mainTiles.map((tile) => tile.id).join(",");
+  const faceAtlas = useMemo(
+    () =>
+      mapId === "island"
+        ? null
+        : createFaceAtlas(mainTileKey.split(",").map(Number), Math.min(textureSize, ATLAS_CELL)),
+    [mapId, mainTileKey, textureSize],
+  );
+  useEffect(() => () => faceAtlas?.texture.dispose(), [faceAtlas]);
   // The island's tiles show their numbers on plaques by the road, all drawn at once (see TileNumbers).
   const destroyedKey = view.destroyedTraps.join(",");
   const numberPlaques = useMemo(
@@ -197,30 +220,35 @@ export default function BoardScene({
         <RealmAtmosphere realm={focusRealm}>
           <SceneLights scale={scale} shadowExtent={shadowExtent} />
 
-          <ArenaEnvironment layout={roadLayout} scale={scale} mapId={mapId} characters={characters} />
+          <WindDriver />
+          <LowDetailContext value={quality === "low"}>
+            <ArenaEnvironment layout={roadLayout} scale={scale} mapId={mapId} characters={characters} />
+          </LowDetailContext>
           {/* Pools of particles in world space, fed by emitters on the tokens. */}
           <HealingParticles />
-          {mainTiles.map((tile) => (
-            <TileMesh
-              key={tile.id}
-              tile={tile}
-              position={layout.position(tile.id)}
-              slab={layout.slab(tile.id)}
-              accent={tile.rift ? RIFT_ACCENT : pathColor((tile.id - 1) / (lastTile - 1))}
-              arrowAngle={tile.next !== null ? directionBetween(layout, tile.id, tile.next) : null}
-              highlighted={highlighted.has(tile.id)}
-              reachable={reachable.has(tile.id)}
-              textureSize={textureSize}
-              inTrapZone={trapZoneTiles.has(tile.id)}
-              destroyed={view.destroyedTraps.includes(tile.id)}
-              covered={coveredTiles.has(tile.id)}
-              occupied={occupiedTiles.has(tile.id)}
-              onPick={picking?.tiles.has(tile.id) ? picking.onPick : undefined}
-              pickCursor={picking?.cursor}
-              mossy={mapId === "island"}
-              warpExit={warpExits.has(tile.id)}
-            />
-          ))}
+          <FaceAtlasContext value={faceAtlas}>
+            {mainTiles.map((tile) => (
+              <TileMesh
+                key={tile.id}
+                tile={tile}
+                position={layout.position(tile.id)}
+                slab={layout.slab(tile.id)}
+                accent={tile.rift ? RIFT_ACCENT : pathColor((tile.id - 1) / (lastTile - 1))}
+                arrowAngle={tile.next !== null ? directionBetween(layout, tile.id, tile.next) : null}
+                highlighted={highlighted.has(tile.id)}
+                reachable={reachable.has(tile.id)}
+                textureSize={textureSize}
+                inTrapZone={trapZoneTiles.has(tile.id)}
+                destroyed={view.destroyedTraps.includes(tile.id)}
+                covered={coveredTiles.has(tile.id)}
+                occupied={occupiedTiles.has(tile.id)}
+                onPick={picking?.tiles.has(tile.id) ? picking.onPick : undefined}
+                pickCursor={picking?.cursor}
+                mossy={mapId === "island"}
+                warpExit={warpExits.has(tile.id)}
+              />
+            ))}
+          </FaceAtlasContext>
           {mapId === "island" && <TileNumbers plaques={numberPlaques} />}
           {picking?.picked.map(({ tile, tag, color }) => (
             <PickedTileMark key={`picked${tile}`} position={layout.position(tile)} tag={tag} color={color} />
@@ -252,26 +280,47 @@ export default function BoardScene({
           {/* Each token apart too: a chair or prop loading the first time it's needed hides only that figure. */}
           {view.players.map((player, seat) => (
             <Suspense key={player.id} fallback={null}>
-              <PlayerToken
-                player={player}
-                character={characterFor(player.id)}
-                nameTag={
-                  view.players.length > 1
-                    ? {
-                        text: `J${seat + 1} ${player.name.split(" ")[0]}${fireStatus(player)}`,
-                        seat: tileSeat(view.players, seat),
-                      }
-                    : undefined
-                }
-                color={playerColor(player.id)}
-                target={tokenTarget(player, view, board, layout)}
-                pathDirection={pathDirection(board, layout, player.position)}
-                signals={tokenSignals(view, player)}
-                wandTip={wandTips.get(player.id)}
-                faceToward={judgedBy(view, layout, player.id)}
-              />
+              {/* Kept mounted while unseen, so it walks on from where it is once it shows again. */}
+              <group visible={!hiddenIds.has(player.id)}>
+                <PlayerToken
+                  player={player}
+                  character={characterFor(player.id)}
+                  nameTag={
+                    view.players.length > 1
+                      ? {
+                          text: `J${seat + 1} ${player.name.split(" ")[0]}${fireStatus(player)}${player.id === seerId && isUnseen(player) ? " · nas sombras" : ""}`,
+                          seat: tileSeat(view.players, seat),
+                        }
+                      : undefined
+                  }
+                  color={playerColor(player.id)}
+                  target={tokenTarget(player, view, board, layout)}
+                  pathDirection={pathDirection(board, layout, player.position)}
+                  signals={tokenSignals(view, player)}
+                  wandTip={wandTips.get(player.id)}
+                  faceToward={judgedBy(view, layout, player.id)}
+                />
+              </group>
             </Suspense>
           ))}
+          {/* The Warden's own screen shows his Hollow Clone apart; elsewhere it stands as him (see maskView). */}
+          {view.players.map((player) => {
+            if (player.warden.clone === null) return null;
+            const decoy = { ...player, id: `${player.id}:clone`, position: player.warden.clone, skipTurns: 0 };
+            return (
+              <Suspense key={decoy.id} fallback={null}>
+                <PlayerToken
+                  player={decoy}
+                  character={characterFor(player.id)}
+                  nameTag={{ text: "Clone Oco", seat: 0 }}
+                  color={playerColor(player.id)}
+                  target={tokenTarget(decoy, view, board, layout)}
+                  pathDirection={pathDirection(board, layout, decoy.position)}
+                  signals={tokenSignals(view, decoy)}
+                />
+              </Suspense>
+            );
+          })}
           {OVERLAY_EFFECTS.map((Effect, index) => (
             <Suspense key={index} fallback={null}>
               <WarmGroup>

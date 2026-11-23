@@ -66,7 +66,7 @@ export function Ocean({ level, size, shoreHalfSize, shoreCenterZ, moonPosition }
   });
 
   return (
-    <mesh rotation-x={-Math.PI / 2} position-y={level}>
+    <mesh name="mar" rotation-x={-Math.PI / 2} position-y={level}>
       <planeGeometry args={[size, size, 160, 160]} />
       <shaderMaterial
         ref={material}

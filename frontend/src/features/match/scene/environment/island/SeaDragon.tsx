@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { type Ref, useEffect, useMemo, useRef } from "react";
 import { DoubleSide, type Group, type Mesh, type MeshBasicMaterial, Vector3 } from "three";
-import { useFittedProp } from "@/features/characters/core/props";
+import { LEVIATHAN_HEAD_TURN, swim as swayBody, useLeviathans } from "./leviathan";
 import { seededRandom } from "@/game/domain/core/random";
 import { shoreline } from "./coast";
 import { riverX, WATER_LEVEL, type IslandShape } from "./terrain";
@@ -14,8 +14,6 @@ import { riverX, WATER_LEVEL, type IslandShape } from "./terrain";
  * doesn't stall.
  */
 const HIDDEN_Y = -60;
-/** The Meshy model's head points along -x: turned round so it leads along +x, the way the code moves it. */
-const HEAD_TURN = Math.PI;
 /** How long the dragon is nose to tail, and how far and high one leap carries it. */
 const LENGTH = 5;
 const LEAP = { distance: 9, height: 3, seconds: 2.6 };
@@ -37,9 +35,9 @@ interface Leap {
   dz: number;
 }
 
-/** The Meshy sea dragon (not rigged), living off the island's shore: now and then it leaps out in an arc. */
+/** Auric's Leviathan living off the island's shore: now and then it leaps out in an arc, its tail swaying. */
 export function SeaDragon({ shape }: { shape: IslandShape }) {
-  const model = useFittedProp("seaDragon");
+  const [rig] = useLeviathans(1, LENGTH);
   const body = useRef<Group>(null);
   const firstRing = useRef<Mesh>(null);
   const secondRing = useRef<Mesh>(null);
@@ -75,6 +73,7 @@ export function SeaDragon({ shape }: { shape: IslandShape }) {
     }
     const current = leap.current;
     if (current) {
+      if (rig) swayBody(rig, now, 1);
       const t = (now - current.startedAt) / LEAP.seconds;
       if (t >= 1) {
         leap.current = null;
@@ -115,19 +114,10 @@ export function SeaDragon({ shape }: { shape: IslandShape }) {
     });
   });
 
-  const scale = LENGTH / model.size[0];
   return (
     <group>
       <group ref={body} visible={false}>
-        {/* Fitted standing on its base: lowered by half its height so it turns about its middle. */}
-        <mesh
-          geometry={model.geometry}
-          material={model.material}
-          scale={scale}
-          position-y={-scale / 2}
-          rotation-y={HEAD_TURN}
-          castShadow
-        />
+        {rig && <primitive object={rig.object} rotation-y={LEVIATHAN_HEAD_TURN} />}
       </group>
       <SplashRing ref={firstRing} />
       <SplashRing ref={secondRing} />
@@ -152,16 +142,17 @@ const SWIM_PAUSE = { least: 10, spread: 10 };
 const SURFACING = 6;
 
 /**
- * The same dragon swimming the island's stream now and then, its back out of the water: it rises at one end,
+ * A smaller Leviathan swimming the island's stream now and then, its back out of the water: it rises at one end,
  * winds down (or up) the whole stream under the bridges and sinks at the other.
  */
 export function RiverDragon({ shape }: { shape: IslandShape }) {
-  const model = useFittedProp("seaDragon");
+  const [rig] = useLeviathans(1, SWIMMER.length, false);
   const body = useRef<Group>(null);
   const random = useMemo(() => seededRandom(91), []);
   const swim = useRef<{ startedAt: number; down: boolean } | null>(null);
   const nextAt = useRef(9);
-  const scale = SWIMMER.length / model.size[0];
+  // Its height against its length, as fitted (the model is about a fifth as tall as it is long).
+  const scale = SWIMMER.length * 0.45;
   const [fromZ, toZ] = [shape.backZ - 2, shape.centerZ + shape.halfDepth * 0.95];
   const reach = toZ - fromZ;
 
@@ -181,6 +172,7 @@ export function RiverDragon({ shape }: { shape: IslandShape }) {
       return;
     }
     group.visible = true;
+    if (rig) swayBody(rig, now, 1);
     const way = current.down ? 1 : -1;
     const z = current.down ? fromZ + travelled : toZ - travelled;
     const x = riverX(shape, z);
@@ -195,14 +187,7 @@ export function RiverDragon({ shape }: { shape: IslandShape }) {
 
   return (
     <group ref={body} position-y={HIDDEN_Y} visible={false}>
-      <mesh
-        geometry={model.geometry}
-        material={model.material}
-        scale={scale}
-        position-y={-scale / 2}
-        rotation-y={HEAD_TURN}
-        castShadow
-      />
+      {rig && <primitive object={rig.object} rotation-y={LEVIATHAN_HEAD_TURN} />}
     </group>
   );
 }

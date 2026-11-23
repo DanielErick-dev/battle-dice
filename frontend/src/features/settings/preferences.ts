@@ -81,6 +81,8 @@ export const preferences = {
   /** Test mode: every ability starts the match charged. */
   chargedAbilities: booleanPreference("battle-dice:charged-abilities", false),
   hourglass: booleanPreference("battle-dice:hourglass", true),
+  /** Fast pace: shorter waits between the match's beats (see quickTimings). */
+  fastPace: booleanPreference("battle-dice:fast-pace", false),
   board: choicePreference(
     "battle-dice:board",
     DEFAULT_BOARD_ID,

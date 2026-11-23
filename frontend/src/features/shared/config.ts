@@ -42,6 +42,8 @@ export interface PlaybackTimings {
   arrowImpactMs: number;
   /** Cleansing Tide: the wave rises and rolls over the tiles ahead, before the spells there are gone. */
   tideMs: number;
+  /** Auric's Sea Dragon leaping over the board and diving back in. */
+  leviathanMs: number;
   /** Untamed: Bjorn beats his chest and roars before play goes on. */
   untamedCastMs: number;
   /** The Crystal Fairy hops on her own snow (crouch, jump, landing) before it carries her on. */
@@ -111,6 +113,7 @@ export const DEFAULT_TIMINGS: PlaybackTimings = {
   arrowVolleyMs: 1500,
   arrowImpactMs: 450,
   tideMs: 2300,
+  leviathanMs: 3200,
   untamedCastMs: 2200,
   timeBentMs: 2800,
   pushFocusMs: 450,
@@ -142,3 +145,26 @@ export const FIRE_RACE_STEP = 0.2;
 export const TURN_SECONDS = 60;
 /** How many times each player may stop the match. */
 export const PAUSES_PER_PLAYER = 3;
+
+/** Fast pace: the waits between beats (notices, reveals, walking) cut down; animations timed to 3D effects keep theirs. */
+const QUICKER: Partial<Record<keyof PlaybackTimings, number>> = {
+  diceRevealMs: 0.6,
+  stepMs: 0.75,
+  arriveMs: 0.7,
+  effectWarmupMs: 0.6,
+  noticeMs: 0.55,
+  drawRevealMs: 0.6,
+  drawMs: 0.7,
+  pushStepMs: 0.8,
+  pushFocusMs: 0.6,
+  sitDownMs: 0.7,
+  timeBentMs: 0.6,
+};
+
+export function quickTimings(base: PlaybackTimings): PlaybackTimings {
+  const quick = { ...base };
+  for (const [key, factor] of Object.entries(QUICKER) as [keyof PlaybackTimings, number][]) {
+    quick[key] = Math.round(base[key] * factor);
+  }
+  return quick;
+}

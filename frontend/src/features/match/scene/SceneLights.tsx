@@ -1,5 +1,6 @@
 "use client";
 
+import { lightning, moonCover } from "./environment/sky/weather";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useRef } from "react";
 import { Vector3, type DirectionalLight } from "three";
@@ -20,8 +21,13 @@ const look = new Vector3();
  * The shadows only cover the ground around what the camera looks at (a small square follows it), so
  * the shadow pass skips everything off screen and the shadows come out sharper.
  */
+/** The moonlight and the rim light at rest, before clouds and lightning. */
+const MOON_INTENSITY = 2;
+const RIM_INTENSITY = 0.7;
+
 export function SceneLights({ scale, shadowExtent }: { scale: number; shadowExtent: number }) {
   const moon = useRef<DirectionalLight>(null);
+  const rim = useRef<DirectionalLight>(null);
   const extent = useRef(0);
   const scene = useThree((state) => state.scene);
 
@@ -33,9 +39,13 @@ export function SceneLights({ scale, shadowExtent }: { scale: number; shadowExte
     return () => void scene.remove(target);
   }, [scene]);
 
-  useFrame(({ camera }) => {
+  useFrame(({ camera, clock }) => {
     const light = moon.current;
     if (!light) return;
+    // Clouds dim the moonlight as they pass it; a far-off lightning flash lights everything for an instant.
+    const time = clock.elapsedTime;
+    light.intensity = MOON_INTENSITY * (1 - moonCover(time) * 0.45) + lightning(time) * 3;
+    if (rim.current) rim.current.intensity = RIM_INTENSITY + lightning(time) * 1.5;
     // Where the camera's line of sight meets the ground (or a point in front of it when looking level).
     camera.getWorldDirection(look);
     const down = look.y < -0.05 ? -camera.position.y / look.y : 20 * scale;
@@ -64,7 +74,7 @@ export function SceneLights({ scale, shadowExtent }: { scale: number; shadowExte
       <directionalLight
         ref={moon}
         position={[7 * scale, 14 * scale, 8 * scale]}
-        intensity={2}
+        intensity={MOON_INTENSITY}
         color="#c6d1e6"
         castShadow
         shadow-mapSize={[SHADOW_MAP, SHADOW_MAP]}
@@ -75,7 +85,7 @@ export function SceneLights({ scale, shadowExtent }: { scale: number; shadowExte
         shadow-camera-far={60 * scale}
       />
       {/* Cool rim light from the moon's side of the sky. */}
-      <directionalLight position={[-0.3, 0.28, -0.8]} intensity={0.7} color="#8da0c2" />
+      <directionalLight ref={rim} position={[-0.3, 0.28, -0.8]} intensity={RIM_INTENSITY} color="#8da0c2" />
     </>
   );
 }

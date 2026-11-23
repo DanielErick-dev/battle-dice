@@ -13,6 +13,8 @@ import {
   Object3D,
   SphereGeometry,
 } from "three";
+import { withWind } from "../shared/wind";
+import { useChunkLod } from "../shared/lod";
 import { chunked } from "../shared/chunks";
 import { useFittedProp, type PropId } from "@/features/characters/core/props";
 import type { Vec3 } from "@/features/shared/board/boardLayout";
@@ -140,42 +142,82 @@ export const SCATTER_REACH: Partial<Record<PropId, number>> = {
 
 /** Props whose petals glow faintly at night, lit by their own colours. */
 const GLOWING: ReadonlySet<PropId> = new Set(["shadowFlower", "nebulaBloom", "islandGlowcaps"]);
+/** Light stand-ins drawn for far-away chunks (see useChunkLod). */
+const LOW_PROPS: Partial<Record<PropId, PropId>> = {
+  islandCottage: "islandCottageLow",
+  islandWindHouse: "islandWindHouseLow",
+  islandRock: "islandRockLow",
+  islandShrub: "islandShrubLow",
+  islandDeadTree: "islandDeadTreeLow",
+  islandMossyRocks: "islandMossyRocksLow",
+  islandPine: "islandPineLow",
+};
+
+/** Plants sway in the shared wind; how far their tops move (rocks and houses stay still). */
+const SWAYING: Partial<Record<PropId, number>> = {
+  islandShrub: 0.18,
+  shadowFlower: 0.22,
+  nebulaBloom: 0.22,
+  islandPine: 0.5,
+  islandDeadTree: 0.25,
+};
 
 type ScatterItem = { piece: string; x: number; y: number; z: number; turn: number; scale: number };
 
 /** Every copy of one Meshy prop among the countryside pieces (see SCATTER_SWAPS), in a single draw. */
 export function ScatterProps({ prop, items }: { prop: PropId; items: readonly ScatterItem[] }) {
   const model = useFittedProp(prop);
-  const material = useMemo(() => {
-    if (!GLOWING.has(prop)) return model.material;
-    const glow = model.material.clone();
-    glow.emissiveMap = glow.map;
-    glow.emissive = new Color("#ffffff");
-    glow.emissiveIntensity = 0.55;
-    return glow;
-  }, [prop, model.material]);
+  // Always loaded (hooks can't be conditional); props without a stand-in reuse their own model.
+  const low = useFittedProp(LOW_PROPS[prop] ?? prop);
+  const material = useMemo(() => scatterMaterial(prop, model.material), [prop, model.material]);
   useEffect(() => () => void (material !== model.material && material.dispose()), [material, model.material]);
   const groups = useMemo(() => chunked(items), [items]);
   return (
     <>
       {groups.map((group, index) => (
-        <ScatterChunk key={index} geometry={model.geometry} material={material} items={group} />
+        <ScatterChunk
+          key={index}
+          name={prop}
+          geometry={model.geometry}
+          low={LOW_PROPS[prop] ? low.geometry : null}
+          material={material}
+          items={group}
+        />
       ))}
     </>
   );
 }
 
+/** The prop's own material, or a copy of it swaying in the wind and/or glowing. */
+function scatterMaterial(prop: PropId, source: MeshStandardMaterial): MeshStandardMaterial {
+  const sway = SWAYING[prop];
+  const glowing = GLOWING.has(prop);
+  if (!sway && !glowing) return source;
+  const copy = sway ? withWind(source, { sway, height: 1 }) : source.clone();
+  if (glowing) {
+    copy.emissiveMap = copy.map;
+    copy.emissive = new Color("#ffffff");
+    copy.emissiveIntensity = 0.55;
+  }
+  return copy;
+}
+
 /** One square of the map's copies of a scattered prop (see chunked), culled on its own. */
 function ScatterChunk({
+  name,
   geometry,
+  low,
   material,
   items,
 }: {
+  name: string;
   geometry: BufferGeometry;
+  low: BufferGeometry | null;
   material: Material;
   items: readonly ScatterItem[];
 }) {
   const mesh = useRef<InstancedMesh>(null);
+  useChunkLod(mesh, items, geometry, low);
   useLayoutEffect(() => {
     const current = mesh.current;
     if (!current) return;
@@ -193,7 +235,14 @@ function ScatterChunk({
     current.computeBoundingSphere();
   }, [items]);
   return (
-    <instancedMesh key={items.length} ref={mesh} args={[geometry, material, items.length]} castShadow receiveShadow />
+    <instancedMesh
+      key={items.length}
+      name={name}
+      ref={mesh}
+      args={[geometry, material, items.length]}
+      castShadow
+      receiveShadow
+    />
   );
 }
 

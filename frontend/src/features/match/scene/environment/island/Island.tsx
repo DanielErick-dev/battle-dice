@@ -7,6 +7,8 @@ import { Bridges } from "./Bridges";
 import { planCoast } from "./coast";
 import { paintDirtRoad } from "./dirtRoad";
 import { GrassTufts } from "./GrassTufts";
+import { GroundFog } from "./GroundFog";
+import { Fireflies } from "./Fireflies";
 import { useIslandGround } from "./ground";
 import {
   Bench,
@@ -185,7 +187,7 @@ export function Island({ trail, shape, characters }: IslandProps) {
 
   return (
     <group>
-      <mesh geometry={ground.geometry} material={ground.material} receiveShadow />
+      <mesh name="chão da ilha" geometry={ground.geometry} material={ground.material} receiveShadow />
       <TrailRoad trail={trail} heightAt={(x, z) => groundAt(shape, x, z).height} paint={paintDirtRoad} />
       <Woods trees={scatter.trees} groves={scatter.groves} />
       <Bats shape={shape} />
@@ -203,6 +205,8 @@ export function Island({ trail, shape, characters }: IslandProps) {
       )}
       <Landmarks spots={landmarks} />
       <GrassTufts tufts={scatter.tufts} />
+      <GroundFog spots={scatter.tufts} />
+      <Fireflies spots={scatter.tufts} />
       <Bridges spans={bridges} />
       <SeaDragon shape={shape} />
       <RiverDragon shape={shape} />

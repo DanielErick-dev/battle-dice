@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { chunked } from "./chunks";
+import { useChunkLod } from "./lod";
 import { Color, Object3D, type BufferGeometry, type InstancedMesh, type Material } from "three";
 
 /** One copy of something set down on the map: where, how big, which way turned (and leaning). */
@@ -19,6 +20,10 @@ export interface Placed {
 /** Every placement, one instanced mesh per square of the map (see chunked); `shape` sets each instance's own transform. */
 export function Instances(props: {
   geometry: BufferGeometry;
+  /** A light stand-in drawn for chunks far from the camera (see useChunkLod). */
+  low?: BufferGeometry | null;
+  /** Shown in the F9 meter's heaviest list. */
+  name?: string;
   material: Material;
   items: readonly Placed[];
   shape?: (place: Object3D, item: Placed) => void;
@@ -35,19 +40,24 @@ export function Instances(props: {
 }
 
 function InstanceChunk({
+  name,
   geometry,
+  low = null,
   material,
   items,
   shape = keepShape,
   shadows = false,
 }: {
+  name?: string;
   geometry: BufferGeometry;
+  low?: BufferGeometry | null;
   material: Material;
   items: readonly Placed[];
   shape?: (place: Object3D, item: Placed) => void;
   shadows?: boolean;
 }) {
   const mesh = useRef<InstancedMesh>(null);
+  useChunkLod(mesh, items, geometry, low);
   useLayoutEffect(() => {
     const node = mesh.current;
     if (!node) return;
@@ -68,7 +78,16 @@ function InstanceChunk({
     node.computeBoundingSphere();
   }, [items, shape]);
   const count = Math.max(1, items.length);
-  return <instancedMesh key={count} ref={mesh} args={[geometry, material, count]} castShadow={shadows} receiveShadow />;
+  return (
+    <instancedMesh
+      key={count}
+      name={name}
+      ref={mesh}
+      args={[geometry, material, count]}
+      castShadow={shadows}
+      receiveShadow
+    />
+  );
 }
 
 const keepShape = () => {};

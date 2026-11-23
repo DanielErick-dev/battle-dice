@@ -2,6 +2,7 @@
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
+import { Frustum, Matrix4, type Camera, type InstancedMesh, type Mesh, type Object3D, type Scene } from "three";
 
 /** F9 shows or hides the meter; the choice is remembered on this browser. */
 const TOGGLE_KEY = "F9";
@@ -84,7 +85,8 @@ function Meter({ quality }: { quality: string }) {
         `${fps.toFixed(0)} fps  ${(elapsed / Math.max(w.frames, 1)).toFixed(1)} ms  pior ${w.worst.toFixed(0)} ms\n` +
         `desenhos ${render.calls}  triângulos ${(render.triangles / 1000).toFixed(0)}k\n` +
         `shaders ${programs?.length ?? 0}  geometrias ${memory.geometries}  texturas ${memory.textures}\n` +
-        `dpr ${gl.getPixelRatio().toFixed(2)}  qualidade ${quality}`;
+        `dpr ${gl.getPixelRatio().toFixed(2)}  qualidade ${quality}\n` +
+        `mais pesados (mil triângulos, com sombra x2):\n${heaviest(get().scene, get().camera)}`;
       w.start = now;
       w.frames = 0;
       w.worst = 0;
@@ -93,4 +95,36 @@ function Meter({ quality }: { quality: string }) {
   }, -1000);
 
   return null;
+}
+
+const frustum = new Frustum();
+const viewProjection = new Matrix4();
+
+/** The named owner of a mesh: itself or the nearest named ancestor ("?" when none is named). */
+function ownerName(object: Object3D): string {
+  for (let node: Object3D | null = object; node; node = node.parent) if (node.name) return node.name;
+  return "?";
+}
+
+/** What the camera sees, grouped by owner: the five heaviest in triangles (instances counted), and their share. */
+function heaviest(scene: Scene, camera: Camera): string {
+  camera.updateMatrixWorld();
+  viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  frustum.setFromProjectionMatrix(viewProjection);
+  const totals = new Map<string, number>();
+  scene.traverseVisible((object) => {
+    const mesh = object as Mesh;
+    if (!mesh.isMesh || !mesh.geometry) return;
+    if (mesh.frustumCulled && mesh.geometry.boundingSphere && !frustum.intersectsObject(mesh)) return;
+    const index = mesh.geometry.index;
+    const corners = index ? index.count : (mesh.geometry.attributes.position?.count ?? 0);
+    const copies = (mesh as InstancedMesh).isInstancedMesh ? (mesh as InstancedMesh).count : 1;
+    const name = ownerName(mesh);
+    totals.set(name, (totals.get(name) ?? 0) + ((corners / 3) * copies * (mesh.castShadow ? 2 : 1)) / 1000);
+  });
+  return [...totals.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([name, thousands]) => `  ${name}: ${thousands.toFixed(0)}k`)
+    .join("\n");
 }

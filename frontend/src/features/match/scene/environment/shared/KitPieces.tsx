@@ -43,7 +43,7 @@ export function KitPieces({
     [kinds],
   );
   return (
-    <group>
+    <group name="peças do kit (cidade)">
       {kinds.map(({ piece, placed, geometry, material }) => (
         <Instances key={piece} geometry={geometry} material={material} items={placed} shadows={shadows} />
       ))}
