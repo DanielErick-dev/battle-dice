@@ -87,9 +87,10 @@ Energia paga as cartas. Também vem de casas de energia (+2), da Fonte de Luz (+
 
 | Ciclo | Habilidades |
 |---|---|
+| **2** | Fúria Indomável (só carrega depois que acaba) |
 | **3** | Conjuração Dupla, Bênção do Serafim, Transmutação, Aposta do Coringa |
-| **4** | O Vazio (mais +1 por armadilha disparada, destruída ou presa), Veredito Silencioso (reativo, carga secreta) |
-| **5** | Levitação Carmesim, Fúria Adormecida, Chuva de Flechas, Ressurreição, Escritura dos 4 Selos, Aparições Espectrais, Florescimento Feérico, Maré Purificadora, Zona de Incêndio, Indomável, Pulso Eletromagnético, Domínio dos 4 Elementos |
+| **4** | O Vazio (mais +1 por armadilha disparada, destruída ou presa), Veredito Silencioso (reativo, carga secreta), Roubo de Face, Domínio Abissal |
+| **5** | Levitação Carmesim, Fúria Adormecida, Chuva de Flechas, Ressurreição, Contrato Envenenado, Florescimento Feérico, Zona de Incêndio, Pulso Eletromagnético, Domínio dos 4 Elementos |
 | **6** | Despertar Ocular |
 | **7** | Arrastar ao Inferno, Engrenagem do Tempo |
 
@@ -388,15 +389,15 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 | 6 | Arqueira Élfica | Chuva de Flechas | 5 |
 | 7 | Coringa Carmesim | Aposta do Coringa | 3 |
 | 8 | Necromante | Ressurreição | 5 |
-| 9 | Escriba da Carne | Escritura dos 4 Selos | 5 |
-| 10 | Guardião das Sombras | Aparições Espectrais | 5 |
+| 9 | Escriba da Carne | Contrato Envenenado | 5 |
+| 10 | Guardião das Sombras | Roubo de Face | 4 |
 | 11 | Kage Rubra | Despertar Ocular | 6 |
 | 12 | Fada Cristalina | Florescimento Feérico | 5 |
 | 13 | Tenzai | Domínio dos 4 Elementos | 5 |
 | 14 | Têmis | Veredito Silencioso | 4 |
 | 15 | Akane | Zona de Incêndio | 5 |
-| 16 | Bjorn Presa-Gélida | Indomável | 5 |
-| 17 | Auric | Maré Purificadora | 5 |
+| 16 | Bjorn Presa-Gélida | Fúria Indomável | 2 |
+| 17 | Auric | Domínio Abissal | 4 |
 | 18 | Seraphiel (e o Anjo Caído) | Bênção do Serafim / Arrastar ao Inferno | 3 / 7 |
 | 19 | Cronos | Engrenagem do Tempo | 7 |
 | 20 | Unidade Alva | Pulso Eletromagnético | 5 |
@@ -427,7 +428,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 **Absorver (botão da habilidade)**
 - Com o Vazio pronto e com espaço, o botão **absorve** o feitiço de outro jogador numa casa: **fogo negro, neve, gelo da Fada, selo ou aparição** (a carga zera). Vale no caminho principal e no inferno.
 - O feitiço **sai da casa e vai para o Vazio** (conta no limite de 4). Na sua vez você o **solta onde quiser**, quantos quiser, e ele passa a ser seu. O gelo da Fada entra como neve.
-- A casa de onde ele saiu vira uma **armadilha roxa sua** (marca do Vazio): quem para nela volta **4** casas; ela **nunca te atinge**. O Escudo Arcano a bloqueia; a Maré Purificadora a lava.
+- A casa de onde ele saiu vira uma **armadilha roxa sua** (marca do Vazio): quem para nela volta **4** casas; ela **nunca te atinge**. O Escudo Arcano a bloqueia; a água do Auric a lava.
 
 **Detalhes e exceções**
 - A pergunta vem **mesmo com o Escudo Arcano erguido**: engolindo, você guarda o escudo.
@@ -544,7 +545,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 **Detalhes e exceções**
 - Os protegidos são pulados em silêncio (é efeito em área, sem BLOQUEADO).
 - Sozinha, ou se você não escolher, as flechas vão nas armadilhas.
-- A Maré Purificadora do Auric também tira as flechas.
+- A água do Auric também tira as flechas.
 
 > no código: `characters/archer/arrowRain.ts`
 
@@ -597,55 +598,76 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 ### 9. Escriba da Carne
 *O que ele escreve, você paga*
 
-**Habilidade:** Escritura dos 4 Selos · **Carga:** 5
+**Habilidade:** Contrato Envenenado · **Carga:** 5
 
-**O que faz**
-1. Escreva **4 selos**, um de cada tipo, em 4 casas diferentes, até **20** casas à frente ou atrás de você (a sua casa vale).
-2. Para os outros, **todos os selos parecem iguais**. Só você sabe qual é qual.
-3. O oponente que **parar** num selo o quebra e sofre:
+**Passiva, Profecia Sanguínea (Gotas de Tinta, até 4)**
+- +1 gota no começo de cada turno dele e sempre que um oponente joga uma carta (inclusive à força).
+- Com 4 gotas, no turno dele, o botão "Escrever profecia" escolhe um oponente e **2** cláusulas secretas para o próximo turno desse oponente. As gotas zeram.
+- As 10 cláusulas: Passo Apressado (dado 4+), Passo Hesitante (dado 3−), Mão Inquieta (jogou carta), Mão Contida (não jogou), Despertar de Poder (usou a habilidade), Cautela Extrema (terminou com a habilidade carregada sem usar), Ambição (ganhou energia ou comprou/roubou carta), Passo em Falso (passou ou parou em casa com efeito, armadilha, feitiço ou água), Terreno Limpo (terminou em casa comum), Aproximação (passou ou parou a até 3 casas de outro jogador).
+- O alvo vê que está sob profecia, nunca as cláusulas. Se ele perder o turno, a profecia espera o próximo turno jogado.
+- No fim do turno: **1** cláusula cumprida = perde 3 de energia e 1 de carga para o Escriba, e as cartas que estão na mão dele custam +1. **2 ou mais** = tudo em dobro. Nenhuma = some.
 
-| Selo | Efeito no oponente |
-|---|---|
-| **Dízimo** | Te entrega a carta **mais cara** da mão dele |
-| **Ruína** | Volta **10** casas |
-| **Silêncio** | Não joga cartas no resto da vez e em toda a próxima |
-| **Pacto de Sangue** | Perde **2** de energia, que vai para você (só o que couber na sua barra) |
+**O que faz (Contrato Envenenado)**
+1. Dois Pergaminhos Selados iguais entram na mão do alvo (mesmo passando do limite), e a mão é embaralhada. Um é verdadeiro e o outro falso: nem o dono da mão sabe qual é qual.
+2. No começo de cada turno com os pergaminhos na mão, 1 carta dele é **envenenada** (só ele vê a marca). Relíquias, cartas de personagem e pergaminhos não envenenam.
+3. Pergaminho não pode ser jogado nem descartado. No turno dele, ele pode pagar **3** de energia para rasgar um:
+   - o verdadeiro: os dois somem e o veneno para (as cartas já envenenadas continuam);
+   - o falso: mais **2** cartas envenenam, um pergaminho falso novo volta no lugar e a mão é embaralhada.
+4. Um novo contrato no mesmo alvo troca os pergaminhos, não acumula.
 
-**Detalhes e exceções**
-- Só em casas lisas do caminho principal (casas de energia e de habilidade contam como lisas). Nunca no início, na chegada, num reino, sobre outro selo ou sobre uma aparição.
-- Os selos **se acumulam** de um uso para o outro até alguém pisar.
-- Quando o selo quebra, **só ele age**: o resto da casa (uma armadilha escondida, a energia) espera.
-- Seus próprios selos não fazem nada com você enquanto houver oponentes: continuam lá.
-- **Protegido** (Armadura, Indomável…) não quebra o selo: ele fica para o próximo.
-- **Sozinho**, pisar nos seus selos te **recompensa**: Dízimo compra 1 carta, Ruína avança **3** casas, Silêncio dá **+1** de energia, Pacto dá **+2**.
+**Carta envenenada**, jogada (paga normalmente), vira contra quem jogou:
+- se mira um oponente, mira **ele mesmo** (Explosão Arcana o empurra 7 casas);
+- se é de dado, a próxima rolagem dele anda para trás;
+- qualquer outra o joga **3** casas para trás.
+- Ao sair da mão (descarte, baralho) o veneno e o custo extra somem.
 
-> no código: `characters/scribe/seals.ts`
+**Cartas exclusivas**
+- **Tinta de Autoflagelo** (incomum, 1): recua 2 casas, +2 gotas e +1 de carga.
+- **Selos de Sangue e Cinza** (rara, 2): 2 selos iguais em casas lisas ao acaso até 12 casas à frente ou atrás. Carne: quem parar volta 5 casas e tem 1 carta envenenada. Cinza: blefe; quem parar (ou a água do Auric que o lavar) dá ao Escriba +2 gotas e +1 de energia.
+- **Cláusula Adulterada** (épica, 3): num oponente sob profecia, +2 cláusulas secretas (até 4) e as cartas na mão do Escriba custam 1 a menos; sem profecia, escreve uma de 2 cláusulas na hora, sem gastar tinta. Não passa por proteções (só escreve).
+- **Espasmo da Mão Maldita** (épica, 3): o oponente joga na hora 1 carta aleatória da mão, de graça, contra um oponente dele ao acaso. Envenenada, vira contra ele; um pergaminho é rasgado de graça; o que não puder funcionar só é descartado. Conta como carta jogada.
+- **Juízo Final do Grimório Vivo** (triunfo, 5): 2 cartas de cada oponente envenenam; por carta envenenada ou pergaminho nas mãos deles, +1 de energia e +2 casas (até 8); as gotas enchem (sem gastar) e uma profecia de 3 cláusulas cai no oponente mais à frente.
+
+> no código: `characters/scribe/` (`prophecy.ts`, `contract.ts`, `seals.ts`, `cards.ts`)
 
 ---
 
 ### 10. Guardião das Sombras
 *Sem rosto, sem rastro*
 
-**Habilidade:** Aparições Espectrais · **Carga:** 5
+**Habilidade:** Roubo de Face · **Carga:** 4
 
-**O que faz**
-1. Duas aparições suas surgem em casas que você escolhe, até **20** casas de distância: a da **Pilhagem** e a da **Fome**.
-2. Quem **passar** por elas (não precisa parar) é atingido:
-   - **Pilhagem:** o jogo pausa e **você escolhe 2 cartas** da mão dele (todas, se ele tiver menos) para levar.
-   - **Fome:** ele perde **toda** a energia para você. O que não couber na sua barra adianta sua habilidade em **+1** de carga.
-3. A aparição some depois de atingir alguém.
+**Passiva, Sem Rastro**
+- A cada **4** turnos dele, some nas sombras por **2** rodadas (o primeiro turno da partida conta).
+- Invisível: os outros não veem o boneco, a câmera deles não o segue, o que acontece com ele some do registro e da faixa de aviso, e **ninguém consegue mirar nele** (cartas e habilidades).
+- Efeitos de área (Eclipse, PEM, salto do Leviatã…) ainda o atingem.
+- No modo festa, o celular dele mostra a casa onde ele está.
+
+**O que faz (Roubo de Face)**
+1. Escolha um oponente: a habilidade dele é copiada para um espaço seu, **já carregada**.
+2. Guarda até **2**. Com os espaços cheios, o Roubo não pode ser usado.
+3. No seu turno, use uma roubada (uma por turno) como se fosse sua; o espaço esvazia.
+4. **Fusão:** com duas iguais, dispara as duas de uma vez.
+5. A carga do Roubo continua subindo enquanto ele guarda. O que a habilidade roubada seguraria da carga do dono original (PEM, Engrenagem do Tempo) não segura a dele.
 
 **Detalhes e exceções**
-- As casas seguem a regra dos selos (lisas, no caminho principal, sem selo nem outra aparição). **No céu**, você pode assombrar qualquer casa do corredor celeste dentro do alcance. **No inferno**, não há onde invocar.
-- As aparições **se acumulam** entre usos.
-- **Quem passar pela sua casa dissipa todas as suas aparições**, inclusive as que ficam antes de você no caminho dele: se o movimento chega até você, nenhuma aparição ataca nesse movimento.
-- Atingem quem passa andando de qualquer jeito (dado, Passo do Vento, casa de avanço, até andando para trás sob o tempo invertido) e mesmo quem levita. Empurrões e teleportes não contam.
-- Pilhagem contra mão vazia não leva nada. Só uma Pilhagem espera de cada vez.
-- Protegido passa ileso, e a aparição fica.
-- Suas aparições não fazem nada com você enquanto houver oponentes.
-- **Sozinho**, passar por elas te **recompensa**: Pilhagem compra **2** cartas, Fome enche a energia.
+- Dá para roubar só as habilidades que disparam com um alvo ou um poder: Conjuração Dupla, Zona de Fogo, Bênção do Serafim, Arrastar ao Inferno, Domínio Abissal, Indomável, Engrenagem do Tempo, PEM, Levitação, Grande Inversão, Fúria Adormecida, Chuva de Flechas, Aposta do Coringa. As que escolhem casas ou cartas, as reativas, as passivas e as que vivem no estado do dono (Tenzai) ficam de fora.
+- Mirado num protegido, o Roubo é gasto à toa. Devolvido pela Têmis, só falha.
+- Usar uma roubada que mexe no mapa (Zona de Fogo, Domínio Abissal, Grande Inversão, Chuva de Flechas) desfaz o Clone Oco.
 
-> no código: `characters/warden/specters.ts`
+**Armadilhas das Sombras** (das cartas)
+- Só o dono vê. Disparam em quem **passa ou para** nelas, andando de qualquer jeito.
+- A comum rouba 1 carta aleatória e 3 de energia; a do eclipse faz perder a vez e dá +1 de carga ao dono.
+- Armadura Espectral passa ilesa e a armadilha fica. O Vazio do Zarek não as enxerga; a água do Auric as lava.
+
+**Cartas exclusivas**
+- **Passo Sem Rastro** (incomum, 1): +2 de carga e invisível por 1 rodada; já invisível, avança 3 casas.
+- **Armadilha Fantasma** (rara, 2): 2 armadilhas em casas lisas ao acaso até 10 à frente (15 invisível).
+- **Clone Oco** (épica, 3): fica invisível e deixa um clone; depois de cada rolagem dele, o clone rola o próprio dado e anda. Para os outros o clone **é** o Guardião. Quem mira nele gasta a carta ou habilidade no clone, que vira fumaça, e o Guardião reaparece. O clone some também quando ele arma armadilhas, usa o Eclipse ou uma roubada que mexe no mapa.
+- **Espelho Oco** (épica, 3): a próxima roubada usada neste turno não sai do espaço (e vale mesmo se ele já usou uma no turno).
+- **Eclipse do Sem Rosto** (triunfo, 5): 3 rodadas invisível, zera a carga de todos os oponentes, rouba 2 cartas e 2 de energia de cada, e arma uma armadilha do eclipse na primeira casa lisa a partir de 2 à frente de cada um. Armadurados ficam de fora.
+
+> no código: `characters/warden/` (`shadow.ts`, `faceTheft.ts`, `specters.ts`, `cards.ts`); a tela esconde o que ele não deve mostrar em `features/match/model/matchView/secrecy.ts`
 
 ---
 
@@ -673,7 +695,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 - **Fogo vence neve:** acender sobre a neve da Fada derrete a neve para sempre, e a Fada não consegue nevar sobre o fogo.
 - **Inverno vence fogo:** o gelo do Inverno Eterno apaga o fogo negro onde chega, e não dá para acender fogo no gelo.
 - O fogo negro dos outros e a **armadilha escondida** atravessam o Susanoo. A Armadura comum, o Indomável e a Bruxa Carmesim ignoram o fogo.
-- A Maré Purificadora do Auric apaga o fogo.
+- A água do Auric apaga o fogo.
 
 **Cartas exclusivas**
 - **Lágrima de Sangue** (incomum, 2): +2 de carga no Despertar Ocular e 1 fogo negro na primeira casa atrás dela que possa pegar fogo.
@@ -712,7 +734,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 - Protegidos e a Bruxa não ficam presos na neve.
 - Sozinha, toda neve é sua.
 - A **Erva Curativa** (e a Aurora Divina) solta quem está preso.
-- O fogo negro derrete a neve. A **Maré Purificadora** também lava a neve, e aí a armadilha que estava debaixo **volta a funcionar** (uma escondida encantada, não: ela já tinha sumido). O gelo do Inverno não é lavado.
+- O fogo negro derrete a neve. A **água do Auric** também lava a neve, e aí a armadilha que estava debaixo **volta a funcionar** (uma escondida encantada, não: ela já tinha sumido). O gelo do Inverno não é lavado.
 
 **Cartas exclusivas**
 - **Sopro de Geada** (incomum, 1): a casa onde ela está vira neve encantada para sempre (se a neve puder ficar ali: não no início, na chegada, em fogo, nem onde já há neve ou gelo) e o Florescimento ganha +2 de carga. A carga vem mesmo se a casa não puder nevar.
@@ -807,7 +829,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 **Fogo contra os elementos**
 - **Fogo vence gelo:** o fogo escarlate derrete a **neve** da Fada e até o **gelo do Inverno Eterno**. O gelo não volta sozinho (só se a Fada escolher congelar a casa de novo), e o avanço do inverno não congela casas em chamas. A Fada não consegue congelar fogo escarlate.
 - A armadilha que estava **debaixo da neve** volta a funcionar quando o fogo apaga.
-- **Água vence fogo:** a Maré Purificadora do Auric apaga o fogo escarlate no alcance dela e tira o "pegando fogo" de quem estiver ali.
+- **Água vence fogo:** as casas que o Auric alaga perdem o fogo escarlate, e quem estiver queimando nelas apaga.
 - A **Erva Curativa** também apaga o fogo de quem a joga.
 - O fogo escarlate **nunca queima o Akane**. Passar por cima não queima: só parar. A Bruxa levitando e quem está protegido (Indomável, armadura) não pegam fogo do chão.
 - A Kage não acende fogo negro numa casa com fogo escarlate.
@@ -819,51 +841,60 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 ### 16. Bjorn Presa-Gélida
 *Quem fica no caminho, voa*
 
-**Habilidade:** Indomável · **Carga:** 5
+**Habilidade:** Fúria Indomável · **Carga:** 2
 
-**Passiva: atropelo**
-- Todo oponente que você **atravessa ou em quem para**, andando para a frente (dado, Passo do Vento, Vendaval), volta **6** casas na hora.
-- Quem está na casa de onde você sai não é atropelado.
-- Protegidos não são atropelados.
-- Andando para trás (tempo invertido) não há atropelo.
+**Passiva: Atropelamento**
+- Todo oponente que você **atravessa ou em quem para**, andando para a frente (dado ou cartas de movimento), volta **6** casas na hora.
+- Quem está na casa de onde você sai não é atropelado. Protegidos não são atropelados. Andando para trás (tempo invertido) não há atropelo.
 
-**O que faz (ativa)**
-1. Por **3 rodadas** (contando esta), **nada te atinge**:
-   - armadilhas (escondidas também: ela se revela e muda de lugar), maldições, perde a vez;
-   - neve, gelo, fogo, selos, aparições;
-   - tudo o que os outros mirarem (BLOQUEADO), inclusive a Engrenagem do Tempo.
-2. As bênçãos continuam valendo.
-3. Se o tempo do seu dado estava invertido pelo Cronos, ele volta a andar para a frente.
+**O que faz (Fúria Indomável)**
+1. Por **2 rodadas** (o turno de agora e os 2 seguintes), **nada te atinge**: armadilhas (a escondida se revela e muda de lugar), maldições, perder a vez, neve, gelo, água, fogo, selos, armadilhas das sombras e tudo o que os outros mirarem (BLOQUEADO).
+2. As bênçãos continuam valendo, e o dado invertido pelo Cronos volta a andar para a frente.
+3. **Força Bruta:** enquanto Indomável, quem você atravessa voa **8** casas para trás e perde **2** de energia para você.
+4. A carga só volta a subir quando a fúria acaba (a casa de habilidade ainda carrega).
 
-**Detalhes e exceções**
-- Enquanto o Indomável dura, a carga **não sobe**: ela recomeça só depois que ele acaba. A casa de habilidade ainda carrega.
+**Cristais de Gelo** (das cartas)
+- Duram 3 turnos do Bjorn. O oponente que **entra ou para** numa casa com cristal tem a caminhada cortada ali e é arremessado **10** casas para trás (sem efeito na casa onde cai). O cristal se quebra. O Bjorn e os protegidos passam ilesos.
 
-> no código: `characters/bjorn/untamed.ts`, `board/landing.ts`
+**Cartas exclusivas**
+- **Faro de Sangue na Neve** (incomum, 1): avança 3; com um oponente a até 8 casas à frente, +2.
+- **Impacto Duplo** (incomum, 2): até o fim do seu próximo turno o atropelo joga o dobro (12, ou 16 na Fúria).
+- **Soco Sísmico Glacial** (épica, 4): 5 cristais logo à frente de cada oponente.
+- **Avalancha Imparável** (épica, 3): dispara 6 casas; cada oponente atropelado dá +3 casas de embalo e +1 de energia, em cadeia.
+- **Caçada do Alfa Glacial** (triunfo, 5): Fúria Indomável (ou +2 rodadas se já estiver), avança 10 jogando 10 para trás quem atravessar ou estiver a até 4 casas de onde parar, 5 cristais à frente de todos, e cada atingido ganha um **Peso Glacial de −10**: os próximos dados pagam o débito antes de andar (tirou 5, fica parado e faltam 5).
+
+> no código: `characters/bjorn/` (`untamed.ts`, `crystals.ts`, `cards.ts`), `board/landing.ts`
 
 ---
 
 ### 17. Auric
 *Senhor das marés douradas*
 
-**Habilidade:** Maré Purificadora · **Carga:** 5
+**Habilidade:** Domínio Abissal · **Carga:** 4
 
-**O que faz**
-1. Uma onda varre a **sua casa e as 20 à frente**.
-2. Tudo o que foi lançado ali some, **de quem quer que seja** (seu também):
-   - fogo negro;
-   - fogo escarlate do Akane (e o "pegando fogo" de quem estiver ali);
-   - neve da Fada;
-   - aparições;
-   - selos;
-   - flechas que prendem armadilhas;
-   - marcas do Vazio.
+**Passiva, Nado Hidrodinâmico**
+- Armadilhas e lentidão o atingem normalmente.
+- Cada vez que a caminhada dele **entra** num trecho de casas alagadas (vindo de terra seca), ele surfa **+3** casas no fim do movimento (uma vez por trecho). Vale para o dado e para cartas que andam.
+- O oponente que **parar** numa casa alagada fica encharcado: o próximo dado anda a **metade** (para baixo, no mínimo 1). Depois desse dado, o Auric tira **1** de energia dele e ganha **+1** de carga.
+- A Bruxa levitando e quem está protegido não se encharcam.
 
-**Detalhes e exceções**
-- Varre feitiços, não o tabuleiro: armadilhas comuns, maldições e escondidas ficam.
-- Uma armadilha solta da flecha ou da neve **volta a funcionar**. A escondida que estava presa muda de lugar.
-- O gelo do Inverno Eterno não é afetado, nem as armadilhas destruídas.
+**O que faz (Domínio Abissal)**
+1. As **5** casas à frente viram casas alagadas **para sempre**.
+2. A água lava os feitiços dos outros personagens nessas casas (fogo negro, fogo escarlate, neve, selos, armadilhas das sombras, marcas do Vazio, flechas que prendem armadilhas): **+1** de energia por feitiço lavado. As armadilhas do próprio tabuleiro ficam.
+3. Um redemoinho na última casa puxa o oponente mais próximo (até **8** casas, para frente ou para trás) para dentro da água.
 
-> no código: `characters/auric/cleansingTide.ts`
+**Reino Submerso** (com **20** casas alagadas no mapa)
+- O surfe passa a **+4**.
+- Uma vez por turno, ele alaga a casa que quiser do caminho (botão "Alagar casa").
+
+**Cartas exclusivas**
+- **Ressaca Purificadora** (incomum, 1): alaga a casa dele e as 2 à frente, +2 de carga.
+- **Correnteza Reversa** (rara, 3): por 3 rodadas, o oponente que rolar em cima de uma casa alagada anda para trás.
+- **Túnel das Correntezas** (épica, 3): numa casa alagada, emerge na casa alagada mais distante até 30 à frente, surfa e deixa um redemoinho que puxa todos os oponentes a até 6 casas para onde ele estava.
+- **Mergulho do Dragão Marinho** (épica, 3): o Leviatã salta agora e a cada 6 turnos dele: todos os oponentes desprotegidos perdem 1 rodada, e a onda alaga a casa do líder e as 2 à frente.
+- **Dilúvio do Reino Submerso** (triunfo, 5): lava os feitiços dos oponentes no mapa inteiro (até 6 dessas casas, as mais perto dele, viram água), puxa cada oponente em terra seca para a água mais próxima, faz o Leviatã saltar (e o desperta, se ainda dormia) e, no Reino Submerso, ele surfa +7.
+
+> no código: `characters/auric/` (`tide.ts`, `cards.ts`)
 
 ---
 
@@ -910,6 +941,28 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 - **Coroa Infernal:** +1 em toda rolagem.
 
 > no código: `characters/seraphiel/seraph.ts` (`fallIfInHell`, `hellsDrag`, `dragIntoHell`), `board/landing.ts`
+
+**Passiva, Eco Celestial (Anjo de Luz)**
+- A cada **3** usos da Bênção do Serafim, o Eco desperta: no turno dele, duplique uma bênção ativa (ganha outra igual) ou uma carta do Céu da mão (ganha uma cópia).
+- Dentro do Céu, a Bênção do Serafim deixa **escolher** a bênção.
+
+**Cartas de Luz** (no baralho enquanto ele é anjo)
+- **Prece Acelerada** (incomum, 1): +1 de carga.
+- **Voo da Graça** (incomum, 2): +3 casas por carta do Céu na mão de qualquer jogador.
+- **Portal do Firmamento** (rara, 3): teleporta para o portal do Céu mais próximo à frente e sobe por ele. Sem portal à frente, não pode ser jogada.
+- **Pilar de Luz Sagrada** (épica, 4): 1 bênção aleatória e, daí em diante, +2 em toda rolagem enquanto ele tiver alguma bênção ativa.
+- **Juízo do Serafim** (triunfo, 5): todas as bênçãos ativas dobram; escolha 2 bênçãos do Céu e receba cada uma em dobro; avance 10 casas por oponente no Céu.
+
+**A Queda troca o baralho:** as cartas de luz queimam (mão, baralho e descarte) e as 5 cartas caídas entram embaralhadas no baralho. O Eco e o Pilar se apagam.
+
+**Cartas de Trevas** (Anjo Caído)
+- **Rito Sombrio** (incomum, 1): +1 de carga no Arrasto Infernal.
+- **Profanação Celestial** (incomum, 2): destrói todas as cartas do Céu da mão do alvo.
+- **Fenda do Abismo** (rara, 3): manda um oponente para o Inferno, sem gastar a carga do Arrasto.
+- **Aura de Cinzas** (épica, 4): oponentes a até 8 casas perdem 2 de energia e sofrem a maldição do Inferno onde estão (perdem 1 carta aleatória).
+- **Queda do Apocalipse** (triunfo, 5): todos os oponentes desprotegidos vão para o Inferno e ficam com −5 de débito no dado (o Inferno fica 5 casas mais comprido para eles). Nas próximas 3 rolagens dele, abre-se um portal para o Inferno na casa logo atrás de onde ele parar: quem parar no portal cai no Inferno (e o portal fecha).
+
+> no código: `characters/seraphiel/cards.ts`
 
 ---
 

@@ -33,6 +33,13 @@ O Daniel sentiu travadas quando o personagem corre e umas piscadas na tela no ma
 
 - **Nada desenhado debaixo do mapa (2026-11-19):** os corvos em espera e os dragões mergulhados ficavam a 60 unidades abaixo do chão, ainda dentro da vista da câmera (e os corvos com esqueleto sem descarte), sendo desenhados com sombra a cada quadro. Agora ficam escondidos.
 
+- **Atlas das faces nos outros mapas (2026-11-22):** masmorra e terra devastada pintam as faces das casas numa textura só (`board/tile/face/faceAtlas.ts`), em vez de uma por casa. Conferir na tela se aparece alguma linha entre casas (sangramento de uma célula na outra).
+- **Partida rápida (2026-11-22):** opção na tela de nova partida que encurta as esperas (avisos, caminhada, cartas) sem cortar as animações das habilidades (`quickTimings` em `shared/config.ts`).
+- **Revisados em 2026-11-22:** os nomes acima dos bonecos já são sprites (não `Html`); o cenário quase não tem transparência; as faíscas (`Sparkles`) são aditivas, então a ordem não pisca.
+
+- **Medição do Daniel (2026-11-22, ilha, degrau 0):** 40 FPS, 25 ms por quadro, pior quadro 209 ms, 281 desenhos, **3,1 milhões de triângulos**, 111 shaders, 1079 geometrias, 132 texturas.
+- **LOD por distância (2026-11-22):** os blocos de cenário longe da câmera (mais de 30 unidades) trocam para versões leves feitas no build (`*Low` em `build-props.mjs`: pinheiro 16k → ~1,5k triângulos, casas 70k → ~6k, pedras, arbustos, árvores mortas e a grama de lâminas). Troca em `environment/shared/lod.ts`, com folga para não piscar na borda. Medir de novo no F9.
+
 ## Suspeitos, por prioridade
 
 1. ~~**Sombra do mapa inteiro a cada quadro.**~~ (feito, opção a) A luz da lua (`SceneLights`) projeta sombra num quadrado do tamanho do tabuleiro todo (`shadowExtent`), com mapa de 2048 px. Isso redesenha quase toda a cena de novo a cada quadro: pinheiros, pedras, arbustos, postes e personagens. Opções: (a) a câmera de sombra segue o foco da câmera com uma área bem menor, o que deixa a sombra mais nítida e mais barata; (b) sombra estática (`shadowMap.autoUpdate = false`), atualizada só quando algo muda, com os personagens usando uma sombra falsa (um disco escuro no chão).

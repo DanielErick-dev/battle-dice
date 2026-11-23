@@ -101,21 +101,23 @@ As 5 cartas estão em `docs/regras.md` §4 e em `characters/alchemist/cards.ts`:
 | Toque da Morte | Rara · 2 | Mira: o oponente descarta a carta mais cara da mão. |
 | Exército de Ossos | Épica · 3 | Bônus: +1 na próxima rolagem para cada carta no seu descarte (máx. +5). |
 
-### Escriba da Carne (Escritura dos 4 Selos)
+### Escriba da Carne (Contrato Envenenado) — implementado 22/11
 | Carta | Raridade · custo | Efeito |
 |---|---|---|
-| Assinatura | Comum · 1 | Escreve 1 selo do Dízimo numa casa a até 10 de você. |
-| Rasura | Incomum · 2 | Troca o tipo de um selo seu já escrito. |
-| Contrato | Rara · 2 | Mira: você e o oponente trocam 1 carta aleatória. |
-| Palavra Proibida | Épica · 3 | Mira: o oponente fica silenciado (sem cartas) na próxima vez. |
+| Tinta de Autoflagelo | Incomum · 1 | Recua 2, +2 gotas de tinta, +1 de carga. |
+| Selos de Sangue e Cinza | Rara · 2 | 2 selos iguais até 12 casas: Carne (volta 5 e envenena 1 carta) e Cinza (blefe: +2 gotas e +1 de energia para ele). |
+| Cláusula Adulterada | Épica · 3 | Sob profecia: +2 cláusulas e as cartas dele custam 1 a menos. Sem: profecia de 2 cláusulas grátis. |
+| Espasmo da Mão Maldita | Épica · 3 | O alvo joga 1 carta aleatória na hora, de graça (envenenada vira contra ele; pergaminho é rasgado). |
+| Juízo Final do Grimório Vivo | Épica · 5 (triunfo) | 2 cartas envenenadas em cada oponente; +1 energia e +2 casas por envenenada/pergaminho (até 8); tinta cheia e profecia de 3 cláusulas no líder. |
 
-### Guardião das Sombras (Aparições)
+### Guardião das Sombras (Roubo de Face) — implementado 22/11
 | Carta | Raridade · custo | Efeito |
 |---|---|---|
-| Passo Sombrio | Comum · 1 | Avance até a próxima aparição sua à frente (até 8 casas), sem efeito na chegada. |
-| Sussurro | Incomum · 2 | Mira: o oponente descarta 1 carta e você compra 1. |
-| Véu | Rara · 2 | Armadura Espectral por 1 vez. |
-| Legião | Épica · 3 | Coloca 1 aparição da Fome numa casa a até 10 de você. |
+| Passo Sem Rastro | Incomum · 1 | +2 de carga e invisível por 1 rodada; já invisível, avança 3 casas. |
+| Armadilha Fantasma | Rara · 2 | 2 Armadilhas das Sombras em casas lisas ao acaso até 10 à frente (15 invisível): quem passar perde 1 carta e 3 de energia para ele. |
+| Clone Oco | Épica · 3 | Fica invisível e deixa um clone que anda com o próprio dado; some quando alguém mira nele ou quando ele mexe no mapa. |
+| Espelho Oco | Épica · 3 | A próxima habilidade roubada usada no turno não sai do espaço. |
+| Eclipse do Sem Rosto | Épica · 5 (triunfo) | 3 rodadas invisível, zera a carga dos oponentes, rouba 2 cartas e 2 de energia de cada, e arma 1 armadilha do eclipse à frente de cada um (perde a vez, +1 de carga para ele). |
 
 ### Kage Rubra (Despertar Ocular)
 | Carta | Raridade · custo | Efeito |
@@ -143,43 +145,28 @@ Cada carta conta o seu elemento para a passiva (Despertar Primordial).
 | Câmbio Elemental (vira o elemento escolhido) | Rara · 3 | Gasta uma criação dele (brisa, depois laço, depois muralha) e a troca por outro elemento **dobrado**: muralha de 16 à frente do líder, laço no líder por 6 rodadas, brisa que anda o dobro do roubado, ou combustão ×4 que empurra 12. |
 | Convergência dos Quatro (os 4) | Épica · 5 | Muralha de 8 à frente do líder, laço no líder (3 rodadas), brisa armada e dado de combustão, tudo de uma vez: completa a órbita e desperta a Convergência. |
 
-### Bjorn Presa-Gélida (Indomável)
+### Bjorn Presa-Gélida (Fúria Indomável) — implementado 22/11
 | Carta | Raridade · custo | Efeito |
 |---|---|---|
-| Investida | Comum · 1 | Avance 2 casas atropelando quem estiver no caminho. |
-| Pele de Gelo | Incomum · 2 | Ganha o Escudo Arcano. |
-| Fúria do Norte | Rara · 2 | Lançamento: 2 dados somados; os atropelos desta rolagem empurram +3. |
-| Rugido | Épica · 3 | Mira: o oponente perde a próxima vez se estiver a até 3 casas dele. |
+| Faro de Sangue na Neve | Incomum · 1 | Avança 3; +2 se houver oponente a até 8 à frente. |
+| Impacto Duplo | Incomum · 2 | Até o fim do próximo turno, o atropelo joga o dobro. |
+| Soco Sísmico Glacial | Épica · 4 | 5 cristais à frente de cada oponente (3 rodadas; entrar = volta 10). |
+| Avalancha Imparável | Épica · 3 | Dispara 6; +3 casas e +1 energia por atropelado, em cadeia. |
+| Caçada do Alfa Glacial | Épica · 5 (triunfo) | Fúria, avança 10 jogando 10 para trás quem cruzar ou estiver a até 4 do fim, cristais à frente de todos, −10 de débito no dado dos atingidos. |
 
-### Auric (Maré Purificadora)
+### Auric (Domínio Abissal) — implementado 22/11
 | Carta | Raridade · custo | Efeito |
 |---|---|---|
-| Maré Baixa | Comum · 1 | Limpa os feitiços da próxima casa à frente. |
-| Ouro Líquido | Incomum · 2 | +3 de energia. |
-| Onda | Rara · 2 | Mira: empurra 5 casas. |
-| Tesouro Afundado | Épica · 3 | Compre 2 cartas e ganhe +2 de energia. |
+| Ressaca Purificadora | Incomum · 1 | Alaga a casa dele e as 2 à frente e dá +2 de carga. |
+| Correnteza Reversa | Rara · 3 | Por 3 rodadas, oponente que rolar em cima da água anda para trás. |
+| Túnel das Correntezas | Épica · 3 | Da água, emerge na casa alagada mais distante até 30 à frente, surfa, e deixa um redemoinho que puxa quem estiver a até 6 casas. |
+| Mergulho do Dragão Marinho | Épica · 3 | O Leviatã salta agora e a cada 6 rodadas: oponentes perdem 1 rodada e 3 casas no líder viram água. |
+| Dilúvio do Reino Submerso | Épica · 5 (triunfo) | Lava todos os feitiços dos oponentes (até 6 dessas casas viram água), puxa todos em terra seca para a água mais próxima, faz o Leviatã saltar; no Reino Submerso, surfa +7. |
 
-### Seraphiel (Bênção do Serafim → Arrastar ao Inferno depois da Queda)
-**Decidido pelo Daniel (29/10):** o Seraphiel tem **dois jogos de 4 cartas**.
-- Começa com as **4 angelicais** no baralho.
-- Quando cai no inferno e vira Anjo Caído, as angelicais são **jogadas fora automaticamente**: saem da mão, do baralho e do descarte. As **4 caídas** entram embaralhadas no baralho dele.
-- A Queda é para sempre, então as angelicais nunca voltam.
-
-**Angelicais** (proposta)
-| Carta | Raridade · custo | Efeito |
-|---|---|---|
-| Pena Sagrada | Comum · 1 | +1 na próxima rolagem e +1 de energia. |
-| Luz Purificadora | Incomum · 2 | Cancela as vezes perdidas e as correntes. |
-| Juízo Celestial | Rara · 2 | Mira: empurra 5 casas. |
-| Coro Angelical | Épica · 3 | Recebe uma bênção do céu aleatória. |
-
-**Caídas** (proposta)
-| Carta | Raridade · custo | Efeito |
-|---|---|---|
-| Pena Negra | Comum · 1 | Mira: o oponente perde 1 de energia e você ganha 1. |
-| Corrente do Abismo | Incomum · 2 | Mira: o oponente fica acorrentado (não usa cartas de lançamento) na próxima vez. |
-| Asa Quebrada | Rara · 2 | Mira: o oponente desce até o portal infernal mais próximo atrás dele (se houver). |
-| Coroa de Cinzas | Épica · 3 | Uma maldição do inferno aleatória cai num oponente à sua escolha. |
+### Seraphiel — implementado 22/11 (dois baralhos de 5; a Queda troca um pelo outro)
+**Luz:** Prece Acelerada (Incomum · 1, +1 carga) · Voo da Graça (Incomum · 2, +3 casas por carta do Céu nas mãos) · Portal do Firmamento (Rara · 3) · Pilar de Luz Sagrada (Épica · 4) · Juízo do Serafim (Triunfo · 5).
+**Trevas:** Rito Sombrio (Incomum · 1) · Profanação Celestial (Incomum · 2) · Fenda do Abismo (Rara · 3) · Aura de Cinzas (Épica · 4) · Queda do Apocalipse (Triunfo · 5).
+Detalhes em regras.md, seção 18.
 
 ### Cronos (Engrenagem do Tempo)
 | Carta | Raridade · custo | Efeito |

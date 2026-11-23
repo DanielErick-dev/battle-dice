@@ -12,34 +12,36 @@ Regras para tudo daqui (ver `docs/otimizacao.md`):
 Marque `[x]` quando fizer.
 
 ## 1. Vento
-- [ ] Onda de vento num shader compartilhado (uniform de tempo + direção), reutilizado por todas as plantas.
-- [ ] Grama balançando (mais no topo, nada na raiz).
-- [ ] Flores sombrias balançando.
-- [ ] Arbustos balançando de leve.
-- [ ] Copas dos pinheiros balançando (só a parte de cima).
-- [ ] Rajadas: uma faixa de vento mais forte que atravessa o mapa de tempos em tempos, como uma onda na grama.
+*Feito em 2026-11-22: `environment/shared/wind.ts` (um shader compartilhado: onda, rajada e personagens abrindo a grama), aplicado à grama, arbustos, flores, árvores mortas e pinheiros. O trovão do relâmpago ainda não tem som.*
+- [x] Onda de vento num shader compartilhado (uniform de tempo + direção), reutilizado por todas as plantas.
+- [x] Grama balançando (mais no topo, nada na raiz).
+- [x] Flores sombrias balançando.
+- [x] Arbustos balançando de leve.
+- [x] Copas dos pinheiros balançando (só a parte de cima).
+- [x] Rajadas: uma faixa de vento mais forte que atravessa o mapa de tempos em tempos, como uma onda na grama.
 - [ ] Folhas e pétalas soltas levadas pela rajada (poucas partículas).
 
 ## 2. Grama (ver a seção "Grama menos genérica" abaixo)
-- [ ] Lâminas de grama instanciadas no lugar dos tufos atuais.
-- [ ] Cor da raiz escura até a ponta mais clara, variando por região (musgo, palha, prado).
+*Feito em 2026-11-22: `island/GrassTufts.tsx` virou lâminas (7 por tufo, 3 no "baixo"), da raiz escura à ponta clara, tom por lâmina. Falta LOD por distância e densidade por região.*
+- [x] Lâminas de grama instanciadas no lugar dos tufos atuais.
+- [x] Cor da raiz escura até a ponta mais clara, variando por região (musgo, palha, prado).
 - [ ] Densidade por mapa: muita no prado, rala na terra, nenhuma na estrada, na areia e na neve.
-- [ ] Blocos (chunks) com descarte fora da câmera.
+- [x] Blocos (chunks) com descarte fora da câmera.
 - [ ] Menos lâminas longe da câmera (LOD), sumindo aos poucos na distância.
-- [ ] Grama que se abre e amassa onde os personagens pisam e passam.
+- [x] Grama que se abre e amassa onde os personagens pisam e passam.
 - [ ] Algumas flores pequenas e capim alto misturados nas bordas.
 
 ## 3. Névoa e atmosfera
-- [ ] Névoa rasteira se arrastando sobre a grama (faixas, não um véu uniforme).
+- [x] Névoa rasteira se arrastando sobre a grama (faixas, não um véu uniforme).
 - [ ] Névoa mais densa nos vales e sobre o rio.
-- [ ] Vaga-lumes (poucos) perto dos postes, das flores sombrias e da mata, num único sistema de partículas.
+- [x] Vaga-lumes (poucos) perto dos postes, das flores sombrias e da mata, num único sistema de partículas.
 - [ ] Brasas subindo perto de fogueiras e tochas.
 - [ ] Neve ou cinza fina caindo (já há partículas de reino: revisar para combinar).
 
 ## 4. Céu e luz
-- [ ] Nuvens passando na frente da lua.
-- [ ] Luz do mapa escurecendo e clareando junto com as nuvens.
-- [ ] Relâmpago distante de vez em quando, que clareia o mapa por um instante (com trovão abafado depois).
+- [x] Nuvens passando na frente da lua.
+- [x] Luz do mapa escurecendo e clareando junto com as nuvens.
+- [x] Relâmpago distante de vez em quando, que clareia o mapa por um instante (com trovão abafado depois).
 - [ ] Sombras das nuvens deslizando pelo chão.
 
 ## 5. Água
@@ -53,9 +55,10 @@ Marque `[x]` quando fizer.
 - [ ] Corvos pousados que levantam voo quando um personagem passa perto. *Feito em parte (2026-11-19): pousados na beira da estrada, olham em volta, bicam, grasnam e saltitam. Para voar falta um modelo de corvo de asas abertas (o atual tem as asas presas ao corpo no esqueleto).*
 - [x] Morcegos rondando as montanhas (`island/Fauna.tsx`, asas animadas pelos ossos).
 - [ ] Olhos brilhando na mata escura, que somem quando a câmera chega perto.
-- [ ] Dragão com coluna procedural (abaixo).
+- [x] Dragão com coluna procedural (abaixo).
 
 ### Dragão com coluna procedural
+*Resolvido de outro jeito (2026-11-22): o Leviatã novo (Tidewyrm) já veio com esqueleto; a cauda de 12 ossos e o pescoço ondulam por código (`island/leviathan.ts`).*
 - [ ] No build, gerar ~12 ossos em fila ao longo do corpo do modelo do Meshy e pintar cada vértice no osso mais próximo (pesos suaves entre dois ossos).
 - [ ] No jogo, a cabeça segue a trajetória e cada osso segue o da frente com atraso (o corpo serpenteia).
 - [ ] Onda passando pelo corpo enquanto nada; cauda chicoteando no salto.
