@@ -3,7 +3,82 @@ import { nextFxId, withFx, withPlayer, withPlayerAt, type MatchView } from "../m
 import { playerTileEffect } from "./helpers";
 import type { StepHandlers } from "./types";
 
-export const bjornSteps: StepHandlers<"untamedUnleashed" | "playerTrampled"> = {
+export const bjornSteps: StepHandlers<
+  | "untamedUnleashed"
+  | "playerTrampled"
+  | "doubleImpactReady"
+  | "crystalsRaised"
+  | "crystalShattered"
+  | "crystalsMelted"
+  | "moveDebtGained"
+  | "moveDebtPaid"
+> = {
+  doubleImpactReady: (event, timings) => [
+    {
+      apply: (view) => ({
+        ...withPlayer(view, event.playerId, () => ({ bjorn: { doubleImpact: 2 } })),
+        effect: playerTileEffect(view, event.playerId, "doubleImpact"),
+      }),
+      durationMs: timings.noticeMs,
+    },
+  ],
+  crystalsRaised: (event, timings) => [
+    {
+      apply: (view) => ({
+        ...view,
+        crystals: [
+          ...view.crystals.filter((crystal) => !event.tiles.includes(crystal.tile)),
+          ...event.tiles.map((tile) => ({ tile, owner: event.playerId, roundsLeft: 3 })),
+        ],
+        effect: { ...playerTileEffect(view, event.playerId, "crystalsRaised"), count: event.tiles.length },
+      }),
+      durationMs: timings.noticeMs,
+    },
+  ],
+  crystalShattered: (event, timings) => [
+    {
+      apply: (view) => ({
+        ...view,
+        crystals: view.crystals.filter((crystal) => crystal.tile !== event.tile),
+        effect: {
+          kind: "crystalShattered",
+          playerId: event.playerId,
+          from: event.tile,
+          to: event.path.at(-1) ?? event.tile,
+          count: event.path.length,
+        },
+      }),
+      durationMs: timings.noticeMs,
+    },
+    ...event.path.map((tile) => ({
+      apply: (view: MatchView) => withPlayerAt(view, event.playerId, tile),
+      durationMs: timings.pushStepMs,
+    })),
+  ],
+  crystalsMelted: (event) => [
+    {
+      apply: (view) => ({ ...view, crystals: view.crystals.filter((crystal) => !event.tiles.includes(crystal.tile)) }),
+      durationMs: 0,
+    },
+  ],
+  moveDebtGained: (event, timings) => [
+    {
+      apply: (view) => ({
+        ...withPlayer(view, event.playerId, (player) => ({ moveDebt: player.moveDebt + event.debt })),
+        effect: { ...playerTileEffect(view, event.playerId, "moveDebt"), count: event.debt },
+      }),
+      durationMs: timings.noticeMs,
+    },
+  ],
+  moveDebtPaid: (event, timings) => [
+    {
+      apply: (view) => ({
+        ...withPlayer(view, event.playerId, () => ({ moveDebt: event.left })),
+        effect: { ...playerTileEffect(view, event.playerId, "debtPaid"), count: event.absorbed },
+      }),
+      durationMs: timings.noticeMs,
+    },
+  ],
   untamedUnleashed: (event) => {
     return [
       {

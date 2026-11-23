@@ -94,6 +94,30 @@ export function PlayersPanel({ players, activePlayerId, viewerId, board, inversi
                     ⚖ Marcado{player.justiceMarks > 1 && ` ×${player.justiceMarks}`}
                   </span>
                 )}
+                {player.prophecy && (
+                  <span
+                    title="Sob uma Profecia Sanguínea: cláusulas secretas valem para o próximo turno"
+                    className="rounded-full bg-rose-500/25 px-1.5 text-[9px] font-bold text-rose-200 uppercase"
+                  >
+                    Profecia
+                  </span>
+                )}
+                {player.moveDebt > 0 && (
+                  <span
+                    title="Peso Glacial: os próximos dados pagam esse débito antes de andar"
+                    className="rounded-full bg-sky-500/25 px-1.5 text-[9px] font-bold text-sky-200 uppercase"
+                  >
+                    Gelo −{player.moveDebt}
+                  </span>
+                )}
+                {player.soakedBy && (
+                  <span
+                    title="Encharcado: o próximo dado sai pela metade"
+                    className="rounded-full bg-cyan-500/25 px-1.5 text-[9px] font-bold text-cyan-200 uppercase"
+                  >
+                    Encharcado
+                  </span>
+                )}
                 {player.burning > 0 && (
                   <span
                     title="Pegando fogo: o dado anda a metade (para baixo) e não ganha energia"

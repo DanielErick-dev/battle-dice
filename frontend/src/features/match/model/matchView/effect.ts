@@ -145,7 +145,53 @@ export type TileEffectKind =
   /** Zarek's Void Apex; `count` the opponents swallowed. */
   | "voidApex"
   /** Over whoever rolled from inside the Void; `count` the roll Zarek took. */
-  | "voidRollTaken";
+  | "voidRollTaken"
+  /** The Shadow Warden: `count` shadow traps set, rounds unseen, or opponents eclipsed. */
+  | "specterPlanted"
+  | "wardenFaded"
+  | "wardenRevealed"
+  | "cloneRaised"
+  | "cloneShattered"
+  /** Over the one robbed; `ability` the face he took. */
+  | "faceStolen"
+  /** `ability` the stolen one, `count` 2 when fused. */
+  | "stolenUsed"
+  | "mirrorArmed"
+  | "eclipse"
+  /** Auric: `count` tiles flooded, opponents pulled, tiles ridden, energy paid, rounds or victims. */
+  | "flooded"
+  | "whirlpool"
+  | "surfed"
+  | "soaked"
+  | "tideToll"
+  | "currentReversed"
+  | "tunnel"
+  | "leviathan"
+  | "deluge"
+  /** The Flesh Scribe: `count` seals written, clauses written, clauses met, cards poisoned, or 1 for the true scroll. */
+  | "sealsWritten"
+  | "prophecyWritten"
+  | "prophecyJudged"
+  | "contractSigned"
+  | "cardsPoisoned"
+  | "scrollBroken"
+  | "poisonBacklash"
+  | "handSpasm"
+  /** Bjorn: `count` crystals raised, tiles thrown, debt gained or paid. */
+  | "doubleImpact"
+  | "crystalsRaised"
+  | "crystalShattered"
+  | "moveDebt"
+  | "debtPaid"
+  /** Seraphiel: the Echo, the Pillar, the Judgment; the Fallen Angel's cards (`count` cards burnt or victims). */
+  | "echoReady"
+  | "echoed"
+  | "pillarRaised"
+  | "seraphJudgment"
+  | "desecrated"
+  | "ashAura"
+  | "apocalypseFall"
+  | "hellGate";
 
 /** A tile effect or turn notice; without travel, `from` and `to` are the same tile. */
 export interface TileEffectView {

@@ -16,7 +16,7 @@ function view(patch: Partial<MatchView> = {}): MatchView {
 }
 
 const drawn = { uid: "c1", cardId: "windStep" } as const;
-const NO_ANSWERS = { discard: false, ward: false, grace: false, plunder: false, raid: false };
+const NO_ANSWERS = { discard: false, ward: false, grace: false, raid: false };
 
 describe("viewerControls", () => {
   describe("hot-seat", () => {
@@ -66,8 +66,8 @@ describe("viewerControls", () => {
     });
 
     it("waits on whoever owes a prompt, even on its own turn", () => {
-      const controls = viewerControls(view({ pendingPlunder: { owner: "p2", victim: "p1" } }), "p1");
-      expect(controls.answers.plunder).toBe(false);
+      const controls = viewerControls(view({ pendingDiscard: { playerId: "p2", drawn } }), "p1");
+      expect(controls.answers.discard).toBe(false);
       expect(controls.waitingFor).toBe("p2");
     });
 

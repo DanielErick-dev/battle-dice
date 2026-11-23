@@ -16,6 +16,10 @@ import { ErrorToast } from "@/features/match/ui/hud/ErrorToast";
 import { PlayersPanel } from "@/features/match/ui/hud/PlayersPanel";
 import { CorruptedTray } from "@/features/match/ui/hud/CorruptedTray";
 import { VoidHold } from "@/features/match/ui/hud/VoidHold";
+import { StolenFaces } from "@/features/match/ui/hud/StolenFaces";
+import { InkWell } from "@/features/match/ui/hud/InkWell";
+import { CelestialEcho } from "@/features/match/ui/hud/CelestialEcho";
+import { SunkenKingdom } from "@/features/match/ui/hud/SunkenKingdom";
 import { PendingPrompts } from "@/features/match/ui/screen/PendingPrompts";
 import { useAbilityUse } from "@/features/match/ui/screen/useAbilityUse";
 import { lastEvent } from "../model/lastEvent";
@@ -108,6 +112,15 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
             canActivate={controls.canActivateAbility}
           />
           <VoidHold player={me} canAct={controls.canRoll} onRelease={ability.releaseVoidItem} />
+          <StolenFaces player={me} canAct={controls.canRoll} onUse={ability.fireStolen} />
+          <InkWell player={me} players={view.players} canAct={controls.canRoll} onWrite={store.writeProphecy} />
+          <CelestialEcho player={me} canAct={controls.canRoll} onEcho={store.echoBlessing} />
+          <SunkenKingdom
+            player={me}
+            floodedTiles={view.floodedTiles}
+            canAct={controls.canRoll}
+            onFlood={ability.floodAtWill}
+          />
           <BlessingBadges player={me} waiting={inHeaven(board, me.position)} />
           {statusChips(me).length > 0 && (
             <ul className="flex flex-wrap gap-1.5">
@@ -161,6 +174,7 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
               scarletFlames: view.scarletFlames,
               players: view.players,
               elementals: view.elementals,
+              floodedTiles: view.floodedTiles,
             }}
             player={me}
             players={view.players}
@@ -170,6 +184,7 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
             onPlay={store.playCard}
             onFuse={controls.canRoll ? store.fuseCards : null}
             onSacrifice={controls.canRoll ? store.sacrificeEnergy : null}
+            onBreakScroll={controls.canRoll ? store.breakScroll : null}
           />
         )}
 
@@ -199,7 +214,7 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
         )}
       </div>
 
-      {ability.choosing && ability.abilityCtx && controls.canActivateAbility && ability.AbilityPicker && (
+      {ability.choosing && ability.abilityCtx && ability.canFire && ability.AbilityPicker && (
         <div className="fixed inset-0 z-40">
           <ability.AbilityPicker ctx={ability.abilityCtx} />
         </div>

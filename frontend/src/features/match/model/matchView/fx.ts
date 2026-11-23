@@ -20,7 +20,7 @@ export interface CardDrawView {
   takenFrom?: string;
 }
 
-/** A Cleansing Tide wave rolling over `path` (the player's tile first). */
+/** Auric's water rolling over `path` as it floods (his tile or the first flooded one first). */
 interface TideView {
   id: number;
   playerId: PlayerId;
@@ -136,6 +136,12 @@ export interface MatchFx {
   march: { playerId: PlayerId } | null;
   /** Tenzai bending: a burst of the element at his figure (or at `tile`), `targetId` for a bond or a heist. */
   bending: BendingView | null;
+  /** A whirlpool spinning on `tile`, dragging `pulled` in. */
+  whirlpool: { id: number; playerId: PlayerId; tile: TileId; pulled: readonly PlayerId[] } | null;
+  /** Auric's Sea Dragon leaping over the board, its wave breaking on `tiles`. */
+  leviathan: { id: number; playerId: PlayerId; tiles: readonly TileId[] } | null;
+  /** The Shadow Warden fading into (or out of) the dark, or his clone turning to smoke on `tile`. */
+  smoke: { id: number; playerId: PlayerId; tile: TileId } | null;
 }
 
 export interface BendingView {
@@ -161,6 +167,9 @@ export const NO_FX: MatchFx = {
   blaze: null,
   march: null,
   bending: null,
+  whirlpool: null,
+  leviathan: null,
+  smoke: null,
 };
 
 // Generic over the view so this module needn't import view.ts (which imports MatchFx from here).

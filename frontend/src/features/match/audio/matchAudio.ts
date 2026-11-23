@@ -90,13 +90,7 @@ const EFFECT_SOUNDS: Record<TileEffectKind, (sounds: MatchSounds, effect: TileEf
   flames: (sounds) => sounds.trap(),
   winter: (sounds) => sounds.boost(),
   armour: (sounds) => sounds.shieldBlock(),
-  // Dispelled apparitions fade like a blocked trap; a struck one hits (or, alone, pays out).
-  specter: (sounds, effect) =>
-    !effect.specter?.kind
-      ? sounds.shieldBlock()
-      : effect.specter.owner === effect.playerId
-        ? sounds.bonus()
-        : sounds.penalty(),
+  specter: (sounds) => sounds.penalty(),
   elementBent: (sounds) => sounds.powerUp(),
   attuned: (sounds) => sounds.bonus(),
   convergence: (sounds) => {
@@ -131,6 +125,45 @@ const EFFECT_SOUNDS: Record<TileEffectKind, (sounds: MatchSounds, effect: TileEf
   apocalypse: (sounds) => sounds.thunder(),
   voidApex: (sounds) => sounds.thunder(),
   voidRollTaken: (sounds) => sounds.portal(),
+  specterPlanted: (sounds) => sounds.portal(),
+  wardenFaded: (sounds) => sounds.portal(),
+  wardenRevealed: (sounds) => sounds.shieldBlock(),
+  cloneRaised: (sounds) => sounds.portal(),
+  cloneShattered: (sounds) => sounds.shieldBlock(),
+  faceStolen: (sounds) => sounds.powerUp(),
+  stolenUsed: (sounds) => sounds.powerUp(),
+  mirrorArmed: (sounds) => sounds.bonus(),
+  eclipse: (sounds) => sounds.thunder(),
+  flooded: (sounds) => sounds.portal(),
+  whirlpool: (sounds) => sounds.hellGrasp(),
+  surfed: (sounds) => sounds.boost(),
+  soaked: (sounds) => sounds.penalty(),
+  tideToll: (sounds) => sounds.bonus(),
+  currentReversed: (sounds) => sounds.powerUp(),
+  tunnel: (sounds) => sounds.portal(),
+  leviathan: (sounds) => sounds.thunder(),
+  deluge: (sounds) => sounds.thunder(),
+  sealsWritten: (sounds) => sounds.portal(),
+  prophecyWritten: (sounds) => sounds.powerUp(),
+  prophecyJudged: (sounds, effect) => ((effect.count ?? 0) > 0 ? sounds.penalty() : sounds.shieldBlock()),
+  contractSigned: (sounds) => sounds.cardDraw(),
+  cardsPoisoned: (sounds) => sounds.penalty(),
+  scrollBroken: (sounds, effect) => (effect.count === 1 ? sounds.bonus() : sounds.penalty()),
+  poisonBacklash: (sounds) => sounds.penalty(),
+  handSpasm: (sounds) => sounds.penalty(),
+  doubleImpact: (sounds) => sounds.powerUp(),
+  crystalsRaised: (sounds) => sounds.thunder(0.3),
+  crystalShattered: (sounds) => sounds.shove(),
+  moveDebt: (sounds) => sounds.penalty(),
+  debtPaid: (sounds) => sounds.shieldBlock(),
+  echoReady: (sounds) => sounds.bonus(),
+  echoed: (sounds) => sounds.bonus(),
+  pillarRaised: (sounds) => sounds.realmGate("celestial"),
+  seraphJudgment: (sounds) => sounds.realmGate("celestial"),
+  desecrated: (sounds) => sounds.penalty(),
+  ashAura: (sounds) => sounds.realmGate("infernal"),
+  apocalypseFall: (sounds) => sounds.hellGrasp(),
+  hellGate: (sounds) => sounds.realmGate("infernal"),
 };
 
 function playTransition(previous: MatchView, next: MatchView, sounds: MatchSounds): void {

@@ -10,6 +10,9 @@ import { akaneCopy } from "./akane";
 import { jesterCopy } from "./jester";
 import { scribeCopy } from "./scribe";
 import { wardenCopy } from "./warden";
+import { auricCopy } from "./auric";
+import { bjornCardsCopy } from "./bjornCards";
+import { seraphCardsCopy } from "./seraphCards";
 import { viniciusCopy } from "./vinicius";
 import { tenzaiCopy } from "./tenzai";
 import { alchemistCopy } from "./alchemist";
@@ -28,6 +31,9 @@ const EFFECT_COPY: Readonly<Record<TileEffectKind, CopyEntry>> = {
   ...jesterCopy,
   ...scribeCopy,
   ...wardenCopy,
+  ...auricCopy,
+  ...bjornCardsCopy,
+  ...seraphCardsCopy,
   ...viniciusCopy,
   ...tenzaiCopy,
   ...alchemistCopy,

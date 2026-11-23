@@ -6,7 +6,7 @@ export const warden = {
   // Ghostly blue, the glow of his apparitions.
   color: "#7dd3fc",
   model: model("warden"),
-  ability: "spectralApparitions",
+  ability: "faceTheft",
   playable: true,
   chair: "shadowThrone",
   stage: "mistRuins",

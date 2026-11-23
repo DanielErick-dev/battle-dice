@@ -2,7 +2,7 @@
 import { AbilityFlash } from "./abilities";
 import { Blaze, Burning, EmberFeet, FuelFire, HandFlame, InnerFlame, PitchFire, ScarletFlames } from "./akane";
 import { PinnedTraps, SlungBow, Volley } from "./arrowRain";
-import { KnockedBurst, ShoveImpact, UntamedAura } from "./bjorn";
+import { KnockedBurst, ShoveImpact, UntamedAura, IceCrystals } from "./bjorn";
 import { ArcaneBlastFx, DiceOrb, HealingHerbFx, PoweredAura, RedAura, ShieldFx, WindStepFx } from "./cards";
 import { Tide } from "./cleansingTide";
 import { DashBolt, DashLanding, FuryField, LimbBolts } from "./dormantFury";
@@ -10,8 +10,9 @@ import { EnchantedTiles, EternalWinter, FrostWandProp, Snowbound, SnowHop, SnowS
 import { ArmourShell, BlackFlames, SusanooArmour } from "./kage";
 import { LevitationCast, LevitationGlow, LevitationStaff } from "./levitation";
 import { Seals } from "./seals";
-import { Fall, HeavenChains, HellsDrag } from "./seraphiel";
-import { Apparitions } from "./specters";
+import { Fall, HeavenChains, HellsDrag, HellGates } from "./seraphiel";
+import { ShadowTraps, WardenSmoke } from "./specters";
+import { Flooding, LeviathanLeap, Whirlpools } from "./auric";
 import { Gate, HiddenTrap } from "./tiles";
 import { HandVial, VialThrow } from "./transmutation";
 import { HeldSword, JusticeMark, Verdict } from "./verdict";
@@ -90,7 +91,13 @@ export const BOARD_EFFECTS: readonly BoardEffect[] = [
   StoneWalls,
   Tethers,
   HiddenBreeze,
-  Apparitions,
+  Flooding,
+  IceCrystals,
+  HellGates,
+  ShadowTraps,
+  WardenSmoke,
+  Whirlpools,
+  LeviathanLeap,
   Seals,
   Volley,
   Tide,

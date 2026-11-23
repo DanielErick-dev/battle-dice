@@ -79,6 +79,13 @@ exports[`battle log lines, one per branch > alvaThrust > case 0 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > apocalypseFallen > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) jogou 2 rivais no Inferno",
+}
+`;
+
 exports[`battle log lines, one per branch > apocalypseProtocol > case 0 1`] = `
 {
   "actor": "p1",
@@ -135,6 +142,13 @@ exports[`battle log lines, one per branch > arrowsLoosed > case 3 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > ashAura > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "A Aura de Cinzas de J1 (Bruxa Carmesim) atingiu 1 rival",
+}
+`;
+
 exports[`battle log lines, one per branch > blessingReceived > case 0 1`] = `
 {
   "actor": "p1",
@@ -181,20 +195,6 @@ exports[`battle log lines, one per branch > blessingReceived > case 6 1`] = `
 {
   "actor": "p1",
   "text": "J1 (Bruxa Carmesim) recebeu a bênção: Fonte de Luz",
-}
-`;
-
-exports[`battle log lines, one per branch > boardCleansed > case 0 1`] = `
-{
-  "actor": "p1",
-  "text": "J1 (Bruxa Carmesim) limpou 1 casa à frente",
-}
-`;
-
-exports[`battle log lines, one per branch > boardCleansed > case 1 1`] = `
-{
-  "actor": "p1",
-  "text": "J1 (Bruxa Carmesim) limpou 2 casas à frente",
 }
 `;
 
@@ -274,6 +274,20 @@ exports[`battle log lines, one per branch > cardsFused > case 0 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > cardsPoisoned > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "Uma carta de J1 (Bruxa Carmesim) foi envenenada",
+}
+`;
+
+exports[`battle log lines, one per branch > cardsPoisoned > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "2 cartas de J1 (Bruxa Carmesim) foram envenenadas",
+}
+`;
+
 exports[`battle log lines, one per branch > cardsResurrected > case 0 1`] = `
 {
   "actor": "p1",
@@ -309,6 +323,22 @@ exports[`battle log lines, one per branch > cardsStolen > case 2 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > cloneShattered > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J2 (Bjorn) acertou o Clone Oco de J1 (Bruxa Carmesim): era fumaça",
+}
+`;
+
+exports[`battle log lines, one per branch > cloneShattered > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "O Clone Oco de J1 (Bruxa Carmesim) se desfez",
+}
+`;
+
+exports[`battle log lines, one per branch > cloneWalked > case 0 1`] = `null`;
+
 exports[`battle log lines, one per branch > combustionExploded > case 0 1`] = `
 {
   "actor": "p1",
@@ -331,6 +361,13 @@ exports[`battle log lines, one per branch > combustionReady > case 0 1`] = `
 `;
 
 exports[`battle log lines, one per branch > condenserFed > case 0 1`] = `null`;
+
+exports[`battle log lines, one per branch > contractSigned > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) enfiou um Contrato Envenenado na mão de J2 (Bjorn)",
+}
+`;
 
 exports[`battle log lines, one per branch > convergenceAwakened > case 0 1`] = `
 {
@@ -367,6 +404,29 @@ exports[`battle log lines, one per branch > crownGained > case 1 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > crystalShattered > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) bateu num cristal de J2 (Bjorn) e voou 3 casas para trás",
+}
+`;
+
+exports[`battle log lines, one per branch > crystalsMelted > case 0 1`] = `null`;
+
+exports[`battle log lines, one per branch > crystalsRaised > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) fez brotar 2 cristais de gelo",
+}
+`;
+
+exports[`battle log lines, one per branch > currentReversed > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) inverteu a correnteza por 3 rodadas",
+}
+`;
+
 exports[`battle log lines, one per branch > dataCollapsed > case 0 1`] = `
 {
   "actor": "p1",
@@ -380,6 +440,13 @@ exports[`battle log lines, one per branch > decreeIssued > case 0 1`] = `
 {
   "actor": "p1",
   "text": "⚖ Decreto de Contenção: nas próximas 2 rolagens, o dado dos oponentes não passa de 3",
+}
+`;
+
+exports[`battle log lines, one per branch > delugeCleansed > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "O Dilúvio de J1 (Bruxa Carmesim) lavou 2 casas do tabuleiro",
 }
 `;
 
@@ -440,6 +507,41 @@ exports[`battle log lines, one per branch > diceRolled > case 7 1`] = `
 `;
 
 exports[`battle log lines, one per branch > discardRequired > case 0 1`] = `null`;
+
+exports[`battle log lines, one per branch > doubleImpactReady > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) preparou o Impacto Duplo: o atropelo joga o dobro",
+}
+`;
+
+exports[`battle log lines, one per branch > echoReady > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "O Eco Celestial de J1 (Bruxa Carmesim) despertou",
+}
+`;
+
+exports[`battle log lines, one per branch > echoed > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) duplicou Asas Celestiais com o Eco Celestial",
+}
+`;
+
+exports[`battle log lines, one per branch > echoed > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) duplicou uma carta do Céu com o Eco Celestial",
+}
+`;
+
+exports[`battle log lines, one per branch > eclipseFell > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) trouxe o Eclipse do Sem Rosto sobre 2 rivais",
+}
+`;
 
 exports[`battle log lines, one per branch > elementAttuned > case 0 1`] = `
 {
@@ -515,6 +617,13 @@ exports[`battle log lines, one per branch > extraTurnGranted > case 0 1`] = `
 {
   "actor": "p1",
   "text": "J1 (Bruxa Carmesim) ganhou uma jogada extra",
+}
+`;
+
+exports[`battle log lines, one per branch > faceStolen > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) roubou Fúria Indomável de J2 (Bjorn)",
 }
 `;
 
@@ -650,6 +759,13 @@ exports[`battle log lines, one per branch > graveyardRaided > case 0 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > handSpasm > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) fez a mão de J2 (Bjorn) jogar uma carta à força",
+}
+`;
+
 exports[`battle log lines, one per branch > heavenBarred > case 0 1`] = `
 {
   "actor": "p1",
@@ -664,10 +780,24 @@ exports[`battle log lines, one per branch > heavenBarred > case 1 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > heavenDesecrated > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) queimou 2 cartas do Céu de J2 (Bjorn)",
+}
+`;
+
 exports[`battle log lines, one per branch > hellDragged > case 0 1`] = `
 {
   "actor": "p1",
   "text": "J1 (Bruxa Carmesim) arrastou J2 (Bjorn) para o inferno",
+}
+`;
+
+exports[`battle log lines, one per branch > hellGateOpened > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) abriu um portal para o Inferno na casa 7",
 }
 `;
 
@@ -713,6 +843,8 @@ exports[`battle log lines, one per branch > impetusUnleashed > case 1 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > inkGained > case 0 1`] = `null`;
+
 exports[`battle log lines, one per branch > innerFlameKindled > case 0 1`] = `
 {
   "actor": "p1",
@@ -731,6 +863,13 @@ exports[`battle log lines, one per branch > inversionStarted > case 0 1`] = `
 {
   "actor": "p1",
   "text": "⚗️ J1 (Bruxa Carmesim) inverteu o tabuleiro por 2 rodadas",
+}
+`;
+
+exports[`battle log lines, one per branch > judgmentBlessed > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) recebeu Asas Celestiais e Auréola Sagrada em dobro",
 }
 `;
 
@@ -761,6 +900,13 @@ exports[`battle log lines, one per branch > justiceMarked > case 2 1`] = `
 {
   "actor": "p2",
   "text": "⚖ J1 (Bruxa Carmesim) recebeu a Marca da Justiça (2 marcas)",
+}
+`;
+
+exports[`battle log lines, one per branch > leviathanLeapt > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "O Dragão Marinho de J1 (Bruxa Carmesim) saltou: 1 rival perde a vez",
 }
 `;
 
@@ -799,6 +945,41 @@ exports[`battle log lines, one per branch > memoryOverload > case 1 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > mirrorArmed > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) ergueu o Espelho Oco",
+}
+`;
+
+exports[`battle log lines, one per branch > moveDebtGained > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) ganhou um Peso Glacial de −10 no dado",
+}
+`;
+
+exports[`battle log lines, one per branch > moveDebtPaid > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "O Peso Glacial comeu 4 casas do dado de J1 (Bruxa Carmesim) (faltam 6)",
+}
+`;
+
+exports[`battle log lines, one per branch > moveDebtPaid > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "O Peso Glacial comeu 6 casas do dado de J1 (Bruxa Carmesim)",
+}
+`;
+
+exports[`battle log lines, one per branch > pillarRaised > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) ergueu o Pilar de Luz Sagrada",
+}
+`;
+
 exports[`battle log lines, one per branch > playerIgnited > case 0 1`] = `
 {
   "actor": "p2",
@@ -829,6 +1010,13 @@ exports[`battle log lines, one per branch > playerPushed > case 1 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > playerSoaked > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) ficou encharcado: o próximo dado sai pela metade",
+}
+`;
+
 exports[`battle log lines, one per branch > playerTrampled > case 0 1`] = `
 {
   "actor": "p2",
@@ -850,12 +1038,38 @@ exports[`battle log lines, one per branch > playerWon > case 0 1`] = `
 }
 `;
 
-exports[`battle log lines, one per branch > plunderOffered > case 0 1`] = `null`;
+exports[`battle log lines, one per branch > poisonBacklash > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "A carta envenenada se voltou contra J1 (Bruxa Carmesim)",
+}
+`;
 
 exports[`battle log lines, one per branch > portalEntered > case 0 1`] = `
 {
   "actor": "p1",
   "text": "J1 (Bruxa Carmesim) entrou num portal",
+}
+`;
+
+exports[`battle log lines, one per branch > prophecyJudged > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "A profecia sobre J1 (Bruxa Carmesim) se dissipou",
+}
+`;
+
+exports[`battle log lines, one per branch > prophecyJudged > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) cumpriu 2 cláusulas da profecia e pagou a J2 (Bjorn)",
+}
+`;
+
+exports[`battle log lines, one per branch > prophecyWritten > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) escreveu uma Profecia Sanguínea sobre J2 (Bjorn)",
 }
 `;
 
@@ -903,45 +1117,45 @@ exports[`battle log lines, one per branch > scarletLit > case 2 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > scrollBroken > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) rasgou o pergaminho verdadeiro: o contrato acabou",
+}
+`;
+
+exports[`battle log lines, one per branch > scrollBroken > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) rasgou o pergaminho falso: o veneno se espalhou",
+}
+`;
+
 exports[`battle log lines, one per branch > sealBroken > case 0 1`] = `
 {
   "actor": "p1",
-  "text": "J1 (Bruxa Carmesim) rompeu o Selo do Dízimo de J2 (Bjorn)",
+  "text": "J1 (Bruxa Carmesim) pisou no Selo de Carne de J2 (Bjorn)",
 }
 `;
 
 exports[`battle log lines, one per branch > sealBroken > case 1 1`] = `
 {
   "actor": "p1",
-  "text": "J1 (Bruxa Carmesim) rompeu o Selo da Ruína de J2 (Bjorn)",
-}
-`;
-
-exports[`battle log lines, one per branch > sealBroken > case 2 1`] = `
-{
-  "actor": "p1",
-  "text": "J1 (Bruxa Carmesim) rompeu o Selo do Silêncio de J2 (Bjorn)",
-}
-`;
-
-exports[`battle log lines, one per branch > sealBroken > case 3 1`] = `
-{
-  "actor": "p1",
-  "text": "J1 (Bruxa Carmesim) rompeu o Pacto de Sangue de J2 (Bjorn)",
+  "text": "J1 (Bruxa Carmesim) pisou no Selo de Cinza de J2 (Bjorn): era blefe",
 }
 `;
 
 exports[`battle log lines, one per branch > sealsWritten > case 0 1`] = `
 {
   "actor": "p1",
-  "text": "J1 (Bruxa Carmesim) escreveu 1 selo proibidos",
+  "text": "J1 (Bruxa Carmesim) escreveu 1 selo de sangue e cinza",
 }
 `;
 
 exports[`battle log lines, one per branch > sealsWritten > case 1 1`] = `
 {
   "actor": "p1",
-  "text": "J1 (Bruxa Carmesim) escreveu 2 selos proibidos",
+  "text": "J1 (Bruxa Carmesim) escreveu 2 selos de sangue e cinza",
 }
 `;
 
@@ -983,35 +1197,42 @@ exports[`battle log lines, one per branch > snowDrained > case 0 1`] = `
 exports[`battle log lines, one per branch > specterStruck > case 0 1`] = `
 {
   "actor": "p1",
-  "text": "J1 (Bruxa Carmesim) esbarrou na Espectro da Pilhagem de J2 (Bjorn)",
+  "text": "J1 (Bruxa Carmesim) caiu na Armadilha do Eclipse de J2 (Bjorn)",
 }
 `;
 
 exports[`battle log lines, one per branch > specterStruck > case 1 1`] = `
 {
   "actor": "p1",
-  "text": "J1 (Bruxa Carmesim) esbarrou na Espectro da Fome de J2 (Bjorn) e perdeu 2 de energia",
-}
-`;
-
-exports[`battle log lines, one per branch > spectersDispelled > case 0 1`] = `
-{
-  "actor": "p1",
-  "text": "J1 (Bruxa Carmesim) desfez as aparições de J2 (Bjorn)",
+  "text": "J1 (Bruxa Carmesim) caiu na Armadilha das Sombras de J2 (Bjorn) e perdeu 2 de energia",
 }
 `;
 
 exports[`battle log lines, one per branch > spectersSummoned > case 0 1`] = `
 {
   "actor": "p1",
-  "text": "J1 (Bruxa Carmesim) invocou 1 aparição",
+  "text": "J1 (Bruxa Carmesim) armou 1 armadilha nas sombras",
 }
 `;
 
 exports[`battle log lines, one per branch > spectersSummoned > case 1 1`] = `
 {
   "actor": "p1",
-  "text": "J1 (Bruxa Carmesim) invocou 2 aparições",
+  "text": "J1 (Bruxa Carmesim) armou 2 armadilhas nas sombras",
+}
+`;
+
+exports[`battle log lines, one per branch > stolenUsed > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) usou Fúria Indomável roubada",
+}
+`;
+
+exports[`battle log lines, one per branch > stolenUsed > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) usou Fúria Indomável roubada em dobro (fusão) e a manteve",
 }
 `;
 
@@ -1057,6 +1278,20 @@ exports[`battle log lines, one per branch > tetherSwapped > case 0 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > tideSurfed > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) surfou 3 casas na correnteza",
+}
+`;
+
+exports[`battle log lines, one per branch > tideToll > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J2 (Bjorn) pagou o pedágio da maré a J1 (Bruxa Carmesim)",
+}
+`;
+
 exports[`battle log lines, one per branch > tileInverted > case 0 1`] = `
 {
   "actor": "p1",
@@ -1082,6 +1317,20 @@ exports[`battle log lines, one per branch > tilesEnchanted > case 1 1`] = `
 {
   "actor": "p1",
   "text": "J1 (Bruxa Carmesim) cobriu 2 casas de neve",
+}
+`;
+
+exports[`battle log lines, one per branch > tilesFlooded > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) alagou 2 casas",
+}
+`;
+
+exports[`battle log lines, one per branch > tilesFlooded > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) alagou 1 casa, lavando 1 feitiço",
 }
 `;
 
@@ -1220,6 +1469,13 @@ exports[`battle log lines, one per branch > trapWeeded > case 1 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > tunnelDived > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) mergulhou na casa 3 e emergiu na 9",
+}
+`;
+
 exports[`battle log lines, one per branch > turnChanged > case 0 1`] = `
 {
   "actor": "p1",
@@ -1350,6 +1606,34 @@ exports[`battle log lines, one per branch > wallStrengthened > case 0 1`] = `
 `;
 
 exports[`battle log lines, one per branch > wardOffered > case 0 1`] = `null`;
+
+exports[`battle log lines, one per branch > wardenFaded > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) sumiu nas sombras",
+}
+`;
+
+exports[`battle log lines, one per branch > wardenFaded > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) deixou um Clone Oco e sumiu nas sombras",
+}
+`;
+
+exports[`battle log lines, one per branch > wardenRevealed > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) saiu das sombras",
+}
+`;
+
+exports[`battle log lines, one per branch > whirlpoolPulled > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "Um redemoinho de J1 (Bruxa Carmesim) puxou J2 (Bjorn) para a água",
+}
+`;
 
 exports[`battle log lines, one per branch > winterBegan > case 0 1`] = `
 {

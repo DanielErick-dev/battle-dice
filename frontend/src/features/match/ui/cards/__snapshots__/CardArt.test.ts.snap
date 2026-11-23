@@ -4,11 +4,15 @@ exports[`CardArt > absoluteZero 1`] = `"<link rel="preload" as="image" href="/ca
 
 exports[`CardArt > abyssCall 1`] = `"<svg viewBox="0 0 100 70" class="h-full w-full" aria-hidden="true"><g><ellipse cx="50" cy="58" rx="34" ry="8" fill="#0a0506" stroke="#ef4444" stroke-width="1.5"></ellipse><ellipse cx="50" cy="58" rx="24" ry="4.5" fill="#dc2626" opacity="0.55"></ellipse><path d="M28 58 q-4 -9 0 -16 q3 6 0 16" fill="#f97316" opacity="0.8"></path><path d="M40 58 q4 -9 0 -16 q-3 6 0 16" fill="#f97316" opacity="0.8"></path><path d="M60 58 q-4 -9 0 -16 q3 6 0 16" fill="#f97316" opacity="0.8"></path><path d="M72 58 q4 -9 0 -16 q-3 6 0 16" fill="#f97316" opacity="0.8"></path><path d="M44 60 L45 40 L41 30 M45 40 L48 26 M46 38 L53 27 M47 40 L58 31 M47 44 L60 42" fill="none" stroke="#1c0a0a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path><path d="M44 60 L45 40 L41 30 M45 40 L48 26 M46 38 L53 27 M47 40 L58 31 M47 44 L60 42" fill="none" stroke="#ef4444" stroke-width="0.8" stroke-linecap="round"></path><circle cx="66" cy="16" r="4.5" fill="#e4e4e7"></circle><path d="M66 21 L62 32 M64 25 L57 22 M64 25 L72 21 M62 32 L58 30 M62 32 L60 40" stroke="#e4e4e7" stroke-width="2.5" stroke-linecap="round" fill="none"></path></g></svg>"`;
 
+exports[`CardArt > abyssRift 1`] = `"<link rel="preload" as="image" href="/cards/abyssRift.webp"/><img src="/cards/abyssRift.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
 exports[`CardArt > amaterasuBreeze 1`] = `"<link rel="preload" as="image" href="/cards/amaterasuBreeze.webp"/><img src="/cards/amaterasuBreeze.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > ancestralAwakening 1`] = `"<svg viewBox="0 0 100 70" class="h-full w-full" aria-hidden="true"><g><defs><radialGradient id="awakening-core"><stop offset="0" stop-color="#ffffff"></stop><stop offset="0.4" stop-color="#fde68a"></stop><stop offset="1" stop-color="#f59e0b" stop-opacity="0"></stop></radialGradient></defs><circle cx="50" cy="36" r="30" fill="url(#awakening-core)"></circle><circle cx="50" cy="36" r="22" fill="none" stroke="#fef3c7" stroke-width="1.5" stroke-dasharray="2 4"></circle><path d="M50 14 L56 30 L72 36 L56 42 L50 58 L44 42 L28 36 L44 30 Z" fill="#fffbeb"></path><text x="82" y="64" text-anchor="middle" font-size="13" font-weight="900" fill="#fff7ed">+3</text></g></svg>"`;
 
 exports[`CardArt > ancientScroll 1`] = `"<svg viewBox="0 0 100 70" class="h-full w-full" aria-hidden="true"><g><rect x="26" y="14" width="48" height="42" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"></rect><rect x="20" y="8" width="60" height="9" rx="4.5" fill="#d97706" stroke="#78350f" stroke-width="1.5"></rect><rect x="20" y="53" width="60" height="9" rx="4.5" fill="#d97706" stroke="#78350f" stroke-width="1.5"></rect><line x1="32" y1="24" x2="68" y2="24" stroke="#92400e" stroke-width="2" stroke-linecap="round" opacity="0.7"></line><line x1="32" y1="31" x2="60" y2="31" stroke="#92400e" stroke-width="2" stroke-linecap="round" opacity="0.7"></line><line x1="32" y1="38" x2="68" y2="38" stroke="#92400e" stroke-width="2" stroke-linecap="round" opacity="0.7"></line><line x1="32" y1="45" x2="60" y2="45" stroke="#92400e" stroke-width="2" stroke-linecap="round" opacity="0.7"></line></g></svg>"`;
+
+exports[`CardArt > apocalypseFall 1`] = `"<link rel="preload" as="image" href="/cards/apocalypseFall.webp"/><img src="/cards/apocalypseFall.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > apocalypseProtocol 1`] = `"<link rel="preload" as="image" href="/cards/apocalypseProtocol.webp"/><img src="/cards/apocalypseProtocol.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
@@ -18,15 +22,23 @@ exports[`CardArt > arcaneShield 1`] = `"<svg viewBox="0 0 100 70" class="h-full 
 
 exports[`CardArt > ascension 1`] = `"<svg viewBox="0 0 100 70" class="h-full w-full" aria-hidden="true"><g><path d="M38 70 L44 4 L56 4 L62 70 Z" fill="#faf5ff" opacity="0.35"></path><ellipse cx="50" cy="16" rx="13" ry="4" fill="none" stroke="#fde68a" stroke-width="2.5"></ellipse><circle cx="50" cy="28" r="6" fill="#f5d0fe"></circle><path d="M42 54 Q50 32 58 54 Z" fill="#f5d0fe"></path><path d="M30 52 L30 38" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.8"></path><path d="M70 52 L70 38" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.8"></path><polygon points="30,34 26,40 34,40" fill="#ffffff" opacity="0.8"></polygon><polygon points="70,34 66,40 74,40" fill="#ffffff" opacity="0.8"></polygon></g></svg>"`;
 
+exports[`CardArt > ashAura 1`] = `"<link rel="preload" as="image" href="/cards/ashAura.webp"/><img src="/cards/ashAura.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > avalanche 1`] = `"<link rel="preload" as="image" href="/cards/avalanche.webp"/><img src="/cards/avalanche.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
 exports[`CardArt > berserkFury 1`] = `"<svg viewBox="0 0 100 70" class="h-full w-full" aria-hidden="true"><g><path d="M50 64 C24 60 22 36 34 22 C34 34 42 34 42 26 C44 14 52 8 50 4 C62 12 70 22 66 34 C72 30 74 24 74 20 C84 36 78 60 50 64 Z" fill="#ef4444" stroke="#fca5a5" stroke-width="1.5"></path><path d="M50 58 C36 54 36 40 44 32 C46 40 54 38 52 30 C62 38 64 52 50 58 Z" fill="#fecaca"></path><text x="50" y="52" text-anchor="middle" font-size="15" font-weight="900" fill="#7f1d1d">x2</text></g></svg>"`;
 
 exports[`CardArt > blindJustice 1`] = `"<link rel="preload" as="image" href="/cards/blindJustice.webp"/><img src="/cards/blindJustice.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > blindingFlash 1`] = `"<svg viewBox="0 0 100 70" class="h-full w-full" aria-hidden="true"><g><line x1="62" y1="35" x2="80" y2="35" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"></line><line x1="61.08655439013544" y1="39.592201188381075" x2="68.47759065022574" y2="42.6536686473018" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"></line><line x1="58.48528137423857" y1="43.48528137423857" x2="71.21320343559643" y2="56.21320343559643" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"></line><line x1="54.592201188381075" y1="46.08655439013544" x2="57.6536686473018" y2="53.477590650225736" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"></line><line x1="50" y1="47" x2="50" y2="65" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"></line><line x1="45.407798811618925" y1="46.08655439013544" x2="42.34633135269821" y2="53.477590650225736" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"></line><line x1="41.51471862576143" y1="43.48528137423857" x2="28.786796564403577" y2="56.21320343559643" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"></line><line x1="38.91344560986456" y1="39.59220118838108" x2="31.522409349774264" y2="42.6536686473018" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"></line><line x1="38" y1="35" x2="20" y2="35.00000000000001" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"></line><line x1="38.91344560986456" y1="30.407798811618925" x2="31.522409349774264" y2="27.346331352698208" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"></line><line x1="41.51471862576143" y1="26.514718625761432" x2="28.78679656440357" y2="13.786796564403577" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"></line><line x1="45.40779881161892" y1="23.91344560986456" x2="42.34633135269819" y2="16.52240934977427" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"></line><line x1="50" y1="23" x2="49.99999999999999" y2="5" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"></line><line x1="54.59220118838108" y1="23.91344560986456" x2="57.6536686473018" y2="16.522409349774268" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"></line><line x1="58.48528137423857" y1="26.51471862576143" x2="71.21320343559643" y2="13.78679656440357" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"></line><line x1="61.08655439013544" y1="30.407798811618918" x2="68.47759065022572" y2="27.346331352698193" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"></line><circle cx="50" cy="35" r="12" fill="#fffbeb" stroke="#fde68a" stroke-width="3"></circle></g></svg>"`;
 
+exports[`CardArt > bloodAndAshSeals 1`] = `"<link rel="preload" as="image" href="/cards/bloodAndAshSeals.webp"/><img src="/cards/bloodAndAshSeals.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
 exports[`CardArt > bloodTear 1`] = `"<link rel="preload" as="image" href="/cards/bloodTear.webp"/><img src="/cards/bloodTear.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > catalyticStep 1`] = `"<link rel="preload" as="image" href="/cards/catalyticStep.webp"/><img src="/cards/catalyticStep.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > celestialDesecration 1`] = `"<link rel="preload" as="image" href="/cards/celestialDesecration.webp"/><img src="/cards/celestialDesecration.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > celestialLight 1`] = `"<svg viewBox="0 0 100 70" class="h-full w-full" aria-hidden="true"><g><line x1="66" y1="35" x2="80" y2="35" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" opacity="0.85"></line><line x1="63.85640646055102" y1="43" x2="75.98076211353316" y2="50" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" opacity="0.85"></line><line x1="58" y1="48.856406460551014" x2="65" y2="60.98076211353316" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" opacity="0.85"></line><line x1="50" y1="51" x2="50" y2="65" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" opacity="0.85"></line><line x1="42" y1="48.85640646055102" x2="35.00000000000001" y2="60.98076211353316" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" opacity="0.85"></line><line x1="36.14359353944898" y1="43" x2="24.01923788646684" y2="50" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" opacity="0.85"></line><line x1="34" y1="35" x2="20" y2="35.00000000000001" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" opacity="0.85"></line><line x1="36.143593539448986" y1="27" x2="24.019237886466843" y2="19.999999999999996" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" opacity="0.85"></line><line x1="41.99999999999999" y1="21.143593539448986" x2="34.999999999999986" y2="9.019237886466847" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" opacity="0.85"></line><line x1="50" y1="19" x2="49.99999999999999" y2="5" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" opacity="0.85"></line><line x1="58" y1="21.143593539448982" x2="65" y2="9.019237886466843" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" opacity="0.85"></line><line x1="63.856406460551014" y1="26.999999999999993" x2="75.98076211353316" y2="19.999999999999986" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" opacity="0.85"></line><circle cx="50" cy="35" r="13" fill="#fef08a" stroke="#ffffff" stroke-width="2"></circle><circle cx="46" cy="31" r="4" fill="#ffffff" opacity="0.9"></circle></g></svg>"`;
 
@@ -36,7 +48,15 @@ exports[`CardArt > containmentDecree 1`] = `"<link rel="preload" as="image" href
 
 exports[`CardArt > crystalWings 1`] = `"<link rel="preload" as="image" href="/cards/crystalWings.webp"/><img src="/cards/crystalWings.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
+exports[`CardArt > currentTunnel 1`] = `"<link rel="preload" as="image" href="/cards/currentTunnel.webp"/><img src="/cards/currentTunnel.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > cursedHandSpasm 1`] = `"<link rel="preload" as="image" href="/cards/cursedHandSpasm.webp"/><img src="/cards/cursedHandSpasm.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > darkRite 1`] = `"<link rel="preload" as="image" href="/cards/darkRite.webp"/><img src="/cards/darkRite.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
 exports[`CardArt > dataCollapse 1`] = `"<link rel="preload" as="image" href="/cards/dataCollapse.webp"/><img src="/cards/dataCollapse.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > doubleImpact 1`] = `"<link rel="preload" as="image" href="/cards/doubleImpact.webp"/><img src="/cards/doubleImpact.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > elementalConvergence 1`] = `"<link rel="preload" as="image" href="/cards/elementalConvergence.webp"/><img src="/cards/elementalConvergence.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
@@ -46,6 +66,8 @@ exports[`CardArt > emberStep 1`] = `"<link rel="preload" as="image" href="/cards
 
 exports[`CardArt > eternalEclipse 1`] = `"<link rel="preload" as="image" href="/cards/eternalEclipse.webp"/><img src="/cards/eternalEclipse.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
+exports[`CardArt > facelessEclipse 1`] = `"<link rel="preload" as="image" href="/cards/facelessEclipse.webp"/><img src="/cards/facelessEclipse.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
 exports[`CardArt > fateRune 1`] = `"<svg viewBox="0 0 100 70" class="h-full w-full" aria-hidden="true"><g><path d="M50 6 L78 24 L72 60 L28 60 L22 24 Z" fill="#78350f" stroke="#fdba74" stroke-width="2" stroke-linejoin="round"></path><path d="M50 16 V52 M50 26 L62 18 M50 26 L38 18 M50 40 L62 48 M50 40 L38 48" stroke="#fde68a" stroke-width="3" stroke-linecap="round"></path><circle cx="50" cy="33" r="18" fill="none" stroke="#fb923c" stroke-opacity="0.5" stroke-width="1.5"></circle></g></svg>"`;
 
 exports[`CardArt > fateSwap 1`] = `"<svg viewBox="0 0 100 70" class="h-full w-full" aria-hidden="true"><g><circle cx="28" cy="35" r="9" fill="#5eead4"></circle><circle cx="72" cy="35" r="9" fill="#c4b5fd"></circle><path d="M30 22 Q50 6 70 22" fill="none" stroke="#f0fdfa" stroke-width="3" stroke-linecap="round"></path><polygon points="70,22 61,20 67,13" fill="#f0fdfa"></polygon><path d="M70 48 Q50 64 30 48" fill="none" stroke="#f0fdfa" stroke-width="3" stroke-linecap="round"></path><polygon points="30,48 39,50 33,57" fill="#f0fdfa"></polygon></g></svg>"`;
@@ -54,11 +76,21 @@ exports[`CardArt > finalJudgment 1`] = `"<link rel="preload" as="image" href="/c
 
 exports[`CardArt > firewallLock 1`] = `"<link rel="preload" as="image" href="/cards/firewallLock.webp"/><img src="/cards/firewallLock.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
+exports[`CardArt > firmamentPortal 1`] = `"<link rel="preload" as="image" href="/cards/firmamentPortal.webp"/><img src="/cards/firmamentPortal.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
 exports[`CardArt > forcedTailwind 1`] = `"<link rel="preload" as="image" href="/cards/forcedTailwind.webp"/><img src="/cards/forcedTailwind.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > frostBreath 1`] = `"<link rel="preload" as="image" href="/cards/frostBreath.webp"/><img src="/cards/frostBreath.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
+exports[`CardArt > ghostTrap 1`] = `"<link rel="preload" as="image" href="/cards/ghostTrap.webp"/><img src="/cards/ghostTrap.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
 exports[`CardArt > glacialHarvest 1`] = `"<link rel="preload" as="image" href="/cards/glacialHarvest.webp"/><img src="/cards/glacialHarvest.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > glacialHunt 1`] = `"<link rel="preload" as="image" href="/cards/glacialHunt.webp"/><img src="/cards/glacialHunt.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > glacialPunch 1`] = `"<link rel="preload" as="image" href="/cards/glacialPunch.webp"/><img src="/cards/glacialPunch.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > graceFlight 1`] = `"<link rel="preload" as="image" href="/cards/graceFlight.webp"/><img src="/cards/graceFlight.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > graveyardRaider 1`] = `"<link rel="preload" as="image" href="/cards/graveyardRaider.webp"/><img src="/cards/graveyardRaider.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
@@ -66,11 +98,19 @@ exports[`CardArt > healingHerb 1`] = `"<svg viewBox="0 0 100 70" class="h-full w
 
 exports[`CardArt > heavenlyAegis 1`] = `"<svg viewBox="0 0 100 70" class="h-full w-full" aria-hidden="true"><g><path d="M38 30 Q14 14 6 30 Q16 30 14 40 Q24 36 36 44 Z" fill="#f0f9ff" opacity="0.9"></path><path d="M62 30 Q86 14 94 30 Q84 30 86 40 Q76 36 64 44 Z" fill="#f0f9ff" opacity="0.9"></path><path d="M50 14 L66 20 L64 42 Q58 54 50 60 Q42 54 36 42 L34 20 Z" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"></path><path d="M50 22 L50 50 M40 32 L60 32" stroke="#fef9c3" stroke-width="3" stroke-linecap="round"></path></g></svg>"`;
 
+exports[`CardArt > hollowClone 1`] = `"<link rel="preload" as="image" href="/cards/hollowClone.webp"/><img src="/cards/hollowClone.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > hollowMirror 1`] = `"<link rel="preload" as="image" href="/cards/hollowMirror.webp"/><img src="/cards/hollowMirror.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > holyPillar 1`] = `"<link rel="preload" as="image" href="/cards/holyPillar.webp"/><img src="/cards/holyPillar.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
 exports[`CardArt > hotBlood 1`] = `"<link rel="preload" as="image" href="/cards/hotBlood.webp"/><img src="/cards/hotBlood.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > hungryRift 1`] = `"<link rel="preload" as="image" href="/cards/hungryRift.webp"/><img src="/cards/hungryRift.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > justiceMark 1`] = `"<link rel="preload" as="image" href="/cards/justiceMark.webp"/><img src="/cards/justiceMark.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > livingGrimoire 1`] = `"<link rel="preload" as="image" href="/cards/livingGrimoire.webp"/><img src="/cards/livingGrimoire.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > luckyCharm 1`] = `"<svg viewBox="0 0 100 70" class="h-full w-full" aria-hidden="true"><g><path d="M50 4 V16" stroke="#e5e7eb" stroke-width="1.5"></path><circle cx="50" cy="38" r="22" fill="#15803d" stroke="#fde047" stroke-width="3"></circle><ellipse cx="50" cy="29" rx="6" ry="9" fill="#86efac" transform="rotate(0 50 38)"></ellipse><ellipse cx="50" cy="29" rx="6" ry="9" fill="#86efac" transform="rotate(90 50 38)"></ellipse><ellipse cx="50" cy="29" rx="6" ry="9" fill="#86efac" transform="rotate(180 50 38)"></ellipse><ellipse cx="50" cy="29" rx="6" ry="9" fill="#86efac" transform="rotate(270 50 38)"></ellipse><circle cx="50" cy="38" r="3" fill="#fde047"></circle><text x="80" y="64" text-anchor="middle" font-size="14" font-weight="900" fill="#fef9c3">+2</text></g></svg>"`;
 
@@ -88,6 +128,10 @@ exports[`CardArt > polarityContamination 1`] = `"<link rel="preload" as="image" 
 
 exports[`CardArt > pureFuel 1`] = `"<link rel="preload" as="image" href="/cards/pureFuel.webp"/><img src="/cards/pureFuel.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
+exports[`CardArt > purifyingUndertow 1`] = `"<link rel="preload" as="image" href="/cards/purifyingUndertow.webp"/><img src="/cards/purifyingUndertow.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > reverseCurrent 1`] = `"<link rel="preload" as="image" href="/cards/reverseCurrent.webp"/><img src="/cards/reverseCurrent.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
 exports[`CardArt > riftCall 1`] = `"<link rel="preload" as="image" href="/cards/riftCall.webp"/><img src="/cards/riftCall.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > riptideLash 1`] = `"<link rel="preload" as="image" href="/cards/riptideLash.webp"/><img src="/cards/riptideLash.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
@@ -98,11 +142,29 @@ exports[`CardArt > scarletMirage 1`] = `"<link rel="preload" as="image" href="/c
 
 exports[`CardArt > scarletSupernova 1`] = `"<link rel="preload" as="image" href="/cards/scarletSupernova.webp"/><img src="/cards/scarletSupernova.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
+exports[`CardArt > scentOfBlood 1`] = `"<link rel="preload" as="image" href="/cards/scentOfBlood.webp"/><img src="/cards/scentOfBlood.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > seaDragonDive 1`] = `"<link rel="preload" as="image" href="/cards/seaDragonDive.webp"/><img src="/cards/seaDragonDive.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > sealedScroll 1`] = `"<svg viewBox="0 0 100 70" class="h-full w-full" aria-hidden="true"><g><rect x="24" y="28" width="52" height="16" rx="8" fill="#e7e5e4"></rect><circle cx="50" cy="48" r="7" fill="#9f1239"></circle></g></svg>"`;
+
+exports[`CardArt > selfFlagellation 1`] = `"<link rel="preload" as="image" href="/cards/selfFlagellation.webp"/><img src="/cards/selfFlagellation.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > seraphJudgment 1`] = `"<link rel="preload" as="image" href="/cards/seraphJudgment.webp"/><img src="/cards/seraphJudgment.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > silentStep 1`] = `"<link rel="preload" as="image" href="/cards/silentStep.webp"/><img src="/cards/silentStep.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
 exports[`CardArt > slipperyTrack 1`] = `"<link rel="preload" as="image" href="/cards/slipperyTrack.webp"/><img src="/cards/slipperyTrack.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > strictEquivalence 1`] = `"<link rel="preload" as="image" href="/cards/strictEquivalence.webp"/><img src="/cards/strictEquivalence.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
+exports[`CardArt > sunkenDeluge 1`] = `"<link rel="preload" as="image" href="/cards/sunkenDeluge.webp"/><img src="/cards/sunkenDeluge.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
 exports[`CardArt > susanooSword 1`] = `"<link rel="preload" as="image" href="/cards/susanooSword.webp"/><img src="/cards/susanooSword.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > swiftPrayer 1`] = `"<link rel="preload" as="image" href="/cards/swiftPrayer.webp"/><img src="/cards/swiftPrayer.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > tamperedClause 1`] = `"<link rel="preload" as="image" href="/cards/tamperedClause.webp"/><img src="/cards/tamperedClause.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > tectonicFortification 1`] = `"<link rel="preload" as="image" href="/cards/tectonicFortification.webp"/><img src="/cards/tectonicFortification.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 

@@ -6,7 +6,7 @@ export const auric = {
   color: "#f59e0b",
   model: model("auric"),
   chair: "tideThrone",
-  ability: "cleansingTide",
+  ability: "abyssalDominion",
   playable: true,
   shieldColor: "#f59e0b",
   stage: "sunkenTemple",

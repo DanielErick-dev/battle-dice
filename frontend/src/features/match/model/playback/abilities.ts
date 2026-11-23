@@ -3,7 +3,7 @@ import { abilityCycle } from "@/game/domain/abilities/charge";
 import { isReactive } from "@/game/domain/abilities/ability";
 import { LEVITATION_TURNS } from "@/game/domain/abilities/basic";
 import type { PlaybackTimings } from "@/features/shared/config";
-import { nextFxId, withFx, withPlayer } from "../matchView";
+import { withPlayer } from "../matchView";
 import { abilityUsedMs, abilityEffect, playerTileEffect } from "./helpers";
 import type { EventOf, PlaybackStep, StepHandlers } from "./types";
 
@@ -37,7 +37,6 @@ export const abilitiesSteps: StepHandlers<
   | "armourRaised"
   | "armourHeld"
   | "timeBent"
-  | "boardCleansed"
   | "levitatedOver"
 > = {
   abilityReady: (event, timings) => {
@@ -69,34 +68,6 @@ export const abilitiesSteps: StepHandlers<
           };
         },
         durationMs: abilityUsedMs(event.ability, timings),
-      },
-    ];
-  },
-  boardCleansed: (event, timings) => {
-    // The wave rolls over the tiles ahead, then what it washed away is gone.
-    return [
-      {
-        apply: (view) =>
-          withFx(view, {
-            tide: { id: nextFxId(view.fx.tide), playerId: event.playerId, path: event.reach, rolling: true },
-          }),
-        durationMs: timings.tideMs,
-      },
-      {
-        apply: (view) => ({
-          ...withFx(view, { tide: view.fx.tide && { ...view.fx.tide, rolling: false } }),
-          blackFlames: view.blackFlames.filter((flame) => !event.tiles.includes(flame.tile)),
-          scarletFlames: view.scarletFlames.filter((flame) => !event.tiles.includes(flame.tile)),
-          enchantedTiles: view.enchantedTiles.filter((enchanted) => !event.tiles.includes(enchanted.tile)),
-          specters: view.specters.filter((specter) => !event.tiles.includes(specter.tile)),
-          seals: view.seals.filter((seal) => !event.tiles.includes(seal.tile)),
-          pinnedTraps: view.pinnedTraps.filter((tile) => !event.tiles.includes(tile)),
-          effect: {
-            ...playerTileEffect(view, event.playerId, "cleansed"),
-            count: event.tiles.length,
-          },
-        }),
-        durationMs: timings.noticeMs,
       },
     ];
   },

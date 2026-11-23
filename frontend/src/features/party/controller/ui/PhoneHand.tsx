@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { CardTable } from "@/game/domain/cards/blocker";
-import { CARD_CATALOG, cardCost, type CardId } from "@/game/domain/cards/catalog";
+import { CARD_CATALOG, instanceCost, type CardId } from "@/game/domain/cards/catalog";
+import { SCROLL_BREAK_ENERGY } from "@/game/domain/characters/scribe/contract";
 import type { CardChoice } from "@/game/domain/cards/choice";
 import { FUSION_COPIES, fusibleInHand } from "@/game/domain/cards/fusion";
 import { HAND_LIMIT, SACRIFICE_ENERGY } from "@/game/domain/cards/hand";
@@ -16,6 +17,8 @@ import {
 } from "@/features/match/ui/cards/cardBlockReason";
 import { ELEMENT_NAME } from "@/features/match/ui/hud/effectCopy/tenzai";
 import { CardChoicePicker } from "@/features/match/ui/cards/CardChoicePicker";
+import { ClausePicker } from "@/features/match/ui/cards/ClausePicker";
+import { BlessingPicker } from "@/features/match/ui/cards/BlessingPicker";
 import { CardView } from "@/features/match/ui/cards/CardView";
 import { CARD_TEXT, cardText } from "@/features/match/ui/cards/cardText";
 import { Avatar } from "./Avatar";
@@ -32,6 +35,8 @@ interface PhoneHandProps {
   /** Null when it isn't the player's moment (see CardHand). */
   onFuse: ((cardId: CardId) => void) | null;
   onSacrifice: (() => void) | null;
+  /** Tears up a Sealed Scroll; null when it isn't the player's moment. */
+  onBreakScroll?: ((cardUid: string) => void) | null;
 }
 
 /** The hand as a grid of cards; a tap opens the card in a sheet with what playing it needs. */
@@ -45,7 +50,11 @@ export function PhoneHand({
   onPlay,
   onFuse,
   onSacrifice,
+  onBreakScroll = null,
 }: PhoneHandProps) {
+  /** A Scribe's card waiting on its prophecy clauses. */
+  const [clausing, setClausing] = useState<{ card: CardInstance; targetId?: string } | null>(null);
+  const [blessing, setBlessing] = useState<CardInstance | null>(null);
   const context: CardPlayContext = { table, player, players, canPlay, cardsLeft };
   const [openUid, setOpenUid] = useState<string | null>(null);
   /** A card that burns others, waiting for the cards to burn (its target already picked, if any). */
@@ -60,6 +69,16 @@ export function PhoneHand({
 
   const play = (card: CardInstance, choice: CardChoice = {}) => {
     setOpenUid(null);
+    if (CARD_CATALOG[card.cardId].blessingPicks && !choice.blessings) {
+      setBlessing(card);
+      return;
+    }
+    setBlessing(null);
+    if (CARD_CATALOG[card.cardId].clauses && !choice.clauses) {
+      setClausing({ card, targetId: choice.targetId });
+      return;
+    }
+    setClausing(null);
     if (CARD_CATALOG[card.cardId].sacrifices && !choice.sacrificeUids) {
       setBurning({ card, targetId: choice.targetId });
       return;
@@ -113,9 +132,15 @@ export function PhoneHand({
                 <CardView
                   cardId={card.cardId}
                   fused={card.fused}
+                  surcharge={card.surcharge}
                   compact
                   dimmed={cardBlockReason(context, card) !== null}
                 />
+                {card.poisoned && (
+                  <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 rounded-full bg-lime-600 px-1.5 py-0.5 text-[8px] font-black tracking-wider whitespace-nowrap text-white uppercase">
+                    Envenenada
+                  </span>
+                )}
                 {card.risen && (
                   <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 rounded-full bg-teal-500 px-1.5 py-0.5 text-[8px] font-black tracking-wider whitespace-nowrap text-white uppercase">
                     Vira pó
@@ -134,10 +159,35 @@ export function PhoneHand({
           targets={cardTargetsFor(context, open)}
           elements={open.cardId === "elementalExchange" ? exchangeElements(context) : []}
           onPlay={(choice) => play(open, choice)}
+          onBreakScroll={
+            open.scroll && onBreakScroll
+              ? () => {
+                  setOpenUid(null);
+                  onBreakScroll(open.uid);
+                }
+              : null
+          }
           onClose={() => setOpenUid(null)}
         />
       )}
 
+      {blessing && (
+        <BlessingPicker
+          title={cardText(blessing.cardId).name}
+          count={CARD_CATALOG[blessing.cardId].blessingPicks ?? 2}
+          onPick={(blessings) => play(blessing, { blessings })}
+          onCancel={() => setBlessing(null)}
+        />
+      )}
+      {clausing && (
+        <ClausePicker
+          title={cardText(clausing.card.cardId).name}
+          subtitle="Escolha as cláusulas secretas da profecia."
+          count={CARD_CATALOG[clausing.card.cardId].clauses ?? 2}
+          onPick={(clauses) => play(clausing.card, { targetId: clausing.targetId, clauses })}
+          onCancel={() => setClausing(null)}
+        />
+      )}
       {burning && (
         <div className="fixed inset-0 z-50 [&_ul.grid>li]:w-24">
           <CardChoicePicker
@@ -168,11 +218,12 @@ interface CardSheetProps {
   /** The Elemental Exchange: what it may turn into. */
   elements: readonly Element[];
   onPlay: (choice: CardChoice) => void;
+  onBreakScroll: (() => void) | null;
   onClose: () => void;
 }
 
 /** One card up close: its full text and what playing it asks (a die value, a target), or why it can't be played. */
-function CardSheet({ card, reason, targets, elements, onPlay, onClose }: CardSheetProps) {
+function CardSheet({ card, reason, targets, elements, onPlay, onBreakScroll, onClose }: CardSheetProps) {
   const { needsValue, targetsOpponent } = CARD_CATALOG[card.cardId];
   return (
     <div
@@ -187,10 +238,14 @@ function CardSheet({ card, reason, targets, elements, onPlay, onClose }: CardShe
         className="hud-panel animate-in slide-in-from-bottom-8 mx-auto flex max-h-[92dvh] w-full max-w-md flex-col gap-3 overflow-y-auto rounded-b-none p-4 pb-[max(1rem,env(safe-area-inset-bottom))] duration-300"
       >
         <div className="mx-auto w-48">
-          <CardView cardId={card.cardId} fused={card.fused} expanded />
+          <CardView cardId={card.cardId} fused={card.fused} surcharge={card.surcharge} expanded />
         </div>
 
-        {reason ? (
+        {card.scroll ? (
+          <button type="button" disabled={!onBreakScroll} onClick={() => onBreakScroll?.()} className={PHONE.primary}>
+            Rasgar · {SCROLL_BREAK_ENERGY} de energia
+          </button>
+        ) : reason ? (
           <p className="rounded-xl bg-white/[0.12] px-4 py-3 text-center text-sm font-semibold text-zinc-100">
             {reason}
           </p>
@@ -238,7 +293,7 @@ function CardSheet({ card, reason, targets, elements, onPlay, onClose }: CardShe
           </>
         ) : (
           <button type="button" onClick={() => onPlay({})} className={PHONE.primary}>
-            Usar · {cardCost(card.cardId)} de energia
+            Usar · {instanceCost(card)} de energia
           </button>
         )}
 

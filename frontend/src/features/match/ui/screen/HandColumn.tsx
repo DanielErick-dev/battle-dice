@@ -6,6 +6,10 @@ import { CardHand } from "../cards/CardHand";
 import { AbilityMeter } from "../hud/AbilityMeter";
 import { BlessingBadges } from "../hud/BlessingBadges";
 import { VoidHold } from "../hud/VoidHold";
+import { StolenFaces } from "../hud/StolenFaces";
+import { InkWell } from "../hud/InkWell";
+import { CelestialEcho } from "../hud/CelestialEcho";
+import { SunkenKingdom } from "../hud/SunkenKingdom";
 import { CorruptedTray } from "../hud/CorruptedTray";
 import { SpywareView } from "../hud/SpywareView";
 
@@ -18,6 +22,8 @@ interface HandColumnProps {
   player: Player | undefined;
   onActivateAbility: () => void;
   onReleaseVoidItem: (release: number, doubled: boolean) => void;
+  onUseStolen: (slot: number, fuse: boolean) => void;
+  onFlood: () => void;
 }
 
 /** The hand and its meters, in a column on the right. */
@@ -29,6 +35,8 @@ export function HandColumn({
   player,
   onActivateAbility,
   onReleaseVoidItem,
+  onUseStolen,
+  onFlood,
 }: HandColumnProps) {
   return (
     <div className="absolute top-4 right-4 flex flex-col items-end gap-4 sm:top-6 sm:right-6">
@@ -46,6 +54,7 @@ export function HandColumn({
               scarletFlames: view.scarletFlames,
               players: view.players,
               elementals: view.elementals,
+              floodedTiles: view.floodedTiles,
             }}
             player={player}
             // Who each card can be aimed at (see cardTargets); a protected one turns it away.
@@ -56,6 +65,7 @@ export function HandColumn({
             onPlay={store.playCard}
             onFuse={controls.canRoll ? store.fuseCards : null}
             onSacrifice={controls.canRoll ? store.sacrificeEnergy : null}
+            onBreakScroll={controls.canRoll ? store.breakScroll : null}
             status={
               <>
                 <AbilityMeter
@@ -65,6 +75,20 @@ export function HandColumn({
                   canActivate={controls.canActivateAbility}
                 />
                 <VoidHold player={player} canAct={controls.canRoll} onRelease={onReleaseVoidItem} />
+                <StolenFaces player={player} canAct={controls.canRoll} onUse={onUseStolen} />
+                <InkWell
+                  player={player}
+                  players={view.players}
+                  canAct={controls.canRoll}
+                  onWrite={store.writeProphecy}
+                />
+                <CelestialEcho player={player} canAct={controls.canRoll} onEcho={store.echoBlessing} />
+                <SunkenKingdom
+                  player={player}
+                  floodedTiles={view.floodedTiles}
+                  canAct={controls.canRoll}
+                  onFlood={onFlood}
+                />
                 <CorruptedTray player={player} canAct={controls.canRoll} onPurge={store.purgeCorrupted} />
                 <SpywareView player={player} players={view.players} />
                 <BlessingBadges player={player} waiting={inHeaven(board, player.position)} />

@@ -37,6 +37,7 @@ import { HandColumn } from "./screen/HandColumn";
 import { MatchTitleBar } from "./screen/MatchTitleBar";
 import { PendingPrompts } from "./screen/PendingPrompts";
 import { useAbilityUse } from "./screen/useAbilityUse";
+import { maskView, secretSeer, vanished } from "../model/matchView/secrecy";
 import { useCameraChoice } from "./screen/useCameraChoice";
 import { useMatchClock } from "./screen/useMatchClock";
 import { withRifts } from "@/game/domain/characters/zarek/rifts";
@@ -222,6 +223,10 @@ export function MatchTable({
   const activePlayer = activePlayerOf(view);
   const controls = viewerControls(view, store.pinnedSeat, store.spectator, store.computerSeats);
   const viewer = view.players.find((player) => player.id === controls.viewerId);
+  // What this screen may see of an unseen Shadow Warden (see model/matchView/secrecy.ts).
+  const seer = secretSeer(controls.viewerId, view.players, store.computerSeats, store.spectator);
+  const shown = maskView(view, seer);
+  const hiddenIds = vanished(view, seer);
   // The path as it stands, with the rifts Zarek's Void opened (the store's board is the plain one).
   const board = useMemo(() => withRifts(plainBoard, view.rifts), [plainBoard, view.rifts]);
   const {
@@ -230,6 +235,9 @@ export function MatchTable({
     abilityCtx,
     activateAbility,
     releaseVoidItem,
+    fireStolen,
+    floodAtWill,
+    canFire,
     placement,
     picking,
     picked,
@@ -251,7 +259,9 @@ export function MatchTable({
           board={plainBoard}
           columns={preset.columns}
           mapId={mapId}
-          view={view}
+          view={shown}
+          seerId={seer}
+          hiddenIds={hiddenIds}
           cameraFraming={canFollow ? framing : "board"}
           onDiceImpact={sounds.diceLand}
           quality={quality}
@@ -280,7 +290,7 @@ export function MatchTable({
           {view.players.length > 1 && (
             <div className="pointer-events-auto max-sm:hidden">
               <PlayersPanel
-                players={view.players}
+                players={shown.players}
                 activePlayerId={view.activePlayerId}
                 viewerId={controls.viewerId}
                 board={board}
@@ -289,7 +299,7 @@ export function MatchTable({
             </div>
           )}
           <div className="pointer-events-auto max-sm:hidden">
-            <BattleLog log={view.log} players={view.players} />
+            <BattleLog log={shown.log} players={view.players} />
           </div>
         </header>
 
@@ -301,7 +311,7 @@ export function MatchTable({
 
         {/* Pinned a third of the way down, clear of the dice panel: in the flow, the tall players panel pushed it to the bottom. */}
         <div className="absolute inset-x-0 top-[30%] z-30 flex justify-center px-4">
-          <EffectBanner effect={view.effect} winnerName={nameOf(view.winnerId)} nameOf={nameOf} />
+          <EffectBanner effect={shown.effect} winnerName={nameOf(view.winnerId)} nameOf={nameOf} />
         </div>
 
         <HandColumn
@@ -312,6 +322,8 @@ export function MatchTable({
           player={viewer}
           onActivateAbility={activateAbility}
           onReleaseVoidItem={releaseVoidItem}
+          onUseStolen={fireStolen}
+          onFlood={floodAtWill}
         />
 
         {/* Pinned to the bottom, so a tall left column (eight players and the log) never pushes the roll off screen. */}
@@ -352,7 +364,7 @@ export function MatchTable({
       <CastOverlay cast={view.fx.cast} />
       <DrawOverlay drawing={view.fx.drawing} />
       <FusionOverlay fusing={view.fx.fusing} />
-      {choosing && abilityCtx && controls.canActivateAbility && AbilityPicker && <AbilityPicker ctx={abilityCtx} />}
+      {choosing && abilityCtx && canFire && AbilityPicker && <AbilityPicker ctx={abilityCtx} />}
       {placement && (
         <TilePicking
           title={placement.title}

@@ -10,7 +10,6 @@ export const silentLines: LogLines<
   | "discardRequired"
   | "wardOffered"
   | "graceOffered"
-  | "plunderOffered"
   | "voidFed"
   | "winterSpread"
   | "flamesFaded"
@@ -24,7 +23,6 @@ export const silentLines: LogLines<
   discardRequired: leftOut,
   wardOffered: leftOut,
   graceOffered: leftOut,
-  plunderOffered: leftOut,
   voidFed: leftOut,
   winterSpread: leftOut,
   flamesFaded: leftOut,

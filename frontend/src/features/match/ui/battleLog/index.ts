@@ -8,8 +8,10 @@ import { bjornLines } from "./bjorn";
 import { kageLines } from "./kage";
 import { fairyLines } from "./fairy";
 import { seraphielLines } from "./seraphiel";
-import { spectersLines } from "./specters";
-import { sealsLines } from "./seals";
+import { wardenLines } from "./warden";
+import { auricLines } from "./auric";
+import { seraphCardsLines } from "./seraphCards";
+import { scribeLines } from "./scribe";
 import { arrowRainLines } from "./arrowRain";
 import { cardGambleLines } from "./cardGamble";
 import { voidLines } from "./void";
@@ -33,8 +35,10 @@ const LINES: LogLines<GameEvent["type"]> = {
   ...kageLines,
   ...fairyLines,
   ...seraphielLines,
-  ...spectersLines,
-  ...sealsLines,
+  ...wardenLines,
+  ...auricLines,
+  ...seraphCardsLines,
+  ...scribeLines,
   ...arrowRainLines,
   ...cardGambleLines,
   ...voidLines,

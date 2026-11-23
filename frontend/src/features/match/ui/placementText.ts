@@ -1,7 +1,7 @@
 import { WALL_HP } from "@/game/domain/characters/tenzai/elements";
-import { BLOOD_PACT_ENERGY, RUIN_PUSH, SEAL_KINDS } from "@/game/domain/characters/scribe/seals";
+import { FLESH_PUSH } from "@/game/domain/characters/scribe/seals";
 import { FLAME_ENERGY, FLAME_PUSH, FLAME_TILES } from "@/game/domain/characters/kage/flames";
-import { PLUNDER_CARDS, SPECTER_KINDS } from "@/game/domain/characters/warden/specters";
+import { GHOST_ENERGY } from "@/game/domain/characters/warden/specters";
 import { WINTER_PICKS } from "@/game/domain/characters/fairy/winter";
 import { ENCHANT_ADVANCE, ENCHANT_FREEZE } from "@/game/domain/characters/fairy/snow";
 import type { SealKind, SpecterKind } from "@/game/domain/types";
@@ -15,60 +15,51 @@ export interface PlacementStep {
   tag: string;
 }
 
-/** Forbidden Seals, by kind (placed in SEAL_KINDS order). */
+/** Blood and Ash Seals, by kind: only their writer knows which is which. */
 export const SEAL_TEXT: Readonly<Record<SealKind, PlacementStep>> = {
-  tithe: {
-    name: "Selo do Dízimo",
-    effect: "Quem parar te entrega a melhor carta",
-    tone: "bg-amber-500",
-    color: "#f59e0b",
-    tag: "Dízimo",
-  },
-  ruin: {
-    name: "Selo da Ruína",
-    effect: `Quem parar volta ${RUIN_PUSH} casas`,
-    tone: "bg-red-600",
-    color: "#dc2626",
-    tag: "Ruína",
-  },
-  silence: {
-    name: "Selo do Silêncio",
-    effect: "Quem parar não joga cartas no próximo turno",
-    tone: "bg-slate-500",
-    color: "#64748b",
-    tag: "Silêncio",
-  },
-  bloodPact: {
-    name: "Pacto de Sangue",
-    effect: `Quem parar te dá ${BLOOD_PACT_ENERGY} de energia`,
+  flesh: {
+    name: "Selo de Carne",
+    effect: `Quem parar volta ${FLESH_PUSH} casas e tem uma carta envenenada`,
     tone: "bg-rose-700",
     color: "#be123c",
-    tag: "Pacto",
+    tag: "Carne",
+  },
+  ash: {
+    name: "Selo de Cinza",
+    effect: "Blefe: quem parar (ou a água que o lavar) te dá tinta e energia",
+    tone: "bg-stone-500",
+    color: "#78716c",
+    tag: "Cinza",
   },
 };
 
-/** Spectral Apparitions, by kind (placed in SPECTER_KINDS order). */
+/** The Shadow Warden's traps, by kind: only he sees them. */
 export const SPECTER_TEXT: Readonly<Record<SpecterKind, PlacementStep>> = {
-  plunder: {
-    name: "Espectro da Pilhagem",
-    effect: `Quem passar te deixa escolher ${PLUNDER_CARDS} cartas dele`,
-    tone: "bg-sky-600",
-    color: "#0284c7",
-    tag: "Pilhagem",
+  shadow: {
+    name: "Armadilha das Sombras",
+    effect: `Quem passar perde 1 carta e ${GHOST_ENERGY} de energia para você`,
+    tone: "bg-violet-700",
+    color: "#6d28d9",
+    tag: "Sombra",
   },
-  hunger: {
-    name: "Espectro da Fome",
-    effect: "Quem passar perde toda a energia para você",
-    tone: "bg-indigo-600",
-    color: "#4f46e5",
-    tag: "Fome",
+  eclipse: {
+    name: "Armadilha do Eclipse",
+    effect: "Quem passar perde a vez e te dá +1 de carga",
+    tone: "bg-indigo-800",
+    color: "#3730a3",
+    tag: "Eclipse",
   },
 };
 
-/** The seals in the order they're placed. */
-export const SEAL_STEPS: readonly PlacementStep[] = SEAL_KINDS.map((kind) => SEAL_TEXT[kind]);
-/** The apparitions in the order they're placed. */
-export const SPECTER_STEPS: readonly PlacementStep[] = SPECTER_KINDS.map((kind) => SPECTER_TEXT[kind]);
+/** The Sunken Kingdom's one tile flooded at will each turn. */
+export const FLOOD_STEP: PlacementStep = {
+  name: "Casa alagada",
+  effect: "Quem parar nela tem o próximo dado cortado pela metade",
+  tone: "bg-cyan-600",
+  color: "#0891b2",
+  tag: "Água",
+};
+
 /** Eternal Flames: one black fire per tile picked. */
 export const FLAME_STEPS: readonly PlacementStep[] = Array.from({ length: FLAME_TILES }, (_, index) => ({
   name: `Chama negra ${index + 1}`,

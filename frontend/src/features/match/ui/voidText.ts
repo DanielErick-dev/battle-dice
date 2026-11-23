@@ -18,7 +18,7 @@ export function voidItemName(item: VoidItem): string {
     case "seal":
       return item.seal === HIDDEN ? "selo" : `selo (${SEAL_TEXT[item.seal].name})`;
     case "specter":
-      return `aparição (${SPECTER_TEXT[item.specter].name})`;
+      return SPECTER_TEXT[item.specter].name;
   }
 }
 

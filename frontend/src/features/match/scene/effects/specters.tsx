@@ -1,12 +1,12 @@
-/** Shadow Warden: his apparitions on the board. */
+/** Shadow Warden: his shadow traps, on his own screen only (maskView keeps them off everyone else's). */
 import { characterFor } from "@/features/characters";
 import { SPECTER_TEXT } from "../../ui/placementText";
 import { SpecterFigure } from "@/features/characters/warden/SpecterFigure";
+import { ShadowSmoke } from "@/features/characters/warden/ShadowSmoke";
 import { headingAlong, pathDirection } from "../token/tokenPlacement";
 import type { BoardFx } from "./types";
 
-/** Only their owner sees what each one is; to everyone else they look just like the Warden. */
-export function Apparitions({ fx: { view, board, layout, viewerId, shown } }: { fx: BoardFx }) {
+export function ShadowTraps({ fx: { view, board, layout, shown } }: { fx: BoardFx }) {
   return view.specters
     .filter((specter) => shown(specter.tile))
     .map((specter) => {
@@ -17,10 +17,16 @@ export function Apparitions({ fx: { view, board, layout, viewerId, shown } }: { 
           model={warden.model}
           position={layout.position(specter.tile)}
           color={warden.color}
-          disguised={specter.owner !== viewerId}
+          disguised={false}
           facing={headingAlong(pathDirection(board, layout, specter.tile))}
-          label={specter.owner === viewerId ? SPECTER_TEXT[specter.kind].name : undefined}
+          label={SPECTER_TEXT[specter.kind].name}
         />
       ) : null;
     });
+}
+
+/** Smoke where the Warden slipped into or out of the dark, or where his clone burst. */
+export function WardenSmoke({ fx: { view, layout } }: { fx: BoardFx }) {
+  const smoke = view.fx.smoke;
+  return smoke ? <ShadowSmoke key={`smoke${smoke.id}`} position={layout.position(smoke.tile)} seed={smoke.id} /> : null;
 }

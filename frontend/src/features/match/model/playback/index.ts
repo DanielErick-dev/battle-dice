@@ -13,8 +13,10 @@ import { bjornSteps } from "./bjorn";
 import { kageSteps } from "./kage";
 import { fairySteps } from "./fairy";
 import { seraphielSteps } from "./seraphiel";
-import { spectersSteps } from "./specters";
-import { sealsSteps } from "./seals";
+import { wardenSteps } from "./warden";
+import { auricSteps } from "./auric";
+import { seraphCardsSteps } from "./seraphCards";
+import { scribeSteps } from "./scribe";
 import { arrowRainSteps } from "./arrowRain";
 import { cardGambleSteps } from "./cardGamble";
 import { voidSteps } from "./void";
@@ -37,8 +39,10 @@ const HANDLERS: StepHandlers<GameEvent["type"]> = {
   ...kageSteps,
   ...fairySteps,
   ...seraphielSteps,
-  ...spectersSteps,
-  ...sealsSteps,
+  ...wardenSteps,
+  ...auricSteps,
+  ...seraphCardsSteps,
+  ...scribeSteps,
   ...arrowRainSteps,
   ...cardGambleSteps,
   ...voidSteps,
@@ -145,7 +149,9 @@ function syncStep(state: GameState): PlaybackStep {
       winter: state.winter,
       rifts: riftsOf(state.board),
       voidScars: state.voidScars,
-      pendingPlunder: state.pendingPlunder,
+      floodedTiles: state.floodedTiles,
+      crystals: state.crystals,
+      hellGates: state.hellGates,
       pendingRaid: state.pendingRaid,
       inversion: state.inversion,
       elementals: state.elementals,

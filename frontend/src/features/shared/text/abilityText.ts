@@ -2,7 +2,14 @@ import { abilityCycle } from "@/game/domain/abilities/charge";
 import { INVERSION_TURNS } from "@/game/domain/characters/alchemist/inversion";
 import { CONDENSER_CARDS } from "@/game/domain/characters/alchemist/condenser";
 import { ARROW_RAIN_PINS, ARROW_RAIN_PUSH } from "@/game/domain/characters/archer/arrowRain";
-import { BLOOD_PACT_ENERGY, RUIN_PUSH, SEAL_RANGE } from "@/game/domain/characters/scribe/seals";
+import {
+  INK_MAX,
+  PROPHECY_CHARGE,
+  PROPHECY_CLAUSES,
+  PROPHECY_ENERGY,
+  PROPHECY_SURCHARGE,
+} from "@/game/domain/characters/scribe/prophecy";
+import { FALSE_SCROLL_POISON, SCROLL_BREAK_ENERGY } from "@/game/domain/characters/scribe/contract";
 import {
   CARD_GAMBLE_DRAWS,
   CARD_GAMBLE_EPICS,
@@ -39,11 +46,19 @@ import {
   OVERLOAD_HAND,
   OVERLOAD_ROUNDS,
 } from "@/game/domain/characters/alva/systems";
-import { TIDE_RANGE } from "@/game/domain/characters/auric/cleansingTide";
-import { TRAMPLE_PUSH, UNTAMED_TURNS } from "@/game/domain/characters/bjorn/untamed";
+import {
+  DOMINION_TILES,
+  SUBMERGED_AT,
+  SUBMERGED_SURF_TILES,
+  SURF_TILES,
+  WHIRLPOOL_REACH,
+} from "@/game/domain/characters/auric/tide";
+import { BRUTE_ENERGY, BRUTE_PUSH, TRAMPLE_PUSH } from "@/game/domain/characters/bjorn/untamed";
 import { TIME_ROUNDS } from "@/game/domain/characters/cronos/timeWarp";
 import { RESURRECTION_CARDS } from "@/game/domain/characters/necromancer/resurrection";
-import { PLUNDER_CARDS, SPECTER_RANGE } from "@/game/domain/characters/warden/specters";
+import { FADE_EVERY, FADE_ROUNDS } from "@/game/domain/characters/warden/shadow";
+import { STOLEN_SLOTS } from "@/game/domain/characters/warden/faceTheft";
+import { ECHO_EVERY } from "@/game/domain/characters/seraphiel/cards";
 import type { AbilityId } from "@/game/domain/abilities/ability";
 import {
   ARMOUR_TURNS,
@@ -70,7 +85,7 @@ export const ABILITY_TEXT: Readonly<Record<AbilityId, { name: string; descriptio
   },
   theVoid: {
     name: "O Vazio",
-    description: `Carrega em ${abilityCycle("theVoid")} turnos, e +1 a cada armadilha em que alguém cai ou que é destruída ou presa. Pronto, ao cair numa armadilha, maldição ou perde a vez, você escolhe se o Vazio a engole: ela some da casa e fica guardada (até ${VOID_CAPACITY}). Na sua vez, solte o que guardou: uma armadilha abre uma casa nova no caminho, logo depois da casa que você escolher, e pode ter a penalidade dobrada por ${VOID_DOUBLE_ENERGY} de energia. As suas fendas não te atingem. Pronto, também pode ser usado no botão para absorver o feitiço de outro numa casa (fogo, neve, gelo, selo ou aparição): ele vai para o Vazio e você o solta onde quiser, e a casa vira uma armadilha roxa sua (volta ${VOID_SCAR_BACK} casas, não te atinge). No inferno você também solta o que guardou, marcando uma casa de lá; no céu, nada entra.`,
+    description: `Carrega em ${abilityCycle("theVoid")} turnos, e +1 a cada armadilha em que alguém cai ou que é destruída ou presa. Pronto, ao cair numa armadilha, maldição ou perde a vez, você escolhe se o Vazio a engole: ela some da casa e fica guardada (até ${VOID_CAPACITY}). Na sua vez, solte o que guardou: uma armadilha abre uma casa nova no caminho, logo depois da casa que você escolher, e pode ter a penalidade dobrada por ${VOID_DOUBLE_ENERGY} de energia. As suas fendas não te atingem. Pronto, também pode ser usado no botão para absorver o feitiço de outro numa casa (fogo, neve, gelo ou selo): ele vai para o Vazio e você o solta onde quiser, e a casa vira uma armadilha roxa sua (volta ${VOID_SCAR_BACK} casas, não te atinge). No inferno você também solta o que guardou, marcando uma casa de lá; no céu, nada entra.`,
     active: "O Vazio agiu",
   },
   fourElements: {
@@ -80,29 +95,31 @@ export const ABILITY_TEXT: Readonly<Record<AbilityId, { name: string; descriptio
   },
   fireZone: {
     name: "Zona de Incêndio",
-    description: `Carrega em ${abilityCycle("fireZone")} turnos, contados só depois que todo o seu fogo escarlate apagar. Ao usar, as ${FIRE_ZONE_RANGE} casas à sua frente pegam fogo escarlate por ${SCARLET_ROUNDS} rodadas. Quem estiver nelas ou parar nelas pega fogo por ${BURN_ROUNDS} rodadas: o dado anda a metade (para baixo), não ganha energia e te dá ${FIRE_TOLL} de energia por rodada. O fogo derrete a neve e o gelo da Fada; a Maré do Auric o apaga. Passiva, Ímpeto Brilhante: tirar 1 ou 2 no dado ou cair numa armadilha acende 1 Chama Interna (até ${INNER_FLAME_MAX}). Com ${INNER_FLAME_MAX}, as suas próximas ${IMPETUS_ROLLS} rolagens andam +${IMPETUS_BONUS}, e quem você atravessar pega fogo e volta ${IMPETUS_PUSH} casas.`,
+    description: `Carrega em ${abilityCycle("fireZone")} turnos, contados só depois que todo o seu fogo escarlate apagar. Ao usar, as ${FIRE_ZONE_RANGE} casas à sua frente pegam fogo escarlate por ${SCARLET_ROUNDS} rodadas. Quem estiver nelas ou parar nelas pega fogo por ${BURN_ROUNDS} rodadas: o dado anda a metade (para baixo), não ganha energia e te dá ${FIRE_TOLL} de energia por rodada. O fogo derrete a neve e o gelo da Fada; a água do Auric o apaga. Passiva, Ímpeto Brilhante: tirar 1 ou 2 no dado ou cair numa armadilha acende 1 Chama Interna (até ${INNER_FLAME_MAX}). Com ${INNER_FLAME_MAX}, as suas próximas ${IMPETUS_ROLLS} rolagens andam +${IMPETUS_BONUS}, e quem você atravessar pega fogo e volta ${IMPETUS_PUSH} casas.`,
     active: "O caminho está em chamas",
   },
   seraphielBlessing: {
     name: "Bênção do Serafim",
-    description: `Carrega em ${abilityCycle("seraphielBlessing")} turnos. Ao usar, recebe um presente do céu aleatório: uma bênção (Asas, Auréola, Inspiração ou Fonte de Luz) ou uma carta do céu na mão (Luz Celestial, Égide Celestial ou Ascensão). Passivas: suas bênçãos duram ${SERAPHIEL_BLESSING_TURNS} rodadas (as dos outros, ${BLESSING_TURNS}); no céu, você escolhe a bênção e a relíquia de cada casa; ao sair do céu ganha a Coroa Seráfica (+${CROWN_BONUS} casa em toda rolagem até o fim). Cuidado: se pisar no inferno, cai para sempre e vira o Anjo Caído.`,
-    active: "Uma bênção desce do céu",
+    description: `Carrega em ${abilityCycle("seraphielBlessing")} turnos. Ao usar, recebe um presente do céu aleatório: uma bênção (Asas, Auréola, Inspiração ou Fonte de Luz) ou uma carta do céu na mão (Luz Celestial, Égide Celestial ou Ascensão); dentro do Céu, você escolhe a bênção. Passiva, Eco Celestial: a cada ${ECHO_EVERY} usos, duplique uma bênção ativa ou uma carta do Céu da sua mão. Suas bênçãos duram ${SERAPHIEL_BLESSING_TURNS} rodadas (as dos outros, ${BLESSING_TURNS}); no céu, você escolhe a bênção e a relíquia de cada casa; ao sair do céu ganha a Coroa Seráfica (+${CROWN_BONUS} casa em toda rolagem até o fim). Cuidado: se pisar no inferno, cai para sempre e vira o Anjo Caído.`,
+    active: "O céu respondeu",
   },
+
   hellsDrag: {
-    name: "Arrastar ao Inferno",
+    name: "Arrasto Infernal",
     description: `Carrega em ${abilityCycle("hellsDrag")} turnos. Ao usar, escolha um oponente: uma mão do inferno o agarra e o leva direto para o começo do inferno (quem está no céu ou no inferno escapa). Se ele estiver Indomável ou com armadura, a mão é repelida e a habilidade é gasta à toa. Sozinho, o inferno engole as próximas ${DRAG_TRAPS} armadilhas à frente. Passivas do Anjo Caído: o inferno não te fere, o céu está fechado para você e a Coroa Infernal dá +${CROWN_BONUS} casa em toda rolagem.`,
     active: "O inferno cobra a sua parte",
   },
-  cleansingTide: {
-    name: "Maré Purificadora",
-    description: `Carrega em ${abilityCycle("cleansingTide")} turnos. Ao usar, uma onda varre a sua casa e as ${TIDE_RANGE} casas à frente: fogo negro, neve, aparições, selos e flechas que prendem armadilhas somem, de quem quer que sejam.`,
-    active: "A maré lavou o caminho",
+  abyssalDominion: {
+    name: "Domínio Abissal",
+    description: `Passiva, Nado Hidrodinâmico: ao entrar num trecho de casas alagadas você surfa +${SURF_TILES} casas (uma vez por trecho). O oponente que parar numa casa alagada tem o próximo dado cortado pela metade (no mínimo 1); depois que ele rola, você tira 1 de energia dele e ganha +1 de carga. Carrega em ${abilityCycle("abyssalDominion")} turnos. Ao usar, as ${DOMINION_TILES} casas à frente viram casas alagadas para sempre, lavando o fogo, a neve, os selos e as armadilhas dos outros personagens (+1 de energia por feitiço lavado; as armadilhas do próprio tabuleiro ficam), e um redemoinho na última puxa o oponente mais próximo, até ${WHIRLPOOL_REACH} casas, para dentro da água. Com ${SUBMERGED_AT} casas alagadas surge o Reino Submerso: o surfe passa a +${SUBMERGED_SURF_TILES} e, uma vez por turno, você alaga a casa que quiser.`,
+    active: "As águas tomaram o caminho",
   },
   untamed: {
-    name: "Indomável",
-    description: `Passiva: todo oponente que você atravessa ou em quem para, com o dado ou cartas de movimento, volta ${TRAMPLE_PUSH} casas na hora. Carrega em ${abilityCycle("untamed")} turnos. Ao usar, por ${UNTAMED_TURNS} turnos nada te atinge: armadilhas, maldições, perder a vez, neve, fogo, selos, aparições e o que os outros mirarem em você. Bênçãos continuam valendo, e se o tempo do seu dado estiver invertido ele volta a andar para a frente. A carga só volta a contar quando acaba (uma casa de habilidade ainda carrega).`,
-    active: `Nada te detém por ${UNTAMED_TURNS} turnos`,
+    name: "Fúria Indomável",
+    description: `Passiva, Atropelamento: todo oponente que você atravessa ou em quem para, com o dado ou cartas de movimento, volta ${TRAMPLE_PUSH} casas na hora. Carrega em ${abilityCycle("untamed")} turnos, contados só depois que a fúria acaba. Ao usar, por 2 rodadas nada te atinge: armadilhas, maldições, perder a vez, neve, água, fogo, selos, armadilhas das sombras e o que os outros mirarem em você. Bênçãos continuam valendo, e se o tempo do seu dado estiver invertido ele volta a andar para a frente. Força Bruta: enquanto Indomável, quem você atravessar voa ${BRUTE_PUSH} casas para trás e perde ${BRUTE_ENERGY} de energia para você.`,
+    active: "Nada te detém",
   },
+
   silentVerdict: {
     name: "Veredito Silencioso",
     description: `Veredito: carrega em ${abilityCycle("silentVerdict")} turnos e se arma sozinho, em segredo (os oponentes não veem a sua carga). Armado, a próxima carta ou habilidade que um oponente mirar em você volta dobrada contra ele: quem ia empurrar recua o dobro, quem ia cegar ou parar o tempo perde o dobro, quem ia arrastar ao inferno desce, quem ia roubar perde as cartas para você (a Troca e o Chamado da Fenda só são anulados). Passiva, a Marca da Justiça: quem mira um ataque em outro jogador ganha uma marca (o ataque passa). Com ${MARKS_TO_JUDGE === 1 ? "a marca" : `${MARKS_TO_JUDGE} marcas`}, o próximo ataque dele contra qualquer um vem para você e volta dobrado, se o Veredito estiver armado; se não estiver, ele escapa e as marcas se apagam.`,
@@ -149,15 +166,15 @@ export const ABILITY_TEXT: Readonly<Record<AbilityId, { name: string; descriptio
     description: `Carrega em ${abilityCycle("resurrection")} turnos. Ao usar, escolha até ${RESURRECTION_CARDS} cartas entre as que você já jogou ou descartou: elas voltam para a sua mão, mas viram pó quando saírem dela de novo.`,
     active: "Cartas trazidas de volta",
   },
-  forbiddenSeals: {
-    name: "Escritura dos 4 Selos",
-    description: `Carrega em ${abilityCycle("forbiddenSeals")} turnos. Ao usar, escreva 4 selos em casas até ${SEAL_RANGE} à frente ou atrás; eles se acumulam até alguém pisar. Todos parecem iguais para os outros: Dízimo (rouba a melhor carta), Ruína (volta ${RUIN_PUSH} casas), Silêncio (sem cartas no próximo turno) e Pacto de Sangue (rouba ${BLOOD_PACT_ENERGY} de energia). Sozinho, pisar nos seus selos te recompensa.`,
-    active: "Os selos foram escritos",
+  poisonedContract: {
+    name: "Contrato Envenenado",
+    description: `Passiva, Profecia Sanguínea: você ganha 1 Gota de Tinta no início de cada turno seu e sempre que um oponente joga uma carta. Com ${INK_MAX} gotas, escreva sobre um oponente ${PROPHECY_CLAUSES} cláusulas secretas para o próximo turno dele (dado alto ou baixo, jogar ou não jogar cartas, usar a habilidade, guardá-la carregada, ganhar energia ou cartas, passar por casa com efeito, terminar em casa comum, chegar perto de alguém). Ele só sabe que está sob profecia. Cumprindo 1, perde ${PROPHECY_ENERGY} de energia e ${PROPHECY_CHARGE} de carga para você, e as cartas da mão dele custam +${PROPHECY_SURCHARGE}; cumprindo 2, tudo em dobro. Carrega em ${abilityCycle("poisonedContract")} turnos. Ao usar, dois Pergaminhos Selados iguais entram na mão de um oponente: um é verdadeiro, o outro falso. A cada rodada com eles na mão, 1 carta dele é envenenada (jogada, o efeito vira contra ele). No turno dele, ele pode pagar ${SCROLL_BREAK_ENERGY} de energia para rasgar um: o verdadeiro acaba com o contrato; o falso envenena mais ${FALSE_SCROLL_POISON} cartas e volta.`,
+    active: "O contrato foi assinado",
   },
-  spectralApparitions: {
-    name: "Aparições Espectrais",
-    description: `Carrega em ${abilityCycle("spectralApparitions")} turnos. Ao usar, 2 aparições suas surgem em casas até ${SPECTER_RANGE} à frente ou atrás; elas se acumulam. Quem passar pela da Pilhagem te deixa escolher ${PLUNDER_CARDS} cartas da mão dele; pela da Fome, perde toda a energia para você (o que sobrar adianta sua habilidade). Quem passar por você dissipa todas, até as que ele já tinha passado na mesma jogada. Sozinho, passar pelas suas aparições te recompensa.`,
-    active: "As aparições surgiram",
+  faceTheft: {
+    name: "Roubo de Face",
+    description: `Passiva, Sem Rastro: a cada ${FADE_EVERY} rodadas você some nas sombras por ${FADE_ROUNDS} rodadas. Os rivais não veem seu boneco, a câmera deles não segue seus turnos, suas quedas em armadilhas ficam escondidas e ninguém consegue mirar em você. Carrega em ${abilityCycle("faceTheft")} turnos. Ao usar, escolha um oponente e copie a habilidade dele, já carregada, para usar quando quiser (uma por turno). Você guarda até ${STOLEN_SLOTS}; com duas iguais, pode fundi-las e disparar as duas de uma vez. A sua carga continua subindo enquanto guarda.`,
+    active: "Uma face foi roubada",
   },
   fairyBloom: {
     name: "Florescimento Feérico",
@@ -166,7 +183,7 @@ export const ABILITY_TEXT: Readonly<Record<AbilityId, { name: string; descriptio
   },
   ocularAwakening: {
     name: "Despertar Ocular",
-    description: `Carrega em ${abilityCycle("ocularAwakening")} turnos. Ao usar, escolha: Chamas Eternas (até ${FLAME_TILES} casas de qualquer lugar do caminho pegam fogo negro por ${FLAME_TURNS} rodadas; o oponente que parar numa delas perde ${FLAME_ENERGY} de energia e volta ${FLAME_PUSH} casas; cada fogo apaga depois de queimar ${FLAME_HITS} vezes, e cada vítima dá +1 de carga à sua habilidade) ou Susanoo (por ${ARMOUR_TURNS} rodadas, cartas, habilidades, selos, aparições, armadilhas, maldições e perder a vez não te atingem; só o que ataca por dentro passa: o espinho da armadilha oculta, o fogo negro e a manipulação do tempo).`,
+    description: `Carrega em ${abilityCycle("ocularAwakening")} turnos. Ao usar, escolha: Chamas Eternas (até ${FLAME_TILES} casas de qualquer lugar do caminho pegam fogo negro por ${FLAME_TURNS} rodadas; o oponente que parar numa delas perde ${FLAME_ENERGY} de energia e volta ${FLAME_PUSH} casas; cada fogo apaga depois de queimar ${FLAME_HITS} vezes, e cada vítima dá +1 de carga à sua habilidade) ou Susanoo (por ${ARMOUR_TURNS} rodadas, cartas, habilidades, selos, armadilhas das sombras, armadilhas, maldições e perder a vez não te atingem; só o que ataca por dentro passa: o espinho da armadilha oculta, o fogo negro e a manipulação do tempo).`,
     active: "Os olhos despertaram",
   },
   weeding: {

@@ -82,18 +82,20 @@ export const CHARACTER_GUIDES: Readonly<Record<CharacterId, CharacterGuide>> = {
   },
   scribe: {
     role: "Armadilhas · blefe",
-    style: "Espalha selos que parecem iguais para os outros, cada um com uma punição diferente.",
+    style: "Escreve profecias secretas sobre o próximo turno dos rivais e envenena a mão deles.",
     tips: [
-      "Escreva os selos nas casas por onde os oponentes vão passar logo.",
-      "Os outros não sabem qual selo é qual: o medo também atrapalha.",
+      "Escolha cláusulas que se completam: um rival com pouca energia quase nunca joga carta.",
+      "Os pergaminhos selados são iguais: o rival nunca sabe qual rasgar.",
+      "Cada carta que um rival joga te dá uma gota de tinta.",
     ],
   },
   warden: {
     role: "Armadilhas · roubo",
-    style: "Invoca aparições que roubam cartas e energia de quem passa por elas.",
+    style: "Some nas sombras, rouba a habilidade dos outros e arma armadilhas que só ele vê.",
     tips: [
-      "Para os outros as aparições parecem você mesmo: eles não sabem qual é qual.",
-      "Quem passar por você desfaz as aparições: fique longe da frente da trilha.",
+      "Invisível, ninguém consegue mirar em você: guarde o Roubo de Face para a habilidade mais forte da mesa.",
+      "Duas habilidades roubadas iguais podem ser fundidas e disparadas juntas.",
+      "O Clone Oco engana a mesa: quem mirar nele gasta a carta à toa.",
     ],
   },
   kage: {
@@ -146,14 +148,16 @@ export const CHARACTER_GUIDES: Readonly<Record<CharacterId, CharacterGuide>> = {
     tips: [
       "Passar por cima dos oponentes os empurra para trás de graça.",
       "Ative o Indomável antes de trechos perigosos ou quando todos estiverem mirando em você.",
+      "Os cristais do Soco Sísmico ficam à frente dos rivais: quem tentar passar volta 10 casas.",
     ],
   },
   auric: {
     role: "Suporte · limpeza",
-    style: "Uma onda que varre do caminho à frente os feitiços de todo mundo.",
+    style: "Alaga o caminho: surfa na água, corta o dado de quem cai nela e lava os feitiços dos outros.",
     tips: [
-      "Use a Maré quando o caminho estiver cheio de fogo, neve, selos ou aparições.",
-      "A onda também apaga quem está pegando fogo.",
+      "Alague o caminho logo à frente dos rivais: quem parar na água anda metade e te paga pedágio.",
+      "Com 20 casas alagadas surge o Reino Submerso: você alaga uma casa por turno onde quiser.",
+      "A água apaga o fogo escarlate e o fogo negro.",
     ],
   },
   seraphiel: {

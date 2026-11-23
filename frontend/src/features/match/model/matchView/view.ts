@@ -2,6 +2,8 @@ import type { Inversion, PendingRaid } from "@/game/domain/characters/alchemist/
 import type { AbilityId } from "@/game/domain/abilities/ability";
 import type { GameEvent } from "@/game/domain/core/events";
 import type { MatchStats } from "@/game/domain/stats/matchStats";
+import type { IceCrystal } from "@/game/domain/characters/bjorn/types";
+import type { HellGate } from "@/game/domain/characters/seraphiel/types";
 import type {
   BlackFlame,
   CardInstance,
@@ -39,7 +41,7 @@ export interface RollView {
   total: number;
 }
 
-/** A Shadow Warden's apparition; only its owner is shown its `kind`, others see the Warden himself. */
+/** A Shadow Warden's shadow trap: only its owner sees it (see BoardFx.seesHidden). */
 export interface SpecterView {
   tile: TileId;
   owner: PlayerId;
@@ -99,8 +101,12 @@ export interface MatchView {
   voidScars: readonly VoidScar[];
   /** Tenzai's walls, bonds and breezes (another's breeze only reaches this view in the projected party state). */
   elementals: Elementals;
-  /** A Warden picking the cards their Plunder apparition takes from `victim`. */
-  pendingPlunder: { owner: PlayerId; victim: PlayerId } | null;
+  /** Auric's flooded tiles, there for good. */
+  floodedTiles: readonly TileId[];
+  /** Bjorn's ice crystals. */
+  crystals: readonly IceCrystal[];
+  /** The Fallen Angel's gates into hell. */
+  hellGates: readonly HellGate[];
   /** The Alchemist's graveyard pick, once the playback reaches it. */
   pendingRaid: PendingRaid | null;
   /** The Alchemist's Great Inversion while it lasts (shown from its cast on). */

@@ -6,20 +6,22 @@ import { cardGamble } from "./cardGamble";
 import { fourElements } from "./fourElements";
 import { hellsDrag } from "./hellsDrag";
 import { ocularAwakening } from "./ocularAwakening";
-import { fairyBloom, forbiddenSeals, spectralApparitions, theVoid } from "./placements";
+import { faceTheft } from "./faceTheft";
+import { fairyBloom, theVoid } from "./placements";
+import { poisonedContract } from "./poisonedContract";
 import { timeWarp } from "./timeWarp";
 import type { AbilityFlow } from "./types";
 
 export const ABILITY_FLOWS: Partial<Readonly<Record<AbilityId, AbilityFlow>>> = {
   arrowRain,
   cardGamble,
+  faceTheft,
   fairyBloom,
-  forbiddenSeals,
   fourElements,
   hellsDrag,
   ocularAwakening,
+  poisonedContract,
   resurrection,
-  spectralApparitions,
   theVoid,
   timeWarp,
 };

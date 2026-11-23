@@ -1,5 +1,5 @@
 import type { PointerEvent } from "react";
-import { CARD_CATALOG, cardCost, RARITY_LEVEL, type CardId } from "@/game/domain/cards/catalog";
+import { CARD_CATALOG, instanceCost, RARITY_LEVEL, type CardId } from "@/game/domain/cards/catalog";
 import { cn } from "@/lib/utils";
 import { CARD_PALETTE, CardArt } from "./CardArt";
 import { cardText, EXCLUSIVE_LABEL, FUSED_LABEL, RARITY_LABEL, RELIC_LABEL } from "./cardText";
@@ -9,6 +9,8 @@ const MAX_COST_ORBS = 4;
 
 interface CardViewProps {
   cardId: CardId;
+  /** A prophecy's stars on this copy (see instanceCost). */
+  surcharge?: number;
   /** Three copies fused into one: its fused name and rules, in a fiery frame. */
   fused?: boolean;
   /** Greyed out (not enough energy, card already played…). */
@@ -24,6 +26,7 @@ interface CardViewProps {
 /** Every card above common gets a holographic foil that follows the pointer. */
 export function CardView({
   cardId,
+  surcharge = 0,
   fused = false,
   dimmed = false,
   selected = false,
@@ -35,6 +38,7 @@ export function CardView({
   const stars = RARITY_LEVEL[rarity];
   const palette = CARD_PALETTE[cardId];
   const text = cardText(cardId, fused);
+  const cost = instanceCost({ cardId, surcharge });
 
   return (
     <div
@@ -76,20 +80,22 @@ export function CardView({
           >
             {text.name}
           </span>
-          <span
-            className="mt-0.5 flex shrink-0 items-center gap-0.5"
-            aria-label={`Custa ${cardCost(cardId)} de energia`}
-          >
-            {cardCost(cardId) > MAX_COST_ORBS ? (
+          <span className="mt-0.5 flex shrink-0 items-center gap-0.5" aria-label={`Custa ${cost} de energia`}>
+            {cost > MAX_COST_ORBS || surcharge !== 0 ? (
               // A cost too long for a row of orbs (Troca de Destinos) is one orb and its number.
               <>
-                <span className="text-[10px] leading-none font-black text-amber-200">{cardCost(cardId)}</span>
+                <span
+                  className={cn(
+                    "text-[10px] leading-none font-black",
+                    surcharge > 0 ? "text-rose-300" : surcharge < 0 ? "text-lime-300" : "text-amber-200",
+                  )}
+                >
+                  {cost}
+                </span>
                 <span className="energy-orb size-2.5 rounded-full" />
               </>
             ) : (
-              Array.from({ length: cardCost(cardId) }, (_, i) => (
-                <span key={i} className="energy-orb size-2.5 rounded-full" />
-              ))
+              Array.from({ length: cost }, (_, i) => <span key={i} className="energy-orb size-2.5 rounded-full" />)
             )}
           </span>
         </header>

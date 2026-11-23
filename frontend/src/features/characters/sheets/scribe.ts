@@ -7,7 +7,7 @@ export const scribe = {
   color: "#d946ef",
   model: model("scribe"),
   chair: "scribeThrone",
-  ability: "forbiddenSeals",
+  ability: "poisonedContract",
   playable: true,
   shieldColor: "#d946ef",
   // His intro: he writes from 0.7 s to 3.3 s, throws his arms up at 4.4 s and lowers them at 7.15 s.

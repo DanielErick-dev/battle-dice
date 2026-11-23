@@ -1,6 +1,6 @@
 import { cardBlocker, type CardTable } from "@/game/domain/cards/blocker";
 import { cardTargets } from "@/game/domain/cards/choice";
-import { CARD_CATALOG, cardCost } from "@/game/domain/cards/catalog";
+import { CARD_CATALOG, instanceCost } from "@/game/domain/cards/catalog";
 import type { CardInstance, Element, Player } from "@/game/domain/types";
 import { exchangeSource } from "@/game/domain/characters/tenzai/cards";
 import { ELEMENTS } from "@/game/domain/characters/tenzai/types";
@@ -30,11 +30,13 @@ export function cardBlockReason(context: CardPlayContext, card: CardInstance): s
   const { table, player, canPlay, cardsLeft } = context;
   if (cardsLeft === 0) return "Você já usou as cartas deste turno";
   if (!canPlay) return "Aguarde sua vez";
-  switch (cardBlocker(table, player, card.cardId)) {
+  switch (cardBlocker(table, player, card.cardId, card.surcharge)) {
+    case "SEALED_SCROLL":
+      return "Pergaminho selado: não dá para jogar, só rasgar";
     case "SILENCED":
       return "Silenciado por um selo: sem cartas neste turno";
     case "NOT_ENOUGH_ENERGY":
-      return `Energia insuficiente: precisa de ${cardCost(card.cardId)}, você tem ${player.energy}`;
+      return `Energia insuficiente: precisa de ${instanceCost(card)}, você tem ${player.energy}`;
     case "ALREADY_SHIELDED":
       return "O Escudo Arcano já está ativo";
     case "DICE_BOOST_ACTIVE":

@@ -3,15 +3,13 @@ import { CLASSIC_BOARD } from "@/game/domain/board/presets";
 import { createGame } from "@/game/domain/core/engine";
 import { freezableTiles } from "@/game/domain/characters/fairy/winter";
 import { flammableTiles } from "@/game/domain/characters/kage/flames";
-import { sealableTiles } from "@/game/domain/characters/scribe/seals";
-import { hauntableTiles } from "@/game/domain/characters/warden/specters";
 import { harmGround, seizableTiles, spellGround } from "@/game/domain/characters/zarek/ground";
 import type { VoidItem } from "@/game/domain/characters/zarek/types";
 import type { Player } from "@/game/domain/types";
 import type { MatchStore } from "../../model/matchStore";
 import { createInitialView, type MatchView } from "../../model/matchView";
-import { FLAME_STEPS, FROST_STEPS, SEAL_STEPS, SPECTER_STEPS, VOID_SEIZE_STEP } from "../placementText";
-import { fairyBloom, forbiddenSeals, placementOf, spectralApparitions, theVoid } from "./placements";
+import { FLAME_STEPS, FROST_STEPS, FLOOD_STEP, VOID_SEIZE_STEP } from "../placementText";
+import { fairyBloom, placementOf, theVoid } from "./placements";
 import type { AbilityScene } from "./types";
 import { itemAt } from "@/features/shared/collections/items";
 
@@ -36,42 +34,12 @@ function fakeStore() {
 }
 
 describe("placementOf", () => {
-  it("seals: tiles near the scribe, sent as sealTiles", () => {
-    const scene = sceneWith();
-    const spec = placementOf("seals", scene);
-    expect(spec.steps).toBe(SEAL_STEPS);
-    expect(spec.cursor).toBe("seals");
-    expect(spec.tiles).toEqual(sealableTiles(scene.board, 5, []));
-    expect(spec.tiles.length).toBeGreaterThan(0);
-
-    const { store, activateAbility } = fakeStore();
-    spec.send(store, [3, 6]);
-    expect(activateAbility).toHaveBeenCalledWith({ sealTiles: [3, 6] });
-  });
-
-  it("seals: skips tiles already sealed or haunted", () => {
-    const free = placementOf("seals", sceneWith()).tiles;
-    const [sealed, haunted] = free;
-    const scene = sceneWith({
-      view: {
-        seals: [{ tile: sealed, owner: "p2", kind: "ruin" }] as unknown as MatchView["seals"],
-        specters: [{ tile: haunted, owner: "p2", kind: "plunder" }] as unknown as MatchView["specters"],
-      },
-    });
-    const tiles = placementOf("seals", scene).tiles;
-    expect(tiles).not.toContain(sealed);
-    expect(tiles).not.toContain(haunted);
-  });
-
-  it("specters: tiles in the warden's range, sent as specterTiles", () => {
-    const scene = sceneWith();
-    const spec = placementOf("specters", scene);
-    expect(spec.steps).toBe(SPECTER_STEPS);
-    expect(spec.tiles).toEqual(hauntableTiles(scene.board, 5, []));
-
-    const { store, activateAbility } = fakeStore();
-    spec.send(store, [7]);
-    expect(activateAbility).toHaveBeenCalledWith({ specterTiles: [7] });
+  it("flood: dry main-path tiles, sent as a flood", () => {
+    const scene = sceneWith({ view: { floodedTiles: [4] } });
+    const spec = placementOf("flood", scene);
+    expect(spec.steps).toEqual([FLOOD_STEP]);
+    expect(spec.tiles).not.toContain(4);
+    expect(spec.tiles).toContain(6);
   });
 
   it("flames: free main tiles, sent with the flames power", () => {
@@ -154,8 +122,6 @@ describe("placement flows", () => {
   it("start straight on the board", () => {
     const scene = sceneWith();
     expect(theVoid.start(scene)).toBe("seize");
-    expect(forbiddenSeals.start(scene)).toBe("seals");
-    expect(spectralApparitions.start(scene)).toBe("specters");
   });
 
   it("fairy bloom picks ice only once Eternal Winter has begun", () => {

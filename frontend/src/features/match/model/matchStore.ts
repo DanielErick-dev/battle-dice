@@ -2,6 +2,7 @@ import type { CardChoice } from "@/game/domain/cards/choice";
 import type { GameClient, GameUpdate } from "@/game/application/gameClient";
 import type { CardId } from "@/game/domain/cards/catalog";
 import type { GameErrorCode } from "@/game/domain/core/errors";
+import type { Clause } from "@/game/domain/characters/scribe/types";
 import type { GameCommand } from "@/game/domain/core/commands";
 import type { PlayerId } from "@/game/domain/core/ids";
 import type { Board, TimedBlessing } from "@/game/domain/types";
@@ -38,11 +39,8 @@ const ERROR_MESSAGES: Record<GameErrorCode, string> = {
   TOO_MANY_CARDS: "Escolha menos cartas.",
   INVALID_SEALS: "Escolha 4 casas diferentes dentro do alcance.",
   SILENCED: "Você está silenciado: não pode jogar cartas.",
-  INVALID_SPECTERS: "Escolha 2 casas diferentes dentro do alcance.",
   INVALID_FLAMES: "Escolha até 3 casas diferentes do caminho.",
   INVALID_FROST: "Escolha até 2 casas diferentes que ainda não congelaram.",
-  PLUNDER_PENDING: "Aguarde o Guardião escolher as cartas.",
-  NO_PLUNDER_PENDING: "Não há cartas para pilhar agora.",
   CANNOT_FUSE: "Você precisa de 3 cartas iguais que se fundem.",
   GRACE_PENDING: "Escolha primeiro a sua dádiva do céu.",
   NO_GRACE_PENDING: "Não há dádiva do céu para escolher.",
@@ -75,6 +73,21 @@ const ERROR_MESSAGES: Record<GameErrorCode, string> = {
   INVALID_WALL: "A muralha só sobe numa casa livre perto de alguém.",
   NO_TARGET_AHEAD: "Não há oponente à frente para prender.",
   NO_CREATION: "Você precisa de uma muralha, laço ou brisa em jogo.",
+  STOLEN_SLOTS_FULL: "Você já guarda o máximo de habilidades roubadas: use uma antes.",
+  NO_STOLEN_ABILITY: "Você não guarda nenhuma habilidade roubada.",
+  STOLEN_ALREADY_USED: "Você já usou uma habilidade roubada neste turno.",
+  CLONE_ALREADY_UP: "Seu Clone Oco já está em campo.",
+  NOT_SUBMERGED: "O Reino Submerso ainda não emergiu.",
+  ALREADY_FLOODED: "Você já alagou uma casa neste turno.",
+  INVALID_FLOOD: "Essa casa não pode ser alagada.",
+  NO_WATER_AHEAD: "Você precisa estar numa casa alagada, com outra à frente.",
+  INK_NOT_FULL: "A tinta ainda não encheu: a profecia precisa de 4 gotas.",
+  INVALID_CLAUSES: "Escolha as cláusulas da profecia, sem repetir.",
+  NOT_A_SCROLL: "Essa carta não é um pergaminho selado.",
+  SEALED_SCROLL: "Pergaminho selado: não dá para jogar nem descartar, só rasgar.",
+  NO_ECHO: "O Eco Celestial ainda não despertou.",
+  INVALID_ECHO: "Escolha uma bênção ativa ou uma carta do Céu da sua mão.",
+  NO_HEAVEN_AHEAD: "Não há casa do Céu à frente.",
 };
 
 export interface MatchStoreOptions {
@@ -208,16 +221,44 @@ export class MatchStore {
     this.dispatch({ type: "activateAbility", playerId: this.view.activePlayerId, ...choice });
   };
 
+  /** The Shadow Warden fires the stolen ability in `slot` (both alike when `fuse`) with its own choice. */
+  useStolenAbility = (
+    slot: number,
+    fuse: boolean,
+    choice: Omit<Extract<GameCommand, { type: "activateAbility" }>, "type" | "playerId"> = {},
+  ): void => {
+    if (!this.view || !canRoll(this.view)) return;
+    this.dispatch({ type: "useStolenAbility", playerId: this.view.activePlayerId, slot, fuse, ...choice });
+  };
+
+  /** Tears up a Sealed Scroll from the active player's hand. */
+  breakScroll = (cardUid: string): void => {
+    if (!this.view || !canRoll(this.view)) return;
+    this.dispatch({ type: "breakScroll", playerId: this.view.activePlayerId, cardUid });
+  };
+
+  /** The Scribe's Blood Prophecy, from full ink. */
+  writeProphecy = (targetId: string, clauses: readonly Clause[]): void => {
+    if (!this.view || !canRoll(this.view)) return;
+    this.dispatch({ type: "writeProphecy", playerId: this.view.activePlayerId, targetId, clauses });
+  };
+
+  /** Seraphiel's Celestial Echo: a heaven card copied or a blessing doubled. */
+  echoBlessing = (pick: { cardUid?: string; blessing?: TimedBlessing }): void => {
+    if (!this.view || !canRoll(this.view)) return;
+    this.dispatch({ type: "echoBlessing", playerId: this.view.activePlayerId, ...pick });
+  };
+
+  /** Auric in the Sunken Kingdom floods `tile` at will. */
+  floodTile = (tile: number): void => {
+    if (!this.view || !canRoll(this.view)) return;
+    this.dispatch({ type: "floodTile", playerId: this.view.activePlayerId, tile });
+  };
+
   /** Sets down the Void's `index`th item: after `tile` for a harm (a new rift), on it for a spell. */
   placeVoid = (index: number, tile: number, doubled = false): void => {
     if (!this.view || !canRoll(this.view)) return;
     this.dispatch({ type: "placeVoid", playerId: this.view.activePlayerId, index, tile, doubled });
-  };
-
-  plunderCards = (cardUids: readonly string[]): void => {
-    const pending = this.view?.pendingPlunder;
-    if (!pending || this.view?.isAnimating) return;
-    this.dispatch({ type: "plunderCards", playerId: pending.owner, cardUids });
   };
 
   raidGraveyard = (cardUids: readonly string[]): void => {

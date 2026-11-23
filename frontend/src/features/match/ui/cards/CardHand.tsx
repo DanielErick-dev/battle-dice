@@ -5,7 +5,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { CardTable } from "@/game/domain/cards/blocker";
 import type { CardChoice } from "@/game/domain/cards/choice";
-import { CARD_CATALOG, cardCost, type CardId } from "@/game/domain/cards/catalog";
+import { CARD_CATALOG, instanceCost, type CardId } from "@/game/domain/cards/catalog";
+import { SCROLL_BREAK_ENERGY } from "@/game/domain/characters/scribe/contract";
+import { HIDDEN } from "@/game/domain/core/hidden";
+import type { Clause } from "@/game/domain/characters/scribe/types";
 import { HAND_LIMIT, SACRIFICE_ENERGY } from "@/game/domain/cards/hand";
 import { DICE_SIDES } from "@/game/domain/core/dice";
 import { FUSION_COPIES, fusibleInHand } from "@/game/domain/cards/fusion";
@@ -15,6 +18,8 @@ import { CardBack } from "./CardBack";
 import { cardBlockReason, cardTargetsFor, exchangeElements } from "./cardBlockReason";
 import { ELEMENT_NAME } from "../hud/effectCopy/tenzai";
 import { CardChoicePicker } from "./CardChoicePicker";
+import { ClausePicker } from "./ClausePicker";
+import { BlessingPicker } from "./BlessingPicker";
 import { CardView } from "./CardView";
 import { CorruptedCard, corruptedSlots } from "./CorruptedCard";
 import { CARD_TEXT, cardText } from "./cardText";
@@ -36,6 +41,8 @@ interface CardHandProps {
   onFuse: ((cardId: CardId) => void) | null;
   /** Gives up SACRIFICE_ENERGY for a card off the deck; null when it isn't their moment. */
   onSacrifice: (() => void) | null;
+  /** Tears up one of the Sealed Scrolls in hand; null when it isn't their moment. */
+  onBreakScroll?: ((cardUid: string) => void) | null;
   /** Extra player status shown under the energy (the character's ability). */
   status?: ReactNode;
 }
@@ -51,6 +58,7 @@ export function CardHand({
   onPlay,
   onFuse,
   onSacrifice,
+  onBreakScroll = null,
   status,
 }: CardHandProps) {
   const canSacrifice =
@@ -75,6 +83,10 @@ export function CardHand({
   }, [selectedUid]);
   /** A card that burns others to be played, waiting for the cards to burn (its target already picked, if any). */
   const [burning, setBurning] = useState<{ card: CardInstance; targetId?: string } | null>(null);
+  /** A Scribe's card waiting on the prophecy clauses it writes (its target already picked, if any). */
+  const [clausing, setClausing] = useState<{ card: CardInstance; targetId?: string } | null>(null);
+  /** Seraph's Judgment waiting on the blessings it gives twice. */
+  const [blessing, setBlessing] = useState<CardInstance | null>(null);
 
   const playContext = { table, player, players, canPlay, cardsLeft };
   const blockedReason = (card: CardInstance) => cardBlockReason(playContext, card);
@@ -82,6 +94,17 @@ export function CardHand({
 
   const play = (card: CardInstance, choice: CardChoice = {}) => {
     setSelectedUid(null);
+    if (CARD_CATALOG[card.cardId].blessingPicks && !choice.blessings) {
+      setBlessing(card);
+      return;
+    }
+    setBlessing(null);
+    const clauses = CARD_CATALOG[card.cardId].clauses;
+    if (clauses && !choice.clauses) {
+      setClausing({ card, targetId: choice.targetId });
+      return;
+    }
+    setClausing(null);
     // Burning others to play it: the cards to burn are picked first, on the same screen as an overfull hand's discard.
     if (CARD_CATALOG[card.cardId].sacrifices && !choice.sacrificeUids) {
       setBurning({ card, targetId: choice.targetId });
@@ -198,6 +221,29 @@ export function CardHand({
           document.body,
         )}
 
+      {blessing &&
+        createPortal(
+          <BlessingPicker
+            title={cardText(blessing.cardId).name}
+            count={CARD_CATALOG[blessing.cardId].blessingPicks ?? 2}
+            onPick={(blessings) => play(blessing, { blessings })}
+            onCancel={() => setBlessing(null)}
+          />,
+          document.body,
+        )}
+      {clausing &&
+        createPortal(
+          <ClausePicker
+            title={cardText(clausing.card.cardId).name}
+            subtitle="Escolha as cláusulas secretas da profecia."
+            count={CARD_CATALOG[clausing.card.cardId].clauses ?? 2}
+            taken={clausing.targetId ? clausesOn(players, clausing.targetId) : []}
+            onPick={(clauses) => play(clausing.card, { targetId: clausing.targetId, clauses })}
+            onCancel={() => setClausing(null)}
+          />,
+          document.body,
+        )}
+
       <ul className="flex flex-col items-end">
         {player.hand.length === 0 && corruptedAt(-1)}
         {player.hand.map((card, index) => {
@@ -236,12 +282,23 @@ export function CardHand({
                   <CardView
                     cardId={card.cardId}
                     fused={card.fused}
+                    surcharge={card.surcharge}
                     dimmed={reason !== null}
                     // Blacked out or silenced, the whole hand is dead for now: greyed right down, not just toned.
                     className={handLocked ? "brightness-[0.45] grayscale-[0.7]" : undefined}
                     selected={isSelected}
                     expanded={isFocused}
                   />
+                  {card.poisoned && (
+                    <span
+                      title="Envenenada: jogada, o efeito vira contra você"
+                      className="pointer-events-none absolute inset-0 rounded-xl shadow-[0_0_18px_4px_rgba(132,204,22,0.55)] ring-2 ring-lime-400/80"
+                    >
+                      <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-lime-600 px-2 py-0.5 text-[9px] font-black tracking-wider whitespace-nowrap text-white uppercase shadow">
+                        Envenenada
+                      </span>
+                    </span>
+                  )}
                   {/* Brought back by Resurrection: a ghostly teal glow, and a warning it won't come back again. */}
                   {card.risen && (
                     <span
@@ -262,6 +319,15 @@ export function CardHand({
                   opponents={targetsFor(card)}
                   elements={card.cardId === "elementalExchange" ? exchangeElements(playContext) : []}
                   onPlay={(choice) => play(card, choice)}
+                  onBreakScroll={
+                    card.scroll && onBreakScroll
+                      ? () => {
+                          setSelectedUid(null);
+                          onBreakScroll(card.uid);
+                        }
+                      : null
+                  }
+                  energy={player.energy}
                   onClose={() => setSelectedUid(null)}
                 />
               )}
@@ -281,6 +347,9 @@ interface CardActionProps {
   /** The Elemental Exchange: what it may turn into. */
   elements: readonly Element[];
   onPlay: (choice: CardChoice) => void;
+  /** A Sealed Scroll: tears it up; null when it isn't the player's moment. */
+  onBreakScroll: (() => void) | null;
+  energy: number;
   onClose: () => void;
 }
 
@@ -288,7 +357,7 @@ interface CardActionProps {
  * Beside the pulled-out card, where it stays in view: why it can't be played, the choice it
  * needs, or a reminder that a second click plays it.
  */
-function CardAction({ card, reason, opponents, elements, onPlay, onClose }: CardActionProps) {
+function CardAction({ card, reason, opponents, elements, onPlay, onBreakScroll, energy, onClose }: CardActionProps) {
   const definition = CARD_CATALOG[card.cardId];
   const button =
     "rounded-lg bg-orange-600 px-3 py-2 text-xs font-black tracking-wider text-white uppercase transition hover:bg-orange-500 active:scale-95";
@@ -303,7 +372,21 @@ function CardAction({ card, reason, opponents, elements, onPlay, onClose }: Card
       >
         ×
       </button>
-      {reason ? (
+      {card.scroll ? (
+        <>
+          <p className="pr-3 text-[11px] text-zinc-300">
+            Um dos dois é falso. Rasgar custa {SCROLL_BREAK_ENERGY} de energia.
+          </p>
+          <button
+            type="button"
+            disabled={!onBreakScroll || energy < SCROLL_BREAK_ENERGY}
+            onClick={() => onBreakScroll?.()}
+            className={cn(button, "bg-lime-700 hover:bg-lime-600 disabled:opacity-40")}
+          >
+            Rasgar · {SCROLL_BREAK_ENERGY} de energia
+          </button>
+        </>
+      ) : reason ? (
         <p className="pr-3 text-xs font-semibold text-zinc-300">{reason}</p>
       ) : elements.length > 0 ? (
         <>
@@ -343,7 +426,7 @@ function CardAction({ card, reason, opponents, elements, onPlay, onClose }: Card
         <>
           <p className="pr-3 text-[11px] text-zinc-300">Clique na carta de novo para usar, ou aqui:</p>
           <button type="button" onClick={() => onPlay({})} className={button}>
-            Usar · {cardCost(card.cardId)} de energia
+            Usar · {instanceCost(card)} de energia
           </button>
         </>
       )}
@@ -375,4 +458,10 @@ function DeckPile({ count }: { count: number }) {
       </span>
     </div>
   );
+}
+
+/** The clauses already on `targetId`'s prophecy that this screen can read (its writer's). */
+function clausesOn(players: readonly Player[], targetId: string): Clause[] {
+  const prophecy = players.find((player) => player.id === targetId)?.prophecy;
+  return (prophecy?.clauses ?? []).filter((clause): clause is Clause => clause !== HIDDEN);
 }

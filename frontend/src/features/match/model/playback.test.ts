@@ -1,3 +1,4 @@
+import { HIDDEN } from "@/game/domain/core/hidden";
 import { describe, expect, it } from "vitest";
 import { CLASSIC_BOARD } from "@/game/domain/board/presets";
 import { createGame } from "@/game/domain/core/engine";
@@ -170,50 +171,42 @@ describe("playback of rule events", () => {
     expect(steps[1]?.fx.drawing).toBeNull();
   });
 
-  it("puts written seals on the board as scrolls, and breaks one open with its banner", () => {
-    const [written] = replay(initial(), { type: "sealsWritten", playerId: "p1", tiles: [3, 5, 7, 9] });
-    expect(written?.seals).toEqual(
-      [3, 5, 7, 9].map((tile, index) => ({
-        tile,
-        owner: "p1",
-        kind: ["tithe", "ruin", "silence", "bloodPact"][index],
-      })),
-    );
-    const [broken] = replay(written, {
-      type: "sealBroken",
-      playerId: "p1",
-      owner: "p1",
-      tile: 5,
-      kind: "bloodPact",
-      energyLost: 0,
-      energyGained: 2,
-    });
-    expect(broken?.seals.map((seal) => seal.tile)).toEqual([3, 7, 9]);
-    expect(broken?.effect).toMatchObject({ kind: "seal", seal: { kind: "bloodPact", energyGained: 2 } });
-    expect(broken?.players[0]?.energy).toBe((written?.players[0]?.energy ?? NaN) + 2);
+  it("puts written seals on the board with their kinds hidden, and breaks one open with its banner", () => {
+    const [written] = replay(initial(), { type: "sealsWritten", playerId: "p1", tiles: [3, 9] });
+    expect(written?.seals).toEqual([3, 9].map((tile) => ({ tile, owner: "p1", kind: HIDDEN })));
+    const [broken] = replay(written, { type: "sealBroken", playerId: "p2", owner: "p1", tile: 3, kind: "ash" });
+    expect(broken?.seals.map((seal) => seal.tile)).toEqual([9]);
+    expect(broken?.effect).toMatchObject({ kind: "seal", seal: { kind: "ash" } });
   });
 
-  it("shows apparitions as they're summoned, and drops them when struck or dispelled", () => {
-    const [summoned] = replay(initial(), { type: "spectersSummoned", playerId: "p1", tiles: [4, 8] });
-    expect(summoned?.specters).toEqual([
-      { tile: 4, owner: "p1", kind: "plunder" },
-      { tile: 8, owner: "p1", kind: "hunger" },
+  it("shows shadow traps as they're planted, and drops them when struck", () => {
+    const [planted] = replay(initial(), { type: "spectersSummoned", playerId: "p1", kind: "shadow", tiles: [4, 8] });
+    expect(planted?.specters).toEqual([
+      { tile: 4, owner: "p1", kind: "shadow" },
+      { tile: 8, owner: "p1", kind: "shadow" },
     ]);
-    const [struck] = replay(summoned, {
+    const [struck] = replay(planted, {
       type: "specterStruck",
-      playerId: "p1",
+      playerId: "p2",
       owner: "p1",
       tile: 8,
-      kind: "hunger",
-      energyTaken: 0,
-      energyGained: 3,
+      kind: "shadow",
+      energyTaken: 3,
       chargeGained: 0,
     });
-    expect(struck?.specters).toEqual([{ tile: 4, owner: "p1", kind: "plunder" }]);
-    expect(struck?.effect).toMatchObject({ kind: "specter", specter: { kind: "hunger", energyGained: 3 } });
-    const [dispelled] = replay(struck, { type: "spectersDispelled", playerId: "p1", owner: "p1", tiles: [4] });
-    expect(dispelled?.specters).toEqual([]);
-    expect(dispelled?.effect).toMatchObject({ kind: "specter", specter: { kind: null } });
+    expect(struck?.specters).toEqual([{ tile: 4, owner: "p1", kind: "shadow" }]);
+    expect(struck?.effect).toMatchObject({ kind: "specter", specter: { kind: "shadow", energyTaken: 3 } });
+  });
+
+  it("keeps the flooded tiles once the water has rolled over them", () => {
+    const [, settled] = replay(initial(), {
+      type: "tilesFlooded",
+      playerId: "p1",
+      tiles: [5, 6],
+      cleansed: [],
+      energy: 0,
+    });
+    expect(settled?.floodedTiles).toEqual([5, 6]);
   });
 
   it("counts a lost turn as soon as the player lands on it, so they sit down while still in view", () => {

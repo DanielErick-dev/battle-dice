@@ -1,4 +1,6 @@
 import { useTurnState } from "@/lib/useTurnState";
+import type { AbilityId } from "@/game/domain/abilities/ability";
+import { stolenBlocker } from "@/game/domain/characters/warden/faceTheft";
 import type { Board, Player, TileId } from "@/game/domain/types";
 import type { MatchStore } from "../../model/matchStore";
 import type { MatchView, ViewerControls } from "../../model/matchView";
@@ -26,29 +28,56 @@ export function useAbilityUse(
     setPicked([]);
   };
   const undoPick = () => setPicked((current) => current.slice(0, -1));
-  const ability = activePlayer?.ability ?? null;
+  /** The Shadow Warden firing a stolen ability rather than his own: its slot, and whether a pair is fused. */
+  const [stolen, setStolen] = useTurnState<{ slot: number; fuse: boolean } | null>(null, view.activePlayerId);
+  const stolenAbility = stolen ? activePlayer?.warden.stolen[stolen.slot] : undefined;
+  const ability = stolenAbility ?? activePlayer?.ability ?? null;
   const flow = ability ? ABILITY_FLOWS[ability] : undefined;
   const scene: AbilityScene | null = activePlayer ? { board, view, player: activePlayer } : null;
+  const fire = (choice?: Parameters<MatchStore["activateAbility"]>[0]) => {
+    if (stolen) store.useStolenAbility(stolen.slot, stolen.fuse, choice);
+    else store.activateAbility(choice);
+    setStolen(null);
+  };
   const abilityCtx: AbilityContext | null = scene && {
     ...scene,
     use: (choice) => {
       setChoosing(false);
-      store.activateAbility(choice);
+      fire(choice);
     },
     place: (placement) => {
       setChoosing(false);
       setPlacing(placement);
     },
-    cancel: () => setChoosing(false),
+    cancel: () => {
+      setChoosing(false);
+      setStolen(null);
+    },
   };
-  const activateAbility = () => {
-    const first = scene && flow ? flow.start(scene) : null;
+  const start = (ability: AbilityId | null | undefined, fireNow: () => void) => {
+    const next = ability ? ABILITY_FLOWS[ability] : undefined;
+    const first = scene && next ? next.start(scene) : null;
     if (first === "picker") setChoosing(true);
     else if (first) setPlacing(first);
-    else store.activateAbility();
+    else fireNow();
   };
-  // Setting the Void's things down needs no charge, only the player's moment to act.
-  const canPlace = placing !== null && (typeof placing === "object" ? controls.canRoll : controls.canActivateAbility);
+  const activateAbility = () => start(activePlayer?.ability, () => store.activateAbility());
+  const fireStolen = (slot: number, fuse: boolean) => {
+    const picked = activePlayer?.warden.stolen[slot];
+    setStolen({ slot, fuse });
+    start(picked, () => {
+      store.useStolenAbility(slot, fuse);
+      setStolen(null);
+    });
+  };
+  // Setting the Void's things down and flooding at will need no charge, only the player's moment to act.
+  const free = typeof placing === "object" || placing === "flood";
+  // A stolen ability answers to its own slot, not to his Face Theft's charge.
+  const canFire =
+    stolen && activePlayer
+      ? controls.canRoll && stolenBlocker(activePlayer, stolen.slot, stolen.fuse) === null
+      : controls.canActivateAbility;
+  const canPlace = placing !== null && (free ? controls.canRoll : canFire);
   const placement = placing && scene && canPlace ? placementOf(placing, scene) : null;
   const picking: BoardPicking | null = placement && {
     tiles: new Set(
@@ -62,7 +91,11 @@ export function useAbilityUse(
     cursor: placement.cursor,
   };
   const releaseVoidItem = (release: number, doubled: boolean) => setPlacing({ release, doubled });
+  const floodAtWill = () => setPlacing("flood");
   return {
+    canFire,
+    fireStolen,
+    floodAtWill,
     choosing,
     AbilityPicker: flow?.Picker,
     abilityCtx,

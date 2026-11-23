@@ -13,14 +13,7 @@ export const AIM_WARDS: Readonly<Record<AimWard | "away", string>> = {
 
 /** Abilities, and those that need no more than one line. */
 export const abilitiesLines: LogLines<
-  | "abilityReady"
-  | "abilityUsed"
-  | "abilityBlocked"
-  | "levitatedOver"
-  | "boardCleansed"
-  | "timeBent"
-  | "armourRaised"
-  | "armourHeld"
+  "abilityReady" | "abilityUsed" | "abilityBlocked" | "levitatedOver" | "timeBent" | "armourRaised" | "armourHeld"
 > = {
   abilityReady: (event, { who, line }) => {
     // The Silent Verdict arms in secret.
@@ -36,8 +29,6 @@ export const abilitiesLines: LogLines<
     ),
   levitatedOver: (event, { who, line }) =>
     line(event.playerId, `${who(event.playerId)} flutuou por cima de uma armadilha`),
-  boardCleansed: (event, { who, line }) =>
-    line(event.playerId, `${who(event.playerId)} limpou ${plural(event.tiles.length, "casa", "casas")} à frente`),
   timeBent: (event, { who, line }) =>
     line(
       event.playerId,

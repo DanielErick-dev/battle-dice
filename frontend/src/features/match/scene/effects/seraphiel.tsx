@@ -1,5 +1,5 @@
 /** Seraphiel: the Fall, heaven's chains and Hell's Drag. */
-import { TILE_HEIGHT, type Vec3 } from "@/features/shared/board/boardLayout";
+import { TILE_HEIGHT, TILE_SIZE, type Vec3 } from "@/features/shared/board/boardLayout";
 import { DivineChains } from "@/features/characters/seraphiel/DivineChains";
 import { EFFECT_SCALE } from "@/features/characters/core/figure";
 import { HellHand } from "@/features/characters/seraphiel/HellHand";
@@ -27,4 +27,23 @@ export function HellsDrag({ fx: { view, layout } }: { fx: BoardFx }) {
       <HellHand groundY={ground[1]} />
     </group>
   );
+}
+
+/** The Fallen Angel's gates into hell: a burning ring sunk into each tile. */
+export function HellGates({ fx: { view, layout } }: { fx: BoardFx }) {
+  return view.hellGates.map(({ tile }) => {
+    const [x, y, z] = layout.position(tile);
+    return (
+      <group key={`gate${tile}`} position={[x, y + TILE_HEIGHT / 2 + 0.03, z]} rotation-x={-Math.PI / 2}>
+        <mesh>
+          <circleGeometry args={[TILE_SIZE * 0.36, 32]} />
+          <meshBasicMaterial color="#1a0303" transparent opacity={0.9} depthWrite={false} />
+        </mesh>
+        <mesh>
+          <ringGeometry args={[TILE_SIZE * 0.34, TILE_SIZE * 0.42, 40]} />
+          <meshBasicMaterial color="#ff3b1f" toneMapped={false} transparent opacity={0.95} depthWrite={false} />
+        </mesh>
+      </group>
+    );
+  });
 }

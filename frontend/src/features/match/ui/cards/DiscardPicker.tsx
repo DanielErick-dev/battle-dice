@@ -35,9 +35,11 @@ export function DiscardPicker({ hand, drawn, onDiscard }: DiscardPickerProps) {
               )}
               <button
                 type="button"
+                disabled={card.scroll !== undefined}
+                title={card.scroll ? "Pergaminho selado: só sai da mão rasgado" : undefined}
                 onClick={() => onDiscard(card.uid)}
                 aria-label={`Descartar ${CARD_TEXT[card.cardId].name}`}
-                className="group block w-full rounded-xl transition hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-red-400"
+                className="group block w-full rounded-xl transition hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-red-400 disabled:pointer-events-none disabled:opacity-40"
               >
                 <CardView cardId={card.cardId} fused={card.fused} />
                 <span className="mt-2 block rounded-lg bg-red-600/80 py-1.5 text-center text-[11px] font-black tracking-wider text-white uppercase opacity-70 transition group-hover:opacity-100">

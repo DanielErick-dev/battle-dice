@@ -1,7 +1,6 @@
 import { freezableTiles, frozenTiles } from "@/game/domain/characters/fairy/winter";
 import { flammableTiles } from "@/game/domain/characters/kage/flames";
-import { sealableTiles, sealedTiles } from "@/game/domain/characters/scribe/seals";
-import { hauntableTiles, takenForSpecters } from "@/game/domain/characters/warden/specters";
+import { floodable } from "@/game/domain/characters/auric/tide";
 import type { TileId } from "@/game/domain/types";
 import { wallableTiles } from "@/game/domain/characters/tenzai/elements";
 import { harmGround, seizableTiles, spellGround } from "@/game/domain/characters/zarek/ground";
@@ -11,8 +10,7 @@ import { isVoidHarm, voidItemName } from "../voidText";
 import {
   FLAME_STEPS,
   FROST_STEPS,
-  SEAL_STEPS,
-  SPECTER_STEPS,
+  FLOOD_STEP,
   VOID_SEIZE_STEP,
   WALL_STEP,
   voidReleaseStep,
@@ -43,28 +41,19 @@ export function placementOf(placement: Placement, scene: AbilityScene): Placemen
   const { board, view, player } = scene;
   if (typeof placement === "object") return releaseOf(placement, scene);
   switch (placement) {
-    case "seals":
+    case "flood":
       return {
-        title: "Escritura dos 4 Selos",
-        tone: "text-fuchsia-300",
-        steps: SEAL_STEPS,
-        tiles: sealableTiles(board, player.position, [
-          ...sealedTiles(view.seals),
-          ...view.specters.map((specter) => specter.tile),
-        ]),
-        confirmLabel: "Escrever selos",
-        cursor: "seals",
-        send: activating((sealTiles) => ({ sealTiles })),
-      };
-    case "specters":
-      return {
-        title: "Aparições Espectrais",
-        tone: "text-sky-300",
-        steps: SPECTER_STEPS,
-        tiles: hauntableTiles(board, player.position, takenForSpecters(view.seals, view.specters)),
-        confirmLabel: "Invocar aparições",
-        cursor: "specters",
-        send: activating((specterTiles) => ({ specterTiles })),
+        title: "Reino Submerso",
+        tone: "text-cyan-300",
+        steps: [FLOOD_STEP],
+        tiles: board.tiles
+          .map(({ id }) => id)
+          .filter((tile) => floodable(board, tile) && !view.floodedTiles.includes(tile)),
+        confirmLabel: "Alagar casa",
+        cursor: "flood",
+        send: (store, [tile]) => {
+          if (tile !== undefined) store.floodTile(tile);
+        },
       };
     case "flames":
       return {
@@ -144,9 +133,3 @@ export const theVoid: AbilityFlow = { start: () => "seize" };
 
 /** Florescimento Feérico: snow on the harm ahead; once Eternal Winter has begun, ice on tiles she picks. */
 export const fairyBloom: AbilityFlow = { start: ({ view }) => (view.winter ? "frost" : null) };
-
-/** Escritura dos 4 Selos: the scribe picks a tile for each seal. */
-export const forbiddenSeals: AbilityFlow = { start: () => "seals" };
-
-/** Aparições Espectrais: the warden picks a tile for each apparition. */
-export const spectralApparitions: AbilityFlow = { start: () => "specters" };

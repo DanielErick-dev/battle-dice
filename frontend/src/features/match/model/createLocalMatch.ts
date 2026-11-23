@@ -1,3 +1,4 @@
+import { DEFAULT_TIMINGS, quickTimings } from "@/features/shared/config";
 import { LocalGameClient } from "@/game/application/localGameClient";
 import type { MatchRecording } from "@/game/application/replayGameClient";
 import { createGame } from "@/game/domain/core/engine";
@@ -14,6 +15,8 @@ export interface LocalMatchOptions {
   seat?: PlayerId | null;
   /** Seats (0-based) the computer plays. */
   bots?: readonly number[];
+  /** Shorter waits between the match's beats (see quickTimings). */
+  fast?: boolean;
 }
 
 export interface LocalMatch {
@@ -28,12 +31,12 @@ export interface LocalMatch {
 export function createLocalMatch(
   board: BoardDefinition,
   roster: readonly RosterEntry[],
-  { chargedAbilities = false, seat = null, bots = [] }: LocalMatchOptions = {},
+  { chargedAbilities = false, seat = null, bots = [], fast = false }: LocalMatchOptions = {},
 ): LocalMatch {
   // Offline the browser hosts the match, so it picks the seed; online the server will.
   const seed = Math.floor(Math.random() * 2 ** 32);
   const client = new LocalGameClient(createGame(board, roster, { seed, chargedAbilities }), undefined, seat);
-  const store = new MatchStore(client);
+  const store = new MatchStore(client, fast ? quickTimings(DEFAULT_TIMINGS) : DEFAULT_TIMINGS);
   const botIds = bots.flatMap((index) => roster[index]?.id ?? []);
   store.computerSeats = botIds;
   return {
