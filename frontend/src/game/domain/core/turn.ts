@@ -11,6 +11,12 @@ import { wearTethers } from "../characters/tenzai/elements";
 import { wearInversion } from "../characters/alchemist/inversion";
 import { tickOverload } from "../characters/alva/systems";
 import { wearVoidBound } from "../characters/zarek/apex";
+import { tickShadow, wearTurnTricks } from "../characters/warden/shadow";
+import { tickTide, wearTide } from "../characters/auric/tide";
+import { addInk, armProphecy, judgeProphecy } from "../characters/scribe/prophecy";
+import { spreadPoison } from "../characters/scribe/contract";
+import { wearImpact } from "../characters/bjorn/cards";
+import { meltCrystals } from "../characters/bjorn/crystals";
 
 /** Returns the next player's index. Timed effects wear off as their owner's turn ends; charge and energy come as one starts. */
 export function endTurn(draft: Draft, earnedExtraTurn: boolean): number {
@@ -40,6 +46,10 @@ export function endTurn(draft: Draft, earnedExtraTurn: boolean): number {
   wearTethers(draft, ending.id);
   wearInversion(draft, ending.id);
   wearVoidBound(draft, ending.id);
+  wearTurnTricks(draft, ending.id);
+  wearTide(draft, ending.id);
+  judgeProphecy(draft, ending.id);
+  wearImpact(draft, ending.id);
 
   // Stuck by this very turn, the extra turn still owed is spent as the first lost one.
   const passes = !extraTurn || ending.skipTurns > 0;
@@ -62,7 +72,7 @@ export function endTurn(draft: Draft, earnedExtraTurn: boolean): number {
   const income = (charged ? 1 : 0) + blessingCount(draft.state.board, next, "spring") * SPRING_ENERGY;
   const energy = next.energy + (next.burning > 0 ? 0 : income);
   // Akane's Fire Zone only starts charging again once all his scarlet fire has gone out (as Untamed does).
-  const fireLit = draft.scarletFlames.some((flame) => flame.owner === next.id);
+  const fireLit = next.ability === "fireZone" && draft.scarletFlames.some((flame) => flame.owner === next.id);
   const once = chargeAbility(
     {
       ...next,
@@ -84,6 +94,13 @@ export function endTurn(draft: Draft, earnedExtraTurn: boolean): number {
   if (becameReady && player.ability)
     draft.events.push({ type: "abilityReady", playerId: next.id, ability: player.ability });
   tickOverload(draft, next.id);
+  tickShadow(draft, next.id);
+  tickTide(draft, next.id);
+  // A Scribe's round begins with a drop of ink.
+  addInk(draft, [next.id], 1);
+  armProphecy(draft, next.id);
+  meltCrystals(draft, next.id);
+  spreadPoison(draft, next.id);
   return index;
 }
 

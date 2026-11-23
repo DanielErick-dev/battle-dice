@@ -4,16 +4,21 @@ import { isOverloaded } from "../characters/alva/systems";
 import { isReactive } from "../abilities/ability";
 import { CARD_CATALOG, DIVINE_CARDS, rarityLevel } from "../cards/catalog";
 import { applyCommand } from "../core/engine";
-import type { GameCommand } from "../core/commands";
+import type { AbilityChoice, GameCommand } from "../core/commands";
 import type { GameState, Player, PlayerId } from "../core/state";
-import { hauntableTiles, PLUNDER_CARDS, SPECTER_KINDS, takenForSpecters } from "../characters/warden/specters";
-import { SEAL_KINDS, sealableTiles } from "../characters/scribe/seals";
+import { TIMED_BLESSINGS } from "../board/blessings";
+import { INK_MAX, PROPHECY_CLAUSES } from "../characters/scribe/prophecy";
+import type { Clause } from "../characters/scribe/types";
+
+/** Clauses that can all come true together: a quick die, a card played, walking near someone. */
+const BOT_CLAUSES: readonly Clause[] = ["hasty", "restless", "approach", "ambition"];
+import { SCROLL_BREAK_ENERGY } from "../characters/scribe/contract";
 import { FLAME_TILES, flammableTiles } from "../characters/kage/flames";
 import { frozenTiles } from "../characters/fairy/winter";
 import { wallableTiles } from "../characters/tenzai/elements";
 import type { TileId } from "../board/types";
 
-type Choice = Omit<Extract<GameCommand, { type: "activateAbility" }>, "type" | "playerId">;
+type Choice = AbilityChoice;
 
 /**
  * A simple computer player: answers its prompts, plays its rarest card that works, uses its ability when ready
@@ -23,22 +28,32 @@ export function botMove(state: GameState, playerId: PlayerId): GameCommand | nul
   if (state.status === "finished") return null;
   const prompt = answerPrompt(state, playerId);
   if (prompt !== undefined) return prompt;
-  if (state.pendingDiscard || state.pendingWard || state.pendingGrace || state.pendingPlunder || state.pendingRaid) {
+  if (state.pendingDiscard || state.pendingWard || state.pendingGrace || state.pendingRaid) {
     return null;
   }
   const me = state.players[state.currentPlayerIndex];
   if (!me || me.id !== playerId) return null;
-  return purge(state, me) ?? playCard(state, me) ?? activateIfReady(state, me) ?? { type: "rollDice", playerId };
+  return (
+    purge(state, me) ??
+    breakScroll(state, me) ??
+    echo(state, me) ??
+    prophesy(state, me) ??
+    playCard(state, me) ??
+    activateIfReady(state, me) ??
+    fireStolen(state, me) ??
+    floodTile(state, me) ?? { type: "rollDice", playerId }
+  );
 }
 
 /** The bot's answer to a prompt waiting on it; undefined when none is (null: one waits on someone else). */
 function answerPrompt(state: GameState, playerId: PlayerId): GameCommand | null | undefined {
-  const { pendingDiscard, pendingWard, pendingGrace, pendingPlunder, pendingRaid } = state;
+  const { pendingDiscard, pendingWard, pendingGrace, pendingRaid } = state;
   if (pendingDiscard?.playerId === playerId) {
     const me = playerOf(state, playerId);
-    const cheapest = [...me.hand, pendingDiscard.drawn].sort(
-      (a, b) => rarityLevel(a.cardId) - rarityLevel(b.cardId),
-    )[0];
+    // A Sealed Scroll can't be thrown away.
+    const cheapest = [...me.hand, pendingDiscard.drawn]
+      .filter((card) => !card.scroll)
+      .sort((a, b) => rarityLevel(a.cardId) - rarityLevel(b.cardId))[0];
     return cheapest ? { type: "discardCard", playerId, cardUid: cheapest.uid } : null;
   }
   if (pendingWard?.playerId === playerId) return { type: "answerWard", playerId, use: true };
@@ -46,10 +61,6 @@ function answerPrompt(state: GameState, playerId: PlayerId): GameCommand | null 
     return pendingGrace.offer === "blessing"
       ? { type: "chooseGrace", playerId, blessing: "wings" }
       : { type: "chooseGrace", playerId, cardId: DIVINE_CARDS[0] };
-  }
-  if (pendingPlunder?.owner === playerId) {
-    const hand = playerOf(state, pendingPlunder.victim).hand;
-    return { type: "plunderCards", playerId, cardUids: hand.slice(0, PLUNDER_CARDS).map((card) => card.uid) };
   }
   if (pendingRaid?.owner === playerId) {
     // The rarest cards on offer.
@@ -61,6 +72,38 @@ function answerPrompt(state: GameState, playerId: PlayerId): GameCommand | null 
     return { type: "raidGraveyard", playerId, cardUids: best.map((card) => card.uid) };
   }
   return undefined;
+}
+
+/** Seraphiel's Echo doubles the first of his blessings, else his first heaven card. */
+function echo(state: GameState, me: Player): GameCommand | null {
+  if (!me.seraph.echo) return null;
+  const blessing = me.blessings[0]?.kind;
+  const card = me.hand.find((held) => DIVINE_CARDS.includes(held.cardId));
+  const command: GameCommand = blessing
+    ? { type: "echoBlessing", playerId: me.id, blessing }
+    : { type: "echoBlessing", playerId: me.id, cardUid: card?.uid };
+  return accepted(state, command) ? command : null;
+}
+
+/** A Sealed Scroll in hand is torn up as soon as there's the energy for it. */
+function breakScroll(state: GameState, me: Player): GameCommand | null {
+  const scroll = me.hand.find((card) => card.scroll);
+  if (!scroll || me.energy < SCROLL_BREAK_ENERGY) return null;
+  const command: GameCommand = { type: "breakScroll", playerId: me.id, cardUid: scroll.uid };
+  return accepted(state, command) ? command : null;
+}
+
+/** Full ink: a prophecy on the leader that bets on a quick die and a card played. */
+function prophesy(state: GameState, me: Player): GameCommand | null {
+  const leader = leadingOpponent(state, me.id);
+  if (!leader || me.scribe.ink < INK_MAX) return null;
+  const command: GameCommand = {
+    type: "writeProphecy",
+    playerId: me.id,
+    targetId: leader.id,
+    clauses: BOT_CLAUSES.slice(0, PROPHECY_CLAUSES),
+  };
+  return accepted(state, command) ? command : null;
 }
 
 /** Clears Unidade Alva's spyware while the hand is heavy enough for her Overload, giving up its commonest card. */
@@ -84,6 +127,8 @@ function playCard(state: GameState, me: Player): GameCommand | null {
       ...(leader && { targetId: leader.id }),
       value: 6,
       element: "earth",
+      clauses: BOT_CLAUSES.slice(0, CARD_CATALOG[card.cardId].clauses ?? 0),
+      blessings: TIMED_BLESSINGS.slice(0, CARD_CATALOG[card.cardId].blessingPicks ?? 0),
       ...(sacrifices > 0 && {
         sacrificeUids: me.hand
           .filter((other) => other.uid !== card.uid)
@@ -98,9 +143,43 @@ function playCard(state: GameState, me: Player): GameCommand | null {
 
 function activateIfReady(state: GameState, me: Player): GameCommand | null {
   if (!me.ability || isReactive(me.ability) || !isAbilityReady(me)) return null;
+  for (const choice of choices(state, me)) {
+    const command: GameCommand = { type: "activateAbility", playerId: me.id, ...choice };
+    if (accepted(state, command)) return command;
+  }
+  return null;
+}
+
+/** The Warden fires what he stole as soon as it goes off; a pair, fused. */
+function fireStolen(state: GameState, me: Player): GameCommand | null {
+  const { stolen } = me.warden;
+  for (const [slot] of stolen.entries()) {
+    for (const fuse of [true, false]) {
+      for (const choice of choices(state, me)) {
+        const command: GameCommand = { type: "useStolenAbility", playerId: me.id, slot, fuse, ...choice };
+        if (accepted(state, command)) return command;
+      }
+    }
+  }
+  return null;
+}
+
+/** Auric in the Sunken Kingdom floods the tile just ahead of the leader. */
+function floodTile(state: GameState, me: Player): GameCommand | null {
+  const leader = leadingOpponent(state, me.id);
+  if (!leader || me.ability !== "abyssalDominion") return null;
+  for (let ahead = 1; ahead <= 6; ahead++) {
+    const command: GameCommand = { type: "floodTile", playerId: me.id, tile: leader.position + ahead };
+    if (accepted(state, command)) return command;
+  }
+  return null;
+}
+
+/** The plainest choices first, then tile picks. */
+function choices(state: GameState, me: Player): Choice[] {
   const leader = leadingOpponent(state, me.id);
   const target: Choice = leader ? { targetId: leader.id } : {};
-  const tries: Choice[] = [
+  return [
     {},
     target,
     { power: "armour" },
@@ -111,11 +190,6 @@ function activateIfReady(state: GameState, me: Player): GameCommand | null {
     { ...target, power: "halt" },
     ...placements(state, me),
   ];
-  for (const choice of tries) {
-    const command: GameCommand = { type: "activateAbility", playerId: me.id, ...choice };
-    if (accepted(state, command)) return command;
-  }
-  return null;
 }
 
 /** Tile picks for the abilities that place things: just ahead of the opponents, where they'll walk. */
@@ -127,13 +201,10 @@ function placements(state: GameState, me: Player): Choice[] {
     const preferred = tiles.filter((tile) => tile > rear);
     return [...preferred, ...tiles.filter((tile) => tile <= rear)].slice(0, count);
   };
-  const sealsAndSpecters = takenForSpecters(state.seals, state.specters);
   const burning = [...state.blackFlames, ...state.scarletFlames].map((flame) => flame.tile);
   const frozen = frozenTiles(state.winter, board.startTile);
   const walls = wallableTiles(board, state.players, state.elementals);
   return [
-    { sealTiles: ahead(sealableTiles(board, me.position, sealsAndSpecters), SEAL_KINDS.length) },
-    { specterTiles: ahead(hauntableTiles(board, me.position, sealsAndSpecters), SPECTER_KINDS.length) },
     { power: "flames", flameTiles: ahead(flammableTiles(board, me.position, [...burning, ...frozen]), FLAME_TILES) },
     ...(walls.length > 0 ? [{ element: "earth" as const, wallTile: ahead(walls, 1)[0] }] : []),
   ];

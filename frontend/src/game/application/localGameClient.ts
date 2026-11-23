@@ -57,7 +57,10 @@ export class LocalGameClient implements GameClient {
     const update: GameUpdate = {
       seq: this.seq,
       state: this.visible(transition.state),
-      events: this.localPlayerId === null ? transition.events : projectEvents(transition.events, this.localPlayerId),
+      events:
+        this.localPlayerId === null
+          ? transition.events
+          : projectEvents(transition.events, this.localPlayerId, transition.state),
     };
     this.listeners.forEach((listener) => listener(update));
     return { ok: true };

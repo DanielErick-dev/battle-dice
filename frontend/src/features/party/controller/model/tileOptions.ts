@@ -56,7 +56,11 @@ function coverNotes(view: MatchView, board: Board, tile: TileId, viewerId: Playe
     notes.push(seal.kind === HIDDEN ? `Selo de ${nameOf(seal.owner)}` : SEAL_TEXT[seal.kind].name);
   }
   for (const specter of view.specters.filter((specter) => specter.tile === tile)) {
-    notes.push(specter.owner === viewerId ? SPECTER_TEXT[specter.kind].name : `Aparição de ${nameOf(specter.owner)}`);
+    notes.push(
+      specter.owner === viewerId
+        ? SPECTER_TEXT[specter.kind].name
+        : `Armadilha das Sombras de ${nameOf(specter.owner)}`,
+    );
   }
   if (view.blackFlames.some((flame) => flame.tile === tile)) notes.push("Fogo negro");
   if (view.scarletFlames.some((flame) => flame.tile === tile)) notes.push("Fogo escarlate");

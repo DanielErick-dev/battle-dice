@@ -5,7 +5,7 @@ import { CARD_CATALOG, RARITY_LEVEL, rarityLevel } from "../../cards/catalog";
 import { throwOnPile } from "../../cards/decks";
 import { opponentsInReach, opponentsInSpace, sameSpace } from "../../board/reach";
 import type { DiceRoller } from "../../core/dice";
-import { conjureCard, drawCard, handOverCards } from "../../cards/hand";
+import { conjureCard, drawCard, handOverCards, looseCards } from "../../cards/hand";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { GameRuleError } from "../../core/errors";
 import { aimWard } from "../../core/playerStatus";
@@ -91,7 +91,7 @@ export function gambleTargets(board: Board, players: readonly Player[], playerId
 
 /** Fewer if the hand is smaller; `epicsFirst` takes epics while there are any. */
 function moveCards(draft: Draft, from: PlayerId, to: PlayerId, count: number, epicsFirst = false): void {
-  const hand = playerIn(draft, from).hand;
+  const hand = looseCards(playerIn(draft, from).hand);
   const piles = epicsFirst ? [hand.filter(isEpic), hand.filter((card) => !isEpic(card))] : [[...hand]];
   const cards: CardInstance[] = [];
   for (const pile of piles) {
@@ -124,8 +124,9 @@ function conjureEpics(draft: Draft, playerId: PlayerId): void {
 
 function discardRandom(draft: Draft, playerId: PlayerId): void {
   const { hand } = playerIn(draft, playerId);
-  if (hand.length === 0) return;
-  const card = randomItem(hand, draft.random);
+  const loose = looseCards(hand);
+  if (loose.length === 0) return;
+  const card = randomItem(loose, draft.random);
   const rest = hand.filter((candidate) => candidate.uid !== card.uid);
   updatePlayer(draft, playerId, (player) => ({ hand: rest, discard: throwOnPile(player.discard, [card]) }));
   feedCondenser(draft, 1);

@@ -7,6 +7,8 @@ import type { Specter } from "../characters/warden/types";
 import type { VoidScar } from "../characters/zarek/types";
 import type { Elementals } from "../characters/tenzai/types";
 import type { Inversion } from "../characters/alchemist/types";
+import type { IceCrystal } from "../characters/bjorn/types";
+import type { HellGate } from "../characters/seraphiel/types";
 import type { GameEvent } from "./events";
 import type { CardInstance, GameState, Player, PlayerId } from "./state";
 import type { RandomSource } from "./random";
@@ -37,8 +39,9 @@ export interface Draft {
   inversion: Inversion | null;
   /** The Alchemist is to pick from a graveyard; settle turns it into a PendingRaid. */
   raid: { owner: PlayerId; picks: number; own: boolean } | null;
-  /** A Plunder specter caught someone this command; settle turns it into a PendingPlunder. */
-  plunder: { owner: PlayerId; victim: PlayerId } | null;
+  floodedTiles: TileId[];
+  crystals: IceCrystal[];
+  hellGates: HellGate[];
   /** For reshuffles and moving sprung hidden traps. */
   random: RandomSource;
 }
@@ -70,7 +73,9 @@ export function startDraft(state: GameState, random: RandomSource): Draft {
     elementals: state.elementals,
     inversion: state.inversion,
     raid: null,
-    plunder: null,
+    floodedTiles: [...state.floodedTiles],
+    crystals: [...state.crystals],
+    hellGates: [...state.hellGates],
     random,
   };
 }
@@ -92,6 +97,9 @@ export function draftState(draft: Draft): GameState {
     voidScars: draft.voidScars,
     elementals: draft.elementals,
     inversion: draft.inversion,
+    floodedTiles: draft.floodedTiles,
+    crystals: draft.crystals,
+    hellGates: draft.hellGates,
   };
 }
 

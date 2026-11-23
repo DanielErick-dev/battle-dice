@@ -229,7 +229,7 @@ export class MatchHost {
   };
 
   private updateFor(to: string, seat: PlayerId | null, { seq, state, events }: GameUpdate): HostMessage {
-    return { type: "update", to, seq, state: projectState(state, seat), events: projectEvents(events, seat) };
+    return { type: "update", to, seq, state: projectState(state, seat), events: projectEvents(events, seat, state) };
   }
 
   private changed(): void {

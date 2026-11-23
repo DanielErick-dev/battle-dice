@@ -6,12 +6,43 @@ import { giveCard, sacrificeEnergy } from "../cards/hand";
 import { playerIn, startDraft, updatePlayer } from "../core/draft";
 import { fuseCards } from "../cards/fusion";
 import { purgeCorrupted } from "../characters/alva/systems";
+import { breakScroll } from "../characters/scribe/contract";
+import { writeProphecy } from "../characters/scribe/prophecy";
+import { echoBlessing } from "../characters/seraphiel/cards";
 import { assertCanAct, currentPlayer, KEEPS_TURN, pendingAnswer, settle } from "./shared";
 import type { CommandHandlers } from "./types";
 
 export const cardCommands: CommandHandlers<
-  "playCard" | "discardCard" | "fuseCards" | "sacrificeEnergy" | "purgeCorrupted"
+  | "playCard"
+  | "discardCard"
+  | "fuseCards"
+  | "sacrificeEnergy"
+  | "purgeCorrupted"
+  | "breakScroll"
+  | "writeProphecy"
+  | "echoBlessing"
 > = {
+  echoBlessing: (state, { playerId, cardUid, blessing }, deps) => {
+    assertCanAct(state, playerId);
+    const draft = startDraft(state, deps.random);
+    echoBlessing(draft, playerId, { cardUid, blessing });
+    return settle(draft, playerId, KEEPS_TURN);
+  },
+
+  breakScroll: (state, { playerId, cardUid }, deps) => {
+    assertCanAct(state, playerId);
+    const draft = startDraft(state, deps.random);
+    breakScroll(draft, playerId, cardUid);
+    return settle(draft, playerId, KEEPS_TURN);
+  },
+
+  writeProphecy: (state, { playerId, targetId, clauses }, deps) => {
+    assertCanAct(state, playerId);
+    const draft = startDraft(state, deps.random);
+    writeProphecy(draft, playerId, targetId, clauses);
+    return settle(draft, playerId, KEEPS_TURN);
+  },
+
   playCard: (state, command, deps) => {
     const { playerId, cardUid } = command;
     assertCanAct(state, playerId);
@@ -37,6 +68,8 @@ export const cardCommands: CommandHandlers<
     const candidates = [...playerIn(draft, playerId).hand, pending.drawn];
     const card = candidates.find((candidate) => candidate.uid === cardUid);
     if (!card) throw new GameRuleError("UNKNOWN_CARD");
+    // A Sealed Scroll only leaves the hand sacrificed.
+    if (card.scroll) throw new GameRuleError("SEALED_SCROLL");
 
     const hand = candidates.filter((candidate) => candidate.uid !== cardUid);
     updatePlayer(draft, playerId, (player) => ({ hand, discard: throwOnPile(player.discard, [card]) }));

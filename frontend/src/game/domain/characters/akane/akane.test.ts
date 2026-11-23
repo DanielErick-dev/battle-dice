@@ -157,16 +157,15 @@ describe("Scarlet fire against the elements", () => {
     expect(next.winter?.thawed).toEqual(expect.arrayContaining([21, 26]));
   });
 
-  it("Auric's tide drowns the fire and puts out whoever burns in its reach", () => {
-    const start = withPlayers(newGame(BOARD, { akane: "fireZone", rival: "cleansingTide" }), {
+  it("Auric's flood drowns the fire on the tiles it takes", () => {
+    const start = withPlayers(newGame(BOARD, { akane: "fireZone", rival: "abyssalDominion" }), {
       akane: { position: 10, burning: 0 },
-      rival: { position: 12, burning: BURN_ROUNDS },
+      rival: { position: 12, burning: 0 },
     });
     const lit = zoneLit(start).state;
-    const { state, events } = activate(readyAbility(onTurnOf(lit, "rival"), "rival"), "rival");
-    expect(scarletTiles(state)).toEqual([11]);
-    expect(playerOf(state, "rival").burning).toBe(0);
-    expect(eventsOfType(events, "fireQuenched")).toHaveLength(1);
+    const { state } = activate(readyAbility(onTurnOf(lit, "rival"), "rival"), "rival");
+    expect(scarletTiles(state)).toContain(11);
+    expect(scarletTiles(state).some((tile) => tile >= 13 && tile <= 17)).toBe(false);
   });
 });
 

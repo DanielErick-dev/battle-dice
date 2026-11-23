@@ -13,6 +13,11 @@ import { NO_ALCHEMIST } from "../characters/alchemist/types";
 import { NO_ALVA } from "../characters/alva/types";
 import { NO_AKANE } from "../characters/akane/types";
 import { NO_ZAREK } from "../characters/zarek/types";
+import { NO_WARDEN } from "../characters/warden/types";
+import { NO_AURIC } from "../characters/auric/types";
+import { NO_SCRIBE } from "../characters/scribe/types";
+import { NO_BJORN } from "../characters/bjorn/types";
+import { NO_SERAPH } from "../characters/seraphiel/cards";
 import type { GameState, Player, PlayerId } from "../core/state";
 
 export interface NewPlayer {
@@ -57,7 +62,9 @@ export function openingState(
     scarletFlames: [],
     voidScars: [],
     winter: null,
-    pendingPlunder: null,
+    floodedTiles: [],
+    crystals: [],
+    hellGates: [],
     elementals: NO_ELEMENTALS,
     inversion: null,
     pendingRaid: null,
@@ -114,5 +121,14 @@ function dealPlayer({ id, name, ability = null }: NewPlayer, { startTile, cards,
     corrupted: 0,
     emp: 0,
     voidBound: null,
+    // The opening turn is already under way: it counts towards No Trace, as towards the ability.
+    warden: ability === "faceTheft" && playsFirst ? { ...NO_WARDEN, fadeClock: 1 } : NO_WARDEN,
+    auric: NO_AURIC,
+    soakedBy: null,
+    scribe: NO_SCRIBE,
+    prophecy: null,
+    bjorn: NO_BJORN,
+    moveDebt: 0,
+    seraph: NO_SERAPH,
   };
 }

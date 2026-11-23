@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { at } from "../../core/invariant";
 import { ARMOUR_TURNS } from "../kage/flames";
-import { LONG_ABILITY_CYCLE, abilityCycle } from "../../abilities/charge";
+import { abilityCycle } from "../../abilities/charge";
 import { TRAMPLE_PUSH, UNTAMED_TURNS } from "./untamed";
 import type { AbilityId } from "../../abilities/ability";
 import type { BoardDefinition } from "../../board/board";
@@ -102,8 +102,8 @@ describe("the Berserker's trample", () => {
 });
 
 describe("Untamed", () => {
-  it("takes the long cycle", () => {
-    expect(abilityCycle("untamed")).toBe(LONG_ABILITY_CYCLE);
+  it("charges in 2 turns", () => {
+    expect(abilityCycle("untamed")).toBe(2);
   });
 
   it("shrugs off traps, curses and lost turns, and keeps blessings", () => {

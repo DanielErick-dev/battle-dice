@@ -20,7 +20,13 @@ function facesOpponent(definition: CardDefinition): boolean {
 /** Everyone's deck until collections exist: 20 cards solo, 26 with opponents. */
 export function standardDeck({ withOpponents }: { withOpponents: boolean }): CardId[] {
   return Object.values(CARD_CATALOG)
-    .filter((definition) => !definition.relic && !definition.exclusive && (withOpponents || !facesOpponent(definition)))
+    .filter(
+      (definition) =>
+        !definition.relic &&
+        !definition.exclusive &&
+        !definition.token &&
+        (withOpponents || !facesOpponent(definition)),
+    )
     .flatMap((definition) => Array<CardId>(COPIES_BY_RARITY[definition.rarity]).fill(definition.id));
 }
 
@@ -46,7 +52,15 @@ export function buildDeck(cards: readonly CardId[], random: RandomSource): CardI
   );
 }
 
-/** Risen cards (Resurrection) crumble instead, gone from the game. */
+/** Risen cards (Resurrection) crumble instead, gone from the game, and so do Sealed Scrolls; poison and stars wash off. */
 export function throwOnPile(pile: readonly CardInstance[], cards: readonly CardInstance[]): CardInstance[] {
-  return [...pile, ...cards.filter((card) => !card.risen)];
+  return [...pile, ...cards.filter((card) => !card.risen && !card.scroll).map((card) => cleanCopy(card))];
+}
+
+/** A card back on the pile loses what a hand put on it: the poison and a prophecy's stars. */
+function cleanCopy(card: CardInstance): CardInstance {
+  const copy = { ...card };
+  delete copy.poisoned;
+  delete copy.surcharge;
+  return copy;
 }

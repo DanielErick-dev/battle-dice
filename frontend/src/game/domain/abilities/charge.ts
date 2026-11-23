@@ -13,6 +13,10 @@ export const TIME_WARP_CYCLE = 7;
 export const VERDICT_CYCLE = 4;
 /** Zarek's Void also feeds on every trap, and seizing empties it: it must come back fast. */
 export const VOID_CYCLE = 4;
+const FACE_THEFT_CYCLE = 4;
+/** Bjorn's Untamed Fury comes back fast, but only charges once it has worn off. */
+const UNTAMED_CYCLE = 2;
+const ABYSSAL_DOMINION_CYCLE = 4;
 
 /** Own turns to charge each ability; a new ability doesn't compile until it has one. */
 const ABILITY_CYCLES: Readonly<Record<AbilityId, number>> = {
@@ -26,12 +30,12 @@ const ABILITY_CYCLES: Readonly<Record<AbilityId, number>> = {
   dormantFury: LONG_ABILITY_CYCLE,
   arrowRain: LONG_ABILITY_CYCLE,
   resurrection: LONG_ABILITY_CYCLE,
-  forbiddenSeals: LONG_ABILITY_CYCLE,
-  spectralApparitions: LONG_ABILITY_CYCLE,
+  poisonedContract: LONG_ABILITY_CYCLE,
+  faceTheft: FACE_THEFT_CYCLE,
   fairyBloom: LONG_ABILITY_CYCLE,
-  cleansingTide: LONG_ABILITY_CYCLE,
+  abyssalDominion: ABYSSAL_DOMINION_CYCLE,
   fireZone: LONG_ABILITY_CYCLE,
-  untamed: LONG_ABILITY_CYCLE,
+  untamed: UNTAMED_CYCLE,
   empPulse: LONG_ABILITY_CYCLE,
   ocularAwakening: OCULAR_AWAKENING_CYCLE,
   hellsDrag: HELLS_DRAG_CYCLE,
@@ -60,7 +64,9 @@ export function chargeAbility(
   player: Player;
   becameReady: boolean;
 } {
-  const held = !fromBoard && (player.untamed > 0 || player.chargeHeld > 0 || fireLit);
+  // Untamed holds only Bjorn's own fury: a Warden wearing it keeps charging Face Theft.
+  const furious = player.untamed > 0 && player.ability === "untamed";
+  const held = !fromBoard && (furious || player.chargeHeld > 0 || fireLit);
   if (player.ability === null || isPassive(player.ability) || isAbilityReady(player) || held)
     return { player, becameReady: false };
   const charged = { ...player, abilityCharge: player.abilityCharge + 1 };
@@ -77,7 +83,7 @@ export function chargeInDraft(
   const before = playerIn(draft, playerId);
   let player = before;
   let becameReady = false;
-  const fireLit = draft.scarletFlames.some((flame) => flame.owner === playerId);
+  const fireLit = before.ability === "fireZone" && draft.scarletFlames.some((flame) => flame.owner === playerId);
   for (let step = 0; step < steps; step++) {
     const charged = chargeAbility(player, { ...options, fireLit });
     player = charged.player;

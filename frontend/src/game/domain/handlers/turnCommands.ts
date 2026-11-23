@@ -10,6 +10,12 @@ import type { GameEvent } from "../core/events";
 import { resolveLanding } from "../board/landing";
 import { CROWN_BONUS } from "../characters/seraphiel/seraph";
 import { crossSpecters } from "../characters/warden/specters";
+import { walkClone } from "../characters/warden/shadow";
+import { tallyDie } from "../characters/scribe/prophecy";
+import { payDebt } from "../characters/bjorn/cards";
+import { cutAtCrystal, shatterCrystal } from "../characters/bjorn/crystals";
+import { openHellGate, pillarBonus } from "../characters/seraphiel/cards";
+import { payTideToll, rollsBackward, soakedRoll, surf } from "../characters/auric/tide";
 import { CONTAINED_DIE, containedFace } from "../characters/themis/cards";
 import { closeRifts } from "../characters/zarek/rifts";
 import { takeVoidRoll } from "../characters/zarek/apex";
@@ -46,6 +52,7 @@ export const turnCommands: CommandHandlers<"rollDice" | "forfeitTurn" | "restart
           diceBonuses.reduce((sum, { amount }) => sum + amount, 0) +
           blessingCount(state.board, player, "wings") * WINGS_BONUS +
           (player.crown ? CROWN_BONUS : 0) +
+          pillarBonus(player) +
           impetus,
         multiplier: rollMultiplier(state.abilityInUse),
       },
@@ -56,10 +63,15 @@ export const turnCommands: CommandHandlers<"rollDice" | "forfeitTurn" | "restart
     const burnt = player.burning > 0;
     // Tenzai's Combustion Die: a high face multiplies the whole walk, then explodes once he stops.
     const combustion = combustionMultiplier(player, Math.max(...thrown.dice));
-    const walked = burnt ? burntRoll(thrown.value) : thrown.value;
+    const burntWalk = burnt ? burntRoll(thrown.value) : thrown.value;
+    // Soaked in Auric's water the die is halved too, never below 1.
+    const soaked = player.soakedBy !== null;
+    const halvedWalk = soaked ? soakedRoll(burntWalk) : burntWalk;
+    // The Glacial Weight eats into the roll first.
+    const walked = payDebt(draft, playerId, halvedWalk);
     const rolled = {
       ...thrown,
-      ...(burnt && { halved: true }),
+      ...((burnt || soaked) && { halved: true }),
       value: walked * combustion,
       ...(combustion > 1 && { combustion }),
       ...(impetus > 0 && { impetus: true }),
@@ -71,29 +83,42 @@ export const turnCommands: CommandHandlers<"rollDice" | "forfeitTurn" | "restart
       diceBonuses: diceBonuses.filter(({ rolls }) => rolls > 1).map((bonus) => ({ ...bonus, rolls: bonus.rolls - 1 })),
     }));
 
-    // Under Cronos's reversed time the roll walks back the way the player came.
-    const reversed = player.reversedRolls > 0;
-    if (reversed) updatePlayer(draft, playerId, (current) => ({ reversedRolls: current.reversedRolls - 1 }));
+    if (player.soakedBy !== null) payTideToll(draft, playerId, player.soakedBy);
+    // Under Cronos's reversed time (or Auric's Reverse Current, from the water) the roll walks back.
+    const timeReversed = player.reversedRolls > 0;
+    const reversed = timeReversed || rollsBackward(draft, player);
+    if (timeReversed) updatePlayer(draft, playerId, (current) => ({ reversedRolls: current.reversedRolls - 1 }));
     let path = reversed
       ? pushPath(state.board, player.position, rolled.value, player.realmEntry)
       : walkPath(state.board, player.position, rolled.value, player.realmEntry);
     const dash = rolled.multiplier !== undefined;
+    let crystal: number | null = null;
     if (reversed)
       draft.events.push({ ...rolled, reversed }, { type: "playerMoved", playerId, path, ...(dash && { dash }) });
     else {
       draft.events.push(rolled);
       // Tenzai's breeze takes the whole roll for him; otherwise walls in the way eat part of the walk.
       if (takeVoidRoll(draft, playerId, rolled.value) || stealRoll(draft, playerId, rolled.value)) path = [];
-      else path = walkThroughWalls(draft, playerId, path, (tiles) => walkTrampling(draft, playerId, tiles, dash));
+      else {
+        const cut = cutAtCrystal(draft, playerId, path);
+        crystal = cut.crystal;
+        path = walkThroughWalls(draft, playerId, cut.path, (tiles) => void walkTrampling(draft, playerId, tiles, dash));
+      }
     }
+    if (!reversed && crystal === null) path = [...path, ...surf(draft, playerId, player.position, path)];
     crossSpecters(draft, playerId, path);
-    if (path.length > 0) resolveLanding(draft, playerId, path.at(-1) ?? player.position);
+    // A crystal hit means the walk ended thrown back off it, landing nowhere.
+    if (crystal !== null && path.at(-1) === crystal) shatterCrystal(draft, playerId, crystal);
+    else if (path.length > 0) resolveLanding(draft, playerId, path.at(-1) ?? player.position);
     unpinPassed(draft, path);
     if (!reversed) pullTethered(draft, playerId, path.length);
     if (combustion > 1 && player.tenzai.combustion) detonate(draft, playerId, player.tenzai.combustion.push);
     slideOnEmbers(draft, playerId);
     const face = thrown.best ? Math.max(...thrown.dice) : thrown.dice.reduce((sum, die) => sum + die, 0);
     settleRoll(draft, playerId, face, boost?.kind === "fixed");
+    tallyDie(draft, playerId, face);
+    walkClone(draft, playerId, deps.rollDice);
+    openHellGate(draft, playerId);
 
     const extraTurn = draft.extraTurn || state.bonusTurn;
     return settle(draft, playerId, { endsTurn: true, extraTurn });

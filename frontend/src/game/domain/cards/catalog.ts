@@ -1,4 +1,5 @@
 import type { AbilityId } from "../abilities/ability";
+import type { CardInstance } from "../core/state";
 
 export type CardId =
   | "windStep"
@@ -64,7 +65,43 @@ export type CardId =
   | "slipperyTrack"
   | "crystalWings"
   | "glacialHarvest"
-  | "absoluteZero";
+  | "absoluteZero"
+  // The Shadow Warden's own (see characters/warden/cards.ts).
+  | "silentStep"
+  | "ghostTrap"
+  | "hollowClone"
+  | "hollowMirror"
+  | "facelessEclipse"
+  // Auric's own (see characters/auric/cards.ts).
+  | "purifyingUndertow"
+  | "reverseCurrent"
+  | "currentTunnel"
+  | "seaDragonDive"
+  | "sunkenDeluge"
+  // The Flesh Scribe's own (see characters/scribe/cards.ts), and the Sealed Scroll his contract slips into a hand.
+  | "selfFlagellation"
+  | "bloodAndAshSeals"
+  | "tamperedClause"
+  | "cursedHandSpasm"
+  | "livingGrimoire"
+  | "sealedScroll"
+  // Bjorn's own (see characters/bjorn/cards.ts).
+  | "scentOfBlood"
+  | "doubleImpact"
+  | "glacialPunch"
+  | "avalanche"
+  | "glacialHunt"
+  // Seraphiel's own: the angel's (see characters/seraphiel/cards.ts), then the Fallen Angel's once he falls.
+  | "swiftPrayer"
+  | "graceFlight"
+  | "firmamentPortal"
+  | "holyPillar"
+  | "seraphJudgment"
+  | "darkRite"
+  | "celestialDesecration"
+  | "abyssRift"
+  | "ashAura"
+  | "apocalypseFall";
 
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
 
@@ -98,6 +135,12 @@ export interface CardDefinition {
   spares?: boolean;
   /** Finds its own opponent (no pick): left out of solo decks like those that target one. */
   needsOpponent?: boolean;
+  /** Never dealt, drawn or conjured: only put in a hand by a rule (the Sealed Scroll). */
+  token?: boolean;
+  /** Asks for this many prophecy clauses (the Flesh Scribe's cards). */
+  clauses?: number;
+  /** Asks for this many heaven blessings (Seraph's Judgment). */
+  blessingPicks?: number;
 }
 
 const card = (
@@ -175,6 +218,54 @@ export const CARD_CATALOG: Readonly<Record<CardId, CardDefinition>> = {
   glacialHarvest: card("glacialHarvest", "epic", { exclusive: "fairyBloom", needsOpponent: true }),
   // Her trump: everyone frozen in place, and the winter pushed on (or the traps snowed over before it).
   absoluteZero: card("absoluteZero", "epic", { exclusive: "fairyBloom", cost: 5, needsOpponent: true }),
+  silentStep: card("silentStep", "uncommon", { exclusive: "faceTheft", cost: 1 }),
+  ghostTrap: card("ghostTrap", "rare", { exclusive: "faceTheft" }),
+  hollowClone: card("hollowClone", "epic", { exclusive: "faceTheft" }),
+  hollowMirror: card("hollowMirror", "epic", { exclusive: "faceTheft" }),
+  // His trump: long unseen, everyone's ability emptied, cards and energy taken, an eclipse trap ahead of each.
+  facelessEclipse: card("facelessEclipse", "epic", { exclusive: "faceTheft", cost: 5, needsOpponent: true }),
+  purifyingUndertow: card("purifyingUndertow", "uncommon", { exclusive: "abyssalDominion", cost: 1 }),
+  reverseCurrent: card("reverseCurrent", "rare", { exclusive: "abyssalDominion", cost: 3, needsOpponent: true }),
+  currentTunnel: card("currentTunnel", "epic", { exclusive: "abyssalDominion" }),
+  seaDragonDive: card("seaDragonDive", "epic", { exclusive: "abyssalDominion", needsOpponent: true }),
+  // His trump: the board washed clean, everyone pulled into the water, the Sea Dragon leaping.
+  sunkenDeluge: card("sunkenDeluge", "epic", { exclusive: "abyssalDominion", cost: 5, needsOpponent: true }),
+  selfFlagellation: card("selfFlagellation", "uncommon", { exclusive: "poisonedContract", cost: 1 }),
+  bloodAndAshSeals: card("bloodAndAshSeals", "rare", { exclusive: "poisonedContract", needsOpponent: true }),
+  // Aimed, but only at a contract: no ward or verdict comes into writing on someone.
+  tamperedClause: card("tamperedClause", "epic", {
+    exclusive: "poisonedContract",
+    targetsOpponent: true,
+    spares: true,
+    clauses: 2,
+  }),
+  cursedHandSpasm: card("cursedHandSpasm", "epic", { exclusive: "poisonedContract", targetsOpponent: true }),
+  // His trump: every hand poisoned, a walk on the poison, full ink and a three-clause prophecy on the leader.
+  livingGrimoire: card("livingGrimoire", "epic", {
+    exclusive: "poisonedContract",
+    cost: 5,
+    needsOpponent: true,
+    clauses: 3,
+  }),
+  sealedScroll: card("sealedScroll", "common", { token: true }),
+  scentOfBlood: card("scentOfBlood", "uncommon", { exclusive: "untamed", cost: 1 }),
+  doubleImpact: card("doubleImpact", "uncommon", { exclusive: "untamed" }),
+  glacialPunch: card("glacialPunch", "epic", { exclusive: "untamed", cost: 4, needsOpponent: true }),
+  avalanche: card("avalanche", "epic", { exclusive: "untamed" }),
+  // His trump: Untamed, a charge that throws everyone near, crystals ahead of all, and a weight on their dice.
+  glacialHunt: card("glacialHunt", "epic", { exclusive: "untamed", cost: 5, needsOpponent: true }),
+  swiftPrayer: card("swiftPrayer", "uncommon", { exclusive: "seraphielBlessing", cost: 1 }),
+  graceFlight: card("graceFlight", "uncommon", { exclusive: "seraphielBlessing" }),
+  firmamentPortal: card("firmamentPortal", "rare", { exclusive: "seraphielBlessing", cost: 3 }),
+  holyPillar: card("holyPillar", "epic", { exclusive: "seraphielBlessing", cost: 4 }),
+  // His trump: two blessings of his choice given twice, every blessing on him doubled, a leap per opponent in heaven.
+  seraphJudgment: card("seraphJudgment", "epic", { exclusive: "seraphielBlessing", cost: 5, blessingPicks: 2 }),
+  darkRite: card("darkRite", "uncommon", { exclusive: "hellsDrag", cost: 1 }),
+  celestialDesecration: card("celestialDesecration", "uncommon", { exclusive: "hellsDrag", targetsOpponent: true }),
+  abyssRift: card("abyssRift", "rare", { exclusive: "hellsDrag", targetsOpponent: true, cost: 3 }),
+  ashAura: card("ashAura", "epic", { exclusive: "hellsDrag", cost: 4 }),
+  // The Fallen Angel's trump: everyone into hell and deeper, and hell gates in his wake.
+  apocalypseFall: card("apocalypseFall", "epic", { exclusive: "hellsDrag", cost: 5, needsOpponent: true }),
 
   tectonicFortification: card("tectonicFortification", "common", { exclusive: "fourElements" }),
   riptideLash: card("riptideLash", "common", { exclusive: "fourElements", cost: 2, needsOpponent: true }),
@@ -221,6 +312,11 @@ export function cardCost(cardId: CardId): number {
   return definition.cost ?? RARITY_COST[definition.rarity];
 }
 
+/** This copy's cost: a prophecy's stars added (or taken off), never below zero. */
+export function instanceCost(card: Pick<CardInstance, "cardId" | "surcharge">): number {
+  return Math.max(0, cardCost(card.cardId) + (card.surcharge ?? 0));
+}
+
 /** Relics included, characters' own cards left out; opponent-targeting cards only `withOpponents`. */
 export function cardsOfLevel(level: number, { withOpponents }: { withOpponents: boolean }): CardId[] {
   return Object.values(CARD_CATALOG)
@@ -228,6 +324,7 @@ export function cardsOfLevel(level: number, { withOpponents }: { withOpponents: 
       (definition) =>
         RARITY_LEVEL[definition.rarity] === level &&
         !definition.exclusive &&
+        !definition.token &&
         (withOpponents || !definition.targetsOpponent),
     )
     .map((definition) => definition.id);

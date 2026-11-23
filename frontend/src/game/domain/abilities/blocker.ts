@@ -4,6 +4,7 @@ import type { Player } from "../core/state";
 import { isPassive, needsDiscardChoice } from "./ability";
 import { isAbilityReady } from "./charge";
 import { isBlackedOut } from "../characters/alva/systems";
+import { STOLEN_SLOTS } from "../characters/warden/faceTheft";
 
 /** Shared by the UI's button and the engine; charged again the same turn (Ascension), it can be reused. */
 export function abilityBlocker(player: Player): GameErrorCode | null {
@@ -14,5 +15,6 @@ export function abilityBlocker(player: Player): GameErrorCode | null {
   if (!isAbilityReady(player)) return "ABILITY_NOT_READY";
   if (needsDiscardChoice(player.ability) && player.discard.length === 0) return "EMPTY_DISCARD";
   if (needsDiscardChoice(player.ability) && player.hand.length >= HAND_LIMIT) return "HAND_FULL";
+  if (player.ability === "faceTheft" && player.warden.stolen.length >= STOLEN_SLOTS) return "STOLEN_SLOTS_FULL";
   return null;
 }

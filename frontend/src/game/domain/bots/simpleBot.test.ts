@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyCommand, createGame } from "../core/engine";
 import { botMove } from "./simpleBot";
+import { CLASSIC_BOARD } from "../board/presets";
 import type { GameState } from "../core/state";
 
 const players = [
@@ -30,5 +31,24 @@ describe("simple bot", () => {
       }
       expect(state.status).toBe("finished");
     }
+  });
+});
+
+describe("the bot with a Sealed Scroll in hand", () => {
+  it("never tries to throw the scroll away when its hand overflows", () => {
+    const state = createGame(CLASSIC_BOARD, [{ id: "bot", name: "Bot", ability: "doubleCast" }], { seed: 3 });
+    const scroll = { uid: "s", cardId: "sealedScroll" as const, scroll: { owner: "x", genuine: false } };
+    const pending: GameState = {
+      ...state,
+      players: state.players.map((player) => ({ ...player, hand: [scroll] })),
+      pendingDiscard: {
+        playerId: "bot",
+        drawn: { uid: "d", cardId: "windStep" },
+        queued: [],
+        endsTurn: true,
+        extraTurn: false,
+      },
+    };
+    expect(botMove(pending, "bot")).toEqual({ type: "discardCard", playerId: "bot", cardUid: "d" });
   });
 });

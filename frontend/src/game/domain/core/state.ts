@@ -7,8 +7,11 @@ import type { AkaneState, ScarletFlame } from "../characters/akane/types";
 import type { EnchantedTile, Winter } from "../characters/fairy/types";
 import type { BlackFlame } from "../characters/kage/types";
 import type { Seal } from "../characters/scribe/types";
-import type { Crown } from "../characters/seraphiel/types";
-import type { PendingPlunder, Specter } from "../characters/warden/types";
+import type { Crown, HellGate, SeraphState } from "../characters/seraphiel/types";
+import type { Specter, WardenState } from "../characters/warden/types";
+import type { AuricState } from "../characters/auric/types";
+import type { Prophecy, ScribeState } from "../characters/scribe/types";
+import type { BjornState, IceCrystal } from "../characters/bjorn/types";
 import type { VoidScar, ZarekState } from "../characters/zarek/types";
 import type { Elementals, TenzaiState } from "../characters/tenzai/types";
 import type { AlchemistState, Inversion, PendingRaid } from "../characters/alchemist/types";
@@ -89,6 +92,22 @@ export interface Player {
   voidBound: VoidBound | null;
   /** Her EMP, counted down as own turns start: blackout (no cards, no ability) above BROWNOUT_TURNS, brownout below. */
   emp: number;
+  /** The Shadow Warden's shadow, stolen abilities and clone; NO_WARDEN for everyone else. */
+  warden: WardenState;
+  /** Auric's current, Sea Dragon and Sunken Kingdom flood; NO_AURIC for everyone else. */
+  auric: AuricState;
+  /** Stopped in an Auric's water: their next die is halved and pays him a toll. */
+  soakedBy: PlayerId | null;
+  /** The Flesh Scribe's Ink Drops; NO_SCRIBE for everyone else. */
+  scribe: ScribeState;
+  /** A Scribe's Blood Prophecy on their next turn. */
+  prophecy: Prophecy | null;
+  /** Bjorn's Double Impact; NO_BJORN for everyone else. */
+  bjorn: BjornState;
+  /** Glacial Weight: tiles still to come off their next rolls before they move. */
+  moveDebt: number;
+  /** Seraphiel's Echo, Pillar and hell gates; NO_SERAPH for everyone else. */
+  seraph: SeraphState;
 }
 
 /** One physical copy of a card; `uid` tells copies of the same card apart. */
@@ -99,6 +118,12 @@ export interface CardInstance {
   risen?: boolean;
   /** See cards/fusion.ts. */
   fused?: boolean;
+  /** Poisoned by the Flesh Scribe: played, it turns on its player (see poisonBacklash). Only its holder sees it. */
+  poisoned?: boolean;
+  /** One of a Scribe's Sealed Scrolls: unplayable, sacrificed for energy; only the Scribe knows which is genuine. */
+  scroll?: { owner: PlayerId; genuine: boolean };
+  /** Stars added to its cost by a prophecy (taken off, below zero). */
+  surcharge?: number;
 }
 
 export type DiceBoost =
@@ -184,7 +209,12 @@ export interface GameState {
   winter: Winter | null;
   /** Tiles Zarek's Void marked purple (see VoidScar). */
   voidScars: readonly VoidScar[];
-  pendingPlunder: PendingPlunder | null;
+  /** Auric's flooded tiles, there for good. */
+  floodedTiles: readonly TileId[];
+  /** Bjorn's ice crystals. */
+  crystals: readonly IceCrystal[];
+  /** The Fallen Angel's gates into hell. */
+  hellGates: readonly HellGate[];
   /** Tenzai's walls, bonds and (secret) breezes. */
   elementals: Elementals;
   /** The Alchemist's Great Inversion, while it lasts. */

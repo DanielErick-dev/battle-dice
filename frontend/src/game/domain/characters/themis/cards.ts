@@ -1,11 +1,13 @@
 import type { DiceRoller } from "../../core/dice";
-import { handOverCards } from "../../cards/hand";
+import { handOverCards, looseCards } from "../../cards/hand";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { pushPath, walkPath } from "../../board/paths";
 import { resolveLanding } from "../../board/landing";
 import { resolveWard } from "../../board/harm";
 import { walkTrampling } from "../bjorn/untamed";
 import { crossSpecters } from "../warden/specters";
+import { surf } from "../auric/tide";
+import { cutAtCrystal, shatterCrystal } from "../bjorn/crystals";
 import { unpinPassed } from "../archer/arrowRain";
 import { markForJustice } from "./verdict";
 import { clipAtWalls, pullTethered } from "../tenzai/elements";
@@ -29,15 +31,23 @@ export function containedFace(face: number): number {
   return ((face - 1) % CONTAINED_DIE) + 1;
 }
 
-/** Walks `tiles` ahead like a roll would (trampling, specters) and resolves the landing. */
-export function advance(draft: Draft, playerId: PlayerId, tiles: number): void {
+/** Walks `tiles` ahead like a roll would (trampling, specters, crystals) and resolves the landing; returns who it trampled. */
+export function advance(draft: Draft, playerId: PlayerId, tiles: number, push?: number): PlayerId[] {
   const { position, realmEntry } = playerIn(draft, playerId);
-  const { path } = clipAtWalls(draft, playerId, walkPath(draft.state.board, position, tiles, realmEntry));
-  walkTrampling(draft, playerId, path);
+  const clipped = clipAtWalls(draft, playerId, walkPath(draft.state.board, position, tiles, realmEntry)).path;
+  const { path: walked, crystal } = cutAtCrystal(draft, playerId, clipped);
+  const thrown = walkTrampling(draft, playerId, walked, false, push);
+  const path = crystal === null ? [...walked, ...surf(draft, playerId, position, walked)] : walked;
   crossSpecters(draft, playerId, path);
+  if (crystal !== null) {
+    shatterCrystal(draft, playerId, crystal);
+    unpinPassed(draft, path);
+    return thrown;
+  }
   resolveLanding(draft, playerId, path.at(-1) ?? position);
   unpinPassed(draft, path);
   pullTethered(draft, playerId, path.length);
+  return thrown;
 }
 
 /** Blind Justice: from Themis on, in turn order, everyone walks JUSTICE_MARCH tiles (she JUSTICE_MARCH_OWN) with no roll and no say. */
@@ -66,7 +76,7 @@ export function blindJustice(draft: Draft, playerId: PlayerId): void {
 
 /** Confiscation: random cards of the target's straight into her hand (fewer if theirs is smaller). */
 export function confiscate(draft: Draft, playerId: PlayerId, targetId: PlayerId): void {
-  const pile = [...playerIn(draft, targetId).hand];
+  const pile = looseCards(playerIn(draft, targetId).hand);
   const taken = [];
   while (taken.length < CONFISCATED_CARDS && pile.length > 0) {
     taken.push(...pile.splice(Math.floor(draft.random() * pile.length), 1));

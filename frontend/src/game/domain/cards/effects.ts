@@ -22,8 +22,9 @@ import {
 } from "./fusion";
 import { quench } from "../characters/akane/fire";
 import { playExclusive } from "./exclusive";
-import type { TileId } from "../board/types";
+import type { TileId, TimedBlessing } from "../board/types";
 import type { Element } from "../characters/tenzai/types";
+import type { Clause } from "../characters/scribe/types";
 import { clipAtWalls, pullTethered } from "../characters/tenzai/elements";
 import type { CardInstance, PlayerId } from "../core/state";
 
@@ -45,6 +46,10 @@ export interface CardEffectContext {
   doubled?: boolean;
   /** Tenzai's Elemental Exchange. */
   element?: Element | null;
+  /** The Flesh Scribe's prophecy clauses. */
+  clauses?: readonly Clause[];
+  /** Seraph's Judgment's picks. */
+  blessings?: readonly TimedBlessing[];
 }
 
 /** What the card does once paid for and past every ward; exclusive cards go on to playExclusive. */
@@ -52,7 +57,7 @@ export function applyCardEffect(
   draft: Draft,
   playerId: PlayerId,
   card: CardInstance,
-  { targetId, value, portal, rollDie, doubled = false, element = null }: CardEffectContext,
+  { targetId, value, portal, rollDie, doubled = false, element = null, clauses, blessings }: CardEffectContext,
 ): void {
   // Turned by Themis's verdict, the attack comes back twice as hard.
   const times = doubled ? VERDICT_MULTIPLIER : 1;
@@ -213,6 +218,6 @@ export function applyCardEffect(
       }));
       break;
     default:
-      playExclusive(draft, playerId, card.cardId, targetId, rollDie, element);
+      playExclusive(draft, playerId, card.cardId, targetId, rollDie, element, clauses, blessings);
   }
 }

@@ -67,8 +67,14 @@ function reshuffleDiscard(draft: Draft, playerId: PlayerId): void {
   draft.events.push({ type: "deckReshuffled", playerId, size: discard.length });
 }
 
-/** Cards that don't fit `to`'s hand wait as overflow for them to make room. */
-export function handOverCards(draft: Draft, from: PlayerId, to: PlayerId, cards: readonly CardInstance[]): void {
+/** The cards a rule may take, move or burn from a hand: Sealed Scrolls only ever leave it torn up. */
+export function looseCards(hand: readonly CardInstance[]): CardInstance[] {
+  return hand.filter((card) => !card.scroll);
+}
+
+/** Cards that don't fit `to`'s hand wait as overflow for them to make room; a scroll never changes hands. */
+export function handOverCards(draft: Draft, from: PlayerId, to: PlayerId, given: readonly CardInstance[]): void {
+  const cards = looseCards(given);
   if (cards.length === 0) return;
   const room = draft.overflow.some((overflow) => overflow.playerId === to)
     ? 0
@@ -83,7 +89,8 @@ export function handOverCards(draft: Draft, from: PlayerId, to: PlayerId, cards:
 
 /** A random hand card onto the discard pile, silently (null with an empty hand, drawing no number). */
 export function takeRandomCard(draft: Draft, playerId: PlayerId): CardInstance | null {
-  const { hand } = playerIn(draft, playerId);
+  // Sealed Scrolls only leave the hand torn up.
+  const hand = looseCards(playerIn(draft, playerId).hand);
   if (hand.length === 0) return null;
   const card = randomItem(hand, draft.random);
   updatePlayer(draft, playerId, (player) => ({

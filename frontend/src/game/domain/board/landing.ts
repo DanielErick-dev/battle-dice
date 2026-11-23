@@ -12,6 +12,8 @@ import { stirEnchantment } from "../characters/fairy/snow";
 import { landOnScarlet } from "../characters/akane/fire";
 import { weedOut } from "../characters/vinicius/weeding";
 import { invertedLanding } from "../characters/alchemist/inversion";
+import { soak } from "../characters/auric/tide";
+import { fallThroughGate } from "../characters/seraphiel/cards";
 import type { Threat, TileId } from "./types";
 import type { PlayerId } from "../core/state";
 
@@ -20,6 +22,9 @@ export function resolveLanding(draft: Draft, playerId: PlayerId, landed: TileId)
   const { board } = draft.state;
   const { effect, rift } = getTile(board, landed);
   moveTo(draft, playerId, landed);
+  soak(draft, playerId, landed);
+  // The Fallen Angel's gate opens under whoever else stops on it.
+  if (fallThroughGate(draft, playerId, landed)) return;
 
   // Kage Rubra's Susanoo keeps her tile to herself: thrown back, whatever's on the tile.
   if (repelledBySusanoo(draft, playerId, landed)) return;

@@ -41,19 +41,19 @@ describe("tileOptions", () => {
     const covered = {
       ...view,
       seals: [
-        { tile: 4, owner: "p1:scribe", kind: "ruin" as const },
+        { tile: 4, owner: "p1:scribe", kind: "flesh" as const },
         { tile: 4, owner: "p2:witch", kind: HIDDEN as typeof HIDDEN },
       ],
-      specters: [{ tile: 4, owner: "p2:witch", kind: "plunder" as const }],
+      specters: [{ tile: 4, owner: "p2:witch", kind: "shadow" as const }],
       blackFlames: [{ tile: 4, owner: "p2:witch", turnsLeft: 2, burnsLeft: 2 }],
       destroyedTraps: [4],
     };
     const [option] = tileOptions([4], board, covered, "p1:scribe");
     expect(option?.notes).toEqual([
       expect.stringMatching(/^Bênção \(\+\d energia\)$/),
-      "Selo da Ruína",
+      "Selo de Carne",
       "Selo de Bruxa",
-      "Aparição de Bruxa",
+      "Armadilha das Sombras de Bruxa",
       "Fogo negro",
       "Armadilha destruída",
     ]);

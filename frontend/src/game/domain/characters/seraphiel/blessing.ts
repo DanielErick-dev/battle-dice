@@ -1,3 +1,6 @@
+import { countBlessing } from "./cards";
+import { isSeraph, offerGrace } from "./seraph";
+import { inHeaven } from "../../board/blessings";
 import { randomId, randomItem } from "../../core/random";
 import { DIVINE_CARDS } from "../../cards/catalog";
 import { giveCard } from "../../cards/hand";
@@ -9,6 +12,13 @@ const SERAPH_CARD_CHANCE = 0.5;
 
 /** A random timed blessing or heaven card. */
 export function seraphielBlessing(draft: Draft, playerId: PlayerId): void {
+  if (isSeraph(playerIn(draft, playerId))) countBlessing(draft, playerId);
+  // Inside heaven he picks the blessing himself.
+  const { position } = playerIn(draft, playerId);
+  if (inHeaven(draft.state.board, position)) {
+    offerGrace(draft, playerId, position, "blessing");
+    return;
+  }
   if (draft.random() < SERAPH_CARD_CHANCE) {
     giveCard(draft, playerId, {
       uid: randomId(draft.random),

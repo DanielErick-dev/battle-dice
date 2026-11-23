@@ -1,4 +1,4 @@
-import { CARD_CATALOG, cardCost, type CardId } from "./catalog";
+import { CARD_CATALOG, instanceCost, type CardId } from "./catalog";
 import { cardsPerTurn } from "../abilities/basic";
 import { GameRuleError } from "../core/errors";
 import { aimWard } from "../core/playerStatus";
@@ -9,8 +9,11 @@ import { feedCondenser } from "../characters/alchemist/condenser";
 import type { DiceRoller } from "../core/dice";
 import { cardBlocker, nextPortalAhead } from "./blocker";
 import { validSacrifices, validTarget, validValue, type CardChoice } from "./choice";
-import { applyCardEffect } from "./effects";
-import type { PlayerId } from "../core/state";
+import { applyCardEffect, type CardEffectContext } from "./effects";
+import { aimedAtClone } from "../characters/warden/shadow";
+import { inkFromCard, tallyCard, validClauses } from "../characters/scribe/prophecy";
+import { poisonBacklash } from "../characters/scribe/contract";
+import type { CardInstance, PlayerId } from "../core/state";
 
 /** Turned back by Themis's Silent Verdict, these do nothing to whoever aimed them. */
 const VERDICT_UNDOES: readonly CardId[] = ["fateSwap", "riftCall", "forcedTailwind", "scarletMirage", "slipperyTrack"];
@@ -29,7 +32,7 @@ export function playCard(
 
   const card = player.hand.find((candidate) => candidate.uid === cardUid);
   if (!card) throw new GameRuleError("UNKNOWN_CARD");
-  const blocker = cardBlocker(draft.state, player, card.cardId);
+  const blocker = cardBlocker(draft.state, player, card.cardId, card.surcharge);
   if (blocker) throw new GameRuleError(blocker);
 
   const definition = CARD_CATALOG[card.cardId];
@@ -37,18 +40,44 @@ export function playCard(
   const value = definition.needsValue ? validValue(choice.value) : null;
   const portal = card.cardId === "mysticGate" ? nextPortalAhead(draft.state, player.position, player.realmEntry) : null;
   const sacrificed = validSacrifices(player.hand, card, choice.sacrificeUids);
+  const clauses = definition.clauses ? validClauses(choice.clauses, definition.clauses) : undefined;
   const spent = new Set([cardUid, ...sacrificed.map((burnt) => burnt.uid)]);
 
   updatePlayer(draft, playerId, (current) => ({
-    energy: current.energy - cardCost(card.cardId),
+    energy: current.energy - instanceCost(card),
     hand: current.hand.filter((candidate) => !spent.has(candidate.uid)),
     discard: throwOnPile(current.discard, [card, ...sacrificed]),
     graveyard: [...current.graveyard, card.uid],
   }));
   draft.events.push({ type: "cardPlayed", playerId, card, targetId, value });
   feedCondenser(draft, 1 + sacrificed.length);
+  inkFromCard(draft, playerId);
+  tallyCard(draft, playerId);
   for (const burnt of sacrificed) {
     draft.events.push({ type: "cardDiscarded", playerId, card: burnt, hand: playerIn(draft, playerId).hand });
+  }
+  deliverCard(draft, playerId, card, {
+    targetId,
+    value,
+    portal,
+    rollDie,
+    element: choice.element ?? null,
+    clauses,
+    blessings: choice.blessings,
+  });
+}
+
+/** A paid card going off past a decoy, its poison, Themis and wards; Cursed Hand Spasm shares it. */
+export function deliverCard(draft: Draft, playerId: PlayerId, card: CardInstance, context: CardEffectContext): void {
+  const { targetId, value, portal, rollDie } = context;
+  const definition = CARD_CATALOG[card.cardId];
+  // At a Warden's decoy, the card is spent on the decoy.
+  if (aimedAtClone(draft, playerId, targetId)) return;
+  // A poisoned card turns on whoever plays it: aimed ones are aimed at them.
+  if (card.poisoned) {
+    if (poisonBacklash(draft, playerId, card) === "self")
+      applyCardEffect(draft, playerId, card, { targetId: playerId, value, portal, rollDie });
+    return;
   }
   const target = targetId === null || definition.spares ? null : playerIn(draft, targetId);
   // A marked attacker's next attack goes before Themis instead, and comes back on them twice as hard.
@@ -65,5 +94,5 @@ export function playCard(
     draft.events.push({ type: "cardBlocked", playerId, targetId: target.id, cardId: card.cardId, ward });
     return;
   }
-  applyCardEffect(draft, playerId, card, { targetId, value, portal, rollDie, element: choice.element ?? null });
+  applyCardEffect(draft, playerId, card, context);
 }

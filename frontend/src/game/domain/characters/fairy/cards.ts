@@ -2,7 +2,7 @@ import { chargeAbility } from "../../abilities/charge";
 import { getTile } from "../../board/board";
 import { pushPath, walkPath } from "../../board/paths";
 import { isRegularMainTile, isSpellGround } from "../../board/tileGround";
-import { handOverCards } from "../../cards/hand";
+import { handOverCards, looseCards } from "../../cards/hand";
 import { MAX_ENERGY } from "../../core/energy";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { groundSpellsSpare, isUntouchable } from "../../core/playerStatus";
@@ -111,7 +111,7 @@ export function snowboundOpponents(players: readonly Player[], fairyId: PlayerId
 /** Glacial Harvest: a random card from each one stuck in the snow; from an empty hand, HARVEST_DRAIN energy instead. */
 export function glacialHarvest(draft: Draft, playerId: PlayerId): void {
   for (const victim of snowboundOpponents(draft.players, playerId)) {
-    const { hand } = playerIn(draft, victim.id);
+    const hand = looseCards(playerIn(draft, victim.id).hand);
     if (hand.length > 0) {
       const card = hand[Math.floor(draft.random() * hand.length)];
       if (card) handOverCards(draft, victim.id, playerId, [card]);

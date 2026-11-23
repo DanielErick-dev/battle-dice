@@ -12,23 +12,23 @@ import { projectEvents, projectState, type ViewerId } from "./projection";
 import type { CardInstance, GameState, PlayerId } from "./state";
 
 const SEATS = {
-  scribe: "forbiddenSeals",
+  scribe: "poisonedContract",
   themis: "silentVerdict",
   zarek: "theVoid",
-  warden: "spectralApparitions",
+  warden: "faceTheft",
 } as const;
 const VIEWERS: ViewerId[] = [...Object.keys(SEATS), null];
 
 /** Every kind of secret at once: seals, a seal in the Void, Themis half charged, hidden traps (one pinned). */
 function secretive(): GameState {
   const state = withPlayer(withPlayer(newGame(HARM_AHEAD_BOARD, SEATS), "themis", { abilityCharge: 3 }), "zarek", {
-    zarek: { hold: [{ kind: "seal", seal: "bloodPact" }, { kind: "flame" }], idle: 0 },
+    zarek: { hold: [{ kind: "seal", seal: "flesh" }, { kind: "flame" }], idle: 0 },
   });
   return {
     ...state,
     seals: [
-      { tile: 24, kind: "ruin", owner: "scribe" },
-      { tile: 26, kind: "tithe", owner: "scribe" },
+      { tile: 24, kind: "flesh", owner: "scribe" },
+      { tile: 26, kind: "ash", owner: "scribe" },
     ],
     hiddenTraps: [33, 41],
     pinnedTraps: [41],
@@ -152,14 +152,29 @@ describe("projectState", () => {
     expectNoneIn(json(projectState(state, null)), ["drawn-1", "queued-1"]);
   });
 
-  it("lets the Warden see the victim's hand while he picks what his Plunder takes", () => {
-    const state: GameState = {
-      ...secretive(),
-      pendingPlunder: { owner: "warden", victim: "scribe", endsTurn: true, extraTurn: false },
-    };
-    const victim = playerOf(state, "scribe").hand;
-    expect(playerOf(projectState(state, "warden"), "scribe").hand).toEqual(victim);
-    expectNoneIn(json(projectState(state, "themis")), uids(victim));
+  it("shows the Warden's shadow traps only to him, until they strike", () => {
+    const state: GameState = { ...secretive(), specters: [{ tile: 30, kind: "shadow", owner: "warden" }] };
+    expect(projectState(state, "warden").specters).toHaveLength(1);
+    for (const viewerId of VIEWERS.filter((id) => id !== "warden")) {
+      expect(projectState(state, viewerId).specters).toEqual([]);
+    }
+  });
+
+  it("keeps a Sealed Scroll's truth from everyone, and a prophecy's clauses from all but its writer", () => {
+    const scrolls = [
+      { uid: "scroll-a", cardId: "sealedScroll" as const, scroll: { owner: "scribe", genuine: true } },
+      { uid: "scroll-b", cardId: "sealedScroll" as const, scroll: { owner: "scribe", genuine: false } },
+    ];
+    const tally = { die: null, cards: 0, ability: false, gained: false, misstep: false, approach: false };
+    const state = withPlayer(secretive(), "themis", {
+      hand: scrolls,
+      prophecy: { owner: "scribe", clauses: ["hasty", "approach"], armed: false, tally },
+    });
+    for (const viewerId of VIEWERS) {
+      const themis = playerOf(projectState(state, viewerId), "themis");
+      expect(themis.hand.some((card) => card.scroll?.genuine === false)).toBe(false);
+      expect(themis.prophecy?.clauses).toEqual(viewerId === "scribe" ? ["hasty", "approach"] : [HIDDEN, HIDDEN]);
+    }
   });
 
   it("gives the screen's rule queries the same answers on the projected state", () => {
@@ -227,7 +242,7 @@ describe("projectEvents", () => {
   it("leaves out the Silent Verdict arming for everyone but Themis", () => {
     const events: GameEvent[] = [
       { type: "abilityReady", playerId: "themis", ability: "silentVerdict" },
-      { type: "abilityReady", playerId: "scribe", ability: "forbiddenSeals" },
+      { type: "abilityReady", playerId: "scribe", ability: "poisonedContract" },
     ];
     expect(projectEvents(events, "themis")).toEqual(events);
     expect(projectEvents(events, "zarek")).toEqual([events[1]]);
@@ -235,20 +250,20 @@ describe("projectEvents", () => {
 
   it("shows which seal the Void took or set down only to Zarek", () => {
     const events: GameEvent[] = [
-      { type: "voidSeized", playerId: "zarek", tile: 24, item: { kind: "seal", seal: "ruin" } },
-      { type: "voidCast", playerId: "zarek", tile: 30, item: { kind: "seal", seal: "ruin" } },
-      { type: "voidEchoed", playerId: "zarek", item: { kind: "seal", seal: "ruin" } },
+      { type: "voidSeized", playerId: "zarek", tile: 24, item: { kind: "seal", seal: "ash" } },
+      { type: "voidCast", playerId: "zarek", tile: 30, item: { kind: "seal", seal: "ash" } },
+      { type: "voidEchoed", playerId: "zarek", item: { kind: "seal", seal: "ash" } },
     ];
     expect(projectEvents(events, "zarek")).toEqual(events);
     for (const viewerId of VIEWERS.filter((id) => id !== "zarek")) {
-      expectNoneIn(json(projectEvents(events, viewerId)), ['"ruin"']);
+      expectNoneIn(json(projectEvents(events, viewerId)), ['"ash"']);
     }
   });
 });
 
 describe("a whole match seen from each seat", () => {
   const PLAYERS = [
-    { id: "p1", name: "Aria", ability: "forbiddenSeals" as const },
+    { id: "p1", name: "Aria", ability: "poisonedContract" as const },
     { id: "p2", name: "Bran", ability: "silentVerdict" as const },
     { id: "p3", name: "Cael", ability: "cardGamble" as const },
   ];

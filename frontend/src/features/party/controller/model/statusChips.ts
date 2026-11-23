@@ -37,6 +37,11 @@ export function statusChips(player: Player): StatusChip[] {
       label: `Preso na neve · ${player.snowbound.rounds === 1 ? "1 rodada" : `${player.snowbound.rounds} rodadas`}`,
       tone: "bad",
     });
+  if (player.bjorn.doubleImpact > 0) chips.push({ label: "Impacto Duplo", tone: "good" });
+  if (player.moveDebt > 0) chips.push({ label: `Peso Glacial −${player.moveDebt}`, tone: "bad" });
+  if (player.prophecy) chips.push({ label: "Sob profecia", tone: "bad" });
+  if (player.soakedBy) chips.push({ label: "Encharcado: dado pela metade", tone: "bad" });
+  if (player.hand.some((card) => card.scroll)) chips.push({ label: "Contrato envenenado", tone: "bad" });
   if (player.reversedRolls > 0) chips.push({ label: `Tempo invertido ×${player.reversedRolls}`, tone: "bad" });
   if (player.containedRolls > 0) chips.push({ label: `Dado contido ×${player.containedRolls}`, tone: "bad" });
   if (player.justiceMarks > 0) chips.push({ label: `Marcas da Justiça ×${player.justiceMarks}`, tone: "info" });

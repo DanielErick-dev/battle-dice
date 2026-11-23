@@ -1,3 +1,4 @@
+import { swapToFallenDeck } from "./cards";
 import { at } from "../../core/invariant";
 import { randomId } from "../../core/random";
 import { getTile } from "../../board/board";
@@ -42,6 +43,7 @@ export function fallIfInHell(draft: Draft, playerId: PlayerId): void {
   const player = playerIn(draft, playerId);
   if (!isSeraph(player) || !inHell(draft.state.board, player.position)) return;
   updatePlayer(draft, playerId, () => ({ ability: "hellsDrag", blessings: [], crown: "infernal" }));
+  swapToFallenDeck(draft, playerId);
   draft.events.push({ type: "seraphielFell", playerId, tile: player.position });
 }
 

@@ -6,7 +6,7 @@ export type AbilityId =
   | "fireZone" // Akane's: sets the tiles ahead alight; Brilliant Impetus is his passive (characters/akane/)
   | "seraphielBlessing" // a random heaven blessing or heaven card (characters/seraphiel/)
   | "hellsDrag" // the Fallen Angel pulls an opponent into hell; alone, hell swallows traps ahead
-  | "cleansingTide" // clears every spell off the TIDE_RANGE tiles ahead, whoever cast it
+  | "abyssalDominion" // Auric's: floods the tiles ahead and opens a whirlpool (characters/auric/)
   | "untamed" // nothing harms the Berserker for a while; trampling is his passive (characters/bjorn/)
   | "silentVerdict" // Themis's: armed once charged, turns what's aimed at her on the attacker (characters/themis/)
   | "timeWarp" // halts or reverses an opponent on the same tile; alone, an extra turn
@@ -17,8 +17,8 @@ export type AbilityId =
   | "arrowRain" // characters/archer/
   | "cardGamble" // characters/jester/
   | "resurrection" // characters/necromancer/
-  | "forbiddenSeals" // characters/scribe/
-  | "spectralApparitions" // characters/warden/
+  | "poisonedContract" // the Flesh Scribe's: sealed scrolls that poison a hand (characters/scribe/)
+  | "faceTheft" // the Shadow Warden's: takes an opponent's ability to fire later (characters/warden/)
   | "fairyBloom" // characters/fairy/
   | "ocularAwakening" // black fire or Spectral Armour, characters/kage/
   | "weeding"; // Vinicius's: passive, he hoes out any trap he stops on (characters/vinicius/)

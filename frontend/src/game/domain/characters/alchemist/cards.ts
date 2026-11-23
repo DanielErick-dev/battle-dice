@@ -1,3 +1,4 @@
+import { looseCards } from "../../cards/hand";
 import { cardCost, rarityLevel, type CardId } from "../../cards/catalog";
 import { feedCondenser, openGraveyard } from "./condenser";
 import { throwOnPile } from "../../cards/decks";
@@ -78,11 +79,14 @@ export function strictEquivalence(draft: Draft, playerId: PlayerId, targetId: Pl
 
 /** The Magnum Opus: her hand burnt, each opponent's best card gone, three picks from any graveyard, a long Inversion. */
 export function magnumOpus(draft: Draft, playerId: PlayerId): void {
-  const burnt = [...playerIn(draft, playerId).hand];
-  updatePlayer(draft, playerId, (player) => ({ hand: [], discard: throwOnPile(player.discard, burnt) }));
+  const burnt = looseCards(playerIn(draft, playerId).hand);
+  updatePlayer(draft, playerId, (player) => ({
+    hand: player.hand.filter((card) => card.scroll),
+    discard: throwOnPile(player.discard, burnt),
+  }));
   const taken: { from: PlayerId; card: CardInstance }[] = [];
   for (const opponent of draft.players.filter((player) => player.id !== playerId && !isUntouchable(player))) {
-    const best = bestCard(opponent.hand);
+    const best = bestCard(looseCards(opponent.hand));
     if (!best) continue;
     updatePlayer(draft, opponent.id, (player) => ({
       hand: player.hand.filter((card) => card.uid !== best.uid),

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { at } from "../core/invariant";
-import { TIDE_RANGE } from "./auric/cleansingTide";
 import { TIME_ROUNDS } from "./cronos/timeWarp";
 import { abilityCycle, LONG_ABILITY_CYCLE, TIME_WARP_CYCLE } from "../abilities/charge";
 import type { AbilityId } from "../abilities/ability";
@@ -53,22 +52,6 @@ describe("the newcomers' abilities", () => {
       return "card";
     });
     expect(new Set(gifts)).toEqual(new Set(["blessing", "card"]));
-  });
-
-  it(`Cleansing Tide washes every spell off the ${TIDE_RANGE} tiles ahead, and only those`, () => {
-    const spelled: GameState = {
-      ...withPlayer(duel("cleansingTide"), "hero", { position: 10 }),
-      blackFlames: [
-        { tile: 24, owner: "rival", turnsLeft: 5, burnsLeft: 2 },
-        { tile: 10 + TIDE_RANGE + 1, owner: "rival", turnsLeft: 5, burnsLeft: 2 },
-      ],
-      enchantedTiles: [{ tile: 12, owner: "rival" }],
-      pinnedTraps: [20],
-    };
-    const { state, events } = activate(spelled);
-    expect(state).toMatchObject({ enchantedTiles: [], pinnedTraps: [] });
-    expect(state.blackFlames.map((flame) => flame.tile)).toEqual([10 + TIDE_RANGE + 1]);
-    expect(events).toContainEqual(expect.objectContaining({ type: "boardCleansed", tiles: [24, 12, 20] }));
   });
 
   it(`Time Warp halts an opponent for ${TIME_ROUNDS} rounds`, () => {
@@ -208,7 +191,7 @@ describe("the newcomers' abilities", () => {
   });
 
   it("the strongest of them take the long cycle, and Time Warp longer still", () => {
-    for (const ability of ["cleansingTide", "untamed", "empPulse"] as const) {
+    for (const ability of ["empPulse"] as const) {
       expect(abilityCycle(ability)).toBe(LONG_ABILITY_CYCLE);
     }
     expect(abilityCycle("timeWarp")).toBe(TIME_WARP_CYCLE);

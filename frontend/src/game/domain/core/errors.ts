@@ -27,11 +27,8 @@ export type GameErrorCode =
   | "TOO_MANY_CARDS"
   | "INVALID_SEALS"
   | "SILENCED"
-  | "INVALID_SPECTERS"
   | "INVALID_FLAMES"
   | "INVALID_FROST"
-  | "PLUNDER_PENDING"
-  | "NO_PLUNDER_PENDING"
   | "GRACE_PENDING"
   | "NO_GRACE_PENDING"
   | "INVALID_GRACE"
@@ -62,7 +59,22 @@ export type GameErrorCode =
   | "BLACKED_OUT"
   | "NO_CORRUPTED"
   | "NO_OVERLOADED_OPPONENT"
-  | "IN_THE_VOID";
+  | "IN_THE_VOID"
+  | "STOLEN_SLOTS_FULL"
+  | "NO_STOLEN_ABILITY"
+  | "STOLEN_ALREADY_USED"
+  | "CLONE_ALREADY_UP"
+  | "NOT_SUBMERGED"
+  | "ALREADY_FLOODED"
+  | "INVALID_FLOOD"
+  | "NO_WATER_AHEAD"
+  | "INK_NOT_FULL"
+  | "INVALID_CLAUSES"
+  | "NOT_A_SCROLL"
+  | "SEALED_SCROLL"
+  | "NO_ECHO"
+  | "INVALID_ECHO"
+  | "NO_HEAVEN_AHEAD";
 
 export class GameRuleError extends Error {
   constructor(readonly code: GameErrorCode) {

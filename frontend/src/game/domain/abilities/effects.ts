@@ -1,7 +1,7 @@
 import { bloom } from "../characters/fairy/bloom";
 import { bendElement } from "../characters/tenzai/elements";
 import { freezeTiles } from "../characters/fairy/winter";
-import { cleansingTide } from "../characters/auric/cleansingTide";
+import { abyssalDominion } from "../characters/auric/tide";
 import { hellsDrag } from "../characters/seraphiel/seraph";
 import { levitate } from "./basic";
 import { fireZone } from "../characters/akane/fire";
@@ -12,11 +12,11 @@ import { playCardGamble } from "../characters/jester/cardGamble";
 import { resurrectCards } from "../characters/necromancer/resurrection";
 import { seize } from "../characters/zarek/seize";
 import { seraphielBlessing } from "../characters/seraphiel/blessing";
-import { summonSpecters } from "../characters/warden/specters";
+import { stealFace } from "../characters/warden/faceTheft";
 import { timeWarp } from "../characters/cronos/timeWarp";
 import { INVERSION_TURNS, startInversion } from "../characters/alchemist/inversion";
 import { unleash } from "../characters/bjorn/untamed";
-import { writeSeals } from "../characters/scribe/seals";
+import { signContract } from "../characters/scribe/contract";
 import type { AbilityId } from "./ability";
 import type { PlayerId } from "../core/state";
 import type { CommandOf, GameDependencies } from "../handlers/types";
@@ -40,14 +40,14 @@ export const ABILITY_EFFECTS: Readonly<Record<AbilityId, AbilityEffect | null>> 
   levitation: (draft, playerId) => levitate(draft, playerId),
   seraphielBlessing: (draft, playerId) => seraphielBlessing(draft, playerId),
   hellsDrag: (draft, playerId, { targetId }) => hellsDrag(draft, playerId, targetId),
-  cleansingTide: (draft, playerId) => cleansingTide(draft, playerId),
+  abyssalDominion: (draft, playerId) => abyssalDominion(draft, playerId),
   untamed: (draft, playerId) => unleash(draft, playerId),
   timeWarp: (draft, playerId, { power, targetId }) => timeWarp(draft, playerId, power, targetId),
   empPulse: (draft, playerId) => empPulse(draft, playerId),
   grandInversion: (draft, playerId) => startInversion(draft, playerId, INVERSION_TURNS),
   resurrection: (draft, playerId, { cardUids = [] }) => resurrectCards(draft, playerId, cardUids),
-  forbiddenSeals: (draft, playerId, { sealTiles = [] }) => writeSeals(draft, playerId, sealTiles),
-  spectralApparitions: (draft, playerId, { specterTiles = [] }) => summonSpecters(draft, playerId, specterTiles),
+  poisonedContract: (draft, playerId, { targetId }) => signContract(draft, playerId, targetId),
+  faceTheft: (draft, playerId, { targetId }) => stealFace(draft, playerId, targetId),
   arrowRain: (draft, playerId, { volley }) => loseArrowRain(draft, playerId, volley),
   cardGamble: (draft, playerId, { targetId, power }, deps) =>
     playCardGamble(draft, playerId, deps.rollDice, targetId, power),

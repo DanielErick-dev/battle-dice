@@ -8,6 +8,9 @@ import { riftBehind, type HarmTable } from "./exclusive";
 import { mirageFire } from "../characters/kage/cards";
 import { slideTile } from "../characters/fairy/cards";
 import type { Element } from "../characters/tenzai/types";
+import type { Clause } from "../characters/scribe/types";
+import type { TimedBlessing } from "../board/types";
+import { isOutOfSight } from "../characters/warden/shadow";
 import type { CardInstance, Player, PlayerId } from "../core/state";
 
 export interface CardChoice {
@@ -17,6 +20,8 @@ export interface CardChoice {
   sacrificeUids?: readonly string[];
   /** What Tenzai's Elemental Exchange turns into. */
   element?: Element;
+  clauses?: readonly Clause[];
+  blessings?: readonly TimedBlessing[];
 }
 
 /** Anyone in the same place, protected or not; the Call of the Abyss only reaches the main path (see dragTargets). */
@@ -27,7 +32,8 @@ export function cardTargets(
   cardId: CardId,
 ): Player[] {
   const { board, blackFlames } = table;
-  const inSpace = opponentsInSpace(board, players, playerId);
+  // A Warden out of sight with no decoy can't be picked at all.
+  const inSpace = opponentsInSpace(board, players, playerId).filter((player) => !isOutOfSight(player));
   // Only those close enough to her snow or ice can slide onto it.
   if (cardId === "slipperyTrack") return inSpace.filter((player) => slideTile(table, playerId, player) !== null);
   // Only those close enough to one of her black fires can be lured onto it.
@@ -35,7 +41,7 @@ export function cardTargets(
     return inSpace.filter((player) => mirageFire(board, blackFlames, playerId, player) !== null);
   // Only those with one of the player's rifts somewhere behind them can be called back to it.
   if (cardId === "riftCall") return inSpace.filter((player) => riftBehind(board, player, playerId) !== null);
-  if (cardId !== "abyssCall") return inSpace;
+  if (cardId !== "abyssCall" && cardId !== "abyssRift") return inSpace;
   const draggable = new Set(dragTargets(board, players, playerId).map((player) => player.id));
   return inSpace.filter((player) => draggable.has(player.id));
 }
@@ -68,7 +74,8 @@ export function validSacrifices(
   uids: readonly string[] = [],
 ): CardInstance[] {
   const needed = CARD_CATALOG[card.cardId].sacrifices ?? 0;
-  const picked = hand.filter((held) => held.uid !== card.uid && uids.includes(held.uid));
+  // A Sealed Scroll only leaves the hand torn up (see breakScroll).
+  const picked = hand.filter((held) => held.uid !== card.uid && !held.scroll && uids.includes(held.uid));
   if (picked.length !== needed || new Set(uids).size !== needed) throw new GameRuleError("INVALID_SACRIFICE");
   return picked;
 }

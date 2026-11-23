@@ -1,3 +1,4 @@
+import { looseCards } from "../../cards/hand";
 import { throwOnPile } from "../../cards/decks";
 import { feedCondenser } from "../alchemist/condenser";
 import { GameRuleError } from "../../core/errors";
@@ -70,7 +71,7 @@ export function memoryOverload(draft: Draft, playerId: PlayerId): number {
   const burnt: { playerId: PlayerId; cards: CardInstance[] }[] = [];
   for (const victim of draft.players) {
     if (victim.id === playerId || isUntouchable(victim) || !isOverloaded(victim)) continue;
-    const cards = shuffle(victim.hand, draft.random).slice(0, OVERLOAD_BURN);
+    const cards = shuffle(looseCards(victim.hand), draft.random).slice(0, OVERLOAD_BURN);
     if (cards.length === 0) continue;
     const gone = new Set(cards.map((card) => card.uid));
     updatePlayer(draft, victim.id, (player) => ({

@@ -55,6 +55,28 @@ import {
   wingsTile,
 } from "../characters/fairy/cards";
 import { amaterasuBreeze, bloodTear, eternalEclipse, scarletMirage, susanooSword } from "../characters/kage/cards";
+import { facelessEclipse, hollowMirror, plantGhostTraps, silentStep } from "../characters/warden/cards";
+import { hollowClone } from "../characters/warden/shadow";
+import { currentTunnel, deluge, purifyingUndertow, reverseCurrent, tunnelExit } from "../characters/auric/cards";
+import { leviathanLeap } from "../characters/auric/tide";
+import { finalGrimoire, handSpasm, selfFlagellation, tamperedClause } from "../characters/scribe/cards";
+import { writeBloodSeals } from "../characters/scribe/seals";
+import { avalanche, doubleImpact, glacialHunt, scentOfBlood } from "../characters/bjorn/cards";
+import { raiseCrystals } from "../characters/bjorn/crystals";
+import {
+  abyssRift,
+  apocalypseFall,
+  ashAura,
+  desecrate,
+  firmamentPortal,
+  graceFlight,
+  holyPillar,
+  prayer,
+  seraphJudgment,
+  toFirmament,
+} from "../characters/seraphiel/cards";
+import type { TimedBlessing } from "../board/types";
+import type { Clause } from "../characters/scribe/types";
 import type { GameState, Player, PlayerId } from "../core/state";
 
 /** Charge the Void Hunger feeds Zarek's Void. */
@@ -74,6 +96,7 @@ export type HarmTable = Pick<
   | "scarletFlames"
   | "players"
   | "elementals"
+  | "floodedTiles"
 >;
 
 /** A character's own card in someone else's hand (stolen) is dead; some need something more. */
@@ -114,6 +137,16 @@ export function exclusiveBlocker(table: HarmTable, player: Player, cardId: CardI
       return wingsTile(table, player) !== null ? null : "NO_SNOW_AHEAD";
     case "glacialHarvest":
       return snowboundOpponents(table.players, player.id).length > 0 ? null : "NO_SNOWBOUND";
+    case "hollowClone":
+      return player.warden.clone === null ? null : "CLONE_ALREADY_UP";
+    case "hollowMirror":
+      return player.warden.stolen.length > 0 ? null : "NO_STOLEN_ABILITY";
+    case "currentTunnel":
+      return tunnelExit(table, player) !== null ? null : "NO_WATER_AHEAD";
+    case "firmamentPortal":
+      return firmamentPortal(table.board, player) !== null ? null : "NO_HEAVEN_AHEAD";
+    case "abyssRift":
+      return table.board.tracks.some((track) => track.realm === "infernal") ? null : "NO_HELL";
     default:
       return null;
   }
@@ -155,6 +188,8 @@ export function playExclusive(
   targetId: PlayerId | null,
   rollDie: DiceRoller,
   element: Element | null = null,
+  clauses?: readonly Clause[],
+  blessings?: readonly TimedBlessing[],
 ): void {
   const player = playerIn(draft, playerId);
 
@@ -193,7 +228,7 @@ export function playExclusive(
       feedVoid(draft, playerId);
       return;
     case "hungryRift": {
-      const harm = harmAhead(harmTable(draft), player);
+      const harm = harmAhead(harmTableOf(draft), player);
       if (harm) devour(draft, playerId, harm.tile, harm.threat);
       return;
     }
@@ -282,6 +317,94 @@ export function playExclusive(
     case "absoluteZero":
       absoluteZero(draft, playerId);
       return;
+    case "silentStep":
+      silentStep(draft, playerId);
+      return;
+    case "ghostTrap":
+      plantGhostTraps(draft, playerId);
+      return;
+    case "hollowClone":
+      hollowClone(draft, playerId);
+      return;
+    case "hollowMirror":
+      hollowMirror(draft, playerId);
+      return;
+    case "facelessEclipse":
+      facelessEclipse(draft, playerId);
+      return;
+    case "purifyingUndertow":
+      purifyingUndertow(draft, playerId);
+      return;
+    case "reverseCurrent":
+      reverseCurrent(draft, playerId);
+      return;
+    case "currentTunnel":
+      currentTunnel(draft, playerId);
+      return;
+    case "seaDragonDive":
+      leviathanLeap(draft, playerId);
+      return;
+    case "sunkenDeluge":
+      deluge(draft, playerId);
+      return;
+    case "selfFlagellation":
+      selfFlagellation(draft, playerId);
+      return;
+    case "bloodAndAshSeals":
+      writeBloodSeals(draft, playerId);
+      return;
+    case "tamperedClause":
+      if (targetId !== null) tamperedClause(draft, playerId, targetId, clauses);
+      return;
+    case "cursedHandSpasm":
+      if (targetId !== null) handSpasm(draft, playerId, targetId, rollDie);
+      return;
+    case "livingGrimoire":
+      finalGrimoire(draft, playerId, clauses);
+      return;
+    case "scentOfBlood":
+      scentOfBlood(draft, playerId);
+      return;
+    case "doubleImpact":
+      doubleImpact(draft, playerId);
+      return;
+    case "glacialPunch":
+      raiseCrystals(draft, playerId);
+      return;
+    case "avalanche":
+      avalanche(draft, playerId);
+      return;
+    case "glacialHunt":
+      glacialHunt(draft, playerId);
+      return;
+    case "swiftPrayer":
+    case "darkRite":
+      prayer(draft, playerId);
+      return;
+    case "graceFlight":
+      graceFlight(draft, playerId);
+      return;
+    case "firmamentPortal":
+      toFirmament(draft, playerId);
+      return;
+    case "holyPillar":
+      holyPillar(draft, playerId);
+      return;
+    case "seraphJudgment":
+      seraphJudgment(draft, playerId, blessings);
+      return;
+    case "celestialDesecration":
+      if (targetId !== null) desecrate(draft, playerId, targetId);
+      return;
+    case "abyssRift":
+      if (targetId !== null) abyssRift(draft, playerId, targetId);
+      return;
+    case "ashAura":
+      ashAura(draft, playerId);
+      return;
+    case "apocalypseFall":
+      apocalypseFall(draft, playerId);
+      return;
     case "riftCall": {
       if (targetId === null) return;
       const target = playerIn(draft, targetId);
@@ -295,7 +418,7 @@ export function playExclusive(
   }
 }
 
-function harmTable(draft: Draft): HarmTable {
+export function harmTableOf(draft: Draft): HarmTable {
   return {
     board: draft.state.board,
     blackFlames: draft.blackFlames,
@@ -306,6 +429,7 @@ function harmTable(draft: Draft): HarmTable {
     scarletFlames: draft.scarletFlames,
     players: draft.players,
     elementals: draft.elementals,
+    floodedTiles: draft.floodedTiles,
   };
 }
 

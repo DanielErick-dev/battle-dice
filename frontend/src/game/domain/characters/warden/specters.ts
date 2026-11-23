@@ -1,156 +1,77 @@
-import { at } from "../../core/invariant";
-import { abilityCycle } from "../../abilities/charge";
-import { MAX_ENERGY } from "../../core/energy";
-import { trackOf } from "../../board/board";
-import { byDistanceFrom } from "../../board/tileGround";
-import { GameRuleError } from "../../core/errors";
-import { drawCard, handOverCards } from "../../cards/hand";
+import { chargeInDraft, announceReady } from "../../abilities/charge";
+import { gainEnergy, loseEnergy } from "../../core/energy";
+import { walkPath } from "../../board/paths";
+import { handOverCards } from "../../cards/hand";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
-import { sealableTiles } from "../scribe/seals";
+import { randomItem, shuffle } from "../../core/random";
+import { isPlainTile, sealedTiles } from "../scribe/seals";
 import { isUntouchable } from "../../core/playerStatus";
-import type { PendingPlunder, SpecterKind } from "./types";
-import type { Board, TileId } from "../../board/types";
+import type { SpecterKind } from "./types";
+import type { Board, RealmEntry, TileId } from "../../board/types";
 import type { PlayerId } from "../../core/state";
 
-export const SPECTER_RANGE = 20;
-/** Alone, the cards it draws instead. */
-export const PLUNDER_CARDS = 2;
+/** Ghost Trap: traps planted, how far ahead (further while unseen), and the energy each one robs. */
+export const GHOST_TRAPS = 2;
+export const GHOST_RANGE = 10;
+export const GHOST_RANGE_HIDDEN = 15;
+export const GHOST_ENERGY = 3;
+/** Faceless Eclipse: its trap goes this many tiles ahead of each opponent. */
+export const ECLIPSE_TRAP_GAP = 2;
 
-/** In the order their tiles are picked. */
-export const SPECTER_KINDS: readonly SpecterKind[] = ["plunder", "hunger"];
-
-/** As for seals (see sealableTiles); in heaven, any tile of its track within range. Nearest first. */
-export function hauntableTiles(board: Board, position: TileId, taken: readonly TileId[]): TileId[] {
-  const near = (tile: TileId) => Math.abs(tile - position) <= SPECTER_RANGE;
-  const track = trackOf(board, position);
-  if (track?.realm === "celestial") {
-    return track.tiles.filter((tile) => near(tile) && !taken.includes(tile)).sort(byDistanceFrom(position));
-  }
-  if (track) return [];
-  return sealableTiles(board, position, taken).filter(near);
+/** Plain tiles ahead within `range` free of seals and shadow traps, nearest first. */
+export function trapTilesAhead(
+  draft: Pick<Draft, "seals" | "specters">,
+  board: Board,
+  from: TileId,
+  range: number,
+  entry: RealmEntry | null = null,
+): TileId[] {
+  const taken = new Set([...sealedTiles(draft.seals), ...draft.specters.map((specter) => specter.tile)]);
+  return walkPath(board, from, range, entry).filter((tile) => !taken.has(tile) && isPlainTile(board, tile));
 }
 
-/** The Warden's own seals and apparitions too. */
-export function takenForSpecters(seals: readonly { tile: TileId }[], specters: readonly { tile: TileId }[]): TileId[] {
-  return [...seals.map((seal) => seal.tile), ...specters.map((specter) => specter.tile)];
+/** Plants `kind` traps on `tiles`; nothing happens with none to plant. */
+export function plantSpecters(draft: Draft, owner: PlayerId, kind: SpecterKind, tiles: readonly TileId[]): void {
+  if (tiles.length === 0) return;
+  draft.specters = [...draft.specters, ...tiles.map((tile) => ({ tile, kind, owner }))];
+  draft.events.push({ type: "spectersSummoned", playerId: owner, kind, tiles: [...tiles] });
 }
 
-/** Earlier apparitions stay, piling up until they strike or the Warden is walked through. */
-export function summonSpecters(draft: Draft, playerId: PlayerId, tiles: readonly TileId[]): void {
-  const allowed = hauntableTiles(
-    draft.state.board,
-    playerIn(draft, playerId).position,
-    takenForSpecters(draft.seals, draft.specters),
-  );
-  if (
-    tiles.length !== SPECTER_KINDS.length ||
-    new Set(tiles).size !== tiles.length ||
-    tiles.some((tile) => !allowed.includes(tile))
-  ) {
-    throw new GameRuleError("INVALID_SPECTERS");
-  }
-  draft.specters = [
-    ...draft.specters,
-    ...tiles.map((tile, index) => ({ tile, kind: at(SPECTER_KINDS, index), owner: playerId })),
-  ];
-  draft.events.push({ type: "spectersSummoned", playerId, tiles: [...tiles] });
+/** Ghost Trap: GHOST_TRAPS on random plain tiles within range ahead. */
+export function ghostTrap(draft: Draft, playerId: PlayerId, hidden: boolean): void {
+  const { position, realmEntry } = playerIn(draft, playerId);
+  const range = hidden ? GHOST_RANGE_HIDDEN : GHOST_RANGE;
+  const free = trapTilesAhead(draft, draft.state.board, position, range, realmEntry);
+  plantSpecters(draft, playerId, "shadow", shuffle(free, draft.random).slice(0, GHOST_TRAPS));
 }
 
-/**
- * Walking through a Warden dispels all their apparitions, even ones passed earlier in the same
- * move: reaching the Warden in that move spares the walker. Alone, one's own apparitions reward.
- */
+/** Every trap someone else's walk passes or ends on goes off; their own never touch their owner. */
 export function crossSpecters(draft: Draft, playerId: PlayerId, path: readonly TileId[]): void {
-  const alone = draft.players.length === 1;
-  const crossed = new Set(path);
-  for (const warden of draft.players) {
-    if (warden.id === playerId || !crossed.has(warden.position)) continue;
-    const fading = draft.specters.filter((specter) => specter.owner === warden.id);
-    if (fading.length === 0) continue;
-    draft.specters = draft.specters.filter((specter) => specter.owner !== warden.id);
-    draft.events.push({ type: "spectersDispelled", playerId, owner: warden.id, tiles: fading.map((s) => s.tile) });
-  }
   for (const tile of path) {
-    const specter = draft.specters.find(
-      (candidate) => candidate.tile === tile && (alone || candidate.owner !== playerId),
-    );
+    const specter = draft.specters.find((candidate) => candidate.tile === tile && candidate.owner !== playerId);
     if (!specter) continue;
-    // Spectral Armour turns the apparition away; it stays.
-    if (!alone && isUntouchable(playerIn(draft, playerId))) {
+    // Spectral Armour turns the trap away; it stays.
+    if (isUntouchable(playerIn(draft, playerId))) {
       draft.events.push({ type: "armourHeld", playerId, tile });
       continue;
     }
     draft.specters = draft.specters.filter((candidate) => candidate !== specter);
-    if (alone) rewardOwner(draft, specter.owner, specter.kind, tile);
-    else strike(draft, playerId, specter.owner, specter.kind, tile);
+    strike(draft, playerId, specter.owner, specter.kind, tile);
   }
 }
 
 function strike(draft: Draft, playerId: PlayerId, owner: PlayerId, kind: SpecterKind, tile: TileId): void {
-  if (kind === "plunder") {
-    draft.events.push({
-      type: "specterStruck",
-      playerId,
-      owner,
-      tile,
-      kind,
-      energyTaken: 0,
-      energyGained: 0,
-      chargeGained: 0,
-    });
-    // With nothing in hand, there's nothing to take; only one plunder waits at a time.
-    if (playerIn(draft, playerId).hand.length > 0 && !draft.plunder && !draft.state.pendingPlunder) {
-      draft.plunder = { owner, victim: playerId };
-      draft.events.push({ type: "plunderOffered", owner, victim: playerId });
-    }
+  if (kind === "eclipse") {
+    updatePlayer(draft, playerId, (player) => ({ skipTurns: player.skipTurns + 1 }));
+    const { gained, becameReady } = chargeInDraft(draft, owner, 1, { fromBoard: true });
+    draft.events.push({ type: "specterStruck", playerId, owner, tile, kind, energyTaken: 0, chargeGained: gained });
+    draft.events.push({ type: "skipTurnGained", playerId, tile, by: owner });
+    if (becameReady) announceReady(draft, owner);
     return;
   }
-  const energyTaken = playerIn(draft, playerId).energy;
-  const warden = playerIn(draft, owner);
-  const energyGained = Math.min(energyTaken, MAX_ENERGY - warden.energy);
-  // What the full bar can't hold isn't lost: it pushes the Warden's ability a turn closer.
-  const chargeGained =
-    energyTaken > energyGained && warden.ability && warden.abilityCharge < abilityCycle(warden.ability) ? 1 : 0;
-  updatePlayer(draft, playerId, () => ({ energy: 0 }));
-  updatePlayer(draft, owner, (player) => ({
-    energy: player.energy + energyGained,
-    abilityCharge: player.abilityCharge + chargeGained,
-  }));
-  draft.events.push({ type: "specterStruck", playerId, owner, tile, kind, energyTaken, energyGained, chargeGained });
-}
-
-/** Plunder draws, Hunger fills the energy bar. */
-function rewardOwner(draft: Draft, owner: PlayerId, kind: SpecterKind, tile: TileId): void {
-  const energyGained = kind === "hunger" ? MAX_ENERGY - playerIn(draft, owner).energy : 0;
-  updatePlayer(draft, owner, (player) => ({ energy: player.energy + energyGained }));
-  draft.events.push({
-    type: "specterStruck",
-    playerId: owner,
-    owner,
-    tile,
-    kind,
-    energyTaken: 0,
-    energyGained,
-    chargeGained: 0,
-  });
-  if (kind === "plunder") for (let draw = 0; draw < PLUNDER_CARDS; draw++) drawCard(draft, owner);
-}
-
-/** Exactly PLUNDER_CARDS distinct cards, or the whole hand if smaller. */
-export function takePlunder(draft: Draft, pending: PendingPlunder, cardUids: readonly string[]): void {
-  const hand = playerIn(draft, pending.victim).hand;
-  const cards = cardUids.map((uid) => hand.find((card) => card.uid === uid));
-  if (
-    new Set(cardUids).size !== cardUids.length ||
-    cardUids.length !== Math.min(PLUNDER_CARDS, hand.length) ||
-    cards.some((card) => !card)
-  ) {
-    throw new GameRuleError("UNKNOWN_CARD");
-  }
-  handOverCards(
-    draft,
-    pending.victim,
-    pending.owner,
-    cards.filter((card) => card !== undefined),
-  );
+  const energyTaken = loseEnergy(draft, playerId, GHOST_ENERGY);
+  gainEnergy(draft, owner, energyTaken);
+  draft.events.push({ type: "specterStruck", playerId, owner, tile, kind, energyTaken, chargeGained: 0 });
+  const hand = playerIn(draft, playerId).hand.filter((card) => !card.scroll);
+  if (hand.length > 0) handOverCards(draft, playerId, owner, [randomItem(hand, draft.random)]);
 }

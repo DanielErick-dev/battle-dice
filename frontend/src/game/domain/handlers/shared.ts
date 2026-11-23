@@ -3,6 +3,7 @@ import { GameRuleError, type GameErrorCode } from "../core/errors";
 import { draftState, playerIn, type Draft } from "../core/draft";
 import { crownAndFall } from "../characters/seraphiel/seraph";
 import { endTurn } from "../core/turn";
+import { tallyCommand } from "../characters/scribe/prophecy";
 import { feedTheVoid } from "../characters/zarek/feed";
 import { drainCondenser } from "../characters/alchemist/condenser";
 import type { GameState, Player, PlayerId } from "../core/state";
@@ -19,7 +20,6 @@ export function assertCanAct(state: GameState, playerId: PlayerId): void {
   if (state.pendingDiscard) throw new GameRuleError("DISCARD_PENDING");
   if (state.pendingWard) throw new GameRuleError("WARD_PENDING");
   if (state.pendingGrace) throw new GameRuleError("GRACE_PENDING");
-  if (state.pendingPlunder) throw new GameRuleError("PLUNDER_PENDING");
   if (state.pendingRaid) throw new GameRuleError("RAID_PENDING");
 }
 
@@ -46,14 +46,13 @@ export function settle(
 ): GameTransition {
   const { state } = draft;
   crownAndFall(draft);
+  tallyCommand(draft);
   feedTheVoid(draft);
   drainCondenser(draft, state.pendingRaid !== null);
   // The Alchemist's graveyard pick waits like a plunder, across any other pause.
   const pendingRaid = draft.raid ? { ...draft.raid, endsTurn, extraTurn } : state.pendingRaid;
-  // A plunder waits for its Warden's pick across any other pause, then holds the turn itself.
-  const pendingPlunder = draft.plunder ? { ...draft.plunder, endsTurn, extraTurn } : state.pendingPlunder;
   const paused = (pause: Partial<GameState>): GameTransition => ({
-    state: { ...draftState(draft), ...pause, pendingPlunder, pendingRaid },
+    state: { ...draftState(draft), ...pause, pendingRaid },
     events: draft.events,
   });
 
@@ -70,7 +69,6 @@ export function settle(
         pendingDiscard: null,
         pendingWard: null,
         pendingGrace: null,
-        pendingPlunder: null,
         pendingRaid: null,
       },
       events: draft.events,
@@ -86,7 +84,7 @@ export function settle(
     return paused({ pendingDiscard });
   }
 
-  if (pendingPlunder || pendingRaid) return paused({});
+  if (pendingRaid) return paused({});
 
   // Stuck before rolling (a card or ability left them losing a turn): the turn is over there and then.
   const acting = currentPlayer(state);

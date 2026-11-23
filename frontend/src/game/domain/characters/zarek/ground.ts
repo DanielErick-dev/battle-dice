@@ -57,8 +57,8 @@ export function seizableTiles(state: SpellBoard, owner: PlayerId): TileId[] {
     ...others(state.blackFlames),
     ...others(state.enchantedTiles),
     ...iced,
+    // The Warden's shadow traps stay unseen, so the Void can't reach for them.
     ...others(state.seals),
-    ...others(state.specters),
   ];
   return [...new Set(spells)].filter((tile) => isSpellGround(getTile(state.board, tile)));
 }

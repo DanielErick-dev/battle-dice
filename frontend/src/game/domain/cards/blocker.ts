@@ -1,4 +1,4 @@
-import { CARD_CATALOG, cardCost, type CardId } from "./catalog";
+import { CARD_CATALOG, instanceCost, type CardId } from "./catalog";
 import { MAX_ENERGY } from "../core/energy";
 import { isAbilityReady } from "../abilities/charge";
 import type { GameErrorCode } from "../core/errors";
@@ -13,13 +13,14 @@ import type { Player } from "../core/state";
 export type CardTable = HarmTable;
 
 /** Blockers from the player's own state, shared with the UI; turn rules (cards per turn) are checked on play. */
-export function cardBlocker(table: CardTable, player: Player, cardId: CardId): GameErrorCode | null {
+export function cardBlocker(table: CardTable, player: Player, cardId: CardId, surcharge = 0): GameErrorCode | null {
   const { board } = table;
+  if (CARD_CATALOG[cardId].token) return "SEALED_SCROLL";
   if (player.silencedTurns > 0) return "SILENCED";
   // Inside Zarek's Void no card works at all.
   if (player.voidBound) return "IN_THE_VOID";
   if (isBlackedOut(player)) return "BLACKED_OUT";
-  if (player.energy < cardCost(cardId)) return "NOT_ENOUGH_ENERGY";
+  if (player.energy < instanceCost({ cardId, surcharge })) return "NOT_ENOUGH_ENERGY";
   if (cardId === "arcaneShield" && player.shielded) return "ALREADY_SHIELDED";
   const { dice } = CARD_CATALOG[cardId];
   // Bonuses add up (combos); only the way the dice are thrown can't be changed twice.
