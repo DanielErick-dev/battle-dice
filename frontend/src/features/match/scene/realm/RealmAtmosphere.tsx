@@ -7,6 +7,18 @@ import type { RealmKind } from "@/game/domain/types";
 import { HEMI_GROUND, HEMI_SKY, SKY } from "./mix/palette";
 import { blendRealm, stepRealmMix, type RealmMix } from "./mix/realmMix";
 import { RealmMixContext } from "./mix/useRealmMix";
+import { createWorldLook, lookAt } from "../environment/world/palette";
+
+const LOOK = createWorldLook();
+/** Each fog's own distances, kept from the first frame, so a shower can close the view in and give it back. */
+const FOG_BASE = new WeakMap<Fog, { near: number; far: number }>();
+
+function closeFog(fog: Fog, closing: number): void {
+  const base = FOG_BASE.get(fog) ?? { near: fog.near, far: fog.far };
+  FOG_BASE.set(fog, base);
+  fog.near = base.near * closing;
+  fog.far = base.far * closing;
+}
 
 interface RealmAtmosphereProps {
   /** The world the camera's player is in; null for the night sea. */
@@ -24,29 +36,34 @@ export function RealmAtmosphere({ realm, children }: RealmAtmosphereProps) {
   const hemisphere = useRef<HemisphereLight>(null);
   const ambient = useRef<AmbientLight>(null);
   const lavaLight = useRef<PointLight>(null);
-  const scratch = useRef({ color: new Color() });
+  const scratch = useRef({
+    color: new Color(),
+    look: createWorldLook(),
+    fog: null as { near: number; far: number } | null,
+  });
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     const current = mix.current;
     stepRealmMix(current, realm, delta);
+    // The night sea's colours come from the world clock: dawn, day, dusk and showers (see environment/world).
+    const look = lookAt(clock.elapsedTime, LOOK);
 
     const { color } = scratch.current;
-    blendRealm(color, SKY.mortal.horizon, SKY.infernal.horizon, SKY.celestial.horizon, current);
+    blendRealm(color, look.horizon, SKY.infernal.horizon, SKY.celestial.horizon, current);
     if (scene.background instanceof Color) scene.background.copy(color);
-    if (scene.fog instanceof Fog) scene.fog.color.copy(color);
+    if (scene.fog instanceof Fog) {
+      scene.fog.color.copy(color);
+      closeFog(scene.fog, 1 - look.rain * 0.35 * (1 - current.infernal - current.celestial));
+    }
 
     if (hemisphere.current) {
-      blendRealm(hemisphere.current.color, HEMI_SKY.mortal, HEMI_SKY.infernal, HEMI_SKY.celestial, current);
-      blendRealm(
-        hemisphere.current.groundColor,
-        HEMI_GROUND.mortal,
-        HEMI_GROUND.infernal,
-        HEMI_GROUND.celestial,
-        current,
-      );
-      hemisphere.current.intensity = 0.75 + current.infernal * 0.25 + current.celestial * 0.35;
+      blendRealm(hemisphere.current.color, look.hemiSky, HEMI_SKY.infernal, HEMI_SKY.celestial, current);
+      blendRealm(hemisphere.current.groundColor, look.hemiGround, HEMI_GROUND.infernal, HEMI_GROUND.celestial, current);
+      const mortal = 1 - current.infernal - current.celestial;
+      hemisphere.current.intensity = look.hemiIntensity * mortal + current.infernal * 1 + current.celestial * 1.1;
     }
-    if (ambient.current) ambient.current.intensity = 0.36 + current.celestial * 0.16;
+    if (ambient.current)
+      ambient.current.intensity = look.ambientIntensity * (1 - current.celestial) + current.celestial * 0.52;
     if (lavaLight.current) lavaLight.current.intensity = current.infernal * 60;
   });
 

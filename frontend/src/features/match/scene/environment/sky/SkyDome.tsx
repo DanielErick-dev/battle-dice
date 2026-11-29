@@ -10,6 +10,9 @@ import { blendRealm } from "../../realm/mix/realmMix";
 import { useRealmMix } from "../../realm/mix/useRealmMix";
 import { SKY_FRAGMENT, SKY_VERTEX } from "./skyShader";
 import { uniform } from "@/features/shared/three/uniform";
+import { createWorldLook, lookAt } from "../world/palette";
+
+const look = createWorldLook();
 
 /** Past 1.0 so the moon (and the blood moon, and the sun) bloom. */
 const ORB = {
@@ -53,12 +56,12 @@ export function SkyDome({ radius, moonPosition, moonRadius }: SkyDomeProps) {
     uniform(shader, "uCelestial").value = current.celestial;
     blendRealm(
       uniform(shader, "uHorizon").value,
-      SKY.mortal.horizon,
+      lookAt(uniform(shader, "uTime").value, look).horizon,
       SKY.infernal.horizon,
       SKY.celestial.horizon,
       current,
     );
-    blendRealm(uniform(shader, "uZenith").value, SKY.mortal.zenith, SKY.infernal.zenith, SKY.celestial.zenith, current);
+    blendRealm(uniform(shader, "uZenith").value, look.zenith, SKY.infernal.zenith, SKY.celestial.zenith, current);
 
     if (orb.current) blendRealm(orb.current.color, ORB.mortal, ORB.infernal, ORB.celestial, current);
     halos.current.forEach(

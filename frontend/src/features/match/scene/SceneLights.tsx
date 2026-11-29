@@ -1,6 +1,7 @@
 "use client";
 
 import { lightning, moonCover } from "./environment/sky/weather";
+import { createWorldLook, lookAt } from "./environment/world/palette";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useRef } from "react";
 import { Vector3, type DirectionalLight } from "three";
@@ -14,7 +15,8 @@ const SHADOW_REACH = 0.85;
 const EXTENT_STEP = 2;
 
 const ground = new Vector3();
-const look = new Vector3();
+const look = createWorldLook();
+const sight = new Vector3();
 
 /**
  * The match's moonlight: one key light casting shadows, and a cool rim light.
@@ -44,12 +46,16 @@ export function SceneLights({ scale, shadowExtent }: { scale: number; shadowExte
     if (!light) return;
     // Clouds dim the moonlight as they pass it; a far-off lightning flash lights everything for an instant.
     const time = clock.elapsedTime;
-    light.intensity = MOON_INTENSITY * (1 - moonCover(time) * 0.45) + lightning(time) * 3;
-    if (rim.current) rim.current.intensity = RIM_INTENSITY + lightning(time) * 1.5;
+    // By day the same light is the sun (warm, stronger), golden at dawn and dusk, grey in a shower.
+    lookAt(time, look);
+    const veil = moonCover(time) * 0.45 * (1 - look.daylight);
+    light.color.copy(look.keyColor);
+    light.intensity = look.keyIntensity * (MOON_INTENSITY / 2) * (1 - veil) + lightning(time) * (3 + look.rain * 2);
+    if (rim.current) rim.current.intensity = RIM_INTENSITY * (1 - look.daylight * 0.5) + lightning(time) * 1.5;
     // Where the camera's line of sight meets the ground (or a point in front of it when looking level).
-    camera.getWorldDirection(look);
-    const down = look.y < -0.05 ? -camera.position.y / look.y : 20 * scale;
-    ground.copy(camera.position).addScaledVector(look, down).setY(0);
+    camera.getWorldDirection(sight);
+    const down = sight.y < -0.05 ? -camera.position.y / sight.y : 20 * scale;
+    ground.copy(camera.position).addScaledVector(sight, down).setY(0);
     const distance = camera.position.distanceTo(ground);
 
     const wanted = Math.min(shadowExtent, Math.max(8 * scale, distance * SHADOW_REACH));
