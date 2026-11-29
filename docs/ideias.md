@@ -47,6 +47,11 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
   - **Sensação:** caixas de acerto por quadro, micropausa no impacto, empurrão no golpe e tremida de câmera. Ajustar jogando muito.
   - **Fase 2, online:** exige rollback (netcode de jogo de luta), bem mais difícil que o online por turnos. Aproveitar o backend FastAPI.
 
+## Pendências do Daniel (22/11)
+- **Tela de carregamento sem graça:** e a barra enche e volta pro zero várias vezes, então não dá para saber se está acabando. Uma barra só, do começo ao fim, e algo mais vivo na tela (dicas já existem; arte, personagem animado, tabuleiro se montando).
+- **Música:** hoje é um crepitar de fogueira, mas quase não há fogueira no mapa. Trocar por algo mais místico e sombrio.
+- **Ciclo do mundo:** amanhecer, dia, entardecer e noite passando ao longo da partida, e às vezes chuva (como no Minecraft). A névoa já muda de lugar sozinha; o próximo passo é o céu e a luz mudarem também.
+
 ## Problemas para resolver
 - **Casa pequena com 3 ou 4 personagens:** quando vários param na mesma casa de "perde a vez", todos sentam no próprio trono e os tronos não cabem na laje (um atravessa o outro). Na largada já foi resolvido com uma praça maior; nas outras casas ainda falta decidir. Ideias: tronos menores quando a casa está cheia, só o primeiro senta no trono e os outros no chão, ou os personagens saem para a beira da estrada ao lado da casa.
 

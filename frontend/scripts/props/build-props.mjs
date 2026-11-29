@@ -173,7 +173,7 @@ const PROPS = {
   islandWindmill: { file: "island/props/windmill.glb", vertices: 4_100, texture: 1024 },
   bambooBoat: { file: "island/props/boat.glb", vertices: 4_000, texture: 1024 },
   // The countryside's boulders and bushes, many copies each.
-  islandRock: { file: "island/props/rock.glb", vertices: 4_000, texture: 1024, sloppy: true },
+  islandRock: { file: "island/props/rock.glb", vertices: 1_800, texture: 1024, sloppy: true },
   islandShrub: { file: "island/props/shrub.glb", vertices: 6_000, texture: 1024, sloppy: true },
   // Woodland variety: a dead tree, a mossy log, glowing mushrooms and a mossy rock cluster, many copies each.
   islandDeadTree: { file: "island/props/dead-tree.glb", vertices: 8_000, texture: 1024, sloppy: true },
@@ -181,8 +181,8 @@ const PROPS = {
   islandGlowcaps: { file: "island/props/glowcaps.glb", vertices: 4_000, texture: 1024, sloppy: true },
   islandMossyRocks: { file: "island/props/mossy-rocks.glb", vertices: 4_000, texture: 1024, sloppy: true },
   // Our own houses (only a handful, in the village: detailed) and the island's spike trap (one per trap tile).
-  islandCottage: { file: "island/props/cottage.glb", vertices: 40_000, texture: 2048, sloppy: true },
-  islandWindHouse: { file: "island/props/wind-house.glb", vertices: 40_000, texture: 2048, sloppy: true },
+  islandCottage: { file: "island/props/cottage.glb", vertices: 16_000, texture: 2048, sloppy: true },
+  islandWindHouse: { file: "island/props/wind-house.glb", vertices: 16_000, texture: 2048, sloppy: true },
   spikeTrap: { file: "board/props/spike-trap.glb", vertices: 8_000, texture: 1024, sloppy: true },
   // Rigged fauna, animated in code by their bones (see Fauna.tsx); sloppy only drops triangles, so the skin weights hold.
   islandBat: { file: "island/props/bat.glb", vertices: 4_000, texture: 512 },
@@ -200,7 +200,7 @@ const PROPS = {
   cardChest: { file: "board/props/chest.glb", vertices: 9_000, texture: 1024, sloppy: true },
   // The trail's slab, warped onto every tile of the road (about 200 of them), so kept light; only its front
   // part (walkway, kerbs, grass): its back holds two bushes that would hide the figures.
-  pathSlab: { file: "board/props/path-slab.glb", vertices: 5_000, texture: 1024, sloppy: true, cropZ: 0.45 },
+  pathSlab: { file: "board/props/path-slab.glb", vertices: 2_200, texture: 1024, sloppy: true, cropZ: 0.45 },
   // Tenzai's fire and earth: his orbit charms, the flame in his hand and the stones of his wall.
   tenzaiFlame: { file: "zephyr/props/flame.glb", vertices: 3_000, texture: 512 },
   tenzaiBoulder: { file: "zephyr/props/boulder.glb", vertices: 2_500, texture: 512 },

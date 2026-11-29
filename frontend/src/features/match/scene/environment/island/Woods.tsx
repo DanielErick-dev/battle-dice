@@ -31,8 +31,22 @@ export function Woods({ trees, groves }: { trees: readonly Placed[]; groves: rea
   const groveSway = useWind(grove.material, { sway: 0.35, height: 1 });
   return (
     <group>
-      <Instances name="pinheiros" geometry={pine.geometry} low={pineLow.geometry} material={pineSway} items={trees} shadows />
-      <Instances name="árvores do penhasco" geometry={grove.geometry} low={groveLow.geometry} material={groveSway} items={groves} shadows />
+      <Instances
+        name="pinheiros"
+        geometry={pine.geometry}
+        low={pineLow.geometry}
+        material={pineSway}
+        items={trees}
+        shadows
+      />
+      <Instances
+        name="árvores do penhasco"
+        geometry={grove.geometry}
+        low={groveLow.geometry}
+        material={groveSway}
+        items={groves}
+        shadows
+      />
     </group>
   );
 }

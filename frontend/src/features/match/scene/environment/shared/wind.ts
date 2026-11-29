@@ -8,6 +8,9 @@ import { figurePositions } from "../../token/figureTrack";
 /** How many figures the grass bends away from at once, and how close they must come. */
 const FIGURE_SLOTS = 8;
 const FIGURE_REACH = 0.9;
+/** Every plant's own sway scaled up together (raised after playtests found it too subtle). */
+const WIND_BOOST = 1.6;
+
 /** A gust: a band of stronger wind sweeping across the map, how wide, how often and how fast. */
 const GUST_WIDTH = 6;
 const GUST_EVERY = 11;
@@ -71,7 +74,7 @@ function windVertex({ sway, height, trodden = false }: WindOptions): string {
     float windWave = sin(dot(windAt, vec2(0.35, 0.22)) + uWindTime * 1.6) * 0.5
       + sin(dot(windAt, vec2(-0.61, 0.93)) * 0.7 + uWindTime * 2.3) * 0.25;
     float windGust = (1.0 - smoothstep(0.0, ${GUST_WIDTH.toFixed(1)}, abs(dot(windAt, uWindDir) - uGustAt))) * 1.4;
-    vec2 windPush = uWindDir * (windWave * 0.7 + 0.25 + windGust) * ${sway.toFixed(3)} * windBend;
+    vec2 windPush = uWindDir * (windWave * 0.7 + 0.25 + windGust) * ${(sway * WIND_BOOST).toFixed(3)} * windBend;
     ${
       trodden
         ? `for (int i = 0; i < ${FIGURE_SLOTS}; i++) {

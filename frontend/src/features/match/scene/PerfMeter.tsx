@@ -103,7 +103,10 @@ const viewProjection = new Matrix4();
 /** The named owner of a mesh: itself or the nearest named ancestor ("?" when none is named). */
 function ownerName(object: Object3D): string {
   for (let node: Object3D | null = object; node; node = node.parent) if (node.name) return node.name;
-  return "?";
+  // Unnamed: its geometry and material kinds still hint at what it is.
+  const mesh = object as Mesh;
+  const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+  return `? ${mesh.geometry.type.replace("Geometry", "")}/${material?.type.replace("Material", "") ?? ""}`;
 }
 
 /** What the camera sees, grouped by owner: the five heaviest in triangles (instances counted), and their share. */

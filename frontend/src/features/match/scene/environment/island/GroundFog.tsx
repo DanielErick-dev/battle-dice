@@ -14,13 +14,21 @@ const PATCHES = 26;
 const PATCHES_LOW = 10;
 const SIZE = { least: 7, more: 6 };
 const HOVER = 0.3;
+/** Patches never start closer than this, so overlapping ones don't stack into a white wall. */
+const SPACING = 11;
 
 const VERTEX = /* glsl */ `
+  uniform float uTime;
   varying vec2 vUv;
   varying vec2 vWorld;
+  varying float vBreath;
   void main() {
     vUv = uv;
     vec4 world = modelMatrix * instanceMatrix * vec4(position, 1.0);
+    // Each patch wanders round its spot and thickens and thins on its own slow clock, so the fog shifts over a match.
+    float phase = float(gl_InstanceID) * 2.399;
+    world.xz += vec2(sin(uTime * 0.021 + phase), cos(uTime * 0.017 + phase * 1.3)) * 4.0;
+    vBreath = smoothstep(-0.3, 0.8, sin(uTime * 0.045 + phase));
     vWorld = world.xz;
     gl_Position = projectionMatrix * viewMatrix * world;
   }
@@ -30,12 +38,13 @@ const FRAGMENT = /* glsl */ `
   uniform float uTime;
   varying vec2 vUv;
   varying vec2 vWorld;
+  varying float vBreath;
   ${NOISE_GLSL}
   void main() {
     // A soft patch, torn by drifting noise so it creeps rather than sits.
     float edge = 1.0 - smoothstep(0.15, 0.5, length(vUv - 0.5));
     float wisps = fbm(vWorld * 0.18 + vec2(uTime * 0.035, uTime * 0.02));
-    float alpha = edge * smoothstep(0.25, 0.7, wisps) * 0.38;
+    float alpha = edge * smoothstep(0.3, 0.75, wisps) * 0.3 * vBreath;
     gl_FragColor = vec4(vec3(0.42, 0.47, 0.55), alpha);
   }
 `;
@@ -57,13 +66,7 @@ export function GroundFog({ spots }: { spots: readonly Placed[] }) {
     [],
   );
   useEffect(() => () => material.dispose(), [material]);
-  const patches = useMemo(() => {
-    const random = seededRandom(211);
-    const count = Math.min(spots.length, low ? PATCHES_LOW : PATCHES);
-    return Array.from({ length: count }, () => spots[Math.floor(random() * spots.length)]).flatMap((spot) =>
-      spot ? [{ ...spot, size: SIZE.least + random() * SIZE.more, turn: random() * Math.PI }] : [],
-    );
-  }, [spots, low]);
+  const patches = useMemo(() => spreadPatches(spots, low ? PATCHES_LOW : PATCHES), [spots, low]);
   useLayoutEffect(() => {
     const node = mesh.current;
     if (!node) return;
@@ -86,4 +89,16 @@ export function GroundFog({ spots }: { spots: readonly Placed[] }) {
       <planeGeometry args={[1, 1]} />
     </instancedMesh>
   );
+}
+
+/** Up to `count` patches on random spots, each at least SPACING from the others. */
+function spreadPatches(spots: readonly Placed[], count: number) {
+  const random = seededRandom(211);
+  const patches: (Placed & { size: number; turn: number })[] = [];
+  for (let tries = 0; tries < count * 12 && patches.length < count; tries++) {
+    const spot = spots[Math.floor(random() * spots.length)];
+    if (!spot || patches.some((patch) => Math.hypot(patch.x - spot.x, patch.z - spot.z) < SPACING)) continue;
+    patches.push({ ...spot, size: SIZE.least + random() * SIZE.more, turn: random() * Math.PI });
+  }
+  return patches;
 }
