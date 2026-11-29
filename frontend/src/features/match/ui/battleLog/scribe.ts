@@ -1,3 +1,6 @@
+import { HIDDEN, type Hidden } from "@/game/domain/core/hidden";
+import type { Clause } from "@/game/domain/characters/scribe/types";
+import { CLAUSE_TEXT } from "../clauseText";
 import { plural, type LogLines } from "./lines";
 
 /** The Flesh Scribe: seals, ink, prophecies and the Poisoned Contract. */
@@ -31,9 +34,10 @@ export const scribeLines: LogLines<
   prophecyJudged: (event, { who, line }) =>
     line(
       event.playerId,
-      event.hits === 0
+      (event.hits === 0
         ? `A profecia sobre ${who(event.playerId)} se dissipou`
-        : `${who(event.playerId)} cumpriu ${plural(event.hits, "cláusula", "cláusulas")} da profecia e pagou a ${who(event.owner)}`,
+        : `${who(event.playerId)} cumpriu ${plural(event.hits, "cláusula", "cláusulas")} da profecia e pagou a ${who(event.owner)}`) +
+        clauseVerdicts(event.clauses, event.met),
     ),
   contractSigned: (event, { who, line }) =>
     line(event.playerId, `${who(event.playerId)} enfiou um Contrato Envenenado na mão de ${who(event.targetId)}`),
@@ -56,3 +60,10 @@ export const scribeLines: LogLines<
   handSpasm: (event, { who, line }) =>
     line(event.playerId, `${who(event.playerId)} fez a mão de ${who(event.targetId)} jogar uma carta à força`),
 };
+
+/** For the writer only (others get HIDDEN clauses): which of them came true. */
+function clauseVerdicts(clauses: readonly (Clause | Hidden)[], met: readonly (Clause | Hidden)[]): string {
+  const known = clauses.filter((clause): clause is Clause => clause !== HIDDEN);
+  if (known.length === 0) return "";
+  return ` (${known.map((clause) => `${CLAUSE_TEXT[clause].name} ${met.includes(clause) ? "✓" : "✗"}`).join(", ")})`;
+}

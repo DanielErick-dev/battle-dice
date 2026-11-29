@@ -1,5 +1,4 @@
 import { announceReady, chargeInDraft, isAbilityReady } from "../../abilities/charge";
-import { getTile } from "../../board/board";
 import { pushPath, walkPath } from "../../board/paths";
 import { gainEnergy, loseEnergy } from "../../core/energy";
 import { GameRuleError } from "../../core/errors";
@@ -10,6 +9,7 @@ import type { GameEvent } from "../../core/events";
 import type { Clause, Prophecy, Tally } from "./types";
 import { HIDDEN, type Hidden } from "../../core/hidden";
 import { aimedAtClone, isOutOfSight } from "../warden/shadow";
+import { isPlainTile } from "./seals";
 
 /** Ink Drops that fill the Blood Prophecy. */
 export const INK_MAX = 4;
@@ -124,7 +124,7 @@ export function tallyAbility(draft: Draft, playerId: PlayerId): void {
   patchTally(draft, playerId, () => ({ ability: true }));
 }
 
-/** A tile with something on it: the board's own effect, or someone's spell or water. */
+/** A tile with something on it: the board's own effect (energy and charge tiles count as plain), or someone's spell or water. */
 export function marked(
   draft: Pick<
     GameState,
@@ -133,7 +133,7 @@ export function marked(
   board: Board,
   tile: TileId,
 ): boolean {
-  if (getTile(board, tile).effect.kind !== "none") return true;
+  if (!isPlainTile(board, tile)) return true;
   const onTile = (spell: { tile: TileId }) => spell.tile === tile;
   return (
     draft.seals.some(onTile) ||
@@ -219,7 +219,8 @@ export function judgeProphecy(draft: Draft, playerId: PlayerId): void {
   const { prophecy } = player;
   if (!prophecy?.armed) return;
   updatePlayer(draft, playerId, () => ({ prophecy: null }));
-  const hits = clausesMet(draft, player, prophecy.clauses, prophecy.tally).length;
+  const met = clausesMet(draft, player, prophecy.clauses, prophecy.tally);
+  const hits = met.length;
   const times = Math.min(hits, 2);
   const energy =
     times > 0 ? gainEnergy(draft, prophecy.owner, loseEnergy(draft, playerId, PROPHECY_ENERGY * times)) : 0;
@@ -238,6 +239,8 @@ export function judgeProphecy(draft: Draft, playerId: PlayerId): void {
     playerId,
     owner: prophecy.owner,
     hits,
+    clauses: [...prophecy.clauses],
+    met,
     energy,
     charge: times > 0 ? taken : 0,
     surcharge: times > 0 ? surcharge : 0,

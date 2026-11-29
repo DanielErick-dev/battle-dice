@@ -125,6 +125,12 @@ function projectEvent(event: GameEvent, viewerId: ViewerId): GameEvent[] {
     case "breezeFaded":
     case "spectersSummoned":
       return event.playerId === viewerId ? [event] : [];
+    case "prophecyJudged":
+      return [
+        event.owner === viewerId
+          ? event
+          : { ...event, clauses: event.clauses.map(() => HIDDEN), met: event.met.map(() => HIDDEN) },
+      ];
     case "abilityReady":
       return event.ability === "silentVerdict" && event.playerId !== viewerId ? [] : [event];
     case "voidSwallowed":

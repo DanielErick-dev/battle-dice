@@ -90,7 +90,7 @@ describe("advancing along a segment", () => {
     return { motion, position };
   }
 
-  it("runs at a steady pace, facing where it goes, and ends facing along the path", () => {
+  it("runs at a steady pace, facing where it goes, and ends facing along the path once no step follows", () => {
     const { motion, position } = started([TILE_PITCH, 0, 0], [0, 0, 1]);
     const duration = DEFAULT_TIMINGS.stepMs / 1000;
     const frame = advanceMotion(motion, position, duration / 2);
@@ -99,8 +99,9 @@ describe("advancing along a segment", () => {
     expect(motion.heading).toBeCloseTo(Math.PI / 2);
 
     const last = advanceMotion(motion, position, duration);
-    expect(last).toMatchObject({ travelling: false, settled: true });
+    expect(last).toMatchObject({ travelling: true, settled: false });
     expect(last.segment?.progress).toBe(1);
+    expect(advanceMotion(motion, position, 1)).toMatchObject({ travelling: false, settled: true });
     expect(position.x).toBeCloseTo(TILE_PITCH);
     expect(motion.heading).toBe(0);
   });
@@ -137,5 +138,34 @@ describe("headings", () => {
   it("turns the short way round", () => {
     expect(turnTowards(Math.PI * 0.9, -Math.PI * 0.9, 1)).toBeCloseTo(Math.PI * 1.1);
     expect(turnTowards(0, 1, 0.5)).toBeCloseTo(0.5);
+  });
+});
+
+describe("a late playback step", () => {
+  it("keeps the run going for a moment instead of standing, then settles", () => {
+    const motion = createTokenMotion();
+    const position = new Vector3();
+    followTarget(motion, position, [0, 0, 0], [1, 0, 0], { travel: "walk", seated: false, arriving: false });
+    followTarget(motion, position, [TILE_PITCH, 0, 0], [1, 0, 0], { travel: "walk", seated: false, arriving: false });
+    advanceMotion(motion, position, 5);
+    const waiting = advanceMotion(motion, position, 0.1);
+    expect(waiting.settled).toBe(false);
+    expect(waiting.segment?.motion).toBe("run");
+    expect(advanceMotion(motion, position, 1).settled).toBe(true);
+  });
+
+  it("runs faster while tiles are queued behind the current one", () => {
+    const motion = createTokenMotion();
+    const position = new Vector3();
+    const walk = { travel: "walk", seated: false, arriving: false } as const;
+    followTarget(motion, position, [0, 0, 0], [1, 0, 0], walk);
+    followTarget(motion, position, [TILE_PITCH, 0, 0], [1, 0, 0], walk);
+    followTarget(motion, position, [TILE_PITCH * 2, 0, 0], [1, 0, 0], walk);
+    const alone = nextSegment(new Vector3(), {
+      to: new Vector3(TILE_PITCH, 0, 0),
+      path: [1, 0, 0],
+      ...walk,
+    });
+    expect(advanceMotion(motion, position, 0).segment?.duration).toBeLessThan(alone?.duration ?? 0);
   });
 });

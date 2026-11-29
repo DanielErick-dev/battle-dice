@@ -109,8 +109,8 @@ const CASES: Readonly<Record<GameEvent["type"], readonly Fields[]>> = {
   inkGained: [{ ink: 2 }],
   prophecyWritten: [{ targetId: "p2", clauses: 2 }],
   prophecyJudged: [
-    { owner: "p2", hits: 0 },
-    { owner: "p2", hits: 2 },
+    { owner: "p2", hits: 0, clauses: ["hidden", "hidden"], met: [] },
+    { owner: "p2", hits: 2, clauses: ["cleanGround", "hasty"], met: ["cleanGround", "hasty"] },
   ],
   contractSigned: [{ targetId: "p2" }],
   cardsPoisoned: [

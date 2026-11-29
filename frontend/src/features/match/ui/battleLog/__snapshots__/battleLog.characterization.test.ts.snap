@@ -1062,7 +1062,7 @@ exports[`battle log lines, one per branch > prophecyJudged > case 0 1`] = `
 exports[`battle log lines, one per branch > prophecyJudged > case 1 1`] = `
 {
   "actor": "p1",
-  "text": "J1 (Bruxa Carmesim) cumpriu 2 cláusulas da profecia e pagou a J2 (Bjorn)",
+  "text": "J1 (Bruxa Carmesim) cumpriu 2 cláusulas da profecia e pagou a J2 (Bjorn) (Terreno Limpo ✓, Passo Apressado ✓)",
 }
 `;
 

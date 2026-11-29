@@ -71,12 +71,14 @@ export type ScribeEvent =
   | { type: "inkGained"; playerId: PlayerId; ink: number }
   /** Clauses stay the writer's secret: the target only learns they are under a prophecy. */
   | { type: "prophecyWritten"; playerId: PlayerId; targetId: PlayerId; clauses: number }
-  /** At the end of the target's turn: `hits` clauses met, and what it cost them. */
+  /** At the end of the target's turn: `hits` clauses met, and what it cost them; which ones only the writer sees. */
   | {
       type: "prophecyJudged";
       playerId: PlayerId;
       owner: PlayerId;
       hits: number;
+      clauses: readonly (Clause | Hidden)[];
+      met: readonly (Clause | Hidden)[];
       energy: number;
       charge: number;
       surcharge: number;

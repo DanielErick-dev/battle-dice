@@ -36,6 +36,10 @@ interface TokenMotion {
   segment: Segment | null;
   /** Angle round the vertical the figure turns to (0 = +z). */
   heading: number | null;
+  /** Seconds left to keep running in place after a mid-walk tile, waiting on the playback's next step. */
+  awaiting: number;
+  /** The run just finished, reported as the segment while awaiting so the pose keeps its stride. */
+  lastRun: Segment | null;
 }
 
 /** What the motion did this frame, for the pose that goes with it. */
@@ -53,6 +57,10 @@ export const SLIDE_DISTANCE = TILE_SIZE * 0.8;
 const SLIDE_SECONDS = 0.4;
 /** One tile per playback step, so steps chain seamlessly. */
 const RUN_SPEED = TILE_PITCH / (DEFAULT_TIMINGS.stepMs / 1000);
+/** How long a run keeps its stride when the next step is late (a slow frame, a timer's jitter) before standing. */
+const AWAIT_SECONDS = 0.35;
+/** Each tile already queued behind the one being run speeds it up by this share, so the figure catches up. */
+const CATCH_UP = 0.35;
 /** The last tile of a walk, eased out from about the run's speed to a stop. */
 export const ARRIVE_SECONDS = DEFAULT_TIMINGS.arriveMs / 1000;
 const DASH_SPEED = TILE_PITCH / (DEFAULT_TIMINGS.dashStepMs / 1000);
@@ -64,7 +72,7 @@ export const MAX_RUN_DISTANCE = TILE_PITCH * 1.5;
 export const BASE_Y = TILE_HEIGHT / 2;
 
 export function createTokenMotion(): TokenMotion {
-  return { lastTarget: null, waypoints: [], segment: null, heading: null };
+  return { lastTarget: null, waypoints: [], segment: null, heading: null, awaiting: 0, lastRun: null };
 }
 
 /** Places the figure on its first target, then queues each new target as a waypoint. */
@@ -87,8 +95,13 @@ export function followTarget(
 
 /** Moves the figure `delta` seconds along its segment, taking the next waypoint when it has none. */
 export function advanceMotion(motion: TokenMotion, position: Vector3, delta: number): MotionFrame {
-  motion.segment ??= nextSegment(position, motion.waypoints.shift());
+  if (!motion.segment && motion.waypoints.length > 0) {
+    motion.segment = nextSegment(position, motion.waypoints.shift());
+    if (motion.segment?.motion === "run") motion.segment.duration /= 1 + CATCH_UP * motion.waypoints.length;
+  }
   const current = motion.segment;
+  if (current) motion.awaiting = 0;
+  else motion.awaiting = Math.max(0, motion.awaiting - delta);
   if (current) {
     if (current.progress === 0 && current.motion !== "slide") {
       // A leap lands facing along the path, not back towards where it came from.
@@ -100,6 +113,10 @@ export function advanceMotion(motion: TokenMotion, position: Vector3, delta: num
     placeAlong(current, position);
     if (current.progress >= 1) {
       motion.segment = null;
+      if (current.motion === "run" && !current.arriving) {
+        motion.awaiting = AWAIT_SECONDS;
+        motion.lastRun = current;
+      }
       // Come to rest facing along the path (after being pushed back, too).
       if (motion.waypoints.length === 0 && current.motion !== "slide") {
         motion.heading = headingOf(current.path) ?? motion.heading;
@@ -107,9 +124,9 @@ export function advanceMotion(motion: TokenMotion, position: Vector3, delta: num
     }
   }
   return {
-    segment: current,
-    travelling: motion.segment !== null,
-    settled: motion.segment === null && motion.waypoints.length === 0,
+    segment: current ?? (motion.awaiting > 0 ? motion.lastRun : null),
+    travelling: motion.segment !== null || motion.awaiting > 0,
+    settled: motion.segment === null && motion.waypoints.length === 0 && motion.awaiting === 0,
   };
 }
 

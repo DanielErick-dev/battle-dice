@@ -24,6 +24,8 @@ import { ASH_ENERGY, ASH_INK, FLESH_PUSH } from "./seals";
 import type { Prophecy } from "./types";
 import { ARCANE_BLAST_PUSH } from "../../cards/effects";
 import { instanceCost } from "../../cards/catalog";
+import { projectEvents } from "../../core/projection";
+import { HIDDEN } from "../../core/hidden";
 
 const BOARD: BoardDefinition = { size: 120, effects: { 50: { kind: "trap", to: 46 } } };
 
@@ -111,6 +113,21 @@ describe("Blood Prophecy (passive)", () => {
     expect(playerOf(theirTurn, "rival").prophecy?.armed).toBe(true);
     const judged = roll(theirTurn, "rival", 6);
     expect(eventsOfType(judged.events, "prophecyJudged")).toEqual([expect.objectContaining({ hits: 2 })]);
+  });
+});
+
+describe("Blood Prophecy judging", () => {
+  it("counts an energy tile as clean ground, and only the writer learns which clauses came true", () => {
+    const board: BoardDefinition = { size: 120, effects: { 6: { kind: "blessing", blessing: "energy" } } };
+    const start = withPlayers(onTurnOf(newGame(board, { scribe: "poisonedContract", rival: "doubleCast" }), "rival"), {
+      rival: { prophecy: { ...prophecy(["cleanGround", "hesitant"]), armed: true } },
+    });
+    const { events } = roll(start, "rival", 5);
+    expect(eventsOfType(events, "prophecyJudged")).toEqual([
+      expect.objectContaining({ hits: 1, clauses: ["cleanGround", "hesitant"], met: ["cleanGround"] }),
+    ]);
+    const seen = projectEvents(events, "rival");
+    expect(eventsOfType(seen, "prophecyJudged")[0]?.met).toEqual([HIDDEN]);
   });
 });
 
