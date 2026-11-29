@@ -72,7 +72,7 @@ import { VOID_CAPACITY, VOID_DOUBLE_ENERGY, VOID_SCAR_BACK } from "@/game/domain
 import { ENCHANT_TILES } from "@/game/domain/characters/fairy/bloom";
 import { ENCHANT_ADVANCE, ENCHANT_FREEZE, SNOW_DRAIN } from "@/game/domain/characters/fairy/snow";
 import { WINTER_PICKS, WINTER_TILES } from "@/game/domain/characters/fairy/winter";
-import { BLESSING_TURNS, SERAPHIEL_BLESSING_TURNS } from "@/game/domain/board/blessings";
+import { BLESSING_TURNS } from "@/game/domain/board/blessings";
 import { CROWN_BONUS, DRAG_TRAPS } from "@/game/domain/characters/seraphiel/seraph";
 import { MARKS_TO_JUDGE } from "@/game/domain/characters/themis/verdict";
 
@@ -100,7 +100,7 @@ export const ABILITY_TEXT: Readonly<Record<AbilityId, { name: string; descriptio
   },
   seraphielBlessing: {
     name: "Bênção do Serafim",
-    description: `Carrega em ${abilityCycle("seraphielBlessing")} turnos. Ao usar, recebe um presente do céu aleatório: uma bênção (Asas, Auréola, Inspiração ou Fonte de Luz) ou uma carta do céu na mão (Luz Celestial, Égide Celestial ou Ascensão); dentro do Céu, você escolhe a bênção. Passiva, Eco Celestial: a cada ${ECHO_EVERY} usos, duplique uma bênção ativa ou uma carta do Céu da sua mão. Suas bênçãos duram ${SERAPHIEL_BLESSING_TURNS} rodadas (as dos outros, ${BLESSING_TURNS}); no céu, você escolhe a bênção e a relíquia de cada casa; ao sair do céu ganha a Coroa Seráfica (+${CROWN_BONUS} casa em toda rolagem até o fim). Cuidado: se pisar no inferno, cai para sempre e vira o Anjo Caído.`,
+    description: `Carrega em ${abilityCycle("seraphielBlessing")} turnos. Ao usar, recebe um presente do céu aleatório: uma bênção (Asas, Auréola, Inspiração ou Fonte de Luz) ou uma carta do céu na mão (Luz Celestial, Égide Celestial ou Ascensão); dentro do Céu, você escolhe a bênção. Passiva, Eco Celestial: a cada ${ECHO_EVERY} usos, duplique uma bênção ativa ou uma carta do Céu da sua mão. Suas bênçãos duram ${BLESSING_TURNS} rodadas, como as de todos; no céu, você escolhe a bênção e a relíquia de cada casa; ao sair do céu ganha a Coroa Seráfica (+${CROWN_BONUS} casa em toda rolagem até o fim). Cuidado: se pisar no inferno, cai para sempre e vira o Anjo Caído.`,
     active: "O céu respondeu",
   },
 

@@ -196,7 +196,7 @@ As 18 casas alternam as **quatro bênçãos** e as **três relíquias** (ver [Re
 
 - **Enquanto você está no céu, as bênçãos esperam**: não funcionam e não se gastam. Elas começam a valer, e a contar, quando você volta ao caminho.
 - A vez em que você recebe a bênção não desconta.
-- Bênçãos iguais **se acumulam**: cada cópia conta o próprio tempo. Asas e Fonte de Luz somam por cópia (duas Asas dão +4 por rolagem).
+- Bênçãos iguais **somam rodadas** num só contador: duas Fontes de Luz de 3 viram uma de 6. O efeito não dobra (Asas seguem +2 por rolagem).
 
 > no código: `board/` (`board.ts`, `generator.ts`, `realms.ts`, `blessings.ts`, `hiddenTraps.ts`, `traps.ts`, `landing.ts`)
 
@@ -909,7 +909,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
    - **uma relíquia do céu** (Luz Celestial, Égide Celestial ou Ascensão), na mão.
 
 **Passivas**
-- **Filho do céu:** suas bênçãos duram **6 rodadas** (as dos outros, 3).
+- **Filho do céu:** suas bênçãos duram 3 rodadas, como as de todos; no céu ele escolhe qual recebe.
 - **Escolha divina:** no céu, numa casa de bênção você **escolhe** qual das quatro receber, e numa casa de relíquia qual das **três** relíquias. Os outros recebem só o que a casa tem.
 - **Coroa Seráfica:** ao **sair do céu**, você ganha a coroa: **+1** casa em **toda** rolagem até o fim da partida (uma vez só).
 - **Cuidado com o inferno:** se pisar no inferno, de qualquer jeito (portal, arrastado, Portal Místico), você **cai para sempre** e vira o Anjo Caído (abaixo).

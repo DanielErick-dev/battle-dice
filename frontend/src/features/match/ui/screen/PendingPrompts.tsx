@@ -1,4 +1,4 @@
-import { blessingTurns } from "@/game/domain/board/blessings";
+import { BLESSING_TURNS } from "@/game/domain/board/blessings";
 import { DIVINE_CARDS } from "@/game/domain/cards/catalog";
 import { raidPiles } from "@/game/domain/characters/alchemist/condenser";
 import type { MatchStore } from "../../model/matchStore";
@@ -24,7 +24,7 @@ export function PendingPrompts({ store, view, controls, nameOf }: PendingPrompts
   return (
     <>
       {view.pendingGrace?.offer === "blessing" && gracedPlayer && controls.answers.grace && !view.isAnimating && (
-        <GracePrompt turns={blessingTurns(gracedPlayer)} onPick={(blessing) => store.chooseGrace({ blessing })} />
+        <GracePrompt turns={BLESSING_TURNS} onPick={(blessing) => store.chooseGrace({ blessing })} />
       )}
       {view.pendingGrace?.offer === "relic" && controls.answers.grace && !view.isAnimating && (
         <CardChoicePicker

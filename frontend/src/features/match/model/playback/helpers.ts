@@ -1,6 +1,5 @@
 /** Small builders the playback handlers share. */
 import type { AbilityId } from "@/game/domain/abilities/ability";
-import { blessingTurns } from "@/game/domain/board/blessings";
 import type { PlayerId, TileId } from "@/game/domain/types";
 import type { PlaybackTimings } from "@/features/shared/config";
 import { withPlayerAt, type MatchView, type TileEffectView } from "../matchView";
@@ -18,12 +17,6 @@ export function abilityUsedMs(ability: AbilityId, timings: PlaybackTimings): num
   if (ability === "fairyBloom") return timings.frostAimMs;
   if (ability === "fireZone") return timings.fireThrowMs;
   return timings.noticeMs;
-}
-
-/** Rounds a blessing lasts on the player (Seraphiel's last longer). */
-export function blessingTurnsOf(view: MatchView, playerId: PlayerId): number | undefined {
-  const player = view.players.find((candidate) => candidate.id === playerId);
-  return player && blessingTurns(player);
 }
 
 /** An ability notice over the player's tile. */

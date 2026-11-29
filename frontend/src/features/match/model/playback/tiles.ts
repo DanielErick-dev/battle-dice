@@ -1,8 +1,7 @@
 /** What tiles do to whoever lands on them: realms, blessings, portals and traps. */
-import { blessingTurns } from "@/game/domain/board/blessings";
+import { addBlessing, BLESSING_TURNS } from "@/game/domain/board/blessings";
 import type { PlaybackTimings } from "@/features/shared/config";
 import { withPlayer, withPlayerAt, type MatchView, type TileEffectView } from "../matchView";
-import { blessingTurnsOf } from "./helpers";
 import type { EventOf, PlaybackStep, StepHandlers } from "./types";
 
 /** A portal or a trap carries the player off: the tile flares up, then they travel to where it sends them. */
@@ -84,16 +83,7 @@ export const tilesSteps: StepHandlers<
                   }
                 : event.blessing === "energy"
                   ? { energy: player.energy + event.energyGained }
-                  : {
-                      blessings: [
-                        ...player.blessings,
-                        {
-                          kind: event.blessing,
-                          turnsLeft: blessingTurns(player),
-                          fresh: true,
-                        },
-                      ],
-                    },
+                  : { blessings: addBlessing(player.blessings, event.blessing) },
           ),
           effect: {
             kind: "blessing",
@@ -104,7 +94,7 @@ export const tilesSteps: StepHandlers<
               kind: event.blessing,
               energyGained: event.energyGained,
               charged: event.charged,
-              turns: blessingTurnsOf(view, event.playerId),
+              turns: BLESSING_TURNS,
             },
           },
         }),

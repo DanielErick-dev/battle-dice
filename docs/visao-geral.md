@@ -509,7 +509,7 @@ Todos são jogáveis. Cada um tem: uma **cor** (anel no chão, HUD, menus, cor d
 
 - **Estilo:** paladino celestial radiante, com **asas** brancas e uma **coroa** branca. Depois da Queda, vira um cavaleiro espectral carmesim com asas negras queimadas e coroa de espinhos vermelha (inspiração Castiel, de Supernatural).
 - **Habilidade, Bênção do Serafim (carga 3):** 50% de chance de uma bênção aleatória do céu, 50% de uma **relíquia do céu** na mão.
-- **Passivas:** suas bênçãos duram **6 rodadas** (as dos outros, 3); no céu ele **escolhe** qual bênção ou relíquia receber; ao **sair do céu**, ganha a **Coroa Seráfica** (+1 em toda rolagem até o fim da partida).
+- **Passivas:** suas bênçãos duram **3 rodadas**, como as de todos (bênçãos iguais somam rodadas num só contador); no céu ele **escolhe** qual bênção ou relíquia receber; ao **sair do céu**, ganha a **Coroa Seráfica** (+1 em toda rolagem até o fim da partida).
 - **A Queda:** se pisar no inferno de qualquer jeito, **cai para sempre**: perde as bênçãos, a coroa vira **Coroa Infernal** (+1 também) e a habilidade vira:
   - **Arrastar ao Inferno (carga 7):** uma mão do inferno leva um oponente do caminho principal para o começo do inferno; ele anda o inferno inteiro e sai na casa de onde foi tirado. Sem alvo, o inferno engole as próximas 2 armadilhas à frente.
   - Passivas do Caído: imune a tudo do inferno; parando num portal do céu fica **acorrentado 3 rodadas**.

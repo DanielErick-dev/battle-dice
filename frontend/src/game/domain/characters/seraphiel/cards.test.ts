@@ -105,10 +105,8 @@ describe("the angel's cards", () => {
       rival: { position: HEAVEN + 1 },
     });
     const { state } = play(start, "hero", "c0", { blessings: ["halo", "inspiration"] });
-    const kinds = playerOf(state, "hero")
-      .blessings.map((blessing) => blessing.kind)
-      .sort();
-    expect(kinds).toEqual(["halo", "halo", "inspiration", "inspiration", "spring", "spring"]);
+    const rounds = Object.fromEntries(playerOf(state, "hero").blessings.map((b) => [b.kind, b.turnsLeft]));
+    expect(rounds).toEqual({ spring: 6, halo: 6, inspiration: 6 });
     expect(playerOf(state, "hero").position).toBeGreaterThanOrEqual(2 + JUDGMENT_STEP);
   });
 });

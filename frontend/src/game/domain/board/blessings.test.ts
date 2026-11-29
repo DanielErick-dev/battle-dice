@@ -5,7 +5,7 @@ import { createBoard, type BoardDefinition } from "./board";
 import { AEGIS_TURNS } from "../cards/effects";
 import { MAX_ENERGY } from "../core/energy";
 import { standardDeck } from "../cards/decks";
-import { BLESSING_TURNS, inHeaven, SPRING_ENERGY, WINGS_BONUS } from "./blessings";
+import { addBlessing, BLESSING_TURNS, inHeaven, SPRING_ENERGY, WINGS_BONUS } from "./blessings";
 import { card, newGame, play, roll, withPlayer } from "../testing";
 import type { TimedBlessing } from "./types";
 import type { Player } from "../core/state";
@@ -92,22 +92,14 @@ describe("heaven's timed blessings", () => {
     expect(at(roll(start, "p1", 1).state.players, 0).energy).toBe(2 + SPRING_ENERGY);
   });
 
-  it("stack: a second Spring adds its energy while both last, each wearing on its own", () => {
-    const start = withPlayer(game(), "p1", {
-      position: 40,
-      energy: 0,
-      energyCharge: 0,
-      blessings: [
-        { kind: "spring", turnsLeft: 1, fresh: false },
-        { kind: "spring", turnsLeft: 3, fresh: false },
-      ],
-    });
-    const first = roll(start, "p1", 1).state;
-    expect(at(first.players, 0).energy).toBe(SPRING_ENERGY);
-    expect(at(first.players, 0).blessings).toEqual([{ kind: "spring", turnsLeft: 2, fresh: false }]);
-    expect(at(roll(withPlayer(first, "p1", { position: 40, energyCharge: 0 }), "p1", 1).state.players, 0).energy).toBe(
-      SPRING_ENERGY * 2,
-    );
+  it("a second copy lengthens the one held into a single counter, without doubling the effect", () => {
+    const merged = addBlessing([{ kind: "spring", turnsLeft: 2, fresh: false }], "spring");
+    expect(merged).toEqual([{ kind: "spring", turnsLeft: 2 + BLESSING_TURNS, fresh: false }]);
+    const start = withPlayer(game(), "p1", { position: 40, energy: 0, energyCharge: 0, blessings: merged });
+    expect(at(roll(start, "p1", 1).state.players, 0).energy).toBe(SPRING_ENERGY);
+    expect(addBlessing(addBlessing([], "halo"), "halo")).toEqual([
+      { kind: "halo", turnsLeft: 2 * BLESSING_TURNS, fresh: true },
+    ]);
   });
 });
 

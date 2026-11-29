@@ -7,8 +7,6 @@ export const TIMED_BLESSINGS: readonly TimedBlessing[] = ["wings", "halo", "insp
 
 /** Own turns, not counting the one it's received in. */
 export const BLESSING_TURNS = 3;
-/** Heaven's own Seraphiel keeps them twice as long. */
-export const SERAPHIEL_BLESSING_TURNS = 6;
 export const WINGS_BONUS = 2;
 export const SPRING_ENERGY = 1;
 
@@ -21,21 +19,27 @@ export function isBlessed(board: Board, player: Player, kind: TimedBlessing): bo
   return blessingCount(board, player, kind) > 0;
 }
 
-/** Copies of one blessing stack: two Springs give twice the energy while both last. */
+/** 1 while the blessing lasts: a second copy lengthens it instead of doubling it. */
 export function blessingCount(board: Board, player: Player, kind: TimedBlessing): number {
   if (inHeaven(board, player.position)) return 0;
-  return player.blessings.filter((blessing) => blessing.kind === kind).length;
+  return player.blessings.some((blessing) => blessing.kind === kind) ? 1 : 0;
 }
 
-/** One the player already has is kept alongside the new one, each wearing on its own. */
 export function grantBlessing(draft: Draft, playerId: PlayerId, kind: TimedBlessing): void {
-  updatePlayer(draft, playerId, (player) => ({
-    blessings: [...player.blessings, { kind, turnsLeft: blessingTurns(player), fresh: true }],
-  }));
+  updatePlayer(draft, playerId, (player) => ({ blessings: addBlessing(player.blessings, kind) }));
 }
 
-export function blessingTurns(player: Player): number {
-  return player.ability === "seraphielBlessing" ? SERAPHIEL_BLESSING_TURNS : BLESSING_TURNS;
+/** One the player already has gains the new one's rounds, so each kind shows as a single counter. */
+export function addBlessing(
+  blessings: Player["blessings"],
+  kind: TimedBlessing,
+  turns: number = BLESSING_TURNS,
+): Player["blessings"] {
+  if (!blessings.some((blessing) => blessing.kind === kind))
+    return [...blessings, { kind, turnsLeft: turns, fresh: true }];
+  return blessings.map((blessing) =>
+    blessing.kind === kind ? { ...blessing, turnsLeft: blessing.turnsLeft + turns } : blessing,
+  );
 }
 
 /** As the player's turn ends; the one received this turn and anything in heaven don't wear. */
