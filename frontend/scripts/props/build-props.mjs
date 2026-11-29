@@ -112,20 +112,6 @@ const PROPS = {
     sloppy: true,
     out: "island/rockyTree-low.glb",
   },
-  islandCottageLow: {
-    file: "island/props/cottage.glb",
-    vertices: 5_000,
-    texture: 128,
-    sloppy: true,
-    out: "island/cottage-low.glb",
-  },
-  islandWindHouseLow: {
-    file: "island/props/wind-house.glb",
-    vertices: 5_000,
-    texture: 128,
-    sloppy: true,
-    out: "island/wind-house-low.glb",
-  },
   islandRockLow: {
     file: "island/props/rock.glb",
     vertices: 700,
@@ -181,8 +167,6 @@ const PROPS = {
   islandGlowcaps: { file: "island/props/glowcaps.glb", vertices: 4_000, texture: 1024, sloppy: true },
   islandMossyRocks: { file: "island/props/mossy-rocks.glb", vertices: 4_000, texture: 1024, sloppy: true },
   // Our own houses (only a handful, in the village: detailed) and the island's spike trap (one per trap tile).
-  islandCottage: { file: "island/props/cottage.glb", vertices: 16_000, texture: 2048, sloppy: true },
-  islandWindHouse: { file: "island/props/wind-house.glb", vertices: 16_000, texture: 2048, sloppy: true },
   spikeTrap: { file: "board/props/spike-trap.glb", vertices: 8_000, texture: 1024, sloppy: true },
   // Rigged fauna, animated in code by their bones (see Fauna.tsx); sloppy only drops triangles, so the skin weights hold.
   islandBat: { file: "island/props/bat.glb", vertices: 4_000, texture: 512 },

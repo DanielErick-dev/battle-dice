@@ -11,6 +11,7 @@ import { useRealmMix } from "../../realm/mix/useRealmMix";
 import { SKY_FRAGMENT, SKY_VERTEX } from "./skyShader";
 import { uniform } from "@/features/shared/three/uniform";
 import { createWorldLook, lookAt } from "../world/palette";
+import { setSkyOrb } from "../../skyOrb";
 
 const look = createWorldLook();
 
@@ -21,6 +22,12 @@ const ORB = {
   celestial: glowColor("#fffaf0", 3.2),
 };
 const HALO = { mortal: new Color("#7d8ea8"), infernal: new Color("#ff3a10"), celestial: new Color("#ffe6a8") };
+/** By day the mortal moon gives way to the sun, in the same spot (the key light keeps its direction). */
+const SUN = glowColor("#fff4dc", 2.8);
+const SUN_HALO = new Color("#ffd59a");
+const DUSK_SUN = glowColor("#ff9a4a", 2.4);
+const mortalOrb = new Color();
+const mortalHalo = new Color();
 
 interface SkyDomeProps {
   radius: number;
@@ -63,18 +70,22 @@ export function SkyDome({ radius, moonPosition, moonRadius }: SkyDomeProps) {
     );
     blendRealm(uniform(shader, "uZenith").value, look.zenith, SKY.infernal.zenith, SKY.celestial.zenith, current);
 
-    if (orb.current) blendRealm(orb.current.color, ORB.mortal, ORB.infernal, ORB.celestial, current);
-    halos.current.forEach(
-      (halo) => halo && blendRealm(halo.color, HALO.mortal, HALO.infernal, HALO.celestial, current),
-    );
+    mortalOrb
+      .copy(ORB.mortal)
+      .lerp(SUN, look.daylight)
+      .lerp(DUSK_SUN, look.twilight * 0.6);
+    mortalHalo.copy(HALO.mortal).lerp(SUN_HALO, look.daylight);
+    if (orb.current) blendRealm(orb.current.color, mortalOrb, ORB.infernal, ORB.celestial, current);
+    halos.current.forEach((halo) => halo && blendRealm(halo.color, mortalHalo, HALO.infernal, HALO.celestial, current));
     // A passing cloud veils the mortal moon; lightning lights the clouds from within.
     const time = uniform(shader, "uTime").value;
-    const veil = moonCover(time) * (1 - current.infernal) * (1 - current.celestial);
+    // A shower's clouds hide the sun or moon almost entirely.
+    const veil = Math.max(moonCover(time), look.rain * 0.9) * (1 - current.infernal) * (1 - current.celestial);
     if (orb.current) orb.current.color.multiplyScalar(1 - veil * 0.7);
     halos.current.forEach((halo) => halo?.color.multiplyScalar(1 - veil * 0.85));
     uniform(shader, "uFlash").value = lightning(time) * (1 - current.infernal) * (1 - current.celestial);
     // The blood moon swells; the sun is a touch bigger too.
-    moon.current?.scale.setScalar(1 + current.infernal * 0.35 + current.celestial * 0.2);
+    moon.current?.scale.setScalar(1 + current.infernal * 0.35 + current.celestial * 0.2 + look.daylight * 0.15);
   });
 
   return (
@@ -93,10 +104,11 @@ export function SkyDome({ radius, moonPosition, moonRadius }: SkyDomeProps) {
       </mesh>
 
       <group ref={moon} position={moonPosition}>
-        <mesh>
+        {/* Light rays stream from it (see PostEffects), which wants it see-through and not writing depth. */}
+        <mesh ref={setSkyOrb}>
           <sphereGeometry args={[moonRadius, 32, 16]} />
           {/* Colours are blended every frame (never the shared constants themselves). */}
-          <meshBasicMaterial ref={orb} fog={false} toneMapped={false} />
+          <meshBasicMaterial ref={orb} fog={false} toneMapped={false} transparent depthWrite={false} />
         </mesh>
         {[1.6, 2.6].map((scale, i) => (
           <mesh key={scale} scale={scale}>

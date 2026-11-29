@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DAY_SECONDS, daylight, hourAt, rainAt, twilight, wetnessAt } from "./clock";
+import { DAY_SECONDS, daylight, hourAt, rainAt, twilight, wetnessAt, worldOverride } from "./clock";
 
 describe("the world clock", () => {
   it("starts in the evening and goes round a whole day", () => {
@@ -22,5 +22,18 @@ describe("the world clock", () => {
     const lastRain = samples.findLastIndex((rain) => rain > 0);
     expect(wetnessAt(lastRain + 20)).toBeGreaterThan(0);
     expect(wetnessAt(lastRain + 120)).toBe(0);
+  });
+
+  it("can be shifted from the meter to any hour or weather, wrapping round midnight", () => {
+    try {
+      worldOverride.hours = -21;
+      expect(hourAt(0)).toBeCloseTo(23.5);
+      worldOverride.rain = 1;
+      expect(rainAt(10)).toBe(1);
+      expect(wetnessAt(10)).toBe(1);
+    } finally {
+      worldOverride.hours = 0;
+      worldOverride.rain = null;
+    }
   });
 });

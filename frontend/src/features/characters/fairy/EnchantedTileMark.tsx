@@ -2,12 +2,13 @@
 
 import { Sparkles } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { type Group } from "three";
 import { TILE_HEIGHT, TILE_SIZE, type Vec3 } from "@/features/shared/board/boardLayout";
 import { SQUARE_SLAB, type SlabOutline } from "@/features/shared/board/slab";
 import { useAge } from "@/features/shared/three/useAge";
-import { COVER_HEIGHT, COVER_Y, useCoverGeometry } from "../shared/tileCover";
+import { SNOW_CENTRE, snowBlanket } from "./snowBlanket";
+import { useDisposable } from "../shared/disposal";
 import { CRYSTALS, DRIFTS, useSnowTexture } from "./snowCover";
 import { useGlowColor } from "../shared/glowColor";
 
@@ -32,7 +33,12 @@ export function EnchantedTileMark({
   /** The slab it covers (see BoardLayout.slab): the snow takes its shape. */
   outline?: SlabOutline;
 }) {
-  const cover = useCoverGeometry(outline);
+  const key = outline.map(([x, z]) => `${x.toFixed(3)},${z.toFixed(3)}`).join(";");
+  const cover = useDisposable(
+    // The key stands for the outline and the tile's place.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    useMemo(() => snowBlanket(outline, [position[0], position[2]]), [key, position[0], position[2]]),
+  );
   const root = useRef<Group>(null);
   const snow = useSnowTexture();
   const glow = useGlowColor(color, 1.4);
@@ -49,7 +55,7 @@ export function EnchantedTileMark({
 
   return (
     <group ref={root} position={[position[0], position[1] + TILE_TOP, position[2]]}>
-      <mesh geometry={cover} position-y={COVER_Y - COVER_HEIGHT / 2} receiveShadow>
+      <mesh geometry={cover} receiveShadow>
         <meshStandardMaterial
           color={tint.slab}
           map={snow}
@@ -61,8 +67,8 @@ export function EnchantedTileMark({
       {DRIFTS.map(({ x, z, radius }) => (
         <mesh
           key={`${x}:${z}`}
-          position={[x * TILE_SIZE, COVER_HEIGHT - 0.03, z * TILE_SIZE]}
-          scale={[radius * TILE_SIZE, radius * 0.9, radius * TILE_SIZE]}
+          position={[x * TILE_SIZE, SNOW_CENTRE - 0.02, z * TILE_SIZE]}
+          scale={[radius * TILE_SIZE, radius * 0.45, radius * TILE_SIZE]}
           castShadow
           receiveShadow
         >
@@ -80,7 +86,7 @@ export function EnchantedTileMark({
         <mesh
           key={`${x}:${z}`}
           userData={{ crystal: true }}
-          position={[x * TILE_SIZE, COVER_HEIGHT + height * 0.35, z * TILE_SIZE]}
+          position={[x * TILE_SIZE, SNOW_CENTRE + height * 0.35, z * TILE_SIZE]}
           rotation-y={turn}
           scale={[0.08, height, 0.08]}
         >

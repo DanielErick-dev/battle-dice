@@ -13,6 +13,7 @@ import {
   MAX_RUN_DISTANCE,
   nextSegment,
   SLIDE_DISTANCE,
+  smoothFollow,
   turnTowards,
   type Waypoint,
 } from "./motion";
@@ -167,5 +168,58 @@ describe("a late playback step", () => {
       ...walk,
     });
     expect(advanceMotion(motion, position, 0).segment?.duration).toBeLessThan(alone?.duration ?? 0);
+  });
+});
+
+describe("the drawn figure easing after its exact place", () => {
+  const walkOneTile = () => {
+    const motion = createTokenMotion();
+    const exact = new Vector3();
+    followTarget(motion, exact, [0, 0, 0], ALONG_X, { travel: "walk", seated: false, arriving: false });
+    const shown = exact.clone();
+    followTarget(motion, exact, [TILE_PITCH, 0, 0], ALONG_X, { travel: "walk", seated: false, arriving: false });
+    return { motion, exact, shown };
+  };
+
+  it("trails behind on a run and keeps running until it catches up, then stands", () => {
+    const { motion, exact, shown } = walkOneTile();
+    let frame = smoothFollow(motion, shown, exact, advanceMotion(motion, exact, 0.1), 0.1);
+    expect(shown.x).toBeLessThan(exact.x);
+    expect(frame.travelling).toBe(true);
+    for (let i = 0; i < 120 && !frame.settled; i++) {
+      frame = smoothFollow(motion, shown, exact, advanceMotion(motion, exact, 1 / 60), 1 / 60);
+    }
+    expect(frame.settled).toBe(true);
+    expect(shown.x).toBe(exact.x);
+    expect(frame.segment).toBeNull();
+  });
+
+  it("follows a leap exactly", () => {
+    const motion = createTokenMotion();
+    const exact = new Vector3();
+    followTarget(motion, exact, [0, 0, 0], ALONG_X, { travel: "walk", seated: false, arriving: false });
+    const shown = exact.clone();
+    followTarget(motion, exact, [10, 0, 0], ALONG_X, { travel: "teleport", seated: false, arriving: false });
+    smoothFollow(motion, shown, exact, advanceMotion(motion, exact, 0.2), 0.2);
+    expect(shown.equals(exact)).toBe(true);
+  });
+
+  it("doesn't jump ahead when a leap starts while it still trails a run", () => {
+    const { motion, exact, shown } = walkOneTile();
+    smoothFollow(motion, shown, exact, advanceMotion(motion, exact, 0.1), 0.1);
+    const gap = exact.x - shown.x;
+    expect(gap).toBeGreaterThan(0.1);
+    followTarget(motion, exact, [10, 0, 0], ALONG_X, { travel: "teleport", seated: false, arriving: false });
+    const from = shown.clone();
+    smoothFollow(motion, shown, exact, advanceMotion(motion, exact, 1 / 60), 1 / 60);
+    expect(shown.distanceTo(from)).toBeLessThan(gap);
+  });
+
+  it("faces where the drawn figure moves", () => {
+    const { motion, exact, shown } = walkOneTile();
+    shown.set(0, 0, -1);
+    smoothFollow(motion, shown, exact, advanceMotion(motion, exact, 0.05), 0.05);
+    // Coming in from behind on z as well as along x: the heading leans towards +z, unlike the path's straight +x.
+    expect(motion.heading).toBeLessThan(Math.PI / 2);
   });
 });

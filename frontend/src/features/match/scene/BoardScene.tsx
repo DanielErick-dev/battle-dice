@@ -41,6 +41,7 @@ import { themeFor } from "./board/tile/theme/tileTheme";
 import { showsRune, TileNumbers } from "./board/tile/TileNumber";
 import { SQUARE_SLAB } from "@/features/shared/board/slab";
 import { SceneLights } from "./SceneLights";
+import { WorldWeather } from "./environment/world/WorldWeather";
 import { fireStatus, judgedBy, tileSeat } from "./token/tokenCues";
 import { pathDirection, tokenTarget } from "./token/tokenPlacement";
 import { tokenSignals } from "./token/tokenSignals";
@@ -218,7 +219,8 @@ export default function BoardScene({
       {/* Nothing shows until every model has loaded; then it's all compiled before the match starts. */}
       <Suspense fallback={null}>
         <RealmAtmosphere realm={focusRealm}>
-          <SceneLights scale={scale} shadowExtent={shadowExtent} />
+          <SceneLights scale={scale} shadowExtent={shadowExtent} shadowSoftness={rung.shadowSoftness} />
+          <WorldWeather outdoor={mapId !== "dungeon"} low={quality === "low"} />
 
           <WindDriver />
           <LowDetailContext value={quality === "low"}>

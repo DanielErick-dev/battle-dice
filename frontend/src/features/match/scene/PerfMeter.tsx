@@ -3,6 +3,9 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import { Frustum, Matrix4, type Camera, type InstancedMesh, type Mesh, type Object3D, type Scene } from "three";
+import { hourAt, worldOverride } from "./environment/world/clock";
+import { worldNow } from "./environment/world/now";
+import { flipLook, lookSwitches } from "./lookSwitches";
 
 /** F9 shows or hides the meter; the choice is remembered on this browser. */
 const TOGGLE_KEY = "F9";
@@ -50,6 +53,27 @@ function Meter({ quality }: { quality: string }) {
   const panel = useRef<HTMLDivElement | null>(null);
   const stats = useRef({ start: 0, frames: 0, worst: 0, last: 0 });
 
+  // While the meter is open: [ and ] step the hour, R starts or stops a shower, the rest flip post effects.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.target instanceof HTMLInputElement) return;
+      if (event.key === "[") worldOverride.hours -= 1;
+      else if (event.key === "]") worldOverride.hours += 1;
+      else if (event.key === "r" || event.key === "R") worldOverride.rain = worldOverride.rain === null ? 1 : null;
+      else if (event.key === "t" || event.key === "T") flipLook("agx");
+      else if (event.key === "o" || event.key === "O") flipLook("ao");
+      else if (event.key === "g" || event.key === "G") flipLook("rays");
+      else if (event.key === "f" || event.key === "F") flipLook("focus");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      // Closing the meter gives the world back its own clock and weather.
+      worldOverride.hours = 0;
+      worldOverride.rain = null;
+    };
+  }, []);
+
   useEffect(() => {
     const { info } = get().gl;
     const div = document.createElement("div");
@@ -86,6 +110,9 @@ function Meter({ quality }: { quality: string }) {
         `desenhos ${render.calls}  triângulos ${(render.triangles / 1000).toFixed(0)}k\n` +
         `shaders ${programs?.length ?? 0}  geometrias ${memory.geometries}  texturas ${memory.textures}\n` +
         `dpr ${gl.getPixelRatio().toFixed(2)}  qualidade ${quality}\n` +
+        `hora ${clockText(hourAt(get().clock.elapsedTime))}  chuva ${(worldNow.rain * 100).toFixed(0)}%  ([ ] hora, R chuva)\n` +
+        `cor ${lookSwitches().agx ? "AgX" : "ACES"} (T)  sombra de contato ${yesNo(lookSwitches().ao)} (O)\n` +
+        `raios de luz ${yesNo(lookSwitches().rays)} (G)  foco no close ${yesNo(lookSwitches().focus)} (F)\n` +
         `mais pesados (mil triângulos, com sombra x2):\n${heaviest(get().scene, get().camera)}`;
       w.start = now;
       w.frames = 0;
@@ -95,6 +122,15 @@ function Meter({ quality }: { quality: string }) {
   }, -1000);
 
   return null;
+}
+
+function yesNo(on: boolean): string {
+  return on ? "sim" : "não";
+}
+
+function clockText(hour: number): string {
+  const minutes = Math.floor((hour % 1) * 60);
+  return `${Math.floor(hour)}:${String(minutes).padStart(2, "0")}`;
 }
 
 const frustum = new Frustum();

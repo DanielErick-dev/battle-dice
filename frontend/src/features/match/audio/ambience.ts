@@ -1,13 +1,19 @@
 import type { AudioEngine } from "@/features/shared/audio/audioEngine";
 import { Synth } from "@/features/shared/audio/synth";
+import { worldNow } from "../scene/environment/world/now";
 
 const CRACKLE_TICK_MS = 70;
 /** Chance per tick that the braziers pop. */
 const CRACKLE_CHANCE = 0.35;
 
-/** Arena soundscape: surf (low-passed noise on two slow LFOs) and the braziers' rumble and crackles. */
+/** Loudness of the hiss and of the low drumming at full rain. */
+const RAIN_HISS = 0.16;
+const RAIN_DRUM = 0.11;
+
+/** Arena soundscape: surf (low-passed noise on two slow LFOs), the braziers' rumble and crackles, and the rain. */
 export class Ambience {
   private nodes: AudioScheduledSourceNode[] = [];
+  private rainGains: { node: GainNode; level: number }[] = [];
   private crackles: ReturnType<typeof setInterval> | null = null;
 
   constructor(private readonly engine: AudioEngine) {}
@@ -20,12 +26,14 @@ export class Ambience {
 
     this.startSurf(context, bus, noise);
     this.startFireRumble(context, bus, noise);
-    this.crackles = setInterval(() => this.crackle(), CRACKLE_TICK_MS);
+    this.startRain(context, bus, noise);
+    this.crackles = setInterval(() => this.tick(), CRACKLE_TICK_MS);
   }
 
   stop(): void {
     this.nodes.forEach((node) => node.stop());
     this.nodes = [];
+    this.rainGains = [];
     if (this.crackles !== null) clearInterval(this.crackles);
     this.crackles = null;
   }
@@ -67,6 +75,49 @@ export class Ambience {
     source.connect(lowpass).connect(gain).connect(bus);
     source.start(0, 0.37);
     this.nodes.push(source);
+  }
+
+  /** Rain as two noise bands kept silent until it rains: a bright hiss and a low drumming. */
+  private startRain(context: AudioContext, bus: AudioNode, noise: AudioBuffer) {
+    for (const [type, frequency, level, offset] of [
+      ["highpass", 1400, RAIN_HISS, 0.61],
+      ["lowpass", 420, RAIN_DRUM, 0.83],
+    ] as const) {
+      const source = loopedNoise(context, noise);
+      const filter = context.createBiquadFilter();
+      filter.type = type;
+      filter.frequency.value = frequency;
+      const gain = context.createGain();
+      gain.gain.value = 0;
+      source.connect(filter).connect(gain).connect(bus);
+      source.start(0, offset);
+      this.nodes.push(source);
+      this.rainGains.push({ node: gain, level });
+    }
+  }
+
+  private tick(): void {
+    const context = this.engine.running;
+    if (context) {
+      const rain = worldNow.rain;
+      // Eased so a shower swells and fades instead of stepping every tick.
+      for (const { node, level } of this.rainGains) node.gain.setTargetAtTime(rain * level, context.currentTime, 0.6);
+      if (rain > 0.2 && Math.random() < rain * 0.3) this.drip(context);
+    }
+    this.crackle();
+  }
+
+  /** A single heavy drop on a leaf or a roof, now and then while it rains. */
+  private drip(context: AudioContext): void {
+    const bus = this.engine.bus("ambience");
+    if (!bus) return;
+    const synth = new Synth(context, bus, this.engine.noiseBuffer);
+    synth.noiseBurst(
+      context.currentTime + Math.random() * 0.06,
+      0.01,
+      2500 + Math.random() * 3000,
+      0.03 + Math.random() * 0.05,
+    );
   }
 
   private crackle(): void {

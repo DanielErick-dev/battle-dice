@@ -13,9 +13,9 @@ import {
 } from "three";
 import { TILE_HEIGHT, TILE_PITCH, TILE_SIZE, type Vec3 } from "@/features/shared/board/boardLayout";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { slabBody, type SlabOutline } from "@/features/shared/board/slab";
+import type { SlabOutline } from "@/features/shared/board/slab";
 import { useDisposables } from "../shared/disposal";
-import { COVER_GROW, COVER_HEIGHT, COVER_Y } from "../shared/tileCover";
+import { SNOW_CENTRE, snowBlanket } from "./snowBlanket";
 import { CRYSTALS, DRIFTS, useSnowTexture } from "./snowCover";
 
 const TILE_TOP = TILE_HEIGHT / 2;
@@ -83,8 +83,7 @@ export function WinterIce({
     if (tiles.length === 0) return null;
     return mergeGeometries(
       tiles.map(({ outline, position: [x, y, z], melt = 0 }) => {
-        const height = COVER_HEIGHT * (1 - melt * 0.8);
-        return slabBody(outline, height, 0.04, COVER_GROW).translate(x, y + TILE_TOP + COVER_Y - height / 2, z);
+        return snowBlanket(outline, [x, z], 1 - melt * 0.8).translate(x, y + TILE_TOP, z);
       }),
     );
   }, [tiles]);
@@ -121,14 +120,14 @@ export function WinterIce({
       const top = y + TILE_TOP;
 
       DRIFTS.forEach(({ x: dx, z: dz, radius }, drift) => {
-        place.position.set(x + dx * TILE_SIZE, top + (COVER_HEIGHT - 0.03) * rise, z + dz * TILE_SIZE);
-        place.scale.set(radius * TILE_SIZE, radius * 0.9 * rise, radius * TILE_SIZE);
+        place.position.set(x + dx * TILE_SIZE, top + (SNOW_CENTRE - 0.02) * rise, z + dz * TILE_SIZE);
+        place.scale.set(radius * TILE_SIZE, radius * 0.45 * rise, radius * TILE_SIZE);
         place.updateMatrix();
         drifts.current?.setMatrixAt(index * DRIFTS.length + drift, place.matrix);
       });
 
       CRYSTALS.forEach(({ x: dx, z: dz, height, turn }, crystal) => {
-        place.position.set(x + dx * TILE_SIZE, top + (COVER_HEIGHT + height * 0.35) * rise, z + dz * TILE_SIZE);
+        place.position.set(x + dx * TILE_SIZE, top + (SNOW_CENTRE + height * 0.35) * rise, z + dz * TILE_SIZE);
         place.rotation.set(0, turn, 0);
         place.scale.set(0.08, height * rise, 0.08);
         place.updateMatrix();

@@ -13,6 +13,16 @@ export const lampGlow = {
   lampGlowStrength: { value: 0 },
 };
 
+/** The weather on the same surfaces, set each frame by WorldWeather: rain-soaked, cloud-shaded, lamps off by day. */
+export const worldSurface = {
+  worldWet: { value: 0 },
+  /** How dark a passing cloud's shadow is (0 = none). */
+  worldCloud: { value: 0 },
+  worldTime: { value: 0 },
+  /** The lamp pools' share of their full strength: lamps are dimmed by day. */
+  worldLamps: { value: 1 },
+};
+
 /** Light pools per canvas pixel: a lamp's pool spans a few world units, so this keeps them soft but cheap. */
 const PIXELS_PER_UNIT = 8;
 const MAX_CANVAS = 2048;
@@ -80,7 +90,7 @@ export function withLampGlow<T extends Material>(material: T): T {
   const previous = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
     previous.call(material, shader, renderer);
-    Object.assign(shader.uniforms, lampGlow);
+    Object.assign(shader.uniforms, lampGlow, worldSurface);
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec2 vLampXZ;")
       .replace(
@@ -99,7 +109,45 @@ export function withLampGlow<T extends Material>(material: T): T {
         varying vec2 vLampXZ;
         uniform sampler2D lampGlowMap;
         uniform vec4 lampGlowBounds;
-        uniform float lampGlowStrength;`,
+        uniform float lampGlowStrength;
+        uniform float worldWet;
+        uniform float worldCloud;
+        uniform float worldTime;
+        uniform float worldLamps;
+        float cloudNoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5453);
+          float b = fract(sin(dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7))) * 43758.5453);
+          float c = fract(sin(dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7))) * 43758.5453);
+          float d = fract(sin(dot(i + vec2(1.0, 1.0), vec2(127.1, 311.7))) * 43758.5453);
+          return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+        }`,
+      )
+      .replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+        // Soaked ground darkens.
+        diffuseColor.rgb *= 1.0 - worldWet * 0.35;`,
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        `#include <roughnessmap_fragment>
+        #ifdef STANDARD
+          roughnessFactor = mix(roughnessFactor, 0.18, worldWet * 0.85);
+        #endif`,
+      )
+      .replace(
+        "#include <lights_fragment_end>",
+        `#include <lights_fragment_end>
+        if (worldCloud > 0.0) {
+          vec2 drift = vLampXZ * 0.022 + worldTime * vec2(0.03, 0.012);
+          float cover = cloudNoise(drift) * 0.65 + cloudNoise(drift * 2.3 + 7.0) * 0.35;
+          float shade = 1.0 - worldCloud * smoothstep(0.42, 0.68, cover);
+          reflectedLight.directDiffuse *= shade;
+          reflectedLight.directSpecular *= shade;
+        }`,
       )
       .replace(
         "#include <emissivemap_fragment>",
@@ -108,10 +156,11 @@ export function withLampGlow<T extends Material>(material: T): T {
           vec2 lampUv = (vLampXZ - lampGlowBounds.xy) / lampGlowBounds.zw;
           vec3 pool = texture2D(lampGlowMap, vec2(lampUv.x, 1.0 - lampUv.y)).rgb;
           // Mostly lighting what lies there, plus a faint haze so even dark earth shows the pool.
-          totalEmissiveRadiance += pool * (diffuseColor.rgb * 1.2 + 0.015) * lampGlowStrength;
+          // Wet ground mirrors the lamps, so their pools grow brighter in the rain.
+          totalEmissiveRadiance += pool * (diffuseColor.rgb * 1.2 + 0.015 + worldWet * 0.05) * lampGlowStrength * worldLamps;
         }`,
       );
   };
-  material.customProgramCacheKey = () => "lampGlow";
+  material.customProgramCacheKey = () => "lampGlow2";
   return material;
 }

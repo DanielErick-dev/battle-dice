@@ -29,6 +29,10 @@ Os clipes (`CharacterClip` em `types.ts`) saem do `scripts/characters/build-char
 | `guard` / `scoff` | da Têmis: ao dar o veredito ela se guarda, aponta (`cast`) para o julgado e debocha quando volta nele      |
 | `strike` / `fume` | do Akane: golpeia o chão quando o fogo explode (Sangue Quente, Ímpeto) e bate o pé de raiva num dado baixo |
 
+## Neve da Fada (`fairy/snowBlanket.ts`)
+
+A neve das casas encantadas e do Inverno Eterno é um manto, não uma caixa: fina no meio do caminho, amontoada sobre o meio-fio (cobre as pedras da borda) e escorrendo até o chão por fora. A altura depende só da posição na largura do caminho e da posição no mundo (o ruído dos calombos), então duas casas vizinhas se encontram no meio do vão sem emenda. Ao derreter, só a parte acima da casa abaixa, e o caminho fica com uma camada fina em vez de afundar na pedra.
+
 ## Pastas
 
 | Pasta           | O que tem                                                                                                                                                                                                                                                                                                                             |

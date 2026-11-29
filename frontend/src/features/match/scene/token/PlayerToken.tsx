@@ -2,7 +2,7 @@
 
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import type { Group, Mesh, Vector3 } from "three";
+import { Vector3, type Group, type Mesh } from "three";
 import { isFallen } from "@/game/domain/characters/seraphiel/seraph";
 import type { Player } from "@/game/domain/types";
 import type { CharacterClip, CharacterDefinition, ClipLengths } from "@/features/characters";
@@ -15,7 +15,7 @@ import { RestChair } from "@/features/characters/accessories/RestChair";
 import { TOKEN_EFFECTS } from "../effects";
 import { WarmGroup } from "../WarmGroup";
 import type { TokenEffect, TokenFx, TokenSignals } from "../effects/types";
-import { advanceMotion, createTokenMotion, easeInOut, followTarget, turnTowards } from "./motion";
+import { advanceMotion, createTokenMotion, easeInOut, followTarget, smoothFollow, turnTowards } from "./motion";
 import { stepPose } from "./pose";
 import { figurePositions } from "./figureTrack";
 import { actTraits, createTokenActs } from "./poseModel";
@@ -73,6 +73,8 @@ export function PlayerToken({
   const effects = useRef<Group>(null);
   const ring = useRef<Mesh>(null);
   const motion = useRef(createTokenMotion());
+  // Its exact place along the path; the group is drawn easing after it.
+  const exact = useRef(new Vector3());
   const acts = useRef(createTokenActs());
   const clip = useRef<CharacterClip>("idle");
   const clipLengths = useRef<ClipLengths>({});
@@ -113,13 +115,16 @@ export function PlayerToken({
     if (!node) return;
 
     const way = motion.current;
-    followTarget(way, node.position, target, pathDirection, {
+    const placed = way.lastTarget !== null;
+    followTarget(way, exact.current, target, pathDirection, {
       travel: isDashing ? "dash" : isTeleporting ? "teleport" : "walk",
       seated: seated.current && seatTile.current === player.position,
       // The run-to-stop brake is off until it looks right (it also broke Bjorn's shove).
       arriving: false,
     });
-    const travelled = advanceMotion(way, node.position, delta);
+    const stepped = advanceMotion(way, exact.current, delta);
+    if (!placed) node.position.copy(exact.current);
+    const travelled = smoothFollow(way, node.position, exact.current, stepped, delta);
 
     if (ring.current) {
       ring.current.scale.setScalar(isActive ? 1 + Math.sin(state.clock.elapsedTime * 4) * 0.08 : 1);

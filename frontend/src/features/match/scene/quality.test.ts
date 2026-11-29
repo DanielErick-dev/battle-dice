@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstStep, QUALITY_STEPS, stepQuality } from "./quality";
+import { firstStep, QUALITY_STEPS, shadowRadius, stepQuality } from "./quality";
 
 describe("adaptive rendering quality", () => {
   it("drops one rung at a time and stops at the cheapest", () => {
@@ -19,6 +19,15 @@ describe("adaptive rendering quality", () => {
       const before = QUALITY_STEPS[index]!;
       expect(rung.multisampling).toBeLessThanOrEqual(before.multisampling);
       expect(rung.bloomLevels).toBeLessThanOrEqual(before.bloomLevels);
+      expect(rung.godRays ?? 0).toBeLessThanOrEqual(before.godRays ?? 0);
+      expect(rung.shadowSoftness).toBeLessThanOrEqual(before.shadowSoftness);
+      if (rung.depthOfField) expect(before.depthOfField).toBe(true);
     });
+  });
+
+  it("softens shadows under the moon and the rain, never below a hard edge", () => {
+    expect(shadowRadius(3, 0, 0)).toBeGreaterThan(shadowRadius(3, 1, 0));
+    expect(shadowRadius(3, 1, 1)).toBeGreaterThan(shadowRadius(3, 1, 0));
+    expect(shadowRadius(1, 1, 0)).toBe(1);
   });
 });

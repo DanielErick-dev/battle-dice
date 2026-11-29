@@ -21,6 +21,19 @@ export const CHASE_SECONDS = 2.2;
 /** How quickly the camera swings round to the front of a spotlit figure, and back after. */
 export const SPOT_RATE = 3.5;
 
+/** Nearest the viewer may zoom, as a share of the follow distance. */
+export const MIN_ZOOM = 0.45;
+/** Depth of field starts below this share of the follow distance (a close-up, not the "Perto" framing) and peaks here. */
+const BLUR_FROM = 0.95;
+const BLUR_FULL = 0.6;
+
+/** How much a close-up blurs what lies far from the figure in focus: 0 at the usual framings, 1 up close. */
+export function closeUpBlur(distance: number, followDistance: number): number {
+  const t = (BLUR_FROM - distance / followDistance) / (BLUR_FROM - BLUR_FULL);
+  const x = Math.min(1, Math.max(0, t));
+  return x * x * (3 - 2 * x);
+}
+
 /** Winner close-up (distance factor) while the camera circles them. */
 export const VICTORY_DISTANCE = 0.55;
 export const TRAUMA_DECAY = 1.4;

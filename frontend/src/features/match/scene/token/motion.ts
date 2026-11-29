@@ -40,6 +40,8 @@ interface TokenMotion {
   awaiting: number;
   /** The run just finished, reported as the segment while awaiting so the pose keeps its stride. */
   lastRun: Segment | null;
+  /** How far the drawn figure trails its exact place (see smoothFollow). */
+  lag: Vector3;
 }
 
 /** What the motion did this frame, for the pose that goes with it. */
@@ -72,7 +74,15 @@ export const MAX_RUN_DISTANCE = TILE_PITCH * 1.5;
 export const BASE_Y = TILE_HEIGHT / 2;
 
 export function createTokenMotion(): TokenMotion {
-  return { lastTarget: null, waypoints: [], segment: null, heading: null, awaiting: 0, lastRun: null };
+  return {
+    lastTarget: null,
+    waypoints: [],
+    segment: null,
+    heading: null,
+    awaiting: 0,
+    lastRun: null,
+    lag: new Vector3(),
+  };
 }
 
 /** Places the figure on its first target, then queues each new target as a waypoint. */
@@ -179,6 +189,47 @@ function placeAlong(segment: Segment, position: Vector3): void {
       position.lerpVectors(segment.from, segment.to, segment.progress);
       return;
   }
+}
+
+/** How fast the drawn figure closes on its exact place along the path: lower rounds corners wider and brakes softer. */
+const FOLLOW_RATE = 9;
+/** Closer than this to its exact place, the figure counts as arrived. */
+const FOLLOW_SNAP = 0.02;
+
+/** A leap, dash or slide starting while the figure still trails its run closes the gap this much faster. */
+const CATCH_UP_RATE = 26;
+const before = new Vector3();
+const moved = new Vector3();
+
+/** Eases the drawn position after the exact one on runs and holds the run pose meanwhile (see the scene README). */
+export function smoothFollow(
+  motion: TokenMotion,
+  shown: Vector3,
+  exact: Vector3,
+  frame: MotionFrame,
+  delta: number,
+): MotionFrame {
+  const kind = frame.segment?.motion;
+  if (kind === "leap" || kind === "dash" || kind === "slide" || (!frame.segment && !motion.lastRun)) {
+    // Their own curves, kept exactly, with any gap left from a run fading out instead of jumping.
+    motion.lag.multiplyScalar(Math.exp(-delta * CATCH_UP_RATE));
+    if (motion.lag.lengthSq() < FOLLOW_SNAP ** 2) motion.lag.set(0, 0, 0);
+    shown.copy(exact).add(motion.lag);
+    return frame;
+  }
+  before.copy(shown);
+  shown.lerp(exact, 1 - Math.exp(-delta * FOLLOW_RATE));
+  // Faces where the drawn figure goes, not the path ahead of it, so it doesn't turn before reaching a corner.
+  moved.subVectors(shown, before);
+  if (moved.x ** 2 + moved.z ** 2 > 1e-8) motion.heading = Math.atan2(moved.x, moved.z);
+  if (shown.distanceToSquared(exact) < FOLLOW_SNAP ** 2) shown.copy(exact);
+  motion.lag.subVectors(shown, exact);
+  if (motion.lag.lengthSq() === 0) {
+    if (frame.settled) motion.lastRun = null;
+    return frame;
+  }
+  if (frame.segment) return frame;
+  return { segment: motion.lastRun, travelling: true, settled: false };
 }
 
 /** Angle round the vertical facing along `direction` (models face +z); null if it's straight up or down. */

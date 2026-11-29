@@ -5,6 +5,7 @@ import { createWorldLook, lookAt } from "./environment/world/palette";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useRef } from "react";
 import { Vector3, type DirectionalLight } from "three";
+import { shadowRadius } from "./quality";
 
 const SHADOW_MAP = 2048;
 /** The moon's direction (per unit of board scale) from the point its shadows centre on. */
@@ -18,16 +19,23 @@ const ground = new Vector3();
 const look = createWorldLook();
 const sight = new Vector3();
 
-/**
- * The match's moonlight: one key light casting shadows, and a cool rim light.
- * The shadows only cover the ground around what the camera looks at (a small square follows it), so
- * the shadow pass skips everything off screen and the shadows come out sharper.
- */
 /** The moonlight and the rim light at rest, before clouds and lightning. */
 const MOON_INTENSITY = 2;
 const RIM_INTENSITY = 0.7;
 
-export function SceneLights({ scale, shadowExtent }: { scale: number; shadowExtent: number }) {
+interface SceneLightsProps {
+  scale: number;
+  shadowExtent: number;
+  /** Shadow edge blur in shadow-map texels at the current quality (see QualityStep). */
+  shadowSoftness: number;
+}
+
+/**
+ * The match's moonlight (the sun by day): one key light casting shadows, and a cool rim light.
+ * The shadows only cover the ground around what the camera looks at (a small square follows it), so
+ * the shadow pass skips everything off screen and the shadows come out sharper.
+ */
+export function SceneLights({ scale, shadowExtent, shadowSoftness }: SceneLightsProps) {
   const moon = useRef<DirectionalLight>(null);
   const rim = useRef<DirectionalLight>(null);
   const extent = useRef(0);
@@ -51,6 +59,7 @@ export function SceneLights({ scale, shadowExtent }: { scale: number; shadowExte
     const veil = moonCover(time) * 0.45 * (1 - look.daylight);
     light.color.copy(look.keyColor);
     light.intensity = look.keyIntensity * (MOON_INTENSITY / 2) * (1 - veil) + lightning(time) * (3 + look.rain * 2);
+    light.shadow.radius = shadowRadius(shadowSoftness, look.daylight, look.rain);
     if (rim.current) rim.current.intensity = RIM_INTENSITY * (1 - look.daylight * 0.5) + lightning(time) * 1.5;
     // Where the camera's line of sight meets the ground (or a point in front of it when looking level).
     camera.getWorldDirection(sight);

@@ -33,6 +33,7 @@ A cena só **lê** a `MatchView` (o que deve aparecer agora) e desenha. Ela nunc
 A cada quadro o `PlayerToken` faz três passos, nesta ordem:
 
 1. **Movimento** (`token/motion.ts`). `followTarget` coloca o boneco no primeiro alvo e enfileira cada alvo novo como um _waypoint_ (`travel`: `walk`, `teleport` ou `dash`). `advanceMotion` anda pelo _segmento_ atual e pega o próximo waypoint quando ele acaba. O segmento é uma união discriminada por `motion`: `run` (com `arriving` na última casa da caminhada, que desacelera até parar), `leap` (o arco de um teleporte ou de um movimento longo demais para correr), `dash` (o raio do Sábio) e `slide` (sentado, só abre espaço na própria casa, sem levantar nem virar). O movimento também decide para onde o boneco olha (`heading`).
+   Depois, `smoothFollow` desenha o boneco um pouco atrás da posição exata nas corridas. Isso arredonda as curvas do caminho, esconde um passo que chega atrasado e freia na parada; enquanto ele alcança, a pose de corrida continua. Ele olha para onde o boneco desenhado vai, e não para o caminho à frente, para não virar antes da curva. Saltos, raios e deslizes seguem a própria curva, e a distância que sobrou de uma corrida some rápido (`lag`) em vez de dar um pulo.
 2. **Pose** (`token/pose.ts`). `stepPose` recebe os sinais do `tokenSignals`, o que o movimento fez neste quadro (`MotionFrame`), a duração dos clipes do modelo e o relógio, e devolve uma `Pose`: o clipe que toca, o `heading` corrigido (o Berserker de costas para o caminho ao empurrar, a Têmis olhando para quem ela julga), o que some (`hidden` dentro do raio, `gone` no Arrasto do Inferno), os deslocamentos do corpo (`spin`, `lunge`, `reel`, `sunk`) e os atos que começaram agora (`landingAt`, `shoveAt`, `hopBurst`). O estado de cada ato (quando começou, qual id já tocou) fica em `TokenActs`. A ordem dos atos dentro de `stepPose` importa: cada um lê o que os anteriores decidiram.
 3. **Three.js** (`token/PlayerToken.tsx`). Aplica a pose: escreve o clipe na ref que o `CharacterModel` lê, atualiza as refs `live` dos efeitos, gira o boneco aos poucos até o `heading` e move o corpo.
 
@@ -41,6 +42,14 @@ Prioridade dos clipes, do mais forte ao mais fraco: `knocked` → `hop` → `sho
 O `CharacterModel` toca o clipe pedido. Como cada clipe toca (velocidade, se toca uma vez só) e quanto dura a transição entre dois clipes ficam em `features/characters/core/clipPlayback.ts`, numa tabela com uma linha por clipe: um clipe novo em `CharacterClip` não compila até ganhar a sua linha.
 
 `motion.ts`, `pose.ts` (e `clipSequence.ts`) e `clipPlayback.ts` têm testes vitest ao lado (`*.test.ts`). Para mudar como um boneco se comporta, mexa neles e no teste, não no componente.
+
+## Clima e pós-processamento
+
+- **Clima** (`environment/world/`). O `WorldWeather` calcula a cada quadro a hora, a chuva e a umidade (`worldNow`) e alimenta os uniforms que o patch `lampGlow` usa em todos os materiais (chão molhado, sombra de nuvem, postes). Chuva só nos mapas ao ar livre e fora do céu e do inferno; ao sair da partida ele zera a chuva, porque o som (`audio/ambience.ts`) lê o `worldNow` entre os quadros.
+- **Pós-processamento** (`PostEffects.tsx`), na ordem: sombra de contato (N8AO), raios de luz do sol e da lua (o disco do céu é compartilhado por `skyOrb.ts`), foco nos close-ups, bloom, vinheta e tone mapping (AgX). O que liga em cada degrau de qualidade está em `quality.ts`.
+- O N8AO renderiza a cena inteira mais duas vezes por quadro quando acha materiais transparentes (chuva, brilhos, névoa). Isso pesava e rodava os hooks dos objetos fora da hora certa (dava erro a cada quadro), por isso essa parte fica desligada: o transparente só não ganha sombra de contato.
+- O foco (profundidade de campo) fica com opacidade 0 fora dos close-ups e pula os próprios passes nesse tempo. Trocar o modo de mistura para desligar recompilaria o shader a cada close-up.
+- Com o F9 aberto: `[` `]` mudam a hora, `R` liga a chuva, `T` alterna AgX e ACES, `O` a sombra de contato, `G` os raios e `F` o foco. Fechar o F9 devolve a hora e o clima normais.
 
 ## Boas práticas que seguimos aqui
 

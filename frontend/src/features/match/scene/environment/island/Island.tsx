@@ -25,7 +25,7 @@ import { bridgeSpans, benchSpots, lanternSpots, scatterProps, type LanternSpot }
 import { lampGlow, paintLampPools } from "../shared/lampGlow";
 import { planSettlements } from "./settlements";
 import { Bats, Crows, crowSpots } from "./Fauna";
-import { groundAt, trailNearest, VILLAGE_UNTIL, WATER_LEVEL, type IslandShape } from "./terrain";
+import { groundAt, WATER_LEVEL, type IslandShape } from "./terrain";
 import { KIT_SCALE } from "./townPieces";
 import { RiverDragon, SeaDragon } from "./SeaDragon";
 import { Woods } from "./Woods";
@@ -80,27 +80,9 @@ function grounded<T extends { piece: string; x: number; y: number; z: number; sc
   });
 }
 
-/** Our houses are big and detailed: only every HOUSE_EVERY-th of the kit's spots in the village, none by the beach. */
-const HOUSE_EVERY = 2;
-const HOUSE_CLEARANCE = 2.2;
-const HOUSE_PROPS: ReadonlySet<PropId> = new Set(["islandCottage", "islandWindHouse"]);
-
-function villageHouses<T extends { piece: string; x: number; z: number }>(
-  shape: IslandShape,
-  placements: readonly T[],
-): T[] {
-  let houses = 0;
-  return placements.filter((placement) => {
-    const swap = SCATTER_SWAPS[placement.piece];
-    if (!swap || !HOUSE_PROPS.has(swap.prop)) return true;
-    if (trailNearest(shape, placement.x, placement.z).along > VILLAGE_UNTIL) return false;
-    const sandy = [0, 1, 2, 3, 4, 5, 6, 7].some((step) => {
-      const angle = (step / 8) * Math.PI * 2;
-      const [x, z] = [placement.x + Math.cos(angle) * HOUSE_CLEARANCE, placement.z + Math.sin(angle) * HOUSE_CLEARANCE];
-      return groundAt(shape, x, z).cover === "sand";
-    });
-    return !sandy && houses++ % HOUSE_EVERY === 0;
-  });
+/** The village's houses and taverns were taken off the island (too much clutter): their spots just stay clear. */
+function withoutHouses<T extends { piece: string }>(placements: readonly T[]): T[] {
+  return placements.filter(({ piece }) => !piece.startsWith("building_home") && !piece.startsWith("building_tavern"));
 }
 
 /** How far round a lamp its light falls on the ground. */
@@ -152,7 +134,7 @@ export function Island({ trail, shape, characters }: IslandProps) {
   const coast = useMemo(() => planCoast(shape, trail, town, rawScatter), [shape, trail, town, rawScatter]);
   const townItems = useMemo(
     () =>
-      villageHouses(shape, town.placements).map((placement) => ({
+      withoutHouses(town.placements).map((placement) => ({
         ...placement,
         y: settled(shape, placement, TOWN_FOOTPRINT * placement.scale),
         scale: placement.scale * KIT_SCALE,
@@ -175,7 +157,7 @@ export function Island({ trail, shape, characters }: IslandProps) {
     [shape, townItems, coastItems],
   );
   // Only our own models stand on the island: the kits' fences, crates and other buildings are left out (their spots
-  // are kept); houses and taverns are drawn as ours through SCATTER_SWAPS; a campfire went with the kit's tents.
+  // are kept); a campfire went with the kit's tents.
   const swapped = [...townItems, ...coastItems].filter(
     (item) => item.piece in MESHY_SWAPS && item.piece !== "campfire_logs",
   );

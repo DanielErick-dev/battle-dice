@@ -7,6 +7,7 @@ import { seededRandom } from "@/game/domain/core/random";
 import { uniform } from "@/features/shared/three/uniform";
 import { LowDetailContext } from "../shared/detail";
 import type { Placed } from "../shared/Instances";
+import { worldNow } from "../world/now";
 
 /** Fireflies (fewer on low quality), how high they hover and how far they wander from home. */
 const COUNT = 70;
@@ -32,11 +33,12 @@ const VERTEX = /* glsl */ `
 `;
 
 const FRAGMENT = /* glsl */ `
+  uniform float uShow;
   varying float vGlow;
   void main() {
     float d = length(gl_PointCoord - 0.5);
     float core = 1.0 - smoothstep(0.0, 0.5, d);
-    gl_FragColor = vec4(vec3(0.8, 1.0, 0.45) * 1.6, core * core * vGlow);
+    gl_FragColor = vec4(vec3(0.8, 1.0, 0.45) * 1.6, core * core * vGlow * uShow);
   }
 `;
 
@@ -64,7 +66,7 @@ export function Fireflies({ spots }: { spots: readonly Placed[] }) {
       new ShaderMaterial({
         vertexShader: VERTEX,
         fragmentShader: FRAGMENT,
-        uniforms: { uTime: { value: 0 }, uPixelRatio: { value: 1 } },
+        uniforms: { uTime: { value: 0 }, uPixelRatio: { value: 1 }, uShow: { value: 1 } },
         transparent: true,
         depthWrite: false,
         blending: AdditiveBlending,
@@ -76,6 +78,8 @@ export function Fireflies({ spots }: { spots: readonly Placed[] }) {
   useFrame(({ clock, gl }) => {
     uniform(material, "uTime").value = clock.elapsedTime;
     uniform(material, "uPixelRatio").value = gl.getPixelRatio();
+    // Only out at night, and they shelter from the rain.
+    uniform(material, "uShow").value = (1 - worldNow.daylight) * (1 - worldNow.rain * 0.85);
   });
   return <points geometry={geometry} material={material} frustumCulled={false} />;
 }

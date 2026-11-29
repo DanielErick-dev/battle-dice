@@ -14,6 +14,7 @@ import {
   SphereGeometry,
 } from "three";
 import { withWind } from "../shared/wind";
+import { worldSurface } from "../shared/lampGlow";
 import { useChunkLod } from "../shared/lod";
 import { chunked } from "../shared/chunks";
 import { useFittedProp, type PropId } from "@/features/characters/core/props";
@@ -24,11 +25,8 @@ const POST_HEIGHT = 3.2;
 /** Where the Meshy post's lantern hangs off its arm, as shares of the post's height (measured on the model). */
 const LAMP_AT = { x: -0.09, y: 0.72 };
 const lampGeometry = new SphereGeometry(0.1, 12, 8);
-const lampMaterial = new MeshStandardMaterial({
-  color: "#fff1c1",
-  emissive: new Color("#fbbf24").multiplyScalar(2.2),
-  toneMapped: false,
-});
+const LAMP_GLOW = new Color("#fbbf24").multiplyScalar(2.2);
+const lampMaterial = new MeshStandardMaterial({ color: "#fff1c1", emissive: LAMP_GLOW.clone(), toneMapped: false });
 
 /**
  * The vintage lamp posts (Meshy) along the road, each with a glowing lamp on its arm turned out by its `turn`:
@@ -58,6 +56,8 @@ export function Lanterns({ spots }: { spots: readonly { at: Vec3; turn: number }
       mesh.computeBoundingSphere();
     }
   }, [spots]);
+  // Dimmed by day along with their pools on the ground (worldSurface.worldLamps).
+  useFrame(() => void lampMaterial.emissive.copy(LAMP_GLOW).multiplyScalar(worldSurface.worldLamps.value));
   if (spots.length === 0) return null;
   return (
     <group>
@@ -117,12 +117,6 @@ export const SCATTER_SWAPS: Readonly<Record<string, { prop: PropId; heightPerSca
   log: { prop: "islandDriftwood", heightPerScale: 0.13 },
   tree_dead: { prop: "islandDeadTree", heightPerScale: 0.75 },
   // Our own houses on the kit town's spots, as tall as the kit's (see townPieces.ts) so they fill the same footprint.
-  building_home_A_blue: { prop: "islandCottage", heightPerScale: 0.93 },
-  building_home_A_red: { prop: "islandCottage", heightPerScale: 0.93 },
-  building_home_B_blue: { prop: "islandWindHouse", heightPerScale: 1.28 },
-  building_home_B_red: { prop: "islandWindHouse", heightPerScale: 1.28 },
-  building_tavern_blue: { prop: "islandCottage", heightPerScale: 1.3 },
-  building_tavern_red: { prop: "islandWindHouse", heightPerScale: 1.4 },
 };
 
 /** How far round its middle each scattered prop spreads, per unit of its height (a rock: 1.8 wide per 1 tall). */
@@ -136,16 +130,12 @@ export const SCATTER_REACH: Partial<Record<PropId, number>> = {
   islandMossyRocks: 0.95,
   islandDriftwood: 1.8,
   islandDeadTree: 0.55,
-  islandCottage: 0.5,
-  islandWindHouse: 0.45,
 };
 
 /** Props whose petals glow faintly at night, lit by their own colours. */
 const GLOWING: ReadonlySet<PropId> = new Set(["shadowFlower", "nebulaBloom", "islandGlowcaps"]);
 /** Light stand-ins drawn for far-away chunks (see useChunkLod). */
 const LOW_PROPS: Partial<Record<PropId, PropId>> = {
-  islandCottage: "islandCottageLow",
-  islandWindHouse: "islandWindHouseLow",
   islandRock: "islandRockLow",
   islandShrub: "islandShrubLow",
   islandDeadTree: "islandDeadTreeLow",

@@ -23,6 +23,7 @@ import {
   SPOT_RATE,
   TRAUMA_DECAY,
   VICTORY_DISTANCE,
+  MIN_ZOOM,
 } from "./rigTuning";
 import { CAST_SHOTS, SHOTS, type Shot } from "./shots";
 import { figurePositions } from "../token/figureTrack";
@@ -254,7 +255,7 @@ export function CameraRig({
       enableDamping
       autoRotate={celebrating}
       autoRotateSpeed={1.1}
-      minDistance={followDistance * 0.45}
+      minDistance={followDistance * MIN_ZOOM}
       maxDistance={overviewDistance * 1.4}
       minPolarAngle={0.3}
       maxPolarAngle={1.2}

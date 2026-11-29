@@ -8,9 +8,12 @@ const RAIN_CHANCE = 0.6;
 const RAIN_SECONDS = 90;
 const RAIN_RAMP = 15;
 
+/** Shifts set from the F9 meter to look at any hour or weather without waiting for it. */
+export const worldOverride = { hours: 0, rain: null as number | null };
+
 /** The hour of the day (0 to 24) after `time` seconds of the match. */
 export function hourAt(time: number): number {
-  return (START_HOUR + (time / DAY_SECONDS) * 24) % 24;
+  return (((START_HOUR + worldOverride.hours + (time / DAY_SECONDS) * 24) % 24) + 24) % 24;
 }
 
 /** How high the sun is, -1 (midnight) to 1 (noon), sunrise at 6 and sunset at 18. */
@@ -30,6 +33,7 @@ export function twilight(hour: number): number {
 
 /** How hard it rains at `time`, 0 to 1: the same for everyone at the same moment (no stored state). */
 export function rainAt(time: number): number {
+  if (worldOverride.rain !== null) return worldOverride.rain;
   const slot = Math.floor(time / RAIN_SLOT);
   // The first slot stays dry: the match opens on a clear evening.
   if (slot === 0 || seeded(slot) > RAIN_CHANCE) return 0;
@@ -41,6 +45,7 @@ export function rainAt(time: number): number {
 
 /** How wet the ground is: soaks up as it rains and dries slowly after. */
 export function wetnessAt(time: number): number {
+  if (worldOverride.rain !== null) return worldOverride.rain;
   let wet = 0;
   // Samples the last minute: wetness trails the rain, so it lingers once a shower ends.
   for (let back = 0; back <= 60; back += 10) wet = Math.max(wet, rainAt(time - back) * (1 - back / 75));

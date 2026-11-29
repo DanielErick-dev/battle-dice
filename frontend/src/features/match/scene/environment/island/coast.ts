@@ -28,20 +28,10 @@ const BOULDERS = [
   "rocks_mossy",
   "rock_tallC",
 ];
+const ROCK_EVERY = 2;
 const SHORE_ROCKS = ["rocks-sand-a", "rocks-sand-b", "rocks-sand-c"];
-/** What each of ten bush spots becomes: one in ten left bare, most of the rest something other than a bush. */
-const BUSH_VARIETY = [
-  "none",
-  "flowers",
-  "bush",
-  "rock_small",
-  "bush",
-  "tree_young",
-  "glowcaps",
-  "flowers",
-  "bush",
-  "bush",
-];
+/** What each of ten bush spots becomes: two in ten left bare, most of the rest something other than a bush. */
+const BUSH_VARIETY = ["none", "flowers", "bush", "none", "bush", "tree_young", "glowcaps", "flowers", "bush", "bush"];
 /** A few flowers round a spot: offsets and sizes. */
 const FLOWER_CLUSTER: readonly [number, number, number][] = [
   [0, 0, 1],
@@ -79,7 +69,7 @@ export function planCoast(
 
   // Rocks breaking the waterline, every few steps round the shore, but not along the front.
   for (const { x, z } of shoreline(shape, 72)) {
-    if (z > frontZ - 2 || random() < 0.45) continue;
+    if (z > frontZ - 2 || random() < 0.7) continue;
     add(pick(SHORE_ROCKS, random()), x, WATER_LEVEL - 0.3, z, PIRATE_SCALE * (0.7 + random() * 0.6));
   }
   // A jetty off the front corner, a rowing boat moored beside it.
@@ -131,7 +121,10 @@ export function planCoast(
       FLOWER_CLUSTER.forEach(([dx, dz, size]) => add(flower, spot.x + dx, spot.y, spot.z + dz, scale * size));
     } else if (variety !== "none") add(variety, spot.x, spot.y, spot.z, scale);
   });
-  scatter.rocks.forEach((spot, index) => add(cycle(BOULDERS, index), spot.x, spot.y, spot.z, NATURE_SCALE * spot.size));
+  // Only every ROCK_EVERY-th rock spot gets one: the island looked cluttered with them all.
+  scatter.rocks
+    .filter((_, index) => index % ROCK_EVERY === 0)
+    .forEach((spot, index) => add(cycle(BOULDERS, index), spot.x, spot.y, spot.z, NATURE_SCALE * spot.size));
   // Mossy fallen logs and dead trees in the woods, along the trail's middle stretch.
   for (let attempt = 0; attempt < 400; attempt++) {
     const x = (random() * 2 - 1) * shape.halfWidth;

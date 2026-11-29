@@ -42,7 +42,8 @@ Marque `[x]` quando fizer.
 - [x] Nuvens passando na frente da lua.
 - [x] Luz do mapa escurecendo e clareando junto com as nuvens.
 - [x] Relâmpago distante de vez em quando, que clareia o mapa por um instante (com trovão abafado depois).
-- [ ] Sombras das nuvens deslizando pelo chão.
+- [x] Sombras das nuvens deslizando pelo chão (no chão, na estrada e nas lajes; mais fortes de dia).
+- [x] **Ciclo do mundo (2026-11-29):** um dia inteiro a cada 12 min de partida, começando às 20h30, com pancadas de chuva (`environment/world/`). De dia a lua vira sol, e estrelas, vaga-lumes e lampiões somem. Na chuva caem gotas, o chão fica molhado e mais escuro e brilhante, as poças de luz dos postes crescem e toca o som da chuva com pingos. Para testar: com o F9 aberto, `[` e `]` mudam a hora e `R` liga ou desliga a chuva.
 
 ## 5. Água
 - [ ] Espuma onde o rio bate nas pedras.
@@ -90,6 +91,15 @@ Marque `[x]` quando fizer.
 - [ ] Chão com textura em mais de uma escala (detalhe de perto, manchas de longe).
 - [ ] Oclusão de ambiente: escurecer onde as coisas encostam no chão (base das pedras, árvores e postes), pintada no chão para não pesar.
 - [ ] Luz rebatida falsa: um leve tom quente no chão perto dos postes e das fogueiras (a poça já existe; revisar).
+
+## 11. Pós-processamento (realismo, como os shaders do Minecraft)
+Já existem bloom, vinheta e tone mapping (`scene/PostEffects.tsx`). Cada item novo fica ligado à qualidade gráfica e desliga no "baixo". Medir no F9 antes e depois.
+- [x] **Sombra de contato (N8AO, 2026-11-29):** escurece onde as coisas encostam no chão. Só nos dois degraus de qualidade mais altos (meia resolução no segundo). F9 + `O` liga e desliga para comparar o FPS.
+- [x] **Tone mapping AgX** no lugar do ACES (2026-11-29): cores mais naturais. F9 + `T` alterna entre os dois; falta o Daniel escolher.
+- [x] **Raios de luz** do sol e da lua (2026-11-29): saem do disco no céu e as montanhas e árvores cortam os raios. Na chuva o disco escurece e os raios quase somem. Só nos dois degraus mais altos. F9 + `G` liga e desliga.
+- [x] **Sombras suaves** (2026-11-29): a borda da sombra é desfocada pelo próprio filtro do three.js (mais macia sob a lua e na chuva, mais firme no sol do meio-dia). Não é PCSS de verdade (a sombra não fica mais dura perto do pé), mas não custa quase nada.
+- [x] **Profundidade de campo nos close-ups** (2026-11-29): o fundo desfoca só quando a câmera chega mais perto que o "Perto" (efeitos, vitória, holofote). Só no degrau mais alto. F9 + `F` liga e desliga.
+- [ ] **Profundidade de campo nas intros** do menu: o palco do menu não tem pós-processamento; precisaria de um só para ele.
 
 ## Grama menos genérica
 
