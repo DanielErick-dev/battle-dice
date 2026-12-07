@@ -12,10 +12,7 @@ import { useFittedProp } from "../core/props";
 /** Staff length, and how far below its middle the hand grips it, in model units (Meshy figures stand 1.7). */
 const STAFF_LENGTH = 1.25;
 const GRIP = 0.42;
-/**
- * Where the staff floats from the wrist, in the figure's frame (it faces +z, its right hand is
- * on -x): in front of the open palm, as if held there by magic rather than gripped.
- */
+/** Floats in front of the open palm (figure frame: faces +z, right hand on -x), held by magic, not gripped. */
 const HOLD_OFFSET = new Vector3(-0.03, -0.04, 0.12);
 /** The staff bobs gently under the palm. */
 const HOLD_BOB = 0.015;

@@ -17,10 +17,7 @@ const SWORD_HOLD = new Vector3(-0.025, 0.055, 0);
 const SWORD_POINT = new Vector3(0, Math.sin(0.35), Math.cos(0.35));
 const SWORD_AIM = new Quaternion().setFromUnitVectors(new Vector3(0, -1, 0), SWORD_POINT);
 
-/**
- * Her sword (PROPS.justiceSword) gripped in the right fist: it turns with the hand, raised when she raises it.
- * While `away` is on (planted in the ground in her intro) it isn't in the hand.
- */
+/** Parented to the right hand bone so it follows her fist; hidden while `away` (planted in her intro). */
 export function JusticeSword({ figure, away }: { figure: Object3D; away?: RefObject<boolean> }) {
   const { geometry, material } = usePropMesh("justiceSword");
   return (
@@ -34,10 +31,7 @@ export function JusticeSword({ figure, away }: { figure: Object3D; away?: RefObj
   );
 }
 
-/**
- * The frame of the sword in her fist, inside the hand bone: `children` drawn there sit where the blade's middle
- * is, SWORD_LENGTH units standing for the whole blade (a sword flying back to her hand aims for it).
- */
+/** The blade's middle in the hand bone's frame, so a sword flying back to her hand can aim for it. */
 export function SwordGrip({
   figure,
   hand,

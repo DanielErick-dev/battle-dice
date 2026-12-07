@@ -40,10 +40,7 @@ const CHOP_RAISE = 1.6;
 /** Seconds for the hoe to appear before the first blow and to go after the last (in the match). */
 const SHOW_SECONDS = 0.2;
 
-/**
- * Vinicius's hoe (PROPS.viniciusHoe) in the match: out in his right fist only to hack at the ground ahead a few times
- * with each new `chop` id (he weeds out a trap), then gone.
- */
+/** Only out while chopping: each new `chop` id (weeding a trap) brings it out for a few hacks. */
 export function HeldHoe({ figure, chop }: { figure: Object3D; chop: number | null }) {
   const { geometry, material } = usePropMesh("viniciusHoe");
   return (
@@ -119,10 +116,7 @@ function Grip({
   );
 }
 
-/**
- * On the menu: the hoe stood in the soil at his right side, its handle's top under his open hand (his model's hand
- * can't close round it). In his frame, `size` tall, standing on the floor.
- */
+/** Planted beside him under his open hand on the menu, since his model's hand can't close round it. */
 export function PlantedHoe({ size }: { size: number }) {
   const { geometry, material } = usePropMesh("viniciusHoe");
   const unit = size / 1.7;

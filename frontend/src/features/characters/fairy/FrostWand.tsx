@@ -47,10 +47,7 @@ interface FrostWandProps {
   tip?: Vector3;
   /** The hand holding it (her right by default). */
   hand?: "LeftHand" | "RightHand";
-  /**
-   * A flourish of snow and fairy dust pouring off it, big, from `from` to `to` seconds after it's
-   * mounted (her intro, see CharacterDefinition.introWand).
-   */
+  /** Seconds after mount to pour a big snow flourish (her intro, see CharacterDefinition.introWand). */
   flourish?: { from: number; to: number };
 }
 

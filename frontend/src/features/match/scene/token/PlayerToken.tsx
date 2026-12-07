@@ -13,19 +13,12 @@ import { levitationLift, stepLevitation } from "@/features/characters/witch/levi
 import { NameTag } from "@/features/characters/shared/NameTag";
 import { RestChair } from "@/features/characters/accessories/RestChair";
 import { TOKEN_EFFECTS } from "../effects";
-import { WarmGroup } from "../WarmGroup";
-import type { TokenEffect, TokenFx, TokenSignals } from "../effects/types";
+import type { TokenFx, TokenSignals } from "../effects/types";
 import { createHitTracker, flinchFor } from "./impact";
-import {
-  advanceMotion,
-  createTokenMotion,
-  easeInOut,
-  followTarget,
-  runPace,
-  smoothFollow,
-  turnTowards,
-} from "./motion";
+import { advanceMotion, createTokenMotion, followTarget, runPace, smoothFollow, turnTowards } from "./motion";
 import { stepPose } from "./pose";
+import { bodyPose, idleSeed } from "./bodyPose";
+import { Placeholder, TokenEffects } from "./TokenParts";
 import { figureFooting, figurePositions } from "./figureTrack";
 import { createInertia, stepInertia } from "./inertia";
 import { actTraits, createTokenActs } from "./poseModel";
@@ -50,18 +43,7 @@ interface PlayerTokenProps {
 /** Name tag height in the effects' units (a figure stands 1.9 tall); figures sharing a tile stack theirs on screen. */
 const TAG_HEIGHT = 2;
 const TURN_RATE = 12;
-const HOP_HEIGHT = 0.9;
 const LEVITATE_BOB = 0.12;
-/** Sent flying without a knocked clip: how far back the figure reels (radians). */
-const KNOCKED_TILT = 0.9;
-const SINK_DEPTH = FIGURE_HEIGHT * 1.1;
-
-/** A number 0 to 1 fixed for each player, so no two figures breathe in step. */
-function idleSeed(id: string): number {
-  let hash = 0;
-  for (let index = 0; index < id.length; index++) hash = (hash * 31 + id.charCodeAt(index)) % 1000;
-  return hash / 1000;
-}
 
 /** A player's figure: follows its target tile by tile as one run, picks its clip and mounts TOKEN_EFFECTS around it. */
 
@@ -223,24 +205,26 @@ export function PlayerToken({
     const free = travelled.segment?.motion === "run" || (pose.clip === "brake" && !pose.seated);
     inertia.current = stepInertia(inertia.current, free ? along : 0, yaw.current, moving, free && !pose.hidden);
     if (body.current) {
-      body.current.position.y =
-        Math.sin(Math.PI * pose.spin) * HOP_HEIGHT + hover - pose.sunk * SINK_DEPTH - flinch.dip;
-      body.current.rotation.y = yaw.current + easeInOut(pose.spin) * Math.PI * 2;
-      // A hit pushes the figure back along its facing, against any lunge.
-      const forward = pose.lunge - flinch.stagger;
-      body.current.position.x = Math.sin(yaw.current) * forward;
-      body.current.position.z = Math.cos(yaw.current) * forward;
-      // Yaw first, then the tilt back.
-      body.current.rotation.order = "YXZ";
-      body.current.rotation.x = -pose.reel * KNOCKED_TILT - flinch.lean + inertia.current.pitch;
       // Standing still it breathes and shifts its weight now and then, each figure on its own rhythm.
       const still = pose.clip === "idle" && travelled.settled ? 1 : 0;
       stillness.current += (still - stillness.current) * Math.min(1, delta * 2);
-      const own = idleSeed(player.id);
-      const breath = Math.sin(now * 1.7 + own * 6) * 0.007 * stillness.current;
-      body.current.scale.set(1 - breath * 0.4, 1 + breath, 1 - breath * 0.4);
-      const sway = (Math.sin(now * 0.31 + own * 11) * 0.6 + Math.sin(now * 0.53 + own * 3) * 0.4) * stillness.current;
-      body.current.rotation.z = -inertia.current.roll + sway * 0.014;
+      const shape = bodyPose({
+        now,
+        own: idleSeed(player.id),
+        yaw: yaw.current,
+        hover,
+        spin: pose.spin,
+        sunk: pose.sunk,
+        lunge: pose.lunge,
+        reel: pose.reel,
+        flinch,
+        inertia: inertia.current,
+        stillness: stillness.current,
+      });
+      body.current.position.set(...shape.position);
+      body.current.rotation.order = "YXZ";
+      body.current.rotation.set(...shape.rotation);
+      body.current.scale.set(...shape.scale);
     }
     if (effects.current) effects.current.position.y = hover;
   });
@@ -308,28 +292,5 @@ export function PlayerToken({
         )}
       </group>
     </group>
-  );
-}
-
-/** Each effect waits for its own models apart: one still loading never blanks the figure or the scene. */
-function TokenEffects({ effects, token }: { effects: readonly TokenEffect[]; token: TokenFx }) {
-  return (
-    <WarmGroup>
-      {effects.map((Effect, index) => (
-        <Suspense key={index} fallback={null}>
-          <Effect token={token} />
-        </Suspense>
-      ))}
-    </WarmGroup>
-  );
-}
-
-/** Stand-in figure while a model loads, or for a player without one. */
-function Placeholder({ color }: { color: string }) {
-  return (
-    <mesh position-y={0.55} castShadow>
-      <capsuleGeometry args={[0.24, 0.5, 8, 16]} />
-      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.3} roughness={0.35} />
-    </mesh>
   );
 }

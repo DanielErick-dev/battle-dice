@@ -16,10 +16,7 @@ const ARM_MAX = 3.2;
 const CROWDED = 2.8;
 const STAND_BACK = 1.8;
 
-/**
- * The Meshy parts, measured in their export units (±1 on the longest side): the beam's bar sits at BAR_Y with its
- * ends at x ±1 and a needle hanging from its middle; a pan hangs from a hook at its top, its rim RIM_DROP below it.
- */
+/** Measured in the Meshy parts' export units (±1 on the longest side). */
 const BAR_Y = 0.55;
 const RIM_DROP = 1.7;
 const RIM_RADIUS = 0.72;

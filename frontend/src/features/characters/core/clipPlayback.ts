@@ -41,10 +41,7 @@ export const CLIP_PLAYBACK: Readonly<Record<CharacterClip, ClipPlayback>> = {
 
 export const CHARACTER_CLIPS = Object.keys(CLIP_PLAYBACK) as readonly CharacterClip[];
 
-/**
- * A one-shot clip hands over to the next this long before its end (at most this share of it), so the blend
- * starts while the body still moves instead of freezing on its last pose and then melting into the next.
- */
+/** Hand over before a one-shot ends so the blend starts mid-motion instead of melting from a frozen last pose. */
 export const HANDOVER_SECONDS = 0.4;
 const HANDOVER_SHARE = 0.15;
 
@@ -78,10 +75,7 @@ export function crossfadeSeconds(previous: CharacterClip | null, next: Character
   return CROSSFADE_SECONDS;
 }
 
-/**
- * The clip to play for `wanted`: a missing showcase or float idles; any other missing clip keeps the
- * current one going (idle if nothing plays yet).
- */
+/** A missing showcase or float clip idles; any other missing clip keeps the current one going. */
 export function clipToPlay(
   wanted: CharacterClip,
   has: (clip: CharacterClip) => boolean,

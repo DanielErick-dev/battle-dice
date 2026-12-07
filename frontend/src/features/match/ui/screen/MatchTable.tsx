@@ -1,0 +1,260 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useMemo, type ReactNode } from "react";
+import { playerColor, type RosterEntry } from "@/features/characters";
+import { preferences, usePreference } from "@/features/settings/preferences";
+import { useFullscreen } from "@/lib/useFullscreen";
+import { cn } from "@/lib/utils";
+import { isLargeBoard, type BoardPreset } from "@/features/shared/presets/boards";
+import type { MapId } from "@/features/shared/presets/maps";
+import type { Board } from "@/game/domain/types";
+import { withRifts } from "@/game/domain/characters/zarek/rifts";
+import { activePlayerOf, viewerControls, type MatchView } from "../../model/matchView";
+import type { MatchStore } from "../../model/matchStore";
+import { maskView, secretSeer, vanished } from "../../model/matchView/secrecy";
+import type { GameAudio } from "../../hooks/useGameAudio";
+import { CastOverlay } from "../cards/CastOverlay";
+import { DrawOverlay } from "../cards/DrawOverlay";
+import { FusionOverlay } from "../cards/FusionOverlay";
+import { BoardSpells } from "../hud/BoardSpells";
+import { DicePanel } from "../hud/DicePanel";
+import { EffectBanner } from "../hud/EffectBanner";
+import { EndGamePanel } from "../hud/EndGamePanel";
+import { ErrorToast } from "../hud/ErrorToast";
+import { HourglassPanel, PauseOverlay } from "../hud/Hourglass";
+import { LoadingCurtain } from "../hud/LoadingCurtain";
+import { PlayersPanel } from "../hud/PlayersPanel";
+import { BattleLog } from "../hud/BattleLog";
+import { TilePicking } from "../hud/TilePicking";
+import { CameraControls } from "./CameraControls";
+import { modelsOf } from "./characterAssets";
+import { HandColumn } from "./HandColumn";
+import { MatchTitleBar } from "./MatchTitleBar";
+import { PendingPrompts } from "./PendingPrompts";
+import { useAbilityUse } from "./useAbilityUse";
+import { useCameraChoice } from "./useCameraChoice";
+import { useMatchClock } from "./useMatchClock";
+import { useSceneCurtain } from "./useSceneCurtain";
+
+const BoardScene = dynamic(() => import("../../scene/BoardScene"), {
+  ssr: false,
+  loading: () => <div className="grid h-full place-items-center text-sm text-zinc-500">Carregando arena…</div>,
+});
+
+export interface MatchTableProps {
+  preset: BoardPreset;
+  mapId: MapId;
+  roster: readonly RosterEntry[];
+  hourglass: boolean;
+  audio: GameAudio;
+  store: MatchStore;
+  view: MatchView;
+  /** The board without the Void's rifts, as the snapshot brought it. */
+  plainBoard: Board;
+  /** "Jogar novamente" when this screen restarts the match itself (the party TV hosts it); else store.restart. */
+  onRestart?: () => void;
+  /** "Assistir replay" on the end-of-match screen, when this screen can replay the match. */
+  onReplay?: () => void;
+  /** Called once the scene has loaded and the curtain lifts (the computer players wait for it). */
+  onReady?: () => void;
+  /** Extra classes for the screen (the party TV scales its HUD up). */
+  className?: string;
+  /** Overlays drawn above the HUD (the party TV's turn and presence notes). */
+  children?: ReactNode;
+}
+
+/** The match on screen for any store: hot-seat, a pinned seat or a spectator (see viewerControls). */
+export function MatchTable({
+  store,
+  view,
+  plainBoard,
+  preset,
+  mapId,
+  roster,
+  hourglass,
+  audio,
+  onRestart,
+  onReplay,
+  onReady: onSceneReady,
+  className,
+  children,
+}: MatchTableProps) {
+  const quality = usePreference(preferences.effectsQuality);
+  const { sounds } = audio;
+  const { fullscreen, toggle: toggleFullscreen } = useFullscreen();
+  const canFollow = isLargeBoard(preset);
+  const { framing, pickFraming, freeLook, onFreeLook, follow } = useCameraChoice(view.activePlayerId);
+  const models = useMemo(() => [...new Set(roster.flatMap(({ character }) => modelsOf(character)))], [roster]);
+  const { ready, onReady, tips } = useSceneCurtain(view.players, audio.setLive, onSceneReady);
+  const nameOf = (id: string | null) => view.players.find((player) => player.id === id)?.name ?? null;
+  const activePlayer = activePlayerOf(view);
+  const controls = viewerControls(view, store.pinnedSeat, store.spectator, store.computerSeats);
+  const viewer = view.players.find((player) => player.id === controls.viewerId);
+  // What this screen may see of an unseen Shadow Warden (see model/matchView/secrecy.ts).
+  const seer = secretSeer(controls.viewerId, view.players, store.computerSeats, store.spectator);
+  const shown = maskView(view, seer);
+  const hiddenIds = vanished(view, seer);
+  // The path as it stands, with the rifts Zarek's Void opened (the store's board is the plain one).
+  const board = useMemo(() => withRifts(plainBoard, view.rifts), [plainBoard, view.rifts]);
+  const {
+    choosing,
+    AbilityPicker,
+    abilityCtx,
+    activateAbility,
+    releaseVoidItem,
+    fireStolen,
+    floodAtWill,
+    canFire,
+    placement,
+    picking,
+    picked,
+    undoPick,
+    stopPlacing,
+  } = useAbilityUse(store, view, controls, board, activePlayer);
+  const { seconds, clockRunning, pausedBy, pausesLeft, pause, resume } = useMatchClock(
+    store,
+    view,
+    controls,
+    hourglass,
+    ready,
+  );
+
+  return (
+    <main className={cn("relative h-dvh w-full overflow-hidden bg-[#05060b] text-white select-none", className)}>
+      <div className="absolute inset-0">
+        <BoardScene
+          board={plainBoard}
+          columns={preset.columns}
+          mapId={mapId}
+          view={shown}
+          seerId={seer}
+          hiddenIds={hiddenIds}
+          cameraFraming={canFollow ? framing : "board"}
+          onDiceImpact={sounds.diceLand}
+          quality={quality}
+          viewerId={controls.viewerId}
+          models={models}
+          onReady={onReady}
+          freeLook={freeLook}
+          onFreeLook={onFreeLook}
+          picking={picking}
+        />
+      </div>
+
+      <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between p-4 sm:p-6">
+        <header className="hud-scroll flex max-h-[calc(100%-5.5rem)] min-h-0 flex-col items-start gap-3 overflow-y-auto">
+          <MatchTitleBar preset={preset} audio={audio} fullscreen={fullscreen} toggleFullscreen={toggleFullscreen} />
+          {/* A pinned seat sees no sand on someone else's turn: only the active screen counts down. */}
+          {hourglass && view.winnerId === null && controls.ownsTurn && (
+            <HourglassPanel
+              seconds={seconds}
+              running={clockRunning}
+              pausesLeft={pausesLeft(view.activePlayerId)}
+              onPause={pause}
+            />
+          )}
+          {/* Beside the board on the left, so the right column stays free for the hand. */}
+          {view.players.length > 1 && (
+            <div className="pointer-events-auto max-sm:hidden">
+              <PlayersPanel
+                players={shown.players}
+                activePlayerId={view.activePlayerId}
+                viewerId={controls.viewerId}
+                board={board}
+                inversion={view.inversion}
+              />
+            </div>
+          )}
+          <div className="pointer-events-auto max-sm:hidden">
+            <BattleLog log={shown.log} players={view.players} />
+          </div>
+        </header>
+
+        <BoardSpells players={view.players} activePlayerId={view.activePlayerId} inversion={view.inversion} />
+
+        <div className="absolute inset-x-0 top-24 flex justify-center px-4 sm:top-6">
+          <ErrorToast error={view.error} />
+        </div>
+
+        {/* Pinned a third of the way down, clear of the dice panel: in the flow, the tall players panel pushed it to the bottom. */}
+        <div className="absolute inset-x-0 top-[30%] z-30 flex justify-center px-4">
+          <EffectBanner effect={shown.effect} winnerName={nameOf(view.winnerId)} nameOf={nameOf} />
+        </div>
+
+        <HandColumn
+          store={store}
+          view={view}
+          controls={controls}
+          board={board}
+          player={viewer}
+          onActivateAbility={activateAbility}
+          onReleaseVoidItem={releaseVoidItem}
+          onUseStolen={fireStolen}
+          onFlood={floodAtWill}
+        />
+
+        {/* Pinned to the bottom, so a tall left column (eight players and the log) never pushes the roll off screen. */}
+        <footer className="absolute inset-x-4 bottom-4 flex items-end justify-center sm:inset-x-6 sm:bottom-6">
+          <CameraControls
+            canFollow={canFollow}
+            framing={framing}
+            freeLook={freeLook}
+            onPickFraming={pickFraming}
+            onFollow={follow}
+          />
+          <div className="pointer-events-auto w-full max-w-sm">
+            <DicePanel
+              activePlayerName={nameOf(view.activePlayerId) ?? ""}
+              waitingName={nameOf(controls.waitingFor)}
+              lastRoll={view.lastRoll}
+              isRolling={view.isRolling}
+              isAnimating={view.isAnimating}
+              isFinished={view.winnerId !== null}
+              onRoll={store.rollDice}
+              onRestart={onRestart ?? store.restart}
+            />
+          </div>
+        </footer>
+      </div>
+
+      {view.winnerId !== null && !view.isAnimating && (
+        <EndGamePanel
+          key={view.winnerId}
+          stats={view.stats}
+          players={view.players}
+          winnerId={view.winnerId}
+          colorOf={playerColor}
+          onRestart={store.spectator && !onRestart ? undefined : (onRestart ?? store.restart)}
+          onReplay={onReplay}
+        />
+      )}
+      <CastOverlay cast={view.fx.cast} />
+      <DrawOverlay drawing={view.fx.drawing} />
+      <FusionOverlay fusing={view.fx.fusing} />
+      {choosing && abilityCtx && canFire && AbilityPicker && <AbilityPicker ctx={abilityCtx} />}
+      {placement && (
+        <TilePicking
+          title={placement.title}
+          tone={placement.tone}
+          steps={placement.steps}
+          picked={picked}
+          short={placement.tiles.length < placement.steps.length}
+          confirmLabel={placement.confirmLabel}
+          onUndo={undoPick}
+          onCancel={stopPlacing}
+          onConfirm={() => {
+            placement.send(store, picked);
+            stopPlacing();
+          }}
+        />
+      )}
+      <PendingPrompts store={store} view={view} controls={controls} nameOf={nameOf} />
+      {children}
+      <LoadingCurtain ready={ready} tips={tips} />
+      {pausedBy !== null && (
+        <PauseOverlay name={nameOf(pausedBy) ?? ""} pausesLeft={pausesLeft(pausedBy)} onResume={resume} />
+      )}
+    </main>
+  );
+}

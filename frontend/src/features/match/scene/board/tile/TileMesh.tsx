@@ -39,10 +39,7 @@ interface TileMeshProps {
   destroyed?: boolean;
   /** Buried under a spell (the fairy's snow, black fire): what stands on the tile is hidden. */
   covered?: boolean;
-  /**
-   * Someone stands on it: what floats over the tile (a card, a die, an hourglass) makes way for
-   * them instead of turning inside them, and the finish's trophy rises over their head.
-   */
+  /** Floating ornaments make way instead of turning inside the figure, and the finish trophy rises over its head. */
   occupied?: boolean;
   /** Can be picked for an ability (seals, apparitions, black fire): breathes, and a click picks it. */
   onPick?: (tile: number) => void;

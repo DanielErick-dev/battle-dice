@@ -150,10 +150,7 @@ function firstMesh(scene: Object3D, id: PropId): { geometry: BufferGeometry; mat
   return { geometry: found.geometry, material: found.material as MeshStandardMaterial };
 }
 
-/**
- * A prop's mesh stood on its base and centred, scaled so its height is 1 (whatever size Meshy exported it at);
- * `size` is its width, height and depth in those units.
- */
+/** Normalized to height 1 on its base, whatever size Meshy exported it at; `size` is in those units. */
 export function useFittedProp(id: PropId): {
   geometry: BufferGeometry;
   material: MeshStandardMaterial;

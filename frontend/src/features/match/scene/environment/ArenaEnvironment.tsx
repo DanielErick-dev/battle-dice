@@ -23,10 +23,7 @@ interface ArenaEnvironmentProps {
   characters: readonly CharacterId[];
 }
 
-/**
- * Everything around the trail, by map: the island in the night sea, the dungeon's hall or the ruined city (see
- * maps.ts); the sky and its realm changes go with the island.
- */
+/** The sky and its realm changes only exist on the island map. */
 // Memoized: the board re-renders on every playback step, the scenery only when its own props change.
 export const ArenaEnvironment = memo(function ArenaEnvironment({
   layout,

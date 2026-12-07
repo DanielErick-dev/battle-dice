@@ -18,6 +18,7 @@ import { useSoftDisc } from "../shared/softDisc";
 import { fadingMaterial, Prop, propPoint, usePropMesh } from "../core/props";
 import { findBone } from "../core/bones";
 import { placeInWorld } from "../core/worldPlacement";
+import { smoothstep } from "../shared/easing";
 
 /** Skeletal hands clawing out of the ground round him: how many, how far out and how tall (shares of his height). */
 const HANDS = 5;
@@ -57,7 +58,6 @@ const BONE_SHADE = 0.6;
 const scratch = { centre: new Vector3(), point: new Vector3(), facing: new Quaternion() };
 const UP = new Vector3(0, 1, 0);
 
-const smooth = (x: number) => x * x * (3 - 2 * x);
 /** Climbs 0 → 1 in `HEAVES` heaves, nearly stopping between them, like something dragging itself up. */
 const heave = (x: number) => x - Math.sin(x * Math.PI * 2 * HEAVES) / (Math.PI * 2 * HEAVES);
 
@@ -112,7 +112,7 @@ export function BoneRise({
     presence.current += ((active.current ? 1 : 0) - presence.current) * Math.min(1, delta * FADE_RATE);
     const fade = presence.current;
     const ramp = (from: number, seconds: number) => Math.min(1, Math.max(0, (t - from) / seconds));
-    const dissolve = smooth(ramp(beats.releaseSeconds + SKULL_LINGER_SECONDS, DISSOLVE_SECONDS));
+    const dissolve = smoothstep(ramp(beats.releaseSeconds + SKULL_LINGER_SECONDS, DISSOLVE_SECONDS));
 
     // Round his hips, on the floor he stands on (the figure's origin is at its feet).
     hips.getWorldPosition(scratch.centre);
@@ -120,9 +120,9 @@ export function BoneRise({
     floor.set(UP, -scratch.centre.y);
 
     if (shadow.current) {
-      placeInWorld(shadow.current, group, scratch.centre, size * (0.6 + 0.6 * smooth(ramp(0, beats.peakSeconds))));
+      placeInWorld(shadow.current, group, scratch.centre, size * (0.6 + 0.6 * smoothstep(ramp(0, beats.peakSeconds))));
     }
-    materials.shadow.setValues({ opacity: 0.9 * smooth(ramp(0, beats.raiseSeconds + 0.6)) * fade });
+    materials.shadow.setValues({ opacity: 0.9 * smoothstep(ramp(0, beats.raiseSeconds + 0.6)) * fade });
     for (const material of [materials.hand, materials.skeleton]) {
       material.setValues({ opacity: Math.min(1, fade * 1.5) });
     }
@@ -136,7 +136,7 @@ export function BoneRise({
     hands.current.forEach((piece, index) => {
       if (!piece) return;
       const angle = (index / HANDS) * Math.PI * 2 + 0.3;
-      const out = smooth(ramp(beats.raiseSeconds + index * HAND_STAGGER, HAND_CLIMB_SECONDS)) * fade;
+      const out = smoothstep(ramp(beats.raiseSeconds + index * HAND_STAGGER, HAND_CLIMB_SECONDS)) * fade;
       piece.visible = out > 0.01;
       scratch.point.set(
         scratch.centre.x + Math.cos(angle) * HAND_RADIUS * size,
@@ -170,7 +170,7 @@ export function BoneRise({
     // Skulls rise slowly to hang round his head, and dissolve into grave smoke as his arms fall.
     skulls.current.forEach((piece, index) => {
       if (!piece) return;
-      const rise = smooth(ramp(beats.raiseSeconds + 0.4 + index * 0.2, SKULL_RISE_SECONDS));
+      const rise = smoothstep(ramp(beats.raiseSeconds + 0.4 + index * 0.2, SKULL_RISE_SECONDS));
       piece.visible = rise > 0.01 && dissolve < 0.85 && fade > 0.01;
       const angle = (index / SKULLS) * Math.PI * 2 - t * WHIRL * Math.PI;
       scratch.point.set(

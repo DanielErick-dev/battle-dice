@@ -43,10 +43,7 @@ export function focusPoint(view: MatchView, layout: BoardLayout): Vec3 {
   return tile === null ? [0, 0, 0] : layout.position(tile);
 }
 
-/**
- * Whose figure the camera follows live when it's just watching the play (not an effect's own spot): the one
- * moving, else whoever plays. Following the figure, not its tile, keeps the camera from lurching tile by tile.
- */
+/** Follows the figure, not its tile, so the camera doesn't lurch tile by tile. */
 export function focusFigureId(view: MatchView): string | null {
   if (view.fx.drag && view.fx.drag.phase !== "over") return null;
   if (view.fx.glance) return null;

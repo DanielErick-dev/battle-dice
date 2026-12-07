@@ -25,10 +25,7 @@ import { harmGround, spellGround } from "../characters/zarek/ground";
 
 type Choice = AbilityChoice;
 
-/**
- * A simple computer player: answers its prompts, plays its rarest card that works, uses its ability when ready
- * with the plainest choice the rules accept, then rolls. Null when nothing is up to it right now.
- */
+/** Answers prompts, plays its rarest working card, uses its ability with the plainest choice, then rolls; else null. */
 export function botMove(state: GameState, playerId: PlayerId): GameCommand | null {
   if (state.status === "finished") return null;
   const prompt = answerPrompt(state, playerId);

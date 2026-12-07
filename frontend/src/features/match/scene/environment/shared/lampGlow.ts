@@ -1,10 +1,7 @@
 import { CanvasTexture, type Material, type Texture, Vector4 } from "three";
 import { seededRandom } from "@/game/domain/core/random";
 
-/**
- * The warm pools of light the lamp posts throw on the ground, painted once into a map laid over the map's
- * whole extent and added in the materials of the ground, the road and its slabs: no real lights, one lookup.
- */
+/** Lamp pools painted once into a ground-wide map and added in the ground materials: no real lights, one lookup. */
 export const lampGlow = {
   lampGlowMap: { value: null as Texture | null },
   /** The map's extent on the ground: min x, min z, width, depth. */
@@ -52,8 +49,7 @@ export function paintLampPools(
   canvas.height = Math.ceil(bounds.depth * scale);
   const ctx = canvas.getContext("2d");
   if (ctx) {
-    // Opaque black under the pools: on a clear canvas the faint rims are stored unpremultiplied, at full colour,
-    // and the pools end in a hard, flickering edge.
+    // Opaque black base: on a clear canvas faint rims store unpremultiplied and the pools end in a flickering edge.
     ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     // The brighter of two pools wins where they meet, so a row of lamps never melts into one bright blot.
@@ -144,8 +140,7 @@ export function withLampGlow<T extends Material>(material: T): T {
         if (lampGlowStrength > 0.0) {
           vec2 lampUv = (vLampXZ - lampGlowBounds.xy) / lampGlowBounds.zw;
           vec3 pool = texture2D(lampGlowMap, vec2(lampUv.x, 1.0 - lampUv.y)).rgb;
-          // Mostly lighting what lies there, plus a faint haze so even dark earth shows the pool.
-          // Wet ground mirrors the lamps, so their pools grow brighter in the rain.
+          // A faint haze so dark earth still shows the pool; wet ground mirrors the lamps, so pools brighten in rain.
           totalEmissiveRadiance += pool * (diffuseColor.rgb * 1.2 + 0.015 + worldWet * 0.05) * lampGlowStrength * worldLamps;
         }`,
       );

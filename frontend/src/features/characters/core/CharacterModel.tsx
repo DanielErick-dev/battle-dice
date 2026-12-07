@@ -65,10 +65,7 @@ export function CharacterModel({
   const flashing = useMemo(() => flashable(figure), [figure]);
   const flashShown = useRef(0);
 
-  /**
-   * The mixer's action for a clip, asked for on every switch rather than kept: the mixer
-   * recreates actions after `uncacheRoot`, which a remount (React's dev double-mount) runs.
-   */
+  /** Asked for on every switch, not kept: `uncacheRoot` on a remount (dev double-mount) recreates actions. */
   const actionFor = (name: CharacterClip): AnimationAction | undefined => {
     const animation = clips.get(name);
     if (!animation) return undefined;

@@ -32,10 +32,7 @@ interface RealmAtmosphereProps {
   children: ReactNode;
 }
 
-/**
- * Eases the realm mix towards the current realm and repaints what isn't a shader of its own:
- * background, fog and the scene's fill lights (red glow rising from the lava, warm daylight).
- */
+/** Repaints what isn't its own shader (background, fog, fill lights) as the realm mix eases over. */
 export function RealmAtmosphere({ realm, children }: RealmAtmosphereProps) {
   const mix = useRef<RealmMix>({ infernal: 0, celestial: 0 });
   const scene = useThree((state) => state.scene);

@@ -22,11 +22,7 @@ export interface QualityStep {
   sparseScenery: boolean;
 }
 
-/**
- * From the full look down to the cheapest, dropped one rung at a time while frames run slow and climbed back when
- * there's room: resolution goes first (least visible), then depth of field, contact shadows, light rays, antialiasing
- * and bloom detail.
- */
+/** Cheapest-visible first: resolution, then depth of field, contact shadows, light rays, antialiasing, bloom detail. */
 export const QUALITY_STEPS: readonly QualityStep[] = [
   {
     dpr: [1, 1.5],

@@ -3,8 +3,8 @@ import { glslValueNoise } from "@/features/shared/three/glslNoise";
 
 /** The cloud layer: its height, how big its clouds are and how they drift (world units, along the wind). */
 export const CLOUD_HEIGHT = 28;
-export const CLOUD_SCALE = 0.028;
-export const CLOUD_DRIFT = new Vector3(0.86, 0, 0.5).multiplyScalar(0.9);
+const CLOUD_SCALE = 0.028;
+const CLOUD_DRIFT = new Vector3(0.86, 0, 0.5).multiplyScalar(0.9);
 
 /** One cloud field for the sky and its shadows: `cloudCover(xz, time, overcast)` is 0 in clear sky, 1 in a cloud. */
 export const CLOUD_GLSL = /* glsl */ `

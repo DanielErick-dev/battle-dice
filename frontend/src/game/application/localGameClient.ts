@@ -17,10 +17,7 @@ export class LocalGameClient implements GameClient {
   /** Every accepted command, in order: with the opening state they replay the whole match. */
   private readonly played: GameCommand[] = [];
 
-  /**
-   * `resolve` is swapped only by tests that need loaded dice. A `localPlayerId` pins this screen to one seat
-   * and sends only what that seat may see, as a server would; null (hot-seat) sends the full state.
-   */
+  /** `resolve` is swapped only by tests; a `localPlayerId` sends only that seat's view, as a server would. */
   constructor(
     private state: GameState,
     private readonly resolve: Resolve = applyCommand,

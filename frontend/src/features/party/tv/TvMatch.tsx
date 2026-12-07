@@ -8,7 +8,7 @@ import { useMatchAudio } from "@/features/match/hooks/useMatchAudio";
 import { driveBots } from "@/features/match/model/bots";
 import { MatchStore } from "@/features/match/model/matchStore";
 import type { MatchView } from "@/features/match/model/matchView";
-import { MatchTable } from "@/features/match/ui/MatchScreen";
+import { MatchTable } from "@/features/match/ui/screen/MatchTable";
 import { LoadingCurtain } from "@/features/match/ui/hud/LoadingCurtain";
 import type { BoardPreset } from "@/features/shared/presets/boards";
 import type { MapId } from "@/features/shared/presets/maps";

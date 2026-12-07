@@ -31,10 +31,7 @@ export function useArrowMaterials(): ArrowMaterials {
   );
 }
 
-/**
- * One elven arrow (the 3D model, nothing added) pointing up its local +Y, ARROW_LENGTH long and
- * centred on its middle. The arrows of one flight share their materials, so fading them fades them all.
- */
+/** One elven arrow along local +Y, centred; a flight's arrows share materials so fading one fades them all. */
 export function LightArrow({ materials }: { materials: ArrowMaterials }) {
   return <mesh geometry={materials.geometry} material={materials.solid} scale={ARROW_LENGTH / PROP_HEIGHT} />;
 }

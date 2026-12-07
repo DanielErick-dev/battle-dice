@@ -17,6 +17,7 @@ import { DEFAULT_TIMINGS } from "@/features/shared/config";
 import { useAge } from "@/features/shared/three/useAge";
 import { uniform } from "@/features/shared/three/uniform";
 import { cycle, itemAt } from "@/features/shared/collections/items";
+import { smoothstep } from "../shared/easing";
 
 /** Seconds the hand takes to come up and close, then to sink back with its prey (see the drag timings). */
 const GRAB_SECONDS = DEFAULT_TIMINGS.dragGrabMs / 1000;
@@ -24,10 +25,7 @@ const SINK_SECONDS = DEFAULT_TIMINGS.dragSinkMs / 1000;
 /** After the sink, the crack glows on a little, then seals. */
 const SEAL_SECONDS = 0.9;
 
-/**
- * The hand, in the effects' units (a figure stands 1.9 tall in them): the palm stands behind the
- * figure facing it, and its fingers reach higher than the head before curling over it.
- */
+/** In effect units (a figure is 1.9 tall): the palm behind the figure, fingers reaching over its head. */
 const PALM = { width: 1.15, height: 1.05, depth: 0.32, behind: 0.5 };
 /** Phalanx lengths (base to tip) and thickness of the four fingers, from the index out. */
 const FINGERS = [
@@ -144,7 +142,7 @@ export function HellHand({ groundY }: { groundY: number }) {
 
     // Rises fast, slows as it towers over them; closes; then drags down, slow then all at once.
     const rise = 1 - (1 - ramp(GRAB_SECONDS * 0.15, GRAB_SECONDS * 0.45)) ** 3;
-    const close = smooth(ramp(GRAB_SECONDS * 0.6, GRAB_SECONDS * 0.35));
+    const close = smoothstep(ramp(GRAB_SECONDS * 0.6, GRAB_SECONDS * 0.35));
     const sink = ramp(GRAB_SECONDS, SINK_SECONDS) ** 2;
     if (hand.current) {
       hand.current.position.y = SUNK_Y + (RISEN_Y - SUNK_Y) * rise - (RISEN_Y - SUNK_Y + 0.6) * sink;
@@ -164,7 +162,7 @@ export function HellHand({ groundY }: { groundY: number }) {
     const palmSkin = palm.current?.material as MeshStandardMaterial | undefined;
     if (palmSkin) palmSkin.userData.uniforms.uTime.value = t;
 
-    const open = smooth(ramp(0, GRAB_SECONDS * 0.25)) * (1 - ramp(GRAB_SECONDS + SINK_SECONDS, SEAL_SECONDS));
+    const open = smoothstep(ramp(0, GRAB_SECONDS * 0.25)) * (1 - ramp(GRAB_SECONDS + SINK_SECONDS, SEAL_SECONDS));
     const crackGlow = crack.current?.material as ShaderMaterial | undefined;
     if (crackGlow) {
       uniform(crackGlow, "uOpen").value = open;
@@ -281,8 +279,4 @@ function burningSkin(floor: Plane): MeshStandardMaterial {
   };
   material.customProgramCacheKey = () => "hell-hand-skin";
   return material;
-}
-
-function smooth(x: number): number {
-  return x * x * (3 - 2 * x);
 }

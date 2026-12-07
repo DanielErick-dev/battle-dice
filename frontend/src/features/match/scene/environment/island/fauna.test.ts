@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createBoard } from "@/game/domain/board/board";
 import { POWER_TOURNAMENT_BOARD } from "@/game/domain/board/presets";
 import { createBoardLayout } from "@/features/shared/board/boardLayout";
-import { crowSpots } from "./Fauna";
+import { crowSpots } from "./crowPerch";
 import { groundAt, islandShape, trailDistance, TRAIL_EARTH } from "./terrain";
 
 const layout = createBoardLayout(createBoard(POWER_TOURNAMENT_BOARD), 20);

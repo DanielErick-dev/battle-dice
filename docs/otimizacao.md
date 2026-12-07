@@ -50,7 +50,11 @@ O Daniel sentiu travadas quando o personagem corre e umas piscadas na tela no ma
   - Uma cópia de geometria por modelo de prop, não por instância (`characters/core/sharedDerived.ts`); `TileMesh` e o cenário memorizados (não re-renderizam a cada passo).
   - Texturas emissivas quase pretas da cidadela e do círculo ritual: 2048² → 512² (~40 MB de memória de vídeo).
   - Os modelos dos personagens eram baixados e decodificados **duas vezes** (~4,8 MB): o `SceneWarmup` passava a lista inteira ao `useGLTF`, que guarda o cache sob a lista. Agora carrega um por um, na mesma chave das figuras. As asas só baixam com a Fada ou o Seraphiel na partida. Menu: 27 → 5 MB.
-  - **Falta:** juntar as ~200 lajes num desenho só, efeitos que montam/desmontam ao trocar de degrau (recompilam), sombra/grama/chuva nos degraus automáticos, piscina de partículas, KTX2.
+  - Lajes da ilha numa malha só (`PathSlabs` + máscara `slabMask`): ~820 → ~630 desenhos na câmera de tabuleiro. Bancos instanciados.
+  - Atmosfera com oitavas por degrau (uniform, sem recompilar) e cenário esparso no degrau automático mais barato.
+  - Cadeiras ~17 mil → ~7 mil triângulos e torii 110 mil → 55 mil (`error: 0.03` no `build-props.mjs`).
+  - Na primeira troca para a câmera de tabuleiro ainda compilam 9 programas (materiais com vento de outros valores e 3 que desenham num alvo linear). Testado e descartado: compilar o aquecimento num alvo fora da tela (pior: o desenho real usa a variante da tela) e compilar cópias das versões de longe (sem efeito).
+  - **Falta:** piscina de partículas e KTX2 (precisa instalar o conversor; ver o levantamento).
 
 ## Suspeitos, por prioridade
 

@@ -7,10 +7,7 @@ import { usePropMesh } from "../core/props";
 import { useDisposable } from "../shared/disposal";
 import { withRim, type RimUniforms } from "../shared/rimGlow";
 
-/**
- * The Susanoo model (PROPS.susanoo, a Meshy bust: torso, horned skull, arms reaching forward to
- * cupped hands): how much bigger than its export it's drawn.
- */
+/** How much bigger than its Meshy export the Susanoo bust is drawn. */
 const SCALE = 2.5;
 /** Raised over her so it towers over the tile instead of spreading across her neighbours. */
 const CENTRE: [number, number, number] = [0, 2.9, -0.3];

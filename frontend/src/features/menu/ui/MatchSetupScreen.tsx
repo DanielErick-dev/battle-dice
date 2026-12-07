@@ -1,20 +1,17 @@
 "use client";
 
-import { Hourglass, Lock, Play, Plus, Sparkles, Tv, X, Zap } from "lucide-react";
+import { Hourglass, Play, Plus, Tv, X, Zap } from "lucide-react";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
-import { BOARD_PRESETS } from "@/features/shared/presets/boards";
-import { MAP_PRESETS } from "@/features/shared/presets/maps";
-import { CHARACTER_IDS, CHARACTERS, MAX_LOCAL_PLAYERS, parseCharacterList } from "@/features/characters";
-import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
+import { useState } from "react";
+import { CHARACTERS, MAX_LOCAL_PLAYERS, parseCharacterList } from "@/features/characters";
 import { PAUSES_PER_PLAYER, TURN_SECONDS } from "@/features/shared/config";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { cn } from "@/lib/utils";
 import { LazyCharacterStage as CharacterStage } from "../stage/LazyCharacterStage";
+import { BoardAndMapPicker } from "./BoardAndMapPicker";
+import { CharacterGrid } from "./CharacterGrid";
 import { MenuPage } from "./MenuShell";
-
-/** Playable characters first; the ones being remade follow, locked. */
-const PICKER_ORDER = [...CHARACTER_IDS].sort((a, b) => Number(CHARACTERS[b].playable) - Number(CHARACTERS[a].playable));
+import { ColorDot, Toggle } from "./SetupControls";
 
 /** Before a match: mode, map, local players (repeats allowed) and their characters, test mode; all remembered. */
 /** The test switches (abilities charged from the start) only show while developing. */
@@ -55,66 +52,7 @@ export function MatchSetupScreen() {
     <MenuPage title="Nova partida" subtitle="Escolha o modo, os jogadores e os personagens." wide>
       {/* On wide screens the stage becomes a tall panel on the left, kept in view; everything else stacks on the right. */}
       <div className="flex flex-col gap-8 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,46rem)] xl:gap-x-0 2xl:grid-cols-[minmax(0,1fr)_minmax(0,60rem)]">
-        <section aria-labelledby="mode-title" className="flex flex-col gap-3 xl:col-start-2">
-          <h2 id="mode-title" className="text-xs font-bold tracking-[0.3em] text-zinc-400 uppercase">
-            Modo
-          </h2>
-          <div role="radiogroup" aria-labelledby="mode-title" className="grid gap-3 sm:grid-cols-2">
-            {BOARD_PRESETS.map((preset) => {
-              const selected = preset.id === boardId;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => preferences.board.set(preset.id)}
-                  className={cn(
-                    "flex flex-col gap-1 rounded-2xl p-4 text-left ring-1 transition",
-                    selected
-                      ? "bg-orange-500/15 ring-orange-500/70"
-                      : "bg-white/[0.04] ring-white/10 hover:bg-white/[0.08]",
-                  )}
-                >
-                  <span className="flex items-baseline justify-between gap-2">
-                    <span className="text-lg font-black tracking-wide uppercase">{preset.name}</span>
-                    <span className="font-mono text-xs text-zinc-400">{preset.definition.size} casas</span>
-                  </span>
-                  <span className="text-sm text-zinc-300">{preset.description}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        <section aria-labelledby="map-title" className="flex flex-col gap-3 xl:col-start-2">
-          <h2 id="map-title" className="text-xs font-bold tracking-[0.3em] text-zinc-400 uppercase">
-            Mapa
-          </h2>
-          <div role="radiogroup" aria-labelledby="map-title" className="grid gap-3 sm:grid-cols-3">
-            {MAP_PRESETS.map((preset) => {
-              const selected = preset.id === mapId;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => preferences.map.set(preset.id)}
-                  className={cn(
-                    "flex flex-col gap-1 rounded-2xl p-4 text-left ring-1 transition",
-                    selected
-                      ? "bg-orange-500/15 ring-orange-500/70"
-                      : "bg-white/[0.04] ring-white/10 hover:bg-white/[0.08]",
-                  )}
-                >
-                  <span className="text-base font-black tracking-wide uppercase">{preset.name}</span>
-                  <span className="text-sm text-zinc-300">{preset.description}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+        <BoardAndMapPicker boardId={boardId} mapId={mapId} />
 
         <section aria-labelledby="players-title" className="flex flex-col gap-3 xl:col-start-2">
           <h2 id="players-title" className="text-xs font-bold tracking-[0.3em] text-zinc-400 uppercase">
@@ -261,52 +199,10 @@ export function MatchSetupScreen() {
               characterId={characterId}
               className="mx-auto h-72 w-64 md:sticky md:top-8 md:h-96 md:w-72 xl:col-start-1 xl:row-span-6 xl:row-start-1 xl:top-[15dvh] xl:mx-0 xl:mt-16 xl:aspect-[5/6] xl:h-auto xl:w-[min(80%,calc(72dvh*5/6))] xl:self-start xl:justify-self-start"
             />
-            <div
-              role="radiogroup"
-              aria-labelledby="character-title"
-              className="grid gap-3 sm:grid-cols-2 xl:col-start-2"
-            >
-              {PICKER_ORDER.map((id) => {
-                const character = CHARACTERS[id];
-                const ability = ABILITY_TEXT[character.ability];
-                const selected = id === characterId;
-                const locked = !character.playable;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    disabled={locked}
-                    title={locked ? "Em breve: personagem sendo refeito" : undefined}
-                    onClick={() => setSeats(seats.map((other, index) => (index === seat ? id : other)))}
-                    className={cn(
-                      "flex flex-col gap-1 rounded-2xl p-4 text-left ring-1 transition",
-                      selected
-                        ? "bg-white/10 ring-2 ring-amber-300/80"
-                        : "bg-white/[0.04] ring-white/10 hover:bg-white/[0.08]",
-                      locked && "cursor-not-allowed opacity-40 grayscale hover:bg-white/[0.04]",
-                    )}
-                  >
-                    <span className="flex items-center gap-2">
-                      <ColorDot color={character.color} />
-                      <span className="text-base font-black tracking-wider uppercase">{character.name}</span>
-                      {locked && (
-                        <span className="ml-auto flex items-center gap-1 text-[10px] font-bold tracking-widest text-zinc-300 uppercase">
-                          <Lock className="size-3" /> Em breve
-                        </span>
-                      )}
-                    </span>
-                    <span className="text-xs text-zinc-400">{character.epithet}</span>
-                    <span className="mt-1 flex items-center gap-1.5 text-xs font-bold tracking-wider text-violet-300 uppercase">
-                      <Sparkles className="size-3.5" />
-                      {ability.name}
-                    </span>
-                    <span className="text-xs text-zinc-300">{ability.description}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <CharacterGrid
+              characterId={characterId}
+              onPick={(id) => setSeats(seats.map((other, index) => (index === seat ? id : other)))}
+            />
           </div>
         </section>
 
@@ -321,54 +217,5 @@ export function MatchSetupScreen() {
         </div>
       </div>
     </MenuPage>
-  );
-}
-
-function ColorDot({ color }: { color: string }) {
-  return (
-    <span
-      className="size-2.5 shrink-0 rounded-full"
-      style={{ backgroundColor: color, boxShadow: `0 0 10px ${color}` }}
-    />
-  );
-}
-
-/** An on/off switch with its label and a line saying what it does. */
-function Toggle({
-  on,
-  onChange,
-  icon,
-  label,
-  hint,
-}: {
-  on: boolean;
-  onChange: (on: boolean) => void;
-  icon: ReactNode;
-  label: string;
-  hint: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      onClick={() => onChange(!on)}
-      className="flex w-fit items-center gap-3 rounded-xl px-3 py-2 text-left ring-1 ring-white/10 hover:bg-white/[0.06]"
-    >
-      <span className={cn("relative h-5 w-9 rounded-full transition-colors", on ? "bg-amber-400" : "bg-white/15")}>
-        <span
-          className={cn(
-            "absolute top-0.5 size-4 rounded-full bg-white transition-all",
-            on ? "left-[1.125rem]" : "left-0.5",
-          )}
-        />
-      </span>
-      <span className="flex flex-col">
-        <span className="flex items-center gap-1.5 text-sm font-bold">
-          {icon} {label}
-        </span>
-        <span className="text-xs text-zinc-400">{hint}</span>
-      </span>
-    </button>
   );
 }

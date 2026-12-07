@@ -78,8 +78,7 @@ export function SkyLight({ hemisphere, sunColor, sunDirection }: SkyLightProps) 
     const dome = new Mesh(new SphereGeometry(10, 24, 12), material);
     const room = new Scene();
     room.add(dome);
-    // The dome lands in one cube and one PMREM target for good: a new environment texture each bake would make every
-    // material in the scene re-check its program.
+    // One cube and PMREM target for good: a new environment texture per bake makes every material recheck its program.
     const cube = new WebGLCubeRenderTarget(BAKE_SIZE, { type: HalfFloatType });
     return { room, dome, material, cube, camera: new CubeCamera(0.1, 50, cube), generator: new PMREMGenerator(gl) };
   }, [gl]);

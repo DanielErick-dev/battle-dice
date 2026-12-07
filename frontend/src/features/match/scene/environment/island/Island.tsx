@@ -13,23 +13,18 @@ import { AirMotes } from "./AirMotes";
 import { Flocks } from "./Flocks";
 import { SeaSpray, type SprayRock } from "./SeaSpray";
 import { useIslandGround } from "./ground";
-import {
-  Benches,
-  Lanterns,
-  MESHY_SWAPS,
-  SCATTER_REACH,
-  SCATTER_SWAPS,
-  ScatterProps,
-  SwappedPiece,
-  TrailSign,
-} from "./Furniture";
+import { Benches, Lanterns, SwappedPiece, TrailSign } from "./Furniture";
+import { MESHY_SWAPS, SCATTER_REACH, SCATTER_SWAPS } from "./propSwaps";
+import { ScatterProps } from "./ScatterProps";
 import type { PropId } from "@/features/characters/core/props";
 import { bridgeSpans, benchSpots, lanternSpots, scatterProps } from "./scatter";
 import type { ContactSpot } from "../shared/groundContact";
 import { CONTACT, useGroundContact, useLampPools } from "./groundMaps";
 import type { Placed } from "../shared/Instances";
 import { planSettlements } from "./settlements";
-import { Bats, Crows, crowSpots } from "./Fauna";
+import { Bats } from "./Bats";
+import { Crows } from "./Crows";
+import { crowSpots } from "./crowPerch";
 import { groundAt, WATER_LEVEL, type IslandShape } from "./terrain";
 import { KIT_SCALE } from "./townPieces";
 import { RiverDragon, SeaDragon } from "./SeaDragon";
@@ -66,10 +61,7 @@ interface IslandProps {
   characters: readonly CharacterId[];
 }
 
-/**
- * The countryside pieces drawn as `prop`, each sat on the lowest ground under its whole spread (a wide rock on a
- * slope otherwise hangs off it); one whose spread reaches the water is left out, rather than float on the sea.
- */
+/** Sat on the lowest ground under its spread so wide rocks don't hang off slopes; any reaching water is left out. */
 function grounded<T extends { piece: string; x: number; y: number; z: number; scale: number }>(
   shape: IslandShape,
   items: readonly T[],
@@ -137,8 +129,7 @@ export function Island({ trail, shape, characters }: IslandProps) {
         .filter(({ items }) => items.length > 0),
     [shape, townItems, coastItems],
   );
-  // Only our own models stand on the island: the kits' fences, crates and other buildings are left out (their spots
-  // are kept); a campfire went with the kit's tents.
+  // Only our own models stand on the island; the kits' pieces are dropped but their spots kept.
   const swapped = [...townItems, ...coastItems].filter(
     (item) => item.piece in MESHY_SWAPS && item.piece !== "campfire_logs",
   );

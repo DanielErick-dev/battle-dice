@@ -43,10 +43,7 @@ function splitLid(geometry: BufferGeometry, cut: number): { body: BufferGeometry
   return { body: pick(parts.body), lid: pick(parts.lid) };
 }
 
-/**
- * A gem chest (Meshy) on a card tile: its lid swings open and a card rises out when someone stops there, then the
- * chest sinks away so it doesn't stand in their figure; it comes back once they leave.
- */
+/** After the card rises the chest sinks away so it doesn't stand in the figure; it returns once they leave. */
 export function CardChest({ color, open, heading }: { color: string; open: boolean; heading: number }) {
   const chest = useFittedProp("cardChest");
   const [, , depth] = chest.size;

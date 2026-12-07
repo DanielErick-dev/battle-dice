@@ -34,10 +34,7 @@ const WAVE_HEIGHT = 2.3;
 /** Grid of the wave's surface: across its width, and along its profile from the back to the lip. */
 const ACROSS = 36;
 const ALONG = 56;
-/**
- * The breaking wave's profile, `[forward, up]`: a long gentle back, a steep face, the crest, and
- * the lip pitching forward and curling down over the trough. Heights are relative (1 = the crest).
- */
+/** The breaking wave's `[forward, up]` profile, back to curling lip; heights relative to the crest. */
 const PROFILE: readonly [number, number][] = [
   [-2.3, 0],
   [-1.5, 0.14],
@@ -291,10 +288,7 @@ export function TidalWave({ path, color }: { path: readonly Vec3[]; color: strin
   );
 }
 
-/**
- * The wave's surface: PROFILE swept across its width (`uv.x` across, `uv.y` from the back to the
- * lip), lower and less curled towards its ends so it reads as a wave, not a pipe.
- */
+/** PROFILE swept across the width, lower and less curled at the ends so it reads as a wave, not a pipe. */
 function waveGeometry(): BufferGeometry {
   const curve = new CatmullRomCurve3(PROFILE.map(([forward, up]) => new Vector3(0, up, forward)));
   const samples = curve.getSpacedPoints(ALONG);

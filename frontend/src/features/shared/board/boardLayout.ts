@@ -24,11 +24,7 @@ export interface BoardLayout {
   position: (id: TileId) => Vec3;
   /** The main path's tiles in order, for the island to lay its trail under. */
   trail: readonly Vec3[];
-  /**
-   * A main-path tile's slab of the road: its corners round the tile's centre (x, z, counter-clockwise
-   * seen from above), cut square to the way at each end so neighbours meet along a shared line; and the
-   * way it runs there (an angle, canvas convention: 0 = +x, π/2 = +z). Null off the main path.
-   */
+  /** Main-path slab, CCW from above, cut square so neighbours share an edge; heading 0 = +x; null off the path. */
   slab: (id: TileId) => { outline: readonly [number, number][]; heading: number } | null;
   /** The realm corridors: each one's centre line (x), half its width and how far it reaches either side of z = 0. */
   corridors: readonly { x: number; halfWidth: number; halfLength: number }[];
@@ -94,10 +90,7 @@ export function createBoardLayout(board: Board, columns: number): BoardLayout {
 /** How far a rift bulges off the road, to the side, between the two tiles it opened between. */
 const RIFT_OFFSET = TILE_PITCH * 0.95;
 
-/**
- * The layout with the rifts Zarek's Void opened (see linkRift): each sits beside the road between
- * the two road tiles it came between, several there spread evenly along that stretch.
- */
+/** Each rift sits beside the road between the two tiles it came between, several spread evenly along that stretch. */
 export function withRiftPositions(layout: BoardLayout, board: Board): BoardLayout {
   const rifts = new Map<TileId, Vec3>();
   const tileAt = (id: TileId) => board.tiles[id - 1];

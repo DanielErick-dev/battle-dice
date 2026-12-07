@@ -3,10 +3,7 @@ import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js
 import { withWetness } from "@/features/shared/three/wetness";
 import { boundLoosely } from "@/features/shared/three/looseBounds";
 
-/**
- * A private copy of the model (own skeleton) that casts shadows; with `ghost`, a see-through
- * shadow of it instead, its outline glowing in that colour, casting none.
- */
+/** A private copy (own skeleton) casting shadows; with `ghost`, a see-through rim-lit shadow casting none. */
 export function prepareFigure(source: Object3D, ghost?: string, fallen = false) {
   const figure = cloneSkinned(source);
   const ghostMaterial = ghost ? shadowMaterial(ghost) : null;
@@ -24,10 +21,7 @@ export function prepareFigure(source: Object3D, ghost?: string, fallen = false) 
   return figure;
 }
 
-/**
- * A living shadow: nearly black and see-through, with only its outline glowing in `rim` (the
- * edges, where the surface turns away from the view, light up as smoke does against the light).
- */
+/** Nearly black and see-through, rim-lit where the surface turns away, like smoke against the light. */
 function shadowMaterial(rim: string): MeshStandardMaterial {
   const material = new MeshStandardMaterial({
     color: "#04050a",
@@ -51,10 +45,7 @@ function shadowMaterial(rim: string): MeshStandardMaterial {
   return material;
 }
 
-/**
- * The figure's own material burnt: its colours darkened to soot, embers glowing along its outline
- * and a slow smoulder (Seraphiel fallen, until his own model is made).
- */
+/** Stand-in look for fallen Seraphiel until his own model exists: soot colours, ember outline, slow smoulder. */
 function charredMaterial(source: MeshStandardMaterial): MeshStandardMaterial {
   const material = source.clone();
   material.color.multiplyScalar(0.32);

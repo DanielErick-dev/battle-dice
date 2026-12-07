@@ -58,10 +58,10 @@ Medição de referência (Daniel, 22/11, degrau 0, RTX 3050): 40 FPS, 281 desenh
 - [x] Pinheiros em alta até 30 unidades; o `shrub-low` tem a mesma geometria do `shrub` (o LOD não economiza nada).
 - [x] Bancos: agora um desenho instanciado para todos (`Benches`).
 - [x] Plantas que brilham (cogumelos, flores) não projetam mais sombra; troncos e pedras continuam.
-- [ ] ~200 desenhos só das lajes do caminho (uma geometria e um material por casa).
+- [x] ~200 desenhos só das lajes do caminho: na ilha viraram uma malha só (`PathSlabs`); a casa erguida ou acesa sai dela por uma máscara (`slabMask`) e é desenhada pelo próprio `TileMesh`. Câmera de tabuleiro: ~820 → ~630 desenhos.
 - [x] A cena inteira re-renderiza a cada passo da caminhada (nenhum `memo` em `match/scene`).
 - Vagalumes de dia e poeira de noite desenhados com opacidade 0: fica assim, escondê-los faria o shader compilar no meio da partida na virada do dia.
-- [ ] Sombra, grama, chuva e névoa não descem com os degraus automáticos, só com a opção "baixo".
+- [x] Grama, chuva, névoa e partículas agora ficam esparsas também no degrau automático mais barato (`sparseScenery`); a sombra já descia pela suavidade.
 
 - [x] Geometria encaixada dos props (`useFittedProp`) era copiada por instância (cada baú, ampulheta, arbusto): agora uma cópia por modelo, compartilhada (`characters/core/sharedDerived.ts`); a tampa do baú também.
 
@@ -72,8 +72,8 @@ Medição de referência (Daniel, 22/11, degrau 0, RTX 3050): 40 FPS, 281 desenh
 - [x] Menu baixa os 25 habitats (~18 MB) qualquer que seja o personagem na tela.
 - [x] Partida baixa ~7,7 MB de props de personagens que não estão na partida; os bichos da ilha baixam também nos outros mapas.
 - [x] Duas texturas emissivas 2048² quase vazias (cidadela, círculo ritual): ~42 MB de memória de vídeo à toa.
-- [ ] Geometria pesada: coroa do caído 46 mil triângulos, torii 110 mil, cidadela 79 mil, cadeiras 16–30 mil.
-- [ ] Texturas KTX2 (corta 4–8× a memória de vídeo; esforço médio).
+- [x] Geometria pesada: cadeiras 16–30 mil → ~7 mil (as com muita costura de UV ficam em 13–29 mil), torii 110 mil → 55 mil, conferidos lado a lado sem diferença visível. A coroa do caído (46 mil) e a cidadela (79 mil) ficam: o simplificador normal para nas costuras e o "sloppy" embaralha o UV da coroa (as folhas prateadas somem).
+- [ ] Texturas KTX2 (corta 4–8× a memória de vídeo): **precisa do Daniel**: o conversor (`toktx`, do KTX-Software da Khronos) não está no apt e instalar pede senha de sudo; depois, cada ponto que carrega GLB precisa registrar o `KTX2Loader` (um wrapper do `useGLTF`).
 - O pipeline de GLB já é bom: meshopt, malhas quantizadas, webp, nada acima de 2048, nenhum asset sem uso.
 - JS da partida: ~890 KB gzip.
 
@@ -81,10 +81,10 @@ Medição de referência (Daniel, 22/11, degrau 0, RTX 3050): 40 FPS, 281 desenh
 
 - [x] Um só ruído GLSL compartilhado (`shared/three/glslNoise.ts`: as 5 novas com prefixo e semente própria, as 5 antigas em `GLSL_NOISE`).
 - [x] Um só módulo de matemática (`characters/shared/easing.ts`, com `smoothstepBetween`) (`smoothstep` 5×, `easeOut` 4× + 14 inline, `clamp` 2×, hash 2D 3×).
-- [ ] Dividir arquivos que incharam: ~~`BoardScene.tsx` (384)~~ e ~~`Island.tsx`~~ feitos; `PlayerToken.tsx` (335) só com teste visual; depois `cardText.ts`, `CardHand.tsx`, `MatchScreen.tsx`, `MatchSetupScreen.tsx`, `Fauna.tsx`, `Furniture.tsx`.
+- [x] Dividir arquivos que incharam: `BoardScene` 384 → 233, `Island` 278 → 224, `PlayerToken` 335 → 296 (`bodyPose.ts` testado), `cardText` 537 → 79, `CardHand` 467 → 271, `MatchScreen` 416 → 148 (`screen/MatchTable.tsx`), `MatchSetupScreen` 374 → 221, `Fauna` 293 → 11 (`Bats`, `Crows`, `crowPerch`), `Furniture` 286 → 116. Telas conferidas no navegador.
 - [x] Testes que faltam (palette novo; moonCover/shadowRadius já tinham; groundContact precisa de canvas, fica): `world/palette.ts`, `shared/groundContact.ts`, `sky/weather.ts` (`strikeSeed`, `moonCover`), `shadowRadius`.
 - [x] Código morto (removidos os exports realmente sem uso e `kit/GrassTufts.tsx`; `leva` já tinha saído): 43 exports sem uso, `kit/GrassTufts.tsx`; `leva` nas dependências sem uso.
-- [ ] Comentários de várias linhas (regra: uma linha) nos arquivos novos; 9 `eslint-disable` sem motivo.
+- [x] Comentários de várias linhas: 47 encurtados para uma linha; os 17 `eslint-disable` já tinham motivo.
 - [x] `island/presence.ts` era uma variável global mutável: virou `AmongTreesContext`.
 - [x] READMEs e `refatoracao-status.md` desatualizados (pastas novas: `atmosphere/`, `world/`, `party/`, `codex/`).
 

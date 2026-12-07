@@ -4,12 +4,15 @@ O menu principal, a tela de montar a partida (modo, jogadores, personagens) e as
 
 ## `ui/`: as telas (HTML/CSS)
 
-| Arquivo                | O que faz                                                                        |
-| ---------------------- | -------------------------------------------------------------------------------- |
-| `HomeScreen.tsx`       | Menu principal (`/`): botões e o personagem escolhido no palco                   |
-| `MatchSetupScreen.tsx` | Nova partida (`/jogar`): modo, jogadores, personagem de cada um, modo teste      |
-| `SettingsScreen.tsx`   | Configurações (`/configuracoes`): som, música, qualidade dos efeitos             |
-| `MenuShell.tsx`        | O céu noturno de fundo e o "esqueleto" das páginas secundárias (voltar + título) |
+| Arquivo                 | O que faz                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------- |
+| `HomeScreen.tsx`        | Menu principal (`/`): botões e o personagem escolhido no palco                   |
+| `MatchSetupScreen.tsx`  | Nova partida (`/jogar`): modo, jogadores, personagem de cada um, modo teste      |
+| `BoardAndMapPicker.tsx` | Escolha do modo (tabuleiro) e do mapa na nova partida                            |
+| `CharacterGrid.tsx`     | A grade de personagens da nova partida, com a habilidade de cada um              |
+| `SetupControls.tsx`     | `Toggle` (chave liga/desliga) e `ColorDot` da nova partida                       |
+| `SettingsScreen.tsx`    | Configurações (`/configuracoes`): som, música, qualidade dos efeitos             |
+| `MenuShell.tsx`         | O céu noturno de fundo e o "esqueleto" das páginas secundárias (voltar + título) |
 
 ## `stage/`: o palco 3D (React Three Fiber)
 

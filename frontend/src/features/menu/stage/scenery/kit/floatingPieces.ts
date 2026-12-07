@@ -9,10 +9,7 @@ export interface FloatingPiece {
   centre: Vector3;
 }
 
-/**
- * Splits off the loose pieces of a model that float apart from the rest (Meshy bakes a scene into one mesh):
- * each set of touching triangles whose lowest corner is above `above` and that has at least `minTriangles`.
- */
+/** Meshy bakes a scene into one mesh, so floating parts are split off as touching-triangle sets above `above`. */
 export function splitFloating(
   source: BufferGeometry,
   { above, minTriangles }: { above: number; minTriangles: number },

@@ -35,11 +35,7 @@ interface SceneLightsProps {
   shadowSoftness: number;
 }
 
-/**
- * The match's moonlight (the sun by day): one key light casting shadows, and a cool rim light.
- * The shadows only cover the ground around what the camera looks at (a small square follows it), so
- * the shadow pass skips everything off screen and the shadows come out sharper.
- */
+/** The shadow camera covers only a small square following the view, so shadows are sharper and skip off-screen work. */
 export function SceneLights({ scale, shadowExtent, shadowSoftness }: SceneLightsProps) {
   const moon = useRef<DirectionalLight>(null);
   const rim = useRef<DirectionalLight>(null);

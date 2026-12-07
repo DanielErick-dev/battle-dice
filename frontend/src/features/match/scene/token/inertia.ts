@@ -34,10 +34,7 @@ function spring(value: number, rate: number, target: number, delta: number): [nu
   return [value + next * delta, next];
 }
 
-/**
- * Steps the lean for a figure moving at `speed` (world units a second along its facing) towards `heading`;
- * `free` false (seated, leaping, hidden) lets the body straighten.
- */
+/** `speed` in world units a second along the facing; `free` false (seated, leaping, hidden) straightens the body. */
 export function stepInertia(state: Inertia, speed: number, heading: number, delta: number, free: boolean): Inertia {
   if (delta <= 0) return state;
   // Small steps keep the spring stable through a slow frame.

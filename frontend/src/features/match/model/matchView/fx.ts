@@ -38,10 +38,7 @@ interface VolleyView {
   settled?: boolean;
 }
 
-/**
- * Bjorn steps ahead of `victim`, shoves (`shove`), they fly back (`flying`), then he turns to
- * run on (`over`, until he moves again).
- */
+/** Bjorn's trample in phases: `shove`, `flying`, then `over` until he moves again. */
 interface TrampleView {
   id: number;
   by: PlayerId;
@@ -113,10 +110,7 @@ interface CardFusionView {
   card: CardInstance;
 }
 
-/**
- * One-shot animations in flight, each null when none plays. Kept apart from the board state because
- * they only exist on screen: the final sync never touches them.
- */
+/** Screen-only one-shots kept apart from board state so the final sync never touches them. */
 export interface MatchFx {
   cast: CardCastView | null;
   drawing: CardDrawView | null;

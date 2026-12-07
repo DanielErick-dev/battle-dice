@@ -39,10 +39,7 @@ interface DicePalette {
   glow: Color;
 }
 
-/**
- * Ivory with black pips reads on the night sea and the lava; over the bright celestial
- * clouds the die turns lapis with glowing gold pips so it doesn't wash out.
- */
+/** Ivory reads on the night sea and lava; over bright celestial clouds it turns lapis so it doesn't wash out. */
 const PALETTES: Readonly<Record<"mortal" | RealmKind, DicePalette>> = {
   mortal: {
     body: "#f5f1e8",

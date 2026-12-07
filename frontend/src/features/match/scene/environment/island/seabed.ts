@@ -1,7 +1,7 @@
 import { groundAt, WATER_LEVEL, type IslandShape } from "./terrain";
 
 /** Deepest water the map tells apart (world units): the island's ground drops to 0.9 under the sea, which reads as deep. */
-export const SEABED_DEPTH = 1;
+const SEABED_DEPTH = 1;
 
 export interface Seabed {
   /** Depth under the water surface at each texel, 0 (dry or at the waterline) to 255 (SEABED_DEPTH or more). */

@@ -5,10 +5,7 @@ import type { PlaybackTimings } from "@/features/shared/config";
 import { withPlayerAt, type MatchView, type TileEffectView } from "../matchView";
 import type { PlaybackStep } from "./types";
 
-/**
- * How long an ability's use holds the playback: the Alchemist's vial is thrown and bursts before her
- * Inversion takes the board; Arrow Rain's archer only aims before the volley (its own event) flies.
- */
+/** Some abilities hold playback longer: the vial must burst before the Inversion, the archer aims before the volley. */
 export function abilityUsedMs(ability: AbilityId, timings: PlaybackTimings): number {
   if (ability === "grandInversion") return timings.vialThrowMs;
   if (ability === "arrowRain") return timings.arrowAimMs;
