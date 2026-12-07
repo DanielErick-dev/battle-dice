@@ -3,6 +3,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useRef, type ReactNode } from "react";
 import type { Group, Object3D } from "three";
+import { compileWithHidden } from "./compileHidden";
 
 /** Counts the objects under `root`, the cheap sign that something new was mounted inside it. */
 function countNodes(root: Object3D): number {
@@ -34,7 +35,8 @@ export function WarmGroup({ children }: { children: ReactNode }) {
     }
     known.current = count;
     const programs = gl.info.programs?.length ?? 0;
-    const compiled = gl.compileAsync(node, camera, scene);
+    // Pooled one-shots mount hidden: compiled now too, not on their first replay.
+    const compiled = compileWithHidden(gl, node, camera, scene);
     // Nothing new to compile (more arrows of a volley, say): it shows at once, never blinking.
     if ((gl.info.programs?.length ?? 0) === programs) return;
     warming.current = true;

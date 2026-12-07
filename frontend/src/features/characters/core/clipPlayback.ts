@@ -59,19 +59,29 @@ export const SIT_CROSSFADE_SECONDS = 1.2;
 /** Straight from a run onto the chair: quick, or the legs keep running through it as it appears. */
 export const RUN_TO_SIT_CROSSFADE_SECONDS = 0.3;
 
+/** Out of a big gesture (a punch, a bending, being knocked flat) into a stance: 0.25 s snapped out of the held pose. */
+export const GESTURE_CROSSFADE_SECONDS = 0.45;
+
+const SETTLING: ReadonlySet<CharacterClip> = new Set(["intro", "cast", "land", "guard", "strike"]);
+const GESTURES: ReadonlySet<CharacterClip> = new Set([
+  "knocked",
+  "punch",
+  "quake",
+  "flare",
+  "tide",
+  "gust",
+  "fume",
+  "scoff",
+]);
+
 /** How long `next` takes to blend in over `previous`. */
 export function crossfadeSeconds(previous: CharacterClip | null, next: CharacterClip): number {
   if (next === "rest" && previous === "sit") return CROSSFADE_SECONDS;
   if (next === "rest" && previous === "run") return RUN_TO_SIT_CROSSFADE_SECONDS;
   if (next === "rest" || previous === "rest") return SIT_CROSSFADE_SECONDS;
-  if (
-    previous === "intro" ||
-    previous === "cast" ||
-    previous === "land" ||
-    previous === "guard" ||
-    previous === "strike"
-  )
-    return SETTLE_CROSSFADE_SECONDS;
+  if (previous !== null && SETTLING.has(previous)) return SETTLE_CROSSFADE_SECONDS;
+  // Running off again, the legs must pick up at once.
+  if (previous !== null && GESTURES.has(previous) && next !== "run") return GESTURE_CROSSFADE_SECONDS;
   return CROSSFADE_SECONDS;
 }
 

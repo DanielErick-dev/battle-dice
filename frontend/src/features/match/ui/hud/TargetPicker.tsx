@@ -35,8 +35,11 @@ export function TargetPicker({
   const row =
     "flex w-full items-center gap-2 rounded-xl bg-white/[0.05] px-3 py-2.5 text-left ring-1 ring-white/10 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40";
   return (
-    <div className="absolute inset-0 z-40 grid place-items-center bg-black/50 p-4 backdrop-blur-[2px]">
-      <section aria-label={title} className="hud-panel flex w-full max-w-sm flex-col gap-3 p-5">
+    <div className="animate-in fade-in absolute inset-0 z-40 grid place-items-center bg-black/50 p-4 backdrop-blur-[2px] duration-200">
+      <section
+        aria-label={title}
+        className="hud-panel animate-in zoom-in-95 flex w-full max-w-sm flex-col gap-3 p-5 duration-200"
+      >
         <div>
           <h2 className={cn("text-lg font-black tracking-wider uppercase", tone)}>{title}</h2>
           <p className="mt-1 text-sm text-zinc-300">{subtitle}</p>

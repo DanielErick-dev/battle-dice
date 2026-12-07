@@ -48,13 +48,13 @@ describe("connectMatchAudio", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  it("plays dice, one step per tile, then the portal and its leap", async () => {
+  it("plays dice, then the portal and its leap (footsteps come from the running figures)", async () => {
     const { store, played } = await setup([4]);
 
     store.rollDice();
     vi.runAllTimers();
 
-    expect(played).toEqual(["diceShake", "step", "step", "step", "step", "portal", "leap"]);
+    expect(played).toEqual(["diceShake", "portal", "leap"]);
   });
 
   it("charges up when a six is rolled", async () => {
@@ -63,15 +63,14 @@ describe("connectMatchAudio", () => {
     store.rollDice();
     vi.runAllTimers();
 
-    expect(played.slice(0, 3)).toEqual(["diceShake", "powerUp", "step"]);
+    expect(played.slice(0, 2)).toEqual(["diceShake", "powerUp"]);
   });
 
   it("plays the trap and the victory", async () => {
     const trap = await setup([1], 7);
     trap.store.rollDice();
     vi.runAllTimers();
-    // Stung, they limp back tile by tile.
-    expect(trap.played.slice(trap.played.indexOf("trap"))).toContain("step");
+    expect(trap.played).toContain("trap");
 
     const win = await setup([1], 19);
     win.store.rollDice();

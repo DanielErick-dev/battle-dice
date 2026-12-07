@@ -54,6 +54,16 @@ export function tokenSignals(view: MatchView, player: Player): TokenSignals {
   };
 }
 
+/** The hardest hit landing on (or dealt by) anyone this moment: the scene stops for it (see SceneClock). */
+export function strongestHit(view: MatchView): Hit | null {
+  let strongest: Hit | null = null;
+  for (const player of view.players) {
+    const hit = hitOf(view, player.id, view.effect?.playerId === player.id ? view.effect : null);
+    if (hit && hit.strength > (strongest?.strength ?? 0)) strongest = hit;
+  }
+  return strongest;
+}
+
 /** Sent flying (or doing the sending) at the trample's contact, or struck by an effect shown over them. */
 function hitOf(view: MatchView, id: string, own: TileEffectView | null): Hit | null {
   const { trample } = view.fx;

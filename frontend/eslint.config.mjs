@@ -58,6 +58,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // three's prebuilt KTX2 transcoder, copied as is.
+    "public/basis/**",
   ]),
 ]);
 

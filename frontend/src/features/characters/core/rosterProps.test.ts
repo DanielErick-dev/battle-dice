@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { rosterProps } from "./rosterProps";
+import { rareProps, rosterProps, wornProps } from "./rosterProps";
 import { PROPS } from "./props";
 
 describe("the roster's props", () => {
   it("lists each prop once, only for the characters playing", () => {
-    expect(rosterProps(["themis", "themis", "monk"])).toEqual(["greekColumn", "scaleBeam", "scalePan", "justiceSword"]);
+    expect(rosterProps(["themis", "themis", "monk"])).toEqual(["justiceSword", "greekColumn", "scaleBeam", "scalePan"]);
     expect(rosterProps([])).toEqual([]);
   });
 
@@ -23,5 +23,30 @@ describe("the roster's props", () => {
       "zephyr",
     ]);
     for (const prop of all) expect(PROPS[prop]).toBeTruthy();
+  });
+});
+
+describe("staged roster props", () => {
+  it("splits worn props (first frame) from rare ones (background)", () => {
+    expect(wornProps(["themis", "monk"])).toEqual(["justiceSword"]);
+    expect(rareProps(["themis", "monk"])).toEqual(["greekColumn", "scaleBeam", "scalePan"]);
+  });
+
+  it("never lists a prop in both stages", () => {
+    const everyone = [
+      "archer",
+      "bjorn",
+      "fairy",
+      "kage",
+      "necromancer",
+      "seraphiel",
+      "themis",
+      "vinicius",
+      "witch",
+      "zarek",
+      "zephyr",
+    ] as const;
+    const worn = new Set(wornProps(everyone));
+    expect(rareProps(everyone).filter((prop) => worn.has(prop))).toEqual([]);
   });
 });

@@ -22,6 +22,8 @@ import { useRealmMix } from "../../realm/mix/useRealmMix";
 import { OCEAN_FRAGMENT, OCEAN_VERTEX } from "./oceanShader";
 import { uniform } from "@/features/shared/three/uniform";
 import { worldNow } from "../world/now";
+import { waterFeatures } from "./waterFeatures";
+import { worldSurface } from "../shared/lampGlow";
 
 interface OceanProps {
   /** Water surface height. */
@@ -41,30 +43,35 @@ interface OceanProps {
 export function Ocean({ level, size, shoreHalfSize, shoreCenterZ, moonPosition, seabed }: OceanProps) {
   const material = useRef<ShaderMaterial>(null);
   const mix = useRealmMix();
+  // The shared uniforms go in after the merge: merging copies them, and these must stay the very same objects.
   const uniforms = useMemo(
     () =>
-      UniformsUtils.merge([
-        UniformsLib.fog,
-        {
-          uTime: { value: 0 },
-          uDeep: { value: new Color("#02070c") },
-          uShallow: { value: new Color("#0a1d26") },
-          uSky: { value: new Color("#1b2430") },
-          uFoam: { value: new Color("#8fa2b2") },
-          uLagoon: { value: new Color("#0f4a52") },
-          uMoonColor: { value: new Color("#d9e2ec") },
-          uMoonPosition: { value: new Vector3() },
-          uShoreHalf: { value: new Vector2() },
-          uShoreCenterZ: { value: 0 },
-          uCelestial: { value: 0 },
-          uHorizon: { value: new Color() },
-          uDaylight: { value: 0 },
-          uRain: { value: 0 },
-          uSeabed: { value: null },
-          uSeabedBounds: { value: new Vector4(0, 0, 1, 1) },
-          uHasSeabed: { value: 0 },
-        },
-      ]),
+      Object.assign(
+        UniformsUtils.merge([
+          UniformsLib.fog,
+          {
+            uTime: { value: 0 },
+            uDeep: { value: new Color("#02070c") },
+            uShallow: { value: new Color("#0a1d26") },
+            uSky: { value: new Color("#1b2430") },
+            uFoam: { value: new Color("#8fa2b2") },
+            uLagoon: { value: new Color("#0f4a52") },
+            uMoonColor: { value: new Color("#d9e2ec") },
+            uMoonPosition: { value: new Vector3() },
+            uShoreHalf: { value: new Vector2() },
+            uShoreCenterZ: { value: 0 },
+            uCelestial: { value: 0 },
+            uHorizon: { value: new Color() },
+            uDaylight: { value: 0 },
+            uRain: { value: 0 },
+            uSeabed: { value: null },
+            uSeabedBounds: { value: new Vector4(0, 0, 1, 1) },
+            uHasSeabed: { value: 0 },
+          },
+        ]),
+        waterFeatures,
+        { worldLamps: worldSurface.worldLamps },
+      ),
     [],
   );
   const seabedMap = useMemo(() => {

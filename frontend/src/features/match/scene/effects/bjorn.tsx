@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { IceCrystalField } from "@/features/characters/bjorn/IceCrystals";
 import { AbilityBurst } from "../vfx/AbilityBurst";
 import { FrostAura } from "../vfx/frostAura/FrostAura";
-import { Delayed, SwordImpact } from "../vfx/TrapSmash";
+import { SwordImpact } from "../vfx/TrapSmash";
 import { KNOCKED_LANDING_SECONDS, LUNGE_SECONDS } from "../token/trample";
 import type { BoardFx, TokenFx } from "./types";
 
@@ -18,27 +18,21 @@ export function UntamedAura({ token }: { token: TokenFx }) {
   return frosted && <FrostAura active={frostOn} delay={token.character?.castImpactSeconds ?? 0} />;
 }
 
+/** Pooled: replayed on each new trample (on every figure, since a stolen face can trample too). */
 export function ShoveImpact({ token }: { token: TokenFx }) {
   const impact = token.character?.shoveImpactSeconds ?? DEFAULT_SHOVE_IMPACT_SECONDS;
   return (
-    token.shove !== null &&
-    token.shoveAt !== null && (
-      <Delayed key={`shove${token.shoveAt}`} seconds={token.hasShoveClip ? impact : LUNGE_SECONDS / 2}>
-        <SwordImpact color={token.color} />
-      </Delayed>
-    )
+    <SwordImpact
+      trigger={token.shove === null ? null : token.shoveAt}
+      delay={token.hasShoveClip ? impact : LUNGE_SECONDS / 2}
+      color={token.color}
+    />
   );
 }
 
-/** Anyone sent flying, by a trample or a Susanoo. */
+/** Anyone sent flying, by a trample or a Susanoo; pooled, replayed on each new knock. */
 export function KnockedBurst({ token }: { token: TokenFx }) {
-  return (
-    token.knocked !== null && (
-      <Delayed key={`knocked${token.knocked}`} seconds={KNOCKED_LANDING_SECONDS}>
-        <AbilityBurst color={token.color} />
-      </Delayed>
-    )
-  );
+  return <AbilityBurst trigger={token.knocked} delay={KNOCKED_LANDING_SECONDS} color={token.color} />;
 }
 
 /** Bjorn's ice crystals on their tiles. */

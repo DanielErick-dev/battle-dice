@@ -1,5 +1,6 @@
 import { CHARACTERS, type CharacterDefinition, type CharacterId } from "@/features/characters";
-import type { ChairId } from "@/features/characters/accessories/chairs";
+import { chairFiles, type ChairId } from "@/features/characters/accessories/chairs";
+import { wornPropFiles } from "@/features/characters/core/rosterProps";
 
 /** The chairs a character may sit on: their own, and their fallen form's. */
 export function chairsOf(character: CharacterId): ChairId[] {
@@ -11,4 +12,9 @@ export function chairsOf(character: CharacterId): ChairId[] {
 export function modelsOf(character: CharacterId): string[] {
   const { model, fallenModel }: CharacterDefinition = CHARACTERS[character];
   return fallenModel ? [model, fallenModel] : [model];
+}
+
+/** What the first frames show of a character, and so what the loading curtain waits for: models, chairs, worn props. */
+export function firstFrameFiles(character: CharacterId): string[] {
+  return [...modelsOf(character), ...chairFiles(chairsOf(character)), ...wornPropFiles([character])];
 }

@@ -8,6 +8,7 @@ import { Ocean } from "../ocean/Ocean";
 import { NightStars } from "../sky/NightStars";
 import { SkyDome } from "../sky/SkyDome";
 import { Island } from "./Island";
+import { WaterSplashes } from "../shared/WaterSplashes";
 import { bakeSeabed } from "./seabed";
 import { islandShape, WATER_LEVEL } from "./terrain";
 
@@ -40,6 +41,7 @@ export function IslandWorld({
         moonPosition={moonPosition}
         seabed={seabed}
       />
+      <WaterSplashes level={WATER_LEVEL} />
       <Island trail={layout.trail} shape={shape} characters={characters} />
     </group>
   );

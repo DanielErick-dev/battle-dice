@@ -35,9 +35,13 @@ import { WorldWeather } from "./environment/world/WorldWeather";
 import { HealingParticles } from "./vfx/healing";
 import { watchContext } from "./watchContext";
 import { reportNanGeometry } from "@/features/shared/three/nanGeometryReport";
+import { Ktx2Support } from "@/features/shared/three/ktx2";
 import { BoardTiles } from "./board/BoardTiles";
 import { EffectLayer } from "./effects/EffectLayer";
 import { PlayerTokens } from "./token/PlayerTokens";
+import { strongestHit } from "./token/tokenSignals";
+import { SceneClock } from "./SceneClock";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 reportNanGeometry();
 
@@ -51,6 +55,8 @@ interface BoardSceneProps {
   cameraFraming: CameraFraming;
   /** Strength is 1 for the first impact and smaller after. */
   onDiceImpact: (strength: number) => void;
+  /** A running figure's foot landing: the footstep sound plays on it, in step with the run clip. */
+  onFootfall: () => void;
   /** "low" also renders at 1× pixel density. */
   quality: EffectsQuality;
   /** Sees what their own seals are; null shows no secrets. */
@@ -68,6 +74,8 @@ interface BoardSceneProps {
   /** Tiles being picked for an ability, right on the board (see TilePicking). */
   picking: BoardPicking | null;
   onFreeLook: () => void;
+  /** How many times faster than normal the playback runs now (see MatchStore.playbackRate). */
+  timeScale: number;
 }
 
 export default function BoardScene({
@@ -77,6 +85,7 @@ export default function BoardScene({
   view,
   cameraFraming,
   onDiceImpact,
+  onFootfall,
   quality,
   viewerId,
   seerId,
@@ -86,6 +95,7 @@ export default function BoardScene({
   freeLook,
   onFreeLook,
   picking,
+  timeScale,
 }: BoardSceneProps) {
   const roadLayout = useMemo(() => createBoardLayout(plainBoard, columns), [plainBoard, columns]);
   // The path as it stands, with the rifts Zarek's Void opened linked in beside the road.
@@ -131,6 +141,9 @@ export default function BoardScene({
   const [step, setStep] = useState(() => firstStep(quality));
   const rung = QUALITY_STEPS[Math.max(step, firstStep(quality))] ?? QUALITY_STEPS[0]!;
   const sparse = quality === "low" || rung.sparseScenery;
+  const reducedMotion = useReducedMotion();
+  // Knocks shake less on the cheap rungs (a jittery low frame rate reads as stutter) and not at all under reduced motion.
+  const shakeScale = reducedMotion ? 0 : sparse ? 0.5 : 1;
 
   // Antialiasing happens in the effect composer (multisampling), not on the canvas.
   return (
@@ -149,11 +162,13 @@ export default function BoardScene({
         gl.localClippingEnabled = true;
       }}
     >
+      <SceneClock rate={timeScale} hit={strongestHit(view)} hitStops={!reducedMotion && !sparse} />
       <color attach="background" args={[HORIZON_COLOR]} />
       {/* Closer in than a clear night: the far shore and the sea sink into the murk. */}
       <fog attach="fog" args={[HORIZON_COLOR, 26 * scale, 78 * scale]} />
 
       {/* Nothing shows until every model has loaded; then it's all compiled before the match starts. */}
+      <Ktx2Support />
       <Suspense fallback={null}>
         <AmongTreesContext value={mapId === "island"}>
           <RealmAtmosphere realm={focusRealm}>
@@ -190,6 +205,7 @@ export default function BoardScene({
               seerId={seerId}
               hiddenIds={hiddenIds}
               wandTips={wandTips}
+              onFootfall={onFootfall}
             />
             <EffectLayer effects={OVERLAY_EFFECTS} fx={fx} />
 
@@ -217,6 +233,7 @@ export default function BoardScene({
               spotlight={cameraSpotlight(view, board, layout)}
               chase={voidChase(view) ?? fireChase(view)}
               quick={view.fx.glance !== null}
+              shakeScale={shakeScale}
             />
           </RealmAtmosphere>
         </AmongTreesContext>

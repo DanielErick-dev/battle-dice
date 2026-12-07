@@ -35,6 +35,11 @@ const WIND = {
   uPressed: { value: Array.from({ length: PRESSED_SLOTS }, () => new Vector4(0, 0, 0, 0)) },
 };
 
+/** The shared wind's uniforms, for effects that ride it (blown leaves) without swaying a mesh. */
+export const WIND_UNIFORMS = WIND;
+/** Gust band width and how far it travels per second, for effects riding it. */
+export const GUST = { width: GUST_WIDTH, speed: GUST_SPEED };
+
 /** Where the grass was trodden: each figure's last spot, and when each slot was pressed. */
 const trodden = {
   last: new Map<string, { x: number; z: number }>(),
@@ -113,7 +118,12 @@ export interface WindOptions {
   height: number;
   /** Bends away from passing figures (grass). */
   trodden?: boolean;
+  /** Thins out with distance from the camera: blades past the near band shrink into their roots, a random share at a time. */
+  thinFar?: boolean;
 }
+
+/** Thinning (see thinFar): full up to the first distance, down to the kept share at the second. */
+const THIN = { near: 22, far: 70, kept: 0.3 };
 
 const WIND_PARS = /* glsl */ `
   uniform float uWindTime;
@@ -124,13 +134,26 @@ const WIND_PARS = /* glsl */ `
 `;
 
 /** The world position bent by the wind (and, `trodden`, by figures) before it's projected. */
-function windVertex({ sway, height, trodden = false }: WindOptions): string {
+function windVertex({ sway, height, trodden = false, thinFar = false }: WindOptions): string {
   return /* glsl */ `
     vec4 windLocal = vec4(transformed, 1.0);
+    vec4 windRoot = vec4(0.0, 0.0, 0.0, 1.0);
     #ifdef USE_INSTANCING
       windLocal = instanceMatrix * windLocal;
+      windRoot = instanceMatrix * windRoot;
     #endif
     vec4 windWorld = modelMatrix * windLocal;
+    windRoot = modelMatrix * windRoot;
+    ${
+      thinFar
+        ? `{
+      // Each blade keeps a fixed random rank: the farther, the fewer ranks stay, shrinking (not popping) as they go.
+      float thinKeep = 1.0 - smoothstep(${THIN.near.toFixed(1)}, ${THIN.far.toFixed(1)}, distance(cameraPosition, windRoot.xyz)) * ${(1 - THIN.kept).toFixed(2)};
+      float thinRank = fract(sin(dot(windRoot.xz, vec2(12.9898, 78.233))) * 43758.5453);
+      windWorld.xyz = mix(windRoot.xyz, windWorld.xyz, smoothstep(0.0, 0.12, thinKeep - thinRank));
+    }`
+        : ""
+    }
     float windBend = clamp(position.y / ${height.toFixed(3)}, 0.0, 1.0);
     windBend *= windBend;
     vec2 windAt = windWorld.xz;
@@ -187,12 +210,16 @@ export function withWind<M extends Material>(material: M, options: WindOptions):
     shader.fragmentShader = shader.fragmentShader.replace("#include <lights_fragment_end>", TRANSLUCENT_FRAGMENT);
   };
   // Each sway gets its own program; the same sway shares one.
-  swaying.customProgramCacheKey = () => `wind3:${options.sway}:${options.height}:${options.trodden ? 1 : 0}`;
+  swaying.customProgramCacheKey = () =>
+    `wind3:${options.sway}:${options.height}:${options.trodden ? 1 : 0}:${options.thinFar ? 1 : 0}`;
   return withWetness(swaying, 0.6);
 }
 
 /** `withWind` kept for the component's life. */
 export function useWind<M extends Material>(material: M, options: WindOptions): M {
-  const { sway, height, trodden } = options;
-  return useMemo(() => withWind(material, { sway, height, trodden }), [material, sway, height, trodden]);
+  const { sway, height, trodden, thinFar } = options;
+  return useMemo(
+    () => withWind(material, { sway, height, trodden, thinFar }),
+    [material, sway, height, trodden, thinFar],
+  );
 }

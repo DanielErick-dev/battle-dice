@@ -469,6 +469,12 @@
   .game-card {
     transform: none;
   }
+  /* Panels still fade in, but without sliding or zooming. */
+  .animate-in {
+    --tw-enter-translate-x: 0;
+    --tw-enter-translate-y: 0;
+    --tw-enter-scale: 1;
+  }
 }
 
 /* Card Fusion (FusionOverlay): three copies fly in and spin into one another... */

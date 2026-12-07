@@ -73,7 +73,11 @@ export function DicePanel({
       </div>
 
       <div className="flex flex-1 flex-col gap-2">
-        <p className="text-xs font-bold tracking-widest text-zinc-400 uppercase">
+        {/* Keyed by who plays: the new name slides in on a turn change instead of swapping in place. */}
+        <p
+          key={isFinished ? "fim" : activePlayerName}
+          className="animate-in fade-in slide-in-from-bottom-1 text-xs font-bold tracking-widest text-zinc-400 uppercase duration-300"
+        >
           {isFinished ? "Fim de jogo" : waitingName !== null ? "Aguarde" : `Vez de ${activePlayerName}`}
         </p>
 

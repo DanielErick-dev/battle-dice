@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CLASSIC_BOARD } from "@/game/domain/board/presets";
 import { createGame } from "@/game/domain/core/engine";
 import { createInitialView, type MatchView } from "../../model/matchView";
-import { tokenSignals } from "./tokenSignals";
+import { strongestHit, tokenSignals } from "./tokenSignals";
 
 const base = createInitialView(createGame(CLASSIC_BOARD, [{ id: "p1", name: "Tenzai" }], { seed: 1 }));
 const onTile = (tile: number, walkEnd: MatchView["walkEnd"]): MatchView => ({
@@ -49,5 +49,14 @@ describe("hits", () => {
   it("keeps the same id while the same effect shows", () => {
     const view = withEffect("trap");
     expect(hit(view)?.id).toBe(hit(view)?.id);
+  });
+});
+
+describe("the scene's strongest hit", () => {
+  it("is the hit on whoever the effect strikes, or none", () => {
+    expect(strongestHit({ ...base, effect: { kind: "hiddenTrap", playerId: "p1", from: 3, to: 1 } })).toMatchObject({
+      strength: 1,
+    });
+    expect(strongestHit({ ...base, effect: { kind: "portal", playerId: "p1", from: 3, to: 9 } })).toBeNull();
   });
 });

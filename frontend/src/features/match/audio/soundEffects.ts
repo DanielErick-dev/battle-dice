@@ -10,6 +10,7 @@ export interface MatchSounds {
   diceShake: () => void;
   /** The 3D die hitting the arena; `strength` 1 for the first impact, smaller for later bounces. */
   diceLand: (strength?: number) => void;
+  /** A foot landing as a figure runs (see PlayerToken's footfalls). */
   step: () => void;
   leap: () => void;
   portal: () => void;
@@ -29,7 +30,7 @@ export interface MatchSounds {
   /** A card sliding into the hand. */
   cardDraw: () => void;
   /** A card played: a whoosh, then the card's own signature sound. */
-  cardCast: (cardId: CardId) => void;
+  cardCast: (cardId: CardId, rate?: number) => void;
   /** Arcane Shield absorbing a trap. */
   shieldBlock: () => void;
   /** A lightning strike: a sharp crack and a rolling rumble (Dormant Fury's dash), `delay` seconds from now. */
@@ -39,7 +40,7 @@ export interface MatchSounds {
   /** Arrow Rain: a twang and a whistle up, then a hail of arrows thudding down `landsIn` seconds later. */
   arrowVolley: (landsIn: number) => void;
   /** The character's shout as they use their ability, when they have one (see ABILITY_VOICES). */
-  abilityVoice: (ability: AbilityId) => void;
+  abilityVoice: (ability: AbilityId, rate?: number) => void;
   /** A body slammed out of the way: a heavy thud and the whoosh of them flying off (a trample). */
   shove: () => void;
   /** Hell's Drag: the ground tearing open under someone and the pull downwards. */
@@ -67,10 +68,12 @@ export class SynthSounds implements MatchSounds {
       synth.noiseBurst(at, 0.04, 2600 + Math.random() * 1200, 0.45 * strength);
     });
 
+  // Twice as many as the old one per tile (each foot now), so softer, and each a little different.
   step = (): void =>
     this.play((synth, at) => {
-      synth.tone(at, 0.07, 190, 90, "triangle", 0.22);
-      synth.noiseBurst(at, 0.03, 1400, 0.12);
+      const pitch = 0.85 + Math.random() * 0.3;
+      synth.tone(at, 0.06, 190 * pitch, 90 * pitch, "triangle", 0.14);
+      synth.noiseBurst(at, 0.03, 1200 + Math.random() * 500, 0.08);
     });
 
   thunder = (delay = 0): void =>
@@ -182,13 +185,14 @@ export class SynthSounds implements MatchSounds {
       });
     });
 
-  cardCast = (cardId: CardId): void =>
+  // `rate`: the cast overlay plays faster at 2×, and the signature lands with its flash.
+  cardCast = (cardId: CardId, rate = 1): void =>
     this.play((synth, at) => {
       synth.noiseSweep(at, 0.45, 400, 3000, 0.25);
       [440, 554.37, 659.25].forEach((frequency) => {
         synth.tone(at + 0.1, 0.5, frequency, frequency, "triangle", 0.08);
       });
-      CARD_SIGNATURES[cardId]?.(synth, at + 0.4);
+      CARD_SIGNATURES[cardId]?.(synth, at + 0.4 / rate);
     });
 
   shieldBlock = (): void =>
@@ -208,12 +212,13 @@ export class SynthSounds implements MatchSounds {
       notes.forEach((frequency) => synth.tone(chordAt, 0.9, frequency, frequency, "triangle", 0.14));
     });
 
-  abilityVoice = (ability: AbilityId): void => {
+  abilityVoice = (ability: AbilityId, rate = 1): void => {
     const line = ABILITY_VOICES[ability];
     if (!line) return;
+    const delay = line.delay / rate;
     // Until the recording is in, Bjorn roars all the same.
-    void this.engine.playSample(voiceTake(line), "voice", line.delay).then((played) => {
-      if (!played && ability === "untamed") this.roar(line.delay);
+    void this.engine.playSample(voiceTake(line), "voice", delay).then((played) => {
+      if (!played && ability === "untamed") this.roar(delay);
     });
   };
 

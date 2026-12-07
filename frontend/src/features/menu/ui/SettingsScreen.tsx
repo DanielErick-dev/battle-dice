@@ -11,13 +11,15 @@ const QUALITY_OPTIONS: readonly { value: EffectsQuality; label: string; hint: st
   { value: "low", label: "Leve", hint: "Para computadores mais simples" },
 ];
 
-/** Sound, music and graphics settings, remembered in this browser. */
+/** Sound, match pace and graphics settings, remembered in this browser. */
 export function SettingsScreen() {
   const muted = usePreference(preferences.muted);
   const music = usePreference(preferences.music);
   const soundVolume = usePreference(preferences.soundVolume);
   const musicVolume = usePreference(preferences.musicVolume);
   const quality = usePreference(preferences.effectsQuality);
+  const doubleSpeed = usePreference(preferences.doubleSpeed);
+  const skipSeen = usePreference(preferences.skipSeenAbilities);
 
   return (
     <MenuPage title="Configurações" subtitle="Salvas neste navegador.">
@@ -46,6 +48,21 @@ export function SettingsScreen() {
           value={musicVolume}
           disabled={muted || !music}
           onChange={(level) => preferences.musicVolume.set(level)}
+        />
+      </Group>
+
+      <Group title="Partida">
+        <Toggle
+          label="Animações em 2×"
+          hint="Dado, caminhada, cartas e habilidades no dobro da velocidade; também no botão 2× da partida"
+          checked={doubleSpeed}
+          onChange={(on) => preferences.doubleSpeed.set(on)}
+        />
+        <Toggle
+          label="Pular habilidades já vistas"
+          hint="A animação de cada habilidade passa inteira na primeira vez, depois corre acelerada"
+          checked={skipSeen}
+          onChange={(on) => preferences.skipSeenAbilities.set(on)}
         />
       </Group>
 

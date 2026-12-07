@@ -4,26 +4,27 @@ import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { AdditiveBlending, Color, type Group, type Mesh, type MeshBasicMaterial } from "three";
-import { useAge } from "@/features/shared/three/useAge";
+import { useTriggerAge } from "@/features/shared/three/useAge";
 
 const BURST_SECONDS = 1.3;
 const COLUMN_HEIGHT = 2.6;
 
-/** Mounted with a fresh key per use, inside the token's effect scale. */
-export function AbilityBurst({ color }: { color: string }) {
+/** Inside the token's effect scale; stays mounted (pooled) and replays `delay` seconds after each new `trigger`. */
+export function AbilityBurst({ color, trigger, delay = 0 }: { color: string; trigger: unknown; delay?: number }) {
   const root = useRef<Group>(null);
   const wave = useRef<Mesh>(null);
   const waveMaterial = useRef<MeshBasicMaterial>(null);
   const column = useRef<Mesh>(null);
   const columnMaterial = useRef<MeshBasicMaterial>(null);
-  const age = useAge();
+  const age = useTriggerAge(trigger, delay);
   // Past 1.0 so it glows through the bloom pass.
   const glow = useMemo(() => new Color(color).multiplyScalar(2.4), [color]);
 
   useFrame(({ clock }) => {
     const t = age(clock.elapsedTime) / BURST_SECONDS;
-    if (root.current) root.current.visible = t < 1;
-    if (t >= 1) return;
+    const playing = t >= 0 && t < 1;
+    if (root.current && root.current.visible !== playing) root.current.visible = playing;
+    if (!playing) return;
 
     const spread = 1 - (1 - t) ** 3;
     wave.current?.scale.setScalar(0.3 + spread * 2.4);
@@ -35,7 +36,7 @@ export function AbilityBurst({ color }: { color: string }) {
   });
 
   return (
-    <group ref={root}>
+    <group ref={root} visible={false}>
       <mesh ref={wave} rotation-x={-Math.PI / 2} position-y={0.05}>
         <ringGeometry args={[0.55, 0.7, 48]} />
         <meshBasicMaterial

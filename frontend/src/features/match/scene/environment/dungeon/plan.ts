@@ -64,6 +64,8 @@ export interface DungeonPlan {
   pieces: KitItem[];
   /** Torch flames on the walls and on the candles, in world space. */
   flames: Vec3[];
+  /** What stands on the floor and how far round it reaches (the floor darkens there). */
+  footprints: Blocker[];
 }
 
 /** No wall in front and nothing that hides a tile from the camera; seeded, so the same every time. */
@@ -72,6 +74,7 @@ export function planDungeon(trail: readonly Vec3[]): DungeonPlan {
   const bounds = trailBounds(trail, MARGIN);
   const pieces: KitItem[] = [];
   const flames: Vec3[] = [];
+  const footprints: Blocker[] = [];
   const wall = WALL * DUNGEON_SCALE;
 
   /** One run of wall from `from` to `to` (x, z), facing `facing` (the way into the hall). */
@@ -83,6 +86,7 @@ export function planDungeon(trail: readonly Vec3[]): DungeonPlan {
       const [x, z] = [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
       const piece = index % 4 === 0 ? "wall_pillar" : pick(WALLS, random());
       pieces.push({ piece, x, y: FLOOR, z, turn: facing, scale: DUNGEON_SCALE });
+      footprints.push({ x, z, radius: wall * 0.6 });
       // Every other piece a torch, every few a banner, hung on the hall's side of it.
       const [ix, iz] = [Math.sin(facing) * 0.6 * DUNGEON_SCALE, Math.cos(facing) * 0.6 * DUNGEON_SCALE];
       if (index % 2 === 1) {
@@ -125,5 +129,5 @@ export function planDungeon(trail: readonly Vec3[]): DungeonPlan {
     if (piece === "candle_triple") flames.push([x, FLOOR + size[1] * scale + 0.1, z]);
   }
 
-  return { bounds, pieces, flames };
+  return { bounds, pieces, flames, footprints: [...footprints, ...taken] };
 }

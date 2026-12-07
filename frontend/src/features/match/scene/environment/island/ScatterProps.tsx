@@ -28,13 +28,17 @@ const LOW_PROPS: Partial<Record<PropId, PropId>> = {
   islandPine: "islandPineLow",
 };
 
+/** Stone whose own colours double as its relief (the Meshy rocks have no normal map), and how deep. */
+const RELIEF: Partial<Record<PropId, number>> = { islandRock: 3, islandMossyRocks: 2.5 };
+
 /** Plants sway in the shared wind; how far their tops move (rocks and houses stay still). */
 const SWAYING: Partial<Record<PropId, number>> = {
   islandShrub: 0.18,
   shadowFlower: 0.22,
   nebulaBloom: 0.22,
   islandPine: 0.5,
-  islandDeadTree: 0.25,
+  // As the shrubs': one shared program (the dead trees stand only in the middle stretch, often off screen at load).
+  islandDeadTree: 0.18,
 };
 
 type ScatterItem = { piece: string; x: number; y: number; z: number; turn: number; scale: number };
@@ -70,7 +74,15 @@ function scatterMaterial(prop: PropId, source: MeshStandardMaterial): MeshStanda
   const sway = SWAYING[prop];
   const glowing = GLOWING.has(prop);
   // Rocks shine when it rains (on a copy: the fitted prop's material is shared).
-  if (!sway && !glowing) return withWetness(source.clone(), 1.1);
+  if (!sway && !glowing) {
+    const stone = source.clone();
+    const relief = RELIEF[prop];
+    if (relief && stone.map) {
+      stone.bumpMap = stone.map;
+      stone.bumpScale = relief;
+    }
+    return withWetness(stone, 1.1);
+  }
   const copy = sway ? withWind(source, { sway, height: 1 }) : source.clone();
   if (glowing) {
     copy.emissiveMap = copy.map;

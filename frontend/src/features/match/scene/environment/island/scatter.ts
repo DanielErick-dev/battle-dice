@@ -2,9 +2,19 @@ import { seededRandom } from "@/game/domain/core/random";
 import type { Vec3 } from "@/features/shared/board/boardLayout";
 import type { Placed } from "../shared/Instances";
 import { hidesTiles, TRAIL_GROUND, type Blocker } from "../shared/trailPlan";
-import { groundAt, RIVER_HALF_WIDTH, riverDistance, trailDistance, TRAIL_EARTH, type IslandShape } from "./terrain";
+import {
+  groundAt,
+  RIVER_HALF_WIDTH,
+  riverDistance,
+  riverX,
+  trailDistance,
+  TRAIL_EARTH,
+  WATER_LEVEL,
+  type IslandShape,
+} from "./terrain";
 import { itemAt } from "@/features/shared/collections/items";
 import type { LampPool } from "../shared/lampGlow";
+import { clump, grassGrows, MEADOW_GROWTH } from "./clusters";
 
 /** A lamp post by the trail every this many tiles, and a bench every this many. */
 const LANTERN_EVERY = 4;
@@ -24,18 +34,21 @@ export function scatterProps(shape: IslandShape, trail: readonly Vec3[], blocker
   const bushes: Placed[] = [];
   const rocks: Placed[] = [];
   const tufts: Placed[] = [];
+  const edges: Placed[] = [];
   const area = shape.halfWidth * shape.halfDepth * 4;
+  // How far from the stream, the houses, walls and fields; the trail's own room apart.
+  const offTrail = (x: number, z: number) =>
+    Math.min(
+      riverDistance(shape, x, z) - RIVER_HALF_WIDTH - 0.8,
+      ...blockers.map((blocker) => Math.hypot(blocker.x - x, blocker.z - z) - blocker.radius),
+    );
   const spot = () => {
     const x = (random() * 2 - 1) * shape.halfWidth;
     const z = shape.centerZ + (random() * 2 - 1) * shape.halfDepth;
     const { height, cover } = groundAt(shape, x, z);
-    const clear = Math.min(
-      trailDistance(shape, x, z) - TRAIL_EARTH,
-      riverDistance(shape, x, z) - RIVER_HALF_WIDTH - 0.8,
-      // Off the houses, walls and fields.
-      ...blockers.map((blocker) => Math.hypot(blocker.x - x, blocker.z - z) - blocker.radius),
-    );
-    return { x, z, height, cover, clear };
+    const trail = trailDistance(shape, x, z) - TRAIL_EARTH;
+    const others = offTrail(x, z);
+    return { x, z, height, cover, clear: Math.min(trail, others), trail, others };
   };
   const placed = (x: number, y: number, z: number, size: number): Placed => ({
     x,
@@ -66,13 +79,41 @@ export function scatterProps(shape: IslandShape, trail: readonly Vec3[], blocker
       } else if (clear > 0.8) bushes.push({ ...item, size: 0.5 + random() * 0.5 });
     } else if (roll < 0.63) rocks.push({ ...item, tilt: random() * 0.6 });
   }
-  // Grass in tufts everywhere green, right up to the trail's edge.
+  // Grass in tufts everywhere green, right up to the trail's edge: thick in the meadows, in patches elsewhere.
   for (let attempt = Math.min(5000, Math.round(area * 2.2)); attempt > 0; attempt--) {
-    const { x, z, height, cover, clear } = spot();
+    const { x, z, height, cover, clear, trail, others } = spot();
     if (clear < -0.25 || (cover !== "grass" && cover !== "meadow")) continue;
-    tufts.push(placed(x, height, z, 0.6 + random() * 0.8));
+    const tuft = placed(x, height, z, 0.6 + random() * 0.8);
+    if (cover === "grass" && !grassGrows(x, z)) continue;
+    tufts.push(cover === "meadow" ? { ...tuft, size: tuft.size * MEADOW_GROWTH } : tuft);
+    // Tall grass where the green meets a bank, a house or bare rock and sand, never on the trail's edge.
+    if (trail > EDGE_TRAIL_ROOM && (others < EDGE_REACH || bareBeside(shape, x, z, tuft.turn))) edges.push(tuft);
   }
-  return { trees, groves, bushes, rocks, tufts };
+  // A second, separate seed: gathering the patches never moves anything placed above.
+  const gather = seededRandom(37);
+  const freeGround = (x: number, z: number) => {
+    const { height, cover } = groundAt(shape, x, z);
+    const room = Math.min(trailDistance(shape, x, z) - TRAIL_EARTH, offTrail(x, z));
+    return room > 0.8 && (cover === "grass" || cover === "meadow") ? height - 0.05 : null;
+  };
+  return {
+    trees,
+    groves,
+    bushes: clump(bushes, gather, freeGround),
+    rocks: clump(rocks, gather, freeGround),
+    tufts,
+    edges,
+  };
+}
+
+/** Tall grass keeps this far off the trail's earth, and gathers within this of a bank, a house or a wall. */
+const EDGE_TRAIL_ROOM = 1.4;
+const EDGE_REACH = 0.9;
+
+/** Whether bare ground (sand, rock, a bank, paving) lies a step from a point, in a direction fixed by `turn`. */
+function bareBeside(shape: IslandShape, x: number, z: number, turn: number): boolean {
+  const { cover } = groundAt(shape, x + Math.cos(turn) * 1.1, z + Math.sin(turn) * 1.1);
+  return cover !== "grass" && cover !== "meadow" && cover !== "earth";
 }
 
 /** How far from the trail's middle a lamp post stands: on the road's edge, just past the slabs' kerbs. */
@@ -165,3 +206,52 @@ export function bridgeSpans(trail: readonly Vec3[], shape: IslandShape): BridgeS
     return middle < RIVER_HALF_WIDTH + 1.3 ? [{ from, to }] : [];
   });
 }
+
+/** Stones in the stream: one every this far down it at most, off its middle by up to the share of its half-width. */
+const STONE_STEP = 2.4;
+const STONE_OFFSET = 0.65;
+/** Stones keep this far from the trail, so none sits under a bridge. */
+const STONE_TRAIL_ROOM = 2.2;
+
+/** Rocks standing in the stream for the water to break round, the same every time for a board. */
+export function riverStones(shape: IslandShape): { x: number; z: number; size: number }[] {
+  const random = seededRandom(43);
+  const stones: { x: number; z: number; size: number }[] = [];
+  const [fromZ, toZ] = [shape.backZ - 4, shape.centerZ + shape.halfDepth * 0.9];
+  for (let z = fromZ; z < toZ; z += STONE_STEP * (0.7 + random() * 0.6)) {
+    const x = riverX(shape, z) + (random() * 2 - 1) * RIVER_HALF_WIDTH * STONE_OFFSET;
+    const size = 0.35 + random() * 0.35;
+    if (random() < 0.25 || trailDistance(shape, x, z) < STONE_TRAIL_ROOM) continue;
+    if (groundAt(shape, x, z).height > WATER_LEVEL - 0.15) continue;
+    stones.push({ x, z, size });
+  }
+  return stones;
+}
+
+/** Bridge pillars reach from the stream bed to the deck: where they stand (either side of each tile) and their foot. */
+export function bridgePillars(
+  spans: readonly BridgeSpan[],
+  shape: IslandShape,
+): { x: number; z: number; foot: number }[] {
+  const seen = new Set<string>();
+  return spans.flatMap(({ from, to }) => {
+    const [dx, dz] = [to[0] - from[0], to[2] - from[2]];
+    const length = Math.hypot(dx, dz) || 1;
+    return [from, to].flatMap((point) =>
+      [-1, 1].flatMap((side) => {
+        const [x, z] = [
+          point[0] + (dz / length) * PILLAR_OFFSET * side,
+          point[2] - (dx / length) * PILLAR_OFFSET * side,
+        ];
+        const key = `${x.toFixed(2)},${z.toFixed(2)}`;
+        const foot = groundAt(shape, x, z).height;
+        if (seen.has(key) || foot > WATER_LEVEL) return [];
+        seen.add(key);
+        return [{ x, z, foot }];
+      }),
+    );
+  });
+}
+
+/** Pillars stand just inside the deck's edge (its posts are at 1.05). */
+const PILLAR_OFFSET = 0.9;

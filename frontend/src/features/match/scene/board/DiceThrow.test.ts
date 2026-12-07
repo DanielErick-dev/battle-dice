@@ -1,6 +1,7 @@
 import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { FACES, restingRotation } from "./DiceThrow";
+import { DEFAULT_TIMINGS } from "@/features/shared/config";
+import { FACES, restingRotation, THROW_SECONDS } from "./DiceThrow";
 
 describe("3D die faces", () => {
   it("pairs opposite faces so they add up to 7", () => {
@@ -15,5 +16,12 @@ describe("3D die faces", () => {
       const up = FACES[value]?.normal.clone().applyQuaternion(restingRotation(value, yaw));
       expect(up?.distanceTo(new Vector3(0, 1, 0))).toBeLessThan(1e-6);
     }
+  });
+});
+
+describe("the roll's timing", () => {
+  it("reveals the result as the die comes to rest, not long after", () => {
+    expect(DEFAULT_TIMINGS.diceRollMs).toBeGreaterThanOrEqual(THROW_SECONDS * 1000);
+    expect(DEFAULT_TIMINGS.diceRollMs).toBeLessThanOrEqual(THROW_SECONDS * 1000 + 100);
   });
 });

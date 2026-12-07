@@ -25,8 +25,8 @@ export function BlessingPicker({ title, count, onPick, onCancel }: BlessingPicke
           : current,
     );
   return (
-    <div className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-      <div className="hud-panel flex w-full max-w-md flex-col gap-3 p-4">
+    <div className="animate-in fade-in pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 duration-200">
+      <div className="hud-panel animate-in zoom-in-95 flex w-full max-w-md flex-col gap-3 p-4 duration-200">
         <div>
           <h2 className="text-lg font-black tracking-wide text-amber-200 uppercase">{title}</h2>
           <p className="text-xs text-zinc-300">Escolha {count} bênçãos do Céu: cada uma vem em dobro.</p>

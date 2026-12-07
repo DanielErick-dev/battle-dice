@@ -15,6 +15,7 @@ import { RestChair } from "@/features/characters/accessories/RestChair";
 import { TOKEN_EFFECTS } from "../effects";
 import type { TokenFx, TokenSignals } from "../effects/types";
 import { createHitTracker, flinchFor } from "./impact";
+import { FOOTFALL_SECONDS, stepFootfall } from "./footfall";
 import { advanceMotion, createTokenMotion, followTarget, runPace, smoothFollow, turnTowards } from "./motion";
 import { stepPose } from "./pose";
 import { bodyPose, idleSeed } from "./bodyPose";
@@ -38,6 +39,8 @@ interface PlayerTokenProps {
   nameTag?: { text: string; seat: number };
   /** Where the one their reaction answers stands (Themis points at whoever her verdict judges). */
   faceToward?: Vec3 | null;
+  /** A foot landing as it runs (for the footstep sound); left out where the figure is unseen. */
+  onFootfall?: () => void;
 }
 
 /** Name tag height in the effects' units (a figure stands 1.9 tall); figures sharing a tile stack theirs on screen. */
@@ -57,6 +60,7 @@ export function PlayerToken({
   wandTip,
   nameTag,
   faceToward = null,
+  onFootfall,
 }: PlayerTokenProps) {
   const { isTeleporting, isArriving, isDashing, isFuryAwake, isActive } = signals;
   // Tenzai floats through his Convergence like the Witch does.
@@ -106,6 +110,7 @@ export function PlayerToken({
   const wandOut = useRef(false);
   const stride = useRef(0);
   const shown = useRef(1);
+  const untilFootfall = useRef(FOOTFALL_SECONDS / 2);
 
   // Its live position, shared by reference: the crows read it to take off as it comes near.
   useEffect(() => {
@@ -176,6 +181,9 @@ export function PlayerToken({
     clip.current = pose.clip;
     animationSpeed.current = flinch.timeScale * (pose.clip === "run" ? pace.current : 1);
     stride.current = pose.clip === "run" && !pose.hidden ? pace.current * flinch.timeScale : 0;
+    const footfall = stepFootfall(untilFootfall.current, delta, stride.current);
+    untilFootfall.current = footfall.left;
+    if (footfall.fell) onFootfall?.();
     flash.current = flinch.flash < 0.01 ? 0 : flinch.flash;
     seated.current = pose.seated;
     seatTile.current = pose.seated ? (seatTile.current ?? player.position) : null;

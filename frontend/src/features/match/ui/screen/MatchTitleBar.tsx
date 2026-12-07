@@ -9,10 +9,20 @@ interface MatchTitleBarProps {
   audio: GameAudio;
   fullscreen: boolean;
   toggleFullscreen: () => void;
+  /** Every animation at 2× (see usePlaybackPace). */
+  doubleSpeed: boolean;
+  toggleSpeed: () => void;
 }
 
-/** The way back to the menu, the board's name and the sound and screen switches. */
-export function MatchTitleBar({ preset, audio, fullscreen, toggleFullscreen }: MatchTitleBarProps) {
+/** The way back to the menu, the board's name and the speed, sound and screen switches. */
+export function MatchTitleBar({
+  preset,
+  audio,
+  fullscreen,
+  toggleFullscreen,
+  doubleSpeed,
+  toggleSpeed,
+}: MatchTitleBarProps) {
   const { muted, toggleMuted, musicOn, toggleMusic } = audio;
   return (
     <div className="hud-panel pointer-events-auto flex flex-col gap-3 px-4 py-3">
@@ -36,6 +46,19 @@ export function MatchTitleBar({ preset, audio, fullscreen, toggleFullscreen }: M
           </div>
         </div>
         <div className="flex gap-1">
+          <button
+            type="button"
+            onClick={toggleSpeed}
+            aria-pressed={doubleSpeed}
+            aria-label={doubleSpeed ? "Velocidade normal" : "Animações em 2×"}
+            title={doubleSpeed ? "Voltar à velocidade normal" : "Animações em 2×"}
+            className={cn(
+              "grid h-9 min-w-9 place-items-center rounded-lg px-1.5 text-sm font-black tabular-nums transition-colors hover:bg-white/10",
+              doubleSpeed ? "bg-orange-600/25 text-orange-300 hover:text-orange-200" : "text-zinc-400 hover:text-white",
+            )}
+          >
+            2×
+          </button>
           <button
             type="button"
             onClick={toggleMusic}

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { rosterOf } from "@/features/characters";
+import { botThinkMs } from "./bots";
 import { createLocalMatch } from "./createLocalMatch";
 
 afterEach(() => vi.useRealTimers());
@@ -16,5 +17,17 @@ describe("computer players", () => {
     expect(match.store.getSnapshot()?.winnerId).not.toBeNull();
     stop();
     match.store.close();
+  });
+});
+
+describe("botThinkMs", () => {
+  it("thinks at the normal pace at 1× and never slower", () => {
+    expect(botThinkMs(1)).toBe(700);
+    expect(botThinkMs(0.5)).toBe(700);
+  });
+
+  it("hurries with the playback speed", () => {
+    expect(botThinkMs(2)).toBe(350);
+    expect(botThinkMs(6)).toBeCloseTo(700 / 6);
   });
 });

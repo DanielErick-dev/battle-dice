@@ -39,6 +39,10 @@ const FLOWER_CLUSTER: readonly [number, number, number][] = [
   [-0.35, 0.4, 0.6],
 ];
 
+/** Every this many pines gets something at its foot, and what it may be. */
+const WOODS_FLOOR_EVERY = 2;
+const WOODS_FLOOR = ["log", "glowcaps", "rocks_mossy", "glowcaps", "log"];
+
 /** Where round the island (radians, 0 = east, π/2 = towards the camera) the fishing boats lie at anchor. */
 const BOAT_ANGLES = [0.1, 0.55, 1.15, 1.95, 2.6, 3.05];
 
@@ -59,7 +63,7 @@ export function planCoast(
   shape: IslandShape,
   trail: readonly Vec3[],
   town: Settlements,
-  scatter: { bushes: readonly Spot[]; rocks: readonly Spot[] },
+  scatter: { bushes: readonly Spot[]; rocks: readonly Spot[]; trees: readonly Spot[] },
 ): { pieces: KitItem[] } {
   const random = seededRandom(83);
   const pieces: KitItem[] = [];
@@ -153,6 +157,19 @@ export function planCoast(
     add("bridge_woodRound", x, Math.min(bank, groundAt(shape, x - 3, z).height) - 0.1, z, 5, 0);
     break;
   }
+  // The woods' floor: under some pines away from the trail, a fallen log, a ring of glowing caps or mossy stones.
+  scatter.trees.forEach((tree, index) => {
+    if (index % WOODS_FLOOR_EVERY !== 0) return;
+    const angle = random() * Math.PI * 2;
+    const reach = 1.1 + random() * 0.8;
+    const [x, z] = [tree.x + Math.cos(angle) * reach, tree.z + Math.sin(angle) * reach];
+    const kind = pick(WOODS_FLOOR, random());
+    const size = NATURE_SCALE * (0.7 + random() * 0.4);
+    const { height, cover } = groundAt(shape, x, z);
+    if (trailNearest(shape, x, z).distance < TRAIL_EARTH + 1.5 || (cover !== "grass" && cover !== "meadow")) return;
+    if (town.blockers.some((blocker) => Math.hypot(blocker.x - x, blocker.z - z) < blocker.radius + 0.4)) return;
+    add(kind, x, height, z, kind === "glowcaps" ? size * 0.7 : size);
+  });
 
   return { pieces };
 }

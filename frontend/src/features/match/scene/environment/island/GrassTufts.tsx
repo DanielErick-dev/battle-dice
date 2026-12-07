@@ -25,6 +25,11 @@ const TIPS = [new Color("#4d6b45"), new Color("#6b7a44"), new Color("#3f5a3c")];
 const STRAW = [new Color("#8c7f4e"), new Color("#a3915a")];
 const DEAD = new Color("#5b4a33");
 const DEAD_SHARE = 0.1;
+/** Tall grass at the green's edges: blades per clump (fewer on low), how tall, and its paler, drier tips. */
+const TALL_BLADES = 6;
+const TALL_BLADES_LOW = 2;
+const TALL_HEIGHT = { least: 0.42, more: 0.3 };
+const TALL_TIPS = [new Color("#7b7a4a"), new Color("#5d6b40"), new Color("#8a7d52")];
 
 function bladeGeometry(segments: number): BufferGeometry {
   const positions: number[] = [];
@@ -57,14 +62,31 @@ const farBlade = bladeGeometry(1);
 const bladeMaterial = new MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: DoubleSide });
 
 /** Each tuft spot grown into a clump of blades swaying in the wind and parting where figures walk. */
-export function GrassTufts({ tufts }: { tufts: readonly Placed[] }) {
+export function GrassTufts({ tufts, edges }: { tufts: readonly Placed[]; edges: readonly Placed[] }) {
   const low = useContext(LowDetailContext);
-  const material = useWind(bladeMaterial, { sway: 0.3, height: 1, trodden: true });
+  const material = useWind(bladeMaterial, { sway: 0.3, height: 1, trodden: true, thinFar: true });
   const blades = useMemo(() => {
     const random = seededRandom(97);
-    const perTuft = low ? BLADES_LOW : BLADES;
     const tint = new Color();
-    return tufts.flatMap((tuft) => {
+    const tall = edges.flatMap((edge) =>
+      Array.from({ length: low ? TALL_BLADES_LOW : TALL_BLADES }, (): Placed => {
+        const angle = random() * Math.PI * 2;
+        const reach = Math.sqrt(random()) * SPREAD * 1.3 * edge.size;
+        tint.copy(ROOT).lerp(TALL_TIPS[Math.floor(random() * TALL_TIPS.length)]!, 0.8 + random() * 0.2);
+        return {
+          x: edge.x + Math.cos(angle) * reach,
+          y: edge.y,
+          z: edge.z + Math.sin(angle) * reach,
+          size: (TALL_HEIGHT.least + random() * TALL_HEIGHT.more) * Math.max(1, edge.size),
+          turn: random() * Math.PI * 2,
+          tilt: (random() - 0.5) * 0.45,
+          color: `#${tint.getHexString()}`,
+        };
+      }),
+    );
+    const short = tufts.flatMap((tuft) => {
+      // Fuller tufts (the meadows') grow more blades.
+      const perTuft = Math.max(1, Math.round((low ? BLADES_LOW : BLADES) * tuft.size));
       // How much of this tuft has dried out: none in most of the meadow, most of it in its straw patches.
       const dry = smoothstepBetween(0.58, 0.75, noise(tuft.x * 0.11 + 31, tuft.z * 0.11)) * 0.85;
       return Array.from({ length: perTuft }, (): Placed => {
@@ -90,6 +112,7 @@ export function GrassTufts({ tufts }: { tufts: readonly Placed[] }) {
         };
       });
     });
-  }, [tufts, low]);
+    return [...short, ...tall];
+  }, [tufts, edges, low]);
   return <Instances name="grama" geometry={blade} low={farBlade} material={material} items={blades} />;
 }

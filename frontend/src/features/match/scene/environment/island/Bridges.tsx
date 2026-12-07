@@ -2,7 +2,7 @@
 
 import { QuadraticBezierLine } from "@react-three/drei";
 import { useMemo } from "react";
-import { BoxGeometry, CylinderGeometry, MeshStandardMaterial } from "three";
+import { BoxGeometry, CylinderGeometry, MeshStandardMaterial, type Object3D } from "three";
 import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { Instances, type Placed } from "../shared/Instances";
 import type { BridgeSpan } from "./scatter";
@@ -12,12 +12,22 @@ const DECK_TOP = -0.16;
 const PLANKS_PER_STEP = 5;
 const plankGeometry = new BoxGeometry(2.1, 0.08, 0.36);
 const woodMaterial = new MeshStandardMaterial({ color: "#4a3626", roughness: 0.85, flatShading: true });
-const bridgePostGeometry = new CylinderGeometry(0.07, 0.08, 1.2, 6);
+const POST_LENGTH = 1.2;
+const bridgePostGeometry = new CylinderGeometry(0.07, 0.08, POST_LENGTH, 6);
+/** Pillars are posts stretched down to the stream bed, this much thicker. */
+const PILLAR_GIRTH = 1.7;
 const ropeMaterial = new MeshStandardMaterial({ color: "#7a6c58", roughness: 0.9 });
 
-/** Wooden planks under the stones where the trail crosses the stream, posts on each side and a rope rail between. */
-export function Bridges({ spans }: { spans: readonly BridgeSpan[] }) {
-  const { planks, posts, ropes } = useMemo(() => {
+/** Wooden planks under the stones where the trail crosses the stream, on pillars, posts each side and a rope rail. */
+export function Bridges({
+  spans,
+  pillars,
+}: {
+  spans: readonly BridgeSpan[];
+  /** Where pillars stand in the water and how deep their foot is (see bridgePillars). */
+  pillars: readonly { x: number; z: number; foot: number }[];
+}) {
+  const { planks, posts, ropes, stretch } = useMemo(() => {
     const planks: Placed[] = [];
     const posts: Placed[] = [];
     const ropes: { from: Vec3; to: Vec3 }[] = [];
@@ -49,12 +59,25 @@ export function Bridges({ spans }: { spans: readonly BridgeSpan[] }) {
         ropes.push({ from: [a[0], DECK_TOP + 0.5, a[2]], to: [b[0], DECK_TOP + 0.5, b[2]] });
       }
     });
-    return { planks, posts, ropes };
-  }, [spans]);
+    // Drawn with the posts (one draw), each stretched from its foot to the deck.
+    const stilts = pillars.map(({ x, z, foot }): Placed => ({
+      x,
+      y: (foot + DECK_TOP) / 2,
+      z,
+      size: (DECK_TOP - foot) / POST_LENGTH,
+      turn: 0,
+      tilt: 0,
+    }));
+    const stilted = new Set<Placed>(stilts);
+    const stretch = (place: Object3D, item: Placed) => {
+      if (stilted.has(item)) place.scale.set(PILLAR_GIRTH, item.size, PILLAR_GIRTH);
+    };
+    return { planks, posts: [...posts, ...stilts], ropes, stretch };
+  }, [spans, pillars]);
   return (
     <group>
       <Instances geometry={plankGeometry} material={woodMaterial} items={planks} shadows />
-      <Instances geometry={bridgePostGeometry} material={woodMaterial} items={posts} shadows />
+      <Instances geometry={bridgePostGeometry} material={woodMaterial} items={posts} shape={stretch} shadows />
       {ropes.map(({ from, to }, index) => (
         <QuadraticBezierLine
           key={index}

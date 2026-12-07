@@ -1,6 +1,7 @@
 import type { CardChoice } from "@/game/domain/cards/choice";
 import type { GameClient, GameUpdate } from "@/game/application/gameClient";
 import type { CardId } from "@/game/domain/cards/catalog";
+import type { AbilityId } from "@/game/domain/abilities/ability";
 import type { GameErrorCode } from "@/game/domain/core/errors";
 import type { Clause } from "@/game/domain/characters/scribe/types";
 import type { GameCommand } from "@/game/domain/core/commands";
@@ -90,6 +91,29 @@ const ERROR_MESSAGES: Record<GameErrorCode, string> = {
   NO_HEAVEN_AHEAD: "Não há casa do Céu à frente.",
 };
 
+/** How fast playback runs (see setPace); the scene's clock follows playbackRate so 3D and timers stay together. */
+export interface PlaybackPace {
+  /** Every animation runs this many times faster (the HUD's 2×). */
+  speed: number;
+  /** An ability whose animation is fast-forwarded, already seen by this player. */
+  skips: (ability: AbilityId) => boolean;
+  /** Told as an ability's animation starts playing at its own pace. */
+  onWatched: (ability: AbilityId) => void;
+}
+
+const NORMAL_PACE: PlaybackPace = { speed: 1, skips: () => false, onWatched: () => {} };
+
+/** A skipped animation still plays, this many times faster, so every effect reaches its end state. */
+export const SKIP_RATE = 6;
+
+interface QueuedStep {
+  step: PlaybackStep;
+  /** Which update it belongs to: a skip fast-forwards that whole update. */
+  update: number;
+  /** The ability the update plays out, if any. */
+  ability: AbilityId | null;
+}
+
 export interface MatchStoreOptions {
   /** A spectator's snapshot has no seat either, so null alone can't tell it from hot-seat. */
   spectator?: boolean;
@@ -107,8 +131,13 @@ export class MatchStore {
   /** Bumped on close, so a connect that resolves after it is dropped (React StrictMode mounts twice). */
   private session = 0;
   private unsubscribe: (() => void) | null = null;
-  private queue: PlaybackStep[] = [];
+  private queue: QueuedStep[] = [];
   private timer: ReturnType<typeof setTimeout> | null = null;
+  private pace: PlaybackPace = NORMAL_PACE;
+  private updates = 0;
+  private skipped = new Set<number>();
+  /** The step on screen now: its update, and when its wait ends (real ms), to reschedule it on a skip. */
+  private current: { queued: QueuedStep; endsAt: number; rate: number } | null = null;
   private readonly listeners = new Set<() => void>();
   /** Only watches (the party TV): sends no commands and shows no controls (see viewerControls). */
   readonly spectator: boolean;
@@ -120,6 +149,40 @@ export class MatchStore {
   ) {
     this.spectator = spectator;
   }
+
+  /** Speed-up and skipping, as the player set them; a change applies from the next step. */
+  setPace = (pace: PlaybackPace): void => {
+    this.pace = pace;
+  };
+
+  /** The chosen playback speed (the HUD's 2×), also while idle: the computer players think faster with it. */
+  get paceSpeed(): number {
+    return this.pace.speed;
+  }
+
+  /** How many times faster than normal the step on screen plays (1 while idle). */
+  get playbackRate(): number {
+    return this.current ? this.current.rate : 1;
+  }
+
+  /** An ability's animation is playing at its own pace and may be skipped. */
+  get canSkip(): boolean {
+    const queued = this.current?.queued;
+    return !!queued && queued.ability !== null && !this.skipped.has(queued.update);
+  }
+
+  /** Fast-forwards the rest of the ability animation on screen. */
+  skipAnimation = (): void => {
+    const current = this.current;
+    if (!current || !this.canSkip || this.timer === null || !this.view) return;
+    this.skipped.add(current.queued.update);
+    const rate = this.rateOf(current.queued);
+    const left = Math.max(0, current.endsAt - Date.now()) * (current.rate / rate);
+    clearTimeout(this.timer);
+    this.current = { ...current, endsAt: Date.now() + left, rate };
+    this.timer = setTimeout(this.runNextStep, left);
+    this.setView({ ...this.view });
+  };
 
   /** Joins the match; resolves once the snapshot is on screen. */
   open = async (): Promise<void> => {
@@ -308,29 +371,47 @@ export class MatchStore {
     // A repeat or an update the snapshot already covers; a gap is fine, the last step syncs to the full state.
     if (seq <= this.seq) return;
     this.seq = seq;
-    this.queue.push(...updateSteps(events, state, this.timings), {
-      apply: (view) => ({ ...view, stats: tallyStats(view.stats, events) }),
-      durationMs: 0,
-    });
+    const update = ++this.updates;
+    const ability = events.find((event) => event.type === "abilityUsed")?.ability ?? null;
+    if (ability !== null) {
+      if (this.pace.skips(ability)) this.skipped.add(update);
+      else this.pace.onWatched(ability);
+    }
+    const steps = [
+      ...updateSteps(events, state, this.timings),
+      { apply: (view: MatchView) => ({ ...view, stats: tallyStats(view.stats, events) }), durationMs: 0 },
+    ];
+    this.queue.push(...steps.map((step) => ({ step, update, ability })));
     if (this.timer === null) this.runNextStep();
   };
 
+  private rateOf({ update }: QueuedStep): number {
+    return this.skipped.has(update) ? Math.max(SKIP_RATE, this.pace.speed) : this.pace.speed;
+  }
+
   private runNextStep = (): void => {
     if (!this.view) return;
-    const step = this.queue.shift();
-    if (!step) {
+    const queued = this.queue.shift();
+    if (!queued) {
       this.timer = null;
+      this.current = null;
+      this.skipped.clear();
       this.setView({ ...this.view, isAnimating: false });
       return;
     }
-    this.setView(step.apply({ ...this.view, isAnimating: true }));
-    this.timer = setTimeout(this.runNextStep, step.durationMs);
+    const rate = this.rateOf(queued);
+    const wait = queued.step.durationMs / rate;
+    this.current = { queued, endsAt: Date.now() + wait, rate };
+    this.setView(queued.step.apply({ ...this.view, isAnimating: true }));
+    this.timer = setTimeout(this.runNextStep, wait);
   };
 
   private stopPlayback(): void {
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = null;
+    this.current = null;
     this.queue = [];
+    this.skipped.clear();
   }
 
   private setView(view: MatchView): void {

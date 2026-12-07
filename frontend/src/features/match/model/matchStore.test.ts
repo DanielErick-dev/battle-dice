@@ -14,7 +14,7 @@ import { loadedDice } from "@/game/domain/testing";
 import { createGame } from "@/game/domain/core/engine";
 import type { CardInstance, GameState } from "@/game/domain/types";
 import { DEFAULT_TIMINGS } from "@/features/shared/config";
-import { MatchStore } from "./matchStore";
+import { MatchStore, SKIP_RATE } from "./matchStore";
 import { itemAt } from "@/features/shared/collections/items";
 
 const PLAYERS = [
@@ -343,6 +343,54 @@ describe("MatchStore", () => {
       vi.runAllTimers();
       store.rollDice();
       expect(client.sent).toEqual([{ type: "rollDice", playerId: "p2" }]);
+    });
+
+    describe("pace", () => {
+      const used = { type: "abilityUsed", playerId: "p1", ability: "levitation" } as const;
+      const pace = (speed: number, seen = false) => {
+        const watched: string[] = [];
+        return { watched, pace: { speed, skips: () => seen, onWatched: (id: string) => watched.push(id) } };
+      };
+
+      it("runs every step faster at 2×, and the scene's rate follows", async () => {
+        const { client, store } = await joined();
+        store.setPace(pace(2).pace);
+
+        client.emit({ seq: 1, state: at(5), events: [used] });
+        expect(store.playbackRate).toBe(2);
+        vi.advanceTimersByTime(DEFAULT_TIMINGS.noticeMs / 2);
+        vi.runOnlyPendingTimers();
+        expect(positionOf(store, "p1")).toBe(5);
+        vi.runAllTimers();
+        expect(store.playbackRate).toBe(1);
+      });
+
+      it("fast-forwards an ability already seen, and remembers one watched", async () => {
+        const { client, store } = await joined();
+        const first = pace(1);
+        store.setPace(first.pace);
+        client.emit({ seq: 1, state: at(5), events: [used] });
+        expect(first.watched).toEqual(["levitation"]);
+        expect(store.canSkip).toBe(true);
+        vi.runAllTimers();
+
+        store.setPace(pace(1, true).pace);
+        client.emit({ seq: 2, state: at(6), events: [used] });
+        expect(store.playbackRate).toBe(SKIP_RATE);
+        expect(store.canSkip).toBe(false);
+        vi.advanceTimersByTime(Math.ceil(DEFAULT_TIMINGS.noticeMs / SKIP_RATE) + 1);
+        expect(positionOf(store, "p1")).toBe(6);
+      });
+
+      it("skips the rest of an ability on request", async () => {
+        const { client, store } = await joined();
+        client.emit({ seq: 1, state: at(5), events: [used] });
+        vi.advanceTimersByTime(DEFAULT_TIMINGS.noticeMs / 2);
+        store.skipAnimation();
+        expect(store.playbackRate).toBe(SKIP_RATE);
+        vi.advanceTimersByTime(Math.ceil(DEFAULT_TIMINGS.noticeMs / 2 / SKIP_RATE) + 1);
+        expect(positionOf(store, "p1")).toBe(5);
+      });
     });
 
     it("a pinned seat's hourglass never forfeits someone else's turn", async () => {

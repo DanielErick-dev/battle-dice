@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
+import { DataTexture, LinearFilter, RedFormat, UnsignedByteType } from "three";
+import { atmosphere } from "../../atmosphere/atmosphereState";
+import { mistPockets } from "./mistPockets";
 import { tileSlab, type Vec3 } from "@/features/shared/board/boardLayout";
 import { lampGlow, paintLampPools } from "../shared/lampGlow";
 import { paintGroundContact, type ContactSpot } from "../shared/groundContact";
@@ -60,4 +63,20 @@ export function useGroundContact(shape: IslandShape, trail: readonly Vec3[], spo
       map.dispose();
     };
   }, [shape, trail, spots]);
+}
+
+/** Lets the low mist pool in the island's hollows and over its stream (see mistPockets) while the island is shown. */
+export function useMistPockets(shape: IslandShape) {
+  useEffect(() => {
+    const { cells, size, bounds } = mistPockets(shape);
+    const map = new DataTexture(cells, size, size, RedFormat, UnsignedByteType);
+    map.magFilter = map.minFilter = LinearFilter;
+    map.needsUpdate = true;
+    atmosphere.pocketMap = map;
+    atmosphere.pocketBounds.set(...bounds);
+    return () => {
+      atmosphere.pocketMap = null;
+      map.dispose();
+    };
+  }, [shape]);
 }

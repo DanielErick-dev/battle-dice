@@ -5,7 +5,7 @@ import { createGame } from "@/game/domain/core/engine";
 import type { GameEvent } from "@/game/domain/core/events";
 import { DEFAULT_TIMINGS } from "@/features/shared/config";
 import { cardsLeftThisTurn, createInitialView, type MatchView } from "./matchView";
-import { eventToSteps } from "./playback";
+import { eventToSteps, updateSteps } from "./playback";
 import { itemAt } from "@/features/shared/collections/items";
 
 const initial = () => createInitialView(createGame(CLASSIC_BOARD, [{ id: "p1", name: "Aria" }], { seed: 1 }));
@@ -253,5 +253,22 @@ describe("playback of rule events", () => {
     const doubled: MatchView = { ...initial(), abilityInUse: "doubleCast" };
     expect(cardsLeftThisTurn(doubled)).toBe(2);
     expect(cardsLeftThisTurn({ ...doubled, cardsPlayedThisTurn: 1 })).toBe(1);
+  });
+});
+
+describe("turn pacing", () => {
+  const game = createGame(CLASSIC_BOARD, [{ id: "p1", name: "Aria" }], { seed: 1 });
+  const durations = (events: GameEvent[]) => updateSteps(events, game, DEFAULT_TIMINGS).map((step) => step.durationMs);
+  const walk: GameEvent = { type: "playerMoved", playerId: "p1", path: [2, 3] };
+  const handOn: GameEvent = { type: "turnChanged", playerId: "p1" };
+
+  it("hands the turn on sooner straight after a plain walk", () => {
+    expect(durations([walk, handOn])).toContain(DEFAULT_TIMINGS.settledHandoffMs);
+    expect(durations([walk, handOn])).not.toContain(DEFAULT_TIMINGS.turnHandoffMs);
+  });
+
+  it("keeps the full beat after anything else", () => {
+    const notice: GameEvent = { type: "extraTurnGranted", playerId: "p1", tile: 3 };
+    expect(durations([walk, notice, handOn])).toContain(DEFAULT_TIMINGS.turnHandoffMs);
   });
 });

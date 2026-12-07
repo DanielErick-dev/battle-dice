@@ -1,6 +1,5 @@
 "use client";
 
-import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { Color, type Group, type InstancedMesh, MeshStandardMaterial, Object3D, SphereGeometry } from "three";
@@ -17,6 +16,12 @@ const LAMP_AT = { x: -0.09, y: 0.72 };
 const lampGeometry = new SphereGeometry(0.1, 12, 8);
 const LAMP_GLOW = new Color("#fbbf24").multiplyScalar(2.2);
 const lampMaterial = new MeshStandardMaterial({ color: "#fff1c1", emissive: LAMP_GLOW.clone(), toneMapped: false });
+
+/** Where a post's lamp hangs in the world (as Lanterns places it). */
+export function lampPosition({ at: [x, y, z], turn }: { at: Vec3; turn: number }): Vec3 {
+  const reach = POST_HEIGHT * LAMP_AT.x;
+  return [x + Math.cos(turn) * reach, y + POST_HEIGHT * LAMP_AT.y, z - Math.sin(turn) * reach];
+}
 
 /** Posts in one draw and lamps in another; their ground light is a painted lamp pool (lampGlow), not real lights. */
 export function Lanterns({ spots }: { spots: readonly { at: Vec3; turn: number }[] }) {
@@ -73,7 +78,7 @@ export function Benches({ spots }: { spots: readonly { at: Vec3; turn: number }[
   return <Instances name="bancos" geometry={bench.geometry} material={bench.material} items={items} shadows />;
 }
 
-/** A swapped kit piece (see MESHY_SWAPS); a campfire also crackles with sparks, a boat rocks on the swell. */
+/** A swapped kit piece (see MESHY_SWAPS); a boat rocks on the swell (campfires' embers: see Island's Embers). */
 export function SwappedPiece({ item }: { item: { piece: string; x: number; y: number; z: number; turn: number } }) {
   const swap = MESHY_SWAPS[item.piece];
   if (!swap) return null;
@@ -81,9 +86,6 @@ export function SwappedPiece({ item }: { item: { piece: string; x: number; y: nu
   return (
     <group position={[item.x, item.y, item.z]} rotation-y={item.turn}>
       {item.piece === "boat-row-small" ? <Rocking phase={item.x}>{mesh}</Rocking> : mesh}
-      {item.piece === "campfire_logs" && (
-        <Sparkles count={18} scale={[1.2, 2.2, 1.2]} position-y={1.4} size={5} speed={1.6} color="#ffb347" />
-      )}
     </group>
   );
 }

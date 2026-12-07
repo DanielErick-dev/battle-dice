@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import {
   AnimationMixer,
+  type AnimationClip,
   Box3,
   Color,
   LoopOnce,
@@ -69,7 +70,12 @@ export function CharacterModel({
   const actionFor = (name: CharacterClip): AnimationAction | undefined => {
     const animation = clips.get(name);
     if (!animation) return undefined;
-    const action = mixer.clipAction(animation);
+    let action = mixer.clipAction(animation);
+    // Restarting a one-shot still fading out would yank its pose back to frame 0 (or drop it to the bind pose).
+    if (CLIP_PLAYBACK[name].once && fading(action)) {
+      const other = mixer.clipAction(twinOf(animation));
+      if (!fading(other) || other.getEffectiveWeight() < action.getEffectiveWeight()) action = other;
+    }
     if (CLIP_PLAYBACK[name].once) {
       action.setLoop(LoopOnce, 1);
       action.clampWhenFinished = true;
@@ -138,6 +144,23 @@ export function CharacterModel({
 }
 
 const FLASH = new Color(1.6, 1.6, 1.6);
+
+/** A second copy of each one-shot, for playing it again while the first is still fading out (actions are per figure). */
+const TWINS = new WeakMap<AnimationClip, AnimationClip>();
+
+function twinOf(clip: AnimationClip): AnimationClip {
+  let twin = TWINS.get(clip);
+  if (!twin) {
+    twin = clip.clone();
+    TWINS.set(clip, twin);
+  }
+  return twin;
+}
+
+/** Still showing on the figure: scheduled in the mixer with some weight left (a clamped one-shot counts). */
+function fading(action: AnimationAction): boolean {
+  return action.isScheduled() && action.getEffectiveWeight() > 0.01;
+}
 
 /** The figure's lit materials with their own glow, to flash and put back. */
 function flashable(figure: Object3D) {

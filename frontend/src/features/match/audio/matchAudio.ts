@@ -5,6 +5,8 @@ import type { MatchSounds } from "./soundEffects";
 interface ViewSource {
   subscribe: (listener: () => void) => () => void;
   getSnapshot: () => MatchView | null;
+  /** How many times faster the playback runs (2×, a skip): sounds timed into an animation come that much sooner. */
+  readonly playbackRate?: number;
 }
 
 /** Plays sounds by diffing consecutive views: driven by the view, not game events, so it stays in sync with the animation. */
@@ -13,12 +15,12 @@ export function connectMatchAudio(source: ViewSource, sounds: MatchSounds): () =
 
   return source.subscribe(() => {
     const next = source.getSnapshot();
-    if (previous && next && next !== previous) playTransition(previous, next, sounds);
+    if (previous && next && next !== previous) playTransition(previous, next, sounds, source.playbackRate ?? 1);
     previous = next;
   });
 }
 
-const EFFECT_SOUNDS: Record<TileEffectKind, (sounds: MatchSounds, effect: TileEffectView) => void> = {
+const EFFECT_SOUNDS: Record<TileEffectKind, (sounds: MatchSounds, effect: TileEffectView, rate: number) => void> = {
   portal: (sounds) => sounds.portal(),
   trap: (sounds) => sounds.trap(),
   hiddenTrap: (sounds) => sounds.trap(),
@@ -39,9 +41,9 @@ const EFFECT_SOUNDS: Record<TileEffectKind, (sounds: MatchSounds, effect: TileEf
   blessing: (sounds) => sounds.bonus(),
   teleport: (sounds) => sounds.portal(),
   abilityReady: (sounds) => sounds.bonus(),
-  abilityUsed: (sounds, effect) => {
+  abilityUsed: (sounds, effect, rate) => {
     sounds.powerUp();
-    if (effect.ability) sounds.abilityVoice(effect.ability.id);
+    if (effect.ability) sounds.abilityVoice(effect.ability.id, rate);
   },
   levitated: (sounds) => sounds.shieldBlock(),
   cleansed: (sounds) => sounds.portal(),
@@ -53,8 +55,8 @@ const EFFECT_SOUNDS: Record<TileEffectKind, (sounds: MatchSounds, effect: TileEf
   heavenBarred: (sounds) => sounds.penalty(),
   dragged: (sounds) => sounds.realmGate("infernal"),
   // Reactive, so no abilityUsed carries her line: the verdict itself does.
-  verdict: (sounds) => {
-    sounds.abilityVoice("silentVerdict");
+  verdict: (sounds, _effect, rate) => {
+    sounds.abilityVoice("silentVerdict", rate);
     sounds.shieldBlock();
     sounds.thunder(0.9);
   },
@@ -166,25 +168,26 @@ const EFFECT_SOUNDS: Record<TileEffectKind, (sounds: MatchSounds, effect: TileEf
   hellGate: (sounds) => sounds.realmGate("infernal"),
 };
 
-function playTransition(previous: MatchView, next: MatchView, sounds: MatchSounds): void {
+function playTransition(previous: MatchView, next: MatchView, sounds: MatchSounds, rate: number): void {
   // Die impacts come from the 3D throw itself (see DiceThrow), in sync with each bounce.
   if (!previous.isRolling && next.isRolling) sounds.diceShake();
   if (next.poweredPlayerId !== null && next.poweredPlayerId !== previous.poweredPlayerId) sounds.powerUp();
 
   // Dormant Fury: a whine and thunder as the dash starts, thunder again on arrival.
   if (next.fx.dash && next.fx.dash.id !== previous.fx.dash?.id) {
-    sounds.electricRush(DEFAULT_TIMINGS.dashLaunchMs / 1000);
-    sounds.thunder(DEFAULT_TIMINGS.dashLaunchMs / 1000);
+    sounds.electricRush(DEFAULT_TIMINGS.dashLaunchMs / 1000 / rate);
+    sounds.thunder(DEFAULT_TIMINGS.dashLaunchMs / 1000 / rate);
   }
   if (next.fx.dash?.arrived && !previous.fx.dash?.arrived) sounds.thunder();
   if (next.fx.drag && next.fx.drag.id !== previous.fx.drag?.id) sounds.hellGrasp();
   if (next.fx.volley && next.fx.volley.id !== previous.fx.volley?.id)
-    sounds.arrowVolley(DEFAULT_TIMINGS.arrowVolleyMs / 1000);
-  if (next.effect && next.effect !== previous.effect) EFFECT_SOUNDS[next.effect.kind](sounds, next.effect);
-  if (next.fx.cast && next.fx.cast.id !== previous.fx.cast?.id) sounds.cardCast(next.fx.cast.card.cardId);
+    sounds.arrowVolley(DEFAULT_TIMINGS.arrowVolleyMs / 1000 / rate);
+  if (next.effect && next.effect !== previous.effect) EFFECT_SOUNDS[next.effect.kind](sounds, next.effect, rate);
+  if (next.fx.cast && next.fx.cast.id !== previous.fx.cast?.id) sounds.cardCast(next.fx.cast.card.cardId, rate);
   if (next.fx.drawing && next.fx.drawing.id !== previous.fx.drawing?.id) sounds.cardFlip();
   if (next.lastDrawnUid !== null && next.lastDrawnUid !== previous.lastDrawnUid) sounds.cardDraw();
 
+  // Footsteps come from the running figures themselves (see PlayerToken), on each foot as it lands: only leaps here.
   for (const player of next.players) {
     // A lightning dash is heard as thunder, not steps.
     if (next.fx.dash?.playerId === player.id && !next.fx.dash.arrived) continue;
@@ -200,7 +203,6 @@ function playTransition(previous: MatchView, next: MatchView, sounds: MatchSound
       effect.playerId === player.id &&
       effect.to === player.position;
     if (isTeleport || Math.abs(player.position - before.position) > 1) sounds.leap();
-    else sounds.step();
   }
 
   if (previous.winnerId === null && next.winnerId !== null) sounds.win();

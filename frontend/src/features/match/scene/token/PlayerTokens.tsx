@@ -22,10 +22,12 @@ interface PlayerTokensProps {
   hiddenIds: ReadonlySet<PlayerId>;
   /** Where each figure's wand tip is, written by the figure and read by the effects. */
   wandTips: ReadonlyMap<PlayerId, Vector3>;
+  /** A running figure's foot landing (see PlayerToken). */
+  onFootfall?: () => void;
 }
 
 /** Every player's figure, and the Warden's Hollow Clone on his own screen. */
-export function PlayerTokens({ view, board, layout, seerId, hiddenIds, wandTips }: PlayerTokensProps) {
+export function PlayerTokens({ view, board, layout, seerId, hiddenIds, wandTips, onFootfall }: PlayerTokensProps) {
   return (
     <>
       {/* Each token apart: a chair or prop loading the first time it's needed hides only that figure. */}
@@ -55,6 +57,8 @@ export function PlayerTokens({ view, board, layout, seerId, hiddenIds, wandTips 
               signals={tokenSignals(view, player)}
               wandTip={wandTips.get(player.id)}
               faceToward={judgedBy(view, layout, player.id)}
+              // An unseen Warden's steps would give him away.
+              onFootfall={hiddenIds.has(player.id) ? undefined : onFootfall}
             />
           </group>
         </Suspense>
@@ -73,6 +77,7 @@ export function PlayerTokens({ view, board, layout, seerId, hiddenIds, wandTips 
               target={tokenTarget(decoy, view, board, layout)}
               pathDirection={pathDirection(board, layout, decoy.position)}
               signals={tokenSignals(view, decoy)}
+              onFootfall={onFootfall}
             />
           </Suspense>
         );

@@ -7,7 +7,7 @@ import { ElectricField } from "@/features/characters/monk/ElectricField";
 import { EFFECT_SCALE, FIGURE_HEIGHT } from "@/features/characters/core/figure";
 import { LightningDash } from "@/features/characters/monk/LightningDash";
 import { LimbLightning } from "@/features/characters/monk/LimbLightning";
-import { Delayed, SwordImpact } from "../vfx/TrapSmash";
+import { SwordImpact } from "../vfx/TrapSmash";
 import type { BoardFx, TokenFx } from "./types";
 
 /** Crackles round the figure while the fury waits for the roll. */
@@ -16,16 +16,14 @@ export function FuryField({ token }: { token: TokenFx }) {
 }
 
 /** The shockwave as the feet touch the ground out of a dash. */
+/** Pooled: replayed on each landing. */
 export function DashLanding({ token }: { token: TokenFx }) {
+  const delay = token.character?.landImpactSeconds ?? 0;
   return (
-    token.landing !== null && (
-      <group scale={EFFECT_SCALE}>
-        <Delayed key={token.landing} seconds={token.character?.landImpactSeconds ?? 0}>
-          <AbilityBurst color={token.color} />
-          <SwordImpact color={token.color} />
-        </Delayed>
-      </group>
-    )
+    <group scale={EFFECT_SCALE}>
+      <AbilityBurst trigger={token.landing} delay={delay} color={token.color} />
+      <SwordImpact trigger={token.landing} delay={delay} color={token.color} />
+    </group>
   );
 }
 

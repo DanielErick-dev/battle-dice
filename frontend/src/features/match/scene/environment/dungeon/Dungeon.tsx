@@ -8,6 +8,7 @@ import { Flames } from "../shared/Flames";
 import { KitPieces } from "../shared/KitPieces";
 import { TrailRoad } from "../shared/TrailRoad";
 import { TRAIL_GROUND } from "../shared/trailPlan";
+import { useFloorMaps } from "../shared/floorMaps";
 import { planDungeon } from "./plan";
 import { paintFlagstoneRoad, paintHallFloor } from "./textures";
 
@@ -19,6 +20,11 @@ export function Dungeon({ trail }: { trail: readonly Vec3[] }) {
   const { minX, maxX, minZ, maxZ } = plan.bounds;
   const [width, depth] = [maxX - minX, maxZ - minZ];
   const [x, z] = [(minX + maxX) / 2, (minZ + maxZ) / 2];
+  const floor = useMemo(
+    () => ({ minX: minX - 4, minZ: minZ - 4, width: width + 8, depth: depth + 8 }),
+    [minX, minZ, width, depth],
+  );
+  useFloorMaps(floor, plan.flames, plan.footprints);
 
   return (
     <group>
@@ -33,6 +39,7 @@ export function Dungeon({ trail }: { trail: readonly Vec3[] }) {
         seed={5}
         color="#7a7682"
         roughness={0.9}
+        relief={2}
       />
       <TrailRoad trail={trail} heightAt={() => TRAIL_GROUND} paint={paintFlagstoneRoad} />
       <KitPieces kit="dungeon" items={plan.pieces} />

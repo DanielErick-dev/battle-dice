@@ -7,10 +7,11 @@ import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { glowColor } from "@/features/characters/shared/glowColor";
 import { useDisposables } from "@/features/characters/shared/disposal";
 import { useSoftDisc } from "@/features/characters/shared/softDisc";
+import { Embers } from "./Embers";
 
 const FLAME = glowColor("#ffae4a", 2.2);
 
-/** Torch, candle and fire-basket flames: soft glows flickering out of step, bright enough to bloom. */
+/** Torch, candle and fire-basket flames: soft glows flickering out of step, bright enough to bloom, shedding embers. */
 export function Flames({ flames }: { flames: readonly Vec3[] }) {
   const disc = useSoftDisc();
   const materials = useMemo(
@@ -40,14 +41,19 @@ export function Flames({ flames }: { flames: readonly Vec3[] }) {
       material.opacity = 0.7 + 0.2 * Math.sin(t * 17 + index * 2.3);
     });
   });
-  return flames.map((position, index) => (
-    <sprite
-      key={index}
-      ref={(sprite) => {
-        sprites.current[index] = sprite;
-      }}
-      position={position}
-      material={materials[index]}
-    />
-  ));
+  return (
+    <>
+      {flames.map((position, index) => (
+        <sprite
+          key={index}
+          ref={(sprite) => {
+            sprites.current[index] = sprite;
+          }}
+          position={position}
+          material={materials[index]}
+        />
+      ))}
+      <Embers fires={flames} />
+    </>
+  );
 }

@@ -24,7 +24,7 @@ const BOUNCES = [
 ] as const;
 /** Hop height that would hit as hard as the initial drop, to scale impact strength. */
 const DROP_HEIGHT_EQUIVALENT = 0.8;
-const THROW_SECONDS = BOUNCES.reduce((sum, bounce) => sum + bounce.duration, 0);
+export const THROW_SECONDS = BOUNCES.reduce((sum, bounce) => sum + bounce.duration, 0);
 /** How long the die rests showing its value before shrinking away. */
 const REST_SECONDS = 2.2;
 const VANISH_SECONDS = 0.3;

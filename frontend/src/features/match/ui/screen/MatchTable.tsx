@@ -28,7 +28,7 @@ import { PlayersPanel } from "../hud/PlayersPanel";
 import { BattleLog } from "../hud/BattleLog";
 import { TilePicking } from "../hud/TilePicking";
 import { CameraControls } from "./CameraControls";
-import { modelsOf } from "./characterAssets";
+import { firstFrameFiles } from "./characterAssets";
 import { HandColumn } from "./HandColumn";
 import { MatchTitleBar } from "./MatchTitleBar";
 import { PendingPrompts } from "./PendingPrompts";
@@ -36,6 +36,9 @@ import { useAbilityUse } from "./useAbilityUse";
 import { useCameraChoice } from "./useCameraChoice";
 import { useMatchClock } from "./useMatchClock";
 import { useSceneCurtain } from "./useSceneCurtain";
+import { usePlaybackPace } from "./usePlaybackPace";
+import { SkipButton } from "./SkipButton";
+import { PlaybackRate } from "./PlaybackRate";
 
 const BoardScene = dynamic(() => import("../../scene/BoardScene"), {
   ssr: false,
@@ -81,11 +84,13 @@ export function MatchTable({
   children,
 }: MatchTableProps) {
   const quality = usePreference(preferences.effectsQuality);
+  const { doubleSpeed, toggleSpeed } = usePlaybackPace(store);
+  const rate = view.isAnimating ? store.playbackRate : 1;
   const { sounds } = audio;
   const { fullscreen, toggle: toggleFullscreen } = useFullscreen();
   const canFollow = isLargeBoard(preset);
   const { framing, pickFraming, freeLook, onFreeLook, follow } = useCameraChoice(view.activePlayerId);
-  const models = useMemo(() => [...new Set(roster.flatMap(({ character }) => modelsOf(character)))], [roster]);
+  const models = useMemo(() => [...new Set(roster.flatMap(({ character }) => firstFrameFiles(character)))], [roster]);
   const { ready, onReady, tips } = useSceneCurtain(view.players, audio.setLive, onSceneReady);
   const nameOf = (id: string | null) => view.players.find((player) => player.id === id)?.name ?? null;
   const activePlayer = activePlayerOf(view);
@@ -132,6 +137,7 @@ export function MatchTable({
           hiddenIds={hiddenIds}
           cameraFraming={canFollow ? framing : "board"}
           onDiceImpact={sounds.diceLand}
+          onFootfall={sounds.step}
           quality={quality}
           viewerId={controls.viewerId}
           models={models}
@@ -139,12 +145,20 @@ export function MatchTable({
           freeLook={freeLook}
           onFreeLook={onFreeLook}
           picking={picking}
+          timeScale={rate}
         />
       </div>
 
       <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between p-4 sm:p-6">
         <header className="hud-scroll flex max-h-[calc(100%-5.5rem)] min-h-0 flex-col items-start gap-3 overflow-y-auto">
-          <MatchTitleBar preset={preset} audio={audio} fullscreen={fullscreen} toggleFullscreen={toggleFullscreen} />
+          <MatchTitleBar
+            preset={preset}
+            audio={audio}
+            fullscreen={fullscreen}
+            toggleFullscreen={toggleFullscreen}
+            doubleSpeed={doubleSpeed}
+            toggleSpeed={toggleSpeed}
+          />
           {/* A pinned seat sees no sand on someone else's turn: only the active screen counts down. */}
           {hourglass && view.winnerId === null && controls.ownsTurn && (
             <HourglassPanel
@@ -179,7 +193,9 @@ export function MatchTable({
 
         {/* Pinned a third of the way down, clear of the dice panel: in the flow, the tall players panel pushed it to the bottom. */}
         <div className="absolute inset-x-0 top-[30%] z-30 flex justify-center px-4">
-          <EffectBanner effect={shown.effect} winnerName={nameOf(view.winnerId)} nameOf={nameOf} />
+          <PlaybackRate rate={rate}>
+            <EffectBanner effect={shown.effect} winnerName={nameOf(view.winnerId)} nameOf={nameOf} />
+          </PlaybackRate>
         </div>
 
         <HandColumn
@@ -203,7 +219,8 @@ export function MatchTable({
             onPickFraming={pickFraming}
             onFollow={follow}
           />
-          <div className="pointer-events-auto w-full max-w-sm">
+          <div className="pointer-events-auto relative w-full max-w-sm">
+            {store.canSkip && <SkipButton onSkip={store.skipAnimation} />}
             <DicePanel
               activePlayerName={nameOf(view.activePlayerId) ?? ""}
               waitingName={nameOf(controls.waitingFor)}
@@ -229,9 +246,11 @@ export function MatchTable({
           onReplay={onReplay}
         />
       )}
-      <CastOverlay cast={view.fx.cast} />
-      <DrawOverlay drawing={view.fx.drawing} />
-      <FusionOverlay fusing={view.fx.fusing} />
+      <PlaybackRate rate={rate}>
+        <CastOverlay cast={view.fx.cast} />
+        <DrawOverlay drawing={view.fx.drawing} />
+        <FusionOverlay fusing={view.fx.fusing} />
+      </PlaybackRate>
       {choosing && abilityCtx && canFire && AbilityPicker && <AbilityPicker ctx={abilityCtx} />}
       {placement && (
         <TilePicking

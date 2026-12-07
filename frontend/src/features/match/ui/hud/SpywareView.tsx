@@ -34,11 +34,11 @@ export function SpywareView({ player, players }: SpywareViewProps) {
       {watched &&
         createPortal(
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+            className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 duration-200"
             onClick={() => setWatchedId(null)}
           >
             <div
-              className="flex max-w-3xl flex-col gap-3 rounded-2xl bg-zinc-950/95 p-4 ring-1 ring-lime-400/40"
+              className="animate-in zoom-in-95 flex max-w-3xl flex-col gap-3 rounded-2xl bg-zinc-950/95 p-4 ring-1 ring-lime-400/40 duration-200"
               onClick={(event) => event.stopPropagation()}
             >
               <header className="flex items-center justify-between gap-4">

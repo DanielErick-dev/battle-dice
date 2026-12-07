@@ -115,8 +115,8 @@ export function PauseOverlay({
   onResume: () => void;
 }) {
   return (
-    <div className="pointer-events-auto absolute inset-0 z-50 grid place-items-center bg-black/70 backdrop-blur-sm">
-      <div className="flex flex-col items-center gap-4 text-center">
+    <div className="animate-in fade-in pointer-events-auto absolute inset-0 z-50 grid place-items-center bg-black/70 backdrop-blur-sm duration-300">
+      <div className="animate-in zoom-in-95 flex flex-col items-center gap-4 text-center duration-300">
         <p className="text-4xl font-black tracking-[0.3em] text-white uppercase">Pausado</p>
         <p className="text-sm text-zinc-300">
           {name} pausou a partida · {pausesLeft} {pausesLeft === 1 ? "pausa restante" : "pausas restantes"}

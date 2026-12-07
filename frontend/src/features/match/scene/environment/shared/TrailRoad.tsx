@@ -14,12 +14,15 @@ export function TrailRoad({
   trail,
   heightAt,
   paint,
+  relief = 2,
 }: {
   trail: readonly Vec3[];
   /** The ground's height under the road (it lies just over it). */
   heightAt: (x: number, z: number) => number;
   /** Its surface, across the canvas (x) and along it (y), fading out at the sides. */
   paint: Painter;
+  /** How deep the painted surface's dark marks (ruts, joints, cracks) sink in relief. */
+  relief?: number;
 }) {
   const texture = useCanvasTexture({ size: 256, height: 512, draw: paint, seed: 17, tile: true });
   const geometry = useDisposable(
@@ -41,6 +44,8 @@ export function TrailRoad({
       <meshStandardMaterial
         ref={(material) => void (material && withLampGlow(withPuddles(material)))}
         map={texture}
+        bumpMap={texture}
+        bumpScale={relief}
         transparent
         depthWrite={false}
         roughness={1}

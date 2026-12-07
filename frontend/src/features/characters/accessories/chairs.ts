@@ -1,4 +1,4 @@
-import { preloadProps, type PropId } from "../core/props";
+import { preloadProps, PROPS, type PropId } from "../core/props";
 
 /** The shared `rest` clip keeps the hips this high off the floor (FIGURE_HEIGHT units): every seat's top sits just under them. */
 export const SEAT_TOP = 0.74;
@@ -63,4 +63,9 @@ export type ChairId = keyof typeof CHAIRS;
 /** Starts fetching the given chairs' models (only the roster's, so a match doesn't download them all). */
 export function preloadChairs(chairs: readonly ChairId[]): void {
   preloadProps(chairs.map((chair) => CHAIRS[chair].prop));
+}
+
+/** The given chairs' files: mounted (folded away) from the first frame, so the scene warmup waits on them. */
+export function chairFiles(chairs: readonly ChairId[]): string[] {
+  return chairs.map((chair) => PROPS[CHAIRS[chair].prop]);
 }

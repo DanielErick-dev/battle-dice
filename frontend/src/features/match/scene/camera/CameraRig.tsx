@@ -18,15 +18,14 @@ import {
   QUICK_RATE,
   FOV_KICK_DECAY,
   FOV_KICK_DEGREES,
-  SHAKE_AMPLITUDE,
   SPOT_ELEVATION,
   SPOT_HEIGHT,
   SPOT_RATE,
-  TRAUMA_DECAY,
   VICTORY_DISTANCE,
   MIN_ZOOM,
 } from "./rigTuning";
 import { CAST_SHOTS, SHOTS, type Shot } from "./shots";
+import { decayTrauma, shakeOffset } from "./shake";
 import { figurePositions } from "../token/figureTrack";
 import type { CameraChase, CameraFraming, CameraSpotlight } from "./types";
 
@@ -57,6 +56,8 @@ interface CameraRigProps {
   chase: CameraChase | null;
   /** Darting over to the focus rather than gliding (a glance at where an ability lands). */
   quick?: boolean;
+  /** How hard knocks shake the camera: 1 in full, less on the cheap rung, 0 under reduced motion. */
+  shakeScale?: number;
 }
 
 /** Following moves camera and target together so the player's orbit angle is kept; a drag sets it `free`. */
@@ -73,6 +74,7 @@ export function CameraRig({
   spotlight,
   chase,
   quick = false,
+  shakeScale = 1,
 }: CameraRigProps) {
   const camera = useThree((state) => state.camera);
   const aspect = useThree((state) => state.size.width / state.size.height);
@@ -227,13 +229,8 @@ export function CameraRig({
     // Only the viewer's own drag moves the target inside the update (a pan): they're looking around.
     if (!free && dragging.current && orbit.target.distanceTo(beforeUpdate) > 0.01) onFreeLook();
 
-    state.trauma = Math.max(0, state.trauma - delta * TRAUMA_DECAY);
-    const shake = state.trauma ** 2 * SHAKE_AMPLITUDE;
-    appliedShake.current.set(
-      Math.sin(now * 47) * shake,
-      Math.sin(now * 39 + 1.3) * shake * 0.6,
-      Math.sin(now * 53 + 2.1) * shake,
-    );
+    state.trauma = decayTrauma(state.trauma, delta);
+    appliedShake.current.set(...shakeOffset(now, state.trauma, shakeScale));
     camera.position.add(appliedShake.current);
 
     if (camera instanceof PerspectiveCamera) {

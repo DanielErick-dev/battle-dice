@@ -86,10 +86,13 @@ export interface PlaybackTimings {
   voidRiftMs: number;
   /** A turn's outcome stays in view this long before play (and the camera) moves on to the next player. */
   turnHandoffMs: number;
+  /** The handoff after a plain walk: the arrival's brake already held the figure in view where the turn ended. */
+  settledHandoffMs: number;
 }
 
 export const DEFAULT_TIMINGS: PlaybackTimings = {
-  diceRollMs: 1300,
+  // The 3D die's last bounce settles at 1.12 s (DiceThrow): the result shows as it comes to rest.
+  diceRollMs: 1150,
   diceRevealMs: 250,
   stepMs: 480,
   arriveMs: 1000,
@@ -124,6 +127,7 @@ export const DEFAULT_TIMINGS: PlaybackTimings = {
   trampleFlightMs: 1000,
   trampleRecoverMs: 400,
   turnHandoffMs: 700,
+  settledHandoffMs: 300,
   fallMs: 2600,
   dragCastMs: 1400,
   dragGrabMs: 1500,

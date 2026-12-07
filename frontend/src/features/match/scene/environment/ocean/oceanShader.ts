@@ -1,4 +1,5 @@
 import { NOISE_GLSL } from "../../realm/glsl";
+import { MAX_OBSTACLES, MAX_WATER_LAMPS } from "./waterFeatures";
 
 /** How deep the water is over the seabed map (see island/seabed.ts): 0 at the waterline, 1 deep (and past the map). */
 const SEABED_GLSL = /* glsl */ `
@@ -90,6 +91,11 @@ export const OCEAN_FRAGMENT = /* glsl */ `
   uniform vec3 uHorizon;
   uniform float uDaylight;
   uniform float uRain;
+  uniform vec4 uObstacles[${MAX_OBSTACLES}];
+  uniform int uObstacleCount;
+  uniform vec4 uWaterLamps[${MAX_WATER_LAMPS}];
+  uniform int uWaterLampCount;
+  uniform float worldLamps;
   varying vec3 vWorld;
   varying vec2 vStill;
 
@@ -111,6 +117,7 @@ export const OCEAN_FRAGMENT = /* glsl */ `
   const vec3 DAY_SKY = vec3(0.32, 0.45, 0.58);
   const vec3 DAY_LAGOON = vec3(0.05, 0.28, 0.27);
   const vec3 SUN_GLARE = vec3(1.6, 1.45, 1.2);
+  const vec3 LAMP_MIRROR = vec3(2.6, 1.6, 0.7);
 
   /** A sea of clouds lit by the sun, tinted by the horizon at grazing angles. */
   vec3 clouds(vec2 p, float fresnel) {
@@ -200,12 +207,47 @@ export const OCEAN_FRAGMENT = /* glsl */ `
     float flow = smoothstep(0.55, 0.8, noise(vWorld.xz * vec2(0.9, 0.22) - vec2(0.0, uTime * 0.7)));
     color = mix(color, lagoon * 1.1, stream * (0.25 + flow * 0.3));
 
+    // The moon (or sun) on the stream too: a softer, broken sheen than the sea's sharp path, brighter on its streaks.
+    color += glint * (pow(facing, 16.0) * 0.18 + pow(facing, 60.0) * 0.45) * stream * (0.6 + flow * 0.8);
+
+    // Lamps near the water mirrored in it: a sharp shimmer where the ripples catch them and a faint warm halo.
+    if (uWaterLampCount > 0) {
+      vec3 mirrored = reflect(-toCamera, normal);
+      vec3 lampLight = vec3(0.0);
+      for (int i = 0; i < ${MAX_WATER_LAMPS}; i++) {
+        if (i >= uWaterLampCount) break;
+        vec3 toLamp = uWaterLamps[i].xyz - vWorld;
+        if (dot(toLamp.xz, toLamp.xz) > 100.0) continue;
+        float aligned = max(dot(mirrored, normalize(toLamp)), 0.0);
+        lampLight += LAMP_MIRROR * (pow(aligned, 260.0) * 2.2 + pow(aligned, 24.0) * 0.08);
+      }
+      color += lampLight * worldLamps * (1.0 - uCelestial);
+    }
+
+    // White water round the rocks and bridge pillars in the stream, trailing downstream (+z) and churning.
+    float broken = 0.0;
+    if (stream > 0.01 && uObstacleCount > 0) {
+      for (int i = 0; i < ${MAX_OBSTACLES}; i++) {
+        if (i >= uObstacleCount) break;
+        vec4 o = uObstacles[i];
+        vec2 d = vWorld.xz - o.xy;
+        if (abs(d.x) > o.z + 1.2 || d.y < -o.z - 0.8 || d.y > o.z * 6.0 + 2.0) continue;
+        float collar = 1.0 - smoothstep(o.z, o.z + 0.3, length(d));
+        float down = clamp(d.y / (o.z * 6.0 + 1.5), 0.0, 1.0);
+        float halfWidth = o.z * (1.0 - down * 0.6);
+        float wake = (1.0 - smoothstep(halfWidth, halfWidth + 0.22, abs(d.x))) * step(0.0, d.y) * (1.0 - down);
+        broken = max(broken, max(collar, wake * 0.75));
+      }
+      float churn = noise(vWorld.xz * vec2(5.0, 1.8) - vec2(0.0, uTime * 2.4)) * 0.7 + noise(vWorld.xz * 11.0 + uTime) * 0.3;
+      broken *= smoothstep(0.3, 0.6, churn + broken * 0.25) * stream;
+    }
+
     // Surf rolling in over the shallows, a wash at the waterline and whitecaps, torn up by noise.
     float lace = noise(vWorld.xz * 2.3 + vec2(uTime * 0.2, 0.0)) * 0.6 + noise(vWorld.xz * 6.0 - uTime * 0.3) * 0.4;
     float surf = smoothstep(0.32, 0.0, depth) * smoothstep(0.55, 0.95, 0.5 + 0.5 * sin(depth * 38.0 - uTime * 1.9 + lace * 3.0));
     float wash = smoothstep(0.06, 0.0, depth) * 0.9;
     float caps = smoothstep(0.36, 0.58, crest) * (0.5 + uRain * 0.5);
-    float foam = max(max(surf * coast, wash), caps) * smoothstep(0.3, 0.6, lace);
+    float foam = max(max(max(surf * coast, wash), caps) * smoothstep(0.3, 0.6, lace), broken);
     vec3 foamLit = uFoam * mix(0.5, 2.2, day);
     color = mix(color, foamLit, clamp(foam, 0.0, 1.0) * 0.8);
 

@@ -8,6 +8,8 @@ export const lampGlow = {
   lampGlowBounds: { value: new Vector4(0, 0, 1, 1) },
   /** 0 on maps without lamps. */
   lampGlowStrength: { value: 0 },
+  /** 1 where the pools are fires (they burn all day and flicker), 0 for the island's lamps (dimmed by day). */
+  lampGlowFire: { value: 0 },
   /** Grime round everything planted in the ground, over the same extent (see groundContact). */
   groundContactMap: { value: null as Texture | null },
   groundContactStrength: { value: 0 },
@@ -42,6 +44,7 @@ export function paintLampPools(
   pools: readonly LampPool[],
   bounds: { minX: number; minZ: number; width: number; depth: number },
   radius: number,
+  stretch = POOL_STRETCH,
 ): CanvasTexture {
   const scale = Math.min(PIXELS_PER_UNIT, MAX_CANVAS / Math.max(bounds.width, bounds.depth));
   const canvas = document.createElement("canvas");
@@ -64,7 +67,7 @@ export function paintLampPools(
         ctx.translate((x - bounds.minX) * scale, (z - bounds.minZ) * scale);
         ctx.rotate(along);
         ctx.translate(ox * scale, oz * scale);
-        ctx.scale(POOL_STRETCH.along, POOL_STRETCH.across);
+        ctx.scale(stretch.along, stretch.across);
         const r = size * scale;
         const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
         const peak = main ? 0.55 : 0.3;
@@ -109,6 +112,7 @@ export function withLampGlow<T extends Material>(material: T): T {
         uniform sampler2D lampGlowMap;
         uniform vec4 lampGlowBounds;
         uniform float lampGlowStrength;
+        uniform float lampGlowFire;
         uniform sampler2D groundContactMap;
         uniform float groundContactStrength;
         uniform float worldWet;
@@ -141,12 +145,15 @@ export function withLampGlow<T extends Material>(material: T): T {
           vec2 lampUv = (vLampXZ - lampGlowBounds.xy) / lampGlowBounds.zw;
           vec3 pool = texture2D(lampGlowMap, vec2(lampUv.x, 1.0 - lampUv.y)).rgb;
           // A faint haze so dark earth still shows the pool; wet ground mirrors the lamps, so pools brighten in rain.
-          totalEmissiveRadiance += pool * (diffuseColor.rgb * 1.2 + 0.015 + worldWet * 0.05) * lampGlowStrength * worldLamps;
+          // Firelight breathes, a little out of step from one pool to the next.
+          float fireFlicker = 0.82 + 0.1 * sin(worldTime * 9.0 + vLampXZ.x * 1.3) + 0.08 * sin(worldTime * 15.0 + vLampXZ.y * 1.7);
+          float lit = mix(worldLamps, fireFlicker, lampGlowFire);
+          totalEmissiveRadiance += pool * (diffuseColor.rgb * 1.2 + 0.015 + worldWet * 0.05) * lampGlowStrength * lit;
         }`,
       );
   };
   // Kept apart from programs patched further (the island ground's photos), which share the lamp pools.
   const previousKey = material.customProgramCacheKey.bind(material);
-  material.customProgramCacheKey = () => `${previousKey()}|lampGlow3`;
+  material.customProgramCacheKey = () => `${previousKey()}|lampGlow4`;
   return material;
 }

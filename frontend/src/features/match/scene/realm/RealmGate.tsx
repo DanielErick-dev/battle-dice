@@ -10,6 +10,7 @@ import { FIRE_FRAGMENT, PILLAR_FRAGMENT, PIT_FRAGMENT, SEAL_FRAGMENT } from "./g
 import { gateStrength, gateWidth } from "./gate/timeline";
 import { UV_VERTEX } from "./glsl";
 import { uniform } from "@/features/shared/three/uniform";
+import { useTriggerAge } from "@/features/shared/three/useAge";
 
 /** Each realm's gate: a disc on the tile, a column over it (open-ended cylinder) and sparks. */
 const LOOK = {
@@ -29,28 +30,33 @@ interface RealmGateProps {
   realm: RealmKind;
   /** The portal tile the gate opens on. */
   position: Vec3;
+  /** A fresh value per entry replays the gate; null keeps it closed (it stays mounted, pooled, compiled at load). */
+  trigger: number | null;
 }
 
-/** Mount with a fresh key per entry so it plays from the start. */
-export function RealmGate({ realm, position }: RealmGateProps) {
-  const born = useRef<number | null>(null);
+export function RealmGate({ realm, position, trigger }: RealmGateProps) {
+  const age = useTriggerAge(trigger);
+  const playedFor = useRef<number | null>(null);
   const group = useRef<Group>(null);
   const materials = useRef<(ShaderMaterial | null)[]>([]);
   const uniforms = useMemo(() => [0, 1].map(() => ({ uTime: { value: 0 }, uOpacity: { value: 0 } })), []);
   const { disc, column, sparks } = LOOK[realm];
 
   useFrame(({ clock }, delta) => {
-    born.current ??= clock.elapsedTime;
-    const age = clock.elapsedTime - born.current;
-    const strength = gateStrength(age);
+    const seconds = age(clock.elapsedTime);
+    const strength = gateStrength(seconds);
+    if (strength <= 0.001 && !group.current?.visible) return;
+    // Each entry's flames start over from the beginning, as when every gate mounted afresh.
+    const fresh = playedFor.current !== trigger;
+    playedFor.current = trigger;
     materials.current.forEach((material) => {
       if (!material) return;
-      uniform(material, "uTime").value += delta;
+      uniform(material, "uTime").value = fresh ? delta : uniform(material, "uTime").value + delta;
       uniform(material, "uOpacity").value = strength;
     });
     if (group.current) {
       group.current.visible = strength > 0.001;
-      const grow = gateWidth(age);
+      const grow = gateWidth(seconds);
       group.current.scale.set(grow, 1, grow);
     }
   });
@@ -63,7 +69,7 @@ export function RealmGate({ realm, position }: RealmGateProps) {
 
   return (
     <group position={position}>
-      <group ref={group}>
+      <group ref={group} visible={false}>
         <mesh rotation-x={-Math.PI / 2} position-y={top + 0.01}>
           <circleGeometry args={[disc.radius, 64]} />
           <shaderMaterial

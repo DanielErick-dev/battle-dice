@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { TrailRoad } from "../shared/TrailRoad";
 import { Bridges } from "./Bridges";
@@ -13,19 +13,25 @@ import { AirMotes } from "./AirMotes";
 import { Flocks } from "./Flocks";
 import { SeaSpray, type SprayRock } from "./SeaSpray";
 import { useIslandGround } from "./ground";
-import { Benches, Lanterns, SwappedPiece, TrailSign } from "./Furniture";
+import { Benches, lampPosition, Lanterns, SwappedPiece, TrailSign } from "./Furniture";
 import { MESHY_SWAPS, SCATTER_REACH, SCATTER_SWAPS } from "./propSwaps";
 import { ScatterProps } from "./ScatterProps";
 import type { PropId } from "@/features/characters/core/props";
-import { bridgeSpans, benchSpots, lanternSpots, scatterProps } from "./scatter";
+import { bridgePillars, bridgeSpans, benchSpots, lanternSpots, riverStones, scatterProps } from "./scatter";
+import { WildFlowers } from "./WildFlowers";
+import { GustLeaves } from "./GustLeaves";
+import { WoodEyes } from "./WoodEyes";
+import { FallingFlakes } from "../shared/FallingFlakes";
+import { lampsByWater, setWaterFeatures } from "../ocean/waterFeatures";
 import type { ContactSpot } from "../shared/groundContact";
-import { CONTACT, useGroundContact, useLampPools } from "./groundMaps";
+import { CONTACT, useGroundContact, useLampPools, useMistPockets } from "./groundMaps";
 import type { Placed } from "../shared/Instances";
 import { planSettlements } from "./settlements";
 import { Bats } from "./Bats";
 import { Crows } from "./Crows";
 import { crowSpots } from "./crowPerch";
-import { groundAt, WATER_LEVEL, type IslandShape } from "./terrain";
+import { groundAt, RIVER_HALF_WIDTH, riverDistance, WATER_LEVEL, type IslandShape } from "./terrain";
+import { Vector3 } from "three";
 import { KIT_SCALE } from "./townPieces";
 import { RiverDragon, SeaDragon } from "./SeaDragon";
 import { Woods } from "./Woods";
@@ -40,6 +46,10 @@ const COAST_FOOTPRINT = 0.5;
 const AFLOAT = new Set(["boat-row-small", "structure-platform-dock"]);
 /** Every few lamp posts, a bench beside one. */
 const BENCH_EVERY = 3;
+/** Lamps this close to the stream's edge are mirrored in it. */
+const LAMP_TO_WATER = 6;
+/** A stone in the stream: the kit rock it stands for, and how much of it the water hides. */
+const STREAM_STONE = { piece: "rock_largeA", sunk: 0.35 };
 
 /** The lowest ground under a piece's footprint, so it never floats over a drop. */
 function settled(shape: IslandShape, { x, y, z }: { x: number; y: number; z: number }, radius: number): number {
@@ -50,6 +60,9 @@ function settled(shape: IslandShape, { x, y, z }: { x: number; y: number; z: num
   }
   return lowest;
 }
+
+/** A bridge pillar's girth at the waterline (see Bridges). */
+const PILLAR_RADIUS = 0.13;
 
 /** Trees, rocks and bushes keep this far from a landmark's edge. */
 const LANDMARK_CLEARING = 0.8;
@@ -129,6 +142,27 @@ export function Island({ trail, shape, characters }: IslandProps) {
         .filter(({ items }) => items.length > 0),
     [shape, townItems, coastItems],
   );
+  // Stones in the stream, drawn with the island's rocks (no extra draw); the water foams round them.
+  const stones = useMemo(() => {
+    const perScale = SCATTER_SWAPS[STREAM_STONE.piece]?.heightPerScale ?? 0.28;
+    return riverStones(shape).map(({ x, z, size }) => ({
+      piece: STREAM_STONE.piece,
+      x,
+      y: WATER_LEVEL - size * STREAM_STONE.sunk,
+      z,
+      turn: (x * 7.3 + z * 3.1) % (Math.PI * 2),
+      scale: size / perScale,
+      // How wide it stands where the water meets it.
+      waterline: size * (SCATTER_REACH.islandRock ?? 0.9) * 0.7,
+    }));
+  }, [shape]);
+  const shown = useMemo(
+    () =>
+      scattered.map((group) =>
+        group.prop === "islandRock" ? { ...group, items: [...group.items, ...stones] } : group,
+      ),
+    [scattered, stones],
+  );
   // Only our own models stand on the island; the kits' pieces are dropped but their spots kept.
   const swapped = [...townItems, ...coastItems].filter(
     (item) => item.piece in MESHY_SWAPS && item.piece !== "campfire_logs",
@@ -137,6 +171,29 @@ export function Island({ trail, shape, characters }: IslandProps) {
   useLampPools(lanterns, shape);
   const benches = useMemo(() => benchSpots(trail, shape, BENCH_EVERY), [trail, shape]);
   const bridges = useMemo(() => bridgeSpans(trail, shape), [trail, shape]);
+  const pillars = useMemo(() => bridgePillars(bridges, shape), [bridges, shape]);
+  useEffect(() => {
+    // Nearest the camera (the front, larger z) first: if the shader can't take them all, the hidden ones go.
+    const obstacles = [
+      ...stones.map(({ x, z, waterline }) => ({ x, z, radius: waterline })),
+      ...[...pillars].sort((a, b) => b.z - a.z).map(({ x, z }) => ({ x, z, radius: PILLAR_RADIUS })),
+    ];
+    const lamps = lampsByWater(
+      lanterns.map(lampPosition),
+      ([x, , z]) => riverDistance(shape, x, z) - RIVER_HALF_WIDTH,
+      LAMP_TO_WATER,
+    );
+    setWaterFeatures(obstacles, lamps);
+    return () => setWaterFeatures([], []);
+  }, [stones, pillars, lanterns, shape]);
+  useMistPockets(shape);
+  const flakeBox = useMemo(
+    () => ({
+      from: new Vector3(-shape.halfWidth, 1.5, shape.backZ - 14),
+      size: new Vector3(shape.halfWidth * 2, 9, 12),
+    }),
+    [shape],
+  );
   const crows = useMemo(() => crowSpots(shape, trail), [shape, trail]);
   const contact = useMemo((): ContactSpot[] => {
     const planted = (items: readonly Placed[], { reach, strength }: { reach: number; strength: number }) =>
@@ -186,7 +243,7 @@ export function Island({ trail, shape, characters }: IslandProps) {
       <Bats shape={shape} />
       <Flocks shape={shape} />
       <Crows spots={crows} />
-      {scattered.map(({ prop, items }) => (
+      {shown.map(({ prop, items }) => (
         <ScatterProps key={prop} prop={prop} items={items} />
       ))}
       {swapped.map((item, index) => (
@@ -198,11 +255,23 @@ export function Island({ trail, shape, characters }: IslandProps) {
         />
       )}
       <Landmarks spots={landmarks} />
-      <GrassTufts tufts={scatter.tufts} />
+      <GrassTufts tufts={scatter.tufts} edges={scatter.edges} />
+      <WildFlowers tufts={scatter.tufts} edges={scatter.edges} />
+      <GustLeaves />
+      <WoodEyes trees={scatter.trees} shape={shape} />
+      <FallingFlakes
+        name="neve nos picos"
+        from={flakeBox.from}
+        size={flakeBox.size}
+        density={0.35}
+        color="#dfe6ee"
+        fall={0.8}
+        flake={45}
+      />
       <GroundFog spots={scatter.tufts} />
       <Fireflies spots={scatter.tufts} />
       <AirMotes />
-      <Bridges spans={bridges} />
+      <Bridges spans={bridges} pillars={pillars} />
       <SeaSpray shape={shape} rocks={sprayRocks} />
       <SeaDragon shape={shape} />
       <RiverDragon shape={shape} />

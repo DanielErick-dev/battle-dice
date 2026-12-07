@@ -28,6 +28,8 @@ export interface WastelandPlan {
   /** The rusted wrecks, drawn darker apart from the rest. */
   wrecks: KitItem[];
   fires: Vec3[];
+  /** What stands on the ground and how far round it reaches (the ground darkens there), the ruins aside. */
+  footprints: Blocker[];
 }
 
 /** Nothing hides a tile from the camera; seeded, so the same every time. */
@@ -39,10 +41,12 @@ export function planWasteland(trail: readonly Vec3[]): WastelandPlan {
   const wrecks: KitItem[] = [];
   const fires: Vec3[] = [];
   const taken: Blocker[] = [];
+  const footprints: Blocker[] = [];
   const put = (list: KitItem[], piece: PieceId, x: number, z: number, turn: number) => {
     const { scale, size } = PIECES[piece];
     list.push({ piece, x, y: FLOOR, z, turn, scale });
     taken.push({ x, z, radius: footprint(size, scale) });
+    footprints.push({ x, z, radius: footprint(size, scale) });
   };
 
   // Ruined blocks round the edge: broken walls, a storey or two of windows, some scaffolding.
@@ -120,5 +124,5 @@ export function planWasteland(trail: readonly Vec3[]): WastelandPlan {
     if (piece === "fire-basket") fires.push([x, FLOOR + size[1] * scale + 0.25, z]);
   }
 
-  return { bounds, pieces, wrecks, fires };
+  return { bounds, pieces, wrecks, fires, footprints };
 }

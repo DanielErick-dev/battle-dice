@@ -17,6 +17,10 @@ botão "Rolar" → store.rollDice() → GameClient.send(comando)
              → o store aplica um passo por vez na MatchView → a tela redesenha
 ```
 
+## Velocidade: 2× e pular habilidade
+
+O `matchStore` divide a espera de cada passo pela velocidade do momento (`setPace`, ligado às preferências por `ui/screen/usePlaybackPace.ts`): 2× quando o jogador liga o botão, 6× (`SKIP_RATE`) numa atualização de habilidade já vista com "Pular habilidades já vistas" ligado, ou depois de clicar em **Pular**. A cena 3D lê `store.playbackRate` e acelera o próprio relógio na mesma medida (`scene/SceneClock.tsx`), e as animações CSS das cartas e do banner também (`ui/screen/PlaybackRate.tsx`), então timers, clipes e efeitos continuam juntos. Pular não corta nada: a animação corre inteira, só que rápida, e todo efeito chega ao fim. A "Partida rápida" é outra coisa: encurta só as esperas de leitura (`quickTimings`).
+
 ## Conexão e identidade
 
 - **`open()`** entra na partida pelo `GameClient.connect()`. Até o `Snapshot` chegar, `getSnapshot()` e `board` são `null` e a tela mostra a cortina de carregamento. **`close()`** sai e para a animação. O `useMatch` chama os dois no `useEffect`; se o `close` vier antes do `Snapshot` (o React faz isso no modo estrito), o `Snapshot` atrasado é ignorado.

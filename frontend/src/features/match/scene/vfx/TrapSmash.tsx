@@ -1,10 +1,10 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { AdditiveBlending, CanvasTexture, Color, type Group, type Mesh, type MeshBasicMaterial } from "three";
 import { TILE_HEIGHT, TILE_SIZE, type Vec3 } from "@/features/shared/board/boardLayout";
-import { useAge } from "@/features/shared/three/useAge";
+import { useAge, useTriggerAge } from "@/features/shared/three/useAge";
 import { context2d } from "@/features/shared/three/canvasTexture";
 
 const IMPACT_SECONDS = 1.2;
@@ -21,23 +21,27 @@ export function Delayed({ seconds, children }: { seconds: number; children: Reac
   return shown ? children : null;
 }
 
-/** Blades driven into the ground; mounted with a fresh key per use, inside the token's effect scale. */
-export function SwordImpact({ color }: { color: string }) {
+/** Blades driven into the ground, inside the token's effect scale; pooled, replays `delay` s after each new `trigger`. */
+export function SwordImpact({ color, trigger, delay = 0 }: { color: string; trigger: unknown; delay?: number }) {
   const root = useRef<Group>(null);
   const shardRefs = useRef<(Mesh | null)[]>([]);
   const crack = useRef<MeshBasicMaterial>(null);
   const wave = useRef<Mesh>(null);
   const waveMaterial = useRef<MeshBasicMaterial>(null);
-  const shards = useMemo(() => launchShards(), []);
+  // Thrown a new way on every use, as when each use mounted afresh.
+  const [thrown, setThrown] = useState(() => ({ trigger, shards: launchShards() }));
+  if (thrown.trigger !== trigger) setThrown({ trigger, shards: launchShards() });
+  const shards = thrown.shards;
   const cracks = useCrackTexture();
   const glow = useMemo(() => new Color(color).multiplyScalar(2.4), [color]);
-  const age = useAge();
+  const age = useTriggerAge(trigger, delay);
 
   useFrame(({ clock }) => {
     const seconds = age(clock.elapsedTime);
     const t = seconds / IMPACT_SECONDS;
-    if (root.current) root.current.visible = t < 1;
-    if (t >= 1) return;
+    const playing = t >= 0 && t < 1;
+    if (root.current && root.current.visible !== playing) root.current.visible = playing;
+    if (!playing) return;
 
     shards.forEach((shard, index) => {
       const mesh = shardRefs.current[index];
@@ -54,7 +58,7 @@ export function SwordImpact({ color }: { color: string }) {
   });
 
   return (
-    <group ref={root}>
+    <group ref={root} visible={false}>
       <mesh rotation-x={-Math.PI / 2} position-y={0.06}>
         <planeGeometry args={[2.4, 2.4]} />
         <meshBasicMaterial
@@ -161,11 +165,11 @@ function scatterRubble(tile: number) {
   });
 }
 
-/** White cracks (tinted by the material) running out from the middle, as a texture. */
+let crackTexture: CanvasTexture | null = null;
+
+/** White cracks (tinted by the material) running out from the middle: one texture shared by every pooled impact. */
 function useCrackTexture() {
-  const texture = useMemo(() => new CanvasTexture(drawCracks()), []);
-  useEffect(() => () => texture.dispose(), [texture]);
-  return texture;
+  return useMemo(() => (crackTexture ??= new CanvasTexture(drawCracks())), []);
 }
 
 /** Jagged cracks branching out from a shattered centre, from a fixed seed. */

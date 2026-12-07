@@ -75,13 +75,22 @@ export function updateSteps(events: readonly GameEvent[], state: GameState, timi
       unlogged.push(...together.slice(1));
       index += together.length - 1;
     }
-    const [first, ...rest] = together.length > 1 ? pushSteps(together, timings) : eventToSteps(event, timings);
+    const [first, ...rest] =
+      together.length > 1
+        ? pushSteps(together, timings)
+        : eventToSteps(event, pacedFor(event, events[index - 1], timings));
     if (!first) continue;
     steps.push(logged(unlogged, first), ...rest);
     unlogged = [];
   }
   steps.push(logged(unlogged, syncStep(state)));
   return steps;
+}
+
+/** The turn handed on straight after a plain walk waits less: the figure braking to a stop was the beat on it. */
+export function pacedFor(event: GameEvent, previous: GameEvent | undefined, timings: PlaybackTimings): PlaybackTimings {
+  if (event.type !== "turnChanged" || previous?.type !== "playerMoved" || previous.dash) return timings;
+  return { ...timings, turnHandoffMs: Math.min(timings.turnHandoffMs, timings.settledHandoffMs) };
 }
 
 type PushedEvent = Extract<GameEvent, { type: "playerPushed" }>;

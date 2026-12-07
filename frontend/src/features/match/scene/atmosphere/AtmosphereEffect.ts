@@ -1,5 +1,5 @@
 import { BlendFunction, Effect, EffectAttribute } from "postprocessing";
-import { Color, Matrix4, Uniform, Vector3, type Camera, type Fog, type Scene } from "three";
+import { Color, Matrix4, Uniform, Vector3, Vector4, type Camera, type Fog, type Scene, type Texture } from "three";
 import { focusReach, type AtmosphereState } from "./atmosphereState";
 import { CLOUD_GLSL, CLOUD_HEIGHT } from "./clouds";
 
@@ -27,6 +27,9 @@ uniform float uTime;
 uniform float uSkyFrom;
 uniform float uScale;
 uniform float uOctaves;
+uniform sampler2D uPocketMap;
+uniform vec4 uPocketBounds;
+uniform float uPockets;
 
 ${CLOUD_GLSL}
 
@@ -64,6 +67,15 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     float column = abs(rise) > 0.01 ? reach * (atCamera - atPoint) / (falloff * rise) : reach * atPoint;
     float banks = smoothstep(0.25, 0.75, cloudFbmN(world.xz * 0.06 / uScale + vec2(uTime * 0.02, uTime * 0.012), uOctaves));
     float mist = 1.0 - exp(-column * 0.4 * uMist * (0.35 + banks * 1.3));
+    // Thicker still where it pools: in the hollows and over the stream, hugging the ground and fraying at the top.
+    if (uPockets > 0.0) {
+      vec2 pocketUv = (world.xz - uPocketBounds.xy) / uPocketBounds.zw;
+      float inside = step(0.0, pocketUv.x) * step(pocketUv.x, 1.0) * step(0.0, pocketUv.y) * step(pocketUv.y, 1.0);
+      float pooled = texture2D(uPocketMap, pocketUv).r * inside;
+      float hugging = exp(-max(world.y - ${MIST_BASE.toFixed(2)}, 0.0) * 0.7);
+      float wisps = smoothstep(0.2, 0.7, cloudFbmN(world.xz * 0.3 / uScale + vec2(uTime * 0.05, -uTime * 0.03), uOctaves));
+      mist = max(mist, pooled * hugging * (0.3 + wisps * 0.7) * uMist * 0.55 * smoothstep(2.0, 10.0, reach));
+    }
     // Mist glows towards the sun and in the gaps between cloud shadows: shafts of light.
     vec3 middle = mix(uCameraPosition, world, 0.6);
     vec2 aloft = middle.xz + uSunDirection.xz / max(uSunDirection.y, 0.2) * (${CLOUD_HEIGHT.toFixed(1)} - middle.y);
@@ -128,6 +140,9 @@ export class AtmosphereEffect extends Effect {
         ["uSkyFrom", new Uniform(80 * scale)],
         ["uScale", new Uniform(scale)],
         ["uOctaves", new Uniform(4)],
+        ["uPocketMap", new Uniform(null)],
+        ["uPocketBounds", new Uniform(new Vector4(0, 0, 1, 1))],
+        ["uPockets", new Uniform(0)],
       ]),
     });
   }
@@ -175,6 +190,9 @@ export class AtmosphereEffect extends Effect {
     this.value<number>("uHaze").value = state.haze;
     this.value<number>("uTime").value = state.time;
     this.value<number>("uScale").value = this.scale;
+    this.value<Texture | null>("uPocketMap").value = state.pocketMap;
+    this.value<Vector4>("uPocketBounds").value.copy(state.pocketBounds);
+    this.value<number>("uPockets").value = state.pocketMap ? 1 : 0;
     // What the camera looks at stays clear of haze, however far back it's pulled (the whole-board view).
     const clear = focusReach(camera.matrixWorld.elements[13]!, camera.getWorldDirection(this.facing).y, 0) * 1.2;
     this.value<number>("uClear").value = clear;

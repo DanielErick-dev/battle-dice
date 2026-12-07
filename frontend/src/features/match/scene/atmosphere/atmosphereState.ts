@@ -1,4 +1,4 @@
-import { Color, Vector3 } from "three";
+import { Color, type Texture, Vector3, Vector4 } from "three";
 
 /** What the screen-space atmosphere reads each frame, filled by WorldWeather (all zero where no weather falls). */
 export const atmosphere = {
@@ -22,6 +22,9 @@ export const atmosphere = {
   sunColor: new Color("#fff1da"),
   /** How much the haze glows towards the sun: strong by day, faint under the moon. */
   sunGlow: 0,
+  /** Where extra mist pools (hollows, over a stream), red 0 to 1 over `pocketBounds` (min x, min z, width, depth); null on maps without. */
+  pocketMap: null as Texture | null,
+  pocketBounds: new Vector4(0, 0, 1, 1),
 };
 
 export type AtmosphereState = typeof atmosphere;

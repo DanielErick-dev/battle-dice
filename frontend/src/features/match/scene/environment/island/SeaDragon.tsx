@@ -1,8 +1,9 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { type Ref, useEffect, useMemo, useRef } from "react";
-import { DoubleSide, type Group, type Mesh, type MeshBasicMaterial, Vector3 } from "three";
+import { useEffect, useMemo, useRef } from "react";
+import { type Group, Vector3 } from "three";
+import { splashWater } from "../shared/waterSplash";
 import { LEVIATHAN_HEAD_TURN, swim as swayBody, useLeviathans } from "./leviathan";
 import { seededRandom } from "@/game/domain/core/random";
 import { shoreline } from "./coast";
@@ -23,8 +24,6 @@ const UNDER = { least: 7, spread: 7 };
 const OFFSHORE = 9;
 /** How deep under the surface a leap starts and ends, so it breaks the water nose first. */
 const DIVE = 1.2;
-/** A splash ring's life in seconds and how wide it grows. */
-const SPLASH = { seconds: 1.1, radius: 2.4 };
 
 interface Leap {
   startedAt: number;
@@ -39,8 +38,6 @@ interface Leap {
 export function SeaDragon({ shape }: { shape: IslandShape }) {
   const [rig] = useLeviathans(1, LENGTH);
   const body = useRef<Group>(null);
-  const firstRing = useRef<Mesh>(null);
-  const secondRing = useRef<Mesh>(null);
   // Out at sea off the front and the sides (where the camera sees), each leap running along the shore.
   const reaches = useMemo(
     () =>
@@ -56,7 +53,6 @@ export function SeaDragon({ shape }: { shape: IslandShape }) {
   const leap = useRef<Leap | null>(null);
   // The first leap comes soon, so it's seen early in a match.
   const nextAt = useRef(4);
-  const splashes = useRef<{ at: number; x: number; z: number }[]>([]);
   const direction = useMemo(() => new Vector3(), []);
   useEffect(() => {
     body.current?.position.set(0, HIDDEN_Y, 0);
@@ -96,22 +92,10 @@ export function SeaDragon({ shape }: { shape: IslandShape }) {
         // Breaking the surface on the way up and back down: a splash each time.
         const surfaced = y > WATER_LEVEL;
         const wasUp = group.userData.surfaced === true;
-        if (surfaced !== wasUp) splashes.current = [...splashes.current.slice(-1), { at: now, x, z }];
+        if (surfaced !== wasUp) splashWater(x, z);
         group.userData.surfaced = surfaced;
       }
     }
-    [firstRing.current, secondRing.current].forEach((mesh, index) => {
-      const splash = splashes.current[index];
-      if (!mesh) return;
-      const age = splash ? (now - splash.at) / SPLASH.seconds : 1;
-      if (!splash || age >= 1) {
-        (mesh.material as MeshBasicMaterial).opacity = 0;
-        return;
-      }
-      mesh.position.set(splash.x, WATER_LEVEL + 0.04, splash.z);
-      mesh.scale.setScalar(0.3 + age * SPLASH.radius);
-      (mesh.material as MeshBasicMaterial).opacity = 0.7 * (1 - age);
-    });
   });
 
   return (
@@ -119,18 +103,7 @@ export function SeaDragon({ shape }: { shape: IslandShape }) {
       <group ref={body} visible={false}>
         {rig && <primitive object={rig.object} rotation-y={LEVIATHAN_HEAD_TURN} />}
       </group>
-      <SplashRing ref={firstRing} />
-      <SplashRing ref={secondRing} />
     </group>
-  );
-}
-
-function SplashRing({ ref }: { ref: Ref<Mesh> }) {
-  return (
-    <mesh ref={ref} rotation-x={-Math.PI / 2} position-y={HIDDEN_Y}>
-      <ringGeometry args={[0.8, 1, 40]} />
-      <meshBasicMaterial color="#cfe8f0" transparent opacity={0} depthWrite={false} side={DoubleSide} />
-    </mesh>
   );
 }
 
@@ -149,7 +122,7 @@ export function RiverDragon({ shape }: { shape: IslandShape }) {
   const [rig] = useLeviathans(1, SWIMMER.length, false);
   const body = useRef<Group>(null);
   const random = useMemo(() => seededRandom(91), []);
-  const swim = useRef<{ startedAt: number; down: boolean } | null>(null);
+  const swim = useRef<{ startedAt: number; down: boolean; sank: boolean } | null>(null);
   const nextAt = useRef(9);
   // Its height against its length, as fitted (the model is about a fifth as tall as it is long).
   const scale = SWIMMER.length * 0.45;
@@ -160,7 +133,7 @@ export function RiverDragon({ shape }: { shape: IslandShape }) {
     const group = body.current;
     if (!group) return;
     const now = clock.elapsedTime;
-    if (!swim.current && now >= nextAt.current) swim.current = { startedAt: now, down: random() < 0.6 };
+    if (!swim.current && now >= nextAt.current) swim.current = { startedAt: now, down: random() < 0.6, sank: false };
     const current = swim.current;
     if (!current) return;
     const travelled = (now - current.startedAt) * SWIMMER.speed;
@@ -178,6 +151,10 @@ export function RiverDragon({ shape }: { shape: IslandShape }) {
     const x = riverX(shape, z);
     const ahead = riverX(shape, z + way * 0.5);
     const surfaced = Math.min(1, travelled / SURFACING, (reach - travelled) / SURFACING);
+    // A splash as its back breaks the surface, and another as it dives at the far end.
+    const diving = reach - travelled < SURFACING * 0.5;
+    if (travelled === 0 || (diving && !current.sank)) splashWater(x, z, 0.6);
+    if (diving) current.sank = true;
     const wave = now * 3 + z * 0.6;
     group.position.set(x, WATER_LEVEL - scale * SWIMMER.ride - (1 - surfaced) * scale + Math.sin(wave) * 0.08, z);
     // Head along +x, turned down the stream, rolling up and down over the swell and swaying side to side.

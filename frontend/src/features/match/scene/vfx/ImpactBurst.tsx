@@ -16,7 +16,7 @@ import {
 } from "three";
 import { FIGURE_HEIGHT } from "@/features/characters/core/figure";
 import { jitter } from "@/features/characters/shared/hash";
-import { useAge } from "@/features/shared/three/useAge";
+import { useTriggerAge } from "@/features/shared/three/useAge";
 
 const SECONDS = 0.8;
 const WAVE_SECONDS = 0.35;
@@ -31,8 +31,9 @@ const spot = new Vector3();
 const size = new Vector3();
 const still = new Quaternion();
 
-/** A hit landing at a figure's feet: a shockwave along the ground, kicked-up dust and a flash at its chest. */
-export function ImpactBurst({ strength }: { strength: number }) {
+/** A hit landing at a figure's feet: a shockwave along the ground, kicked-up dust and a flash at its chest. Stays
+ * mounted (pooled, compiled at load) and replays each time `trigger` changes. */
+export function ImpactBurst({ trigger, strength }: { trigger: number | null; strength: number }) {
   const root = useRef<Group>(null);
   const wave = useRef<Mesh>(null);
   const waveMaterial = useRef<MeshBasicMaterial>(null);
@@ -40,7 +41,7 @@ export function ImpactBurst({ strength }: { strength: number }) {
   const flashMaterial = useRef<MeshBasicMaterial>(null);
   const dust = useRef<InstancedMesh>(null);
   const dustMaterial = useRef<MeshStandardMaterial>(null);
-  const age = useAge();
+  const age = useTriggerAge(trigger);
   const puffs = useMemo(
     () =>
       Array.from({ length: PUFFS }, (_, index) => {
@@ -52,8 +53,9 @@ export function ImpactBurst({ strength }: { strength: number }) {
 
   useFrame(({ clock }) => {
     const seconds = age(clock.elapsedTime);
-    if (root.current) root.current.visible = seconds < SECONDS;
-    if (seconds >= SECONDS) return;
+    const playing = seconds < SECONDS;
+    if (root.current && root.current.visible !== playing) root.current.visible = playing;
+    if (!playing) return;
     const scale = 0.6 + strength * 0.6;
 
     const w = Math.min(1, seconds / WAVE_SECONDS);
@@ -77,7 +79,7 @@ export function ImpactBurst({ strength }: { strength: number }) {
   });
 
   return (
-    <group ref={root}>
+    <group ref={root} visible={false}>
       <mesh ref={wave} rotation-x={-Math.PI / 2} position-y={0.06}>
         <ringGeometry args={[0.5, 0.62, 48]} />
         <meshBasicMaterial

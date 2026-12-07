@@ -97,6 +97,17 @@ export const preferences = {
   hourglass: booleanPreference("battle-dice:hourglass", true),
   /** Fast pace: shorter waits between the match's beats (see quickTimings). */
   fastPace: booleanPreference("battle-dice:fast-pace", false),
+  /** Every match animation (playback and the 3D clock together) at 2×. */
+  doubleSpeed: booleanPreference("battle-dice:double-speed", false),
+  /** Abilities whose animation this browser has already shown are fast-forwarded. */
+  skipSeenAbilities: booleanPreference("battle-dice:skip-seen-abilities", false),
+  /** Abilities seen played out in full, comma-separated (see markAbilitySeen). */
+  seenAbilities: createPreference(
+    "battle-dice:seen-abilities",
+    "",
+    (stored) => stored,
+    (value) => value,
+  ),
   board: choicePreference(
     "battle-dice:board",
     DEFAULT_BOARD_ID,
@@ -112,4 +123,14 @@ export const preferences = {
 /** Reads a preference and re-renders when it changes; the server render uses the fallback. */
 export function usePreference<T>(preference: Preference<T>): T {
   return useSyncExternalStore(preference.subscribe, preference.get, () => preference.fallback);
+}
+
+export function hasSeenAbility(id: string): boolean {
+  return preferences.seenAbilities.get().split(",").includes(id);
+}
+
+export function markAbilitySeen(id: string): void {
+  if (hasSeenAbility(id)) return;
+  const seen = preferences.seenAbilities.get();
+  preferences.seenAbilities.set(seen === "" ? id : `${seen},${id}`);
 }

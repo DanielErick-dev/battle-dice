@@ -4,6 +4,7 @@ import {
   clipToPlay,
   CROSSFADE_SECONDS,
   crossfadeSeconds,
+  GESTURE_CROSSFADE_SECONDS,
   RUN_TO_SIT_CROSSFADE_SECONDS,
   HANDOVER_SECONDS,
   SETTLE_CROSSFADE_SECONDS,
@@ -23,6 +24,12 @@ describe("blending clips", () => {
     for (const from of ["intro", "cast", "land", "guard"] as const)
       expect(crossfadeSeconds(from, "idle")).toBe(SETTLE_CROSSFADE_SECONDS);
     expect(crossfadeSeconds("idle", "run")).toBe(CROSSFADE_SECONDS);
+  });
+
+  it("eases out of a big gesture into a stance, but runs off at once", () => {
+    expect(crossfadeSeconds("punch", "idle")).toBe(GESTURE_CROSSFADE_SECONDS);
+    expect(crossfadeSeconds("knocked", "land")).toBe(GESTURE_CROSSFADE_SECONDS);
+    expect(crossfadeSeconds("quake", "run")).toBe(CROSSFADE_SECONDS);
   });
 });
 

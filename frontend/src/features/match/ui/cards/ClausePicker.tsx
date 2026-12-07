@@ -28,8 +28,8 @@ export function ClausePicker({ title, subtitle, count, taken = [], onPick, onCan
           : current,
     );
   return (
-    <div className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-      <div className="hud-panel flex w-full max-w-lg flex-col gap-3 p-4">
+    <div className="animate-in fade-in pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 duration-200">
+      <div className="hud-panel animate-in zoom-in-95 flex w-full max-w-lg flex-col gap-3 p-4 duration-200">
         <div>
           <h2 className="text-lg font-black tracking-wide text-rose-300 uppercase">{title}</h2>
           <p className="text-xs text-zinc-300">{subtitle}</p>
