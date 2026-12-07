@@ -6,18 +6,25 @@ import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, MeshStandard
 import { seededRandom } from "@/game/domain/core/random";
 import { Instances, type Placed } from "../shared/Instances";
 import { useWind } from "../shared/wind";
+import { noise } from "./terrainNoise";
+import { smoothstepBetween } from "@/features/characters/shared/easing";
 
 /** A blade: a thin strip tapering to a point, its segments climbing to a height of 1 (scaled per blade). */
 const SEGMENTS = 4;
-const BLADE_WIDTH = 0.045;
-/** Blades per tuft spot (fewer on low quality), how far they spread, and how tall they stand. */
-const BLADES = 7;
+const BLADE_WIDTH = 0.05;
+/** Blades per tuft spot (fewer on low quality), how far they spread, and how tall they stand (a few shoot up). */
+const BLADES = 10;
 const BLADES_LOW = 3;
-const SPREAD = 0.28;
-const HEIGHT = { least: 0.22, more: 0.26 };
-/** Dark at the root, lit at the tip: the root colour and the two tip colours a meadow mixes between. */
+const SPREAD = 0.3;
+const HEIGHT = { least: 0.18, more: 0.24, tall: 0.22 };
+const TALL_SHARE = 0.12;
+/** Dark at the root, lit at the tip: the root colour and the tip colours a meadow mixes between. */
 const ROOT = new Color("#121a14");
-const TIPS = [new Color("#4d6b45"), new Color("#6b7a44")];
+const TIPS = [new Color("#4d6b45"), new Color("#6b7a44"), new Color("#3f5a3c")];
+/** Dry straw in whole patches of the meadow, and a dead blade here and there in any tuft. */
+const STRAW = [new Color("#8c7f4e"), new Color("#a3915a")];
+const DEAD = new Color("#5b4a33");
+const DEAD_SHARE = 0.1;
 
 function bladeGeometry(segments: number): BufferGeometry {
   const positions: number[] = [];
@@ -27,7 +34,7 @@ function bladeGeometry(segments: number): BufferGeometry {
     const share = step / segments;
     const half = (BLADE_WIDTH / 2) * (1 - share);
     // Curved forward a little, more towards the tip.
-    const lean = share * share * 0.12;
+    const lean = share * share * 0.16;
     positions.push(-half, share, lean, half, share, lean);
     const shade = 0.25 + share * 0.75;
     colors.push(shade, shade, shade, shade, shade, shade);
@@ -57,22 +64,32 @@ export function GrassTufts({ tufts }: { tufts: readonly Placed[] }) {
     const random = seededRandom(97);
     const perTuft = low ? BLADES_LOW : BLADES;
     const tint = new Color();
-    return tufts.flatMap((tuft) =>
-      Array.from({ length: perTuft }, (): Placed => {
+    return tufts.flatMap((tuft) => {
+      // How much of this tuft has dried out: none in most of the meadow, most of it in its straw patches.
+      const dry = smoothstepBetween(0.58, 0.75, noise(tuft.x * 0.11 + 31, tuft.z * 0.11)) * 0.85;
+      return Array.from({ length: perTuft }, (): Placed => {
         const angle = random() * Math.PI * 2;
         const reach = Math.sqrt(random()) * SPREAD * tuft.size;
-        tint.copy(ROOT).lerp(TIPS[random() < 0.7 ? 0 : 1] ?? ROOT, 0.75 + random() * 0.25);
+        const pick = random();
+        const tip =
+          pick < DEAD_SHARE
+            ? DEAD
+            : random() < dry
+              ? STRAW[pick < 0.55 ? 0 : 1]!
+              : TIPS[pick < 0.6 ? 0 : pick < 0.85 ? 1 : 2]!;
+        tint.copy(ROOT).lerp(tip, 0.75 + random() * 0.25);
+        const tall = random() < TALL_SHARE ? HEIGHT.tall : 0;
         return {
           x: tuft.x + Math.cos(angle) * reach,
           y: tuft.y,
           z: tuft.z + Math.sin(angle) * reach,
-          size: (HEIGHT.least + random() * HEIGHT.more) * tuft.size,
+          size: (HEIGHT.least + random() * HEIGHT.more + tall) * tuft.size,
           turn: random() * Math.PI * 2,
           tilt: (random() - 0.5) * 0.3,
           color: `#${tint.getHexString()}`,
         };
-      }),
-    );
+      });
+    });
   }, [tufts, low]);
   return <Instances name="grama" geometry={blade} low={farBlade} material={material} items={blades} />;
 }

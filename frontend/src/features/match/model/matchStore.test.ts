@@ -82,7 +82,9 @@ describe("MatchStore", () => {
     const { store } = await setup([4]);
 
     store.rollDice();
-    vi.advanceTimersByTime(DEFAULT_TIMINGS.diceRollMs + DEFAULT_TIMINGS.diceRevealMs + 4 * DEFAULT_TIMINGS.stepMs);
+    vi.advanceTimersByTime(
+      DEFAULT_TIMINGS.diceRollMs + DEFAULT_TIMINGS.diceRevealMs + 3 * DEFAULT_TIMINGS.stepMs + DEFAULT_TIMINGS.arriveMs,
+    );
     expect(shown(store).effect).toMatchObject({ kind: "portal", from: 5, to: 10 });
     expect(positionOf(store, "p1")).toBe(5);
 
@@ -136,7 +138,7 @@ describe("MatchStore", () => {
       const deckSize = itemAt(shown(store).players, 0).deck.length;
 
       store.rollDice();
-      vi.advanceTimersByTime(DEFAULT_TIMINGS.diceRollMs + DEFAULT_TIMINGS.diceRevealMs + DEFAULT_TIMINGS.stepMs);
+      vi.advanceTimersByTime(DEFAULT_TIMINGS.diceRollMs + DEFAULT_TIMINGS.diceRevealMs + DEFAULT_TIMINGS.arriveMs);
       const revealing = shown(store);
       expect(revealing.fx.drawing).toMatchObject({ id: 1, playerId: "p1" });
       expect(revealing.players[0]?.hand).toEqual([]);

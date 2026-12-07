@@ -12,6 +12,8 @@ const BASE_DEPTH = 8.55;
 export const FIT_ASPECT = 1.1;
 /** How quickly the camera catches up with its goal (higher = snappier). */
 export const FOLLOW_RATE = 3;
+/** A glance darts this many times faster than the usual follow. */
+export const QUICK_RATE = 3;
 /** A spotlit figure is framed at its chest, from this far above the horizon (radians). */
 export const SPOT_HEIGHT = FIGURE_HEIGHT * 0.55;
 export const SPOT_ELEVATION = 0.42;

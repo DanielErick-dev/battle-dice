@@ -1,13 +1,21 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { Vector2, Vector4, type Material } from "three";
 import { figurePositions } from "../../token/figureTrack";
+import { withWetness } from "@/features/shared/three/wetness";
+import { smoothstepBetween } from "@/features/characters/shared/easing";
 
 /** How many figures the grass bends away from at once, and how close they must come. */
 const FIGURE_SLOTS = 8;
 const FIGURE_REACH = 0.9;
+/** Grass pressed down where figures passed, and how many seconds it takes to stand back up. */
+const PRESSED_SLOTS = 24;
+const PRESSED_SECONDS = 7;
+/** A new pressed spot every time a figure gets this far from its last one, this wide. */
+const PRESSED_STEP = 0.45;
+const PRESSED_REACH = 0.55;
 /** Every plant's own sway scaled up together (raised after playtests found it too subtle). */
 const WIND_BOOST = 1.6;
 
@@ -23,10 +31,53 @@ const WIND = {
   uWindDir: { value: new Vector2(0.86, 0.5) },
   uGustAt: { value: -1000 },
   uFigures: { value: Array.from({ length: FIGURE_SLOTS }, () => new Vector4(0, 0, 0, 0)) },
+  /** x, z, reach, how pressed (1 just trodden, 0 stood back up). */
+  uPressed: { value: Array.from({ length: PRESSED_SLOTS }, () => new Vector4(0, 0, 0, 0)) },
 };
+
+/** Where the grass was trodden: each figure's last spot, and when each slot was pressed. */
+const trodden = {
+  last: new Map<string, { x: number; z: number }>(),
+  at: new Float32Array(PRESSED_SLOTS).fill(-Infinity),
+  next: 0,
+};
+
+/** How pressed a spot still is `seconds` after it was trodden: flat at first, standing back up slowly. */
+export function pressedAfter(seconds: number): number {
+  if (seconds < 0 || seconds >= PRESSED_SECONDS) return 0;
+  const left = 1 - seconds / PRESSED_SECONDS;
+  return left * left;
+}
+
+/** How hard the shared wind blows at a spot right now, gusts included (the plants' sway, without the per-plant size). */
+export function windStrength(x: number, z: number): number {
+  const time = WIND.uWindTime.value;
+  const wave =
+    Math.sin(x * 0.35 + z * 0.22 + time * 1.6) * 0.5 + Math.sin((-x * 0.61 + z * 0.93) * 0.7 + time * 2.3) * 0.25;
+  const across = x * WIND.uWindDir.value.x + z * WIND.uWindDir.value.y;
+  const gust = (1 - smoothstepBetween(0, GUST_WIDTH, Math.abs(across - WIND.uGustAt.value))) * 1.4;
+  return wave * 0.7 + 0.25 + gust;
+}
+
+/** Which way the shared wind blows (x, z), normalised. */
+export function windDirection(): Vector2 {
+  return WIND.uWindDir.value;
+}
+
+/** Forgets every trodden spot: each match's clock starts again at zero. */
+function resetTrodden(): void {
+  trodden.last.clear();
+  trodden.at.fill(-Infinity);
+  trodden.next = 0;
+  WIND.uPressed.value.forEach((spot) => spot.set(0, 0, 0, 0));
+}
 
 /** Ticks the shared wind once a frame and gathers the figures' spots: mount once in the scene. */
 export function WindDriver() {
+  useEffect(() => {
+    resetTrodden();
+    return resetTrodden;
+  }, []);
   useFrame(({ clock }) => {
     const time = clock.elapsedTime;
     WIND.uWindTime.value = time;
@@ -34,11 +85,22 @@ export function WindDriver() {
     const phase = time % GUST_EVERY;
     WIND.uGustAt.value = phase * GUST_SPEED - GUST_SPAN / 2;
     let slot = 0;
-    for (const position of figurePositions.values()) {
-      if (slot >= FIGURE_SLOTS) break;
+    for (const [id, position] of figurePositions) {
+      const last = trodden.last.get(id);
+      if (!last || Math.hypot(position.x - last.x, position.z - last.z) > PRESSED_STEP) {
+        trodden.last.set(id, { x: position.x, z: position.z });
+        // The first sighting only marks where it stands, without pressing a spot.
+        if (last) {
+          WIND.uPressed.value[trodden.next]?.set(position.x, position.z, PRESSED_REACH, 1);
+          trodden.at[trodden.next] = time;
+          trodden.next = (trodden.next + 1) % PRESSED_SLOTS;
+        }
+      }
+      if (slot >= FIGURE_SLOTS) continue;
       WIND.uFigures.value[slot]?.set(position.x, position.z, FIGURE_REACH, 1);
       slot++;
     }
+    WIND.uPressed.value.forEach((spot, index) => spot.setW(pressedAfter(time - (trodden.at[index] ?? 0))));
     for (; slot < FIGURE_SLOTS; slot++) WIND.uFigures.value[slot]?.setW(0);
   });
   return null;
@@ -58,6 +120,7 @@ const WIND_PARS = /* glsl */ `
   uniform vec2 uWindDir;
   uniform float uGustAt;
   uniform vec4 uFigures[${FIGURE_SLOTS}];
+  uniform vec4 uPressed[${PRESSED_SLOTS}];
 `;
 
 /** The world position bent by the wind (and, `trodden`, by figures) before it's projected. */
@@ -82,16 +145,38 @@ function windVertex({ sway, height, trodden = false }: WindOptions): string {
       float near = (1.0 - smoothstep(0.0, uFigures[i].z, length(away))) * uFigures[i].w;
       windPush += normalize(away + vec2(0.0001)) * near * 0.35 * windBend;
       windWorld.y -= near * 0.12 * windBend;
+    }
+    for (int i = 0; i < ${PRESSED_SLOTS}; i++) {
+      if (uPressed[i].w <= 0.0) continue;
+      float trodden = (1.0 - smoothstep(0.0, uPressed[i].z, length(windAt - uPressed[i].xy))) * uPressed[i].w;
+      windWorld.y -= trodden * 0.1 * windBend;
+      windPush *= 1.0 - trodden * 0.8;
     }`
         : ""
     }
     windWorld.xz += windPush;
+    // Leaves flutter on their own, quick and small, and thrash as a gust goes through.
+    float flutter = sin(uWindTime * 7.0 + dot(windWorld.xyz, vec3(3.1, 2.3, 2.7))) * (0.35 + windGust * 1.2) * windBend;
+    windWorld.xyz += vec3(flutter, flutter * 0.4, -flutter * 0.7) * ${(sway * 0.05).toFixed(4)};
     vec4 mvPosition = viewMatrix * windWorld;
     gl_Position = projectionMatrix * mvPosition;
   `;
 }
 
-/** A copy of `material` swaying in the shared wind (see WindDriver). */
+/** Leaves and blades let light through: glowing when lit from behind, never black on their shaded side. */
+const TRANSLUCENT_FRAGMENT = /* glsl */ `
+#include <lights_fragment_end>
+#if NUM_DIR_LIGHTS > 0
+  {
+    vec3 toLight = directionalLights[0].direction;
+    float behind = pow(max(dot(normalize(-vViewPosition), toLight), 0.0), 3.0);
+    float away = max(-dot(normal, toLight), 0.0);
+    reflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[0].color * (behind * 0.9 + away * 0.25);
+  }
+#endif
+`;
+
+/** A copy of `material` swaying in the shared wind (see WindDriver), letting light through its leaves. */
 export function withWind<M extends Material>(material: M, options: WindOptions): M {
   const swaying = material.clone() as M;
   swaying.onBeforeCompile = (shader) => {
@@ -99,10 +184,11 @@ export function withWind<M extends Material>(material: M, options: WindOptions):
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>\n${WIND_PARS}`)
       .replace("#include <project_vertex>", windVertex(options));
+    shader.fragmentShader = shader.fragmentShader.replace("#include <lights_fragment_end>", TRANSLUCENT_FRAGMENT);
   };
   // Each sway gets its own program; the same sway shares one.
-  swaying.customProgramCacheKey = () => `wind:${options.sway}:${options.height}:${options.trodden ? 1 : 0}`;
-  return swaying;
+  swaying.customProgramCacheKey = () => `wind3:${options.sway}:${options.height}:${options.trodden ? 1 : 0}`;
+  return withWetness(swaying, 0.6);
 }
 
 /** `withWind` kept for the component's life. */

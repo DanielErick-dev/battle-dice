@@ -1,4 +1,5 @@
 import { NOISE_GLSL } from "../../realm/glsl";
+import { CLOUD_GLSL, CLOUD_HEIGHT } from "../../atmosphere/clouds";
 
 /** The dome's direction from its centre, for the gradient and the cloud layer. */
 export const SKY_VERTEX = /* glsl */ `
@@ -17,9 +18,45 @@ export const SKY_FRAGMENT = /* glsl */ `
   uniform float uCelestial;
   uniform float uTime;
   uniform float uFlash;
+  uniform float uCloudTime;
+  uniform float uOvercast;
+  uniform float uDaylight;
+  uniform float uTwilight;
+  uniform vec3 uOrbDirection;
+  uniform float uRainbow;
+  uniform vec3 uRainbowCentre;
   varying vec3 vDirection;
 
   ${NOISE_GLSL}
+  ${CLOUD_GLSL}
+
+  // Clouds lit by the hour: white with grey bellies by day, gold and rose at dusk, dark with pale rims by night.
+  const vec3 CLOUD_LIT_DAY = vec3(1.05, 1.03, 1.0);
+  const vec3 CLOUD_SHADE_DAY = vec3(0.5, 0.55, 0.63);
+  const vec3 CLOUD_LIT_DUSK = vec3(1.25, 0.62, 0.38);
+  const vec3 CLOUD_SHADE_DUSK = vec3(0.32, 0.22, 0.32);
+  const vec3 CLOUD_LIT_NIGHT = vec3(0.07, 0.08, 0.1);
+  const vec3 CLOUD_SHADE_NIGHT = vec3(0.025, 0.03, 0.04);
+  const vec3 CLOUD_STORM = vec3(0.2, 0.22, 0.25);
+
+  // Red outside, violet inside: a rough spectrum across the bow's width.
+  vec3 spectrum(float t) {
+    return clamp(vec3(
+      1.5 - abs(t - 1.0) * 3.0 + max(0.0, 0.25 - t) * 2.0,
+      1.5 - abs(t - 0.55) * 3.5,
+      1.5 - abs(t - 0.15) * 3.5
+    ), 0.0, 1.0);
+  }
+  // Primary bow at 42° from the anti-solar point, a faint reversed one at 51°, brighter sky inside the first.
+  vec3 rainbow(vec3 direction) {
+    float angle = acos(clamp(dot(direction, uRainbowCentre), -1.0, 1.0));
+    float first = (angle - 0.705) / 0.04;
+    float second = (angle - 0.875) / 0.06;
+    vec3 bow = spectrum(first) * step(0.0, first) * step(first, 1.0) * sin(clamp(first, 0.0, 1.0) * 3.1416);
+    bow += spectrum(1.0 - second) * step(0.0, second) * step(second, 1.0) * sin(clamp(second, 0.0, 1.0) * 3.1416) * 0.35;
+    bow += vec3(0.06) * (1.0 - smoothstep(0.6, 0.705, angle));
+    return bow;
+  }
 
   void main() {
     float height = clamp(vDirection.y, 0.0, 1.0);
@@ -27,15 +64,28 @@ export const SKY_FRAGMENT = /* glsl */ `
     // Project the dome onto a flat cloud layer overhead.
     vec2 layer = vDirection.xz / (vDirection.y + 0.25);
 
-    // The mortal night is overcast: heavy dark clouds drift across the stars.
+    // The mortal sky's clouds: the same field that shades the ground (see atmosphere/clouds.ts), seen from below.
     float overcast = 1.0 - max(uInfernal, uCelestial);
     if (overcast > 0.001) {
-      float storm = fbm(layer * 0.9 + vec2(uTime * 0.01, uTime * 0.004));
-      float body = smoothstep(0.38, 0.78, storm) * smoothstep(0.0, 0.22, height);
-      color = mix(color, vec3(0.03, 0.038, 0.05), body * 0.75 * overcast);
+      vec2 overhead = cameraPosition.xz + vDirection.xz / max(vDirection.y, 0.04) * max(${CLOUD_HEIGHT.toFixed(1)} - cameraPosition.y, 4.0);
+      float cover = cloudCover(overhead, uCloudTime, uOvercast);
+      // Thicker in the middle: the bellies darker, the thin edges catching the light.
+      float thick = cloudFbm(overhead * ${(0.028 * 2.3).toFixed(4)} + 5.0);
+      float sun = pow(max(dot(normalize(vDirection), uOrbDirection), 0.0), 6.0);
+      vec3 lit = mix(mix(CLOUD_LIT_NIGHT, CLOUD_LIT_DAY, uDaylight), CLOUD_LIT_DUSK, uTwilight * 0.8);
+      vec3 shade = mix(mix(CLOUD_SHADE_NIGHT, CLOUD_SHADE_DAY, uDaylight), CLOUD_SHADE_DUSK, uTwilight * 0.7);
+      vec3 cloud = mix(lit, shade, smoothstep(0.3, 0.8, thick * cover));
+      cloud = mix(cloud, CLOUD_STORM * (0.15 + uDaylight * 0.85), uOvercast * 0.7);
+      cloud += lit * sun * (1.0 - cover * 0.6) * 0.8;
+      // Fades into the haze at the horizon, where the layer is too far to see.
+      float seen = cover * smoothstep(0.0, 0.18, height);
+      color = mix(color, cloud, seen * overcast);
       // Lightning glows inside the clouds.
-      color += vec3(0.55, 0.6, 0.75) * uFlash * (0.3 + body) * overcast;
+      color += vec3(0.55, 0.6, 0.75) * uFlash * (0.3 + cover) * overcast;
     }
+
+    // After a shower, with the sun back out: a rainbow across the clearing sky.
+    if (uRainbow > 0.001) color += rainbow(normalize(vDirection)) * uRainbow * 0.35 * smoothstep(0.0, 0.08, height) * overcast;
 
     if (uInfernal > 0.001) {
       float smoke = fbm(layer * 1.6 + vec2(uTime * 0.03, -uTime * 0.02));

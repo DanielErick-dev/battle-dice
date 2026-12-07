@@ -1,8 +1,6 @@
 "use client";
 
-import { preloadProps, useFittedProp } from "@/features/characters/core/props";
-
-preloadProps(["tenzaiFlame", "tenzaiBoulder"]);
+import { useFittedProp } from "@/features/characters/core/props";
 
 /** A Meshy charm `height` tall, resting on its centre. */
 export function PropCharm({

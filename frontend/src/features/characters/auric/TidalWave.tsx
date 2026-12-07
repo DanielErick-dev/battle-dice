@@ -22,6 +22,7 @@ import { TILE_HEIGHT, TILE_SIZE, type Vec3 } from "@/features/shared/board/board
 import { useAge } from "@/features/shared/three/useAge";
 import { uniform } from "@/features/shared/three/uniform";
 import { useSoftDisc } from "../shared/softDisc";
+import { GLSL_NOISE } from "@/features/shared/three/glslNoise";
 
 /** How long the wave takes to rise, to roll along the whole reach, and to break at its end. */
 const RISE_SECONDS = 0.3;
@@ -57,16 +58,7 @@ const SPRAY_SECONDS = 0.8;
 const TILE_TOP = TILE_HEIGHT / 2;
 
 const NOISE = /* glsl */ `
-  float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-  }
-  float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-               mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
-  }
+${GLSL_NOISE}
 `;
 
 const VERTEX = /* glsl */ `

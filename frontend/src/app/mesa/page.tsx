@@ -33,7 +33,8 @@ export default async function TvPage({ searchParams }: TvPageProps) {
   const boardId = boardPresetFor(tabuleiro).id;
   const mapId = mapPresetFor(mapa).id;
   const characters = parseCharacterList(jogadores);
-  const chargedAbilities = carregadas === "1";
+  // A test switch: ignored in a production build.
+  const chargedAbilities = carregadas === "1" && process.env.NODE_ENV !== "production";
   // `bots=2,3`: seats the TV plays (1-based, as on the setup screen); they can still be changed in the lobby.
   const botSeats = bots
     .split(",")

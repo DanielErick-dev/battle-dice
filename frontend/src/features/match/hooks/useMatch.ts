@@ -8,6 +8,7 @@ import type { MatchStore } from "../model/matchStore";
 import type { MatchView } from "../model/matchView";
 import { startReplay, type Replay } from "../model/replay";
 import { preferences } from "@/features/settings/preferences";
+import type { MatchRecording } from "@/game/application/replayGameClient";
 
 interface UseMatchResult {
   /** The live match, or the replay while one is showing. */
@@ -23,13 +24,28 @@ interface UseMatchResult {
   onSceneReady: () => void;
 }
 
+/** Called after each accepted command with the match so far; `finished` once someone has won. */
+export type Autosave = (recording: MatchRecording, finished: boolean) => void;
+
 /** One store per mount: remount (e.g. with a `key`) to start another match. */
 export function useMatch(
   board: BoardDefinition,
   roster: readonly RosterEntry[],
   options?: LocalMatchOptions,
+  autosave?: Autosave,
 ): UseMatchResult {
   const [match] = useState(() => createLocalMatch(board, roster, { fast: preferences.fastPace.get(), ...options }));
+  useEffect(() => {
+    if (!autosave) return;
+    let saved = match.recording().commands.length;
+    // The view changes many times per command while it plays out: save once per accepted command.
+    return match.store.subscribe(() => {
+      const recording = match.recording();
+      if (recording.commands.length === saved) return;
+      saved = recording.commands.length;
+      autosave(recording, match.finished());
+    });
+  }, [match, autosave]);
   const [replay, setReplay] = useState<Replay | null>(null);
 
   useEffect(() => {

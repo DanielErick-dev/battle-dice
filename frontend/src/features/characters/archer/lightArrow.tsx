@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import type { BufferGeometry, MeshStandardMaterial } from "three";
-import { fadingMaterial, preloadProps, PROP_HEIGHT, usePropMesh } from "../core/props";
+import { fadingMaterial, PROP_HEIGHT, usePropMesh } from "../core/props";
 import { useDisposable } from "../shared/disposal";
 
 export const ARROW_LENGTH = 1.25;
@@ -14,8 +14,6 @@ interface ArrowMaterials {
   solid: MeshStandardMaterial;
   fade: (opacity: number) => void;
 }
-
-preloadProps(["elvenArrow"]);
 
 /** The materials of a flight of elven arrows, faded together. */
 export function useArrowMaterials(): ArrowMaterials {

@@ -17,6 +17,11 @@ import { FLAME_TILES, flammableTiles } from "../characters/kage/flames";
 import { frozenTiles } from "../characters/fairy/winter";
 import { wallableTiles } from "../characters/tenzai/elements";
 import type { TileId } from "../board/types";
+import { RESURRECTION_CARDS } from "../characters/necromancer/resurrection";
+import { HAND_LIMIT } from "../cards/hand";
+import { ELEMENTS } from "../characters/tenzai/types";
+import { isHarm } from "../characters/zarek/void";
+import { harmGround, spellGround } from "../characters/zarek/ground";
 
 type Choice = AbilityChoice;
 
@@ -41,6 +46,7 @@ export function botMove(state: GameState, playerId: PlayerId): GameCommand | nul
     playCard(state, me) ??
     activateIfReady(state, me) ??
     fireStolen(state, me) ??
+    placeHeld(state, me) ??
     floodTile(state, me) ?? { type: "rollDice", playerId }
   );
 }
@@ -175,11 +181,12 @@ function floodTile(state: GameState, me: Player): GameCommand | null {
   return null;
 }
 
-/** The plainest choices first, then tile picks. */
+/** What each kit is for first, then the plainest choices, then tile picks. */
 function choices(state: GameState, me: Player): Choice[] {
   const leader = leadingOpponent(state, me.id);
   const target: Choice = leader ? { targetId: leader.id } : {};
   return [
+    ...preferredChoices(me),
     {},
     target,
     { power: "armour" },
@@ -190,6 +197,45 @@ function choices(state: GameState, me: Player): Choice[] {
     { ...target, power: "halt" },
     ...placements(state, me),
   ];
+}
+
+/** The plainest choice often passes but wastes the kit: Resurrection needs cards, the Archer a volley at people. */
+function preferredChoices(me: Player): Choice[] {
+  switch (me.ability) {
+    case "resurrection": {
+      const room = Math.min(RESURRECTION_CARDS, HAND_LIMIT - me.hand.length);
+      const rarest = [...me.discard].sort((a, b) => rarityLevel(b.cardId) - rarityLevel(a.cardId)).slice(0, room);
+      return rarest.length > 0 ? [{ cardUids: rarest.map((card) => card.uid) }] : [];
+    }
+    case "arrowRain":
+      return [{ volley: "opponents" }];
+    case "cardGamble":
+      return [{ power: "fortune" }];
+    case "ocularAwakening":
+      return [{ power: "flames" }];
+    case "fourElements": {
+      // New elements first: all four in his orbit set off the Convergence.
+      const fresh = ELEMENTS.filter((element) => !me.tenzai.orbit.includes(element));
+      return [...fresh, ...ELEMENTS.filter((element) => !fresh.includes(element))].map((element) => ({ element }));
+    }
+    default:
+      return [];
+  }
+}
+
+/** Zarek sets down what the Void holds just ahead of the leader, where it will walk. */
+function placeHeld(state: GameState, me: Player): GameCommand | null {
+  if (me.ability !== "theVoid" || me.zarek.hold.length === 0) return null;
+  const leader = leadingOpponent(state, me.id);
+  if (!leader) return null;
+  for (const [index, item] of me.zarek.hold.entries()) {
+    const ground = (isHarm(item) ? harmGround(state) : spellGround(state)).filter((tile) => tile > leader.position);
+    for (const tile of ground.sort((a, b) => a - b).slice(0, 6)) {
+      const command: GameCommand = { type: "placeVoid", playerId: me.id, index, tile };
+      if (accepted(state, command)) return command;
+    }
+  }
+  return null;
 }
 
 /** Tile picks for the abilities that place things: just ahead of the opponents, where they'll walk. */

@@ -18,7 +18,7 @@ import type { IntroSwordBeats } from "..";
 import { useAge } from "@/features/shared/three/useAge";
 import { useBone } from "../core/bones";
 import { InHand } from "../core/inHand";
-import { preloadProps, Prop, usePropMesh } from "../core/props";
+import { Prop, usePropMesh } from "../core/props";
 import { placeInWorld } from "../core/worldPlacement";
 import { AdditiveMaterial } from "../shared/additive";
 import { clamp01, easeOutCubic, smoothstep } from "../shared/easing";
@@ -49,8 +49,6 @@ const HAND_GLOW_DELAY = 0.35;
 const HAND_GLOW_SECONDS = 0.6;
 const ORB_LOOK = { transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false, opacity: 0 };
 const UP = new Vector3(0, 1, 0);
-
-preloadProps(["justiceSword"]);
 
 /** `beats` are in the clip's own time (played at `speed`); the stage hides her held sword meanwhile (`away`). */
 export function ThemisIntro({

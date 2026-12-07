@@ -17,6 +17,9 @@ import { MenuPage } from "./MenuShell";
 const PICKER_ORDER = [...CHARACTER_IDS].sort((a, b) => Number(CHARACTERS[b].playable) - Number(CHARACTERS[a].playable));
 
 /** Before a match: mode, map, local players (repeats allowed) and their characters, test mode; all remembered. */
+/** The test switches (abilities charged from the start) only show while developing. */
+const TEST_MODE = process.env.NODE_ENV !== "production";
+
 export function MatchSetupScreen() {
   const boardId = usePreference(preferences.board);
   const mapId = usePreference(preferences.map);
@@ -31,14 +34,19 @@ export function MatchSetupScreen() {
   const setSeats = (next: readonly string[]) => preferences.players.set(next.join(","));
   /** Party mode: the TV opens a room and each player joins from a phone (/mesa draws the room code). */
   const [party, setParty] = useState(false);
-  /** Seats (0-based) the computer plays; in party mode the TV plays them. */
-  const [bots, setBots] = useState<readonly number[]>([]);
+  /** Seats (0-based) the computer plays; in party mode the TV plays them. Playing alone, everyone but you starts as one. */
+  const [bots, setBots] = useState<readonly number[]>(() => seats.slice(1).map((_, index) => index + 1));
+  const switchParty = (next: boolean) => {
+    setParty(next);
+    // At the TV the seats are phones; on one screen, the computer fills them.
+    setBots(next ? [] : seats.slice(1).map((_, index) => index + 1));
+  };
   const botSeats = bots.filter((index) => index < seats.length);
   const botQuery = botSeats.length > 0 ? `&bots=${botSeats.map((index) => index + 1).join(",")}` : "";
   const setupQuery =
     `tabuleiro=${encodeURIComponent(boardId)}&mapa=${encodeURIComponent(mapId)}` +
     `&jogadores=${encodeURIComponent(seats.join(","))}` +
-    (chargedAbilities ? "&carregadas=1" : "");
+    (TEST_MODE && chargedAbilities ? "&carregadas=1" : "");
   const matchHref = party
     ? `/mesa?${setupQuery}${botQuery}`
     : `/partida?${setupQuery}${hourglass ? "" : "&ampulheta=0"}${botQuery}`;
@@ -187,6 +195,7 @@ export function MatchSetupScreen() {
                 type="button"
                 onClick={() => {
                   setSeats([...seats, characterId]);
+                  if (!party) setBots([...botSeats, seats.length]);
                   setPicking(seats.length);
                 }}
                 className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold tracking-wide text-zinc-300 uppercase ring-1 ring-white/10 hover:bg-white/[0.08] hover:text-white"
@@ -195,13 +204,15 @@ export function MatchSetupScreen() {
               </button>
             )}
           </div>
-          <Toggle
-            on={chargedAbilities}
-            onChange={preferences.chargedAbilities.set}
-            icon={<Zap className="size-3.5 text-amber-300" />}
-            label="Habilidades carregadas"
-            hint="Modo teste: todos começam com a habilidade pronta."
-          />
+          {TEST_MODE && (
+            <Toggle
+              on={chargedAbilities}
+              onChange={preferences.chargedAbilities.set}
+              icon={<Zap className="size-3.5 text-amber-300" />}
+              label="Habilidades carregadas"
+              hint="Modo teste: todos começam com a habilidade pronta."
+            />
+          )}
           {!party && (
             <Toggle
               on={hourglass}
@@ -222,7 +233,7 @@ export function MatchSetupScreen() {
           )}
           <Toggle
             on={party}
-            onChange={setParty}
+            onChange={switchParty}
             icon={<Tv className="size-3.5 text-amber-300" />}
             label="Modo festa"
             hint="Esta tela vira a TV da mesa; cada jogador entra pelo celular com o código da sala."

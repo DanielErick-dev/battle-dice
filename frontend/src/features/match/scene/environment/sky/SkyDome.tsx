@@ -3,7 +3,15 @@
 import { lightning, moonCover } from "./weather";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import { AdditiveBlending, BackSide, Color, type Group, type MeshBasicMaterial, type ShaderMaterial } from "three";
+import {
+  AdditiveBlending,
+  BackSide,
+  Color,
+  Vector3,
+  type Group,
+  type MeshBasicMaterial,
+  type ShaderMaterial,
+} from "three";
 import { glowColor } from "@/features/characters/shared/glowColor";
 import { SKY } from "../../realm/mix/palette";
 import { blendRealm } from "../../realm/mix/realmMix";
@@ -12,8 +20,11 @@ import { SKY_FRAGMENT, SKY_VERTEX } from "./skyShader";
 import { uniform } from "@/features/shared/three/uniform";
 import { createWorldLook, lookAt } from "../world/palette";
 import { setSkyOrb } from "../../skyOrb";
+import { atmosphere } from "../../atmosphere/atmosphereState";
 
 const look = createWorldLook();
+/** Opposite the sun, as it stands low in the late afternoon after a shower, so the bow rises clear of the horizon. */
+const RAINBOW_CENTRE = new Vector3(-7, 0, -8).normalize().setY(-0.12).normalize();
 
 /** Past 1.0 so the moon (and the blood moon, and the sun) bloom. */
 const ORB = {
@@ -50,6 +61,13 @@ export function SkyDome({ radius, moonPosition, moonRadius }: SkyDomeProps) {
       uCelestial: { value: 0 },
       uTime: { value: 0 },
       uFlash: { value: 0 },
+      uCloudTime: { value: 0 },
+      uOvercast: { value: 0 },
+      uDaylight: { value: 0 },
+      uTwilight: { value: 0 },
+      uOrbDirection: { value: atmosphere.orbDirection },
+      uRainbow: { value: 0 },
+      uRainbowCentre: { value: RAINBOW_CENTRE },
     }),
     [],
   );
@@ -83,6 +101,13 @@ export function SkyDome({ radius, moonPosition, moonRadius }: SkyDomeProps) {
     const veil = Math.max(moonCover(time), look.rain * 0.9) * (1 - current.infernal) * (1 - current.celestial);
     if (orb.current) orb.current.color.multiplyScalar(1 - veil * 0.7);
     halos.current.forEach((halo) => halo?.color.multiplyScalar(1 - veil * 0.85));
+    uniform(shader, "uCloudTime").value = atmosphere.time;
+    // Only while the ground is still wet, the rain has stopped and the sun shines.
+    uniform(shader, "uRainbow").value =
+      look.daylight * Math.max(0, Math.min(1, (look.wetness - look.rain * 2 - 0.15) * 2.5)) * (1 - look.twilight * 0.5);
+    uniform(shader, "uOvercast").value = atmosphere.overcast;
+    uniform(shader, "uDaylight").value = look.daylight;
+    uniform(shader, "uTwilight").value = look.twilight;
     uniform(shader, "uFlash").value = lightning(time) * (1 - current.infernal) * (1 - current.celestial);
     // The blood moon swells; the sun is a touch bigger too.
     moon.current?.scale.setScalar(1 + current.infernal * 0.35 + current.celestial * 0.2 + look.daylight * 0.15);

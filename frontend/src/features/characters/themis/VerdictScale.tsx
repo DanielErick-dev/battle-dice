@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { AdditiveBlending, MeshBasicMaterial, type Group, type Mesh, type MeshStandardMaterial } from "three";
 import { useAge } from "@/features/shared/three/useAge";
-import { fadingMaterial, preloadProps, Prop, usePropMesh } from "../core/props";
+import { fadingMaterial, Prop, usePropMesh } from "../core/props";
 import { useDisposables } from "../shared/disposal";
 import { TIPPED, verdictFrame, verdictGlow } from "./verdictTimeline";
 
@@ -31,8 +31,6 @@ const CHAIN_LENGTH = RIM_DROP * PAN_SCALE;
 const BEAM_FRONT = 0.45;
 
 const JUDGEMENT = "#fcd34d";
-
-preloadProps(["greekColumn", "scaleBeam", "scalePan"]);
 
 /** The board's night would swallow the bronze: it glows faintly of its own so the verdict always reads. */
 function lit(material: MeshStandardMaterial): MeshStandardMaterial {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, use, useEffect, useMemo, useRef, useState } from "react";
 import { AdditiveBlending, type Group, type Mesh, type MeshBasicMaterial, type MeshStandardMaterial } from "three";
 import type { Tile } from "@/game/domain/types";
 import { TILE_HEIGHT, type BoardLayout, type Vec3 } from "@/features/shared/board/boardLayout";
@@ -14,6 +14,7 @@ import { themeFor } from "./theme/tileTheme";
 import { TileTag } from "./TileTag";
 import { useSlabGeometry } from "./useSlabGeometry";
 import { PathSlab } from "./PathSlab";
+import { SlabMaskContext } from "./slabMask";
 
 const HIGHLIGHT_FALLBACK = "#f97316";
 
@@ -59,7 +60,8 @@ const CLICK_SLOP = 6;
 /** The side of the slab, a weathered grey; the face carries the colour (see useTileFaceTexture). */
 const STONE_SIDE = "#5a554f";
 
-export function TileMesh({
+// Memoized: the ~200 tiles re-render only when their own props change, not on every playback step.
+export const TileMesh = memo(function TileMesh({
   tile,
   position,
   slab,
@@ -116,6 +118,10 @@ export function TileMesh({
   const underglowMesh = useRef<Mesh>(null);
   const underglowTint = useRef<string | null>(null);
   const lift = useRef<Group>(null);
+  // On the island the merged road draws this slab until it's raised or lit (see PathSlabs).
+  const slabMask = use(SlabMaskContext);
+  const ownSlab = useRef<Mesh>(null);
+  useEffect(() => () => slabMask?.set(tile.id, false), [slabMask, tile.id]);
 
   // Idle tiles (most of ~200) skip their frame once settled: nothing about them changes until something lights them up.
   const animated = (highlighted && !walkway) || hovering || reachable || onPick !== undefined;
@@ -160,6 +166,11 @@ export function TileMesh({
       const target = hovering ? 0.32 : reachable || onPick ? 0.06 : 0;
       lift.current.position.y += (target - lift.current.position.y) * Math.min(1, delta * 8);
       moving ||= Math.abs(target - lift.current.position.y) > 0.001;
+      if (walkway && slabMask && ownSlab.current) {
+        const apart = target > 0 || lift.current.position.y > 0.0005;
+        ownSlab.current.visible = apart;
+        slabMask.set(tile.id, apart);
+      }
     }
     settled.current = !moving;
   });
@@ -216,7 +227,13 @@ export function TileMesh({
         >
           {walkway ? (
             <>
-              <PathSlab outline={walkway} materialRef={bodyMaterial} emissive={emissive} />
+              <PathSlab
+                outline={walkway}
+                materialRef={bodyMaterial}
+                emissive={emissive}
+                meshRef={ownSlab}
+                merged={slabMask !== null}
+              />
             </>
           ) : (
             <>
@@ -254,4 +271,4 @@ export function TileMesh({
       </group>
     </group>
   );
-}
+});

@@ -1,10 +1,12 @@
 "use client";
 
-import { RoundedBox, Sparkles } from "@react-three/drei";
+import { RoundedBox } from "@react-three/drei";
+import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useRef } from "react";
 import { BufferAttribute, BufferGeometry, type Group } from "three";
 import { useFittedProp } from "@/features/characters/core/props";
+import { disposeFields, useSharedDerived } from "@/features/characters/core/sharedDerived";
 import { TILE_HEIGHT } from "@/features/shared/board/boardLayout";
 
 const CHEST_WIDTH = 1.46;
@@ -49,14 +51,8 @@ export function CardChest({ color, open, heading }: { color: string; open: boole
   const chest = useFittedProp("cardChest");
   const [, , depth] = chest.size;
   const scale = CHEST_WIDTH / chest.size[0];
-  const { body, lid } = useMemo(() => splitLid(chest.geometry, LID_SPLIT), [chest.geometry]);
-  useEffect(
-    () => () => {
-      body.dispose();
-      lid.dispose();
-    },
-    [body, lid],
-  );
+  // Split once for every chest on the board.
+  const { body, lid } = useSharedDerived("chestLid", chest.geometry, splitAtLid, disposeFields);
   const hinge = useRef<Group>(null);
   const card = useRef<Group>(null);
   const box = useRef<Group>(null);
@@ -96,4 +92,8 @@ export function CardChest({ color, open, heading }: { color: string; open: boole
       <Sparkles count={10} scale={[0.8, 0.8, 0.8]} position-y={0.45} size={2.5} speed={0.6} color={color} />
     </group>
   );
+}
+
+function splitAtLid(geometry: BufferGeometry) {
+  return splitLid(geometry, LID_SPLIT);
 }

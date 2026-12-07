@@ -83,9 +83,10 @@ export function createBoardLayout(board: Board, columns: number): BoardLayout {
     rows,
     width,
     depth,
-    position: (id) => trackPositions.get(id) ?? grid(id),
+    // Cached, so a tile gets the same array and slab every render and memoized tiles can skip re-rendering.
+    position: remember((id) => trackPositions.get(id) ?? grid(id)),
     trail,
-    slab: (id) => (trackPositions.has(id) ? null : tileSlab(trail, id - 1)),
+    slab: remember((id) => (trackPositions.has(id) ? null : tileSlab(trail, id - 1))),
     corridors,
   };
 }
@@ -194,7 +195,7 @@ function windingTrail(count: number, columns: number): Vec3[] {
 }
 
 /** The slab of the road under trail tile `index` (see BoardLayout.slab). */
-function tileSlab(trail: readonly Vec3[], index: number) {
+export function tileSlab(trail: readonly Vec3[], index: number) {
   const here = trail[index];
   if (!here) return null;
   const [x, , z] = here;
@@ -279,4 +280,12 @@ export function startSlot(slot: number, count: number): [number, number] {
   const inRow = Math.min(START_ROW, count - row * START_ROW);
   const column = slot % START_ROW;
   return [-START_PLAZA / 2 - row * START_SPACING, ((inRow - 1) / 2 - column) * START_SPACING];
+}
+
+function remember<T>(compute: (id: TileId) => T): (id: TileId) => T {
+  const known = new Map<TileId, T>();
+  return (id) => {
+    if (!known.has(id)) known.set(id, compute(id));
+    return known.get(id) as T;
+  };
 }

@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type RefObject } from "react";
 import { CubicBezierCurve3, Matrix4, Quaternion, Vector3, type Group, type Mesh, type Object3D } from "three";
-import { fadingMaterial, preloadProps, PROP_HEIGHT, usePropMesh } from "../core/props";
+import { fadingMaterial, PROP_HEIGHT, usePropMesh } from "../core/props";
 import type { IntroArrowBeats } from "..";
 import { useAge } from "@/features/shared/three/useAge";
 import { findBone } from "../core/bones";
@@ -33,8 +33,6 @@ const RING_HOLD = 4;
 const RING_FADE = 1.2;
 /** The bow model tip to tip, as a share of her height (the in-game bow on her back: 1.05 of 1.7). */
 const BOW_LENGTH = 1.05 / 1.7;
-
-preloadProps(["elvenBow"]);
 
 const scratch = {
   left: new Vector3(),

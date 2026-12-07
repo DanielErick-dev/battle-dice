@@ -29,9 +29,12 @@ const CROW = { chest: "Bone_002", neck: "Bone_022", head: "Bone_020", beak: "Bon
 /** The flying crow (a second model, wings spread): shoulders and elbows of each wing. */
 const CROW_FLIGHT = { shoulders: ["Bone_018", "Bone_022"], elbows: ["Bone_017", "Bone_021"] };
 
-useGLTF.preload(PROPS.islandBat);
-useGLTF.preload(PROPS.islandCrow);
-useGLTF.preload(PROPS.islandCrowFlight);
+/** Starts fetching the animals' models; only the island has them, so the other maps never download them. */
+export function preloadFauna(): void {
+  useGLTF.preload(PROPS.islandBat);
+  useGLTF.preload(PROPS.islandCrow);
+  useGLTF.preload(PROPS.islandCrowFlight);
+}
 
 /** Bats circling over the mountains behind the trail's start, wings beating, never touching the ground. */
 export function Bats({ shape }: { shape: IslandShape }) {

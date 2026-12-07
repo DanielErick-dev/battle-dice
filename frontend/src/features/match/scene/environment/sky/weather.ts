@@ -9,6 +9,12 @@ const LIGHTNING_EVERY = 31;
 const LIGHTNING_SPREAD = 23;
 const FLASH_SECONDS = 0.55;
 
+/** Which strike `time` falls in, as a number 0 to 1 the same for the whole strike (where in the sky it hits). */
+export function strikeSeed(time: number): number {
+  const slot = Math.floor(time / (LIGHTNING_EVERY + LIGHTNING_SPREAD));
+  return (((Math.sin(slot * 78.233) * 43758.5453) % 1) + 1) % 1;
+}
+
 /** A distant lightning flash's brightness at `time` (0 most of the time): a sharp double flicker, then dark. */
 export function lightning(time: number): number {
   // A strike's slot and its place in it, the same for everyone at the same time (no stored state).

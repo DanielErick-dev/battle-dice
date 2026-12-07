@@ -1,6 +1,7 @@
 "use client";
 
-import { Sparkles, Trail } from "@react-three/drei";
+import { Trail } from "@react-three/drei";
+import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Vector3, type Group, type Mesh, type Object3D } from "three";

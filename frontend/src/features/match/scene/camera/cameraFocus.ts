@@ -15,6 +15,7 @@ export function focusTile(view: MatchView): number | null {
 }
 
 export function focusPoint(view: MatchView, layout: BoardLayout): Vec3 {
+  if (view.fx.glance) return layout.position(view.fx.glance.tile);
   // The fairy's snow is followed to each tile it enchants.
   if (view.fx.frostStream) return layout.position(view.fx.frostStream.tile);
   // Arrow Rain followed from the bow to where it falls: amid its targets, until it has landed.
@@ -48,6 +49,7 @@ export function focusPoint(view: MatchView, layout: BoardLayout): Vec3 {
  */
 export function focusFigureId(view: MatchView): string | null {
   if (view.fx.drag && view.fx.drag.phase !== "over") return null;
+  if (view.fx.glance) return null;
   if (view.fx.frostStream || (view.fx.volley && !view.fx.volley.settled && view.fx.volley.targets.length > 0))
     return null;
   if (view.fx.verdict && view.effect?.kind === "verdict") return null;

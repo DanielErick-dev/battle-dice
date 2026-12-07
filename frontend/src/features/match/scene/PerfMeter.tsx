@@ -64,6 +64,10 @@ function Meter({ quality }: { quality: string }) {
       else if (event.key === "o" || event.key === "O") flipLook("ao");
       else if (event.key === "g" || event.key === "G") flipLook("rays");
       else if (event.key === "f" || event.key === "F") flipLook("focus");
+      else if (event.key === "a" || event.key === "A") flipLook("air");
+      else if (event.key === "c" || event.key === "C") flipLook("film");
+      else if (event.key === "b" || event.key === "B") flipLook("blur");
+      else if (event.key === "e" || event.key === "E") flipLook("eye");
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -113,6 +117,8 @@ function Meter({ quality }: { quality: string }) {
         `hora ${clockText(hourAt(get().clock.elapsedTime))}  chuva ${(worldNow.rain * 100).toFixed(0)}%  ([ ] hora, R chuva)\n` +
         `cor ${lookSwitches().agx ? "AgX" : "ACES"} (T)  sombra de contato ${yesNo(lookSwitches().ao)} (O)\n` +
         `raios de luz ${yesNo(lookSwitches().rays)} (G)  foco no close ${yesNo(lookSwitches().focus)} (F)\n` +
+        `nuvens, névoa e neblina ${yesNo(lookSwitches().air)} (A)  cor de cinema ${yesNo(lookSwitches().film)} (C)\n` +
+        `desfoque de movimento ${yesNo(lookSwitches().blur)} (B)  olho se adaptando ${yesNo(lookSwitches().eye)} (E)\n` +
         `mais pesados (mil triângulos, com sombra x2):\n${heaviest(get().scene, get().camera)}`;
       w.start = now;
       w.frames = 0;

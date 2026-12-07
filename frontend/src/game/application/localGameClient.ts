@@ -29,6 +29,17 @@ export class LocalGameClient implements GameClient {
     this.opening = state;
   }
 
+  /** Picks a recorded match up where it stopped: the commands are played again on its opening state. */
+  static resume(recording: MatchRecording, resolve: Resolve = applyCommand, localPlayerId: PlayerId | null = null) {
+    const client = new LocalGameClient(recording.opening, resolve, localPlayerId);
+    for (const command of recording.commands) {
+      client.state = resolve(client.state, command).state;
+      client.played.push(command);
+    }
+    client.seq = recording.commands.length;
+    return client;
+  }
+
   /** The authoritative state right now (computer players read it to pick their move). */
   get current(): GameState {
     return this.state;

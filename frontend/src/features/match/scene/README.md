@@ -5,7 +5,7 @@ A cena só **lê** a `MatchView` (o que deve aparecer agora) e desenha. Ela nunc
 
 ## Entrada
 
-- `BoardScene.tsx`: o `<Canvas>`. Monta o ambiente, o tabuleiro, os bonecos e percorre o registro de efeitos. As luzes ficam em `SceneLights.tsx` e o aviso de contexto WebGL perdido em `watchContext.ts`.
+- `BoardScene.tsx`: o `<Canvas>`. Monta o ambiente, as casas (`board/BoardTiles.tsx`), os bonecos (`token/PlayerTokens.tsx`) e as duas camadas de efeitos (`effects/EffectLayer.tsx`, cada efeito no seu `Suspense` e `WarmGroup`). As luzes ficam em `SceneLights.tsx` e o aviso de contexto WebGL perdido em `watchContext.ts`. O cenário (`ArenaEnvironment`) e cada `TileMesh` são memorizados: a cena re-renderiza a cada passo da caminhada, eles só quando as próprias props mudam (o layout guarda a posição e a laje de cada casa para isso).
 - `camera/CameraRig.tsx`: a câmera, com os três enquadramentos (perto, médio, tabuleiro) e o "olhar em volta". O laço de quadro mora todo nele; números de ajuste em `rigTuning.ts`, a tomada de cada efeito e carta em `shots.ts` e os tipos (`CameraSpotlight`, `CameraChase`, `CameraFraming`) em `types.ts`.
 - `PostEffects.tsx`: o pós-processamento (bloom, o brilho em volta das luzes).
 
@@ -33,9 +33,14 @@ A cena só **lê** a `MatchView` (o que deve aparecer agora) e desenha. Ela nunc
 A cada quadro o `PlayerToken` faz três passos, nesta ordem:
 
 1. **Movimento** (`token/motion.ts`). `followTarget` coloca o boneco no primeiro alvo e enfileira cada alvo novo como um _waypoint_ (`travel`: `walk`, `teleport` ou `dash`). `advanceMotion` anda pelo _segmento_ atual e pega o próximo waypoint quando ele acaba. O segmento é uma união discriminada por `motion`: `run` (com `arriving` na última casa da caminhada, que desacelera até parar), `leap` (o arco de um teleporte ou de um movimento longo demais para correr), `dash` (o raio do Sábio) e `slide` (sentado, só abre espaço na própria casa, sem levantar nem virar). O movimento também decide para onde o boneco olha (`heading`).
-   Depois, `smoothFollow` desenha o boneco um pouco atrás da posição exata nas corridas. Isso arredonda as curvas do caminho, esconde um passo que chega atrasado e freia na parada; enquanto ele alcança, a pose de corrida continua. Ele olha para onde o boneco desenhado vai, e não para o caminho à frente, para não virar antes da curva. Saltos, raios e deslizes seguem a própria curva, e a distância que sobrou de uma corrida some rápido (`lag`) em vez de dar um pulo.
+   Depois, `smoothFollow` desenha o boneco um pouco atrás da posição exata nas corridas. Isso arredonda as curvas do caminho, esconde um passo que chega atrasado e freia na parada; enquanto ele alcança, a pose de corrida continua. Ele olha para onde o boneco desenhado vai, e não para o caminho à frente, para não virar antes da curva. Saltos, raios e deslizes seguem a própria curva, e a distância que sobrou de uma corrida some rápido (`lag`) em vez de dar um pulo. Parado de novo, ele volta a olhar ao longo do caminho; abrir espaço na própria casa (menos que `SLIDE_DISTANCE`) não o faz virar.
+
+   A última casa de uma caminhada (`walkEnd`) é freada: dura `arriveMs` (1 s) com saída suave, e a reprodução espera esse tempo antes do próximo evento. As pernas desaceleram junto (`runPace`), e a poeira dos passos (`RunDust`) vem do mesmo ritmo.
+
 2. **Pose** (`token/pose.ts`). `stepPose` recebe os sinais do `tokenSignals`, o que o movimento fez neste quadro (`MotionFrame`), a duração dos clipes do modelo e o relógio, e devolve uma `Pose`: o clipe que toca, o `heading` corrigido (o Berserker de costas para o caminho ao empurrar, a Têmis olhando para quem ela julga), o que some (`hidden` dentro do raio, `gone` no Arrasto do Inferno), os deslocamentos do corpo (`spin`, `lunge`, `reel`, `sunk`) e os atos que começaram agora (`landingAt`, `shoveAt`, `hopBurst`). O estado de cada ato (quando começou, qual id já tocou) fica em `TokenActs`. A ordem dos atos dentro de `stepPose` importa: cada um lê o que os anteriores decidiram.
 3. **Three.js** (`token/PlayerToken.tsx`). Aplica a pose: escreve o clipe na ref que o `CharacterModel` lê, atualiza as refs `live` dos efeitos, gira o boneco aos poucos até o `heading` e move o corpo.
+
+**Impactos** (`token/impact.ts`). O `tokenSignals` diz qual golpe o boneco levou (`hit`): os efeitos de `HITS_TAKEN` atingem quem aparece neles, os de `HITS_DEALT` são golpes grandes de quem os solta, e o atropelo vale para os dois no momento do contato. A cada golpe novo, `flinchFor` devolve o que fazer naquele instante: congelar o boneco por 0,05 a 0,13 s (o clipe e o movimento quase param), piscar branco, inclinar para trás, recuar e afundar um pouco, voltando como uma mola. Quem só soltou o golpe congela, sem recuar. O `HitBurst` (`effects/impact.tsx`) solta a onda no chão, a poeira e o clarão.
 
 Prioridade dos clipes, do mais forte ao mais fraco: `knocked` → `hop` → `shove` → `dash` → `land` → reação da Têmis (`guard` → `cast` → `scoff`) → `brake` → `run`/`float` → `sit` → `cast` → `rest`/`float`/`idle`.
 
@@ -45,13 +50,19 @@ O `CharacterModel` toca o clipe pedido. Como cada clipe toca (velocidade, se toc
 
 ## Clima e pós-processamento
 
-- **Clima** (`environment/world/`). O `WorldWeather` calcula a cada quadro a hora, a chuva e a umidade (`worldNow`) e alimenta os uniforms que o patch `lampGlow` usa em todos os materiais (chão molhado, sombra de nuvem, postes). Chuva só nos mapas ao ar livre e fora do céu e do inferno; ao sair da partida ele zera a chuva, porque o som (`audio/ambience.ts`) lê o `worldNow` entre os quadros.
-- **Pós-processamento** (`PostEffects.tsx`), na ordem: sombra de contato (N8AO), raios de luz do sol e da lua (o disco do céu é compartilhado por `skyOrb.ts`), foco nos close-ups, bloom, vinheta e tone mapping (AgX). O que liga em cada degrau de qualidade está em `quality.ts`.
+- **Clima** (`environment/world/`). O `WorldWeather` calcula a cada quadro a hora, a chuva e a umidade (`worldNow`) e alimenta os uniforms que o patch `lampGlow` usa no chão, na estrada e nas lajes (chão molhado, postes, encardido), o `wetWeather` dos materiais molhados (`shared/three/wetness.ts`: personagens, rochas, vegetação) e o estado da atmosfera (`atmosphere/atmosphereState.ts`). Amanhecer rosado, hora dourada e meio-dia branco ficam em `world/palette.ts`. Chuva só nos mapas ao ar livre e fora do céu e do inferno; ao sair da partida ele zera a chuva, porque o som (`audio/ambience.ts`) lê o `worldNow` entre os quadros.
+- **Pós-processamento** (`PostEffects.tsx`), na ordem: sombra de contato (N8AO), raios de luz do sol e da lua (o disco do céu é compartilhado por `skyOrb.ts`), atmosfera, desfoque de movimento, foco nos close-ups, bloom, vinheta, exposição (o olho se adaptando), tone mapping (AgX) e cor de cinema. O que liga em cada degrau de qualidade está em `quality.ts`. O N8AO fica sempre em resolução cheia, porque o modo de meia resolução do n8ao 2.0.1 quebra no three r187.
+- **Atmosfera** (`atmosphere/`). `AtmosphereEffect` reconstrói a posição de cada pixel pela profundidade e aplica sombra de nuvem, névoa baixa (a conta da névoa por altura é integrada ao longo do raio, em forma estável para câmera alta) e névoa de distância, com brilho para o lado do sol e faixas de luz nas brechas das nuvens. As nuvens do céu (`sky/skyShader.ts`) e as sombras usam o mesmo campo (`clouds.ts`), então uma nuvem lá em cima escurece o chão embaixo dela. `MotionBlurEffect` borra pelo movimento da própria câmera (reprojeção com a matriz do quadro anterior). `ExposureEffect` mede a imagem em 16×9 a cada 8 quadros, sem travar (leitura assíncrona), e ajusta só parte do caminho, para o dia e a noite continuarem diferentes. `GradeEffect` roda depois do tone mapping, em valores lineares, com a curva numa escala de raiz quadrada.
+- **Luz do céu** (`realm/SkyLight.tsx`). Uma cúpula pequena pintada com as cores da luz de preenchimento e do horizonte vira o `scene.environment` (PMREM), refeita a cada 1,5 s só se as cores mudaram. Por isso a luz hemisférica e a ambiente ficaram com 60% da força. O three r187 não deixa reaproveitar o alvo do PMREM, então cada refeita troca o alvo.
 - O N8AO renderiza a cena inteira mais duas vezes por quadro quando acha materiais transparentes (chuva, brilhos, névoa). Isso pesava e rodava os hooks dos objetos fora da hora certa (dava erro a cada quadro), por isso essa parte fica desligada: o transparente só não ganha sombra de contato.
-- O foco (profundidade de campo) fica com opacidade 0 fora dos close-ups e pula os próprios passes nesse tempo. Trocar o modo de mistura para desligar recompilaria o shader a cada close-up.
-- Com o F9 aberto: `[` `]` mudam a hora, `R` liga a chuva, `T` alterna AgX e ACES, `O` a sombra de contato, `G` os raios e `F` o foco. Fechar o F9 devolve a hora e o clima normais.
+- O foco (profundidade de campo) agora fica sempre ligado no degrau mais alto, com um desfoque fraco só bem ao longe (como uma lente), e cresce nos close-ups.
+- Com o F9 aberto: `[` `]` mudam a hora, `R` liga a chuva, `T` alterna AgX e ACES, `O` a sombra de contato, `G` os raios, `F` o foco, `A` a atmosfera, `B` o desfoque de movimento, `E` o olho se adaptando e `C` a cor de cinema. Fechar o F9 devolve a hora e o clima normais.
 
 ## Boas práticas que seguimos aqui
+
+- **Faíscas:** use `Sparkles` de `@/features/shared/three/Sparkles`, nunca o do drei direto. O do drei divide por zero quando o ponto vira 1 pixel (câmera de tabuleiro) e o NaN vira quadrados pretos pelo bloom.
+- **Malha com esqueleto:** `boundLoosely` (`shared/three/looseBounds.ts`) em vez de `frustumCulled = false`: a esfera de repouso folgada deixa os membros dentro e ainda descarta a figura fora da tela.
+- **Neblina distante:** começa depois do ponto para onde a câmera olha (`focusReach` em `atmosphere/atmosphereState.ts`), então a câmera de tabuleiro não cobre a ilha de cinza.
 
 - **Sem luzes reais nos efeitos.** Brilho é feito com material emissivo e bloom, porque cada luz extra pesa em todas as superfícies.
 - **Shaders (GLSL):** depois de mexer num shader, conferir o console do navegador para ver se compilou. Uma vez, uma palavra reservada (`half`) deixou o oceano preto.
@@ -84,3 +95,23 @@ O `effects/index.ts` junta tudo em listas, por lugar:
 3. Adicione uma linha na lista certa do `effects/index.ts`.
 
 O `PlayerToken` e a `BoardScene` não mudam.
+
+### Olhada da câmera
+
+`fx.glance` leva a câmera depressa (`QUICK_RATE`) até uma casa e a segura lá: a muralha do Tenzai é vista subindo onde ele a ergueu, depois do gesto dele. A reprodução põe a olhada um instante antes (`GLANCE_MS`) e a tira no fim.
+
+### Chão da ilha
+
+A grama, a areia, a terra, a pedra das montanhas e a neve dos picos usam fotos CC0 do Poly Haven (`public/textures/ground/`), com relevo pelos mapas de normal. `groundTextures.ts` mistura as três pelo peso de cobertura de cada vértice (`groundCover`) e mantém o brilho das cores pintadas, deixando passar parte do tom da foto. Duas cópias em tamanhos diferentes evitam a grade de repetição vista de cima. O chão agora é liso (normais por vértice), sem as facetas de antes. A pedra é projetada pelos três lados (os paredões não esticam a foto), e encostas íngremes de grama ou terra viram pedra. O calçamento segue com o grão pintado. O mar acompanha o ciclo: azul e com o brilho do sol de dia, mais fosco e pontilhado na chuva.
+
+Por cima disso:
+
+- **Poças** (`shared/puddles.ts`): nascem nas partes baixas de um ruído conforme o chão encharca e somem quando seca. Ficam escuras, lisas e planas por cima de todo o relevo, com anéis de pingo enquanto chove.
+- **Encardido** (`shared/groundContact.ts`): um mapa pintado uma vez escurece o chão no pé de tudo que está plantado nele e em volta das lajes.
+- **Lajes** (`shared/stoneWear.ts`): relevo de foto, manchas e musgo, todos em coordenadas do mundo.
+- **Mar** (`ocean/`): ondas Gerstner (cada onda puxa a água para a crista, por isso a crista fica pontuda e o vale largo). Elas acalmam no raso, pela profundidade tirada do terreno (`island/seabed.ts`). A cor vem da absorção da água sobre a areia. A espuma vem da profundidade (arrebentação e linha d'água) e da crista (carneirinhos). Perto da costa a água reflete uma terra escura, que é uma aproximação, não reflexo de verdade.
+- **Pegadas** (`token/Footprints.tsx`): marcas úmidas e escuras deixadas por quem anda com o chão molhado, que somem em cerca de 9 s.
+- **Personagens** (`token/`): sombra suave embaixo de cada figura (`vfx/ContactShadow.tsx`, mais escura de noite e na chuva), inércia do corpo (`inertia.ts`) e respiração e balanço de peso quando a figura está parada.
+- **Céu**: arco-íris depois da chuva, com o sol de volta e o chão ainda molhado (`sky/skyShader.ts`). No relâmpago, a luz principal muda para o lado de onde veio o raio e as sombras giram junto (`SceneLights.tsx`). Neblina de madrugada sobre o mar (`atmosphere/`).
+- **Vento** (`shared/wind.ts`): as folhas tremulam e se agitam nas rajadas, e a fumaça (`ChimneySmoke`) se curva com o vento.
+- **Vida no ar** (`island/`): poeira e pólen em volta do que a câmera olha, só de dia (`AirMotes`), bandos de pássaros ao longe sobre o mar (`Flocks`) e borrifo com anel de espuma onde a onda quebra nas pedras e na praia (`SeaSpray`). Folhas e grama deixam a luz passar (o patch do vento em `shared/wind.ts`).

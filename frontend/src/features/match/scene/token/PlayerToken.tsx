@@ -15,9 +15,19 @@ import { RestChair } from "@/features/characters/accessories/RestChair";
 import { TOKEN_EFFECTS } from "../effects";
 import { WarmGroup } from "../WarmGroup";
 import type { TokenEffect, TokenFx, TokenSignals } from "../effects/types";
-import { advanceMotion, createTokenMotion, easeInOut, followTarget, smoothFollow, turnTowards } from "./motion";
+import { createHitTracker, flinchFor } from "./impact";
+import {
+  advanceMotion,
+  createTokenMotion,
+  easeInOut,
+  followTarget,
+  runPace,
+  smoothFollow,
+  turnTowards,
+} from "./motion";
 import { stepPose } from "./pose";
-import { figurePositions } from "./figureTrack";
+import { figureFooting, figurePositions } from "./figureTrack";
+import { createInertia, stepInertia } from "./inertia";
 import { actTraits, createTokenActs } from "./poseModel";
 
 interface PlayerTokenProps {
@@ -37,9 +47,8 @@ interface PlayerTokenProps {
   faceToward?: Vec3 | null;
 }
 
-/** Name tag height in the effects' units (a figure stands 1.9 tall), raised per seat so shared tiles don't pile up. */
+/** Name tag height in the effects' units (a figure stands 1.9 tall); figures sharing a tile stack theirs on screen. */
 const TAG_HEIGHT = 2;
-const TAG_STAGGER = 0.32;
 const TURN_RATE = 12;
 const HOP_HEIGHT = 0.9;
 const LEVITATE_BOB = 0.12;
@@ -47,10 +56,15 @@ const LEVITATE_BOB = 0.12;
 const KNOCKED_TILT = 0.9;
 const SINK_DEPTH = FIGURE_HEIGHT * 1.1;
 
-/**
- * A player's figure: follows its target tile by tile (queued as waypoints so a long move reads as
- * one run), picks the clip to play, and mounts the effects in TOKEN_EFFECTS around it.
- */
+/** A number 0 to 1 fixed for each player, so no two figures breathe in step. */
+function idleSeed(id: string): number {
+  let hash = 0;
+  for (let index = 0; index < id.length; index++) hash = (hash * 31 + id.charCodeAt(index)) % 1000;
+  return hash / 1000;
+}
+
+/** A player's figure: follows its target tile by tile as one run, picks its clip and mounts TOKEN_EFFECTS around it. */
+
 export function PlayerToken({
   player,
   character,
@@ -62,7 +76,7 @@ export function PlayerToken({
   nameTag,
   faceToward = null,
 }: PlayerTokenProps) {
-  const { isTeleporting, isDashing, isFuryAwake, isActive } = signals;
+  const { isTeleporting, isArriving, isDashing, isFuryAwake, isActive } = signals;
   // Tenzai floats through his Convergence like the Witch does.
   const isLevitating = player.levitating > 0 || player.tenzai.converged > 0;
   const traits = actTraits(character);
@@ -77,6 +91,12 @@ export function PlayerToken({
   const exact = useRef(new Vector3());
   const acts = useRef(createTokenActs());
   const clip = useRef<CharacterClip>("idle");
+  const hits = useRef(createHitTracker());
+  // Read by the model each frame: a hit's freeze and the run slowing into a stop; the hit's white flash.
+  const animationSpeed = useRef(1);
+  const flash = useRef(0);
+  const pace = useRef(1);
+  const lastShown = useRef(new Vector3());
   const clipLengths = useRef<ClipLengths>({});
   const [{ canRest, hasShoveClip }, setClipsHad] = useState({ canRest: false, hasShoveClip: false });
   const onClipLengths = useCallback((lengths: ClipLengths) => {
@@ -89,6 +109,8 @@ export function PlayerToken({
   const [landing, setLanding] = useState<number | null>(null);
   /** Facing without the ability spin on top. */
   const yaw = useRef(0);
+  const inertia = useRef(createInertia());
+  const stillness = useRef(0);
   // Read by the effects every frame (TokenLive).
   const rise = useRef(0);
   const levitating = useRef(false);
@@ -100,13 +122,18 @@ export function PlayerToken({
   const charged = useRef(false);
   const propHeld = useRef(false);
   const wandOut = useRef(false);
+  const stride = useRef(0);
+  const shown = useRef(1);
 
   // Its live position, shared by reference: the crows read it to take off as it comes near.
   useEffect(() => {
     const node = group.current;
     if (!node) return;
     figurePositions.set(player.id, node.position);
-    return () => void figurePositions.delete(player.id);
+    return () => {
+      figurePositions.delete(player.id);
+      figureFooting.delete(player.id);
+    };
   }, [player.id]);
 
   useFrame((state, delta) => {
@@ -116,21 +143,36 @@ export function PlayerToken({
 
     const way = motion.current;
     const placed = way.lastTarget !== null;
-    followTarget(way, exact.current, target, pathDirection, {
-      travel: isDashing ? "dash" : isTeleporting ? "teleport" : "walk",
-      seated: seated.current && seatTile.current === player.position,
-      // The run-to-stop brake is off until it looks right (it also broke Bjorn's shove).
-      arriving: false,
-    });
-    const stepped = advanceMotion(way, exact.current, delta);
+    const now = state.clock.elapsedTime;
+    const flinch = flinchFor(hits.current, signals.hit, now);
+    // Frozen on a hit: the figure holds where it is, mid-step.
+    const moving = delta * flinch.timeScale;
+    followTarget(
+      way,
+      exact.current,
+      target,
+      pathDirection,
+      {
+        travel: isDashing ? "dash" : isTeleporting ? "teleport" : "walk",
+        seated: seated.current && seatTile.current === player.position,
+        // Not Bjorn's step up to the one he shoves: that must land on the playback's beat, not brake.
+        arriving: isArriving && signals.shove === null,
+        arriveSeconds: signals.arriveSeconds,
+      },
+      player.position,
+    );
+    const stepped = advanceMotion(way, exact.current, moving);
     if (!placed) node.position.copy(exact.current);
-    const travelled = smoothFollow(way, node.position, exact.current, stepped, delta);
+    lastShown.current.copy(node.position);
+    const travelled = smoothFollow(way, node.position, exact.current, stepped, moving);
+    const drawnSpeed = moving > 0 ? node.position.distanceTo(lastShown.current) / moving : 0;
+    const paced = travelled.segment?.motion === "run" ? runPace(drawnSpeed) : 1;
+    pace.current += (paced - pace.current) * Math.min(1, delta * 10);
 
     if (ring.current) {
       ring.current.scale.setScalar(isActive ? 1 + Math.sin(state.clock.elapsedTime * 4) * 0.08 : 1);
     }
 
-    const now = state.clock.elapsedTime;
     const pose = stepPose(acts.current, {
       now,
       delta,
@@ -150,6 +192,9 @@ export function PlayerToken({
     if (pose.shoveAt !== null) setShoveAt(pose.shoveAt);
     if (pose.hopBurst !== null) setHopBurst(pose.hopBurst);
     clip.current = pose.clip;
+    animationSpeed.current = flinch.timeScale * (pose.clip === "run" ? pace.current : 1);
+    stride.current = pose.clip === "run" && !pose.hidden ? pace.current * flinch.timeScale : 0;
+    flash.current = flinch.flash < 0.01 ? 0 : flinch.flash;
     seated.current = pose.seated;
     seatTile.current = pose.seated ? (seatTile.current ?? player.position) : null;
     crackling.current = pose.crackling;
@@ -158,22 +203,44 @@ export function PlayerToken({
     propHeld.current = pose.propHeld;
     wandOut.current = pose.wandOut;
     if (body.current) body.current.visible = !pose.hidden && !pose.gone;
+    shown.current = pose.hidden || pose.gone || isDashing ? 0 : 1 - pose.sunk;
     if (ring.current) ring.current.visible = !pose.hidden;
     if (effects.current) effects.current.visible = !pose.hidden;
 
     rise.current = stepLevitation(rise.current, isLevitating, delta);
     const lift = levitationLift(rise.current);
+    figureFooting.set(player.id, shown.current > 0.5 && lift < 0.05 && pose.spin === 0 ? 1 : 0);
     const hover = lift * LEVITATE_HEIGHT + Math.sin(now * 1.6) * LEVITATE_BOB * lift;
 
     if (way.heading !== null) yaw.current = turnTowards(yaw.current, way.heading + pose.turn, delta * TURN_RATE);
+    // The body's weight: speed along its facing, read from where it was drawn last frame.
+    const along =
+      moving > 0
+        ? ((node.position.x - lastShown.current.x) * Math.sin(yaw.current) +
+            (node.position.z - lastShown.current.z) * Math.cos(yaw.current)) /
+          moving
+        : 0;
+    const free = travelled.segment?.motion === "run" || (pose.clip === "brake" && !pose.seated);
+    inertia.current = stepInertia(inertia.current, free ? along : 0, yaw.current, moving, free && !pose.hidden);
     if (body.current) {
-      body.current.position.y = Math.sin(Math.PI * pose.spin) * HOP_HEIGHT + hover - pose.sunk * SINK_DEPTH;
+      body.current.position.y =
+        Math.sin(Math.PI * pose.spin) * HOP_HEIGHT + hover - pose.sunk * SINK_DEPTH - flinch.dip;
       body.current.rotation.y = yaw.current + easeInOut(pose.spin) * Math.PI * 2;
-      body.current.position.x = Math.sin(yaw.current) * pose.lunge;
-      body.current.position.z = Math.cos(yaw.current) * pose.lunge;
+      // A hit pushes the figure back along its facing, against any lunge.
+      const forward = pose.lunge - flinch.stagger;
+      body.current.position.x = Math.sin(yaw.current) * forward;
+      body.current.position.z = Math.cos(yaw.current) * forward;
       // Yaw first, then the tilt back.
       body.current.rotation.order = "YXZ";
-      body.current.rotation.x = -pose.reel * KNOCKED_TILT;
+      body.current.rotation.x = -pose.reel * KNOCKED_TILT - flinch.lean + inertia.current.pitch;
+      // Standing still it breathes and shifts its weight now and then, each figure on its own rhythm.
+      const still = pose.clip === "idle" && travelled.settled ? 1 : 0;
+      stillness.current += (still - stillness.current) * Math.min(1, delta * 2);
+      const own = idleSeed(player.id);
+      const breath = Math.sin(now * 1.7 + own * 6) * 0.007 * stillness.current;
+      body.current.scale.set(1 - breath * 0.4, 1 + breath, 1 - breath * 0.4);
+      const sway = (Math.sin(now * 0.31 + own * 11) * 0.6 + Math.sin(now * 0.53 + own * 3) * 0.4) * stillness.current;
+      body.current.rotation.z = -inertia.current.roll + sway * 0.014;
     }
     if (effects.current) effects.current.position.y = hover;
   });
@@ -185,7 +252,7 @@ export function PlayerToken({
     color,
     charred: fallen && !character?.fallenModel,
     wandTip,
-    live: { rise, levitating, seated, bladesOut, crackling, charged, propHeld, wandOut },
+    live: { rise, levitating, seated, bladesOut, crackling, charged, propHeld, wandOut, stride, shown },
     hopBurst,
     shoveAt,
     landing,
@@ -196,9 +263,7 @@ export function PlayerToken({
   return (
     <group ref={group}>
       <group ref={effects} scale={EFFECT_SCALE}>
-        {nameTag && (
-          <NameTag text={nameTag.text} color={color} active={isActive} y={TAG_HEIGHT + nameTag.seat * TAG_STAGGER} />
-        )}
+        {nameTag && <NameTag text={nameTag.text} color={color} active={isActive} y={TAG_HEIGHT} stack={nameTag.seat} />}
         <TokenEffects effects={TOKEN_EFFECTS.aura} token={token} />
       </group>
       <TokenEffects effects={TOKEN_EFFECTS.ground} token={token} />
@@ -217,6 +282,8 @@ export function PlayerToken({
               clip={clip}
               onClipLengths={onClipLengths}
               fallen={token.charred}
+              speed={animationSpeed}
+              flash={flash}
             >
               {(figure) =>
                 TOKEN_EFFECTS.figure.map((Effect, index) => (

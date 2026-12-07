@@ -2,11 +2,11 @@
 
 import { useGLTF } from "@react-three/drei";
 import { useEffect, useMemo } from "react";
-import { bakedPiece, tinted } from "./bakedPiece";
+import { bakedParts, tinted } from "./bakedPiece";
 import { Instances, type Placed } from "./Instances";
 import { KIT_URLS, type Kit, type KitItem } from "./kits";
 
-/** Pieces of one kit, as many as given: one instanced mesh per kind of piece. */
+/** Pieces of one kit, as many as given: one instanced mesh per kind of piece and material. */
 export function KitPieces({
   kit,
   items,
@@ -27,12 +27,18 @@ export function KitPieces({
       list.push({ x, y, z, turn, tilt: 0, size: scale });
       byPiece.set(piece, list);
     }
-    return [...byPiece].flatMap(([piece, placed]) => {
-      const baked = bakedPiece(scene.getObjectByName(piece));
-      if (!baked) return [];
-      const material = tint ? tinted(baked.material, tint) : baked.material;
-      return [{ piece, placed, geometry: baked.geometry, material, own: material !== baked.material }];
-    });
+    return [...byPiece].flatMap(([piece, placed]) =>
+      bakedParts(scene.getObjectByName(piece)).map((baked, part) => {
+        const material = tint ? tinted(baked.material, tint) : baked.material;
+        return {
+          key: `${piece}:${part}`,
+          placed,
+          geometry: baked.geometry,
+          material,
+          own: material !== baked.material,
+        };
+      }),
+    );
   }, [scene, items, tint]);
   useEffect(
     () => () =>
@@ -44,8 +50,8 @@ export function KitPieces({
   );
   return (
     <group name="peças do kit (cidade)">
-      {kinds.map(({ piece, placed, geometry, material }) => (
-        <Instances key={piece} geometry={geometry} material={material} items={placed} shadows={shadows} />
+      {kinds.map(({ key, placed, geometry, material }) => (
+        <Instances key={key} geometry={geometry} material={material} items={placed} shadows={shadows} />
       ))}
     </group>
   );

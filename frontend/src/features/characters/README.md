@@ -29,9 +29,22 @@ Os clipes (`CharacterClip` em `types.ts`) saem do `scripts/characters/build-char
 | `guard` / `scoff` | da Têmis: ao dar o veredito ela se guarda, aponta (`cast`) para o julgado e debocha quando volta nele      |
 | `strike` / `fume` | do Akane: golpeia o chão quando o fogo explode (Sangue Quente, Ímpeto) e bate o pé de raiva num dado baixo |
 
+## Como o `CharacterModel` troca de clipe
+
+A troca não usa o `crossFadeFrom` do three.js, que sempre recomeça do peso cheio: trocar de clipe no meio de uma transição dava um tranco. O `ClipBlend` (`core/clipBlend.ts`) leva cada clipe do peso que ele tem agora até o novo, todos na mesma curva (a soma continua 1). Um clipe em loop que ainda estava sumindo (voltar a correr logo depois de parar) continua de onde estava em vez de recomeçar. As props `speed` (o congelamento de um golpe, a corrida freando) e `flash` (o branco do golpe) são lidas a cada quadro. Cada boneco tem a própria cópia dos materiais, para o flash não acender outro boneco com o mesmo modelo.
+
 ## Neve da Fada (`fairy/snowBlanket.ts`)
 
 A neve das casas encantadas e do Inverno Eterno é um manto, não uma caixa: fina no meio do caminho, amontoada sobre o meio-fio (cobre as pedras da borda) e escorrendo até o chão por fora. A altura depende só da posição na largura do caminho e da posição no mundo (o ruído dos calombos), então duas casas vizinhas se encontram no meio do vão sem emenda. Ao derreter, só a parte acima da casa abaixa, e o caminho fica com uma camada fina em vez de afundar na pedra.
+
+## Cristais do soco do Bjorn (`bjorn/ImpactCrystals.tsx`)
+
+Na intro, onde o punho dele bate no altar brotam dois cristais do Meshy (`frostCluster`, `frostSpire`), repetidos em tamanhos menores. Diferente da geada e das lanças de gelo, eles não derretem quando a intro acaba: ficam no habitat.
+
+## Carregar só o que a partida usa
+
+- **Props do elenco** (`core/rosterProps.ts`): cada personagem lista os props só dele (arco, Susanoo, coroas, balança…). A partida e a TV chamam `preloadRosterProps` com o elenco, como as cadeiras. Não coloque `preloadProps` no topo de um módulo de personagem: ele roda no import e baixa para toda partida. Ficam globais só as asas (qualquer um ganha a bênção) e o fogo negro (o Vazio do Zarek também lança).
+- **Geometria compartilhada** (`core/sharedDerived.ts`): o que é derivado de um modelo (a cópia encaixada do `useFittedProp`, a tampa do baú) é feito uma vez por modelo e liberado quando a última instância desmonta. Nunca altere essa geometria no lugar: clone antes.
 
 ## Pastas
 

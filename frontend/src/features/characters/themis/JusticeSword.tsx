@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { Quaternion, Vector3, type Group, type Object3D } from "three";
 import { handUnit, InHand } from "../core/inHand";
-import { preloadProps, Prop, usePropMesh } from "../core/props";
+import { Prop, usePropMesh } from "../core/props";
 
 /** The sword's length, and the share above its middle where the fist closes (measured: guard at 0.15, pommel at 0.4). */
 export const SWORD_LENGTH = 0.9;
@@ -16,8 +16,6 @@ const SWORD_HOLD = new Vector3(-0.025, 0.055, 0);
 /** Out of the fist past the index, tilted toward the fingers as a real grip is. */
 const SWORD_POINT = new Vector3(0, Math.sin(0.35), Math.cos(0.35));
 const SWORD_AIM = new Quaternion().setFromUnitVectors(new Vector3(0, -1, 0), SWORD_POINT);
-
-preloadProps(["justiceSword"]);
 
 /**
  * Her sword (PROPS.justiceSword) gripped in the right fist: it turns with the hand, raised when she raises it.

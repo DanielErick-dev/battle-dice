@@ -44,6 +44,27 @@ Marque `[x]` quando fizer.
 - [x] Relâmpago distante de vez em quando, que clareia o mapa por um instante (com trovão abafado depois).
 - [x] Sombras das nuvens deslizando pelo chão (no chão, na estrada e nas lajes; mais fortes de dia).
 - [x] **Ciclo do mundo (2026-11-29):** um dia inteiro a cada 12 min de partida, começando às 20h30, com pancadas de chuva (`environment/world/`). De dia a lua vira sol, e estrelas, vaga-lumes e lampiões somem. Na chuva caem gotas, o chão fica molhado e mais escuro e brilhante, as poças de luz dos postes crescem e toca o som da chuva com pingos. Para testar: com o F9 aberto, `[` e `]` mudam a hora e `R` liga ou desliga a chuva.
+- [x] **Rodada realista (2026-11-30), a conferir na tela:**
+  - **Atmosfera na pós-produção (`scene/atmosphere/`):** sombras de nuvem que valem para tudo, inclusive personagens, névoa baixa nos vales e sobre a água (mais densa de noite, de madrugada e depois da chuva) e névoa de distância que brilha na direção do sol. No F9, `A` liga e desliga.
+  - **Poças:** aparecem conforme o chão encharca e somem quando seca, no chão, na estrada e nas lajes, com anéis de pingo enquanto chove (`shared/puddles.ts`).
+  - **Encardido:** o chão escurece no pé de rochas, árvores, postes e bancos, e em volta das lajes (`shared/groundContact.ts`).
+  - **Lajes:** relevo de foto de rocha, manchas e musgo, todos em coordenadas do mundo, para nenhuma laje ficar igual à outra (`shared/stoneWear.ts`).
+  - **Luz do céu:** o céu vira mapa de ambiente, reconstruído a cada 1,5 s quando as cores mudam (`realm/SkyLight.tsx`). As luzes de preenchimento ficaram com 60% da força.
+  - **Cor de cinema:** curva suave, sombras frias, altas luzes quentes e grão de filme. No F9, `C` liga e desliga.
+  - **Mar:** ondas Gerstner que acalmam no raso, a profundidade tirada do terreno (`island/seabed.ts`), areia vista pelo raso, espuma de arrebentação, espuma na linha d'água e nas cristas, e reflexo escuro da ilha perto da costa.
+  - **Grama:** 10 fios por tufo, alguns mais altos, manchas de palha seca e fios mortos misturados.
+- [x] **Segunda rodada realista (2026-11-30), a conferir na tela:**
+  - **Nuvens no céu:** usam o mesmo campo das sombras no chão e são iluminadas pela hora: brancas de dia, douradas e rosadas no pôr do sol, escuras de noite e cinza na chuva.
+  - **Luz na névoa:** a névoa brilha para o lado do sol e nas brechas das nuvens.
+  - **Desfoque de movimento:** só da câmera. No F9, `B`.
+  - **Olho se adaptando:** a exposição ajusta só parte do caminho. No F9, `E`.
+  - **Translucidez:** folhas e grama brilham contra a luz.
+  - **Chuva:** personagens, rochas e vegetação ficam escuros e brilhosos, com filetes de água escorrendo.
+  - **Cor da luz pela hora:** amanhecer rosado, hora dourada e meio-dia branco.
+  - **No ar:** poeira e pólen de dia, bandos de pássaros sobre o mar e borrifo nas pedras da costa.
+  - **Inércia do corpo:** inclina na arrancada, joga para trás na freada e tomba nas curvas.
+  - **Não feito:** física de cabelo e capa (os rigs do Meshy não têm esses ossos) e IK de pé (as figuras pisam sempre em lajes planas).
+- [x] **Terceira rodada realista (2026-11-30), a conferir na tela:** pegadas úmidas no chão molhado, anel de espuma onde a onda quebra, neblina de madrugada sobre o mar, relâmpago que move a luz e as sombras, arco-íris depois da chuva, fumaça que se curva com o vento, folhas tremulando nas rajadas, respiração e balanço de peso parado, sombra suave sob cada figura e desfoque leve e permanente ao longe. Também corrigido: a atmosfera e o desfoque de movimento não recebiam a câmera e sugavam a tela. Fica de fora a ondulação de alguém entrando na água, porque as figuras não pisam na água.
 
 ## 5. Água
 - [ ] Espuma onde o rio bate nas pedras.
@@ -67,28 +88,28 @@ Marque `[x]` quando fizer.
 
 ## 7. O mapa reage aos personagens
 - [ ] **Coveiro da armadilha (próximo, pedido em 2026-11-19):** quem cai na armadilha de espinhos da ilha é levado de volta por um coveiro sombrio com um carrinho de mão (modelos do Meshy: *gravedigger* + *wheelbarrow*). A armadilha (`SpikeTrap.tsx`) já sobe quando alguém pisa.
-- [ ] Poeira levantando no passo de quem corre.
-- [ ] Grama amassando por onde passam (some aos poucos).
-- [ ] Folhas voando quando alguém passa correndo.
-- [ ] Postes piscando quando uma habilidade sombria é usada.
-- [ ] Pegadas na areia e na neve.
-- [ ] Água espirrando ao atravessar as pontes molhadas (chuva, se um dia houver).
+- [x] Poeira levantando no passo de quem corre. *(2026-11-29: `RunDust`, menos com chão molhado.)*
+- [x] Grama amassando por onde passam (some aos poucos). *(2026-11-29: até 24 pontos pisados, a grama se levanta em 7 s; `wind.ts`.)*
+- [x] Folhas voando quando alguém passa correndo. *(2026-11-29: só na ilha e com o chão seco; `RunDust`.)*
+- [x] Postes piscando quando uma habilidade sombria é usada. *(2026-11-29: Vazio, espectros, Queda, Arrasto, maldição, cemitério, EMP, corrupção; `lampFlicker.ts`.)*
+- [ ] Pegadas na areia e na neve. *(Adiado: os bonecos andam sobre as lajes, não na areia.)*
+- [x] Água espirrando ao atravessar as pontes molhadas (chuva, se um dia houver). *(2026-11-29: com o chão molhado, a poeira dos passos vira respingo.)*
 
 ## 8. Variedade (contra a repetição)
 - [ ] Mais modelos de árvores pequenas, pedras e troncos (Meshy), como o Daniel já pediu.
-- [ ] Cada cópia com tamanho, rotação e tom de cor um pouco diferentes (cor por instância).
+- [x] Cada cópia com tamanho, rotação e tom de cor um pouco diferentes (cor por instância). *(2026-11-29: `shared/variation.ts` nos arbustos e pedras espalhados.)*
 - [ ] Agrupar em "manchas" naturais (moitas juntas, clareiras vazias) em vez de espalhar por igual.
 - [ ] Troncos caídos, cogumelos sombrios e raízes expostas na mata.
 
 ## 9. Animação dos personagens (técnicas que comentamos)
 - [ ] IK nos pés: o pé encontra o chão nas ladeiras e degraus em vez de atravessar.
 - [ ] Física secundária: capa, cabelo, cauda e asas balançando por simulação leve.
-- [ ] Mistura de clipes pela velocidade (andar → correr) em vez de troca seca.
-- [ ] Reações físicas simples ao levar golpe (inclinar, cambalear) em vez de só tocar um clipe.
+- [x] **Transição sem corte seco (2026-11-29):** a troca de clipe começa do peso que cada um tem no momento (`core/clipBlend.ts`). Antes, trocar no meio de uma transição dava um tranco. As pernas da corrida também desaceleram junto com o boneco quando ele freia, para o pé não deslizar. Ainda não há clipe de andar para misturar com a corrida.
+- [x] **Impacto ao levar golpe (2026-11-29):** congela por uma fração de segundo, pisca branco, é jogado para trás e volta balançando como mola. No chão sai uma onda, poeira e um clarão no peito. Quem solta um golpe grande (Supernova, Combustão, Julgamento...) também congela no impacto. A tabela de força de cada efeito fica em `token/impact.ts`.
 
 ## 10. Superfícies e luz (o lado "realista")
 - [ ] Materiais com relevo (normal map) nas pedras, na estrada e nas lajes, para a luz desenhar textura.
-- [ ] Chão com textura em mais de uma escala (detalhe de perto, manchas de longe).
+- [x] Chão com textura em mais de uma escala (detalhe de perto, manchas de longe). *(2026-11-29: fotos de grama, areia e terra com relevo, duas escalas.)*
 - [ ] Oclusão de ambiente: escurecer onde as coisas encostam no chão (base das pedras, árvores e postes), pintada no chão para não pesar.
 - [ ] Luz rebatida falsa: um leve tom quente no chão perto dos postes e das fogueiras (a poça já existe; revisar).
 

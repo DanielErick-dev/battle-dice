@@ -3,9 +3,20 @@
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
-import { AnimationMixer, Box3, LoopOnce, Vector3, type AnimationAction, type Object3D } from "three";
+import {
+  AnimationMixer,
+  Box3,
+  Color,
+  LoopOnce,
+  Mesh,
+  MeshStandardMaterial,
+  Vector3,
+  type AnimationAction,
+  type Object3D,
+} from "three";
 import type { CharacterClip, ClipLengths } from "..";
 import { CHARACTER_CLIPS, CLIP_PLAYBACK, clipToPlay, crossfadeSeconds, shownSeconds } from "./clipPlayback";
+import { ClipBlend } from "./clipBlend";
 import { prepareFigure } from "./figureMaterials";
 
 interface CharacterModelProps {
@@ -22,6 +33,10 @@ interface CharacterModelProps {
   ghost?: string;
   /** Charred and smouldering: Seraphiel after the Fall, until he has a model of his own. */
   fallen?: boolean;
+  /** Animation speed on top of each clip's own, read every frame (a hit's freeze, a run slowing to a stop). */
+  speed?: RefObject<number>;
+  /** White flash over the figure (0 to 1), read every frame: a hit landing. */
+  flash?: RefObject<number>;
   /** Extras bound to the figure's own skeleton (e.g. EnergyBlades in its hands). */
   children?: (figure: Object3D) => ReactNode;
 }
@@ -35,6 +50,8 @@ export function CharacterModel({
   introSpeed = 1,
   ghost,
   fallen = false,
+  speed,
+  flash,
   children,
 }: CharacterModelProps) {
   const { scene: source, animations } = useGLTF(url);
@@ -43,6 +60,10 @@ export function CharacterModel({
   const mixer = useMemo(() => new AnimationMixer(figure), [figure]);
   const clips = useMemo(() => new Map(animations.map((animation) => [animation.name, animation])), [animations]);
   const playing = useRef<CharacterClip | null>(null);
+  // Emptied with the mixer whenever the figure changes (see the cleanup below).
+  const blend = useMemo(() => new ClipBlend<AnimationAction>(), []);
+  const flashing = useMemo(() => flashable(figure), [figure]);
+  const flashShown = useRef(0);
 
   /**
    * The mixer's action for a clip, asked for on every switch rather than kept: the mixer
@@ -73,28 +94,43 @@ export function CharacterModel({
     () => () => {
       mixer.stopAllAction();
       mixer.uncacheRoot(figure);
+      blend.clear();
+      // Each figure owns its material copies (see prepareFigure); three uploads them again if it mounts again.
+      flashing.forEach(({ material }) => material.dispose());
       // Played again from scratch if this figure mounts again.
       playing.current = null;
     },
-    [mixer, figure],
+    [mixer, figure, flashing, blend],
   );
 
   useFrame((_, delta) => {
     const wanted = clipToPlay(clip.current, (name) => clips.has(name), playing.current);
     if (wanted !== playing.current) {
       const next = actionFor(wanted);
-      const previous = playing.current ? actionFor(playing.current) : undefined;
       if (next) {
+        // A loop still fading out (back to the run a moment after stopping) carries on where it is instead of restarting.
+        const weight = next.isRunning() ? next.getEffectiveWeight() : 0;
+        if (CLIP_PLAYBACK[wanted].once || weight < 0.01) next.reset();
         next
-          .reset()
           .setEffectiveTimeScale(CLIP_PLAYBACK[wanted].speed * (wanted === "intro" ? introSpeed : 1))
-          .setEffectiveWeight(1)
+          .setEffectiveWeight(weight)
           .play();
-        if (previous) next.crossFadeFrom(previous, crossfadeSeconds(playing.current, wanted), false);
+        blend.switchTo(next, playing.current ? crossfadeSeconds(playing.current, wanted) : 0);
       }
       playing.current = wanted;
     }
-    mixer.update(delta);
+    const step = delta * (speed?.current ?? 1);
+    blend.step(step);
+    mixer.update(step);
+    const glow = flash?.current ?? 0;
+    if (glow !== flashShown.current) {
+      flashShown.current = glow;
+      flashing.forEach(({ material, emissive, intensity }) => {
+        if (glow === 0) material.emissive.copy(emissive);
+        else material.emissive.copy(emissive).multiplyScalar(intensity).lerp(FLASH, glow);
+        material.emissiveIntensity = glow === 0 ? intensity : 1;
+      });
+    }
   });
 
   return (
@@ -102,6 +138,20 @@ export function CharacterModel({
       {children?.(figure)}
     </primitive>
   );
+}
+
+const FLASH = new Color(1.6, 1.6, 1.6);
+
+/** The figure's lit materials with their own glow, to flash and put back. */
+function flashable(figure: Object3D) {
+  const found: { material: MeshStandardMaterial; emissive: Color; intensity: number }[] = [];
+  figure.traverse((node) => {
+    if (!(node instanceof Mesh) || !(node.material instanceof MeshStandardMaterial)) return;
+    const material = node.material;
+    if (found.some((entry) => entry.material === material)) return;
+    found.push({ material, emissive: material.emissive.clone(), intensity: material.emissiveIntensity });
+  });
+  return found;
 }
 
 /** Height of the model in its own units (Meshy exports stand 1.7 tall). */

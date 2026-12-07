@@ -11,13 +11,16 @@ export const lampGlow = {
   lampGlowBounds: { value: new Vector4(0, 0, 1, 1) },
   /** 0 on maps without lamps. */
   lampGlowStrength: { value: 0 },
+  /** Grime round everything planted in the ground, over the same extent (see groundContact). */
+  groundContactMap: { value: null as Texture | null },
+  groundContactStrength: { value: 0 },
 };
 
-/** The weather on the same surfaces, set each frame by WorldWeather: rain-soaked, cloud-shaded, lamps off by day. */
+/** The weather on the same surfaces, set each frame by WorldWeather: rain-soaked, lamps off by day. */
 export const worldSurface = {
   worldWet: { value: 0 },
-  /** How dark a passing cloud's shadow is (0 = none). */
-  worldCloud: { value: 0 },
+  /** How hard it rains now, 0 to 1 (raindrop rings in puddles). */
+  worldRain: { value: 0 },
   worldTime: { value: 0 },
   /** The lamp pools' share of their full strength: lamps are dimmed by day. */
   worldLamps: { value: 1 },
@@ -110,26 +113,23 @@ export function withLampGlow<T extends Material>(material: T): T {
         uniform sampler2D lampGlowMap;
         uniform vec4 lampGlowBounds;
         uniform float lampGlowStrength;
+        uniform sampler2D groundContactMap;
+        uniform float groundContactStrength;
         uniform float worldWet;
-        uniform float worldCloud;
         uniform float worldTime;
-        uniform float worldLamps;
-        float cloudNoise(vec2 p) {
-          vec2 i = floor(p);
-          vec2 f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5453);
-          float b = fract(sin(dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7))) * 43758.5453);
-          float c = fract(sin(dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7))) * 43758.5453);
-          float d = fract(sin(dot(i + vec2(1.0, 1.0), vec2(127.1, 311.7))) * 43758.5453);
-          return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-        }`,
+        uniform float worldLamps;`,
       )
       .replace(
         "#include <map_fragment>",
         `#include <map_fragment>
         // Soaked ground darkens.
-        diffuseColor.rgb *= 1.0 - worldWet * 0.35;`,
+        diffuseColor.rgb *= 1.0 - worldWet * 0.35;
+        if (groundContactStrength > 0.0) {
+          vec2 contactUv = (vLampXZ - lampGlowBounds.xy) / lampGlowBounds.zw;
+          float grime = texture2D(groundContactMap, vec2(contactUv.x, 1.0 - contactUv.y)).r * groundContactStrength;
+          // Darker and browner, as trodden, sheltered earth is.
+          diffuseColor.rgb *= mix(vec3(1.0), vec3(0.5, 0.45, 0.38), grime);
+        }`,
       )
       .replace(
         "#include <roughnessmap_fragment>",
@@ -137,17 +137,6 @@ export function withLampGlow<T extends Material>(material: T): T {
         #ifdef STANDARD
           roughnessFactor = mix(roughnessFactor, 0.18, worldWet * 0.85);
         #endif`,
-      )
-      .replace(
-        "#include <lights_fragment_end>",
-        `#include <lights_fragment_end>
-        if (worldCloud > 0.0) {
-          vec2 drift = vLampXZ * 0.022 + worldTime * vec2(0.03, 0.012);
-          float cover = cloudNoise(drift) * 0.65 + cloudNoise(drift * 2.3 + 7.0) * 0.35;
-          float shade = 1.0 - worldCloud * smoothstep(0.42, 0.68, cover);
-          reflectedLight.directDiffuse *= shade;
-          reflectedLight.directSpecular *= shade;
-        }`,
       )
       .replace(
         "#include <emissivemap_fragment>",
@@ -161,6 +150,8 @@ export function withLampGlow<T extends Material>(material: T): T {
         }`,
       );
   };
-  material.customProgramCacheKey = () => "lampGlow2";
+  // Kept apart from programs patched further (the island ground's photos), which share the lamp pools.
+  const previousKey = material.customProgramCacheKey.bind(material);
+  material.customProgramCacheKey = () => `${previousKey()}|lampGlow3`;
   return material;
 }

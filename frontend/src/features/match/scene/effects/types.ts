@@ -4,6 +4,7 @@ import type { Board, Player, PlayerId, TileId } from "@/game/domain/types";
 import type { CharacterClip, CharacterDefinition } from "@/features/characters";
 import type { CardCastView, MatchView } from "../../model/matchView";
 import type { BoardLayout } from "@/features/shared/board/boardLayout";
+import type { Hit } from "../token/impact";
 
 /** What the view says a figure is doing now (see tokenSignals). */
 export interface TokenSignals {
@@ -11,6 +12,8 @@ export interface TokenSignals {
   isTeleporting: boolean;
   /** Its next tile is where its walk ends: it slows to a stop on the way (the brake clip). */
   isArriving: boolean;
+  /** How long that last tile's braking takes at the match's pace. */
+  arriveSeconds: number;
   /** Crossing the board as lightning (Dormant Fury): unseen. */
   isDashing: boolean;
   /** Dormant Fury awake, waiting for the roll. */
@@ -45,6 +48,8 @@ export interface TokenSignals {
   meditating: boolean;
   /** Knocked back by a trap: walks back hurt, still facing the way ahead. */
   limping: boolean;
+  /** The latest hit taken or blast dealt (see token/impact). */
+  hit: Hit | null;
 }
 
 /** Refs the token's frame loop fills every frame, for the effects that follow its motion. */
@@ -61,6 +66,10 @@ interface TokenLive {
   /** The hand prop is held, before the cast throws it. */
   propHeld: RefObject<boolean>;
   wandOut: RefObject<boolean>;
+  /** Running on foot: the legs' pace (0 when not running), for the dust at its feet. */
+  stride: RefObject<number>;
+  /** 1 while the body is drawn, fading as it sinks, 0 while it's hidden, gone or a bolt of lightning. */
+  shown: RefObject<number>;
 }
 
 /** Everything a token effect may need about its figure. */

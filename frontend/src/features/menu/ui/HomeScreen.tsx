@@ -1,12 +1,14 @@
 "use client";
 
-import { Layers, Lock, Play, Settings, ShoppingBag, Users, type LucideIcon } from "lucide-react";
+import { History, Layers, Lock, Play, Settings, ShoppingBag, Users, type LucideIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CHARACTERS, parseCharacterList } from "@/features/characters";
 import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { LazyCharacterStage as CharacterStage } from "../stage/LazyCharacterStage";
 import { MenuBackdrop } from "./MenuShell";
+import { loadSavedMatch, matchHref } from "@/features/match/model/savedMatch";
 
 /** Shown so the menu hints at where the game is going. */
 const COMING_SOON: readonly { label: string; icon: LucideIcon }[] = [
@@ -18,6 +20,13 @@ const COMING_SOON: readonly { label: string; icon: LucideIcon }[] = [
 export function HomeScreen() {
   const [characterId] = parseCharacterList(usePreference(preferences.players));
   const character = CHARACTERS[characterId];
+  // Read after mounting: the server has no saved match, so the first render must match it.
+  const [resumeHref, setResumeHref] = useState<string | null>(null);
+  useEffect(() => {
+    const saved = loadSavedMatch();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage only exists after hydration
+    setResumeHref(saved ? matchHref(saved.setup, true) : null);
+  }, []);
 
   return (
     <main className="relative flex min-h-dvh w-full items-center overflow-hidden bg-[#05060b] text-white">
@@ -43,6 +52,15 @@ export function HomeScreen() {
               <Play className="size-5 fill-current transition-transform group-hover:scale-110" />
               Jogar
             </Link>
+            {resumeHref && (
+              <Link
+                href={resumeHref}
+                className="flex h-12 items-center justify-center gap-3 rounded-2xl bg-white/10 text-sm font-bold tracking-wider text-white uppercase ring-1 ring-orange-400/40 transition hover:bg-white/15"
+              >
+                <History className="size-4" />
+                Continuar partida
+              </Link>
+            )}
             <Link
               href="/configuracoes"
               className="flex h-12 items-center justify-center gap-3 rounded-2xl bg-white/5 text-sm font-bold tracking-wider text-zinc-200 uppercase ring-1 ring-white/10 transition hover:bg-white/10 hover:text-white"

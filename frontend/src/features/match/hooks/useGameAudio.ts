@@ -25,11 +25,14 @@ export function useGameAudio(): GameAudio {
   const [ambience] = useState(() => new Ambience(engine));
   const muted = usePreference(preferences.muted);
   const musicOn = usePreference(preferences.music);
+  const soundVolume = usePreference(preferences.soundVolume);
+  const musicVolume = usePreference(preferences.musicVolume);
   // Silent behind the loading curtain: music starting over a loading bar sounded like a glitch.
   const [live, setLive] = useState(false);
 
   useEffect(() => engine.setMuted(muted || !live), [engine, muted, live]);
   useEffect(() => engine.setMusicEnabled(musicOn), [engine, musicOn]);
+  useEffect(() => engine.setLevels(soundVolume, musicVolume), [engine, soundVolume, musicVolume]);
 
   // Run the music and ambience schedulers only while they can be heard.
   useEffect(() => {

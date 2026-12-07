@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Color } from "three";
-import { faceColor } from "./ground";
+import { coverWeights, faceColor } from "./ground";
 import { WATER_LEVEL } from "./terrain";
 
 const flat = { x: 3, z: 7, height: 0.5, upright: 1 };
@@ -26,5 +26,21 @@ describe("the island ground's colours", () => {
       ),
     );
     expect(colours.size).toBeGreaterThan(20);
+  });
+});
+
+describe("the photographed surfaces on the island ground", () => {
+  it("lay grass on the meadows, sand on the beach and earth on the banks", () => {
+    expect(coverWeights("meadow", 1)).toEqual([1, 0, 0, 0, 0]);
+    expect(coverWeights("sand", 1)).toEqual([0, 1, 0, 0, 0]);
+    expect(coverWeights("bank", 1)).toEqual([0, 0, 1, 0, 0]);
+    expect(coverWeights("rock", 0.3)).toEqual([0, 0, 0, 1, 0]);
+    expect(coverWeights("snow", 1)).toEqual([0, 0, 0, 0, 1]);
+    expect(coverWeights("paving", 1)).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it("bare steep grass and earth down to rock", () => {
+    expect(coverWeights("grass", 0.5)).toEqual([0, 0, 0, 1, 0]);
+    expect(coverWeights("earth", 0.5)[2]).toBe(0);
   });
 });

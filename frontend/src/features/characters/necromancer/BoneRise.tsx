@@ -15,7 +15,7 @@ import {
 import type { IntroBoneBeats } from "..";
 import { useAge } from "@/features/shared/three/useAge";
 import { useSoftDisc } from "../shared/softDisc";
-import { fadingMaterial, preloadProps, Prop, propPoint, usePropMesh } from "../core/props";
+import { fadingMaterial, Prop, propPoint, usePropMesh } from "../core/props";
 import { findBone } from "../core/bones";
 import { placeInWorld } from "../core/worldPlacement";
 
@@ -60,8 +60,6 @@ const UP = new Vector3(0, 1, 0);
 const smooth = (x: number) => x * x * (3 - 2 * x);
 /** Climbs 0 → 1 in `HEAVES` heaves, nearly stopping between them, like something dragging itself up. */
 const heave = (x: number) => x - Math.sin(x * Math.PI * 2 * HEAVES) / (Math.PI * 2 * HEAVES);
-
-preloadProps(["skull", "skeletalHand", "skeleton"]);
 
 /** Hands and skeletons are clipped at the floor so they seem to rise from it (needs `localClippingEnabled`). */
 export function BoneRise({

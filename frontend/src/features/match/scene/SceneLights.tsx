@@ -1,10 +1,10 @@
 "use client";
 
-import { lightning, moonCover } from "./environment/sky/weather";
+import { lightning, moonCover, strikeSeed } from "./environment/sky/weather";
 import { createWorldLook, lookAt } from "./environment/world/palette";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useRef } from "react";
-import { Vector3, type DirectionalLight } from "three";
+import { Color, Vector3, type DirectionalLight } from "three";
 import { shadowRadius } from "./quality";
 
 const SHADOW_MAP = 2048;
@@ -15,6 +15,11 @@ const SHADOW_REACH = 0.85;
 /** Its size only changes in steps this big, so the shadow camera isn't rebuilt every frame. */
 const EXTENT_STEP = 2;
 
+/** A lightning flash's light: cold white, from low in the sky somewhere round the board. */
+const FLASH_COLOR = new Color("#dfe8ff");
+const FLASH_HEIGHT = 9;
+const FLASH_REACH = 12;
+const flashOffset = new Vector3();
 const ground = new Vector3();
 const look = createWorldLook();
 const sight = new Vector3();
@@ -57,8 +62,9 @@ export function SceneLights({ scale, shadowExtent, shadowSoftness }: SceneLights
     // By day the same light is the sun (warm, stronger), golden at dawn and dusk, grey in a shower.
     lookAt(time, look);
     const veil = moonCover(time) * 0.45 * (1 - look.daylight);
-    light.color.copy(look.keyColor);
-    light.intensity = look.keyIntensity * (MOON_INTENSITY / 2) * (1 - veil) + lightning(time) * (3 + look.rain * 2);
+    const flash = lightning(time);
+    light.color.copy(look.keyColor).lerp(FLASH_COLOR, Math.min(1, flash * 1.5));
+    light.intensity = look.keyIntensity * (MOON_INTENSITY / 2) * (1 - veil) + flash * (3 + look.rain * 2);
     light.shadow.radius = shadowRadius(shadowSoftness, look.daylight, look.rain);
     if (rim.current) rim.current.intensity = RIM_INTENSITY * (1 - look.daylight * 0.5) + lightning(time) * 1.5;
     // Where the camera's line of sight meets the ground (or a point in front of it when looking level).
@@ -81,6 +87,12 @@ export function SceneLights({ scale, shadowExtent, shadowSoftness }: SceneLights
     ground.set(Math.round(ground.x / texel) * texel, 0, Math.round(ground.z / texel) * texel);
     light.target.position.copy(ground);
     light.position.copy(ground).addScaledVector(MOON_OFFSET, scale);
+    // While a bolt flashes, the shadows swing round to where it struck, then back.
+    if (flash > 0.01) {
+      const angle = strikeSeed(time) * Math.PI * 2;
+      flashOffset.set(Math.cos(angle) * FLASH_REACH, FLASH_HEIGHT, Math.sin(angle) * FLASH_REACH).multiplyScalar(scale);
+      light.position.copy(ground).add(flashOffset);
+    }
   });
 
   return (

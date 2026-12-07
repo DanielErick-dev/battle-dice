@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type RefObject } from "react";
 import { Euler, Quaternion, Vector3, type Group, type Object3D } from "three";
 import { DEFAULT_TIMINGS } from "@/features/shared/config";
-import { preloadProps, PROP_HEIGHT, usePropMesh } from "../core/props";
+import { PROP_HEIGHT, usePropMesh } from "../core/props";
 import { findBone } from "../core/bones";
 import { approach } from "../shared/easing";
 
@@ -19,8 +19,6 @@ const DRAWN_SECONDS = (DEFAULT_TIMINGS.arrowAimMs + DEFAULT_TIMINGS.arrowVolleyM
 /** How quickly it moves between the back and the hand (per second). */
 const DRAW_RATE = 7;
 const HIDE_RATE = 5;
-
-preloadProps(["elvenBow"]);
 
 /** Drawn on each new `cast` id; folds away while she sits, or it would go through the throne. */
 export function BackBow({

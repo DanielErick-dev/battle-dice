@@ -1,10 +1,11 @@
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { RollView } from "../../model/matchView";
 import { DiceFace } from "./DiceFace";
 
 const ACTION_BUTTON =
-  "h-12 w-full rounded-xl text-base font-black tracking-wider text-white shadow-lg transition-all active:scale-95 disabled:opacity-50";
+  "h-12 w-full rounded-xl text-base font-black tracking-wider text-white uppercase shadow-lg transition-all active:scale-95 disabled:opacity-50";
 
 interface DicePanelProps {
   activePlayerName: string;
@@ -29,6 +30,8 @@ export function DicePanel({
   onRoll,
   onRestart,
 }: DicePanelProps) {
+  const canRoll = !isFinished && waitingName === null && !isAnimating;
+  useRollKey(canRoll, onRoll);
   return (
     <section className="hud-panel flex w-full max-w-sm items-center gap-5 p-4">
       <div className="flex items-center gap-2">
@@ -80,7 +83,7 @@ export function DicePanel({
             disabled={isAnimating}
             className={cn(ACTION_BUTTON, "bg-emerald-500 hover:bg-emerald-400")}
           >
-            JOGAR NOVAMENTE
+            Jogar novamente
           </Button>
         ) : waitingName !== null ? (
           <p className="grid h-12 w-full place-items-center rounded-xl bg-white/5 text-sm font-bold tracking-wide text-zinc-300 ring-1 ring-white/10">
@@ -90,12 +93,29 @@ export function DicePanel({
           <Button
             onClick={onRoll}
             disabled={isAnimating}
+            title="Espaço"
             className={cn(ACTION_BUTTON, "bg-orange-600 hover:bg-orange-500")}
           >
-            {isAnimating ? "MOVENDO..." : "ROLAR DADO"}
+            {isAnimating ? "Movendo…" : "Rolar dado"}
           </Button>
         )}
       </div>
     </section>
   );
+}
+
+/** Space rolls too, unless a field or a button has the keyboard (a focused button already answers Space itself). */
+function useRollKey(enabled: boolean, roll: () => void): void {
+  useEffect(() => {
+    if (!enabled) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.code !== "Space" || event.repeat) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, button, [contenteditable='true']")) return;
+      event.preventDefault();
+      roll();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [enabled, roll]);
 }

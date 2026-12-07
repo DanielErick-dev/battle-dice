@@ -15,6 +15,8 @@ const QUALITY_OPTIONS: readonly { value: EffectsQuality; label: string; hint: st
 export function SettingsScreen() {
   const muted = usePreference(preferences.muted);
   const music = usePreference(preferences.music);
+  const soundVolume = usePreference(preferences.soundVolume);
+  const musicVolume = usePreference(preferences.musicVolume);
   const quality = usePreference(preferences.effectsQuality);
 
   return (
@@ -26,12 +28,24 @@ export function SettingsScreen() {
           checked={!muted}
           onChange={(on) => preferences.muted.set(!on)}
         />
+        <Slider
+          label="Volume dos efeitos"
+          value={soundVolume}
+          disabled={muted}
+          onChange={(level) => preferences.soundVolume.set(level)}
+        />
         <Toggle
           label="Música e ambiente"
           hint="Trilha e o som do mar"
           checked={music}
           disabled={muted}
           onChange={(on) => preferences.music.set(on)}
+        />
+        <Slider
+          label="Volume da música"
+          value={musicVolume}
+          disabled={muted || !music}
+          onChange={(level) => preferences.musicVolume.set(level)}
         />
       </Group>
 
@@ -75,6 +89,36 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
       <h2 className="text-xs font-bold tracking-[0.3em] text-zinc-400 uppercase">{title}</h2>
       <div className="divide-y divide-white/5 rounded-2xl bg-white/[0.04] ring-1 ring-white/10">{children}</div>
     </section>
+  );
+}
+
+interface SliderProps {
+  label: string;
+  value: number;
+  disabled?: boolean;
+  onChange: (level: number) => void;
+}
+
+function Slider({ label, value, disabled = false, onChange }: SliderProps) {
+  const percent = Math.round(value * 100);
+  return (
+    <label className={cn("flex items-center justify-between gap-4 p-4", disabled && "opacity-50")}>
+      <span className="font-bold">{label}</span>
+      <span className="flex items-center gap-3">
+        <input
+          type="range"
+          min={0}
+          max={100}
+          step={5}
+          value={percent}
+          disabled={disabled}
+          aria-label={label}
+          onChange={(event) => onChange(Number(event.target.value) / 100)}
+          className="w-36 cursor-pointer accent-orange-600 disabled:cursor-not-allowed sm:w-48"
+        />
+        <span className="w-10 text-right text-sm text-zinc-400 tabular-nums">{percent}%</span>
+      </span>
+    </label>
   );
 }
 

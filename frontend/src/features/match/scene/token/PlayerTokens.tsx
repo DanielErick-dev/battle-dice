@@ -1,0 +1,82 @@
+"use client";
+
+import { Suspense } from "react";
+import type { Vector3 } from "three";
+import { isUnseen } from "@/game/domain/characters/warden/shadow";
+import type { Board, PlayerId } from "@/game/domain/types";
+import { characterFor, playerColor } from "@/features/characters";
+import type { BoardLayout } from "@/features/shared/board/boardLayout";
+import type { MatchView } from "../../model/matchView";
+import { PlayerToken } from "./PlayerToken";
+import { fireStatus, judgedBy, nameTagText, tileSeat } from "./tokenCues";
+import { pathDirection, tokenTarget } from "./tokenPlacement";
+import { tokenSignals } from "./tokenSignals";
+
+interface PlayerTokensProps {
+  view: MatchView;
+  board: Board;
+  layout: BoardLayout;
+  /** Whose hidden things this screen shows (see secrecy.ts). */
+  seerId: PlayerId | null;
+  /** Unseen Wardens with no clone in their place: drawn nowhere on this screen. */
+  hiddenIds: ReadonlySet<PlayerId>;
+  /** Where each figure's wand tip is, written by the figure and read by the effects. */
+  wandTips: ReadonlyMap<PlayerId, Vector3>;
+}
+
+/** Every player's figure, and the Warden's Hollow Clone on his own screen. */
+export function PlayerTokens({ view, board, layout, seerId, hiddenIds, wandTips }: PlayerTokensProps) {
+  return (
+    <>
+      {/* Each token apart: a chair or prop loading the first time it's needed hides only that figure. */}
+      {view.players.map((player, seat) => (
+        <Suspense key={player.id} fallback={null}>
+          {/* Kept mounted while unseen, so it walks on from where it is once it shows again. */}
+          <group visible={!hiddenIds.has(player.id)}>
+            <PlayerToken
+              player={player}
+              character={characterFor(player.id)}
+              nameTag={
+                view.players.length > 1
+                  ? {
+                      text: nameTagText(
+                        seat,
+                        player.name,
+                        fireStatus(player),
+                        player.id === seerId && isUnseen(player),
+                      ),
+                      seat: tileSeat(view.players, seat),
+                    }
+                  : undefined
+              }
+              color={playerColor(player.id)}
+              target={tokenTarget(player, view, board, layout)}
+              pathDirection={pathDirection(board, layout, player.position)}
+              signals={tokenSignals(view, player)}
+              wandTip={wandTips.get(player.id)}
+              faceToward={judgedBy(view, layout, player.id)}
+            />
+          </group>
+        </Suspense>
+      ))}
+      {/* The Warden's own screen shows his Hollow Clone apart; elsewhere it stands as him (see maskView). */}
+      {view.players.map((player) => {
+        if (player.warden.clone === null) return null;
+        const decoy = { ...player, id: `${player.id}:clone`, position: player.warden.clone, skipTurns: 0 };
+        return (
+          <Suspense key={decoy.id} fallback={null}>
+            <PlayerToken
+              player={decoy}
+              character={characterFor(player.id)}
+              nameTag={{ text: "Clone Oco", seat: 0 }}
+              color={playerColor(player.id)}
+              target={tokenTarget(decoy, view, board, layout)}
+              pathDirection={pathDirection(board, layout, decoy.position)}
+              signals={tokenSignals(view, decoy)}
+            />
+          </Suspense>
+        );
+      })}
+    </>
+  );
+}

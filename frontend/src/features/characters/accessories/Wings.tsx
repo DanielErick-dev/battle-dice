@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type RefObject } from "react";
 import { Color, DoubleSide, Vector3, type Group, type Object3D } from "three";
 import { useBone } from "../core/bones";
-import { preloadProps, PROP_HEIGHT, usePropMesh } from "../core/props";
+import { PROP_HEIGHT, usePropMesh } from "../core/props";
 import { useDisposable, useDisposables } from "../shared/disposal";
 import { approach } from "../shared/easing";
 import { splitDownTheMiddle } from "./splitWings";
@@ -17,8 +17,6 @@ const FOLD_RATE = 4;
 
 /** A little lean back, so the wings fan out from the shoulder blades instead of standing upright. */
 const LEAN = 0.18;
-
-preloadProps(Object.values(WINGS).map(({ prop }) => prop));
 
 /** Separate from the figure because Meshy's rig binds wings to the arms; split in two and beaten in code. */
 export function Wings({

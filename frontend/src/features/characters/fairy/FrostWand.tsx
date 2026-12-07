@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles } from "@react-three/drei";
+import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type RefObject } from "react";
 import {
@@ -15,7 +15,7 @@ import {
 } from "three";
 import { useAge } from "@/features/shared/three/useAge";
 import { handUnit, InHand } from "../core/inHand";
-import { preloadProps, Prop, usePropMesh } from "../core/props";
+import { Prop, usePropMesh } from "../core/props";
 import { AdditiveMaterial } from "../shared/additive";
 import { useDisposable } from "../shared/disposal";
 import { approach, growOrFade } from "../shared/easing";
@@ -39,8 +39,6 @@ const SWIRL_TURN_RATE = 2.6;
 /** How quickly the flourish swells, and dies down. */
 const FLOURISH_RATE = 3;
 const DUST = new Color("#7fe3ff").multiplyScalar(2.6);
-
-preloadProps(["frostWand"]);
 
 interface FrostWandProps {
   figure: Object3D;

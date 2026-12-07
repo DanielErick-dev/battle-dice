@@ -16,6 +16,7 @@ interface MatchPageProps {
     ampulheta?: string;
     assento?: string;
     bots?: string;
+    retomar?: string;
   }>;
 }
 
@@ -30,11 +31,13 @@ export default async function MatchPage({ searchParams }: MatchPageProps) {
     ampulheta,
     assento,
     bots = "",
+    retomar,
   } = await searchParams;
   const boardId = boardPresetFor(tabuleiro).id;
   const mapId = mapPresetFor(mapa).id;
   const characters = parseCharacterList(jogadores ?? personagem);
-  const chargedAbilities = carregadas === "1";
+  // A test switch: ignored in a production build.
+  const chargedAbilities = carregadas === "1" && process.env.NODE_ENV !== "production";
   const hourglass = ampulheta !== "0";
   // `bots=2,3`: the computer plays those seats (1-based, as on the setup screen).
   const botSeats = bots
@@ -47,7 +50,7 @@ export default async function MatchPage({ searchParams }: MatchPageProps) {
   // Keyed so that starting another match from the same page gets a fresh store.
   return (
     <ClientMatchScreen
-      key={`${boardId}:${mapId}:${characters.join(",")}:${chargedAbilities}:${hourglass}:${seat}:${botSeats.join(",")}`}
+      key={`${boardId}:${mapId}:${characters.join(",")}:${chargedAbilities}:${hourglass}:${seat}:${botSeats.join(",")}:${retomar}`}
       boardId={boardId}
       mapId={mapId}
       characters={characters}
@@ -55,6 +58,7 @@ export default async function MatchPage({ searchParams }: MatchPageProps) {
       hourglass={hourglass}
       seat={seat}
       bots={botSeats}
+      resume={retomar === "1"}
     />
   );
 }

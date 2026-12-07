@@ -1,7 +1,8 @@
 import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { TRAIL_GROUND } from "../shared/trailPlan";
-import { fbm, noise, smoothstep } from "./terrainNoise";
+import { fbm, noise } from "./terrainNoise";
 import { itemAt } from "@/features/shared/collections/items";
+import { smoothstepBetween } from "@/features/characters/shared/easing";
 
 /** Water surface height (see IslandWorld). */
 export const WATER_LEVEL = -1.05;
@@ -86,7 +87,7 @@ function landMask(shape: IslandShape, x: number, z: number): number {
   const v = Math.abs((z - shape.centerZ) / shape.halfDepth);
   const reach = (u ** 4 + v ** 4) ** 0.25 + (noise(x * 0.18, z * 0.18) - 0.5) * 0.12;
   // A wide ramp: the beach takes its share of it (see BEACH), so this sets how broad the sand is.
-  return 1 - smoothstep(0.7, 1.12, reach);
+  return 1 - smoothstepBetween(0.7, 1.12, reach);
 }
 
 /** The ground's height and what it's covered in at a point. */
@@ -94,25 +95,25 @@ export function groundAt(shape: IslandShape, x: number, z: number): { height: nu
   const land = landMask(shape, x, z);
   const { distance, along } = trailNearest(shape, x, z);
   // Rolling hills away from the trail; it runs on flat ground.
-  const away = smoothstep(TRAIL_EARTH, TRAIL_EARTH + 3.5, distance);
+  const away = smoothstepBetween(TRAIL_EARTH, TRAIL_EARTH + 3.5, distance);
   const hills = (fbm(x * 0.09, z * 0.09) - 0.35) * 2.2 * away;
   // Mountains along the far shore, behind where the trail begins.
-  const behind = smoothstep(shape.backZ - 2, shape.backZ - 8, z);
+  const behind = smoothstepBetween(shape.backZ - 2, shape.backZ - 8, z);
   const peaks = behind * (2.5 + fbm(x * 0.16 + 9, z * 0.16) * 7) * away;
   const ground = TRAIL_GROUND + Math.max(-0.05, hills) + peaks;
   // The stream cuts through everything, the trail too: it crosses on bridges.
-  const banks = smoothstep(RIVER_HALF_WIDTH * 0.6, RIVER_HALF_WIDTH + 0.9, riverDistance(shape, x, z));
+  const banks = smoothstepBetween(RIVER_HALF_WIDTH * 0.6, RIVER_HALF_WIDTH + 0.9, riverDistance(shape, x, z));
   const inland = WATER_LEVEL - RIVER_BED + (ground - WATER_LEVEL + RIVER_BED) * banks;
   // A sandy beach rims the island, settling just over the water; never under the trail, nor below the mountains.
   const beach =
-    (1 - smoothstep(BEACH.from, BEACH.to, land)) *
-    smoothstep(TRAIL_EARTH + 1, TRAIL_EARTH + 2.5, distance) *
+    (1 - smoothstepBetween(BEACH.from, BEACH.to, land)) *
+    smoothstepBetween(TRAIL_EARTH + 1, TRAIL_EARTH + 2.5, distance) *
     (1 - behind);
   const beachTop = WATER_LEVEL + 0.2 + (noise(x * 0.3, z * 0.3) - 0.5) * 0.14;
   const shore = inland + (Math.min(inland, beachTop) - inland) * beach;
   // The trail's ground never slides into the sea, however near the shore it runs.
-  const solid = Math.max(land, 1 - smoothstep(TRAIL_EARTH + 1, TRAIL_EARTH + 3, distance));
-  const height = WATER_LEVEL - 0.9 + (shore - WATER_LEVEL + 0.9) * smoothstep(0, BEACH.from, solid);
+  const solid = Math.max(land, 1 - smoothstepBetween(TRAIL_EARTH + 1, TRAIL_EARTH + 3, distance));
+  const height = WATER_LEVEL - 0.9 + (shore - WATER_LEVEL + 0.9) * smoothstepBetween(0, BEACH.from, solid);
   const cover: Cover =
     height > 4.2
       ? "snow"

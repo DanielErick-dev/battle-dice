@@ -6,7 +6,7 @@ import { useMemo, useRef } from "react";
 import { type Group, type Mesh } from "three";
 import { TILE_SIZE, type Vec3 } from "@/features/shared/board/boardLayout";
 import { FIGURE_HEIGHT } from "@/features/characters/core/figure";
-import { preloadProps, useFittedProp } from "@/features/characters/core/props";
+import { useFittedProp } from "@/features/characters/core/props";
 import { useAge } from "@/features/shared/three/useAge";
 import { clamp01, easeOut } from "./palette";
 
@@ -19,8 +19,6 @@ function jitter(seed: number): number {
   const x = Math.sin(seed * 12.9898) * 43758.5453;
   return x - Math.floor(x) - 0.5;
 }
-
-preloadProps(["tenzaiBoulder"]);
 
 const ROWS = 4;
 const PER_ROW = 3;

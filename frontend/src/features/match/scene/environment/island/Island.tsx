@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { TrailRoad } from "../shared/TrailRoad";
 import { Bridges } from "./Bridges";
@@ -9,9 +9,12 @@ import { paintDirtRoad } from "./dirtRoad";
 import { GrassTufts } from "./GrassTufts";
 import { GroundFog } from "./GroundFog";
 import { Fireflies } from "./Fireflies";
+import { AirMotes } from "./AirMotes";
+import { Flocks } from "./Flocks";
+import { SeaSpray, type SprayRock } from "./SeaSpray";
 import { useIslandGround } from "./ground";
 import {
-  Bench,
+  Benches,
   Lanterns,
   MESHY_SWAPS,
   SCATTER_REACH,
@@ -21,8 +24,10 @@ import {
   TrailSign,
 } from "./Furniture";
 import type { PropId } from "@/features/characters/core/props";
-import { bridgeSpans, benchSpots, lanternSpots, scatterProps, type LanternSpot } from "./scatter";
-import { lampGlow, paintLampPools } from "../shared/lampGlow";
+import { bridgeSpans, benchSpots, lanternSpots, scatterProps } from "./scatter";
+import type { ContactSpot } from "../shared/groundContact";
+import { CONTACT, useGroundContact, useLampPools } from "./groundMaps";
+import type { Placed } from "../shared/Instances";
 import { planSettlements } from "./settlements";
 import { Bats, Crows, crowSpots } from "./Fauna";
 import { groundAt, WATER_LEVEL, type IslandShape } from "./terrain";
@@ -85,30 +90,6 @@ function withoutHouses<T extends { piece: string }>(placements: readonly T[]): T
   return placements.filter(({ piece }) => !piece.startsWith("building_home") && !piece.startsWith("building_tavern"));
 }
 
-/** How far round a lamp its light falls on the ground. */
-const LAMP_POOL_RADIUS = 2.2;
-
-/** Lights the ground, road and slabs round every lamp post (see lampGlow) while the island is shown. */
-function useLampPools(lanterns: readonly LanternSpot[], shape: IslandShape) {
-  useEffect(() => {
-    const [width, depth] = [shape.halfWidth * 2.3, shape.halfDepth * 2.3];
-    const bounds = { minX: -width / 2, minZ: shape.centerZ - depth / 2, width, depth };
-    const map = paintLampPools(
-      lanterns.map(({ pool }) => pool),
-      bounds,
-      LAMP_POOL_RADIUS,
-    );
-    lampGlow.lampGlowMap.value = map;
-    lampGlow.lampGlowBounds.value.set(bounds.minX, bounds.minZ, width, depth);
-    lampGlow.lampGlowStrength.value = 1;
-    return () => {
-      lampGlow.lampGlowStrength.value = 0;
-      lampGlow.lampGlowMap.value = null;
-      map.dispose();
-    };
-  }, [lanterns, shape]);
-}
-
 /** Pines are placed only where they hide no tile from the camera. */
 export function Island({ trail, shape, characters }: IslandProps) {
   const ground = useIslandGround(shape);
@@ -166,6 +147,45 @@ export function Island({ trail, shape, characters }: IslandProps) {
   const benches = useMemo(() => benchSpots(trail, shape, BENCH_EVERY), [trail, shape]);
   const bridges = useMemo(() => bridgeSpans(trail, shape), [trail, shape]);
   const crows = useMemo(() => crowSpots(shape, trail), [shape, trail]);
+  const contact = useMemo((): ContactSpot[] => {
+    const planted = (items: readonly Placed[], { reach, strength }: { reach: number; strength: number }) =>
+      items.map(({ x, z, size }) => ({ x, z, radius: size * reach, strength }));
+    const fixed = (x: number, z: number, { reach, strength }: { reach: number; strength: number }) => ({
+      x,
+      z,
+      radius: reach,
+      strength,
+    });
+    return [
+      ...planted(scatter.trees, CONTACT.tree),
+      ...planted(scatter.groves, CONTACT.grove),
+      ...scattered.flatMap(({ prop, items }) =>
+        items.map((item) => {
+          const swap = SCATTER_SWAPS[item.piece];
+          const height = item.scale * (swap?.heightPerScale ?? 0.3);
+          const radius = height * (SCATTER_REACH[prop] ?? 0.5) * CONTACT.rock.reach;
+          return { x: item.x, z: item.z, radius, strength: CONTACT.rock.strength };
+        }),
+      ),
+      ...lanterns.map(({ at }) => fixed(at[0], at[2], CONTACT.lamp)),
+      ...benches.map(({ at }) => fixed(at[0], at[2], CONTACT.bench)),
+      ...landmarks.map(({ x, z }) => fixed(x, z, CONTACT.landmark)),
+    ];
+  }, [scatter, scattered, lanterns, benches, landmarks]);
+  useGroundContact(shape, trail, contact);
+  // Rocks low by the water take the waves' spray.
+  const sprayRocks = useMemo(
+    (): SprayRock[] =>
+      scattered
+        .filter(({ prop }) => prop === "islandRock")
+        .flatMap(({ items }) => items.filter((item) => item.y < WATER_LEVEL + 0.45))
+        .map((item) => ({
+          x: item.x,
+          z: item.z,
+          size: item.scale * (SCATTER_SWAPS[item.piece]?.heightPerScale ?? 0.3),
+        })),
+    [scattered],
+  );
 
   return (
     <group>
@@ -173,6 +193,7 @@ export function Island({ trail, shape, characters }: IslandProps) {
       <TrailRoad trail={trail} heightAt={(x, z) => groundAt(shape, x, z).height} paint={paintDirtRoad} />
       <Woods trees={scatter.trees} groves={scatter.groves} />
       <Bats shape={shape} />
+      <Flocks shape={shape} />
       <Crows spots={crows} />
       {scattered.map(({ prop, items }) => (
         <ScatterProps key={prop} prop={prop} items={items} />
@@ -189,13 +210,13 @@ export function Island({ trail, shape, characters }: IslandProps) {
       <GrassTufts tufts={scatter.tufts} />
       <GroundFog spots={scatter.tufts} />
       <Fireflies spots={scatter.tufts} />
+      <AirMotes />
       <Bridges spans={bridges} />
+      <SeaSpray shape={shape} rocks={sprayRocks} />
       <SeaDragon shape={shape} />
       <RiverDragon shape={shape} />
       <Lanterns spots={lanterns} />
-      {benches.map(({ at, turn }, index) => (
-        <Bench key={index} position={at} turn={turn} />
-      ))}
+      <Benches spots={benches} />
     </group>
   );
 }

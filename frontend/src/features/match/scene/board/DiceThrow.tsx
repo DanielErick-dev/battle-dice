@@ -7,6 +7,7 @@ import { Color, Euler, Quaternion, Vector3, type Group } from "three";
 import type { RealmKind } from "@/game/domain/types";
 import { PIPS } from "../../diceFaces";
 import { TILE_HEIGHT, type Vec3 } from "@/features/shared/board/boardLayout";
+import { smoothstepBetween } from "@/features/characters/shared/easing";
 
 const SIZE = 0.8;
 const HALF = SIZE / 2;
@@ -177,7 +178,7 @@ export function DiceThrow({ roll, landing, onImpact, realm }: DiceThrowProps) {
 
     turn.setFromAxisAngle(active.spinAxis, active.spinTurns * Math.PI * 2 * glide);
     spin.copy(active.startRotation).multiply(turn);
-    node.quaternion.slerpQuaternions(spin, active.finalRotation, smoothstep(0.55, 1, progress));
+    node.quaternion.slerpQuaternions(spin, active.finalRotation, smoothstepBetween(0.55, 1, progress));
     node.position.copy(position);
 
     const vanish = Math.min(1, Math.max(0, (elapsed - THROW_SECONDS - REST_SECONDS) / VANISH_SECONDS));
@@ -241,9 +242,4 @@ function heightAt(bounce: number, local: number, dropHeight: number): number {
   if (bounce === 0) return dropHeight * (1 - local * local);
   if (bounce >= BOUNCES.length) return 0;
   return 4 * (BOUNCES[bounce]?.height ?? 0) * local * (1 - local);
-}
-
-function smoothstep(edge0: number, edge1: number, x: number): number {
-  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
 }

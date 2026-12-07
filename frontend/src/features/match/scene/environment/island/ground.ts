@@ -1,9 +1,12 @@
 import { useEffect, useMemo } from "react";
-import { BufferAttribute, Color, MeshStandardMaterial, PlaneGeometry, Vector3 } from "three";
+import { BufferAttribute, Color, MeshStandardMaterial, PlaneGeometry } from "three";
 import { paintTexture, type Painter } from "@/features/shared/three/canvasTexture";
 import { withLampGlow } from "../shared/lampGlow";
+import { withGroundTextures } from "./groundTextures";
+import { withPuddles } from "../shared/puddles";
 import { groundAt, WATER_LEVEL, type Cover, type IslandShape } from "./terrain";
-import { noise, smoothstep } from "./terrainNoise";
+import { noise } from "./terrainNoise";
+import { smoothstepBetween } from "@/features/characters/shared/easing";
 
 /** Ground cover colours, a grim night: muddy, cold and desaturated; each vertex varies one a little. */
 const COVER_COLORS: Record<Cover, string> = {
@@ -23,10 +26,8 @@ const CLIFF = new Color("#3d3a3d");
 /** Sand the waves wash over, darker and colder. */
 const WET_SAND = new Color("#4a4842");
 
-/** Ground cells per world unit: enough for the hills, low-poly on purpose (flat shading). */
+/** Ground cells per world unit: enough for the hills. */
 const CELLS_PER_UNIT = 1.6;
-/** World units one copy of the detail texture spans. */
-const DETAIL_TILE = 3.5;
 /** The detail texture darkens the ground by about this much on average: the colours are lifted to match. */
 const DETAIL_LIFT = 1.25;
 
@@ -40,13 +41,13 @@ export function faceColor(
   const { x, z, height, upright } = at;
   if (cover === "grass" || cover === "meadow") {
     const patch = noise(x * 0.07 + 13, z * 0.07);
-    out.lerp(MOSS, smoothstep(0.55, 0.8, patch) * 0.8);
-    out.lerp(STRAW, smoothstep(0.35, 0.12, patch) * 0.6);
+    out.lerp(MOSS, smoothstepBetween(0.55, 0.8, patch) * 0.8);
+    out.lerp(STRAW, smoothstepBetween(0.35, 0.12, patch) * 0.6);
   }
   // Steep slopes shed their grass or earth and show the stone under it.
   if (cover === "grass" || cover === "meadow" || cover === "earth" || cover === "bank")
-    out.lerp(CLIFF, smoothstep(0.9, 0.65, upright));
-  if (cover === "sand") out.lerp(WET_SAND, smoothstep(WATER_LEVEL + 0.25, WATER_LEVEL, height));
+    out.lerp(CLIFF, smoothstepBetween(0.9, 0.65, upright));
+  if (cover === "sand") out.lerp(WET_SAND, smoothstepBetween(WATER_LEVEL + 0.25, WATER_LEVEL, height));
   return out.multiplyScalar((0.86 + noise(x * 2.3, z * 2.3) * 0.2) * DETAIL_LIFT);
 }
 
@@ -88,47 +89,60 @@ const paintDetail: Painter = (ctx, size, random) => {
   }
 };
 
+/** How much of each photographed surface (grass, sand, earth, rock, snow) lies on a cover; steep slopes bare to rock. */
+export function coverWeights(cover: Cover, upright: number): [number, number, number, number, number] {
+  const kept = smoothstepBetween(0.65, 0.9, upright);
+  if (cover === "grass" || cover === "meadow") return [kept, 0, 0, 1 - kept, 0];
+  if (cover === "sand") return [0, 1, 0, 0, 0];
+  if (cover === "earth" || cover === "bank") return [0, 0, kept, 1 - kept, 0];
+  if (cover === "rock") return [0, 0, 0, 1, 0];
+  if (cover === "snow") return [0, 0, 0, 1 - kept, kept];
+  return [0, 0, 0, 0, 0];
+}
+
 export function useIslandGround(shape: IslandShape) {
   const result = useMemo(() => {
     const width = shape.halfWidth * 2.3;
     const depth = shape.halfDepth * 2.3;
-    const grid = new PlaneGeometry(width, depth, Math.ceil(width * CELLS_PER_UNIT), Math.ceil(depth * CELLS_PER_UNIT));
-    grid.rotateX(-Math.PI / 2);
-    grid.translate(0, 0, shape.centerZ);
-    // Heights on the shared corners first (a quarter of the work), then split into flat faces.
-    const corners = grid.getAttribute("position");
-    for (let index = 0; index < corners.count; index++) {
-      corners.setY(index, groundAt(shape, corners.getX(index), corners.getZ(index)).height);
-    }
-    const geometry = grid.toNonIndexed();
-    grid.dispose();
+    const geometry = new PlaneGeometry(
+      width,
+      depth,
+      Math.ceil(width * CELLS_PER_UNIT),
+      Math.ceil(depth * CELLS_PER_UNIT),
+    );
+    geometry.rotateX(-Math.PI / 2);
+    geometry.translate(0, 0, shape.centerZ);
     const position = geometry.getAttribute("position");
+    for (let index = 0; index < position.count; index++) {
+      position.setY(index, groundAt(shape, position.getX(index), position.getZ(index)).height);
+    }
+    // Smooth, not faceted: covers and colours blend from corner to corner, as real ground does.
+    geometry.computeVertexNormals();
+    const normals = geometry.getAttribute("normal");
     const colors = new Float32Array(position.count * 3);
-    const uvs = new Float32Array(position.count * 2);
+    const covers = new Float32Array(position.count * 3);
+    const highCovers = new Float32Array(position.count * 2);
     const color = new Color();
-    const [a, b, c, normal] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
-    // Per face: flat-shaded, one cover and colour for its three corners, picked at its middle.
-    for (let face = 0; face < position.count; face += 3) {
-      a.fromBufferAttribute(position, face);
-      b.fromBufferAttribute(position, face + 1);
-      c.fromBufferAttribute(position, face + 2);
-      normal.crossVectors(b.clone().sub(a), c.clone().sub(a)).normalize();
-      const [cx, cy, cz] = [(a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3, (a.z + b.z + c.z) / 3];
-      const { cover } = groundAt(shape, cx, cz);
-      faceColor(cover, { x: cx, z: cz, height: cy, upright: Math.abs(normal.y) }, color);
-      for (let corner = 0; corner < 3; corner++) {
-        color.toArray(colors, (face + corner) * 3);
-        uvs[(face + corner) * 2] = position.getX(face + corner) / DETAIL_TILE;
-        uvs[(face + corner) * 2 + 1] = position.getZ(face + corner) / DETAIL_TILE;
-      }
+    for (let index = 0; index < position.count; index++) {
+      const [x, height, z] = [position.getX(index), position.getY(index), position.getZ(index)];
+      const { cover } = groundAt(shape, x, z);
+      const upright = Math.abs(normals.getY(index));
+      faceColor(cover, { x, z, height, upright }, color).toArray(colors, index * 3);
+      const [grass, sand, earth, rock, snow] = coverWeights(cover, upright);
+      covers.set([grass, sand, earth], index * 3);
+      highCovers.set([rock, snow], index * 2);
     }
     geometry.setAttribute("color", new BufferAttribute(colors, 3));
-    geometry.setAttribute("uv", new BufferAttribute(uvs, 2));
-    geometry.computeVertexNormals();
+    geometry.setAttribute("groundCover", new BufferAttribute(covers, 3));
+    geometry.setAttribute("groundCoverHigh", new BufferAttribute(highCovers, 2));
     const detail = paintTexture({ size: 256, draw: paintDetail, seed: 23, tile: true });
     detail.anisotropy = 8;
+    // Puddles pool on earth and grass, not on sand (it soaks in) or snow.
     const material = withLampGlow(
-      new MeshStandardMaterial({ vertexColors: true, map: detail, roughness: 0.95, flatShading: true }),
+      withPuddles(
+        withGroundTextures(new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), detail, DETAIL_LIFT),
+        "vGroundCover.x * 0.6 + vGroundCover.z + vGroundCoverHigh.x * 0.3",
+      ),
     );
     return { geometry, material, detail };
   }, [shape]);

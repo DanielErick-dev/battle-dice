@@ -1,6 +1,7 @@
 "use client";
 
-import { RoundedBox, Sparkles } from "@react-three/drei";
+import { RoundedBox } from "@react-three/drei";
+import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { CanvasTexture, SRGBColorSpace, type Group } from "three";

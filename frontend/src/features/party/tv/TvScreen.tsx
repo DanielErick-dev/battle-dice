@@ -6,6 +6,7 @@ import { createGame } from "@/game/domain/core/engine";
 import { rosterOf, type CharacterId } from "@/features/characters";
 import { preloadCharacterModel } from "@/features/characters/core/CharacterModel";
 import { preloadChairs } from "@/features/characters/accessories/chairs";
+import { preloadRosterProps } from "@/features/characters/core/rosterProps";
 import { useGameAudio } from "@/features/match/hooks/useGameAudio";
 import { chairsOf, modelsOf } from "@/features/match/ui/screen/characterAssets";
 import { boardPresetFor } from "@/features/shared/presets/boards";
@@ -74,6 +75,7 @@ export function TvScreen({
   // Fetched during the lobby, so the board is ready sooner once it starts.
   useEffect(() => roster.flatMap(({ character }) => modelsOf(character)).forEach(preloadCharacterModel), [roster]);
   useEffect(() => preloadChairs(roster.flatMap(({ character }) => chairsOf(character))), [roster]);
+  useEffect(() => preloadRosterProps(roster.map(({ character }) => character)), [roster]);
 
   if (!host) {
     return (

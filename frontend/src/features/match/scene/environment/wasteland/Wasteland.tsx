@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles } from "@react-three/drei";
+import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useMemo } from "react";
 import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { TiledFloor, Vault } from "../shared/Backdrop";

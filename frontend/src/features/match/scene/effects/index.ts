@@ -13,6 +13,8 @@ import { Seals } from "./seals";
 import { Fall, HeavenChains, HellsDrag, HellGates } from "./seraphiel";
 import { ShadowTraps, WardenSmoke } from "./specters";
 import { Flooding, LeviathanLeap, Whirlpools } from "./auric";
+import { FootDust, FootShadow } from "./footsteps";
+import { HitBurst } from "./impact";
 import { Gate, HiddenTrap } from "./tiles";
 import { HandVial, VialThrow } from "./transmutation";
 import { HeldSword, JusticeMark, Verdict } from "./verdict";
@@ -55,7 +57,7 @@ export const TOKEN_EFFECTS: {
     Combustion,
     AbilityFlash,
   ],
-  ground: [FuryField, DashLanding, LevitationGlow, LevitationCast, JusticeMark],
+  ground: [FuryField, DashLanding, LevitationGlow, LevitationCast, JusticeMark, HitBurst, FootDust, FootShadow],
   body: [SusanooArmour, VialThrow],
   figure: [
     LightBlades,

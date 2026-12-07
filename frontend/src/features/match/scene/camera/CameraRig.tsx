@@ -15,6 +15,7 @@ import {
   CHASE_SECONDS,
   FIT_ASPECT,
   FOLLOW_RATE,
+  QUICK_RATE,
   FOV_KICK_DECAY,
   FOV_KICK_DEGREES,
   SHAKE_AMPLITUDE,
@@ -54,6 +55,8 @@ interface CameraRigProps {
   spotlight: CameraSpotlight | null;
   /** Something moving on its own to follow live, up close, instead of the focus (the Void at work). */
   chase: CameraChase | null;
+  /** Darting over to the focus rather than gliding (a glance at where an ability lands). */
+  quick?: boolean;
 }
 
 /** Following moves camera and target together so the player's orbit angle is kept; a drag sets it `free`. */
@@ -69,6 +72,7 @@ export function CameraRig({
   onFreeLook,
   spotlight,
   chase,
+  quick = false,
 }: CameraRigProps) {
   const camera = useThree((state) => state.camera);
   const aspect = useThree((state) => state.size.width / state.size.height);
@@ -149,7 +153,7 @@ export function CameraRig({
     const closeUp = celebrating || chasing || now < state.closeUpUntil;
     const closeUpFactor = celebrating ? VICTORY_DISTANCE : chasing ? CHASE_DISTANCE : state.closeUpFactor;
     const follow = framing !== "board";
-    const tracking = follow || closeUp;
+    const tracking = follow || closeUp || quick;
     const goalDistance = closeUp
       ? followDistance * closeUpFactor
       : framing === "close"
@@ -161,7 +165,7 @@ export function CameraRig({
     lastGoalDistance.current = goalDistance;
 
     const { goal, offset, step, beforeUpdate } = scratch.current;
-    const k = 1 - Math.exp(-delta * FOLLOW_RATE * (closeUp ? 1.6 : 1));
+    const k = 1 - Math.exp(-delta * FOLLOW_RATE * (quick ? QUICK_RATE : closeUp ? 1.6 : 1));
     const front = spot.current;
     if (spotlight && spotlight.key !== front.key) {
       front.key = spotlight.key;

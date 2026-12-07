@@ -2,7 +2,37 @@
 
 `npm run balance` (dentro de `frontend/`) joga partidas só de bots no Torneio do Poder e mostra a taxa de vitória de cada habilidade. Mude a amostra com `MATCHES=2000 PLAYERS=4 npm run balance`.
 
-O bot (`game/domain/bots/simpleBot.ts`) é simples: responde os avisos, joga a carta mais rara que for válida, usa a habilidade com a escolha mais simples que as regras aceitam (casas logo à frente dos oponentes para selos, aparições, fogo negro e muralha) e rola. Então os números medem o **poder bruto** de cada kit, não o de um jogador esperto: quem depende de leitura de jogo (Têmis, Coringa, Zarek soltando o Vazio, Arqueira escolhendo o alvo) aparece mais fraco do que é.
+O bot (`game/domain/bots/simpleBot.ts`) é simples: responde os avisos, joga a carta mais rara que for válida, usa a habilidade e rola. Desde 06/12 cada kit tem a escolha que faz sentido para ele antes da mais simples: o Necromante ressuscita as cartas mais raras do descarte, a Arqueira atira nos oponentes ao alcance, o Coringa usa a fortuna quando ninguém está ao alcance, a Kage acende fogo negro, o Tenzai dobra o elemento que ainda falta na órbita e o Zarek solta o que o Vazio guarda à frente do líder. Mesmo assim os números medem o **poder bruto** de cada kit, não o de um jogador esperto.
+
+A coluna `usesPerMatch` diz quantas vezes a habilidade foi usada por partida. **Zero quer dizer que o bot nunca usa o kit** (falha do bot, não do kit); Têmis e Vinicius ficam em zero porque a habilidade deles dispara sozinha.
+
+## Rodada de 06/12/2026, depois do conserto do bot (2000 partidas de 4; o esperado é ~25% cada)
+
+| Habilidade | Vitórias | Usos por partida |
+|---|---|---|
+| Domínio Abissal (Auric) | 58,5% | 20,7 |
+| Indomável (Bjorn) | 48,7% | 13,3 |
+| Grande Inversão (Alquimista) | 43,3% | 11,3 |
+| Florescimento Feérico (Fada) | 42,4% | 6,8 |
+| Fúria Adormecida (Monge) | 40,8% | 9,1 |
+| Domínio dos 4 Elementos (Tenzai) | 37,6% | 9,9 |
+| Zona de Incêndio (Akane) | 33,4% | 7,8 |
+| O Vazio (Zarek) | 22,3% | 6,2 |
+| Chuva de Flechas (Arqueira) | 21,7% | 12,1 |
+| Despertar Ocular (Kage) | 20,6% | 8,5 |
+| Bênção do Serafim | 16,3% | 7,7 |
+| Veredito Silencioso (Têmis) | 14,8% | reativa |
+| Aposta do Coringa | 14,8% | 16,4 |
+| Roubo de Face (Guardião) | 14,1% | 8,6 |
+| Capina (Vinicius) | 13,4% | passiva |
+| Ressurreição (Necromante) | 10,9% | 7,8 |
+| Contrato Envenenado (Escriba) | 10,7% | 11,8 |
+| Levitação (Bruxa) | 9,0% | 10,0 |
+| Engrenagem do Tempo (Cronos) | 9,0% | 5,5 |
+| Conjuração Dupla (Encantadora) | 6,6% | 16,5 |
+| Pulso Eletromagnético (Alva) | 6,4% | 7,0 |
+
+**Leitura:** o conserto do bot subiu Arqueira (9 → 22%), Zarek (15 → 22%), Coringa (10 → 15%) e Necromante (6,5 → 11%). Os que sobram no topo somam movimento ou imunidade: o Auric encurta o próprio ciclo com o pedágio (+1 carga por rival encharcado) e as casas alagadas são permanentes; o Bjorn fica imune ~60% do tempo (Indomável dura 3 turnos e recarrega em 2). Os do fundo (Alva, Encantadora, Cronos, Bruxa) não dão movimento próprio: atrapalhar um rival ajuda os outros dois. Os números ficam com o Daniel.
 
 ## Rodada de 14/11/2026 (2000 partidas de 4; o esperado é ~25% cada)
 

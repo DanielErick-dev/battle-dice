@@ -41,29 +41,8 @@ export function taperedTube(
 /** How far a habitat's ground reaches: past the figure's feet to the scenery round her, on the wide stage. */
 export const GROUND_RADIUS = 1.4;
 
-/** Side limit for what drifts about: the canvas bleeds past the stage's box (CANVAS_BLEED) and would spill over the page. */
-export const HALF_WIDTH = 0.8;
-
 /** Cuts what dips under the stage floor: the floor doesn't write depth, so buried parts would show through it. */
 export const ABOVE_FLOOR = [new Plane(new Vector3(0, 1, 0), -FLOOR_Y)];
-
-/** Moves each corner by a random amount, the same for every face sharing it, so a rock stays closed. */
-export function roughen<T extends BufferGeometry>(geometry: T, random: RandomSource, amount: number): T {
-  const position = geometry.getAttribute("position");
-  const offsets = new Map<string, [number, number, number]>();
-  for (let index = 0; index < position.count; index++) {
-    const [x, y, z] = [position.getX(index), position.getY(index), position.getZ(index)];
-    const key = `${x.toFixed(3)},${y.toFixed(3)},${z.toFixed(3)}`;
-    let offset = offsets.get(key);
-    if (!offset) {
-      offset = [(random() - 0.5) * amount, (random() - 0.5) * amount, (random() - 0.5) * amount];
-      offsets.set(key, offset);
-    }
-    position.setXYZ(index, x + offset[0], y + offset[1], z + offset[2]);
-  }
-  geometry.computeVertexNormals();
-  return geometry;
-}
 
 /** A grass tuft rising from its origin, shaded by vertex colours; sway it by rotating the mesh about its base. */
 export function grassTuft(

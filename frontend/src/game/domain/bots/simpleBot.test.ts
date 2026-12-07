@@ -3,6 +3,8 @@ import { applyCommand, createGame } from "../core/engine";
 import { botMove } from "./simpleBot";
 import { CLASSIC_BOARD } from "../board/presets";
 import type { GameState } from "../core/state";
+import { CARD_CATALOG, rarityLevel, type CardId } from "../cards/catalog";
+import { newGame, playerOf, readyAbility, withPlayer, withPlayers } from "../testing";
 
 const players = [
   { id: "a", name: "A", ability: "fourElements" as const },
@@ -52,3 +54,51 @@ describe("the bot with a Sealed Scroll in hand", () => {
     expect(botMove(pending, "bot")).toEqual({ type: "discardCard", playerId: "bot", cardUid: "d" });
   });
 });
+
+describe("the bot plays each kit for what it is", () => {
+  const BOARD = { size: 80, effects: {} };
+
+  it("raises its rarest discarded cards with Resurrection", () => {
+    let state = readyAbility(newGame(BOARD, { necro: "resurrection", rival: null }), "necro");
+    const discard = [
+      { uid: "x1", cardId: "windStep" as const },
+      { uid: "x2", cardId: rarest() },
+    ];
+    state = withPlayer(state, "necro", { hand: [], discard });
+    const move = botMove(state, "necro");
+    expect(move).toMatchObject({ type: "activateAbility", cardUids: expect.arrayContaining(["x2"]) });
+  });
+
+  it("looses the Arrow Rain at opponents in reach rather than at traps", () => {
+    let state = readyAbility(newGame(BOARD, { archer: "arrowRain", rival: null }), "archer");
+    state = withPlayers(state, { archer: { position: 10, hand: [] }, rival: { position: 13 } });
+    expect(botMove(state, "archer")).toMatchObject({ type: "activateAbility", volley: "opponents" });
+  });
+
+  it("bends an element Tenzai hasn't got in his orbit yet", () => {
+    let state = readyAbility(newGame(BOARD, { tenzai: "fourElements", rival: null }), "tenzai");
+    const me = playerOf(state, "tenzai");
+    state = withPlayer(state, "tenzai", { hand: [], tenzai: { ...me.tenzai, orbit: ["earth", "water"] } });
+    const move = botMove(state, "tenzai");
+    expect(move).toMatchObject({ type: "activateAbility" });
+    expect(["fire", "wind"]).toContain((move as { element?: string }).element);
+  });
+
+  it("sets down what Zarek's Void holds ahead of the leader", () => {
+    let state = newGame(BOARD, { zarek: "theVoid", rival: null });
+    const me = playerOf(state, "zarek");
+    state = withPlayers(state, {
+      zarek: { position: 5, hand: [], zarek: { ...me.zarek, hold: [{ kind: "skipTurn" }] } },
+      rival: { position: 20 },
+    });
+    const move = botMove(state, "zarek");
+    expect(move).toMatchObject({ type: "placeVoid", index: 0 });
+    expect((move as { tile: number }).tile).toBeGreaterThan(20);
+  });
+});
+
+function rarest() {
+  return (Object.keys(CARD_CATALOG) as CardId[])
+    .filter((id) => !CARD_CATALOG[id].exclusive)
+    .sort((a, b) => rarityLevel(b) - rarityLevel(a))[0]!;
+}

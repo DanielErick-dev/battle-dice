@@ -53,6 +53,7 @@ describe.runIf(RUN)("balance simulation", () => {
   it("prints each ability's win rate", { timeout: 30 * 60_000 }, () => {
     const played = new Map<AbilityId, number>();
     const won = new Map<AbilityId, number>();
+    const used = new Map<AbilityId, number>();
     let unfinished = 0;
     for (let match = 0; match < MATCHES; match++) {
       const picks = drawAbilities(match, PLAYERS);
@@ -61,7 +62,11 @@ describe.runIf(RUN)("balance simulation", () => {
       for (let move = 0; move < MOVE_CAP && state.status !== "finished"; move++) {
         const command = state.players.map((player) => botMove(state, player.id)).find((next) => next !== null);
         if (!command) break;
-        state = applyCommand(state, command).state;
+        const result = applyCommand(state, command);
+        for (const event of result.events) {
+          if (event.type === "abilityUsed") used.set(event.ability, (used.get(event.ability) ?? 0) + 1);
+        }
+        state = result.state;
       }
       picks.forEach((ability) => played.set(ability, (played.get(ability) ?? 0) + 1));
       const winner = state.players.find((player) => player.id === state.winnerId);
@@ -73,6 +78,8 @@ describe.runIf(RUN)("balance simulation", () => {
         ability,
         matches: count,
         winRate: `${(((won.get(ability) ?? 0) / count) * 100).toFixed(1)}%`,
+        // Zero here means the bot never fires the kit: a bot gap, not a weak kit.
+        usesPerMatch: ((used.get(ability) ?? 0) / count).toFixed(1),
       }))
       .sort((a, b) => parseFloat(b.winRate) - parseFloat(a.winRate));
     console.table(table);

@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Matrix4, Quaternion, Vector3, type Group, type Object3D, type SkinnedMesh } from "three";
-import { preloadProps, PROP_HEIGHT, usePropMesh, type PropId } from "../core/props";
+import { PROP_HEIGHT, usePropMesh, type PropId } from "../core/props";
 import { findBone } from "../core/bones";
 
 /** A crown worn on the head: which model, how big, and where it sits on the skull. */
@@ -22,8 +22,6 @@ const CROWNS = {
   fallen: { prop: "fallenCrown", size: 0.2, offset: [0, -0.035, -0.005] },
 } as const satisfies Record<string, CrownLook>;
 export type CrownId = keyof typeof CROWNS;
-
-preloadProps(Object.values(CROWNS).map(({ prop }) => prop));
 
 /** Only the head's turn away from bind pose is applied: Mixamo's head leans forward at rest, the crown must not. */
 export function HeadCrown({ figure, crown }: { figure: Object3D; crown: CrownId }) {

@@ -43,13 +43,13 @@ export function playerTileEffect(view: MatchView, playerId: PlayerId, kind: Tile
 /** Walked along `path` without the tile at the end doing anything (pulled by a bond, carried by a stolen roll). */
 export function carried(playerId: PlayerId, path: readonly TileId[], timings: PlaybackTimings): PlaybackStep[] {
   const end = path.at(-1);
-  return path.map((tile) => ({
+  return path.map((tile, index) => ({
     apply: (view) => ({
       ...withPlayerAt(view, playerId, tile),
-      walkEnd: end === undefined ? null : { playerId, tile: end },
+      walkEnd: end === undefined ? null : { playerId, tile: end, seconds: timings.arriveMs / 1000 },
       // Carried on someone else's turn (a stolen breeze, a bond's pull): the camera rides with them.
       movingPlayerId: playerId,
     }),
-    durationMs: timings.stepMs,
+    durationMs: index === path.length - 1 ? timings.arriveMs : timings.stepMs,
   }));
 }

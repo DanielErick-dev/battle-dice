@@ -1,3 +1,4 @@
+import { smoothstepBetween } from "@/features/characters/shared/easing";
 /** A whole day goes by in this many seconds of play; a match starts late in the evening. */
 export const DAY_SECONDS = 720;
 const START_HOUR = 20.5;
@@ -23,7 +24,7 @@ export function sunHeight(hour: number): number {
 
 /** 0 by night, 1 in full day, eased through dawn and dusk. */
 export function daylight(hour: number): number {
-  return smoothstep(-0.1, 0.4, sunHeight(hour));
+  return smoothstepBetween(-0.1, 0.4, sunHeight(hour));
 }
 
 /** The warm glow of dawn and dusk: strongest with the sun right on the horizon. */
@@ -54,9 +55,4 @@ export function wetnessAt(time: number): number {
 
 function seeded(n: number): number {
   return (((Math.sin(n * 12.9898) * 43758.5453) % 1) + 1) % 1;
-}
-
-function smoothstep(edge0: number, edge1: number, x: number): number {
-  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
 }

@@ -10,9 +10,26 @@ export interface LookSwitches {
   rays: boolean;
   /** Depth of field in close-ups. */
   focus: boolean;
+  /** Cloud shadows, low mist and distant haze. */
+  air: boolean;
+  /** Film grading and grain. */
+  film: boolean;
+  /** Blur while the camera swings fast. */
+  blur: boolean;
+  /** The eye adapting to dim and bright scenes. */
+  eye: boolean;
 }
 
-let switches: LookSwitches = { agx: true, ao: true, rays: true, focus: true };
+let switches: LookSwitches = {
+  agx: true,
+  ao: true,
+  rays: true,
+  focus: true,
+  air: true,
+  film: true,
+  blur: true,
+  eye: true,
+};
 const listeners = new Set<() => void>();
 
 export function flipLook(key: keyof LookSwitches): void {

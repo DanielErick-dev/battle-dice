@@ -16,6 +16,9 @@ import { RunePedestal } from "./RunePedestal";
 import { SCENERY, type Scenery } from "./scenery";
 import { StageShake } from "./StageShake";
 import { Turntable, useDragTurn } from "./Turntable";
+import { reportNanGeometry } from "@/features/shared/three/nanGeometryReport";
+
+reportNanGeometry();
 
 /** Share of the stage's size the canvas extends past each of its edges. */
 const CANVAS_BLEED = 0.2;

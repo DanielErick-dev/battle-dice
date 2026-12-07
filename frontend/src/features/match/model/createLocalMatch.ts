@@ -17,6 +17,8 @@ export interface LocalMatchOptions {
   bots?: readonly number[];
   /** Shorter waits between the match's beats (see quickTimings). */
   fast?: boolean;
+  /** A saved match to pick up where it stopped, instead of dealing a new one. */
+  resume?: MatchRecording | null;
 }
 
 export interface LocalMatch {
@@ -25,23 +27,28 @@ export interface LocalMatch {
   startBots: () => () => void;
   /** The match so far, for watching it again (see model/replay.ts). */
   recording: () => MatchRecording;
+  /** Someone has won (by the rules, before the screen has played it out). */
+  finished: () => boolean;
 }
 
 /** Composition root for an offline match. A room match will swap in a network GameClient. */
 export function createLocalMatch(
   board: BoardDefinition,
   roster: readonly RosterEntry[],
-  { chargedAbilities = false, seat = null, bots = [], fast = false }: LocalMatchOptions = {},
+  { chargedAbilities = false, seat = null, bots = [], fast = false, resume = null }: LocalMatchOptions = {},
 ): LocalMatch {
   // Offline the browser hosts the match, so it picks the seed; online the server will.
   const seed = Math.floor(Math.random() * 2 ** 32);
-  const client = new LocalGameClient(createGame(board, roster, { seed, chargedAbilities }), undefined, seat);
+  const client = resume
+    ? LocalGameClient.resume(resume, undefined, seat)
+    : new LocalGameClient(createGame(board, roster, { seed, chargedAbilities }), undefined, seat);
   const store = new MatchStore(client, fast ? quickTimings(DEFAULT_TIMINGS) : DEFAULT_TIMINGS);
   const botIds = bots.flatMap((index) => roster[index]?.id ?? []);
   store.computerSeats = botIds;
   return {
     store,
     recording: () => client.recording,
+    finished: () => client.current.status === "finished",
     startBots: () =>
       driveBots(
         store,

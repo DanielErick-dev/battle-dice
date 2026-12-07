@@ -10,8 +10,10 @@ export function useStageSounds(): StageSounds {
   const [engine] = useState(() => new AudioEngine());
   const [sounds] = useState(() => new StageSounds(engine));
   const muted = usePreference(preferences.muted);
+  const soundVolume = usePreference(preferences.soundVolume);
 
   useEffect(() => engine.setMuted(muted), [engine, muted]);
+  useEffect(() => engine.setLevels(soundVolume, 1), [engine, soundVolume]);
   useEffect(() => {
     const unlock = () => engine.unlock();
     // Works right away when arriving from a menu click; on a fresh load the browser holds it until the first input.

@@ -1,27 +1,39 @@
-import type { ComponentType } from "react";
+import { lazy, type ComponentType } from "react";
 import type { SceneryId } from "@/features/characters/types";
 import type { SceneryProps } from "./types";
-import { AlchemyLab } from "./alchemyLab/AlchemyLab";
-import { BloodRoseGarden } from "./bloodRoseGarden/BloodRoseGarden";
-import { BurningShrine } from "./burningShrine/BurningShrine";
-import { CardTable } from "./cardTable/CardTable";
-import { CrystalGrove } from "./crystalGrove/CrystalGrove";
-import { ElvenGlade } from "./elvenGlade/ElvenGlade";
-import { FarmPlot } from "./farmPlot/FarmPlot";
-import { FrozenWastes } from "./frozenWastes/FrozenWastes";
-import { GearWorks } from "./gearWorks/GearWorks";
-import { Graveyard } from "./graveyard/Graveyard";
-import { HangarBay } from "./hangarBay/HangarBay";
-import { MistRuins } from "./mistRuins/MistRuins";
-import { SakuraCourtyard } from "./sakuraCourtyard/SakuraCourtyard";
-import { Sanctuary } from "./sanctuary/Sanctuary";
-import { Scriptorium } from "./scriptorium/Scriptorium";
-import { StormTemple } from "./stormTemple/StormTemple";
-import { Tribunal } from "./tribunal/Tribunal";
-import { SunkenTemple } from "./sunkenTemple/SunkenTemple";
-import { VoidRift } from "./voidRift/VoidRift";
-import { WindPeak } from "./windPeak/WindPeak";
-import { WitchHollow } from "./witchHollow/WitchHollow";
+
+// Each habitat (with the models it preloads) downloads only when its character is on stage.
+function habitat(load: () => Promise<ComponentType<SceneryProps>>) {
+  return lazy(() => load().then((component) => ({ default: component })));
+}
+
+const AlchemyLab = habitat(() => import("./alchemyLab/AlchemyLab").then((module) => module.AlchemyLab));
+const BloodRoseGarden = habitat(() =>
+  import("./bloodRoseGarden/BloodRoseGarden").then((module) => module.BloodRoseGarden),
+);
+const BurningShrine = habitat(() => import("./burningShrine/BurningShrine").then((module) => module.BurningShrine));
+const CardTable = habitat(() => import("./cardTable/CardTable").then((module) => module.CardTable));
+const CrystalGrove = habitat(() => import("./crystalGrove/CrystalGrove").then((module) => module.CrystalGrove));
+const ElvenGlade = habitat(() => import("./elvenGlade/ElvenGlade").then((module) => module.ElvenGlade));
+const FarmPlot = habitat(() => import("./farmPlot/FarmPlot").then((module) => module.FarmPlot));
+const FrozenWastes = habitat(() => import("./frozenWastes/FrozenWastes").then((module) => module.FrozenWastes));
+const GearWorks = habitat(() => import("./gearWorks/GearWorks").then((module) => module.GearWorks));
+const Graveyard = habitat(() => import("./graveyard/Graveyard").then((module) => module.Graveyard));
+const HangarBay = habitat(() => import("./hangarBay/HangarBay").then((module) => module.HangarBay));
+const MistRuins = habitat(() => import("./mistRuins/MistRuins").then((module) => module.MistRuins));
+const SakuraCourtyard = habitat(() =>
+  import("./sakuraCourtyard/SakuraCourtyard").then((module) => module.SakuraCourtyard),
+);
+const Sanctuary = habitat(() => import("./sanctuary/Sanctuary").then((module) => module.Sanctuary));
+const Scriptorium = habitat(() => import("./scriptorium/Scriptorium").then((module) => module.Scriptorium));
+const StormTemple = habitat(() => import("./stormTemple/StormTemple").then((module) => module.StormTemple));
+const Tribunal = habitat(() => import("./tribunal/Tribunal").then((module) => module.Tribunal));
+const SunkenTemple = habitat(() => import("./sunkenTemple/SunkenTemple").then((module) => module.SunkenTemple));
+const VoidCitadel = habitat(() => import("./voidRift/VoidCitadel").then((module) => module.VoidCitadel));
+const ElementalCrucible = habitat(() =>
+  import("./windPeak/ElementalCrucible").then((module) => module.ElementalCrucible),
+);
+const WitchHollow = habitat(() => import("./witchHollow/WitchHollow").then((module) => module.WitchHollow));
 
 /** A character's own ground on the menu stage, in place of the rune pedestal (origin on the floor). */
 export interface Scenery {
@@ -40,7 +52,7 @@ export const SCENERY = {
   scriptorium: { component: Scriptorium },
   tundra: { component: FrozenWastes, weather: true },
   sanctuary: { component: Sanctuary },
-  voidRift: { component: VoidRift, dim: true },
+  voidRift: { component: VoidCitadel, dim: true },
   mistRuins: { component: MistRuins, light: "#5a6e9a", dim: true },
   burningShrine: { component: BurningShrine, weather: true },
   bloodRoseGarden: { component: BloodRoseGarden, weather: true },
@@ -52,7 +64,7 @@ export const SCENERY = {
   hangar: { component: HangarBay, light: "#8ecbff" },
   glade: { component: ElvenGlade, weather: true },
   grove: { component: CrystalGrove, weather: true },
-  peak: { component: WindPeak, weather: true },
+  peak: { component: ElementalCrucible, weather: true },
   temple: { component: StormTemple },
   witchHollow: { component: WitchHollow },
   alchemyLab: { component: AlchemyLab },

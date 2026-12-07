@@ -142,6 +142,8 @@ export interface MatchFx {
   leviathan: { id: number; playerId: PlayerId; tiles: readonly TileId[] } | null;
   /** The Shadow Warden fading into (or out of) the dark, or his clone turning to smoke on `tile`. */
   smoke: { id: number; playerId: PlayerId; tile: TileId } | null;
+  /** The camera darts over to `tile` and watches it (Tenzai's wall going up there). */
+  glance: { tile: TileId } | null;
 }
 
 export interface BendingView {
@@ -170,6 +172,7 @@ export const NO_FX: MatchFx = {
   whirlpool: null,
   leviathan: null,
   smoke: null,
+  glance: null,
 };
 
 // Generic over the view so this module needn't import view.ts (which imports MatchFx from here).

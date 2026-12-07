@@ -15,6 +15,7 @@ export function NameTag({
   active = true,
   y,
   size = 1,
+  stack = 0,
 }: {
   text: string;
   color: string;
@@ -22,6 +23,8 @@ export function NameTag({
   y: number;
   /** Multiplies the tag's size, to make up for a parent's scale (the token's effects are scaled up). */
   size?: number;
+  /** Tags of figures sharing a tile stack up by this many tag heights, in screen space so they never overlap. */
+  stack?: number;
 }) {
   const { texture, aspect } = useMemo(() => drawTag(text, color), [text, color]);
   const material = useMemo(
@@ -43,7 +46,7 @@ export function NameTag({
       material={material}
       position-y={y}
       scale={[SCREEN_HEIGHT * size * aspect, SCREEN_HEIGHT * size, 1]}
-      center-y={0}
+      center-y={-stack * 1.15}
       renderOrder={20}
     />
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef, type RefObject } from "react";
+import { Suspense, useMemo, useRef, type RefObject } from "react";
 import { Vector3, type Group, type Mesh, type Object3D, type Sprite } from "three";
 import type { IntroFrostBeats } from "..";
 import { useAge } from "@/features/shared/three/useAge";
@@ -11,7 +11,8 @@ import { useDisposable } from "../shared/disposal";
 import { approachLinear, clamp01, easeOutCubic, smoothstep } from "../shared/easing";
 import { pointsGeometry } from "../shared/pointsGeometry";
 import { ColdBreath } from "./ColdBreath";
-import { arcHeight, chunkLayout, DUST, dustVelocities, spikeLayout } from "./frostSlamLayout";
+import { ImpactCrystals } from "./ImpactCrystals";
+import { arcHeight, chunkLayout, DUST, dustVelocities } from "./frostSlamLayout";
 import { useCameraJolt } from "./useCameraJolt";
 import { useFrostSlamMaterials } from "./useFrostSlamMaterials";
 
@@ -22,11 +23,6 @@ const WAVE_RADIUS = 0.75;
 const SPREAD_SECONDS = 0.35;
 const WAVE_SECONDS = 0.6;
 const FLASH_SECONDS = 0.25;
-/** Seconds each spike takes to burst out of the floor. */
-const SPIKE_RISE_SECONDS = 0.14;
-/** Shards of ice gathering round the raised fist before it comes down. */
-const FIST_SHARDS = 6;
-const FIST_ORBIT = 0.07;
 /** The pull bringing the dust and the snow chunks back down (shares of his height per s²), and how long the dust hangs. */
 const DUST_GRAVITY = 1.6;
 const DUST_SECONDS = 1.3;
@@ -36,7 +32,7 @@ const FADE_RATE = 0.8;
 
 const scratch = { hand: new Vector3(), point: new Vector3() };
 
-/** Mounted fresh with every intro; the spikes sink and the frost melts once `active` is false. */
+/** Mounted fresh with every intro; the frost melts once `active` is false (the Meshy crystals stay, see ImpactCrystals). */
 export function FrostSlam({
   figure,
   size,
@@ -50,12 +46,13 @@ export function FrostSlam({
 }) {
   const root = useRef<Group>(null);
   const impact = useRef<Group>(null);
+  const crystals = useRef<Group>(null);
+  /** Seconds since the blow, null before it: the crystals grow from it. */
+  const sinceBlow = useRef<number | null>(null);
   const frost = useRef<Mesh>(null);
   const wave = useRef<Mesh>(null);
   const flash = useRef<Sprite>(null);
   const fistGlow = useRef<Sprite>(null);
-  const shards = useRef<(Mesh | null)[]>([]);
-  const spikes = useRef<(Mesh | null)[]>([]);
   const chunks = useRef<(Mesh | null)[]>([]);
   const hand = useBone(figure, "LeftHand");
   const jolt = useCameraJolt();
@@ -63,7 +60,6 @@ export function FrostSlam({
   /** Where the fist hit the floor, fixed at the blow. */
   const struck = useRef<Vector3 | null>(null);
 
-  const spikePlan = useMemo(() => spikeLayout(), []);
   const dust = useMemo(() => ({ geometry: pointsGeometry(DUST), velocities: dustVelocities() }), []);
   useDisposable(dust.geometry);
   const chunkPlan = useMemo(() => chunkLayout(), []);
@@ -91,19 +87,6 @@ export function FrostSlam({
         opacity: charge * (0.75 + 0.25 * Math.sin(t * 30)),
       });
     }
-    shards.current.forEach((piece, index) => {
-      if (!piece) return;
-      piece.visible = charge > 0.01;
-      const angle = (index / FIST_SHARDS) * Math.PI * 2 + t * (4 + charge * 8);
-      const orbit = FIST_ORBIT * (1.6 - charge) * size;
-      scratch.point.set(
-        scratch.hand.x + Math.cos(angle) * orbit,
-        scratch.hand.y + Math.sin(angle * 2 + index) * orbit * 0.4,
-        scratch.hand.z + Math.sin(angle) * orbit,
-      );
-      placeInWorld(piece, group, scratch.point, size);
-      piece.rotation.set(t * 5 + index, t * 3, 0);
-    });
 
     // The blow: the floor under the fist, fixed from then on.
     if (since >= 0 && !struck.current) struck.current = new Vector3(scratch.hand.x, floorY, scratch.hand.z);
@@ -111,6 +94,8 @@ export function FrostSlam({
       impact.current.visible = struck.current !== null && fade > 0.01;
       if (struck.current) placeInWorld(impact.current, group, struck.current, size);
     }
+    sinceBlow.current = struck.current ? since : null;
+    if (crystals.current && struck.current) placeInWorld(crystals.current, group, struck.current, size);
     if (struck.current) {
       const spread = easeOutCubic(clamp01(since / SPREAD_SECONDS));
       frost.current?.scale.setScalar(FROST_RADIUS * (0.3 + 0.7 * spread));
@@ -125,20 +110,6 @@ export function FrostSlam({
       materials.flash.setValues({
         opacity: since < FLASH_SECONDS ? 1 - burst : 0,
       });
-
-      spikePlan.forEach(({ angle, ring, height, lean, delay }, index) => {
-        const piece = spikes.current[index];
-        if (!piece) return;
-        const up = easeOutCubic(clamp01((since - delay) / SPIKE_RISE_SECONDS));
-        // Out of the floor at once, and sinking back in as it melts.
-        const shown = up * Math.min(1, fade * 1.3);
-        piece.visible = shown > 0.01;
-        piece.position.set(Math.cos(angle) * ring, 0, Math.sin(angle) * ring);
-        piece.scale.set(1 + height * 2, height * shown, 1 + height * 2);
-        piece.rotation.set(0, -angle, 0);
-        piece.rotateZ(-lean);
-      });
-      materials.ice.setValues({ opacity: Math.min(1, fade * 1.5) });
 
       const dustAge = Math.min(since, DUST_SECONDS);
       const positions = dust.geometry.getAttribute("position");
@@ -174,17 +145,6 @@ export function FrostSlam({
   return (
     <group ref={root}>
       <sprite ref={fistGlow} material={materials.glow} visible={false} />
-      {Array.from({ length: FIST_SHARDS }, (_, index) => (
-        <mesh
-          key={`shard${index}`}
-          ref={(mesh) => {
-            shards.current[index] = mesh;
-          }}
-          geometry={materials.shard}
-          material={materials.ice}
-          visible={false}
-        />
-      ))}
       <group ref={impact} visible={false}>
         <mesh ref={frost} material={materials.frost} rotation-x={-Math.PI / 2} position-y={0.002} renderOrder={1}>
           <planeGeometry args={[2, 2]} />
@@ -193,17 +153,6 @@ export function FrostSlam({
           <ringGeometry args={[0.92, 1, 64]} />
         </mesh>
         <sprite ref={flash} material={materials.flash} position-y={0.05} />
-        {spikePlan.map((_, index) => (
-          <mesh
-            key={`spike${index}`}
-            ref={(mesh) => {
-              spikes.current[index] = mesh;
-            }}
-            geometry={materials.spike}
-            material={materials.ice}
-            visible={false}
-          />
-        ))}
         <points geometry={dust.geometry} material={materials.dust} />
         {chunkPlan.map((_, index) => (
           <mesh
@@ -216,6 +165,11 @@ export function FrostSlam({
             visible={false}
           />
         ))}
+      </group>
+      <group ref={crystals}>
+        <Suspense fallback={null}>
+          <ImpactCrystals since={sinceBlow} />
+        </Suspense>
       </group>
       <ColdBreath figure={figure} size={size} heavyAt={beats.impactSeconds} />
     </group>

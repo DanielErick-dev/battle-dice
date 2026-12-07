@@ -1,4 +1,4 @@
-type AudioBus = "sfx" | "voice" | "music" | "ambience";
+export type AudioBus = "sfx" | "voice" | "music" | "ambience";
 
 const BUS_VOLUME: Record<AudioBus, number> = {
   sfx: 1,
@@ -10,13 +10,32 @@ const BUS_VOLUME: Record<AudioBus, number> = {
 const ALWAYS_ON: readonly AudioBus[] = ["sfx", "voice"];
 const FADE_SECONDS = 0.4;
 
+/** What the player set: the global mute, the music switch and the two volume sliders (0 to 1). */
+export interface AudioMix {
+  muted: boolean;
+  musicEnabled: boolean;
+  sound: number;
+  music: number;
+}
+
+/** A bus's gain: its own level times its slider (effects and voices on "sound", music and ambience on "music"). */
+export function busVolume(name: AudioBus, mix: AudioMix): number {
+  if (mix.muted) return 0;
+  const alwaysOn = ALWAYS_ON.includes(name);
+  if (!alwaysOn && !mix.musicEnabled) return 0;
+  return BUS_VOLUME[name] * clampLevel(alwaysOn ? mix.sound : mix.music);
+}
+
+function clampLevel(level: number): number {
+  return Number.isFinite(level) ? Math.min(Math.max(level, 0), 1) : 1;
+}
+
 /** One AudioContext split into buses muted independently. Browsers only start it after a user gesture: call `unlock` from an input handler. */
 export class AudioEngine {
   private context: AudioContext | null = null;
   private readonly buses = new Map<AudioBus, GainNode>();
   private noise: AudioBuffer | null = null;
-  private muted = false;
-  private musicEnabled = true;
+  private readonly mix: AudioMix = { muted: false, musicEnabled: true, sound: 1, music: 1 };
   private readonly readyListeners = new Set<() => void>();
   /** Decoded recordings by URL; null for a missing file, so it isn't fetched again. */
   private readonly samples = new Map<string, Promise<AudioBuffer | null>>();
@@ -42,12 +61,19 @@ export class AudioEngine {
   }
 
   setMuted(muted: boolean): void {
-    this.muted = muted;
+    this.mix.muted = muted;
     this.applyVolumes();
   }
 
   setMusicEnabled(enabled: boolean): void {
-    this.musicEnabled = enabled;
+    this.mix.musicEnabled = enabled;
+    this.applyVolumes();
+  }
+
+  /** The two sliders, each from 0 to 1. */
+  setLevels(sound: number, music: number): void {
+    this.mix.sound = sound;
+    this.mix.music = music;
     this.applyVolumes();
   }
 
@@ -117,9 +143,7 @@ export class AudioEngine {
   }
 
   private targetVolume(name: AudioBus): number {
-    if (this.muted) return 0;
-    if (!ALWAYS_ON.includes(name) && !this.musicEnabled) return 0;
-    return BUS_VOLUME[name];
+    return busVolume(name, this.mix);
   }
 
   private applyVolumes(): void {

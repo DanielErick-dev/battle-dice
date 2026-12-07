@@ -11,16 +11,20 @@ export interface Waypoint {
   travel: Travel;
   /** Seated when sent there: a shift on its own tile slides the chair over instead of a run. */
   seated: boolean;
-  /** The walk ends there: the run slows to a stop on the way. */
+  /** The walk ends there: the run slows to a stop on the way, over this many seconds. */
   arriving: boolean;
+  arriveSeconds?: number;
   /** Path direction at `to`. */
   path: Vec3;
+  /** A shift on the tile it already stands on (making room), not a step to another tile. */
+  nudge?: boolean;
 }
 
 interface SegmentBase {
   from: Vector3;
   to: Vector3;
   path: Vec3;
+  nudge?: boolean;
   progress: number;
   duration: number;
 }
@@ -32,6 +36,8 @@ export type Segment =
 interface TokenMotion {
   /** The last target followed, as a key; null until the figure is first placed. */
   lastTarget: string | null;
+  /** The tile that target was on. */
+  lastTile: number | null;
   waypoints: Waypoint[];
   segment: Segment | null;
   /** Angle round the vertical the figure turns to (0 = +z). */
@@ -76,6 +82,7 @@ export const BASE_Y = TILE_HEIGHT / 2;
 export function createTokenMotion(): TokenMotion {
   return {
     lastTarget: null,
+    lastTile: null,
     waypoints: [],
     segment: null,
     heading: null,
@@ -91,16 +98,19 @@ export function followTarget(
   position: Vector3,
   target: Vec3,
   path: Vec3,
-  next: Pick<Waypoint, "travel" | "seated" | "arriving">,
+  next: Pick<Waypoint, "travel" | "seated" | "arriving" | "arriveSeconds">,
+  tile?: number,
 ): void {
   const key = target.join(",");
   if (motion.lastTarget === null) {
     position.set(target[0], target[1] + BASE_Y, target[2]);
     motion.heading = headingOf(path) ?? 0;
   } else if (motion.lastTarget !== key) {
-    motion.waypoints.push({ to: new Vector3(target[0], target[1] + BASE_Y, target[2]), path: [...path], ...next });
+    const to = new Vector3(target[0], target[1] + BASE_Y, target[2]);
+    motion.waypoints.push({ to, path: [...path], nudge: tile !== undefined && tile === motion.lastTile, ...next });
   }
   motion.lastTarget = key;
+  motion.lastTile = tile ?? null;
 }
 
 /** Moves the figure `delta` seconds along its segment, taking the next waypoint when it has none. */
@@ -113,7 +123,7 @@ export function advanceMotion(motion: TokenMotion, position: Vector3, delta: num
   if (current) motion.awaiting = 0;
   else motion.awaiting = Math.max(0, motion.awaiting - delta);
   if (current) {
-    if (current.progress === 0 && current.motion !== "slide") {
+    if (current.progress === 0 && current.motion !== "slide" && !isNudge(current)) {
       // A leap lands facing along the path, not back towards where it came from.
       const direction: Vec3 =
         current.motion === "leap" ? current.path : [current.to.x - current.from.x, 0, current.to.z - current.from.z];
@@ -123,9 +133,9 @@ export function advanceMotion(motion: TokenMotion, position: Vector3, delta: num
     placeAlong(current, position);
     if (current.progress >= 1) {
       motion.segment = null;
-      if (current.motion === "run" && !current.arriving) {
-        motion.awaiting = AWAIT_SECONDS;
+      if (current.motion === "run") {
         motion.lastRun = current;
+        if (!current.arriving) motion.awaiting = AWAIT_SECONDS;
       }
       // Come to rest facing along the path (after being pushed back, too).
       if (motion.waypoints.length === 0 && current.motion !== "slide") {
@@ -145,7 +155,13 @@ export function nextSegment(from: Vector3, waypoint: Waypoint | undefined): Segm
   if (!waypoint) return null;
 
   const distance = from.distanceTo(waypoint.to);
-  const base = { from: from.clone(), to: waypoint.to, path: waypoint.path, progress: 0 };
+  const base = {
+    from: from.clone(),
+    to: waypoint.to,
+    path: waypoint.path,
+    nudge: waypoint.nudge ?? false,
+    progress: 0,
+  };
   // A dash goes straight through, even round a track's bends.
   if (waypoint.seated && waypoint.travel === "walk" && distance < SLIDE_DISTANCE) {
     return { ...base, motion: "slide", duration: SLIDE_SECONDS };
@@ -157,11 +173,13 @@ export function nextSegment(from: Vector3, waypoint: Waypoint | undefined): Segm
       return leap(base, distance);
     case "walk":
       if (distance > MAX_RUN_DISTANCE) return leap(base, distance);
+      // Only a tile's worth of running brakes; a short shuffle (making room, stepping up to someone) doesn't.
+      const arriving = waypoint.arriving && distance >= TILE_PITCH * 0.5;
       return {
         ...base,
         motion: "run",
-        duration: waypoint.arriving ? ARRIVE_SECONDS : Math.max(distance / RUN_SPEED, 0.01),
-        arriving: waypoint.arriving,
+        duration: arriving ? (waypoint.arriveSeconds ?? ARRIVE_SECONDS) : Math.max(distance / RUN_SPEED, 0.01),
+        arriving,
       };
   }
 }
@@ -192,7 +210,7 @@ function placeAlong(segment: Segment, position: Vector3): void {
 }
 
 /** How fast the drawn figure closes on its exact place along the path: lower rounds corners wider and brakes softer. */
-const FOLLOW_RATE = 9;
+const FOLLOW_RATE = 11;
 /** Closer than this to its exact place, the figure counts as arrived. */
 const FOLLOW_SNAP = 0.02;
 
@@ -212,6 +230,7 @@ export function smoothFollow(
   const kind = frame.segment?.motion;
   if (kind === "leap" || kind === "dash" || kind === "slide" || (!frame.segment && !motion.lastRun)) {
     // Their own curves, kept exactly, with any gap left from a run fading out instead of jumping.
+    if (kind) motion.lastRun = null;
     motion.lag.multiplyScalar(Math.exp(-delta * CATCH_UP_RATE));
     if (motion.lag.lengthSq() < FOLLOW_SNAP ** 2) motion.lag.set(0, 0, 0);
     shown.copy(exact).add(motion.lag);
@@ -221,15 +240,31 @@ export function smoothFollow(
   shown.lerp(exact, 1 - Math.exp(-delta * FOLLOW_RATE));
   // Faces where the drawn figure goes, not the path ahead of it, so it doesn't turn before reaching a corner.
   moved.subVectors(shown, before);
-  if (moved.x ** 2 + moved.z ** 2 > 1e-8) motion.heading = Math.atan2(moved.x, moved.z);
+  const nudged = frame.segment ? isNudge(frame.segment) : false;
+  if (!nudged && moved.x ** 2 + moved.z ** 2 > 1e-8) motion.heading = Math.atan2(moved.x, moved.z);
   if (shown.distanceToSquared(exact) < FOLLOW_SNAP ** 2) shown.copy(exact);
   motion.lag.subVectors(shown, exact);
   if (motion.lag.lengthSq() === 0) {
-    if (frame.settled) motion.lastRun = null;
+    if (frame.settled) {
+      // Caught up and still: back to facing along the path, not the way a nudge on its own tile went.
+      const path = frame.segment?.path ?? motion.lastRun?.path;
+      if (path) motion.heading = headingOf(path) ?? motion.heading;
+      motion.lastRun = null;
+    }
     return frame;
   }
   if (frame.segment) return frame;
   return { segment: motion.lastRun, travelling: true, settled: false };
+}
+
+/** Stepping aside on its own tile (making room for someone): done without turning round. */
+function isNudge(segment: Segment): boolean {
+  return segment.motion === "run" && segment.nudge === true;
+}
+
+/** Legs slow with the drawn figure as it eases into a stop, so the feet don't slide; never quite still nor racing. */
+export function runPace(drawnSpeed: number): number {
+  return Math.min(1.15, Math.max(0.35, drawnSpeed / RUN_SPEED));
 }
 
 /** Angle round the vertical facing along `direction` (models face +z); null if it's straight up or down. */

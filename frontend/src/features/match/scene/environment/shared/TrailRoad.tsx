@@ -6,6 +6,7 @@ import { useDisposable } from "@/features/characters/shared/disposal";
 import { useCanvasTexture, type Painter } from "@/features/shared/three/canvasTexture";
 import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { withLampGlow } from "./lampGlow";
+import { withPuddles } from "./puddles";
 import { roadRibbon } from "./roadRibbon";
 
 /** The road the slabs are set in, following the ground and painted by the map. */
@@ -38,7 +39,7 @@ export function TrailRoad({
     // Paint on the ground: first of the see-through things after the sky, or it blends over portals and sparkles.
     <mesh name="estrada" geometry={geometry} receiveShadow renderOrder={-0.5}>
       <meshStandardMaterial
-        ref={(material) => void (material && withLampGlow(material))}
+        ref={(material) => void (material && withLampGlow(withPuddles(material)))}
         map={texture}
         transparent
         depthWrite={false}

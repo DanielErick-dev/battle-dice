@@ -1,18 +1,10 @@
 import { AdditiveBlending, DoubleSide, PlaneGeometry, ShaderMaterial } from "three";
 import { uniform } from "@/features/shared/three/uniform";
+import { GLSL_NOISE } from "@/features/shared/three/glslNoise";
 
 /** Noise shared by the flame and its embers. */
 const NOISE = /* glsl */ `
-  float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-  }
-  float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-               mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
-  }
+${GLSL_NOISE}
   float fbm(vec2 p) {
     float sum = 0.0;
     float amp = 0.5;

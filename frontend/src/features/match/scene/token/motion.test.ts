@@ -13,6 +13,7 @@ import {
   MAX_RUN_DISTANCE,
   nextSegment,
   SLIDE_DISTANCE,
+  runPace,
   smoothFollow,
   turnTowards,
   type Waypoint,
@@ -32,6 +33,11 @@ describe("the segment to the next waypoint", () => {
     const segment = nextSegment(origin, waypoint(nextTile));
     expect(segment?.motion).toBe("run");
     expect(segment?.duration).toBeCloseTo(DEFAULT_TIMINGS.stepMs / 1000);
+  });
+
+  it("doesn't brake a short shuffle at the end of a walk", () => {
+    const segment = nextSegment(origin, waypoint(new Vector3(TILE_PITCH * 0.3, 0, 0), { arriving: true }));
+    expect(segment).toMatchObject({ motion: "run", arriving: false });
   });
 
   it("eases the walk's last tile out over the arrival time", () => {
@@ -221,5 +227,49 @@ describe("the drawn figure easing after its exact place", () => {
     smoothFollow(motion, shown, exact, advanceMotion(motion, exact, 0.05), 0.05);
     // Coming in from behind on z as well as along x: the heading leans towards +z, unlike the path's straight +x.
     expect(motion.heading).toBeLessThan(Math.PI / 2);
+  });
+
+  it("ends facing along the path after coming in at an angle", () => {
+    const { motion, exact, shown } = walkOneTile();
+    shown.set(0, 0, -1);
+    let frame = smoothFollow(motion, shown, exact, advanceMotion(motion, exact, 0.05), 0.05);
+    for (let i = 0; i < 200 && !frame.settled; i++) {
+      frame = smoothFollow(motion, shown, exact, advanceMotion(motion, exact, 1 / 60), 1 / 60);
+    }
+    expect(motion.heading).toBeCloseTo(headingOf(ALONG_X)!);
+  });
+
+  it("steps aside on its own tile without turning", () => {
+    const motion = createTokenMotion();
+    const exact = new Vector3();
+    const walk = { travel: "walk", seated: false, arriving: false } as const;
+    followTarget(motion, exact, [0, 0, 0], ALONG_X, walk, 5);
+    const shown = exact.clone();
+    followTarget(motion, exact, [0, 0, SLIDE_DISTANCE / 2], ALONG_X, walk, 5);
+    for (let i = 0; i < 60; i++) {
+      smoothFollow(motion, shown, exact, advanceMotion(motion, exact, 1 / 60), 1 / 60);
+      expect(motion.heading).toBeCloseTo(headingOf(ALONG_X)!);
+    }
+  });
+
+  it("turns towards a short step that still reaches the next tile", () => {
+    const motion = createTokenMotion();
+    const exact = new Vector3();
+    const walk = { travel: "walk", seated: false, arriving: false } as const;
+    followTarget(motion, exact, [0, 0, 0], ALONG_X, walk, 5);
+    const shown = exact.clone();
+    followTarget(motion, exact, [0, 0, SLIDE_DISTANCE / 2], ALONG_X, walk, 6);
+    smoothFollow(motion, shown, exact, advanceMotion(motion, exact, 1 / 60), 1 / 60);
+    expect(motion.heading).toBeCloseTo(headingOf([0, 0, 1])!);
+  });
+});
+
+describe("the run's pace", () => {
+  it("matches the drawn speed, within limits", () => {
+    const full = TILE_PITCH / (DEFAULT_TIMINGS.stepMs / 1000);
+    expect(runPace(full)).toBeCloseTo(1);
+    expect(runPace(full * 0.7)).toBeCloseTo(0.7);
+    expect(runPace(0)).toBe(0.35);
+    expect(runPace(full * 3)).toBe(1.15);
   });
 });

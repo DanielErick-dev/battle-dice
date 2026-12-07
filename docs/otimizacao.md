@@ -40,6 +40,18 @@ O Daniel sentiu travadas quando o personagem corre e umas piscadas na tela no ma
 - **Medição do Daniel (2026-11-22, ilha, degrau 0):** 40 FPS, 25 ms por quadro, pior quadro 209 ms, 281 desenhos, **3,1 milhões de triângulos**, 111 shaders, 1079 geometrias, 132 texturas.
 - **LOD por distância (2026-11-22):** os blocos de cenário longe da câmera (mais de 30 unidades) trocam para versões leves feitas no build (`*Low` em `build-props.mjs`: pinheiro 16k → ~1,5k triângulos, casas 70k → ~6k, pedras, arbustos, árvores mortas e a grama de lâminas). Troca em `environment/shared/lod.ts`, com folga para não piscar na borda. Medir de novo no F9.
 
+- **Levantamento de 06/12/2026** (detalhes em `levantamento-2026-12-06.md`):
+  - Faíscas (`Sparkles`) com divisão por zero viravam quadrados pretos e manchas brancas na câmera de tabuleiro: protegidas em `shared/three/Sparkles.tsx`.
+  - Menu carrega só o habitat na tela (eram ~18 MB de todos); a partida baixa só os props do elenco (`characters/core/rosterProps.ts`) e os bichos só na ilha.
+  - O céu (SkyLight) reaproveita a mesma textura de ambiente: antes, a cada ~1,5 s todo material recalculava o programa.
+  - Figuras e corvos com esqueleto voltaram a ser descartados fora da tela, com uma esfera folgada (`shared/three/looseBounds.ts`).
+  - LOD de verdade: arbusto longe 6594 → 434 triângulos, pinheiro 2831 → 1781, pedra 2283 → 1064 (limite de erro do simplificador em `build-props.mjs`).
+  - Raios de luz param com o sol/lua fora da tela; plantas que brilham não projetam sombra; só barcos rodam laço por quadro.
+  - Uma cópia de geometria por modelo de prop, não por instância (`characters/core/sharedDerived.ts`); `TileMesh` e o cenário memorizados (não re-renderizam a cada passo).
+  - Texturas emissivas quase pretas da cidadela e do círculo ritual: 2048² → 512² (~40 MB de memória de vídeo).
+  - Os modelos dos personagens eram baixados e decodificados **duas vezes** (~4,8 MB): o `SceneWarmup` passava a lista inteira ao `useGLTF`, que guarda o cache sob a lista. Agora carrega um por um, na mesma chave das figuras. As asas só baixam com a Fada ou o Seraphiel na partida. Menu: 27 → 5 MB.
+  - **Falta:** juntar as ~200 lajes num desenho só, efeitos que montam/desmontam ao trocar de degrau (recompilam), sombra/grama/chuva nos degraus automáticos, piscina de partículas, KTX2.
+
 ## Suspeitos, por prioridade
 
 1. ~~**Sombra do mapa inteiro a cada quadro.**~~ (feito, opção a) A luz da lua (`SceneLights`) projeta sombra num quadrado do tamanho do tabuleiro todo (`shadowExtent`), com mapa de 2048 px. Isso redesenha quase toda a cena de novo a cada quadro: pinheiros, pedras, arbustos, postes e personagens. Opções: (a) a câmera de sombra segue o foco da câmera com uma área bem menor, o que deixa a sombra mais nítida e mais barata; (b) sombra estática (`shadowMap.autoUpdate = false`), atualizada só quando algo muda, com os personagens usando uma sombra falsa (um disco escuro no chão).

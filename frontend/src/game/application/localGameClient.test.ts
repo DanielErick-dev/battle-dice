@@ -110,3 +110,25 @@ describe("LocalGameClient", () => {
     expect(updates).toEqual([]);
   });
 });
+
+describe("resuming a recorded match", () => {
+  it("lands on the same state, keeps the history and takes new commands", async () => {
+    const opening = createGame(
+      { size: 40, effects: {} },
+      [
+        { id: "a", name: "A", ability: null },
+        { id: "b", name: "B", ability: null },
+      ],
+      { seed: 11 },
+    );
+    const live = new LocalGameClient(opening);
+    await live.send({ type: "rollDice", playerId: "a" });
+    await live.send({ type: "rollDice", playerId: "b" });
+
+    const resumed = LocalGameClient.resume(live.recording);
+    expect(resumed.current).toEqual(live.current);
+    expect(resumed.recording.commands).toHaveLength(2);
+    expect(await resumed.send({ type: "rollDice", playerId: "a" })).toEqual({ ok: true });
+    expect((await resumed.connect()).seq).toBe(3);
+  });
+});

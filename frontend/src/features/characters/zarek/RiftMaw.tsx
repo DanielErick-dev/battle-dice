@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles } from "@react-three/drei";
+import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import { DoubleSide, type MeshBasicMaterial } from "three";

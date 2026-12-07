@@ -1,11 +1,11 @@
 "use client";
 
-import { Sparkles } from "@react-three/drei";
+import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Vector3, type Group } from "three";
 import type { Vec3 } from "@/features/shared/board/boardLayout";
-import { fadingMaterial, preloadProps, Prop, usePropMesh } from "../core/props";
+import { fadingMaterial, Prop, usePropMesh } from "../core/props";
 import { useDisposable } from "../shared/disposal";
 import { VOID_BLACK } from "./voidPalette";
 import { SURGE_SECONDS } from "./VoidSurge";
@@ -20,8 +20,6 @@ const WRAITH_HEIGHT = 2.6;
 const TAIL_CLEARANCE = 0.25;
 /** How much of its texture's colour is kept. */
 const WRAITH_SHADE = 0.18;
-
-preloadProps(["voidWraith"]);
 
 interface VoidWraithProps {
   /** Tiles it drifts between. */

@@ -1,21 +1,71 @@
 import { NOISE_GLSL } from "../../realm/glsl";
 
-/** Swells the plane in world space; the cloud sea of heaven barely moves. */
+/** How deep the water is over the seabed map (see island/seabed.ts): 0 at the waterline, 1 deep (and past the map). */
+const SEABED_GLSL = /* glsl */ `
+  uniform sampler2D uSeabed;
+  uniform vec4 uSeabedBounds;
+  uniform float uHasSeabed;
+  float seabedDepth(vec2 p) {
+    vec2 uv = (p - uSeabedBounds.xy) / uSeabedBounds.zw;
+    if (uHasSeabed < 0.5 || any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) return 1.0;
+    return texture2D(uSeabed, uv).r;
+  }
+`;
+
+/** Gerstner swells (see the scene README): direction, wavelength and height each; steepness is shared evenly. */
+const SWELLS: readonly [number, number, number, number][] = [
+  [0.8, 0.6, 16, 0.16],
+  [-0.4, 0.92, 9.5, 0.09],
+  [0.95, -0.3, 6.2, 0.05],
+  [0.2, 1.0, 3.7, 0.03],
+];
+const STEEPNESS = 0.62;
+
+const GERSTNER_GLSL = /* glsl */ `
+  // The swells' shift of a still point (scaled by \`calm\`), the surface normal and how pinched its crest is.
+  void gerstner(vec2 p, float t, float calm, out vec3 offset, out vec3 normal, out float crest) {
+    offset = vec3(0.0);
+    vec3 n = vec3(0.0, 1.0, 0.0);
+    crest = 0.0;
+    ${SWELLS.map(([dx, dz, length, height]) => {
+      const k = (2 * Math.PI) / length;
+      const omega = Math.sqrt(9.8 * k);
+      const d = [dx, dz].map((v) => v / Math.hypot(dx, dz)) as [number, number];
+      const q = STEEPNESS / (k * height * SWELLS.length);
+      return `{
+      vec2 d = vec2(${d[0].toFixed(4)}, ${d[1].toFixed(4)});
+      float a = ${height.toFixed(3)} * calm;
+      float theta = dot(d, p) * ${k.toFixed(4)} - t * ${omega.toFixed(4)};
+      float c = cos(theta);
+      float s = sin(theta);
+      offset += vec3(d.x * ${q.toFixed(4)} * a * c, a * s, d.y * ${q.toFixed(4)} * a * c);
+      n -= vec3(d.x * ${k.toFixed(4)} * a * c, ${(q * k).toFixed(4)} * a * s, d.y * ${k.toFixed(4)} * a * c);
+      crest += ${(q * k).toFixed(4)} * a * s;
+    }`;
+    }).join("\n    ")}
+    normal = normalize(n);
+  }
+`;
+
+/** Swells the plane in world space, calmer over the shallows; the cloud sea of heaven barely moves. */
 export const OCEAN_VERTEX = /* glsl */ `
   #include <fog_pars_vertex>
   uniform float uTime;
   uniform float uCelestial;
   varying vec3 vWorld;
-
-  float swell(vec2 p) {
-    return sin(dot(p, vec2(0.8, 0.6)) * 0.35 + uTime * 0.7) * 0.12
-         + sin(dot(p, vec2(-0.5, 0.9)) * 0.5 + uTime * 0.9) * 0.07;
-  }
+  varying vec2 vStill;
+  ${SEABED_GLSL}
+  ${GERSTNER_GLSL}
 
   void main() {
     vec4 world = modelMatrix * vec4(position, 1.0);
-    // Lava heaves slowly and low; the cloud sea barely moves.
-    world.y += swell(world.xz) * (1.0 - uCelestial * 0.7);
+    vStill = world.xz;
+    float calm = smoothstep(0.0, 0.6, seabedDepth(world.xz)) * (1.0 - uCelestial * 0.8);
+    vec3 offset;
+    vec3 swellNormal;
+    float crest;
+    gerstner(world.xz, uTime, calm, offset, swellNormal, crest);
+    world.xyz += offset;
     vWorld = world.xyz;
     vec4 mvPosition = viewMatrix * world;
     gl_Position = projectionMatrix * mvPosition;
@@ -23,7 +73,7 @@ export const OCEAN_VERTEX = /* glsl */ `
   }
 `;
 
-/** Waves, sky reflection, moon glitter and shore foam; a sea of clouds in heaven. */
+/** Swells and ripples, the seabed seen through the shallows, sky and shore reflections, glitter and foam. */
 export const OCEAN_FRAGMENT = /* glsl */ `
   #include <fog_pars_fragment>
   uniform float uTime;
@@ -38,9 +88,29 @@ export const OCEAN_FRAGMENT = /* glsl */ `
   uniform float uShoreCenterZ;
   uniform float uCelestial;
   uniform vec3 uHorizon;
+  uniform float uDaylight;
+  uniform float uRain;
   varying vec3 vWorld;
+  varying vec2 vStill;
 
   ${NOISE_GLSL}
+  ${SEABED_GLSL}
+  ${GERSTNER_GLSL}
+
+  // The beach's sand seen through clear water by day, and nearly black by night; the land mirrored near the shore.
+  const vec3 SEABED_DAY = vec3(0.36, 0.31, 0.22);
+  const vec3 SEABED_NIGHT = vec3(0.025, 0.03, 0.03);
+  const vec3 LAND_DAY = vec3(0.04, 0.05, 0.035);
+  const vec3 LAND_NIGHT = vec3(0.006, 0.008, 0.008);
+  // Red goes first through water, then green: the deeper the bluer.
+  const vec3 ABSORPTION = vec3(5.5, 2.4, 1.6);
+
+  // By day the sea takes the sky's blue and the sun's glare; rain greys and roughens it.
+  const vec3 DAY_DEEP = vec3(0.012, 0.05, 0.075);
+  const vec3 DAY_SHALLOW = vec3(0.03, 0.11, 0.13);
+  const vec3 DAY_SKY = vec3(0.32, 0.45, 0.58);
+  const vec3 DAY_LAGOON = vec3(0.05, 0.28, 0.27);
+  const vec3 SUN_GLARE = vec3(1.6, 1.45, 1.2);
 
   /** A sea of clouds lit by the sun, tinted by the horizon at grazing angles. */
   vec3 clouds(vec2 p, float fresnel) {
@@ -52,18 +122,17 @@ export const OCEAN_FRAGMENT = /* glsl */ `
     return mix(color, uHorizon * 0.8, fresnel * 0.4);
   }
 
-  // Sum of directional waves; returns (height, d/dx, d/dz).
-  vec3 waves(vec2 p) {
+  // Ripples riding the swells (too small for the mesh); returns (height, d/dx, d/dz).
+  vec3 ripples(vec2 p) {
     vec3 sum = vec3(0.0);
-    vec4 dirs[6];
-    dirs[0] = vec4(0.8, 0.6, 0.35, 0.7);
-    dirs[1] = vec4(-0.5, 0.9, 0.5, 0.9);
-    dirs[2] = vec4(0.2, -1.0, 1.3, 1.6);
-    dirs[3] = vec4(-0.9, -0.4, 1.9, 2.1);
-    dirs[4] = vec4(0.6, -0.8, 3.1, 2.7);
-    dirs[5] = vec4(-0.3, 0.95, 4.3, 3.3);
-    float amps[6] = float[6](0.12, 0.07, 0.035, 0.022, 0.012, 0.008);
-    for (int i = 0; i < 6; i++) {
+    vec4 dirs[5];
+    dirs[0] = vec4(0.2, -1.0, 1.3, 1.6);
+    dirs[1] = vec4(-0.9, -0.4, 1.9, 2.1);
+    dirs[2] = vec4(0.6, -0.8, 3.1, 2.7);
+    dirs[3] = vec4(-0.3, 0.95, 4.3, 3.3);
+    dirs[4] = vec4(0.9, 0.35, 7.1, 4.4);
+    float amps[5] = float[5](0.03, 0.02, 0.012, 0.008, 0.004);
+    for (int i = 0; i < 5; i++) {
       vec2 d = normalize(dirs[i].xy);
       float k = dirs[i].z;
       float phase = dot(p, d) * k + uTime * dirs[i].w;
@@ -83,35 +152,62 @@ export const OCEAN_FRAGMENT = /* glsl */ `
   }
 
   void main() {
-    vec3 w = waves(vWorld.xz);
-    // Far away, small waves are finer than a pixel and alias into blotches: calm them down.
-    float calm = 1.0 / (1.0 + distance(cameraPosition, vWorld) * 0.025);
-    vec3 normal = normalize(vec3(-w.y * calm, 1.0, -w.z * calm));
+    float depth = seabedDepth(vWorld.xz);
+    float calm = smoothstep(0.0, 0.6, depth) * (1.0 - uCelestial * 0.8);
+    vec3 offset;
+    vec3 swell;
+    float crest;
+    gerstner(vStill, uTime, calm, offset, swell, crest);
+    vec3 w = ripples(vWorld.xz);
+    // Far away, ripples are finer than a pixel and alias into blotches: calm them down.
+    float closeness = 1.0 / (1.0 + distance(cameraPosition, vWorld) * 0.03);
+    vec3 normal = normalize(swell + vec3(-w.y * closeness, 0.0, -w.z * closeness));
     vec3 toCamera = normalize(cameraPosition - vWorld);
 
-    float fresnel = pow(1.0 - max(dot(normal, toCamera), 0.0), 4.0);
-    vec3 color = mix(uDeep, uShallow, smoothstep(-0.1, 0.18, w.x));
-    color = mix(color, uSky, fresnel * 0.85);
-
-    vec3 toMoon = normalize(uMoonPosition - vWorld);
-    float glitter = pow(max(dot(reflect(-toMoon, normal), toCamera), 0.0), 260.0);
-    color += uMoonColor * glitter * 0.9;
+    // Rain stipples the surface with tiny rings: a rougher normal.
+    float drops = noise(vWorld.xz * 6.0 + uTime * 3.0) - 0.5;
+    normal = normalize(normal + vec3(drops, 0.0, -drops) * 0.35 * uRain);
+    float facingUp = max(dot(normal, toCamera), 0.0);
+    float fresnel = 0.02 + 0.98 * pow(1.0 - facingUp, 5.0);
+    float day = uDaylight * (1.0 - uRain * 0.5);
+    vec3 deep = mix(uDeep, DAY_DEEP, day);
+    vec3 shallow = mix(uShallow, DAY_SHALLOW, day);
+    vec3 sky = mix(uSky, DAY_SKY, day) * (1.0 - uRain * 0.35);
+    // The water's own colour: lighter where a crest thins it, then the seabed through the shallows.
+    vec3 body = mix(deep, shallow, smoothstep(-0.05, 0.25, offset.y + w.x));
+    float through = depth / max(facingUp, 0.25);
+    vec3 seabed = mix(SEABED_NIGHT, SEABED_DAY, day) * (0.85 + noise(vWorld.xz * 1.7) * 0.3);
+    vec3 seen = exp(-ABSORPTION * through);
+    body = mix(body, seabed * seen + mix(uLagoon, DAY_LAGOON, day) * (1.0 - seen) * 0.6, exp(-through * 2.2));
 
     float shore = shoreDistance(vWorld.xz);
-    // Shallows off the beach turn clear teal, with a soft shimmer of moonlit ripples on the sand below.
-    float shallows = smoothstep(5.0, 0.0, shore) * smoothstep(-0.9, -0.2, shore);
-    float shimmer = noise(vWorld.xz * 0.9 + vec2(uTime * 0.35, -uTime * 0.25)) * noise(vWorld.xz * 1.7 - uTime * 0.3);
-    color = mix(color, uLagoon * (0.8 + shimmer * 0.9), shallows * 0.55);
+    float coast = smoothstep(-0.9, -0.2, shore);
+    // Near the island the water mirrors the dark land, its edge broken up by the waves.
+    float landSide = smoothstep(3.5, 0.2, shore + normal.x * 2.0 + normal.z) * coast;
+    vec3 reflected = mix(sky, mix(LAND_NIGHT, LAND_DAY, day), landSide * 0.8);
+    vec3 color = mix(body, reflected, fresnel);
+
+    // The orb (the moon by night, the sun by day) glitters on the water: a wide glare by day, a sharp path by night.
+    vec3 toMoon = normalize(uMoonPosition - vWorld);
+    float facing = max(dot(reflect(-toMoon, normal), toCamera), 0.0);
+    float glitter = pow(facing, mix(260.0, 90.0, uDaylight));
+    vec3 glint = mix(uMoonColor * 0.9, SUN_GLARE, uDaylight) * (1.0 - uRain * 0.85);
+    color += glint * glitter;
+
     // The stream (inland water) runs to the sea: brighter streaks drift down it.
+    vec3 lagoon = mix(uLagoon, DAY_LAGOON, day);
     float stream = smoothstep(-0.9, -1.6, shore);
     float flow = smoothstep(0.55, 0.8, noise(vWorld.xz * vec2(0.9, 0.22) - vec2(0.0, uTime * 0.7)));
-    color = mix(color, uLagoon * 1.1, stream * (0.25 + flow * 0.3));
-    float bands = 0.5 + 0.5 * sin(shore * 7.0 - uTime * 2.2 + w.x * 12.0);
-    // Breaking only along the outer coast: inland water (the stream) stays clear.
-    float coast = smoothstep(-0.9, -0.2, shore);
-    float foam = smoothstep(1.4, 0.0, shore) * smoothstep(0.75, 0.98, bands) * coast;
-    foam = max(foam, smoothstep(0.2, 0.0, abs(shore)) * 0.6);
-    color = mix(color, uFoam, clamp(foam, 0.0, 1.0) * 0.32);
+    color = mix(color, lagoon * 1.1, stream * (0.25 + flow * 0.3));
+
+    // Surf rolling in over the shallows, a wash at the waterline and whitecaps, torn up by noise.
+    float lace = noise(vWorld.xz * 2.3 + vec2(uTime * 0.2, 0.0)) * 0.6 + noise(vWorld.xz * 6.0 - uTime * 0.3) * 0.4;
+    float surf = smoothstep(0.32, 0.0, depth) * smoothstep(0.55, 0.95, 0.5 + 0.5 * sin(depth * 38.0 - uTime * 1.9 + lace * 3.0));
+    float wash = smoothstep(0.06, 0.0, depth) * 0.9;
+    float caps = smoothstep(0.36, 0.58, crest) * (0.5 + uRain * 0.5);
+    float foam = max(max(surf * coast, wash), caps) * smoothstep(0.3, 0.6, lace);
+    vec3 foamLit = uFoam * mix(0.5, 2.2, day);
+    color = mix(color, foamLit, clamp(foam, 0.0, 1.0) * 0.8);
 
     if (uCelestial > 0.001) color = mix(color, clouds(vWorld.xz, fresnel), uCelestial);
 

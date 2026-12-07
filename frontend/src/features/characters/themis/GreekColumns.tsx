@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Group } from "three";
 import { useAge } from "@/features/shared/three/useAge";
-import { preloadProps, Prop, usePropMesh } from "../core/props";
+import { Prop, usePropMesh } from "../core/props";
 import { clamp01, easeOutCubic } from "../shared/easing";
 
 /** In shares of the figure's height: how tall, how far to each side and how far behind her. */
@@ -14,8 +14,6 @@ const BACK = 0.4;
 const RISE_SECONDS = 0.9;
 /** Radians the columns shudder by as they push up out of the ground. */
 const SHUDDER = 0.02;
-
-preloadProps(["greekColumn"]);
 
 /** Columns flanking Themis that rise as her sword strikes (`riseSeconds`, real seconds); menu stage only. */
 export function GreekColumns({ size, riseSeconds }: { size: number; riseSeconds: number }) {

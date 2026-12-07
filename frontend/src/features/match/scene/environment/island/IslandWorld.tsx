@@ -8,6 +8,7 @@ import { Ocean } from "../ocean/Ocean";
 import { NightStars } from "../sky/NightStars";
 import { SkyDome } from "../sky/SkyDome";
 import { Island } from "./Island";
+import { bakeSeabed } from "./seabed";
 import { islandShape, WATER_LEVEL } from "./terrain";
 
 /** The island map whole: the island in the night sea under its sky, which changes with the realms. */
@@ -23,6 +24,7 @@ export function IslandWorld({
   const skyRadius = 95 * scale;
   const moonPosition: [number, number, number] = [-0.3 * skyRadius, 0.28 * skyRadius, -0.8 * skyRadius];
   const shape = useMemo(() => islandShape(layout.trail), [layout.trail]);
+  const seabed = useMemo(() => bakeSeabed(shape), [shape]);
   const reach = Math.max(shape.halfWidth, shape.halfDepth + Math.abs(shape.centerZ));
 
   return (
@@ -36,6 +38,7 @@ export function IslandWorld({
         shoreHalfSize={[shape.halfWidth, shape.halfDepth]}
         shoreCenterZ={shape.centerZ}
         moonPosition={moonPosition}
+        seabed={seabed}
       />
       <Island trail={layout.trail} shape={shape} characters={characters} />
     </group>

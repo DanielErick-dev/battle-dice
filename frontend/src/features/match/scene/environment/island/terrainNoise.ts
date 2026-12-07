@@ -1,10 +1,5 @@
 /** Smooth value noise for the island's ground, in plain TS (the shaders have their own, see realm/glsl.ts). */
 
-export function smoothstep(edge0: number, edge1: number, value: number): number {
-  const t = Math.max(0, Math.min(1, (value - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
-}
-
 function hash(x: number, z: number): number {
   const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
   return s - Math.floor(s);

@@ -1,6 +1,7 @@
 "use client";
 
-import { QuadraticBezierLine, Sparkles } from "@react-three/drei";
+import { QuadraticBezierLine } from "@react-three/drei";
+import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import { AdditiveBlending, type Group, type Mesh, type MeshBasicMaterial } from "three";

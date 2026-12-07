@@ -10,7 +10,7 @@ interface ClipPlayback {
 
 export const CLIP_PLAYBACK: Readonly<Record<CharacterClip, ClipPlayback>> = {
   idle: { speed: 1, once: false },
-  run: { speed: 1.25, once: false },
+  run: { speed: 1.35, once: false },
   cast: { speed: 1, once: true },
   intro: { speed: 1, once: true },
   showcase: { speed: 1, once: false },

@@ -57,6 +57,18 @@ const booleanPreference = (key: string, fallback: boolean) =>
     (value) => (value ? "1" : "0"),
   );
 
+/** A volume from 0 to 1; anything else stored is ignored. */
+const levelPreference = (key: string, fallback: number) =>
+  createPreference(
+    key,
+    fallback,
+    (stored) => {
+      const level = Number(stored);
+      return stored !== "" && level >= 0 && level <= 1 ? level : undefined;
+    },
+    (value) => String(value),
+  );
+
 /** Anything stored outside `choices` is ignored. */
 function choicePreference<T extends string>(key: string, fallback: T, choices: readonly T[]): Preference<T> {
   return createPreference(
@@ -70,6 +82,8 @@ function choicePreference<T extends string>(key: string, fallback: T, choices: r
 export const preferences = {
   muted: booleanPreference("battle-dice:muted", false),
   music: booleanPreference("battle-dice:music", true),
+  soundVolume: levelPreference("battle-dice:sound-volume", 1),
+  musicVolume: levelPreference("battle-dice:music-volume", 1),
   effectsQuality: choicePreference<EffectsQuality>("battle-dice:effects-quality", "high", ["high", "low"]),
   /** The local match's characters in turn order, comma-separated (read with parseCharacterList). */
   players: createPreference(

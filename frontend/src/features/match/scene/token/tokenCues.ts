@@ -25,3 +25,8 @@ export function fireStatus({ burning, akane: { innerFlame, impetusRolls } }: Pla
   if (innerFlame > 0) return ` · CHAMA ${innerFlame}/${INNER_FLAME_MAX}`;
   return "";
 }
+
+/** The tag over a figure: seat and first name, fire, and "in the shadows" for an unseen Warden on his own screen. */
+export function nameTagText(seat: number, name: string, fire: string, inShadows: boolean): string {
+  return `J${seat + 1} ${name.split(" ")[0]}${fire}${inShadows ? " · nas sombras" : ""}`;
+}

@@ -14,6 +14,11 @@ export function smoothstep(x: number): number {
   return x * x * (3 - 2 * x);
 }
 
+/** Smoothstep of how far `x` is from `edge0` to `edge1`, like GLSL's. */
+export function smoothstepBetween(edge0: number, edge1: number, x: number): number {
+  return smoothstep(clamp01((x - edge0) / (edge1 - edge0)));
+}
+
 export function easeOutQuad(x: number): number {
   return 1 - (1 - x) ** 2;
 }

@@ -15,7 +15,7 @@ const overWall = (view: MatchView) => tokenSignals(view, view.players[0]!).overW
 
 describe("crossing a stone wall", () => {
   it("happens stepping onto the wall's tile mid-walk", () => {
-    expect(overWall(onTile(5, { playerId: "p1", tile: 8 }))).toBe(true);
+    expect(overWall(onTile(5, { playerId: "p1", tile: 8, seconds: 1 }))).toBe(true);
   });
 
   it("doesn't when the wall rises under someone standing still", () => {
@@ -23,6 +23,31 @@ describe("crossing a stone wall", () => {
   });
 
   it("doesn't while someone else walks", () => {
-    expect(overWall(onTile(5, { playerId: "p2", tile: 8 }))).toBe(false);
+    expect(overWall(onTile(5, { playerId: "p2", tile: 8, seconds: 1 }))).toBe(false);
+  });
+});
+
+describe("hits", () => {
+  const withEffect = (kind: "trap" | "supernova" | "portal"): MatchView => ({
+    ...base,
+    effect: { kind, playerId: "p1", from: 3, to: 1 },
+  });
+  const hit = (view: MatchView) => tokenSignals(view, view.players[0]!).hit;
+
+  it("strikes whoever a trap is shown over", () => {
+    expect(hit(withEffect("trap"))).toMatchObject({ strength: 0.8, recoil: true });
+  });
+
+  it("only freezes the one unleashing a blast", () => {
+    expect(hit(withEffect("supernova"))).toMatchObject({ recoil: false });
+  });
+
+  it("leaves harmless effects alone", () => {
+    expect(hit(withEffect("portal"))).toBeNull();
+  });
+
+  it("keeps the same id while the same effect shows", () => {
+    const view = withEffect("trap");
+    expect(hit(view)?.id).toBe(hit(view)?.id);
   });
 });

@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type ReactNode } from "react";
 import { Matrix4, Quaternion, Vector3, type Group, type Object3D } from "three";
 import { figureTurnInHand, handUnit, InHand } from "../core/inHand";
-import { preloadProps, Prop, usePropMesh } from "../core/props";
+import { Prop, usePropMesh } from "../core/props";
 
 /** The hoe's length in model units (he stands 1.7): short enough to stand under his hanging hand. */
 const HOE_LENGTH = 0.85;
@@ -39,8 +39,6 @@ const CHOP_BITE = 0.6;
 const CHOP_RAISE = 1.6;
 /** Seconds for the hoe to appear before the first blow and to go after the last (in the match). */
 const SHOW_SECONDS = 0.2;
-
-preloadProps(["viniciusHoe"]);
 
 /**
  * Vinicius's hoe (PROPS.viniciusHoe) in the match: out in his right fist only to hack at the ground ahead a few times

@@ -6,14 +6,20 @@ export interface QualityStep {
   multisampling: number;
   bloomLevels: number;
   bloomIntensity: number;
-  /** Contact shadows (N8AO) where things meet the ground; null on the cheap rungs. */
-  ao: "high" | "half" | null;
+  /** Contact shadows (N8AO) where things meet the ground; "light" takes fewer samples; null on the cheap rungs. */
+  ao: "high" | "light" | null;
   /** Samples along each ray of light from the sun or moon; null skips the rays. */
   godRays: number | null;
   /** Shadow edges blurred over this many shadow-map texels (1 is a hard edge). */
   shadowSoftness: number;
   /** Close-ups blur what's far behind the figure in focus. */
   depthOfField: boolean;
+  /** The picture smears while the camera swings fast (an extra full-screen pass). */
+  motionBlur: boolean;
+  /** Noise octaves in the cloud shadows and mist, the costliest per-pixel work left on the cheap rungs. */
+  atmosphereOctaves: number;
+  /** Fewer grass blades, raindrops, motes and fog patches: only counts change, so no shader compiles mid-match. */
+  sparseScenery: boolean;
 }
 
 /**
@@ -31,16 +37,22 @@ export const QUALITY_STEPS: readonly QualityStep[] = [
     godRays: 60,
     shadowSoftness: 3,
     depthOfField: true,
+    motionBlur: true,
+    atmosphereOctaves: 4,
+    sparseScenery: false,
   },
   {
     dpr: 1.25,
     multisampling: 4,
     bloomLevels: 6,
     bloomIntensity: 1.1,
-    ao: "half",
+    ao: "light",
     godRays: 36,
     shadowSoftness: 2.5,
     depthOfField: false,
+    motionBlur: true,
+    atmosphereOctaves: 4,
+    sparseScenery: false,
   },
   {
     dpr: 1,
@@ -51,6 +63,9 @@ export const QUALITY_STEPS: readonly QualityStep[] = [
     godRays: null,
     shadowSoftness: 2,
     depthOfField: false,
+    motionBlur: false,
+    atmosphereOctaves: 3,
+    sparseScenery: false,
   },
   {
     dpr: 1,
@@ -61,6 +76,9 @@ export const QUALITY_STEPS: readonly QualityStep[] = [
     godRays: null,
     shadowSoftness: 1,
     depthOfField: false,
+    motionBlur: false,
+    atmosphereOctaves: 2,
+    sparseScenery: true,
   },
 ];
 

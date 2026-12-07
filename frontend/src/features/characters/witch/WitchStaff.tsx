@@ -7,9 +7,7 @@ import { figureTurnInHand, InHand } from "../core/inHand";
 import { AdditiveMaterial } from "../shared/additive";
 import { growOrFade } from "../shared/easing";
 import { useGlowColor } from "../shared/glowColor";
-import { preloadProps, useFittedProp } from "../core/props";
-
-preloadProps(["witchStaff"]);
+import { useFittedProp } from "../core/props";
 
 /** Staff length, and how far below its middle the hand grips it, in model units (Meshy figures stand 1.7). */
 const STAFF_LENGTH = 1.25;

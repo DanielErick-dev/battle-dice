@@ -64,16 +64,20 @@ export const turnSteps: StepHandlers<
   playerMoved: (event, timings) => {
     // Bjorn runs on from where he shoved someone.
     const end = event.path.at(-1);
-    const steps = event.path.map((tile) => ({
+    const steps = event.path.map((tile, index) => ({
       apply: (view: MatchView) => ({
         ...withFx(withPlayerAt(view, event.playerId, tile), {
           trample: view.fx.trample?.by === event.playerId ? null : view.fx.trample,
         }),
-        walkEnd: event.dash || end === undefined ? null : { playerId: event.playerId, tile: end },
+        walkEnd:
+          event.dash || end === undefined
+            ? null
+            : { playerId: event.playerId, tile: end, seconds: timings.arriveMs / 1000 },
         // Blind Justice walks everyone in turn: the camera goes with whoever is walking.
         movingPlayerId: view.fx.march ? event.playerId : view.movingPlayerId,
       }),
-      durationMs: event.dash ? timings.dashStepMs : timings.stepMs,
+      // The last tile is slowed onto, so what follows waits for the figure to stop.
+      durationMs: event.dash ? timings.dashStepMs : index === event.path.length - 1 ? timings.arriveMs : timings.stepMs,
     }));
     if (!event.dash) return steps;
     // Dormant Fury: launch and strike, a blur of tiles, then the lightning lets go.

@@ -4,6 +4,7 @@ import { useGLTF } from "@react-three/drei";
 import { useMemo } from "react";
 import { Box3, Quaternion, Vector3, type Bone, type Object3D } from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { boundLoosely } from "@/features/shared/three/looseBounds";
 
 // Rigged props bent in code (the island's fauna and the Leviathan): no clips, only bones turned each frame.
 
@@ -53,8 +54,8 @@ export function useRigged(
       const copy = cloneSkinned(scene);
       copy.scale.multiplyScalar(size / extent);
       copy.traverse((node) => {
-        // Skinned meshes are bounded by their bind pose: a raised wing would get culled at the screen's edge.
-        node.frustumCulled = false;
+        // Bounded by the bind pose, grown so a raised wing isn't culled at the screen's edge.
+        boundLoosely(node);
         node.castShadow = shadows;
       });
       return copy;

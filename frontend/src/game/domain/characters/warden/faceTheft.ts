@@ -47,10 +47,6 @@ export function faceTargets(players: readonly Player[], playerId: PlayerId): Pla
   return players.filter((player) => player.id !== playerId && isStealable(player.ability) && !isOutOfSight(player));
 }
 
-export function slotsFull(player: Player): boolean {
-  return player.warden.stolen.length >= STOLEN_SLOTS;
-}
-
 /** Face Theft: the target's ability goes into a free slot, charged; a ward spends it for nothing. */
 export function stealFace(draft: Draft, playerId: PlayerId, targetId: PlayerId | undefined): void {
   const target = faceTargets(draft.players, playerId).find((player) => player.id === targetId);

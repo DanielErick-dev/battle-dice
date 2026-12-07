@@ -91,7 +91,7 @@ export interface PlaybackTimings {
 export const DEFAULT_TIMINGS: PlaybackTimings = {
   diceRollMs: 1300,
   diceRevealMs: 250,
-  stepMs: 520,
+  stepMs: 480,
   arriveMs: 1000,
   effectWarmupMs: 450,
   effectTravelMs: 750,

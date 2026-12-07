@@ -1,40 +1,11 @@
 import { Vector3 } from "three";
 import { seededRandom } from "@/game/domain/core/random";
 
-/** Ice spikes bursting out of the floor round the fist: how many, how far out, how tall. */
-const SPIKES = 9;
-const SPIKE_RING = [0.12, 0.34] as const;
-const SPIKE_HEIGHT = [0.1, 0.24] as const;
 /** Ice dust thrown up by the blow (shares of his height). */
 export const DUST = 70;
 /** Chunks of packed snow knocked flying by the blow: how many and how big. */
 const CHUNKS = 16;
 const CHUNK_SIZE = [0.018, 0.04] as const;
-
-export interface Spike {
-  angle: number;
-  ring: number;
-  height: number;
-  lean: number;
-  delay: number;
-}
-
-/** Where each spike bursts out round the blow, the same every time. */
-export function spikeLayout(): Spike[] {
-  const random = seededRandom(17);
-  return Array.from({ length: SPIKES }, (_, index) => {
-    const angle = (index / SPIKES) * Math.PI * 2 + random() * 0.5;
-    const ring = SPIKE_RING[0] + random() * (SPIKE_RING[1] - SPIKE_RING[0]);
-    return {
-      angle,
-      ring,
-      height: SPIKE_HEIGHT[0] + random() * (SPIKE_HEIGHT[1] - SPIKE_HEIGHT[0]),
-      // Leaning out, away from the blow; the ones nearest it come up first.
-      lean: 0.35 + random() * 0.35,
-      delay: ((ring - SPIKE_RING[0]) / (SPIKE_RING[1] - SPIKE_RING[0])) * 0.12,
-    };
-  });
-}
 
 /** How fast each mote of ice dust leaves the blow. */
 export function dustVelocities(): Vector3[] {

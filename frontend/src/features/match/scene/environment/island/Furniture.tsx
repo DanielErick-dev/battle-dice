@@ -1,8 +1,8 @@
 "use client";
 
-import { Sparkles } from "@react-three/drei";
+import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import {
   type BufferGeometry,
   Color,
@@ -13,10 +13,13 @@ import {
   Object3D,
   SphereGeometry,
 } from "three";
+import { withWetness } from "@/features/shared/three/wetness";
 import { withWind } from "../shared/wind";
 import { worldSurface } from "../shared/lampGlow";
 import { useChunkLod } from "../shared/lod";
+import { copyStretch, copyTint } from "../shared/variation";
 import { chunked } from "../shared/chunks";
+import { Instances } from "../shared/Instances";
 import { useFittedProp, type PropId } from "@/features/characters/core/props";
 import type { Vec3 } from "@/features/shared/board/boardLayout";
 
@@ -74,19 +77,16 @@ export function Lanterns({ spots }: { spots: readonly { at: Vec3; turn: number }
 
 const BENCH_LENGTH = 1.37;
 
-/** A wooden bench (Meshy) by the trail. */
-export function Bench({ position, turn }: { position: Vec3; turn: number }) {
+/** Wooden benches (Meshy) by the trail. */
+export function Benches({ spots }: { spots: readonly { at: Vec3; turn: number }[] }) {
   const bench = useFittedProp("islandBench");
-  return (
-    <mesh
-      geometry={bench.geometry}
-      material={bench.material}
-      position={position}
-      rotation-y={turn}
-      scale={BENCH_LENGTH / bench.size[0]}
-      castShadow
-    />
+  const size = BENCH_LENGTH / bench.size[0];
+  // One instanced draw for every bench on the island.
+  const items = useMemo(
+    () => spots.map(({ at: [x, y, z], turn }) => ({ x, y, z, turn, tilt: 0, size })),
+    [spots, size],
   );
+  return <Instances name="bancos" geometry={bench.geometry} material={bench.material} items={items} shadows />;
 }
 
 /** Kit pieces drawn as a Meshy model instead: which prop, and how tall. */
@@ -172,17 +172,20 @@ export function ScatterProps({ prop, items }: { prop: PropId; items: readonly Sc
           low={LOW_PROPS[prop] ? low.geometry : null}
           material={material}
           items={group}
+          // Glowing plants give light, not shade; small and many, their shadows only cost a second draw.
+          shadows={!GLOWING.has(prop)}
         />
       ))}
     </>
   );
 }
 
-/** The prop's own material, or a copy of it swaying in the wind and/or glowing. */
+/** A copy of the prop's material: wet in the rain, or swaying in the wind and/or glowing. */
 function scatterMaterial(prop: PropId, source: MeshStandardMaterial): MeshStandardMaterial {
   const sway = SWAYING[prop];
   const glowing = GLOWING.has(prop);
-  if (!sway && !glowing) return source;
+  // Rocks shine when it rains (on a copy: the fitted prop's material is shared).
+  if (!sway && !glowing) return withWetness(source.clone(), 1.1);
   const copy = sway ? withWind(source, { sway, height: 1 }) : source.clone();
   if (glowing) {
     copy.emissiveMap = copy.map;
@@ -199,12 +202,14 @@ function ScatterChunk({
   low,
   material,
   items,
+  shadows,
 }: {
   name: string;
   geometry: BufferGeometry;
   low: BufferGeometry | null;
   material: Material;
   items: readonly ScatterItem[];
+  shadows: boolean;
 }) {
   const mesh = useRef<InstancedMesh>(null);
   useChunkLod(mesh, items, geometry, low);
@@ -212,16 +217,21 @@ function ScatterChunk({
     const current = mesh.current;
     if (!current) return;
     const transform = new Object3D();
+    const tint = new Color();
     items.forEach((item, index) => {
       const height = item.scale * (SCATTER_SWAPS[item.piece]?.heightPerScale ?? 0.3);
       // Sunk a little so a bumpy base never shows a gap over the slope.
       transform.position.set(item.x, item.y - height * 0.06, item.z);
       transform.rotation.set(0, item.turn, 0);
-      transform.scale.setScalar(height);
+      // No two copies alike: each a little wider or narrower, lighter or darker.
+      const [wide, deep] = copyStretch(item.x, item.z);
+      transform.scale.set(height * wide, height, height * deep);
       transform.updateMatrix();
       current.setMatrixAt(index, transform.matrix);
+      current.setColorAt(index, copyTint(item.x, item.z, tint));
     });
     current.instanceMatrix.needsUpdate = true;
+    if (current.instanceColor) current.instanceColor.needsUpdate = true;
     current.computeBoundingSphere();
   }, [items]);
   return (
@@ -230,7 +240,7 @@ function ScatterChunk({
       name={name}
       ref={mesh}
       args={[geometry, material, items.length]}
-      castShadow
+      castShadow={shadows}
       receiveShadow
     />
   );
@@ -239,26 +249,29 @@ function ScatterChunk({
 /** A swapped kit piece (see MESHY_SWAPS); a campfire also crackles with sparks, a boat rocks on the swell. */
 export function SwappedPiece({ item }: { item: { piece: string; x: number; y: number; z: number; turn: number } }) {
   const swap = MESHY_SWAPS[item.piece];
-  const rocking = useRef<Group>(null);
-  const floats = item.piece === "boat-row-small";
-  useFrame(({ clock }) => {
-    if (!floats || !rocking.current) return;
-    const time = clock.elapsedTime + item.x;
-    rocking.current.position.y = Math.sin(time * 1.1) * 0.08;
-    rocking.current.rotation.z = Math.sin(time * 0.8) * 0.06;
-    rocking.current.rotation.x = Math.sin(time * 0.6 + 1) * 0.04;
-  });
   if (!swap) return null;
+  const mesh = <FittedMesh prop={swap.prop} height={swap.height} />;
   return (
     <group position={[item.x, item.y, item.z]} rotation-y={item.turn}>
-      <group ref={rocking}>
-        <FittedMesh prop={swap.prop} height={swap.height} />
-      </group>
+      {item.piece === "boat-row-small" ? <Rocking phase={item.x}>{mesh}</Rocking> : mesh}
       {item.piece === "campfire_logs" && (
         <Sparkles count={18} scale={[1.2, 2.2, 1.2]} position-y={1.4} size={5} speed={1.6} color="#ffb347" />
       )}
     </group>
   );
+}
+
+/** A boat on the swell; only boats run this frame loop, not every swapped piece. */
+function Rocking({ phase, children }: { phase: number; children: ReactNode }) {
+  const rocking = useRef<Group>(null);
+  useFrame(({ clock }) => {
+    if (!rocking.current) return;
+    const time = clock.elapsedTime + phase;
+    rocking.current.position.y = Math.sin(time * 1.1) * 0.08;
+    rocking.current.rotation.z = Math.sin(time * 0.8) * 0.06;
+    rocking.current.rotation.x = Math.sin(time * 0.6 + 1) * 0.04;
+  });
+  return <group ref={rocking}>{children}</group>;
 }
 
 function FittedMesh({ prop, height }: { prop: PropId; height: number }) {

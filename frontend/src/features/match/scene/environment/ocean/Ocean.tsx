@@ -1,13 +1,27 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
-import { Color, UniformsLib, UniformsUtils, Vector2, Vector3, type ShaderMaterial } from "three";
+import { useEffect, useMemo, useRef } from "react";
+import {
+  Color,
+  DataTexture,
+  LinearFilter,
+  RedFormat,
+  UniformsLib,
+  UniformsUtils,
+  UnsignedByteType,
+  Vector2,
+  Vector3,
+  Vector4,
+  type ShaderMaterial,
+} from "three";
+import type { Seabed } from "../island/seabed";
 import { SKY } from "../../realm/mix/palette";
 import { blendRealm } from "../../realm/mix/realmMix";
 import { useRealmMix } from "../../realm/mix/useRealmMix";
 import { OCEAN_FRAGMENT, OCEAN_VERTEX } from "./oceanShader";
 import { uniform } from "@/features/shared/three/uniform";
+import { worldNow } from "../world/now";
 
 interface OceanProps {
   /** Water surface height. */
@@ -19,10 +33,12 @@ interface OceanProps {
   shoreCenterZ: number;
   /** World position of the moon, for the glitter path on the water. */
   moonPosition: [number, number, number];
+  /** How deep the water lies over the island's ground (see island/seabed.ts); without one, all the sea is deep. */
+  seabed?: Seabed;
 }
 
 /** Stays water in hell (only the sky burns) and turns to a sea of clouds in heaven. */
-export function Ocean({ level, size, shoreHalfSize, shoreCenterZ, moonPosition }: OceanProps) {
+export function Ocean({ level, size, shoreHalfSize, shoreCenterZ, moonPosition, seabed }: OceanProps) {
   const material = useRef<ShaderMaterial>(null);
   const mix = useRealmMix();
   const uniforms = useMemo(
@@ -42,10 +58,23 @@ export function Ocean({ level, size, shoreHalfSize, shoreCenterZ, moonPosition }
           uShoreCenterZ: { value: 0 },
           uCelestial: { value: 0 },
           uHorizon: { value: new Color() },
+          uDaylight: { value: 0 },
+          uRain: { value: 0 },
+          uSeabed: { value: null },
+          uSeabedBounds: { value: new Vector4(0, 0, 1, 1) },
+          uHasSeabed: { value: 0 },
         },
       ]),
     [],
   );
+  const seabedMap = useMemo(() => {
+    if (!seabed) return null;
+    const texture = new DataTexture(seabed.depths, seabed.size, seabed.size, RedFormat, UnsignedByteType);
+    texture.magFilter = texture.minFilter = LinearFilter;
+    texture.needsUpdate = true;
+    return texture;
+  }, [seabed]);
+  useEffect(() => () => seabedMap?.dispose(), [seabedMap]);
 
   useFrame((_, delta) => {
     const current = material.current;
@@ -53,6 +82,8 @@ export function Ocean({ level, size, shoreHalfSize, shoreCenterZ, moonPosition }
     const realm = mix.current;
     uniform(current, "uTime").value += delta;
     uniform(current, "uCelestial").value = realm.celestial;
+    uniform(current, "uDaylight").value = worldNow.daylight;
+    uniform(current, "uRain").value = worldNow.rain;
     blendRealm(
       uniform(current, "uHorizon").value,
       SKY.mortal.horizon,
@@ -63,6 +94,9 @@ export function Ocean({ level, size, shoreHalfSize, shoreCenterZ, moonPosition }
     uniform(current, "uMoonPosition").value.set(...moonPosition);
     uniform(current, "uShoreHalf").value.set(...shoreHalfSize);
     uniform(current, "uShoreCenterZ").value = shoreCenterZ;
+    uniform(current, "uSeabed").value = seabedMap;
+    uniform(current, "uHasSeabed").value = seabedMap ? 1 : 0;
+    if (seabed) uniform(current, "uSeabedBounds").value.set(...seabed.bounds);
   });
 
   return (

@@ -13,7 +13,7 @@ import sharp from "sharp";
 const OUTPUT_DIR = path.resolve(fileURLToPath(import.meta.url), "../../../public/models/props");
 const TEXTURE_SIZE = 512;
 
-// Prop id → source file, vertex budget, texture size (default TEXTURE_SIZE), `sloppy` (see sloppySimplify)
+// Prop id → source file, vertex budget, texture size (default TEXTURE_SIZE), glow map size `emissive`, `sloppy` (see sloppySimplify)
 // and `cropZ` (see cropBehind).
 const PROPS = {
   skull: { file: "necromancer/props/skull.glb", vertices: 6_000 },
@@ -97,12 +97,13 @@ const PROPS = {
   cronosGlobe: { file: "cronos/props/globe.glb", vertices: 8_000 },
   // The island's woods: many copies on the board, so light.
   islandPine: { file: "island/props/pine.glb", vertices: 9_000, texture: 1024 },
-  // Far-away stand-ins (LOD): drawn past LOD_DISTANCE with the full model's material, so a tiny texture will do.
+  // Far-away stand-ins (LOD), the full model's material: tiny texture, loose error bound so the budget is reached.
   islandPineLow: {
     file: "island/props/pine.glb",
     vertices: 1_200,
     texture: 128,
     sloppy: true,
+    sloppyError: 0.3,
     out: "island/pine-low.glb",
   },
   islandRockyTreeLow: {
@@ -110,6 +111,7 @@ const PROPS = {
     vertices: 1_800,
     texture: 128,
     sloppy: true,
+    sloppyError: 0.3,
     out: "island/rockyTree-low.glb",
   },
   islandRockLow: {
@@ -117,6 +119,7 @@ const PROPS = {
     vertices: 700,
     texture: 128,
     sloppy: true,
+    sloppyError: 0.3,
     out: "island/rock-low.glb",
   },
   islandShrubLow: {
@@ -124,6 +127,7 @@ const PROPS = {
     vertices: 900,
     texture: 128,
     sloppy: true,
+    sloppyError: 0.3,
     out: "island/shrub-low.glb",
   },
   islandDeadTreeLow: {
@@ -131,6 +135,7 @@ const PROPS = {
     vertices: 1_400,
     texture: 128,
     sloppy: true,
+    sloppyError: 0.3,
     out: "island/dead-tree-low.glb",
   },
   islandMossyRocksLow: {
@@ -138,6 +143,7 @@ const PROPS = {
     vertices: 900,
     texture: 128,
     sloppy: true,
+    sloppyError: 0.3,
     out: "island/mossy-rocks-low.glb",
   },
   islandRockyTree: { file: "island/props/rockyTree.glb", vertices: 12_000, sloppy: true },
@@ -190,7 +196,13 @@ const PROPS = {
   tenzaiBoulder: { file: "zephyr/props/boulder.glb", vertices: 2_500, texture: 512 },
   // The counter beside the Alchemist in her habitat.
   // Her menu habitat: an emerald ritual circle as the floor, an alchemist's sanctuary behind her, a cauldron.
-  alchemyCircle: { file: "alchemist/props/ritual-circle.glb", vertices: 24_000, texture: 2048, sloppy: true },
+  alchemyCircle: {
+    file: "alchemist/props/ritual-circle.glb",
+    vertices: 24_000,
+    texture: 2048,
+    emissive: 512,
+    sloppy: true,
+  },
   alchemySanctuary: { file: "alchemist/props/sanctuary.glb", vertices: 14_000, texture: 1024, sloppy: true },
   // The Shadow Warden's menu habitat: a graveyard portal behind him in the mist.
   // Seraphiel's menu habitat: the Celestial Oracle sanctuary behind his dais.
@@ -201,6 +213,13 @@ const PROPS = {
   monkShrine: { file: "monk/props/tempest-shrine.glb", vertices: 40_000, texture: 2048 },
   auricTemple: { file: "auric/props/sunken-temple.glb", vertices: 40_000, texture: 2048 },
   frozenAltar: { file: "bjorn/props/frozen-altar.glb", vertices: 40_000, texture: 2048 },
+  // Crystals bursting from the altar floor where his fist lands in the intro, and staying there.
+  frostCluster: { file: "bjorn/props/crystal-cluster.glb", vertices: 6_000, texture: 1024 },
+  frostSpire: { file: "bjorn/props/frostspire.glb", vertices: 2_000, texture: 1024 },
+  // Zarek's menu habitat, kept whole: UV seams lock the simplifier (see VoidCitadel).
+  voidCitadel: { file: "zarek/props/citadel.glb", vertices: 40_000, texture: 2048, emissive: 512 },
+  // Tenzai's menu habitat: a round crucible of the four elements, its floating crystals bobbed in code.
+  elementalCrucible: { file: "zephyr/props/crucible.glb", vertices: 13_000, texture: 2048 },
   arcaneAltar: { file: "scribe/props/arcane-altar.glb", vertices: 40_000, texture: 2048 },
   graveyardPortal: { file: "warden/props/graveyard-portal.glb", vertices: 40_000, texture: 2048 },
   alchemyCauldron: { file: "alchemist/props/cauldron.glb", vertices: 14_000, texture: 1024, sloppy: true },
@@ -220,9 +239,10 @@ await MeshoptSimplifier.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
 await mkdir(OUTPUT_DIR, { recursive: true });
 
-for (const [id, { file, vertices, texture = TEXTURE_SIZE, sloppy = false, cropZ, error = 0.01, out }] of Object.entries(
-  PROPS,
-)) {
+for (const [
+  id,
+  { file, vertices, texture = TEXTURE_SIZE, emissive, sloppy = false, sloppyError, cropZ, error = 0.01, out },
+] of Object.entries(PROPS)) {
   if (values.only && values.only !== id) continue;
   const document = await io.read(path.join(values.source, file));
   const root = document.getRoot();
@@ -231,14 +251,19 @@ for (const [id, { file, vertices, texture = TEXTURE_SIZE, sloppy = false, cropZ,
     material.setNormalTexture(null).setMetallicRoughnessTexture(null).setMetallicFactor(0).setRoughnessFactor(0.8);
   }
   if (cropZ !== undefined) await document.transform(cropBehind(cropZ));
+  dropSkins(document);
   const count = root.listMeshes()[0].listPrimitives()[0].getAttribute("POSITION").getCount();
   await document.transform(
     dedup(),
     weld(),
     sloppy
-      ? sloppySimplify(Math.min(1, vertices / count))
+      ? sloppySimplify(Math.min(1, vertices / count), sloppyError)
       : simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, vertices / count), error }),
     repairNormals(),
+    // A nearly black glow map needs no more than a few specks' worth of pixels.
+    ...(emissive
+      ? [textureCompress({ encoder: sharp, targetFormat: "webp", resize: [emissive, emissive], slots: /emissive/ })]
+      : []),
     textureCompress({ encoder: sharp, targetFormat: "webp", resize: [texture, texture] }),
     prune(),
     meshopt({ encoder: MeshoptEncoder, level: "medium" }),
@@ -249,6 +274,20 @@ for (const [id, { file, vertices, texture = TEXTURE_SIZE, sloppy = false, cropZ,
   await io.write(output, document);
   const { size } = await stat(output);
   console.log(`${id}: ${(size / 1024).toFixed(0)} KB → ${path.relative(process.cwd(), output)}`);
+}
+
+/** Meshy's auto-rig on a scenery piece is of no use to a static prop: its bones and weights go. */
+function dropSkins(document) {
+  const root = document.getRoot();
+  for (const node of root.listNodes()) node.setSkin(null);
+  for (const skin of root.listSkins()) skin.dispose();
+  for (const mesh of root.listMeshes()) {
+    for (const primitive of mesh.listPrimitives()) {
+      for (const semantic of primitive.listSemantics()) {
+        if (semantic.startsWith("JOINTS_") || semantic.startsWith("WEIGHTS_")) primitive.setAttribute(semantic, null);
+      }
+    }
+  }
 }
 
 /** Drops the triangles in the back `share` of the model's depth (lowest z), by their centres. */
@@ -301,7 +340,7 @@ function repairNormals() {
  * Simplifies ignoring UV seams and topology: foliage is thousands of loose leaves, each its own UV island,
  * which the regular simplifier won't merge (a tree stayed at 1.1M vertices).
  */
-function sloppySimplify(ratio) {
+function sloppySimplify(ratio, maxError = 0.05) {
   return (document) => {
     for (const mesh of document.getRoot().listMeshes()) {
       for (const primitive of mesh.listPrimitives()) {
@@ -314,7 +353,7 @@ function sloppySimplify(ratio) {
           3,
           null,
           target,
-          0.05,
+          maxError,
         );
         indices.setArray(kept);
         compactPrimitive(primitive);

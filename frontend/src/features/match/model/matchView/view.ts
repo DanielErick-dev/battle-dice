@@ -111,8 +111,8 @@ export interface MatchView {
   pendingRaid: PendingRaid | null;
   /** The Alchemist's Great Inversion while it lasts (shown from its cast on). */
   inversion: Inversion | null;
-  /** The tile a walk ends on: the figure slows to a stop on its way there. */
-  walkEnd: { playerId: PlayerId; tile: TileId } | null;
+  /** The tile a walk ends on: the figure slows to a stop on its way there, over `seconds` (the match's pace). */
+  walkEnd: { playerId: PlayerId; tile: TileId; seconds: number } | null;
   /** The battle log: events as their animation starts, the latest last (see playback logEvent). */
   log: readonly LogEntry[];
   isAnimating: boolean;

@@ -8,16 +8,28 @@ import {
   type Object3D,
 } from "three";
 
-/** A piece's mesh from the pack, its node's placement (and quantization) baked into plain float geometry. */
-export function bakedPiece(node: Object3D | undefined): { geometry: BufferGeometry; material: Material } | null {
-  let mesh: Mesh | undefined;
-  node?.traverse((child) => {
-    if (!mesh && (child as Mesh).isMesh) mesh = child as Mesh;
-  });
-  if (!mesh || !node) return null;
+/** One mesh of a piece, its node's placement (and quantization) baked into plain float geometry. */
+export interface BakedPart {
+  geometry: BufferGeometry;
+  material: Material;
+}
+
+/** Every mesh of a piece (the loader splits one per material); pieces saved without normals get flat ones, as glTF says. */
+export function bakedParts(node: Object3D | undefined): BakedPart[] {
+  if (!node) return [];
   node.updateMatrixWorld(true);
+  const parts: BakedPart[] = [];
+  node.traverse((child) => {
+    const mesh = child as Mesh;
+    if (!mesh.isMesh) return;
+    parts.push({ geometry: bakedGeometry(mesh), material: mesh.material as Material });
+  });
+  return parts;
+}
+
+function bakedGeometry(mesh: Mesh): BufferGeometry {
   const source = mesh.geometry;
-  const geometry = new BufferGeometry();
+  let geometry = new BufferGeometry();
   for (const name of ["position", "normal", "uv"] as const) {
     const attribute = source.getAttribute(name);
     if (!attribute) continue;
@@ -32,7 +44,15 @@ export function bakedPiece(node: Object3D | undefined): { geometry: BufferGeomet
   if (source.index) geometry.setIndex(Array.from(source.index.array));
   // Relative to the pack's root, which sits at the origin.
   geometry.applyMatrix4(mesh.matrixWorld);
-  return { geometry, material: mesh.material as Material };
+  if (!geometry.getAttribute("normal")) {
+    if (geometry.index) {
+      const flat = geometry.toNonIndexed();
+      geometry.dispose();
+      geometry = flat;
+    }
+    geometry.computeVertexNormals();
+  }
+  return geometry;
 }
 
 /** A copy of the material with its colour multiplied by `tint`. */

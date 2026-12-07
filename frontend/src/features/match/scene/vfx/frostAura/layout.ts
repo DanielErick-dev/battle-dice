@@ -2,6 +2,7 @@ import { BufferAttribute, BufferGeometry } from "three";
 import { seededRandom } from "@/game/domain/core/random";
 import { iceShard } from "@/features/characters/shared/ice";
 import { cycle } from "@/features/shared/collections/items";
+export { clamp01, easeOutCubic as easeOut } from "@/features/characters/shared/easing";
 
 /** Height of the aura (effects units: a figure modelled 1.9 tall, see EFFECT_SCALE). */
 export const HEIGHT = 2.2;
@@ -26,9 +27,6 @@ export const FROST_RADIUS = 1.1;
 export const WAVE_RADIUS = 3;
 export const WAVE_SECONDS = 0.7;
 export const FLASH_SECONDS = 0.3;
-
-export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-export const easeOut = (x: number) => 1 - (1 - x) ** 3;
 
 /** Each crystal's orbit, size and tumble, from a fixed seed so every aura looks the same. */
 export function makeCrystals() {

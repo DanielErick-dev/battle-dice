@@ -14,11 +14,14 @@ import { rosterOf, type CharacterId, type RosterEntry } from "@/features/charact
 import { activePlayerOf, viewerControls, type MatchView } from "../model/matchView";
 import type { MatchStore } from "../model/matchStore";
 import type { Board } from "@/game/domain/types";
-import { useMatch } from "../hooks/useMatch";
+import { useMatch, type Autosave } from "../hooks/useMatch";
+import { clearSavedMatch, loadSavedMatch, sameSetup, saveMatch, type MatchSetup } from "../model/savedMatch";
+import type { MatchRecording } from "@/game/application/replayGameClient";
 import { useGameAudio, type GameAudio } from "../hooks/useGameAudio";
 import { useMatchAudio } from "../hooks/useMatchAudio";
 import { preloadCharacterModel } from "@/features/characters/core/CharacterModel";
 import { preloadChairs } from "@/features/characters/accessories/chairs";
+import { preloadRosterProps } from "@/features/characters/core/rosterProps";
 import { CastOverlay } from "./cards/CastOverlay";
 import { DrawOverlay } from "./cards/DrawOverlay";
 import { FusionOverlay } from "./cards/FusionOverlay";
@@ -61,6 +64,8 @@ interface MatchScreenProps {
   seat: string | null;
   /** Seats (0-based) the computer plays. */
   bots?: readonly number[];
+  /** Picks up the saved match with this same setup, if there is one. */
+  resume?: boolean;
 }
 
 /** A local match on the chosen board: everyone plays at this screen, taking turns. */
@@ -72,11 +77,17 @@ export function MatchScreen({
   hourglass,
   seat,
   bots = [],
+  resume = false,
 }: MatchScreenProps) {
   const preset = boardPresetFor(boardId);
+  const [setup] = useState<MatchSetup>(() => ({ boardId, mapId, characters, bots, hourglass }));
+  const [saved] = useState(() => {
+    const found = resume ? loadSavedMatch() : null;
+    return found && sameSetup(found.setup, setup) ? found.recording : null;
+  });
   const [roster] = useState(() =>
     rosterOf(characters).map((entry, index) =>
-      bots.includes(index) ? { ...entry, name: `${entry.name} (bot)` } : entry,
+      bots.includes(index) ? { ...entry, name: `${entry.name} · bot` } : entry,
     ),
   );
   const seatId = roster.find(({ id }) => id.split(":")[0] === seat)?.id ?? null;
@@ -84,6 +95,7 @@ export function MatchScreen({
   // Start fetching the models while the arena's code is still loading.
   useEffect(() => roster.flatMap(({ character }) => modelsOf(character)).forEach(preloadCharacterModel), [roster]);
   useEffect(() => preloadChairs(roster.flatMap(({ character }) => chairsOf(character))), [roster]);
+  useEffect(() => preloadRosterProps(roster.map(({ character }) => character)), [roster]);
 
   return (
     <Match
@@ -95,6 +107,9 @@ export function MatchScreen({
       hourglass={hourglass}
       audio={audio}
       bots={bots}
+      saved={saved}
+      // A pinned seat is a dev stand-in for an online one: nothing to keep.
+      setup={seatId === null ? setup : null}
     />
   );
 }
@@ -108,14 +123,23 @@ interface MatchProps {
   hourglass: boolean;
   audio: GameAudio;
   bots: readonly number[];
+  /** The saved match to pick up, or null for a new deal. */
+  saved: MatchRecording | null;
+  /** Kept after every move so the match can be continued from the menu; null keeps nothing. */
+  setup: MatchSetup | null;
 }
 
-function Match({ preset, mapId, roster, chargedAbilities, seat, hourglass, audio, bots }: MatchProps) {
-  const { store, view, replaying, watchReplay, leaveReplay, onSceneReady } = useMatch(preset.definition, roster, {
-    chargedAbilities,
-    seat,
-    bots,
-  });
+function Match({ preset, mapId, roster, chargedAbilities, seat, hourglass, audio, bots, saved, setup }: MatchProps) {
+  const autosave = useCallback<Autosave>(
+    (recording, finished) => (finished ? clearSavedMatch() : setup && saveMatch(setup, recording)),
+    [setup],
+  );
+  const { store, view, replaying, watchReplay, leaveReplay, onSceneReady } = useMatch(
+    preset.definition,
+    roster,
+    { chargedAbilities, seat, bots, resume: saved },
+    setup ? autosave : undefined,
+  );
   useMatchAudio(store, audio.sounds);
   if (!view || !store.board) {
     return (
@@ -157,7 +181,7 @@ function Match({ preset, mapId, roster, chargedAbilities, seat, hourglass, audio
   );
 }
 
-export interface MatchTableProps extends Omit<MatchProps, "chargedAbilities" | "seat" | "bots"> {
+export interface MatchTableProps extends Omit<MatchProps, "chargedAbilities" | "seat" | "bots" | "saved" | "setup"> {
   store: MatchStore;
   view: MatchView;
   /** The board without the Void's rifts, as the snapshot brought it. */

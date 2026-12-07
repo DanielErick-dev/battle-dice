@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import {
   AdditiveBlending,
-  ConeGeometry,
   DodecahedronGeometry,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -19,22 +18,10 @@ export function useFrostSlamMaterials() {
   const cracks = useCrackTexture();
   const materials = useMemo(
     () => ({
-      // Base at the origin, so the spike grows up out of the floor as it scales.
-      spike: new ConeGeometry(0.035, 1, 5).translate(0, 0.5, 0),
-      shard: new ConeGeometry(0.012, 0.045, 4),
       chunk: new DodecahedronGeometry(1, 0),
       snow: new MeshStandardMaterial({
         color: "#f2f8ff",
         roughness: 0.9,
-        flatShading: true,
-        transparent: true,
-      }),
-      ice: new MeshStandardMaterial({
-        color: ICE,
-        emissive: GLACIER,
-        emissiveIntensity: 0.6,
-        metalness: 0.1,
-        roughness: 0.15,
         flatShading: true,
         transparent: true,
       }),

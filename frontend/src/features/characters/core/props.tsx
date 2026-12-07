@@ -1,9 +1,10 @@
 "use client";
 
 import { useGLTF } from "@react-three/drei";
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import type { BufferGeometry, Mesh, MeshStandardMaterial, Object3D } from "three";
 import { floatCopy } from "./floatCopy";
+import { disposeFields, useSharedDerived } from "./sharedDerived";
 
 /** Static models built from Meshy exports by scripts/props/build-props.mjs. */
 export const PROPS = {
@@ -111,6 +112,10 @@ export const PROPS = {
   alchemySanctuary: "/models/props/alchemist/sanctuary.glb",
   graveyardPortal: "/models/props/warden/graveyard-portal.glb",
   frozenAltar: "/models/props/bjorn/frozen-altar.glb",
+  frostCluster: "/models/props/bjorn/crystal-cluster.glb",
+  frostSpire: "/models/props/bjorn/frostspire.glb",
+  voidCitadel: "/models/props/zarek/citadel.glb",
+  elementalCrucible: "/models/props/zephyr/crucible.glb",
   auricTemple: "/models/props/auric/sunken-temple.glb",
   monkShrine: "/models/props/monk/tempest-shrine.glb",
   cronosObservatory: "/models/props/cronos/observatory.glb",
@@ -155,20 +160,22 @@ export function useFittedProp(id: PropId): {
   size: [number, number, number];
 } {
   const { geometry, material } = usePropMesh(id);
-  const fitted = useMemo(() => {
-    const copy = floatCopy(geometry);
-    copy.computeBoundingBox();
-    const box = copy.boundingBox!;
-    const height = box.max.y - box.min.y || 1;
-    // Read before the transforms below: three recomputes `box` in place as they apply.
-    const size: [number, number, number] = [(box.max.x - box.min.x) / height, 1, (box.max.z - box.min.z) / height];
-    copy
-      .translate(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2)
-      .scale(1 / height, 1 / height, 1 / height);
-    return { geometry: copy, size };
-  }, [geometry]);
-  useEffect(() => () => fitted.geometry.dispose(), [fitted]);
+  // One fitted copy per model, shared by every tile and scattered copy using it, freed with the last of them.
+  const fitted = useSharedDerived("fitted", geometry, fittedCopy, disposeFields);
   return { ...fitted, material };
+}
+
+function fittedCopy(geometry: BufferGeometry) {
+  const copy = floatCopy(geometry);
+  copy.computeBoundingBox();
+  const box = copy.boundingBox!;
+  const height = box.max.y - box.min.y || 1;
+  // Read before the transforms below: three recomputes `box` in place as they apply.
+  const size: [number, number, number] = [(box.max.x - box.min.x) / height, 1, (box.max.z - box.min.z) / height];
+  copy
+    .translate(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2)
+    .scale(1 / height, 1 / height, 1 / height);
+  return { geometry: copy, size };
 }
 
 /** A copy of a prop's material that can fade out, its colour darkened by `shade` (1 keeps it). */

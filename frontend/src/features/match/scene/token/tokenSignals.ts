@@ -4,6 +4,8 @@ import type { Player } from "@/game/domain/types";
 import type { MatchView, TileEffectView } from "../../model/matchView";
 import { effectKey } from "../vfx/effectKey";
 import type { TokenSignals } from "../effects";
+import { HITS_DEALT, HITS_TAKEN, type Hit } from "./impact";
+import { ARRIVE_SECONDS } from "./motion";
 
 export function tokenSignals(view: MatchView, player: Player): TokenSignals {
   const { effect } = view;
@@ -17,6 +19,7 @@ export function tokenSignals(view: MatchView, player: Player): TokenSignals {
       // Thrown back by a Susanoo, they fly the tile back.
       (trample?.susanoo === true && trample.victim === id && trample.phase === "flying"),
     isArriving: view.walkEnd?.playerId === id && view.walkEnd.tile === player.position,
+    arriveSeconds: view.walkEnd?.seconds ?? ARRIVE_SECONDS,
     isDashing,
     isFuryAwake: view.abilityInUse === "dormantFury" && view.activePlayerId === id && !isDashing,
     isActive: view.activePlayerId === id,
@@ -47,8 +50,26 @@ export function tokenSignals(view: MatchView, player: Player): TokenSignals {
     meditating: player.tenzai.converged > 0,
     // The limp read as a stutter (and threw the camera off): they run back normally now.
     limping: false,
+    hit: hitOf(view, id, own),
   };
 }
+
+/** Sent flying (or doing the sending) at the trample's contact, or struck by an effect shown over them. */
+function hitOf(view: MatchView, id: string, own: TileEffectView | null): Hit | null {
+  const { trample } = view.fx;
+  if (trample?.phase === "flying" && (trample.victim === id || trample.by === id)) {
+    const victim = trample.victim === id;
+    return { id: TRAMPLE_HIT + trample.id, strength: victim ? 1 : 0.7, recoil: victim };
+  }
+  if (!own) return null;
+  const taken = HITS_TAKEN[own.kind];
+  if (taken !== undefined) return { id: effectKey(own), strength: taken, recoil: true };
+  const dealt = HITS_DEALT[own.kind];
+  return dealt === undefined ? null : { id: effectKey(own), strength: dealt, recoil: false };
+}
+
+/** Keeps trample hit ids apart from effect keys. */
+const TRAMPLE_HIT = 1_000_000;
 
 /** Tenzai's gesture for each element he bends. */
 const BENDING_CLIPS = { earth: "quake", water: "tide", fire: "flare", wind: "gust" } as const;

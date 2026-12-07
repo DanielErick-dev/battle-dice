@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Color, FrontSide, LessEqualDepth, MeshBasicMaterial, type Group } from "three";
-import { preloadProps, usePropMesh } from "../core/props";
+import { usePropMesh } from "../core/props";
 import { useDisposable } from "../shared/disposal";
 import { withRim, type RimUniforms } from "../shared/rimGlow";
 
@@ -24,8 +24,6 @@ const RIM_STRENGTH = 2.4;
 /** Per second: how fast it takes form, and how slowly it fades once the armour is gone. */
 const FORM_RATE = 1.2;
 const FADE_RATE = 1.1;
-
-preloadProps(["susanoo"]);
 
 /** Drawn depth first, then colour on the nearest surface only, so the see-through body doesn't wash out its face. */
 export function Susanoo({ active }: { active: boolean }) {

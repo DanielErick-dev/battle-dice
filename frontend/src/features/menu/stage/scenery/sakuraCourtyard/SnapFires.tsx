@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { Sparkles } from "@react-three/drei";
+import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useEffect, useMemo, useRef } from "react";
 import { AdditiveBlending, Color, MeshBasicMaterial, type Group, type Sprite } from "three";
 import { FireRing, FlameCard, MATCH_FIGURE_HEIGHT, useAge, useSoftDisc } from "../kit/matchAssets";

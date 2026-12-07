@@ -1,4 +1,5 @@
 import { Color } from "three";
+export { clamp01, easeOutCubic as easeOut } from "@/features/characters/shared/easing";
 
 /** Sizes in units of his height: the page he writes on, each scroll's sheet, the circle on the floor. */
 export const PAGE_WIDTH = 0.24;
@@ -29,6 +30,3 @@ export const SPARK_LIFE = 1.6;
 export const EMBERS = 36;
 /** The glow of fresh blood in his writing: on the page, the scrolls, the floor and the sparks. */
 export const BLOOD_GLOW = new Color("#ff2418").multiplyScalar(1.7);
-
-export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-export const easeOut = (x: number) => 1 - (1 - x) ** 3;

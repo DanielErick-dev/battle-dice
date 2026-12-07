@@ -1,17 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { arcHeight, chunkLayout, DUST, dustVelocities, spikeLayout } from "./frostSlamLayout";
+import { arcHeight, chunkLayout, DUST, dustVelocities } from "./frostSlamLayout";
 
 describe("Bjorn's frost slam", () => {
-  it("lays out the same spikes, dust and chunks every time", () => {
-    expect(spikeLayout()).toEqual(spikeLayout());
+  it("lays out the same dust and chunks every time", () => {
     expect(chunkLayout()).toEqual(chunkLayout());
     expect(dustVelocities()).toHaveLength(DUST);
-  });
-
-  it("raises the spikes nearest the blow first", () => {
-    const spikes = spikeLayout();
-    const nearest = spikes.reduce((best, spike) => (spike.ring < best.ring ? spike : best));
-    expect(Math.min(...spikes.map(({ delay }) => delay))).toBe(nearest.delay);
   });
 
   it("throws things up in an arc that comes back to rest on the floor", () => {
