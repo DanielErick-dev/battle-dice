@@ -22,7 +22,7 @@ import {
   WAVE_RADIUS,
   WAVE_SECONDS,
 } from "./layout";
-import { createFrostMaterials, createGlintMaterials } from "./materials";
+import { createFrostMaterials, createGlintMaterials, fade } from "./materials";
 import { useStarTexture } from "./starTexture";
 import { uniform } from "@/features/shared/three/uniform";
 
@@ -67,13 +67,10 @@ export function FrostAura({ active, delay }: { active: boolean; delay: number })
       : Math.max(0, power.current - delta * MELT_RATE);
     const strength = power.current;
 
-    for (const [material, speed] of [
-      [materials.mist, 1],
-      [materials.gale, 1.4],
-    ] as const) {
-      uniform(material, "uTime").value += delta * speed;
-      uniform(material, "uPower").value = strength;
-    }
+    uniform(materials.mist, "uTime").value += delta;
+    uniform(materials.mist, "uPower").value = strength;
+    uniform(materials.gale, "uTime").value += delta * 1.4;
+    uniform(materials.gale, "uPower").value = strength;
 
     crystals.forEach((crystal, index) => {
       const mesh = crystalMeshes.current[index];
@@ -97,9 +94,10 @@ export function FrostAura({ active, delay }: { active: boolean; delay: number })
       sprite.visible = visible && twinkle > 0.02;
       sprite.position.copy(mesh.position);
       sprite.scale.setScalar(0.08 + twinkle * 0.22);
-      glintMaterials[index]?.setValues({ opacity: strength * twinkle * 0.8 });
+      const glint = glintMaterials[index];
+      if (glint) fade(glint, strength * twinkle * 0.8);
     });
-    materials.crystal.setValues({ opacity: Math.min(1, strength * 1.4) });
+    fade(materials.crystal, Math.min(1, strength * 1.4));
 
     // Snow swirling up round him, fading in at his feet and out above his head.
     const positions = flakes.geometry.getAttribute("position") as BufferAttribute;
@@ -120,22 +118,20 @@ export function FrostAura({ active, delay }: { active: boolean; delay: number })
       const spread = holding ? easeOut(clamp01(since / 0.4)) : 1;
       frost.current.scale.setScalar(FROST_RADIUS * (0.3 + 0.7 * spread));
     }
-    materials.frost.setValues({
-      opacity: 0.22 * strength * (0.85 + 0.15 * Math.sin(now * 1.7)),
-    });
+    fade(materials.frost, 0.22 * strength * (0.85 + 0.15 * Math.sin(now * 1.7)));
 
     const run = holding ? clamp01(since / WAVE_SECONDS) : 1;
     if (wave.current) {
       wave.current.visible = run < 1;
       wave.current.scale.setScalar(0.3 + easeOut(run) * WAVE_RADIUS);
     }
-    materials.wave.setValues({ opacity: 0.5 * (1 - run) });
+    fade(materials.wave, 0.5 * (1 - run));
     const burst = holding ? clamp01(since / FLASH_SECONDS) : 1;
     if (flash.current) {
       flash.current.visible = burst < 1;
       flash.current.scale.setScalar(0.8 + burst * 1.6);
     }
-    materials.flash.setValues({ opacity: 0.5 * (1 - burst) });
+    fade(materials.flash, 0.5 * (1 - burst));
   });
 
   return (

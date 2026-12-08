@@ -15,11 +15,12 @@ import {
 import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { CHEST_HEIGHT } from "@/features/characters/core/figure";
 import { useAge } from "@/features/shared/three/useAge";
+import { approach } from "@/features/characters/shared/easing";
 import { HealingEmitter } from "./healing";
 
-// Colours pushed past 1.0 glow through the bloom pass.
 /** The Arcane Shield's usual tint; a character may raise it in their own colour (see CharacterDefinition.shieldColor). */
 const DEFAULT_SHIELD_COLOR = "#22d3ee";
+// Colours pushed past 1.0 glow through the bloom pass.
 const BEAM_COLOR = new Color("#60a5fa").multiplyScalar(3);
 const BEAM_CORE = new Color("#e0f2fe").multiplyScalar(3);
 const Y_AXIS = new Vector3(0, 1, 0);
@@ -44,7 +45,7 @@ export function ShieldBubble({
   const size = winged ? WINGED_SHIELD.scale : 1;
 
   useFrame(({ clock }, delta) => {
-    shown.current += ((seated?.current ? 0 : 1) - shown.current) * (1 - Math.exp(-8 * delta));
+    shown.current = approach(shown.current, seated?.current ? 0 : 1, 8, delta);
     if (shell.current) {
       shell.current.rotation.y += delta * 0.5;
       shell.current.scale.setScalar(size * shown.current);
@@ -160,20 +161,12 @@ const BEAM_SECONDS = 1.4;
 /** Arcane Blast: a blue energy beam from the caster to the target, flaring then fading. */
 export function ArcaneBeam({ from, to }: { from: Vec3; to: Vec3 }) {
   // Positions at the moment of the cast: the target gets pushed away afterwards.
-  const [ends] = useState(() => ({
-    start: new Vector3(from[0], from[1] + CHEST_HEIGHT, from[2]),
-    end: new Vector3(to[0], to[1] + CHEST_HEIGHT, to[2]),
-  }));
+  const [{ start, length, middle, orientation }] = useState(() => beamBetween(from, to));
   const root = useRef<Group>(null);
   const beam = useRef<Group>(null);
   const outer = useRef<MeshStandardMaterial>(null);
   const core = useRef<Mesh>(null);
   const age = useAge();
-
-  const length = ends.start.distanceTo(ends.end);
-  const middle = ends.start.clone().lerp(ends.end, 0.5);
-  const direction = ends.end.clone().sub(ends.start).normalize();
-  const orientation = new Quaternion().setFromUnitVectors(Y_AXIS, direction);
 
   useFrame(({ clock }) => {
     if (!root.current || !beam.current) return;
@@ -206,10 +199,23 @@ export function ArcaneBeam({ from, to }: { from: Vec3; to: Vec3 }) {
           <meshBasicMaterial color={BEAM_CORE} toneMapped={false} />
         </mesh>
       </group>
-      <mesh ref={core} position={ends.start}>
+      <mesh ref={core} position={start}>
         <sphereGeometry args={[0.45, 24, 16]} />
         <meshBasicMaterial color={BEAM_CORE} transparent opacity={0.9} toneMapped={false} />
       </mesh>
     </group>
   );
+}
+
+/** Where a beam from chest to chest starts, how long it is and how its cylinder sits between the two. */
+function beamBetween(from: Vec3, to: Vec3) {
+  const start = new Vector3(from[0], from[1] + CHEST_HEIGHT, from[2]);
+  const end = new Vector3(to[0], to[1] + CHEST_HEIGHT, to[2]);
+  const direction = end.clone().sub(start).normalize();
+  return {
+    start,
+    length: start.distanceTo(end),
+    middle: start.clone().lerp(end, 0.5),
+    orientation: new Quaternion().setFromUnitVectors(Y_AXIS, direction),
+  };
 }

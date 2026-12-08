@@ -5,10 +5,6 @@ import type { Board } from "@/game/domain/types";
 import { TILE_HEIGHT, type BoardLayout, type Vec3 } from "@/features/shared/board/boardLayout";
 import { themeFor } from "./tile/theme/tileTheme";
 
-/**
- * The arc from a portal or trap to its destination, shown only while that tile's effect plays, so
- * the board stays clean the rest of the time.
- */
 interface TileLinksProps {
   board: Board;
   layout: BoardLayout;
@@ -16,6 +12,7 @@ interface TileLinksProps {
   activeFrom: number | null;
 }
 
+/** The arc from a portal or trap to its destination, shown only while that tile's effect plays. */
 export function TileLinks({ board, layout, activeFrom }: TileLinksProps) {
   const tile = activeFrom === null ? undefined : board.tiles.find((candidate) => candidate.id === activeFrom);
   if (!tile || (tile.effect.kind !== "portal" && tile.effect.kind !== "trap")) return null;

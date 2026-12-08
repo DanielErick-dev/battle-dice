@@ -6,6 +6,7 @@ import { AdditiveBlending, CanvasTexture, Color, type Group, type Mesh, type Mes
 import { TILE_HEIGHT, TILE_SIZE, type Vec3 } from "@/features/shared/board/boardLayout";
 import { useAge, useTriggerAge } from "@/features/shared/three/useAge";
 import { context2d } from "@/features/shared/three/canvasTexture";
+import { parkMiller } from "@/features/characters/shared/hash";
 
 const IMPACT_SECONDS = 1.2;
 const SHARD_COUNT = 14;
@@ -43,14 +44,15 @@ export function SwordImpact({ color, trigger, delay = 0 }: { color: string; trig
     if (root.current && root.current.visible !== playing) root.current.visible = playing;
     if (!playing) return;
 
-    shards.forEach((shard, index) => {
+    for (let index = 0; index < shards.length; index++) {
+      const shard = shards[index];
       const mesh = shardRefs.current[index];
-      if (!mesh) return;
+      if (!shard || !mesh) continue;
       const height = shard.velocity[1] * seconds - (GRAVITY * seconds * seconds) / 2;
       mesh.position.set(shard.velocity[0] * seconds, Math.max(0.05, 0.1 + height), shard.velocity[2] * seconds);
       mesh.rotation.set(shard.spin[0] * seconds, shard.spin[1] * seconds, shard.spin[2] * seconds);
       mesh.scale.setScalar(shard.size * (1 - t * t));
-    });
+    }
 
     if (crack.current) crack.current.opacity = Math.min(1, t * 12) * (1 - t) ** 0.7;
     wave.current?.scale.setScalar(0.4 + (1 - (1 - t) ** 3) * 2.6);
@@ -148,11 +150,7 @@ export function SmashedTrapMark({ tile, position, color }: { tile: number; posit
 
 /** Chunks of broken stone lying on the tile, laid out the same way every time for that tile. */
 function scatterRubble(tile: number) {
-  let seed = tile * 7919 + 1;
-  const random = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
+  const random = parkMiller(tile * 7919 + 1);
   return Array.from({ length: 7 }, () => {
     const angle = random() * Math.PI * 2;
     const reach = 0.25 + random() * 0.5;
@@ -183,11 +181,7 @@ function drawCracks(): HTMLCanvasElement {
   context.lineCap = "round";
   context.lineJoin = "round";
 
-  let seed = 11;
-  const random = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
+  const random = parkMiller(11);
 
   const crack = (x: number, y: number, angle: number, length: number, width: number) => {
     context.lineWidth = width;

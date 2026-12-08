@@ -12,8 +12,8 @@ const RISE_SECONDS = 0.18;
 const HOLD_SECONDS = 0.55;
 const SINK_SECONDS = 0.35;
 const SPIKE_HEIGHT = 1.1;
-// Past 1.0 so the tips glow through the bloom pass.
 const FLASH_OPACITY = 0.8;
+// Past 1.0 so the tips glow through the bloom pass.
 const HOT_TIP = new Color("#ff3b1f").multiplyScalar(2.2);
 
 /** A hidden trap giving itself away; pooled: stays mounted and replays at `position` on each new `trigger`. */

@@ -1,6 +1,6 @@
 import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { leafFlight } from "./RunDust";
+import { leafFlight } from "./leafFlight";
 
 describe("a leaf kicked up by a footfall", () => {
   it("is thrown up and out, then drifts back down to the ground and stays there", () => {
