@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BROWNOUT_TURNS } from "@/game/domain/characters/alva/systems";
 import type { Player } from "@/game/domain/types";
-import { blackoutRoundsLeft, inversionRoundsLeft } from "./BoardSpells";
+import { blackoutRoundsLeft, inversionRoundsLeft } from "./spellRounds";
 
 const withEmp = (emp: number) => ({ emp }) as Player;
 

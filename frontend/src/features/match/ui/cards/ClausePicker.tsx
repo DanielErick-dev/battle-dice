@@ -5,6 +5,7 @@ import { CLAUSES } from "@/game/domain/characters/scribe/prophecy";
 import type { Clause } from "@/game/domain/characters/scribe/types";
 import { cn } from "@/lib/utils";
 import { CLAUSE_TEXT } from "../clauseText";
+import { togglePick } from "./handRules";
 
 interface ClausePickerProps {
   title: string;
@@ -19,14 +20,7 @@ interface ClausePickerProps {
 /** The Flesh Scribe picks a prophecy's secret clauses from the ten. */
 export function ClausePicker({ title, subtitle, count, taken = [], onPick, onCancel }: ClausePickerProps) {
   const [picked, setPicked] = useState<Clause[]>([]);
-  const toggle = (clause: Clause) =>
-    setPicked((current) =>
-      current.includes(clause)
-        ? current.filter((held) => held !== clause)
-        : current.length < count
-          ? [...current, clause]
-          : current,
-    );
+  const toggle = (clause: Clause) => setPicked((current) => togglePick(current, clause, count));
   return (
     <div className="animate-in fade-in pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 duration-200">
       <div className="hud-panel animate-in zoom-in-95 flex w-full max-w-lg flex-col gap-3 p-4 duration-200">

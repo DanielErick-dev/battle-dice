@@ -5,6 +5,7 @@ import { TIMED_BLESSINGS } from "@/game/domain/board/blessings";
 import type { TimedBlessing } from "@/game/domain/types";
 import { cn } from "@/lib/utils";
 import { BLESSING_TEXT } from "../blessingText";
+import { togglePick } from "./handRules";
 
 interface BlessingPickerProps {
   title: string;
@@ -16,14 +17,7 @@ interface BlessingPickerProps {
 /** Seraph's Judgment: the heaven blessings picked to be given twice. */
 export function BlessingPicker({ title, count, onPick, onCancel }: BlessingPickerProps) {
   const [picked, setPicked] = useState<TimedBlessing[]>([]);
-  const toggle = (blessing: TimedBlessing) =>
-    setPicked((current) =>
-      current.includes(blessing)
-        ? current.filter((held) => held !== blessing)
-        : current.length < count
-          ? [...current, blessing]
-          : current,
-    );
+  const toggle = (blessing: TimedBlessing) => setPicked((current) => togglePick(current, blessing, count));
   return (
     <div className="animate-in fade-in pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 duration-200">
       <div className="hud-panel animate-in zoom-in-95 flex w-full max-w-md flex-col gap-3 p-4 duration-200">

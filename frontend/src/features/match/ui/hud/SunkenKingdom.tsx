@@ -1,6 +1,5 @@
 import { isSubmerged, SUBMERGED_AT } from "@/game/domain/characters/auric/tide";
 import type { Player, TileId } from "@/game/domain/types";
-import { cn } from "@/lib/utils";
 
 interface SunkenKingdomProps {
   player: Player;
@@ -29,9 +28,7 @@ export function SunkenKingdom({ player, floodedTiles, canAct, onFlood }: SunkenK
           type="button"
           disabled={!canAct || player.auric.floodedThisTurn}
           onClick={onFlood}
-          className={cn(
-            "rounded-md bg-cyan-600 px-1.5 py-0.5 text-[9px] font-bold text-white transition hover:bg-cyan-500 disabled:opacity-40",
-          )}
+          className="rounded-md bg-cyan-600 px-1.5 py-0.5 text-[9px] font-bold text-white transition hover:bg-cyan-500 disabled:opacity-40"
         >
           Alagar casa
         </button>

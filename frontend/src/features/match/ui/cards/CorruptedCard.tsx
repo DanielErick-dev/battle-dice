@@ -1,15 +1,5 @@
 import { cn } from "@/lib/utils";
 
-/**
- * Where Unidade Alva's Corrupted Cards sit among `cards` real ones: after which real card each goes (-1 = on top),
- * spread through the hand so they read as having crept in.
- */
-export function corruptedSlots(cards: number, corrupted: number): number[] {
-  return Array.from({ length: corrupted }, (_, index) =>
-    cards === 0 ? -1 : Math.min(cards - 1, Math.floor(((index + 1) * cards) / (corrupted + 1))),
-  );
-}
-
 /** A Corrupted Card in the hand: card-shaped static, unplayable; it goes only by purging it (see CorruptedTray). */
 export function CorruptedCard({ className }: { className?: string }) {
   return (

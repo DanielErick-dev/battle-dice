@@ -1,7 +1,7 @@
-import { BROWNOUT_TURNS, isBlackedOut } from "@/game/domain/characters/alva/systems";
 import type { Player } from "@/game/domain/types";
 import type { Inversion } from "@/game/domain/characters/alchemist/types";
 import { cn } from "@/lib/utils";
+import { blackoutRoundsLeft, inversionRoundsLeft } from "./spellRounds";
 
 interface BoardSpellsProps {
   players: readonly Player[];
@@ -9,21 +9,7 @@ interface BoardSpellsProps {
   inversion: Inversion | null;
 }
 
-/** Rounds of Unidade Alva's Blackout still to go: the longest any victim has left (0 when nobody is out). */
-export function blackoutRoundsLeft(players: readonly Player[]): number {
-  return Math.max(0, ...players.filter(isBlackedOut).map((player) => player.emp - BROWNOUT_TURNS));
-}
-
-/** Rounds of the Alchemist's Inversion still to go, as her badge counts them. */
-export function inversionRoundsLeft(inversion: Inversion | null, activePlayerId: string): number {
-  if (!inversion) return 0;
-  return Math.max(1, inversion.turnsLeft - (activePlayerId === inversion.owner ? 1 : 0));
-}
-
-/**
- * Spells hanging over the whole board, so nobody wonders whether they still hold: the screen's edge glows in their
- * colour and a tag up top says how many rounds are left (Unidade Alva's Blackout, the Alchemist's Inversion).
- */
+/** Board-wide spells (Blackout, Inversion) glow at the screen's edge with their rounds left, so nobody wonders. */
 export function BoardSpells({ players, activePlayerId, inversion }: BoardSpellsProps) {
   const blackout = blackoutRoundsLeft(players);
   const inverted = inversionRoundsLeft(inversion, activePlayerId);

@@ -3,6 +3,7 @@ import type { CardInstance } from "@/game/domain/types";
 import { cn } from "@/lib/utils";
 import { CardView } from "./CardView";
 import { CARD_TEXT } from "./cardText";
+import { togglePick } from "./handRules";
 
 /** Colours of each kind of pick (static class names, so Tailwind keeps them). */
 const ACCENTS = {
@@ -55,10 +56,7 @@ interface CardChoicePickerProps {
   onCancel?: () => void;
 }
 
-/**
- * Picks up to `max` cards (exactly `max` when `required`): from the discard pile to bring back
- * (Resurrection), from an opponent's hand to take (Spectral Plunder).
- */
+/** Picks up to `max` cards (exactly `max` when `required`): Resurrection's graveyard, Spectral Plunder's hand. */
 export function CardChoicePicker({
   title,
   subtitle,
@@ -72,14 +70,7 @@ export function CardChoicePicker({
 }: CardChoicePickerProps) {
   const [picked, setPicked] = useState<string[]>([]);
   const colors = ACCENTS[accent];
-  const toggle = (uid: string) =>
-    setPicked((current) =>
-      current.includes(uid)
-        ? current.filter((held) => held !== uid)
-        : current.length < max
-          ? [...current, uid]
-          : current,
-    );
+  const toggle = (uid: string) => setPicked((current) => togglePick(current, uid, max));
   const ready = required ? picked.length === max : picked.length > 0;
 
   return (

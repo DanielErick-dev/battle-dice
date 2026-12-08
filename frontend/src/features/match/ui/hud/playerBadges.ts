@@ -1,0 +1,141 @@
+import { CONTAINED_DIE } from "@/game/domain/characters/themis/cards";
+import { INNER_FLAME_MAX } from "@/game/domain/characters/akane/fire";
+import { CONDENSER_CARDS, CONDENSER_RECOVERIES } from "@/game/domain/characters/alchemist/condenser";
+import { isAlchemist } from "@/game/domain/characters/alchemist/inversion";
+import type { Inversion } from "@/game/domain/characters/alchemist/types";
+import {
+  inBrownout,
+  isAlva,
+  isBlackedOut,
+  OVERLOAD_BURN,
+  OVERLOAD_HAND,
+  OVERLOAD_ROUNDS,
+} from "@/game/domain/characters/alva/systems";
+import type { Player, PlayerId } from "@/game/domain/types";
+import { condenserLabel } from "./effectCopy/alchemist";
+import { inversionRoundsLeft } from "./spellRounds";
+
+/** A status tag on a player's row in the PlayersPanel. */
+export interface PlayerBadge {
+  id: string;
+  label: string;
+  /** Hover text explaining the effect. */
+  title?: string;
+  /** Tailwind background and text colour (static class names, so Tailwind keeps them). */
+  tone: string;
+}
+
+/** ` ×n` only when there is more than one. */
+const times = (count: number) => (count > 1 ? ` ×${count}` : "");
+
+/** Everything on a player right now, in the panel's order. */
+export function playerBadges(player: Player, inversion: Inversion | null, activePlayerId: PlayerId): PlayerBadge[] {
+  const badges: PlayerBadge[] = [];
+  const add = (condition: unknown, badge: PlayerBadge) => {
+    if (condition) badges.push(badge);
+  };
+  add(player.skipTurns > 0, {
+    id: "skip",
+    label: `Perde a vez${times(player.skipTurns)}`,
+    tone: "bg-slate-200/15 text-slate-200",
+  });
+  add(player.reversedRolls > 0, {
+    id: "reversed",
+    label: `Tempo invertido${times(player.reversedRolls)}`,
+    tone: "bg-amber-500/20 text-amber-300",
+  });
+  add(player.justiceMarks > 0, {
+    id: "justice",
+    label: `⚖ Marcado${times(player.justiceMarks)}`,
+    title: "Marca da Justiça: o próximo ataque dele pode ir para o Veredito da Têmis",
+    tone: "bg-amber-400/20 text-amber-200",
+  });
+  add(player.prophecy, {
+    id: "prophecy",
+    label: "Profecia",
+    title: "Sob uma Profecia Sanguínea: cláusulas secretas valem para o próximo turno",
+    tone: "bg-rose-500/25 text-rose-200",
+  });
+  add(player.moveDebt > 0, {
+    id: "debt",
+    label: `Gelo −${player.moveDebt}`,
+    title: "Peso Glacial: os próximos dados pagam esse débito antes de andar",
+    tone: "bg-sky-500/25 text-sky-200",
+  });
+  add(player.soakedBy, {
+    id: "soaked",
+    label: "Encharcado",
+    title: "Encharcado: o próximo dado sai pela metade",
+    tone: "bg-cyan-500/25 text-cyan-200",
+  });
+  add(player.burning > 0, {
+    id: "burning",
+    label: `🔥 Queimando ×${player.burning}`,
+    title: "Pegando fogo: o dado anda a metade (para baixo) e não ganha energia",
+    tone: "bg-orange-500/25 text-orange-300",
+  });
+  add(inversion?.owner === player.id, {
+    id: "inversion",
+    label: `⚗️ Inversão ×${inversionRoundsLeft(inversion, activePlayerId)}`,
+    title: "Grande Inversão: casas boas ferem os oponentes, casas ruins a favorecem",
+    tone: "bg-emerald-500/25 text-emerald-200",
+  });
+  if (isAlchemist(player))
+    badges.push({
+      id: "condenser",
+      label: condenserLabel(player.alchemist),
+      title: `Condensador: a cada ${CONDENSER_CARDS} cartas em qualquer cemitério, ela recupera uma carta que jogou (${CONDENSER_RECOVERIES} vezes por partida)`,
+      tone: "bg-emerald-500/15 text-emerald-200",
+    });
+  if (isAlva(player))
+    badges.push({
+      id: "overload",
+      label: `Sobrecarga ${player.alva.overload}/${OVERLOAD_ROUNDS}`,
+      title: `Sobrecarga de Memória: a cada ${OVERLOAD_ROUNDS} rodadas, quem tiver mais de ${OVERLOAD_HAND} cartas perde ${OVERLOAD_BURN}`,
+      tone: "bg-sky-500/15 text-sky-200",
+    });
+  add(player.corrupted > 0, {
+    id: "corrupted",
+    label: `Corrompidas ×${player.corrupted}`,
+    title: "Cartas Corrompidas: contam na mão para a Unidade Alva e deixam ela ver as cartas",
+    tone: "bg-lime-500/20 text-lime-300",
+  });
+  if (player.voidBound)
+    badges.push({
+      id: "void",
+      label: `No Vazio ×${player.voidBound.turns}`,
+      title: "Dentro do Vazio: o dado move o Zarek",
+      tone: "bg-violet-500/25 text-violet-200",
+    });
+  add(isBlackedOut(player), {
+    id: "blackout",
+    label: "⚡ Apagão",
+    title: "Apagão do PEM: sem cartas e sem habilidade",
+    tone: "bg-sky-400/25 text-sky-200",
+  });
+  add(inBrownout(player), {
+    id: "brownout",
+    label: "⚡ Subtensão",
+    title: "Subtensão: cartas de movimento valem a metade",
+    tone: "bg-sky-400/15 text-sky-300",
+  });
+  add(player.akane.innerFlame > 0, {
+    id: "flame",
+    label: `Chama ${player.akane.innerFlame}/${INNER_FLAME_MAX}`,
+    title: `Chama Interna: com ${INNER_FLAME_MAX}, a próxima rolagem libera o Ímpeto Brilhante`,
+    tone: "bg-amber-500/20 text-amber-200",
+  });
+  add(player.akane.impetusRolls > 0, {
+    id: "impetus",
+    label: `Ímpeto ×${player.akane.impetusRolls}`,
+    title: "Ímpeto Brilhante: rolagens com bônus, queimando quem estiver no caminho",
+    tone: "bg-yellow-400/25 text-yellow-200",
+  });
+  add(player.containedRolls > 0, {
+    id: "contained",
+    label: `Dado ≤${CONTAINED_DIE} ×${player.containedRolls}`,
+    title: `Decreto de Contenção: o dado não passa de ${CONTAINED_DIE}`,
+    tone: "bg-stone-400/20 text-stone-200",
+  });
+  return badges;
+}

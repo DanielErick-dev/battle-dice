@@ -19,10 +19,7 @@ interface CardActionProps {
   onClose: () => void;
 }
 
-/**
- * Beside the pulled-out card, where it stays in view: why it can't be played, the choice it
- * needs, or a reminder that a second click plays it.
- */
+/** Beside the pulled-out card: why it can't be played, the choice it needs, or that a second click plays it. */
 export function CardAction({
   card,
   reason,

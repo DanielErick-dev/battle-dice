@@ -7,10 +7,7 @@ const ENERGY_HELP = `Energia é o que você gasta para usar cartas. Você ganha 
 /** Milliseconds between one orb filling and the next as energy comes in. */
 const FILL_STEP_MS = 380;
 
-/**
- * Energy as shown: climbing to `energy` one orb at a time when it goes up (each orb pops as it
- * fills, see .energy-orb-fill), dropping at once when it's spent.
- */
+/** Energy as shown: climbs one orb at a time so each fill pops (.energy-orb-fill), drops at once when spent. */
 export function useShownEnergy(energy: number): number {
   const [shown, setShown] = useState(energy);
   if (energy < shown) setShown(energy);

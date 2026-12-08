@@ -11,10 +11,7 @@ interface VoidHoldProps {
   onRelease: (index: number, doubled: boolean) => void;
 }
 
-/**
- * Zarek's Void: what it holds, one slot each. Picking a harm offers to open its rift as it is or
- * doubled (for energy); a spell is set down as it is.
- */
+/** Zarek's Void, one slot each: a harm opens its rift as is or doubled (for energy), a spell is set down as is. */
 export function VoidHold({ player, canAct, onRelease }: VoidHoldProps) {
   const [open, setOpen] = useState<number | null>(null);
   if (player.ability !== "theVoid") return null;
