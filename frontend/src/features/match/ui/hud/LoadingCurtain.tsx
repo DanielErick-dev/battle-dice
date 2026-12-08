@@ -28,7 +28,12 @@ export function LoadingCurtain({ ready, tips = [] }: { ready: boolean; tips?: re
     const frame = requestAnimationFrame(() => setStarted(true));
     return () => cancelAnimationFrame(frame);
   }, []);
-  const loadingFiles = active && progress < 100;
+  // Files come in batches: once the first is in, a later one must not send the bar back to 0%.
+  const [stage, setStage] = useState<"waiting" | "files" | "prepared">("waiting");
+  const fileBatch = active && progress < 100;
+  if (fileBatch && stage === "waiting") setStage("files");
+  if (!fileBatch && stage === "files") setStage("prepared");
+  const loadingFiles = fileBatch && stage !== "prepared";
   const filled = !started ? 0 : ready ? 1 : loadingFiles ? (progress / 100) * FILES_SHARE : PREPARING_SHARE;
 
   return (
