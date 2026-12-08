@@ -9,6 +9,7 @@ A TV (rota `/mesa`) é a **anfitriã** da partida: roda o `MatchHost` nesta aba 
 | `TvLobby.tsx`        | Código da sala grande, QR code para `/controle?sala=<código>`, os assentos (quem já entrou) e o botão "Começar", que só libera com todos os assentos ocupados.                                                                             |
 | `TvMatch.tsx`        | A partida: um `MatchStore` espectador (`{ spectator: true }`) sobre `joinPartyOnChannel`, desenhado pelo `MatchTable` da partida normal, mais a faixa "Vez de <nome>" e os avisos de queda.                                                |
 | `ClientTvScreen.tsx` | Carrega a tela só no navegador (BroadcastChannel, semente sorteada, 3D).                                                                                                                                                                   |
+| `OpeningRoom.tsx`    | "Abrindo a sala…": enquanto a página carrega e enquanto a sala abre.                                                                                                                                                                       |
 
 ## O caminho
 

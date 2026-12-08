@@ -15,6 +15,7 @@ import {
 import { CardChoicePicker } from "@/features/match/ui/cards/CardChoicePicker";
 import { ClausePicker } from "@/features/match/ui/cards/ClausePicker";
 import { BlessingPicker } from "@/features/match/ui/cards/BlessingPicker";
+import { canSacrificeEnergy, missingPick } from "@/features/match/ui/cards/handRules";
 import { CardView } from "@/features/match/ui/cards/CardView";
 import { CARD_TEXT, cardText } from "@/features/match/ui/cards/cardText";
 import { PhoneCardSheet } from "./PhoneCardSheet";
@@ -57,25 +58,22 @@ export function PhoneHand({
   const [burning, setBurning] = useState<{ card: CardInstance; targetId?: string } | null>(null);
   const open = player.hand.find((card) => card.uid === openUid) ?? null;
   const fusible = onFuse ? fusibleInHand(player.hand) : [];
-  const canSacrifice =
-    onSacrifice !== null &&
-    player.energy >= SACRIFICE_ENERGY &&
-    player.hand.length < HAND_LIMIT &&
-    player.deck.length + player.discard.length > 0;
+  const canSacrifice = onSacrifice !== null && canSacrificeEnergy(player);
 
   const play = (card: CardInstance, choice: CardChoice = {}) => {
     setOpenUid(null);
-    if (CARD_CATALOG[card.cardId].blessingPicks && !choice.blessings) {
+    const missing = missingPick(card.cardId, choice);
+    if (missing === "blessings") {
       setBlessing(card);
       return;
     }
     setBlessing(null);
-    if (CARD_CATALOG[card.cardId].clauses && !choice.clauses) {
+    if (missing === "clauses") {
       setClausing({ card, targetId: choice.targetId });
       return;
     }
     setClausing(null);
-    if (CARD_CATALOG[card.cardId].sacrifices && !choice.sacrificeUids) {
+    if (missing === "sacrifices") {
       setBurning({ card, targetId: choice.targetId });
       return;
     }

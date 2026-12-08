@@ -13,6 +13,7 @@ import { boardPresetFor } from "@/features/shared/presets/boards";
 import type { MapId } from "@/features/shared/presets/maps";
 import { PartyRoom } from "./partyRoom";
 import { TvLobby } from "./TvLobby";
+import { OpeningRoom } from "./OpeningRoom";
 import { TvMatch } from "./TvMatch";
 
 interface TvScreenProps {
@@ -82,13 +83,7 @@ export function TvScreen({
     preloadRareProps(characters);
   }, [roster]);
 
-  if (!host) {
-    return (
-      <main className="grid h-dvh place-items-center bg-[#05060b] text-sm tracking-widest text-zinc-500 uppercase">
-        Abrindo a sala…
-      </main>
-    );
-  }
+  if (!host) return <OpeningRoom />;
   if (!started)
     return (
       <TvLobby
