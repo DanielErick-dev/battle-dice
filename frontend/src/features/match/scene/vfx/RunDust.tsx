@@ -14,8 +14,10 @@ import {
   type MeshStandardMaterial,
 } from "three";
 import { jitter } from "@/features/characters/shared/hash";
+import { cycle, itemAt } from "@/features/shared/collections/items";
 import { AmongTreesContext } from "../environment/shared/detail";
 import { worldNow } from "../environment/world/now";
+import { leafFlight } from "./leafFlight";
 
 const PUFFS = 12;
 /** Seconds between footfalls at a full run (legs slowing with the stride space them out). */
@@ -29,11 +31,10 @@ const DRIFT = 0.22;
 const PUFF_SIZE = 0.3;
 const DUST = new Color("#8f8372");
 const WATER = new Color("#c9dde8");
-/** Leaves kicked up on the island: how many in flight at most, the share of footfalls that throw one, and gravity. */
+/** Leaves kicked up on the island: how many in flight at most and the share of footfalls that throw one. */
 const LEAVES = 10;
 const LEAF_CHANCE = 0.4;
 const LEAF_SECONDS = 1.5;
-const LEAF_GRAVITY = 2.4;
 const LEAF_SIZE = 0.11;
 const LEAF_COLOURS = ["#5d6b2f", "#7a5a2a", "#8c7a3a", "#4f5e2c"].map((hex) => new Color(hex));
 
@@ -46,15 +47,6 @@ const scratch = {
   turn: new Quaternion(),
   euler: new Euler(),
 };
-
-/** Where a kicked leaf is `seconds` after leaving the ground: thrown up and out, then see-sawing down. */
-export function leafFlight(velocity: Vector3, seconds: number, out: Vector3): Vector3 {
-  // Air drag: the throw is spent quickly and the leaf drifts down slowly.
-  const spent = (1 - Math.exp(-seconds * 3)) / 3;
-  const fall = Math.max(-0.02, velocity.y * spent - 0.5 * LEAF_GRAVITY * 0.35 * seconds * seconds);
-  const swing = Math.sin(seconds * 9) * 0.06 * Math.min(1, seconds * 2);
-  return out.set(velocity.x * spent + swing, fall, velocity.z * spent);
-}
 
 /** Each footfall while running: a puff of dust (a splash when the ground is wet), now and then a leaf on the island. */
 export function RunDust({ stride }: { stride: RefObject<number> }) {
@@ -102,7 +94,7 @@ export function RunDust({ stride }: { stride: RefObject<number> }) {
         state.untilStep += STEP_SECONDS;
         state.foot *= -1;
         state.steps += 1;
-        const puff = state.puffs[state.next]!;
+        const puff = itemAt(state.puffs, state.next);
         state.next = (state.next + 1) % PUFFS;
         // Off to the side of the stepping foot, a little behind it.
         const side = scratch.side.set(state.heading.z, 0, -state.heading.x).multiplyScalar(FOOT_SPREAD * state.foot);
@@ -112,7 +104,7 @@ export function RunDust({ stride }: { stride: RefObject<number> }) {
         puff.scale = (0.7 + 0.3 * pace) * (0.8 + jitter(state.steps, 4) * 0.4);
         // Dry leaves only: wet ones stick to the ground.
         if (amongTrees && wet < 0.4 && jitter(state.steps, 7) < LEAF_CHANCE) {
-          const leaf = state.leaves[state.nextLeaf]!;
+          const leaf = itemAt(state.leaves, state.nextLeaf);
           state.nextLeaf = (state.nextLeaf + 1) % LEAVES;
           leaf.at.copy(puff.at);
           const out = 0.6 + jitter(state.steps, 8) * 0.8;
@@ -132,27 +124,31 @@ export function RunDust({ stride }: { stride: RefObject<number> }) {
       }
     } else state.untilStep = 0;
 
-    state.puffs.forEach(({ at, born, scale, wet: soaked }, index) => {
+    for (let index = 0; index < PUFFS; index++) {
+      const { at, born, scale, wet: soaked } = itemAt(state.puffs, index);
       const life = PUFF_SECONDS + (SPLASH_SECONDS - PUFF_SECONDS) * soaked;
-      const age = (now - born) / life;
+      // Clamped so a puff never yet born (born = -Infinity) gets a finite matrix, not one at infinite height.
+      const age = Math.min(1, (now - born) / life);
       const alive = age >= 0 && age < 1;
       const grow = alive ? (0.35 + 0.65 * Math.sqrt(age)) * (1 - age ** 3) * scale : 0;
       // A splash fans out flat and low; dust billows up.
       scratch.spot.set(at.x, at.y + 0.05 + DRIFT * age * (1 - soaked * 0.8), at.z);
       scratch.size.set(1, 1 - soaked * 0.6, 1).multiplyScalar(Math.max(0.0001, grow * PUFF_SIZE * (1 + soaked * 0.3)));
       dust.setMatrixAt(index, scratch.matrix.compose(scratch.spot, scratch.still, scratch.size));
-    });
+    }
     dust.instanceMatrix.needsUpdate = true;
 
-    state.leaves.forEach(({ at, velocity, born, spin }, index) => {
-      const seconds = now - born;
+    for (let index = 0; index < LEAVES; index++) {
+      const { at, velocity, born, spin } = itemAt(state.leaves, index);
+      // Clamped so a leaf never yet thrown (born = -Infinity) gets a finite matrix instead of NaN.
+      const seconds = Math.min(LEAF_SECONDS, now - born);
       const alive = seconds >= 0 && seconds < LEAF_SECONDS;
       leafFlight(velocity, Math.max(0, seconds), scratch.spot).add(at);
       scratch.turn.setFromEuler(scratch.euler.set(spin.x * seconds, spin.y * seconds, spin.z * seconds));
       const size = alive ? LEAF_SIZE * Math.min(1, (LEAF_SECONDS - seconds) * 4) : 0.0001;
       scratch.size.setScalar(Math.max(0.0001, size));
       leaves.setMatrixAt(index, scratch.matrix.compose(scratch.spot, scratch.turn, scratch.size));
-    });
+    }
     leaves.instanceMatrix.needsUpdate = true;
   });
 
@@ -175,8 +171,7 @@ export function RunDust({ stride }: { stride: RefObject<number> }) {
           leafMesh.current = instanced;
           if (!instanced) return;
           instanced.matrixWorldAutoUpdate = false;
-          for (let index = 0; index < LEAVES; index++)
-            instanced.setColorAt(index, LEAF_COLOURS[index % LEAF_COLOURS.length]!);
+          for (let index = 0; index < LEAVES; index++) instanced.setColorAt(index, cycle(LEAF_COLOURS, index));
         }}
         args={[undefined, undefined, LEAVES]}
         frustumCulled={false}

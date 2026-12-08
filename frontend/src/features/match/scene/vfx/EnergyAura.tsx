@@ -6,6 +6,7 @@ import { useMemo, useRef } from "react";
 import { AdditiveBlending, Color, DoubleSide, type Mesh, type MeshBasicMaterial, type ShaderMaterial } from "three";
 import { uniform } from "@/features/shared/three/uniform";
 import { GLSL_NOISE } from "@/features/shared/three/glslNoise";
+import { approachLinear } from "@/features/characters/shared/easing";
 
 const VERTEX = /* glsl */ `
   varying vec2 vUv;
@@ -85,15 +86,9 @@ export function EnergyAura({ active, palette = "gold" }: { active: boolean; pale
     if (active && !wasActive.current) ignitedAt.current = clock.elapsedTime;
     wasActive.current = active;
 
-    power.current += ((active ? 1 : 0) - power.current) * Math.min(1, delta * FADE_RATE);
-    for (const [material, speed] of [
-      [outer.current, 1],
-      [inner.current, 1.4],
-    ] as const) {
-      if (!material) continue;
-      uniform(material, "uTime").value += delta * speed;
-      uniform(material, "uPower").value = power.current;
-    }
+    power.current = approachLinear(power.current, active ? 1 : 0, FADE_RATE, delta);
+    if (outer.current) advanceFlame(outer.current, delta, power.current);
+    if (inner.current) advanceFlame(inner.current, delta * 1.4, power.current);
 
     const since = ignitedAt.current === null ? Infinity : clock.elapsedTime - ignitedAt.current;
     const t = Math.min(1, since / SHOCKWAVE_SECONDS);
@@ -157,4 +152,9 @@ export function EnergyAura({ active, palette = "gold" }: { active: boolean; pale
       )}
     </group>
   );
+}
+
+function advanceFlame(material: ShaderMaterial, seconds: number, power: number): void {
+  uniform(material, "uTime").value += seconds;
+  uniform(material, "uPower").value = power;
 }

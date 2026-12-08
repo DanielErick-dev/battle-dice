@@ -17,6 +17,7 @@ import {
 import { FIGURE_HEIGHT } from "@/features/characters/core/figure";
 import { jitter } from "@/features/characters/shared/hash";
 import { useTriggerAge } from "@/features/shared/three/useAge";
+import { itemAt } from "@/features/shared/collections/items";
 
 const SECONDS = 0.8;
 const WAVE_SECONDS = 0.35;
@@ -68,13 +69,18 @@ export function ImpactBurst({ trigger, strength }: { trigger: number | null; str
 
     const d = seconds / SECONDS;
     const out = 1 - (1 - d) ** 3;
-    puffs.forEach(({ angle, reach, lift }, index) => {
-      const away = reach * out * scale;
-      spot.set(Math.cos(angle) * away, 0.12 + lift * Math.sin(Math.PI * Math.min(1, d * 1.4)), Math.sin(angle) * away);
+    const cloud = dust.current;
+    if (cloud) {
       size.setScalar(Math.max(0.005, (0.12 + d * 0.22) * scale));
-      dust.current?.setMatrixAt(index, placed.compose(spot, still, size));
-    });
-    if (dust.current) dust.current.instanceMatrix.needsUpdate = true;
+      const rise = Math.sin(Math.PI * Math.min(1, d * 1.4));
+      for (let index = 0; index < PUFFS; index++) {
+        const { angle, reach, lift } = itemAt(puffs, index);
+        const away = reach * out * scale;
+        spot.set(Math.cos(angle) * away, 0.12 + lift * rise, Math.sin(angle) * away);
+        cloud.setMatrixAt(index, placed.compose(spot, still, size));
+      }
+      cloud.instanceMatrix.needsUpdate = true;
+    }
     if (dustMaterial.current) dustMaterial.current.opacity = 0.55 * (1 - d) ** 1.5;
   });
 

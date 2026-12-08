@@ -1,27 +1,23 @@
 import { useState } from "react";
 import type { CardTable } from "@/game/domain/cards/blocker";
-import { CARD_CATALOG, instanceCost, type CardId } from "@/game/domain/cards/catalog";
-import { SCROLL_BREAK_ENERGY } from "@/game/domain/characters/scribe/contract";
+import { CARD_CATALOG, type CardId } from "@/game/domain/cards/catalog";
 import type { CardChoice } from "@/game/domain/cards/choice";
 import { FUSION_COPIES, fusibleInHand } from "@/game/domain/cards/fusion";
 import { HAND_LIMIT, SACRIFICE_ENERGY } from "@/game/domain/cards/hand";
-import { DICE_SIDES } from "@/game/domain/core/dice";
-import type { CardInstance, Element, Player } from "@/game/domain/types";
+import type { CardInstance, Player } from "@/game/domain/types";
 import { cn } from "@/lib/utils";
-import { playerColor } from "@/features/characters";
 import {
   cardBlockReason,
   cardTargetsFor,
   exchangeElements,
   type CardPlayContext,
 } from "@/features/match/ui/cards/cardBlockReason";
-import { ELEMENT_NAME } from "@/features/match/ui/hud/effectCopy/tenzai";
 import { CardChoicePicker } from "@/features/match/ui/cards/CardChoicePicker";
 import { ClausePicker } from "@/features/match/ui/cards/ClausePicker";
 import { BlessingPicker } from "@/features/match/ui/cards/BlessingPicker";
 import { CardView } from "@/features/match/ui/cards/CardView";
 import { CARD_TEXT, cardText } from "@/features/match/ui/cards/cardText";
-import { Avatar } from "./Avatar";
+import { PhoneCardSheet } from "./PhoneCardSheet";
 import { PHONE } from "./phoneStyles";
 
 interface PhoneHandProps {
@@ -153,7 +149,7 @@ export function PhoneHand({
       )}
 
       {open && (
-        <CardSheet
+        <PhoneCardSheet
           card={open}
           reason={cardBlockReason(context, open)}
           targets={cardTargetsFor(context, open)}
@@ -208,99 +204,5 @@ export function PhoneHand({
         </div>
       )}
     </section>
-  );
-}
-
-interface CardSheetProps {
-  card: CardInstance;
-  reason: string | null;
-  targets: readonly Player[];
-  /** The Elemental Exchange: what it may turn into. */
-  elements: readonly Element[];
-  onPlay: (choice: CardChoice) => void;
-  onBreakScroll: (() => void) | null;
-  onClose: () => void;
-}
-
-/** One card up close: its full text and what playing it asks (a die value, a target), or why it can't be played. */
-function CardSheet({ card, reason, targets, elements, onPlay, onBreakScroll, onClose }: CardSheetProps) {
-  const { needsValue, targetsOpponent } = CARD_CATALOG[card.cardId];
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={cardText(card.cardId, card.fused).name}
-      className="animate-in fade-in fixed inset-0 z-40 flex flex-col justify-end bg-black/70 backdrop-blur-sm duration-200"
-      onClick={onClose}
-    >
-      <section
-        onClick={(event) => event.stopPropagation()}
-        className="hud-panel animate-in slide-in-from-bottom-8 mx-auto flex max-h-[92dvh] w-full max-w-md flex-col gap-3 overflow-y-auto rounded-b-none p-4 pb-[max(1rem,env(safe-area-inset-bottom))] duration-300"
-      >
-        <div className="mx-auto w-48">
-          <CardView cardId={card.cardId} fused={card.fused} surcharge={card.surcharge} expanded />
-        </div>
-
-        {card.scroll ? (
-          <button type="button" disabled={!onBreakScroll} onClick={() => onBreakScroll?.()} className={PHONE.primary}>
-            Rasgar · {SCROLL_BREAK_ENERGY} de energia
-          </button>
-        ) : reason ? (
-          <p className="rounded-xl bg-white/[0.12] px-4 py-3 text-center text-sm font-semibold text-zinc-100">
-            {reason}
-          </p>
-        ) : elements.length > 0 ? (
-          <>
-            <p className={cn(PHONE.label, "text-center")}>Vira qual elemento?</p>
-            <div className="grid grid-cols-2 gap-2">
-              {elements.map((element) => (
-                <button key={element} type="button" onClick={() => onPlay({ element })} className={PHONE.primary}>
-                  {ELEMENT_NAME[element]} dobrado
-                </button>
-              ))}
-            </div>
-          </>
-        ) : needsValue ? (
-          <>
-            <p className={cn(PHONE.label, "text-center")}>Escolha o valor do dado</p>
-            <div className="grid grid-cols-3 gap-2">
-              {Array.from({ length: DICE_SIDES }, (_, index) => index + 1).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => onPlay({ value })}
-                  className={cn(PHONE.primary, "text-2xl")}
-                >
-                  {value}
-                </button>
-              ))}
-            </div>
-          </>
-        ) : targetsOpponent ? (
-          <>
-            <p className={cn(PHONE.label, "text-center")}>Escolha o alvo</p>
-            <ul className="flex flex-col gap-2">
-              {targets.map((target) => (
-                <li key={target.id}>
-                  <button type="button" onClick={() => onPlay({ targetId: target.id })} className={PHONE.row}>
-                    <Avatar name={target.name} color={playerColor(target.id)} className="size-9 text-base" />
-                    <span className="min-w-0 flex-1 truncate text-base font-black">{target.name}</span>
-                    <span className="font-mono text-xs text-zinc-200">casa {target.position}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <button type="button" onClick={() => onPlay({})} className={PHONE.primary}>
-            Usar · {instanceCost(card)} de energia
-          </button>
-        )}
-
-        <button type="button" onClick={onClose} className={PHONE.secondary}>
-          Guardar
-        </button>
-      </section>
-    </div>
   );
 }

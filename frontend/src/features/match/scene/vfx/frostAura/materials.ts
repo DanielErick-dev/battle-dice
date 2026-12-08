@@ -8,6 +8,7 @@ import {
   ShaderMaterial,
   SpriteMaterial,
   type CanvasTexture,
+  type Material,
   type Texture,
 } from "three";
 import { GLACIER, ICE } from "@/features/characters/shared/ice";
@@ -90,4 +91,9 @@ export function createGlintMaterials(count: number, star: CanvasTexture) {
         toneMapped: false,
       }),
   );
+}
+
+// No setValues object per frame; a direct write to a memoized material trips the hooks lint.
+export function fade(material: Material, opacity: number): void {
+  material.opacity = opacity;
 }
