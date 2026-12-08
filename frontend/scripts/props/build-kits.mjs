@@ -2,16 +2,13 @@
 // Packs the free (CC0) kit pieces the board uses into one GLB per kit (shared textures). Usage: docs/assets.md.
 import { mkdir, stat } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { Document, NodeIO } from "@gltf-transform/core";
-import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
+import { Document } from "@gltf-transform/core";
 import { dedup, mergeDocuments, meshopt, prune, textureCompress, unpartition, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
 import sharp from "sharp";
-import { encodeKtx2 } from "./ktx2.mjs";
-
-const OUTPUT_DIR = path.resolve(fileURLToPath(import.meta.url), "../../../public/models/island");
+import { createIO, outputDir } from "../gltf/io.mjs";
+import { encodeKtx2 } from "../gltf/ktx2.mjs";
 
 /**
  * Pack → its folder under `--source`, how a piece's file is found, and the pieces taken (folder → names).
@@ -218,16 +215,18 @@ PACKS.wasteland = {
   },
 };
 
-const { values } = parseArgs({ options: { source: { type: "string" }, only: { type: "string" } } });
+const { values } = parseArgs({
+  options: { source: { type: "string" }, only: { type: "string" }, out: { type: "string" } },
+});
 if (!values.source) {
   console.error(
-    "Usage: build-kits.mjs --source <battle-dice-personagens/island> [--only kaykit|kenney|dungeon|wasteland]",
+    "Usage: build-kits.mjs --source <battle-dice-personagens/island> [--only kaykit|kenney|dungeon|wasteland] [--out <folder>]",
   );
   process.exit(1);
 }
 
-await MeshoptEncoder.ready;
-const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
+const OUTPUT_DIR = outputDir(values.out, "island");
+const io = await createIO();
 await mkdir(OUTPUT_DIR, { recursive: true });
 
 for (const [id, pack] of Object.entries(PACKS)) {

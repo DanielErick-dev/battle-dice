@@ -7,7 +7,7 @@ import { floatCopy } from "./floatCopy";
 import { disposeFields, useSharedDerived } from "./sharedDerived";
 import { enableKtx2 } from "@/features/shared/three/ktx2";
 
-/** Static models built from Meshy exports by scripts/props/build-props.mjs. */
+/** Static models built from Meshy exports by scripts/props/build-props.mjs (list in scripts/props/manifest.mjs). */
 export const PROPS = {
   skull: "/models/props/necromancer/skull.glb",
   skeletalHand: "/models/props/necromancer/hand.glb",
@@ -74,6 +74,7 @@ export const PROPS = {
   seraphCrown: "/models/props/seraphiel/crown.glb",
   fallenCrown: "/models/props/seraphielFallen/crown.glb",
   kageStage: "/models/props/kage/torii-stage.glb",
+  kageStageLow: "/models/props/kage/torii-stage-low.glb",
   witchCauldron: "/models/props/witch/cauldron.glb",
   kageTree: "/models/props/kage/tree.glb",
   auricCoral: "/models/props/auric/coral.glb",

@@ -64,10 +64,11 @@ Dentro de `frontend/`:
 S=/mnt/c/Users/danzz/Downloads/battle-dice-personagens
 node scripts/characters/build-characters.mjs --source $S [--only zarek]
 node scripts/props/build-props.mjs --source $S [--only frostThrone]
+# --out <pasta> grava fora de public/models (para comparar um build sem sobrescrever)
 ```
 
 - **Personagens:** `scripts/characters/manifest.mjs` lista os personagens e as sequências.
-- **Props:** o mapa `PROPS` em `scripts/props/build-props.mjs` diz o arquivo de origem e quantos vértices manter.
+- **Props:** o mapa `PROPS` em `scripts/props/manifest.mjs` diz o arquivo de origem e quantos vértices manter.
 
 ### Sequências (no manifest)
 

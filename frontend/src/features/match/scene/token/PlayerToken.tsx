@@ -30,13 +30,15 @@ interface PlayerTokenProps {
   /** Ring and placeholder colour. */
   color: string;
   target: Vec3;
+  /** Below 1 when a long row of seats shares the tile (see crowdChairScale). */
+  chairScale?: number;
   /** Which way the path runs at the target tile: the figure faces it after a leap or a knock-back. */
   pathDirection: Vec3;
   signals: TokenSignals;
   /** Filled every frame with the frost wand's tip (her snow streams from there). */
   wandTip?: Vector3;
   /** "J2 Bruxa" over the head; the seat lifts tags of figures sharing a tile apart. */
-  nameTag?: { text: string; seat: number };
+  nameTag?: { text: string; seat: number; group?: string };
   /** Where the one their reaction answers stands (Themis points at whoever her verdict judges). */
   faceToward?: Vec3 | null;
   /** A foot landing as it runs (for the footstep sound); left out where the figure is unseen. */
@@ -55,6 +57,7 @@ export function PlayerToken({
   character,
   color,
   target,
+  chairScale = 1,
   pathDirection,
   signals,
   wandTip,
@@ -255,7 +258,16 @@ export function PlayerToken({
   return (
     <group ref={group}>
       <group ref={effects} scale={EFFECT_SCALE}>
-        {nameTag && <NameTag text={nameTag.text} color={color} active={isActive} y={TAG_HEIGHT} stack={nameTag.seat} />}
+        {nameTag && (
+          <NameTag
+            text={nameTag.text}
+            color={color}
+            active={isActive}
+            y={TAG_HEIGHT}
+            stack={nameTag.seat}
+            group={nameTag.group}
+          />
+        )}
         <TokenEffects effects={TOKEN_EFFECTS.aura} token={token} />
       </group>
       <TokenEffects effects={TOKEN_EFFECTS.ground} token={token} />
@@ -295,6 +307,7 @@ export function PlayerToken({
               seated={seated}
               chair={fallen ? character?.fallenChair : character?.chair}
               seat={fallen ? undefined : character?.seat}
+              crowd={chairScale}
             />
           </Suspense>
         )}

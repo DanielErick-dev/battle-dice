@@ -10,6 +10,7 @@ import type { MatchView } from "../../model/matchView";
 import { PlayerToken } from "./PlayerToken";
 import { fireStatus, judgedBy, nameTagText, tileSeat } from "./tokenCues";
 import { pathDirection, tokenTarget } from "./tokenPlacement";
+import { crowdChairScale } from "@/features/shared/board/boardLayout";
 import { tokenSignals } from "./tokenSignals";
 
 interface PlayerTokensProps {
@@ -48,11 +49,13 @@ export function PlayerTokens({ view, board, layout, seerId, hiddenIds, wandTips,
                         player.id === seerId && isUnseen(player),
                       ),
                       seat: tileSeat(view.players, seat),
+                      group: `tile:${player.position}`,
                     }
                   : undefined
               }
               color={playerColor(player.id)}
               target={tokenTarget(player, view, board, layout)}
+              chairScale={crowdChairScale(player, view.players)}
               pathDirection={pathDirection(board, layout, player.position)}
               signals={tokenSignals(view, player)}
               wandTip={wandTips.get(player.id)}

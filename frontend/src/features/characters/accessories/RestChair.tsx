@@ -31,10 +31,12 @@ export function RestChair({
   seated,
   chair,
   seat = { scale: 1, turn: 0 },
+  crowd = 1,
 }: {
   seated: RefObject<boolean>;
   chair?: ChairId;
   seat?: { scale: number; turn: number };
+  crowd?: number;
 }) {
   const root = useRef<Group>(null);
   const shown = useRef(0);
@@ -44,7 +46,7 @@ export function RestChair({
     if (!node) return;
     shown.current = approach(shown.current, seated.current ? 1 : 0, SHOW_RATE, delta);
     node.visible = shown.current > 0.01;
-    node.scale.setScalar(shown.current);
+    node.scale.setScalar(shown.current * crowd);
   });
 
   if (chair) {

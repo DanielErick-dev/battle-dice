@@ -68,8 +68,8 @@ Linhas = código da própria pasta (sem subpastas e sem testes), contadas em 29/
 
 | Pasta | Status | Feito | Falta |
 |---|---|---|---|
-| `frontend/scripts/characters/` | ⬜ | | `build-characters.mjs` + `manifest.mjs` (554 linhas): revisar. |
-| `frontend/scripts/props/` | 🟡 | A saída segue a pasta de cada personagem (29/10). Passo dos NPCs removido do `build-kits.mjs` (29/10). | Revisar os dois scripts (443 linhas). |
+| `frontend/scripts/characters/` | ✅ | 08/12: `build-characters.mjs` 551 → ~200; contas dos quadros-chave em `channels.mjs` (com teste) e pose do esqueleto em `pose.mjs`; clipes parados no lugar foram para o `manifest.mjs`. Saída conferida byte a byte com a versão antiga (zarek, archer, zephyr, monk). | |
+| `frontend/scripts/props/` | ✅ | A saída segue a pasta de cada personagem (29/10). Passo dos NPCs removido do `build-kits.mjs` (29/10). 08/12: lista dos props em `manifest.mjs`, consertos de malha em `meshOps.mjs`, `ktx2.mjs` e o leitor de GLB comum em `scripts/gltf/`; `--out` nos três builds. Saída idêntica byte a byte (4 props com `cropZ`, `sloppyError`, `out` e `emissive`, e o kit da masmorra). | |
 | `public/models/characters/` | ✅ | Um `.glb` por personagem, com o id do código. Ids renomeados para o nome do personagem (`themis`, `zarek`, `necromancer`…) em 29/10. | |
 | `public/models/props/` | ✅ | Uma pasta por personagem, com os mesmos nomes da fonte (29/10). | |
 | `public/models/island/` | ✅ | Kits dos mapas. `npcs/` (2,3 MB sem uso) apagado em 29/10. | |

@@ -53,7 +53,7 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
 - **Ciclo do mundo:** amanhecer, dia, entardecer e noite passando ao longo da partida, e às vezes chuva (como no Minecraft). A névoa já muda de lugar sozinha; o próximo passo é o céu e a luz mudarem também.
 
 ## Problemas para resolver
-- **Casa pequena com 3 ou 4 personagens:** quando vários param na mesma casa de "perde a vez", todos sentam no próprio trono e os tronos não cabem na laje (um atravessa o outro). Na largada já foi resolvido com uma praça maior; nas outras casas ainda falta decidir. Ideias: tronos menores quando a casa está cheia, só o primeiro senta no trono e os outros no chão, ou os personagens saem para a beira da estrada ao lado da casa.
+- ~~**Casa pequena com 3 ou 4 personagens:**~~ *Feito em 08/12/2026:* quando alguém está sentado numa casa dividida, todos ficam numa fileira atravessada na estrada, a 1,9 de distância (a largura de um trono), indo até a beira; com 5 ou mais, o espaço e os tronos diminuem juntos (`crowdChairScale` em `shared/board/boardLayout.ts`). Visto no navegador com 3 sentados e 1 em pé.
 
 ## Modos e longo prazo
 - **Hot-seat local** de 3–4 jogadores (a engine já aceita N jogadores; falta a interface).

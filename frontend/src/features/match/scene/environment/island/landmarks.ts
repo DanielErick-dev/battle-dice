@@ -24,7 +24,7 @@ export const LANDMARKS: Readonly<Record<CharacterId, { prop: PropId; height: num
   necromancer: { prop: "gravestone", height: 1.7 },
   scribe: { prop: "scribeThrone", height: 2.4 },
   warden: { prop: "shadowThrone", height: 2.4 },
-  kage: { prop: "kageStage", height: 3.2 },
+  kage: { prop: "kageStageLow", height: 3.2 },
   fairy: { prop: "frostThrone", height: 2.4 },
   zephyr: { prop: "elementalThrone", height: 2.4 },
   themis: { prop: "greekColumn", height: 3.4 },

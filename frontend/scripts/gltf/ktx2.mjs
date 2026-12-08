@@ -1,10 +1,9 @@
-// Re-encodes GLB textures as KTX2 (Basis) in place: `node scripts/props/ktx2.mjs public/models/**/*.glb`.
+// Re-encodes GLB textures as KTX2 (Basis) in place: `node scripts/gltf/ktx2.mjs public/models/**/*.glb`.
 import { pathToFileURL } from "node:url";
-import { NodeIO } from "@gltf-transform/core";
-import { ALL_EXTENSIONS, KHRTextureBasisu } from "@gltf-transform/extensions";
-import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer";
+import { KHRTextureBasisu } from "@gltf-transform/extensions";
 import { encodeToKTX2 } from "ktx2-encoder";
 import sharp from "sharp";
+import { createIO } from "./io.mjs";
 
 async function imageDecoder(buffer) {
   const { data, info } = await sharp(Buffer.from(buffer)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -41,11 +40,7 @@ export async function encodeKtx2(document, label = "") {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await MeshoptDecoder.ready;
-  await MeshoptEncoder.ready;
-  const io = new NodeIO()
-    .registerExtensions(ALL_EXTENSIONS)
-    .registerDependencies({ "meshopt.decoder": MeshoptDecoder, "meshopt.encoder": MeshoptEncoder });
+  const io = await createIO();
   for (const file of process.argv.slice(2)) {
     const document = await io.read(file);
     await encodeKtx2(document, file);

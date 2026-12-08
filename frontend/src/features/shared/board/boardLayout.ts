@@ -1,3 +1,4 @@
+import { isSeated } from "@/game/domain/core/playerStatus";
 import type { Board, Player, RealmTrack, TileId } from "@/game/domain/types";
 
 export type Vec3 = [number, number, number];
@@ -247,6 +248,30 @@ export const START_PLAZA = 1.6;
 const START_ROW = 4;
 const START_SPACING = 0.85;
 
+/** Across the path between figures sharing a tile with someone sitting out: a throne is ~1.1–2.1 wide. */
+const SEAT_SPACING = 1.9;
+/** The furthest a seat row reaches out across the path, onto the roadside; past it the spacing (and chairs) shrink. */
+const SEAT_ROW_REACH = 3.8;
+
+function seatRowSpacing(count: number): number {
+  return Math.min(SEAT_SPACING, (2 * SEAT_ROW_REACH) / Math.max(1, count - 1));
+}
+
+function occupantsOf(player: Player, players: readonly Player[]): Player[] {
+  return players.filter((other) => other.position === player.position);
+}
+
+/** A shared tile where someone sits out: their thrones don't fit on the slab, so everyone lines up across the road. */
+function sharesSeats(occupants: readonly Player[]): boolean {
+  return occupants.length > 1 && occupants.some(isSeated);
+}
+
+/** How much a chair shrinks so a long row of seats on one tile doesn't overlap. */
+export function crowdChairScale(player: Player, players: readonly Player[]): number {
+  const occupants = occupantsOf(player, players);
+  return sharesSeats(occupants) ? seatRowSpacing(occupants.length) / SEAT_SPACING : 1;
+}
+
 /** Start: in turn order so nobody walks through another; elsewhere two staggered ranks so each shows from above. */
 export function tileOffsetFor(
   player: Player,
@@ -254,7 +279,7 @@ export function tileOffsetFor(
   along: readonly [number, number],
   onStart = false,
 ): Vec3 {
-  const occupants = players.filter((other) => other.position === player.position);
+  const occupants = occupantsOf(player, players);
   const count = occupants.length;
   if (count <= 1 && !onStart) return [0, 0, 0];
   const slot = occupants.findIndex((other) => other.id === player.id);
@@ -263,7 +288,9 @@ export function tileOffsetFor(
   // Left of the way: (az, -ax).
   const [offsetAlong, offsetAcross] = onStart
     ? startSlot(slot, count)
-    : [(slot - (count - 1) / 2) * (count > 2 ? 0.44 : 0.9), count > 2 ? (slot % 2 === 0 ? -0.32 : 0.32) : 0];
+    : sharesSeats(occupants)
+      ? [0, ((count - 1) / 2 - slot) * seatRowSpacing(count)]
+      : [(slot - (count - 1) / 2) * (count > 2 ? 0.44 : 0.9), count > 2 ? (slot % 2 === 0 ? -0.32 : 0.32) : 0];
   return [ax * offsetAlong + az * offsetAcross, 0, az * offsetAlong - ax * offsetAcross];
 }
 

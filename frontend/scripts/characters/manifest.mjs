@@ -42,6 +42,30 @@ export const SHARED_CLIPS = {
   limp: "zephyr",
 };
 
+/** Clips played on one spot (menu stage, ability), so the figure never wanders off it. */
+export const IN_PLACE_CLIPS = [
+  "intro",
+  "showcase",
+  "cast",
+  "float",
+  "land",
+  "dash",
+  "shove",
+  "knocked",
+  "rest",
+  "hop",
+  "brake",
+  "sit",
+  "guard",
+  "scoff",
+  "strike",
+  "fume",
+  // The token's own walk carries the figure over the wall: the export's run-up would fly it ahead, then snap back.
+  "vault",
+];
+/** Share of travel an in-place clip keeps: a dash lunges forward a little yet stays on its tile. */
+export const KEPT_TRAVEL = { dash: 0.4 };
+
 // `sequences` build a clip from files in parts/, played back to back (syntax: docs/assets.md).
 const MODELS = {
   zarek: {

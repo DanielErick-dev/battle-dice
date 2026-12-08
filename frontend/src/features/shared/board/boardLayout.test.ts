@@ -3,7 +3,18 @@ import { POWER_TOURNAMENT_BOARD, TRAINING_BOARD } from "@/game/domain/board/pres
 import { createBoard, linkRift } from "@/game/domain/board/board";
 import { openRift, riftsOf, withRifts } from "@/game/domain/characters/zarek/rifts";
 import type { Board, TileId } from "@/game/domain/types";
-import { createBoardLayout, startSlot, TILE_PITCH, TILE_SIZE, withRiftPositions } from "./boardLayout";
+import { CLASSIC_BOARD } from "@/game/domain/board/presets";
+import { createGame } from "@/game/domain/core/engine";
+import type { Player } from "@/game/domain/types";
+import {
+  createBoardLayout,
+  crowdChairScale,
+  startSlot,
+  tileOffsetFor,
+  TILE_PITCH,
+  TILE_SIZE,
+  withRiftPositions,
+} from "./boardLayout";
 import { itemAt } from "@/features/shared/collections/items";
 
 describe("the winding trail", () => {
@@ -43,6 +54,41 @@ describe("the start plaza", () => {
     const [backAlong, backAcross] = startSlot(4, 6);
     expect(backAlong).toBeLessThan(frontAlong);
     expect(backAcross).toBeGreaterThan(0);
+  });
+});
+
+function tileMates(count: number, seated: number): Player[] {
+  const { players } = createGame(
+    CLASSIC_BOARD,
+    Array.from({ length: count }, (_, index) => ({ id: `p${index}`, name: `P${index}` })),
+    { seed: 1 },
+  );
+  return players.map((player, index) => ({ ...player, position: 7, skipTurns: index < seated ? 1 : 0 }));
+}
+
+describe("figures sharing a tile", () => {
+  const along = [0, 1] as const;
+
+  it("lines everyone up across the road, a throne's width apart, when someone sits out", () => {
+    const players = tileMates(3, 2);
+    const spots = players.map((player) => tileOffsetFor(player, players, along));
+    // The path runs along +z here: the row spreads over x only.
+    expect(spots.every(([, , z]) => z === 0)).toBe(true);
+    const xs = spots.map(([x]) => x).sort((a, b) => a - b);
+    expect(itemAt(xs, 1) - itemAt(xs, 0)).toBeCloseTo(1.9);
+    expect(crowdChairScale(itemAt(players, 0), players)).toBe(1);
+  });
+
+  it("shrinks the spacing and the chairs once the row would reach too far out", () => {
+    const players = tileMates(6, 1);
+    const xs = players.map((player) => tileOffsetFor(player, players, along)[0]);
+    expect(Math.max(...xs)).toBeCloseTo(3.8);
+    expect(crowdChairScale(itemAt(players, 0), players)).toBeLessThan(1);
+  });
+
+  it("keeps the small staggered ranks when nobody sits", () => {
+    const players = tileMates(3, 0);
+    expect(Math.max(...players.map((player) => Math.abs(tileOffsetFor(player, players, along)[0])))).toBeLessThan(1);
   });
 });
 
