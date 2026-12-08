@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { RollView } from "../../model/matchView";
 import { DiceFace } from "./DiceFace";
+import { keptDieIndex } from "./keptDie";
 
 const ACTION_BUTTON =
   "h-12 w-full rounded-xl text-base font-black tracking-wider text-white uppercase shadow-lg transition-all active:scale-95 disabled:opacity-50";
@@ -32,6 +33,7 @@ export function DicePanel({
 }: DicePanelProps) {
   const canRoll = !isFinished && waitingName === null && !isAnimating;
   useRollKey(canRoll, onRoll);
+  const kept = lastRoll ? keptDieIndex(lastRoll.dice, lastRoll.best) : -1;
   return (
     <section className="hud-panel flex w-full max-w-sm items-center gap-5 p-4">
       <div className="flex items-center gap-2">
@@ -48,7 +50,7 @@ export function DicePanel({
                 rolling={false}
                 compact
                 // Oracle Eye: the discarded die fades out.
-                className={cn(lastRoll.best && value < lastRoll.total && "opacity-35")}
+                className={cn(kept >= 0 && index !== kept && "opacity-35")}
               />
             ))}
             {lastRoll.bonus > 0 && <span className="text-lg font-black text-emerald-300">+{lastRoll.bonus}</span>}
