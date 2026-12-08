@@ -3,6 +3,7 @@ import { boardPresetFor } from "@/features/shared/presets/boards";
 import { parseCharacterList } from "@/features/characters";
 import { mapPresetFor } from "@/features/shared/presets/maps";
 import { ClientMatchScreen } from "@/features/match/ui/ClientMatchScreen";
+import { parseBotSeats } from "../botSeats";
 
 export const metadata: Metadata = { title: "Partida · Battle Dice" };
 
@@ -40,10 +41,7 @@ export default async function MatchPage({ searchParams }: MatchPageProps) {
   const chargedAbilities = carregadas === "1" && process.env.NODE_ENV !== "production";
   const hourglass = ampulheta !== "0";
   // `bots=2,3`: the computer plays those seats (1-based, as on the setup screen).
-  const botSeats = bots
-    .split(",")
-    .map((seatNumber) => Number(seatNumber) - 1)
-    .filter((index) => Number.isInteger(index) && index >= 0 && index < characters.length);
+  const botSeats = parseBotSeats(bots, characters.length);
   // Stands in for the seat a room server will hand out; never in a production build.
   const seat = process.env.NODE_ENV === "development" ? (assento ?? null) : null;
 

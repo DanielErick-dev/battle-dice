@@ -51,6 +51,7 @@ export function CharacterStage({ characterId, className }: { characterId: Charac
   // Replaying with sound works now that the page has had a click.
   const [encore, setEncore] = useState(0);
   const turn = useDragTurn(() => setEncore((count) => count + 1));
+  const introKey = `${characterId}:${encore}`;
   /** How hard the wind blows through the stage (0 to 1): Seraphiel's wingbeats. */
   const gust = useRef(0);
   /** Share of the light that's on, for scenery that switches it (see SceneryProps.lights). */
@@ -101,28 +102,17 @@ export function CharacterStage({ characterId, className }: { characterId: Charac
           <StageLights dim={dim} color={color} level={lights} />
           <Suspense fallback={null}>
             <Turntable angleRef={turn.angle} draggingRef={turn.dragging}>
-              <Presentation
-                key={`${characterId}:${encore}`}
-                characterId={characterId}
-                sounds={sounds}
-                gustRef={gust}
-                onIntro={onIntro}
-              />
+              <Presentation key={introKey} characterId={characterId} sounds={sounds} gustRef={gust} onIntro={onIntro} />
             </Turntable>
           </Suspense>
           {scenery ? (
             <group position-y={FLOOR_Y}>
               <Suspense fallback={null}>
-                <scenery.component
-                  gust={gust}
-                  intro={`${characterId}:${encore}`}
-                  setLights={setLights}
-                  introSeconds={introSeconds}
-                />
+                <scenery.component gust={gust} intro={introKey} setLights={setLights} introSeconds={introSeconds} />
                 {/* Part of the ground, so they stay put while the figure is turned; replayed with each intro. */}
                 {introSword && (
                   <GreekColumns
-                    key={`${characterId}:${encore}`}
+                    key={introKey}
                     size={FIGURE_HEIGHT}
                     riseSeconds={introSword.plantSeconds / (introSpeed ?? 1)}
                   />
@@ -132,9 +122,7 @@ export function CharacterStage({ characterId, className }: { characterId: Charac
           ) : (
             !meditates && <RunePedestal color={color} />
           )}
-          {!scenery?.weather && !dim && (
-            <RisingMotes key={color} color={color} count={(quality === "high" ? 48 : 18) / (dim ? 2 : 1)} />
-          )}
+          {!scenery?.weather && !dim && <RisingMotes key={color} color={color} count={quality === "high" ? 48 : 18} />}
           <StageShake gust={gust} />
           <ContactShadows position={[0, FLOOR_Y + 0.002, 0]} scale={3} blur={2.4} opacity={0.7} far={2} />
         </Canvas>

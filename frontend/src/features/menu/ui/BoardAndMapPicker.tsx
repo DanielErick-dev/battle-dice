@@ -3,6 +3,13 @@ import { MAP_PRESETS } from "@/features/shared/presets/maps";
 import { preferences } from "@/features/settings/preferences";
 import { cn } from "@/lib/utils";
 
+function optionClass(selected: boolean): string {
+  return cn(
+    "flex flex-col gap-1 rounded-2xl p-4 text-left ring-1 transition",
+    selected ? "bg-orange-500/15 ring-orange-500/70" : "bg-white/[0.04] ring-white/10 hover:bg-white/[0.08]",
+  );
+}
+
 /** The mode (board) and the map radio groups of the match setup; picks are saved as preferences. */
 export function BoardAndMapPicker({ boardId, mapId }: { boardId: string; mapId: string }) {
   return (
@@ -21,12 +28,7 @@ export function BoardAndMapPicker({ boardId, mapId }: { boardId: string; mapId: 
                 role="radio"
                 aria-checked={selected}
                 onClick={() => preferences.board.set(preset.id)}
-                className={cn(
-                  "flex flex-col gap-1 rounded-2xl p-4 text-left ring-1 transition",
-                  selected
-                    ? "bg-orange-500/15 ring-orange-500/70"
-                    : "bg-white/[0.04] ring-white/10 hover:bg-white/[0.08]",
-                )}
+                className={optionClass(selected)}
               >
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="text-lg font-black tracking-wide uppercase">{preset.name}</span>
@@ -53,12 +55,7 @@ export function BoardAndMapPicker({ boardId, mapId }: { boardId: string; mapId: 
                 role="radio"
                 aria-checked={selected}
                 onClick={() => preferences.map.set(preset.id)}
-                className={cn(
-                  "flex flex-col gap-1 rounded-2xl p-4 text-left ring-1 transition",
-                  selected
-                    ? "bg-orange-500/15 ring-orange-500/70"
-                    : "bg-white/[0.04] ring-white/10 hover:bg-white/[0.08]",
-                )}
+                className={optionClass(selected)}
               >
                 <span className="text-base font-black tracking-wide uppercase">{preset.name}</span>
                 <span className="text-sm text-zinc-300">{preset.description}</span>

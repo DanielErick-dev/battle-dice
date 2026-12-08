@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import {
   AdditiveBlending,
   DoubleSide,
@@ -13,6 +13,7 @@ import {
   type Group,
   type InstancedMesh,
 } from "three";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { useFeatherTexture } from "@/features/characters/seraphiel/HeavenDescent";
 import { seededRandom } from "@/game/domain/core/random";
 import { useAge } from "@/features/shared/three/useAge";
@@ -109,13 +110,8 @@ function Gust({
     }),
     [featherTexture],
   );
-  useEffect(
-    () => () => {
-      Object.values(geometries).forEach((geometry) => geometry.dispose());
-      Object.values(materials).forEach((material) => material.dispose());
-    },
-    [geometries, materials],
-  );
+  useDisposables(geometries);
+  useDisposables(materials);
 
   const root = useRef<Group>(null);
   const featherMesh = useRef<InstancedMesh>(null);

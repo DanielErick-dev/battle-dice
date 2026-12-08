@@ -4,15 +4,16 @@ O menu principal, a tela de montar a partida (modo, jogadores, personagens) e as
 
 ## `ui/`: as telas (HTML/CSS)
 
-| Arquivo                 | O que faz                                                                        |
-| ----------------------- | -------------------------------------------------------------------------------- |
-| `HomeScreen.tsx`        | Menu principal (`/`): botões e o personagem escolhido no palco                   |
-| `MatchSetupScreen.tsx`  | Nova partida (`/jogar`): modo, jogadores, personagem de cada um, modo teste      |
-| `BoardAndMapPicker.tsx` | Escolha do modo (tabuleiro) e do mapa na nova partida                            |
-| `CharacterGrid.tsx`     | A grade de personagens da nova partida, com a habilidade de cada um              |
-| `SetupControls.tsx`     | `Toggle` (chave liga/desliga) e `ColorDot` da nova partida                       |
-| `SettingsScreen.tsx`    | Configurações (`/configuracoes`): som, música, qualidade dos efeitos             |
-| `MenuShell.tsx`         | O céu noturno de fundo e o "esqueleto" das páginas secundárias (voltar + título) |
+| Arquivo                 | O que faz                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| `HomeScreen.tsx`        | Menu principal (`/`): botões e o personagem escolhido no palco                      |
+| `MatchSetupScreen.tsx`  | Nova partida (`/jogar`): modo, jogadores, personagem de cada um, modo teste         |
+| `BoardAndMapPicker.tsx` | Escolha do modo (tabuleiro) e do mapa na nova partida                               |
+| `CharacterGrid.tsx`     | A grade de personagens da nova partida, com a habilidade de cada um                 |
+| `SetupControls.tsx`     | `Toggle` (chave liga/desliga) e `ColorDot` da nova partida                          |
+| `seatSetup.ts`          | Contas dos assentos (quem é bot, remover jogador) e o link de "Começar" (com teste) |
+| `SettingsScreen.tsx`    | Configurações (`/configuracoes`): som, música, qualidade dos efeitos                |
+| `MenuShell.tsx`         | O céu noturno de fundo e o "esqueleto" das páginas secundárias (voltar + título)    |
 
 ## `stage/`: o palco 3D (React Three Fiber)
 
@@ -21,6 +22,7 @@ O menu principal, a tela de montar a partida (modo, jogadores, personagens) e as
 | `CharacterStage.tsx`    | O canvas: luzes, câmera, chão (pedestal ou cenário) e o personagem                                                                                                                                                                                                                                                                           |
 | `LazyCharacterStage.ts` | Carrega o palco só no navegador (WebGL não existe no servidor)                                                                                                                                                                                                                                                                               |
 | `Presentation.tsx`      | O personagem em si: toca a intro, os efeitos dela e depois a pose de vitrine                                                                                                                                                                                                                                                                 |
+| `FigureAttachments.tsx` | O que vai preso aos ossos do personagem no palco (adereços e efeitos da intro)                                                                                                                                                                                                                                                               |
 | `Turntable.tsx`         | Arrastar para girar e clicar para repetir a intro                                                                                                                                                                                                                                                                                            |
 | `RunePedestal.tsx`      | O pedestal padrão com runas girando                                                                                                                                                                                                                                                                                                          |
 | `RisingMotes.tsx`       | Partículas de luz subindo em volta                                                                                                                                                                                                                                                                                                           |

@@ -16,6 +16,9 @@ const COMING_SOON: readonly { label: string; icon: LucideIcon }[] = [
   { label: "Loja", icon: ShoppingBag },
 ];
 
+const SECONDARY_LINK =
+  "flex h-12 items-center justify-center gap-3 rounded-2xl bg-white/5 text-sm font-bold tracking-wider text-zinc-200 uppercase ring-1 ring-white/10 transition hover:bg-white/10 hover:text-white";
+
 /** Main menu: start a match, open the settings, and a peek at the chosen character. */
 export function HomeScreen() {
   const [characterId] = parseCharacterList(usePreference(preferences.players));
@@ -61,17 +64,11 @@ export function HomeScreen() {
                 Continuar partida
               </Link>
             )}
-            <Link
-              href="/configuracoes"
-              className="flex h-12 items-center justify-center gap-3 rounded-2xl bg-white/5 text-sm font-bold tracking-wider text-zinc-200 uppercase ring-1 ring-white/10 transition hover:bg-white/10 hover:text-white"
-            >
+            <Link href="/configuracoes" className={SECONDARY_LINK}>
               <Settings className="size-4" />
               Configurações
             </Link>
-            <Link
-              href="/personagens"
-              className="flex h-12 items-center justify-center gap-3 rounded-2xl bg-white/5 text-sm font-bold tracking-wider text-zinc-200 uppercase ring-1 ring-white/10 transition hover:bg-white/10 hover:text-white"
-            >
+            <Link href="/personagens" className={SECONDARY_LINK}>
               <Users className="size-4" />
               Personagens
             </Link>
