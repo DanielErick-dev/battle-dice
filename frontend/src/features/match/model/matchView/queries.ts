@@ -1,6 +1,7 @@
 import { abilityBlocker } from "@/game/domain/abilities/blocker";
 import { cardsPerTurn } from "@/game/domain/abilities/basic";
-import type { Player } from "@/game/domain/types";
+import type { CardTable } from "@/game/domain/cards/blocker";
+import type { Board, Player } from "@/game/domain/types";
 import type { MatchView } from "./view";
 
 export function canRoll(view: MatchView): boolean {
@@ -31,4 +32,20 @@ export function canActivateAbility(view: MatchView): boolean {
 /** Energy and card choice are checked per card. */
 export function canPlayCard(view: MatchView): boolean {
   return canRoll(view) && cardsLeftThisTurn(view) > 0;
+}
+
+/** What the hand's card blockers read from the view; `board` comes in already resolved by the caller. */
+export function cardTable(view: MatchView, board: Board): CardTable {
+  return {
+    board,
+    blackFlames: view.blackFlames,
+    winter: view.winter,
+    destroyedTraps: view.destroyedTraps,
+    pinnedTraps: view.pinnedTraps,
+    enchantedTiles: view.enchantedTiles,
+    scarletFlames: view.scarletFlames,
+    players: view.players,
+    elementals: view.elementals,
+    floodedTiles: view.floodedTiles,
+  };
 }

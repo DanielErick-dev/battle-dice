@@ -4,7 +4,13 @@ import { useState } from "react";
 import { abilityCycle } from "@/game/domain/abilities/charge";
 import { isPassive, type AbilityId } from "@/game/domain/abilities/ability";
 import { CARD_CATALOG } from "@/game/domain/cards/catalog";
-import { CHARACTER_IDS, CHARACTERS, isCharacterId, type CharacterId } from "@/features/characters";
+import {
+  CHARACTER_IDS,
+  CHARACTERS,
+  isCharacterId,
+  type CharacterDefinition,
+  type CharacterId,
+} from "@/features/characters";
 import { CHARACTER_GUIDES } from "@/features/characters/guide";
 import { CardView } from "@/features/match/ui/cards/CardView";
 import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
@@ -27,10 +33,10 @@ export function CharactersScreen({ initial }: { initial?: string }) {
   const [tab, setTab] = useState<Tab>("style");
   /** Seraphiel's second form, the Fallen Angel: its own ability and deck. */
   const [fallenForm, setFallenForm] = useState(false);
-  const character = CHARACTERS[selected];
+  const character: CharacterDefinition = CHARACTERS[selected];
   const guide = CHARACTER_GUIDES[selected];
-  const hasFallenForm = character.ability === "seraphielBlessing";
-  const shownAbility: AbilityId = hasFallenForm && fallenForm ? "hellsDrag" : character.ability;
+  const hasFallenForm = character.fallenAbility !== undefined;
+  const shownAbility: AbilityId = (fallenForm && character.fallenAbility) || character.ability;
   const ability = ABILITY_TEXT[shownAbility];
   const ownCards = Object.values(CARD_CATALOG).filter((card) => card.exclusive === shownAbility);
 
@@ -97,6 +103,8 @@ export function CharactersScreen({ initial }: { initial?: string }) {
                 key={id}
                 type="button"
                 role="tab"
+                id={`codex-tab-${id}`}
+                aria-controls="codex-tabpanel"
                 aria-selected={tab === id}
                 onClick={() => setTab(id)}
                 className={cn(
@@ -109,71 +117,73 @@ export function CharactersScreen({ initial }: { initial?: string }) {
             ))}
           </div>
 
-          {hasFallenForm && (tab === "ability" || tab === "cards") && (
-            <div role="group" aria-label="Forma" className="grid grid-cols-2 gap-1 rounded-xl bg-black/30 p-1">
-              {[
-                { fallen: false, label: "Anjo de Luz" },
-                { fallen: true, label: "Anjo Caído" },
-              ].map(({ fallen, label }) => (
-                <button
-                  key={label}
-                  type="button"
-                  aria-pressed={fallenForm === fallen}
-                  onClick={() => setFallenForm(fallen)}
-                  className={cn(
-                    "rounded-lg py-1.5 text-[11px] font-black tracking-wider uppercase transition",
-                    fallenForm === fallen
-                      ? fallen
-                        ? "bg-red-700/60 text-white"
-                        : "bg-amber-300/30 text-white"
-                      : "text-zinc-400 hover:text-zinc-200",
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
+          <div role="tabpanel" id="codex-tabpanel" aria-labelledby={`codex-tab-${tab}`} className="flex flex-col gap-4">
+            {hasFallenForm && (tab === "ability" || tab === "cards") && (
+              <div role="group" aria-label="Forma" className="grid grid-cols-2 gap-1 rounded-xl bg-black/30 p-1">
+                {[
+                  { fallen: false, label: "Anjo de Luz" },
+                  { fallen: true, label: "Anjo Caído" },
+                ].map(({ fallen, label }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={fallenForm === fallen}
+                    onClick={() => setFallenForm(fallen)}
+                    className={cn(
+                      "rounded-lg py-1.5 text-[11px] font-black tracking-wider uppercase transition",
+                      fallenForm === fallen
+                        ? fallen
+                          ? "bg-red-700/60 text-white"
+                          : "bg-amber-300/30 text-white"
+                        : "text-zinc-400 hover:text-zinc-200",
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
 
-          {tab === "style" && <p className="text-sm leading-relaxed text-zinc-200">{guide.style}</p>}
+            {tab === "style" && <p className="text-sm leading-relaxed text-zinc-200">{guide.style}</p>}
 
-          {tab === "ability" && (
-            <div className="flex flex-col gap-2">
-              <p className="text-base font-black tracking-wide text-violet-200 uppercase">{ability.name}</p>
-              <p className="text-[11px] font-bold tracking-widest text-zinc-400 uppercase">
-                {isPassive(shownAbility) ? "Passiva" : `Carga ${abilityCycle(shownAbility)} turnos`}
-              </p>
-              <p className="text-sm leading-relaxed text-zinc-200">{ability.description}</p>
-              {hasFallenForm && (
-                <p className="text-xs leading-relaxed text-zinc-400">
-                  {fallenForm
-                    ? "Ao pisar no Inferno, o Seraphiel cai para sempre: as cartas de luz queimam e as 5 cartas caídas entram no baralho."
-                    : "Se pisar no Inferno, cai para sempre e vira o Anjo Caído (veja a outra forma)."}
+            {tab === "ability" && (
+              <div className="flex flex-col gap-2">
+                <p className="text-base font-black tracking-wide text-violet-200 uppercase">{ability.name}</p>
+                <p className="text-[11px] font-bold tracking-widest text-zinc-400 uppercase">
+                  {isPassive(shownAbility) ? "Passiva" : `Carga ${abilityCycle(shownAbility)} turnos`}
                 </p>
-              )}
-            </div>
-          )}
+                <p className="text-sm leading-relaxed text-zinc-200">{ability.description}</p>
+                {hasFallenForm && (
+                  <p className="text-xs leading-relaxed text-zinc-400">
+                    {fallenForm
+                      ? "Ao pisar no Inferno, o Seraphiel cai para sempre: as cartas de luz queimam e as 5 cartas caídas entram no baralho."
+                      : "Se pisar no Inferno, cai para sempre e vira o Anjo Caído (veja a outra forma)."}
+                  </p>
+                )}
+              </div>
+            )}
 
-          {tab === "cards" &&
-            (ownCards.length === 0 ? (
-              <p className="text-sm text-zinc-400">Ainda sem cartas exclusivas.</p>
-            ) : (
-              <ul className="grid grid-cols-2 gap-4">
-                {ownCards.map((card) => (
-                  <li key={card.id} className="flex flex-col gap-1.5">
-                    <CardView cardId={card.id} expanded />
-                  </li>
+            {tab === "cards" &&
+              (ownCards.length === 0 ? (
+                <p className="text-sm text-zinc-400">Ainda sem cartas exclusivas.</p>
+              ) : (
+                <ul className="grid grid-cols-2 gap-4">
+                  {ownCards.map((card) => (
+                    <li key={card.id} className="flex flex-col gap-1.5">
+                      <CardView cardId={card.id} expanded />
+                    </li>
+                  ))}
+                </ul>
+              ))}
+
+            {tab === "tips" && (
+              <ul className="flex list-disc flex-col gap-2 pl-5 text-sm leading-relaxed text-zinc-200">
+                {guide.tips.map((tip) => (
+                  <li key={tip}>{tip}</li>
                 ))}
               </ul>
-            ))}
-
-          {tab === "tips" && (
-            <ul className="flex list-disc flex-col gap-2 pl-5 text-sm leading-relaxed text-zinc-200">
-              {guide.tips.map((tip) => (
-                <li key={tip}>{tip}</li>
-              ))}
-            </ul>
-          )}
+            )}
+          </div>
         </section>
       </div>
     </MenuPage>

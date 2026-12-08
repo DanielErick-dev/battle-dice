@@ -7,6 +7,7 @@ export const seraphiel = {
   model: model("seraphiel"),
   fallenModel: model("seraphielFallen"),
   ability: "seraphielBlessing",
+  fallenAbility: "hellsDrag",
   playable: true,
   shieldColor: "#fde68a",
   wings: "seraph",

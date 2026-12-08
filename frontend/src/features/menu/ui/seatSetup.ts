@@ -1,3 +1,5 @@
+import { matchHref, roomHref } from "@/features/match/model/savedMatch";
+
 /** Seats (0-based) the computer takes when everyone plays on one screen: all but the first. */
 export function soloBots(seatCount: number): number[] {
   return Array.from({ length: Math.max(0, seatCount - 1) }, (_, index) => index + 1);
@@ -27,14 +29,8 @@ export interface SetupLink {
   chargedAbilities: boolean;
 }
 
-/** Where "Start" goes: the TV room (/mesa) in party mode, otherwise the match; bots travel 1-based. */
+/** Where "Start" goes: the TV room (/mesa) in party mode, otherwise the match. */
 export function setupHref({ party, boardId, mapId, seats, bots, hourglass, chargedAbilities }: SetupLink): string {
-  const botQuery = bots.length > 0 ? `&bots=${bots.map((seat) => seat + 1).join(",")}` : "";
-  const setupQuery =
-    `tabuleiro=${encodeURIComponent(boardId)}&mapa=${encodeURIComponent(mapId)}` +
-    `&jogadores=${encodeURIComponent(seats.join(","))}` +
-    (chargedAbilities ? "&carregadas=1" : "");
-  return party
-    ? `/mesa?${setupQuery}${botQuery}`
-    : `/partida?${setupQuery}${hourglass ? "" : "&ampulheta=0"}${botQuery}`;
+  const setup = { boardId, mapId, characters: seats, bots };
+  return party ? roomHref(setup, chargedAbilities) : matchHref({ ...setup, hourglass }, { chargedAbilities });
 }

@@ -1,7 +1,7 @@
 import { inHeaven } from "@/game/domain/board/blessings";
 import type { Board, Player } from "@/game/domain/types";
 import type { MatchStore } from "../../model/matchStore";
-import { cardsLeftThisTurn, type MatchView, type ViewerControls } from "../../model/matchView";
+import { cardTable, cardsLeftThisTurn, type MatchView, type ViewerControls } from "../../model/matchView";
 import { CardHand } from "../cards/CardHand";
 import { AbilityMeter } from "../hud/AbilityMeter";
 import { BlessingBadges } from "../hud/BlessingBadges";
@@ -44,18 +44,7 @@ export function HandColumn({
         <div className="pointer-events-auto max-sm:mt-20">
           <CardHand
             key={player.id}
-            table={{
-              board,
-              blackFlames: view.blackFlames,
-              winter: view.winter,
-              destroyedTraps: view.destroyedTraps,
-              pinnedTraps: view.pinnedTraps,
-              enchantedTiles: view.enchantedTiles,
-              scarletFlames: view.scarletFlames,
-              players: view.players,
-              elementals: view.elementals,
-              floodedTiles: view.floodedTiles,
-            }}
+            table={cardTable(view, board)}
             player={player}
             // Who each card can be aimed at (see cardTargets); a protected one turns it away.
             players={view.players}

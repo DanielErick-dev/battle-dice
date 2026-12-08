@@ -7,7 +7,13 @@ import type { Board } from "@/game/domain/types";
 import { cn } from "@/lib/utils";
 import { characterFor, playerColor } from "@/features/characters";
 import type { MatchStore } from "@/features/match/model/matchStore";
-import { activePlayerOf, cardsLeftThisTurn, viewerControls, type MatchView } from "@/features/match/model/matchView";
+import {
+  activePlayerOf,
+  cardTable,
+  cardsLeftThisTurn,
+  viewerControls,
+  type MatchView,
+} from "@/features/match/model/matchView";
 import { EnergyMeter } from "@/features/match/ui/cards/EnergyMeter";
 import { AbilityMeter } from "@/features/match/ui/hud/AbilityMeter";
 import { BlessingBadges } from "@/features/match/ui/hud/BlessingBadges";
@@ -165,18 +171,7 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
         {view.winnerId === null && (
           <PhoneHand
             key={me.id}
-            table={{
-              board,
-              blackFlames: view.blackFlames,
-              winter: view.winter,
-              destroyedTraps: view.destroyedTraps,
-              pinnedTraps: view.pinnedTraps,
-              enchantedTiles: view.enchantedTiles,
-              scarletFlames: view.scarletFlames,
-              players: view.players,
-              elementals: view.elementals,
-              floodedTiles: view.floodedTiles,
-            }}
+            table={cardTable(view, board)}
             player={me}
             players={view.players}
             canPlay={controls.canPlayCard}

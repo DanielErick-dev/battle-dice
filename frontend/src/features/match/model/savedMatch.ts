@@ -59,15 +59,39 @@ export function sameSetup(a: MatchSetup, b: MatchSetup): boolean {
   );
 }
 
-/** The match page's address for a setup, as the setup screen builds it; `resume` picks the saved match up. */
-export function matchHref(setup: MatchSetup, resume = false): string {
-  const query = [
+export interface LinkOptions {
+  /** Pick the saved match up instead of dealing a new one. */
+  resume?: boolean;
+  /** Dev-only switch: abilities start charged. */
+  chargedAbilities?: boolean;
+}
+
+/** Setup fields both the match page and the TV room read; bots travel 1-based. */
+function setupQuery(setup: Omit<MatchSetup, "hourglass">, chargedAbilities = false): string[] {
+  return [
     `tabuleiro=${encodeURIComponent(setup.boardId)}`,
     `mapa=${encodeURIComponent(setup.mapId)}`,
     `jogadores=${encodeURIComponent(setup.characters.join(","))}`,
+    ...(chargedAbilities ? ["carregadas=1"] : []),
+  ];
+}
+
+function botQuery(bots: readonly number[]): string[] {
+  return bots.length > 0 ? [`bots=${bots.map((index) => index + 1).join(",")}`] : [];
+}
+
+/** The match page's address for a setup. */
+export function matchHref(setup: MatchSetup, { resume = false, chargedAbilities = false }: LinkOptions = {}): string {
+  const query = [
+    ...setupQuery(setup, chargedAbilities),
     ...(setup.hourglass ? [] : ["ampulheta=0"]),
-    ...(setup.bots.length > 0 ? [`bots=${setup.bots.map((index) => index + 1).join(",")}`] : []),
+    ...botQuery(setup.bots),
     ...(resume ? ["retomar=1"] : []),
   ];
   return `/partida?${query.join("&")}`;
+}
+
+/** The TV room's address: it has no hourglass, the phones keep the time. */
+export function roomHref(setup: Omit<MatchSetup, "hourglass">, chargedAbilities = false): string {
+  return `/mesa?${[...setupQuery(setup, chargedAbilities), ...botQuery(setup.bots)].join("&")}`;
 }

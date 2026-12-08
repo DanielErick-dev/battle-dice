@@ -28,7 +28,7 @@ export function HomeScreen() {
   useEffect(() => {
     const saved = loadSavedMatch();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage only exists after hydration
-    setResumeHref(saved ? matchHref(saved.setup, true) : null);
+    setResumeHref(saved ? matchHref(saved.setup, { resume: true }) : null);
   }, []);
 
   return (

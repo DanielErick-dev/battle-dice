@@ -46,6 +46,8 @@ export interface CharacterDefinition {
   /** Rigged, animated GLB (see CharacterClip). */
   model: string;
   ability: AbilityId;
+  /** Ability of a second form the character can turn into mid-match; the codex shows both. */
+  fallenAbility?: AbilityId;
   /** Can be picked; the others show on the picker as coming soon (being remade). */
   playable: boolean;
   /** Blades of light appear in their hands during the intro (their modelled swords can't move). */

@@ -46,7 +46,7 @@ describe("the saved match", () => {
   });
 
   it("builds the match page's address", () => {
-    expect(matchHref(SETUP, true)).toBe(
+    expect(matchHref(SETUP, { resume: true })).toBe(
       "/partida?tabuleiro=classic&mapa=island&jogadores=fairy%2Ckage&bots=2&retomar=1",
     );
     expect(matchHref({ ...SETUP, bots: [], hourglass: false })).toBe(
