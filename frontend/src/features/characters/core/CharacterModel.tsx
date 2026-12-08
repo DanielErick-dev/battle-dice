@@ -19,6 +19,7 @@ import type { CharacterClip, ClipLengths } from "..";
 import { CHARACTER_CLIPS, CLIP_PLAYBACK, clipToPlay, crossfadeSeconds, shownSeconds } from "./clipPlayback";
 import { ClipBlend } from "./clipBlend";
 import { prepareFigure } from "./figureMaterials";
+import { enableKtx2 } from "@/features/shared/three/ktx2";
 
 interface CharacterModelProps {
   url: string;
@@ -181,5 +182,6 @@ function modelHeight(source: Object3D): number {
 
 /** Starts downloading a model before it's needed (e.g. as a match opens). */
 export function preloadCharacterModel(url: string): void {
+  enableKtx2();
   useGLTF.preload(url);
 }

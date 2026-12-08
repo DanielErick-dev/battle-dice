@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import type { BufferGeometry, Mesh, MeshStandardMaterial, Object3D } from "three";
 import { floatCopy } from "./floatCopy";
 import { disposeFields, useSharedDerived } from "./sharedDerived";
+import { enableKtx2 } from "@/features/shared/three/ktx2";
 
 /** Static models built from Meshy exports by scripts/props/build-props.mjs. */
 export const PROPS = {
@@ -132,6 +133,7 @@ export type PropId = keyof typeof PROPS;
 export const PROP_HEIGHT = 1.9;
 
 export function preloadProps(ids: PropId[]): void {
+  enableKtx2();
   for (const id of ids) useGLTF.preload(PROPS[id]);
 }
 

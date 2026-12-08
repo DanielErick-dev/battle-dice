@@ -9,6 +9,7 @@ import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, meshopt, prune, resample, simplify, textureCompress, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
+import { encodeKtx2 } from "../props/ktx2.mjs";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { CHARACTER_MODELS, OPTIONAL_CLIPS, REQUIRED_CLIPS, SHARED_CLIPS } from "./manifest.mjs";
 
@@ -130,6 +131,7 @@ async function buildCharacter(model, output) {
     prune(),
     meshopt({ encoder: MeshoptEncoder, level: "medium" }),
   );
+  await encodeKtx2(document, output);
   await io.write(output, document);
 }
 

@@ -9,6 +9,7 @@ import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { compactPrimitive, dedup, meshopt, prune, simplify, textureCompress, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
+import { encodeKtx2 } from "./ktx2.mjs";
 
 const OUTPUT_DIR = path.resolve(fileURLToPath(import.meta.url), "../../../public/models/props");
 const TEXTURE_SIZE = 512;
@@ -272,6 +273,7 @@ for (const [
   // Same layout as the source: one folder per character (props/<codeId>/<name>.glb).
   const output = path.join(OUTPUT_DIR, out ?? file.replace("/props/", "/"));
   await mkdir(path.dirname(output), { recursive: true });
+  await encodeKtx2(document, output);
   await io.write(output, document);
   const { size } = await stat(output);
   console.log(`${id}: ${(size / 1024).toFixed(0)} KB → ${path.relative(process.cwd(), output)}`);

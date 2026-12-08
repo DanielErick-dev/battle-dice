@@ -73,7 +73,7 @@ Medição de referência (Daniel, 22/11, degrau 0, RTX 3050): 40 FPS, 281 desenh
 - [x] Partida baixa ~7,7 MB de props de personagens que não estão na partida; os bichos da ilha baixam também nos outros mapas.
 - [x] Duas texturas emissivas 2048² quase vazias (cidadela, círculo ritual): ~42 MB de memória de vídeo à toa.
 - [x] Geometria pesada: cadeiras 16–30 mil → ~7 mil (as com muita costura de UV ficam em 13–29 mil), torii 110 mil → 55 mil, conferidos lado a lado sem diferença visível. A coroa do caído (46 mil) e a cidadela (79 mil) ficam: o simplificador normal para nas costuras e o "sloppy" embaralha o UV da coroa (as folhas prateadas somem).
-- [ ] Texturas KTX2 (corta 4–8× a memória de vídeo): **precisa do Daniel**: o conversor (`toktx`, do KTX-Software da Khronos) não está no apt e instalar pede senha de sudo; depois, cada ponto que carrega GLB precisa registrar o `KTX2Loader` (um wrapper do `useGLTF`).
+- [x] Texturas KTX2 (corta 4–8× a memória de vídeo): feito em 07/12 sem `toktx` (pacote `ktx2-encoder` no Node), todos os GLBs; detalhes em `otimizacao.md`.
 - O pipeline de GLB já é bom: meshopt, malhas quantizadas, webp, nada acima de 2048, nenhum asset sem uso.
 - JS da partida: ~890 KB gzip.
 

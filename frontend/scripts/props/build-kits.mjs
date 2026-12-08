@@ -9,6 +9,7 @@ import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, mergeDocuments, meshopt, prune, textureCompress, unpartition, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
 import sharp from "sharp";
+import { encodeKtx2 } from "./ktx2.mjs";
 
 const OUTPUT_DIR = path.resolve(fileURLToPath(import.meta.url), "../../../public/models/island");
 
@@ -254,6 +255,7 @@ for (const [id, pack] of Object.entries(PACKS)) {
     meshopt({ encoder: MeshoptEncoder, level: "medium" }),
   );
   const output = path.join(OUTPUT_DIR, `${id}.glb`);
+  await encodeKtx2(target, output);
   await io.write(output, target);
   const { size } = await stat(output);
   console.log(

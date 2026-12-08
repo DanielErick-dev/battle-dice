@@ -17,6 +17,7 @@ import { SCENERY, type Scenery } from "./scenery";
 import { StageShake } from "./StageShake";
 import { Turntable, useDragTurn } from "./Turntable";
 import { reportNanGeometry } from "@/features/shared/three/nanGeometryReport";
+import { Ktx2Support } from "@/features/shared/three/ktx2";
 
 reportNanGeometry();
 
@@ -96,6 +97,7 @@ export function CharacterStage({ characterId, className }: { characterId: Charac
             gl.localClippingEnabled = true;
           }}
         >
+          <Ktx2Support />
           <StageLights dim={dim} color={color} level={lights} />
           <Suspense fallback={null}>
             <Turntable angleRef={turn.angle} draggingRef={turn.dragging}>
