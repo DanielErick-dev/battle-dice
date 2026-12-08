@@ -33,11 +33,13 @@ export function MatchSetupScreen() {
   /** Party mode: the TV opens a room and each player joins from a phone (/mesa draws the room code). */
   const [party, setParty] = useState(false);
   /** Seats (0-based) the computer plays; in party mode the TV plays them. Playing alone, everyone but you starts as one. */
-  const [bots, setBots] = useState<readonly number[]>(() => soloBots(seats.length));
+  // Null until edited: seeded from the stored seats, which only arrive after hydration.
+  const [chosenBots, setBots] = useState<readonly number[] | null>(null);
+  const bots = chosenBots ?? soloBots(seats.length);
   const switchParty = (next: boolean) => {
     setParty(next);
     // At the TV the seats are phones; on one screen, the computer fills them.
-    setBots(next ? [] : soloBots(seats.length));
+    setBots(next ? [] : null);
   };
   const botSeats = seatedBots(bots, seats.length);
   const startHref = setupHref({
