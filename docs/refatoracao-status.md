@@ -51,17 +51,17 @@ Linhas = código da própria pasta (sem subpastas e sem testes), contadas em 29/
 | Pasta | Status | Linhas | Feito | Falta |
 |---|---|---|---|---|
 | `features/menu/` (raiz) | ✅ | 0 | README. Não importa mais `match`: tabuleiros, mapas, áudio, texto das habilidades e relógio do turno vieram para `features/shared/` (07/11). | |
-| `features/menu/stage/` | 🟡 | 839 | | Revisar. |
+| `features/menu/stage/` | ✅ | 987 | Revisada em 07/12: `Presentation` 337 → 241, o que vai preso aos ossos (adereços e efeitos da intro) foi para `FigureAttachments.tsx` junto com o `WhileHovering`. `RisingMotes` usa o `radialDisc` de `characters/shared/softDisc` em vez de pintar o próprio; `WindGusts` libera a GPU com `useDisposables`; conta morta na quantidade de partículas removida. | A agenda da intro em `Presentation` (`onClipLengths`, ~65 linhas de `setTimeout`) poderia virar uma lista pura com teste; não mexida porque a ordem dos tempos é delicada e pede teste visual. |
 | `features/menu/stage/scenery/` | ✅ | 9404 | Habitats carregados sob demanda com `React.lazy` (06/12). Kit em `kit/` (texturas, geometria, chão, movimento, peças prontas, com testes). Em 01/11 cada habitat virou uma pasta: componente principal + `textures.ts` + `layout.ts` + um arquivo por peça. A arte da partida entra só por `kit/matchAssets.ts`. | `WitchHollow.tsx` ainda com 355 linhas (uma cena grande num JSX só). |
-| `features/menu/ui/` | ⬜ | 549 | | Revisar. |
-| `features/menu/audio/` | ⬜ | 85 | | Revisar. |
+| `features/menu/ui/` | 🟡 | 549 | Revisada em 07/12: contas dos assentos e o link de "Começar" saíram da `MatchSetupScreen` para `seatSetup.ts`, com teste (o link sai igual, letra por letra). Classes repetidas viraram `optionClass` (`BoardAndMapPicker`) e `SECONDARY_LINK` (`HomeScreen`). Comentário da tela que estava preso na constante errada. | Bug anotado, sem mexer (muda a tela): abrindo `/jogar` direto (recarregar), os bots começam vazios, porque o `useState` lê os assentos antes da hidratação (só um jogador); vindo do menu funciona. `MatchSetupScreen` e `matchHref` (`match/model/savedMatch.ts`) montam o mesmo link cada um do seu jeito: juntar quando `match/` estiver livre. Os dois `Toggle` (configurações e nova partida) são visuais diferentes: não juntar sem teste visual. |
+| `features/menu/audio/` | ✅ | 90 | Revisada em 07/12: nada a mudar (o motor aguenta o remonte do modo dev). | |
 | `features/settings/` | ✅ | 98 | Revisada em 07/11. Não importa mais `match` (07/11). | |
 | `features/shared/collections/` | ✅ | 17 | Criada em 11/11, ao ligar `noUncheckedIndexedAccess` no frontend todo: `itemAt`, `cycle` e `pick`, com teste; junto veio `three/uniform.ts`. | |
 | `features/party/` (`tv/`, `controller/`) | ⬜ | | Modo festa (11/2026): TV hospeda a sala, celular é o controle. | Revisar. |
-| `features/codex/` | ⬜ | | Tela Personagens (`/personagens`). | Revisar. |
+| `features/codex/` | 🟡 | 181 | Tela Personagens (`/personagens`). Revisada em 07/12: nada a mudar sem mexer na tela. | A forma caída do Seraphiel está escrita no componente (`seraphielBlessing` → `hellsDrag`); poderia vir da ficha. As abas têm `role="tab"` sem `tabpanel`/`aria-controls` (acessibilidade, não aparece na tela). |
 | `features/shared/three/` | ✅ | | Peças 3D comuns, com testes: `Sparkles` (protege a divisão por zero do drei), `looseBounds`, `glslNoise`, `wetness`. | |
 | `components/ui/` | ✅ | | `badge` e `card` sem uso apagados (07/11). | |
-| `app/` | 🟡 | ~150 | Páginas de erro, 404 e sem WebGL (06/12, `shared/ui/NoticeScreen.tsx`). `/partida?retomar=1` continua a partida salva. | Revisar o resto das rotas. |
+| `app/` | ✅ | ~160 | Páginas de erro, 404 e sem WebGL (06/12, `shared/ui/NoticeScreen.tsx`). `/partida?retomar=1` continua a partida salva. Em 07/12 as rotas foram revisadas: a leitura de `bots=2,3`, repetida em `/partida` e `/mesa`, virou `botSeats.ts`, com teste. | |
 | `lib/` | ✅ | 49 | Revisada em 07/11. | |
 
 ## Scripts e assets

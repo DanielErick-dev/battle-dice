@@ -6,6 +6,7 @@ import { ClientTvScreen } from "@/features/party/tv/ClientTvScreen";
 import { newRoomCode, parseRoomCode } from "@/features/shared/party/roomCode";
 import { boardPresetFor } from "@/features/shared/presets/boards";
 import { mapPresetFor } from "@/features/shared/presets/maps";
+import { parseBotSeats } from "../botSeats";
 import { lanOrigin } from "./lanOrigin";
 
 export const metadata: Metadata = { title: "Modo festa · Battle Dice" };
@@ -36,10 +37,7 @@ export default async function TvPage({ searchParams }: TvPageProps) {
   // A test switch: ignored in a production build.
   const chargedAbilities = carregadas === "1" && process.env.NODE_ENV !== "production";
   // `bots=2,3`: seats the TV plays (1-based, as on the setup screen); they can still be changed in the lobby.
-  const botSeats = bots
-    .split(",")
-    .map((seatNumber) => Number(seatNumber) - 1)
-    .filter((index) => Number.isInteger(index) && index >= 0 && index < characters.length);
+  const botSeats = parseBotSeats(bots, characters.length);
 
   return (
     <ClientTvScreen

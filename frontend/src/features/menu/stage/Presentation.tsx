@@ -1,8 +1,7 @@
 "use client";
 
-import { ConvergenceAura, ConvergenceEyes } from "@/features/characters/tenzai/ElementalVfx";
 import { useFrame } from "@react-three/fiber";
-import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { Vector3, type Group } from "three";
 import {
   CHARACTERS,
@@ -12,34 +11,18 @@ import {
   type ClipLengths,
 } from "@/features/characters";
 import { CharacterModel } from "@/features/characters/core/CharacterModel";
-import { HeldVial } from "@/features/characters/alchemist/HeldVial";
 import { PourStream } from "@/features/characters/alchemist/PourStream";
 import { SmokeCloud } from "@/features/characters/alchemist/SmokeCloud";
-import { Wings } from "@/features/characters/accessories/Wings";
-import { HeadCrown } from "@/features/characters/accessories/HeadCrown";
-import { FrostWand } from "@/features/characters/fairy/FrostWand";
-import { BodyFlames } from "@/features/characters/akane/BodyFlames";
-import { ClothFire } from "@/features/characters/akane/ClothFire";
-import { ChairIntro, SnapFlare } from "@/features/characters/akane/ChairIntro";
-import { BackBow } from "@/features/characters/archer/BackBow";
+import { ChairIntro } from "@/features/characters/akane/ChairIntro";
 import { PlantedHoe } from "@/features/characters/vinicius/HeldHoe";
-import { JusticeSword } from "@/features/characters/themis/JusticeSword";
-import { ThemisIntro } from "@/features/characters/themis/ThemisIntro";
-import { BodyEnergy } from "@/features/characters/alva/BodyEnergy";
-import { EnergyBlades } from "@/features/characters/zarek/EnergyBlades";
-import { ArcherIntro } from "@/features/characters/archer/ArcherIntro";
-import { BoneRise } from "@/features/characters/necromancer/BoneRise";
-import { FrostSlam } from "@/features/characters/bjorn/FrostSlam";
 import { DESCENT_SECONDS, HeavenDescent, descentHeight } from "@/features/characters/seraphiel/HeavenDescent";
-import { ScribeIntro } from "@/features/characters/scribe/ScribeIntro";
-import { JesterCards } from "@/features/characters/jester/JesterCards";
-import { LimbLightning } from "@/features/characters/monk/LimbLightning";
+import { ConvergenceAura } from "@/features/characters/tenzai/ElementalVfx";
 import { levitationLift, stepLevitation } from "@/features/characters/witch/levitation";
 import { LevitationAura } from "@/features/characters/witch/LevitationAura";
 import { LevitationBurst } from "@/features/characters/witch/LevitationBurst";
-import { WitchStaff } from "@/features/characters/witch/WitchStaff";
 import { useAge } from "@/features/shared/three/useAge";
 import type { StageSounds } from "../audio/stageSounds";
+import { FigureAttachments, WhileHovering } from "./FigureAttachments";
 import { FIGURE_HEIGHT, FLOOR_Y } from "./layout";
 import { GUSTS, gustAt, wingStroke } from "./seraphielEntrance";
 import { WindGusts, type WingTips } from "./WindGusts";
@@ -237,101 +220,22 @@ export function Presentation({
             introSpeed={character.introSpeed}
           >
             {(figure) => (
-              <>
-                {character.energyBlades && <EnergyBlades figure={figure} color={character.color} active={inIntro} />}
-                {character.levitates && <WitchStaff figure={figure} color={character.color} active={hovering} />}
-                {character.meditates && (
-                  <WhileHovering hovering={hovering}>
-                    <ConvergenceEyes figure={figure} />
-                  </WhileHovering>
-                )}
-                {character.introCards && (
-                  <JesterCards
-                    figure={figure}
-                    size={FIGURE_HEIGHT}
-                    color={character.color}
-                    beats={character.introCards}
-                    active={inIntro}
-                  />
-                )}
-                {character.introArrows && (
-                  <ArcherIntro
-                    figure={figure}
-                    size={FIGURE_HEIGHT}
-                    color={character.color}
-                    beats={character.introArrows}
-                    active={inIntro}
-                  />
-                )}
-                {character.introSeals && (
-                  <ScribeIntro figure={figure} size={FIGURE_HEIGHT} beats={character.introSeals} active={inIntro} />
-                )}
-                {character.introBones && (
-                  <BoneRise figure={figure} size={FIGURE_HEIGHT} beats={character.introBones} active={inIntro} />
-                )}
-                {character.introFrost && (
-                  <FrostSlam figure={figure} size={FIGURE_HEIGHT} beats={character.introFrost} active={inIntro} />
-                )}
-                {character.limbLightning && (
-                  <LimbLightning
-                    figure={figure}
-                    size={FIGURE_HEIGHT}
-                    color={character.color}
-                    active={inIntro}
-                    strikeSeconds={
-                      character.introStrikeSeconds === undefined
-                        ? undefined
-                        : character.introStrikeSeconds / (character.introSpeed ?? 1)
-                    }
-                  />
-                )}
-                {character.wand && (
-                  <FrostWand
-                    figure={figure}
-                    active={inIntro}
-                    hand={character.introWand?.hand}
-                    flourish={character.introWand}
-                  />
-                )}
-                {character.wings && (
-                  <Wings figure={figure} wings={character.wings} stroke={stroke} tips={entrance ? tips : undefined} />
-                )}
-                {character.crown && <HeadCrown figure={figure} crown={character.crown} />}
-                {character.bodyEnergy && (
-                  <BodyEnergy figure={figure} color="#5fd8ff" delaySeconds={character.bodyEnergy.delaySeconds} />
-                )}
-                {/* His fire lights at the snap of his fingers in his intro. */}
-                {character.handFlame && <BodyFlames figure={figure} igniteAt={character.introChair?.snapSeconds} />}
-                {character.handFlame && <ClothFire figure={figure} igniteAt={character.introChair?.snapSeconds} />}
-                {character.introChair && <SnapFlare figure={figure} snapSeconds={character.introChair.snapSeconds} />}
-                {/* Slung on her back as in the match, folded away while her intro's bow is out. */}
-                {character.bow && <BackBow figure={figure} cast={null} seated={inIntro} />}
-                {character.holdsSword && <JusticeSword figure={figure} away={swordAway} />}
-                {character.introSword && (
-                  <ThemisIntro
-                    figure={figure}
-                    size={FIGURE_HEIGHT}
-                    beats={character.introSword}
-                    speed={character.introSpeed}
-                  />
-                )}
-                {character.handProp === "vial" && (
-                  <HeldVial figure={figure} color={character.color} active={propOut} tilt={tilt} mouth={mouth} />
-                )}
-              </>
+              <FigureAttachments
+                figure={figure}
+                character={character}
+                inIntro={inIntro}
+                hovering={hovering}
+                stroke={stroke}
+                tips={entrance ? tips : undefined}
+                swordAway={swordAway}
+                propOut={propOut}
+                tilt={tilt}
+                mouth={mouth}
+              />
             )}
           </CharacterModel>
         </group>
       </group>
     </group>
   );
-}
-
-/** Shows its children only once the figure floats (Tenzai's Convergence on the stage). */
-function WhileHovering({ hovering, children }: { hovering: RefObject<boolean>; children: ReactNode }) {
-  const [shown, setShown] = useState(false);
-  useFrame(() => {
-    if (hovering.current !== shown) setShown(hovering.current);
-  });
-  return shown ? children : null;
 }

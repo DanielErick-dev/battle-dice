@@ -11,12 +11,13 @@ import { LazyCharacterStage as CharacterStage } from "../stage/LazyCharacterStag
 import { BoardAndMapPicker } from "./BoardAndMapPicker";
 import { CharacterGrid } from "./CharacterGrid";
 import { MenuPage } from "./MenuShell";
+import { botsWithoutSeat, seatedBots, setupHref, soloBots, toggleBot } from "./seatSetup";
 import { ColorDot, Toggle } from "./SetupControls";
 
-/** Before a match: mode, map, local players (repeats allowed) and their characters, test mode; all remembered. */
 /** The test switches (abilities charged from the start) only show while developing. */
 const TEST_MODE = process.env.NODE_ENV !== "production";
 
+/** Before a match: mode, map, local players (repeats allowed) and their characters, test mode; all remembered. */
 export function MatchSetupScreen() {
   const boardId = usePreference(preferences.board);
   const mapId = usePreference(preferences.map);
@@ -32,21 +33,22 @@ export function MatchSetupScreen() {
   /** Party mode: the TV opens a room and each player joins from a phone (/mesa draws the room code). */
   const [party, setParty] = useState(false);
   /** Seats (0-based) the computer plays; in party mode the TV plays them. Playing alone, everyone but you starts as one. */
-  const [bots, setBots] = useState<readonly number[]>(() => seats.slice(1).map((_, index) => index + 1));
+  const [bots, setBots] = useState<readonly number[]>(() => soloBots(seats.length));
   const switchParty = (next: boolean) => {
     setParty(next);
     // At the TV the seats are phones; on one screen, the computer fills them.
-    setBots(next ? [] : seats.slice(1).map((_, index) => index + 1));
+    setBots(next ? [] : soloBots(seats.length));
   };
-  const botSeats = bots.filter((index) => index < seats.length);
-  const botQuery = botSeats.length > 0 ? `&bots=${botSeats.map((index) => index + 1).join(",")}` : "";
-  const setupQuery =
-    `tabuleiro=${encodeURIComponent(boardId)}&mapa=${encodeURIComponent(mapId)}` +
-    `&jogadores=${encodeURIComponent(seats.join(","))}` +
-    (TEST_MODE && chargedAbilities ? "&carregadas=1" : "");
-  const matchHref = party
-    ? `/mesa?${setupQuery}${botQuery}`
-    : `/partida?${setupQuery}${hourglass ? "" : "&ampulheta=0"}${botQuery}`;
+  const botSeats = seatedBots(bots, seats.length);
+  const startHref = setupHref({
+    party,
+    boardId,
+    mapId,
+    seats,
+    bots: botSeats,
+    hourglass,
+    chargedAbilities: TEST_MODE && chargedAbilities,
+  });
 
   return (
     <MenuPage title="Nova partida" subtitle="Escolha o modo, os jogadores e os personagens." wide>
@@ -94,11 +96,7 @@ export function MatchSetupScreen() {
                         ? "O computador joga: clique para um humano"
                         : "Deixar o computador jogar"
                     }
-                    onClick={() =>
-                      setBots(
-                        botSeats.includes(index) ? botSeats.filter((other) => other !== index) : [...botSeats, index],
-                      )
-                    }
+                    onClick={() => setBots(toggleBot(botSeats, index))}
                     className={cn(
                       "mr-1 grid h-7 place-items-center rounded-lg px-2 text-[10px] font-black tracking-wider uppercase",
                       botSeats.includes(index)
@@ -115,9 +113,7 @@ export function MatchSetupScreen() {
                       title="Remover jogador"
                       onClick={() => {
                         setSeats(seats.filter((_, other) => other !== index));
-                        setBots(
-                          botSeats.flatMap((other) => (other === index ? [] : [other > index ? other - 1 : other])),
-                        );
+                        setBots(botsWithoutSeat(botSeats, index));
                         if (index <= seat) setPicking(Math.max(0, seat - 1));
                       }}
                       className="mr-1 grid size-7 place-items-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white"
@@ -208,7 +204,7 @@ export function MatchSetupScreen() {
 
         <div className="flex justify-end xl:col-start-2">
           <Link
-            href={matchHref}
+            href={startHref}
             className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-orange-600 px-10 text-lg font-black tracking-wider uppercase shadow-[0_10px_40px_rgba(234,88,12,0.45)] transition hover:bg-orange-500 active:scale-[0.98] sm:w-auto"
           >
             {party ? <Tv className="size-5" /> : <Play className="size-5 fill-current" />}
