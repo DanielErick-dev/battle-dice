@@ -1,7 +1,4 @@
-/**
- * Pip layout per die value, as cells of a 3×3 grid read left to right, top to bottom
- * (0 = top-left, 4 = centre, 8 = bottom-right). Shared by the HUD die and the 3D die.
- */
+/** Pips per die value as cells of a 3×3 grid read row by row (0 top-left, 4 centre); HUD and 3D die share it. */
 export const PIPS: Readonly<Record<number, readonly number[]>> = {
   1: [4],
   2: [0, 8],

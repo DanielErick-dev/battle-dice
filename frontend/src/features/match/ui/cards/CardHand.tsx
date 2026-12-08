@@ -4,19 +4,20 @@ import { isBlackedOut } from "@/game/domain/characters/alva/systems";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { CardTable } from "@/game/domain/cards/blocker";
 import type { CardChoice } from "@/game/domain/cards/choice";
-import { CARD_CATALOG, type CardId } from "@/game/domain/cards/catalog";
-import { HAND_LIMIT, SACRIFICE_ENERGY } from "@/game/domain/cards/hand";
-import { FUSION_COPIES, fusibleInHand } from "@/game/domain/cards/fusion";
+import type { CardId } from "@/game/domain/cards/catalog";
+import { fusibleInHand } from "@/game/domain/cards/fusion";
 import type { CardInstance, Player } from "@/game/domain/types";
 import { cn } from "@/lib/utils";
 import { CardAction } from "./CardAction";
 import { cardBlockReason, cardTargetsFor, exchangeElements } from "./cardBlockReason";
 import { CardMarks } from "./CardMarks";
 import { CardView } from "./CardView";
-import { CorruptedCard, corruptedSlots } from "./CorruptedCard";
-import { CARD_TEXT, cardText } from "./cardText";
+import { CorruptedCard } from "./CorruptedCard";
+import { cardText } from "./cardText";
+import { HandOffers } from "./HandOffers";
 import { HandPickers, type PendingCard } from "./HandPickers";
 import { HandStatus } from "./HandStatus";
+import { canSacrificeEnergy, corruptedSlots, handOverlap, missingPick, needsChoiceToPlay } from "./handRules";
 
 interface CardHandProps {
   /** The board and what covers its tiles (a portal under black fire or ice is no portal). */
@@ -54,11 +55,7 @@ export function CardHand({
   onBreakScroll = null,
   status,
 }: CardHandProps) {
-  const canSacrifice =
-    onSacrifice !== null &&
-    player.energy >= SACRIFICE_ENERGY &&
-    player.hand.length < HAND_LIMIT &&
-    player.deck.length + player.discard.length > 0;
+  const canSacrifice = canSacrificeEnergy(player);
   const fusible = onFuse ? fusibleInHand(player.hand) : [];
   const [selectedUid, setSelectedUid] = useState<string | null>(null);
   /** The card under the pointer: it opens up to its full text, larger, pushing the ones below down. */
@@ -87,19 +84,19 @@ export function CardHand({
 
   const play = (card: CardInstance, choice: CardChoice = {}) => {
     setSelectedUid(null);
-    if (CARD_CATALOG[card.cardId].blessingPicks && !choice.blessings) {
+    const missing = missingPick(card.cardId, choice);
+    if (missing === "blessings") {
       setBlessing(card);
       return;
     }
     setBlessing(null);
-    const clauses = CARD_CATALOG[card.cardId].clauses;
-    if (clauses && !choice.clauses) {
+    if (missing === "clauses") {
       setClausing({ card, targetId: choice.targetId });
       return;
     }
     setClausing(null);
     // Burning others to play it: the cards to burn are picked first, on the same screen as an overfull hand's discard.
-    if (CARD_CATALOG[card.cardId].sacrifices && !choice.sacrificeUids) {
+    if (missing === "sacrifices") {
       setBurning({ card, targetId: choice.targetId });
       return;
     }
@@ -112,8 +109,7 @@ export function CardHand({
       setSelectedUid(card.uid);
       return;
     }
-    const { needsValue, targetsOpponent } = CARD_CATALOG[card.cardId];
-    if (blockedReason(card) || needsValue || targetsOpponent || card.cardId === "elementalExchange") return;
+    if (blockedReason(card) || needsChoiceToPlay(card.cardId)) return;
     play(card);
   };
 
@@ -121,15 +117,7 @@ export function CardHand({
   // Unidade Alva's Corrupted Cards show in the hand among the real ones, and count towards its overlap.
   const slots = corruptedSlots(player.hand.length, player.corrupted);
   const shown = player.hand.length + player.corrupted;
-  // A fuller hand overlaps more so a full hand (eight) still fits on screen.
-  const overlap =
-    shown > 6
-      ? "-mt-28 sm:-mt-[9.6rem]"
-      : shown > 4
-        ? "-mt-24 sm:-mt-[8.5rem]"
-        : shown > 3
-          ? "-mt-24 sm:-mt-32"
-          : "-mt-16 sm:-mt-20";
+  const overlap = handOverlap(shown);
   const corruptedAt = (after: number) =>
     slots.flatMap((slot, index) =>
       slot === after
@@ -152,35 +140,12 @@ export function CardHand({
         canPlay={canPlay}
       />
 
-      {canSacrifice && (
-        <button
-          type="button"
-          onClick={() => onSacrifice?.()}
-          title={`Gaste ${SACRIFICE_ENERGY} de energia para comprar uma carta do seu baralho.`}
-          className="hud-panel px-3 py-1.5 text-[10px] font-black tracking-wider text-amber-200 uppercase transition hover:brightness-125 active:scale-95"
-        >
-          Sacrificar {SACRIFICE_ENERGY} de energia → 1 carta
-        </button>
-      )}
-
-      {player.hand.length === 0 && (
-        <p className="hud-panel max-w-40 px-3 py-2 text-right text-[11px] text-zinc-400">
-          Pare numa casa <span className="font-bold text-amber-300">Carta</span> para comprar.
-        </p>
-      )}
-
-      {/* Three of a kind: they can fuse into one far stronger card, free and on top of the turn's card. */}
-      {fusible.map((cardId) => (
-        <button
-          key={cardId}
-          type="button"
-          onClick={() => onFuse?.(cardId)}
-          title={`${FUSION_COPIES} ${CARD_TEXT[cardId].name} viram 1 ${cardText(cardId, true).name}: ${cardText(cardId, true).description}`}
-          className="animate-in fade-in slide-in-from-right-4 rounded-xl bg-gradient-to-r from-amber-500 via-orange-600 to-fuchsia-600 px-3 py-2 text-[11px] font-black tracking-wider text-white uppercase shadow-[0_0_16px_rgba(249,115,22,0.6)] transition hover:brightness-110 active:scale-95"
-        >
-          Fundir {FUSION_COPIES}× {CARD_TEXT[cardId].name} → {cardText(cardId, true).name}
-        </button>
-      ))}
+      <HandOffers
+        onSacrifice={canSacrifice ? onSacrifice : null}
+        emptyHand={player.hand.length === 0}
+        fusible={fusible}
+        onFuse={onFuse}
+      />
 
       <HandPickers
         hand={player.hand}

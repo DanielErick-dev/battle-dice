@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { isBlackedOut } from "@/game/domain/characters/alva/systems";
 import type { Player } from "@/game/domain/types";
-import { cn } from "@/lib/utils";
 import { cardText } from "../cards/cardText";
 
 interface CorruptedTrayProps {
@@ -47,9 +46,7 @@ export function CorruptedTray({ player, canAct, onPurge }: CorruptedTrayProps) {
                 <button
                   type="button"
                   onClick={() => purge(card.uid)}
-                  className={cn(
-                    "max-w-32 truncate rounded-md bg-zinc-800 px-1.5 py-0.5 text-[10px] font-bold text-zinc-100 ring-1 ring-lime-400/30 transition hover:bg-zinc-700",
-                  )}
+                  className="max-w-32 truncate rounded-md bg-zinc-800 px-1.5 py-0.5 text-[10px] font-bold text-zinc-100 ring-1 ring-lime-400/30 transition hover:bg-zinc-700"
                 >
                   {cardText(card.cardId, card.fused).name}
                 </button>

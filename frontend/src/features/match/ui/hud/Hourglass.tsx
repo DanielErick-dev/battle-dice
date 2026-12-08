@@ -8,10 +8,7 @@ import { TURN_SECONDS } from "@/features/shared/config";
 /** Under this the sand runs red. */
 const HURRY_SECONDS = 10;
 
-/**
- * Seconds left of the turn `turnKey`, counting down only while `running` (the player thinking: nothing animating,
- * no prompt, not paused); `onTimeout` fires once when it runs out.
- */
+/** Seconds left of turn `turnKey`, ticking only while the player is thinking (`running`); times out once. */
 export function useHourglass({
   enabled,
   running,
