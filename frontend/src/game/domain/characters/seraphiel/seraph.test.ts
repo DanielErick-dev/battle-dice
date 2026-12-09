@@ -61,9 +61,7 @@ describe("Seraphiel in heaven", () => {
     });
     expect(state.pendingGrace).toBeNull();
     // Still in heaven: it waits there, untouched, until he leaves.
-    expect(playerOf(state, "hero").blessings).toEqual([
-      { kind: "halo", turnsLeft: BLESSING_TURNS, fresh: true },
-    ]);
+    expect(playerOf(state, "hero").blessings).toEqual([{ kind: "halo", turnsLeft: BLESSING_TURNS, fresh: true }]);
   });
 
   it("picks any of heaven's relics on a relic tile", () => {

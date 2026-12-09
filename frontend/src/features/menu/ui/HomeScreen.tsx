@@ -50,7 +50,7 @@ export function HomeScreen() {
           <nav aria-label="Menu principal" className="flex w-full max-w-sm flex-col gap-3">
             <Link
               href="/jogar"
-              className="group flex h-14 items-center justify-center gap-3 rounded-2xl bg-orange-600 text-lg font-black tracking-wider uppercase shadow-[0_10px_40px_rgba(234,88,12,0.45)] transition hover:bg-orange-500 active:scale-[0.98]"
+              className="group flex h-14 items-center justify-center gap-3 rounded-2xl bg-orange-700 text-lg font-black tracking-wider uppercase shadow-[0_10px_40px_rgba(234,88,12,0.45)] transition hover:bg-orange-600 active:scale-[0.98]"
             >
               <Play className="size-5 fill-current transition-transform group-hover:scale-110" />
               Jogar

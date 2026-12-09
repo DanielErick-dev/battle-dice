@@ -87,7 +87,7 @@ export function SettingsScreen() {
                 onClick={() => preferences.effectsQuality.set(option.value)}
                 className={cn(
                   "rounded-lg px-4 py-2 text-sm font-bold tracking-wider uppercase transition",
-                  quality === option.value ? "bg-orange-600 text-white" : "text-zinc-400 hover:text-white",
+                  quality === option.value ? "bg-orange-700 text-white" : "text-zinc-400 hover:text-white",
                 )}
               >
                 {option.label}
@@ -168,7 +168,7 @@ function Toggle({ label, hint, checked, disabled = false, onChange }: ToggleProp
         onClick={() => onChange(!checked)}
         className={cn(
           "relative h-7 w-12 shrink-0 rounded-full transition-colors",
-          checked ? "bg-orange-600" : "bg-white/15",
+          checked ? "bg-orange-700" : "bg-white/15",
         )}
       >
         <span

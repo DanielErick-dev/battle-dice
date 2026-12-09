@@ -32,7 +32,7 @@ export function CardAction({
 }: CardActionProps) {
   const definition = CARD_CATALOG[card.cardId];
   const button =
-    "rounded-lg bg-orange-600 px-3 py-2 text-xs font-black tracking-wider text-white uppercase transition hover:bg-orange-500 active:scale-95";
+    "rounded-lg bg-orange-700 px-3 py-2 text-xs font-black tracking-wider text-white uppercase transition hover:bg-orange-600 active:scale-95";
 
   return (
     <div className="hud-panel animate-in fade-in slide-in-from-right-4 absolute top-6 right-full z-30 mr-3 flex w-52 flex-col gap-2 p-3 duration-200">

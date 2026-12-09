@@ -160,7 +160,7 @@ export function TvLobby({ code, seats, roster, lanOrigin, onStart, onToggleCompu
               type="button"
               onClick={onStart}
               disabled={!ready}
-              className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-orange-600 px-10 text-lg font-black tracking-wider uppercase shadow-[0_10px_40px_rgba(234,88,12,0.45)] transition enabled:hover:bg-orange-500 enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-orange-700 px-10 text-lg font-black tracking-wider uppercase shadow-[0_10px_40px_rgba(234,88,12,0.45)] transition enabled:hover:bg-orange-600 enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Play className="size-5 fill-current" />
               Começar

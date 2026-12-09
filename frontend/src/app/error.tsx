@@ -22,7 +22,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
         <button
           type="button"
           onClick={reset}
-          className="rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-bold tracking-wide uppercase transition-colors hover:bg-orange-500"
+          className="rounded-xl bg-orange-700 px-5 py-2.5 text-sm font-bold tracking-wide uppercase transition-colors hover:bg-orange-600"
         >
           Tentar de novo
         </button>

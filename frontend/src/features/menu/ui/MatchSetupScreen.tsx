@@ -207,7 +207,7 @@ export function MatchSetupScreen() {
         <div className="flex justify-end xl:col-start-2">
           <Link
             href={startHref}
-            className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-orange-600 px-10 text-lg font-black tracking-wider uppercase shadow-[0_10px_40px_rgba(234,88,12,0.45)] transition hover:bg-orange-500 active:scale-[0.98] sm:w-auto"
+            className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-orange-700 px-10 text-lg font-black tracking-wider uppercase shadow-[0_10px_40px_rgba(234,88,12,0.45)] transition hover:bg-orange-600 active:scale-[0.98] sm:w-auto"
           >
             {party ? <Tv className="size-5" /> : <Play className="size-5 fill-current" />}
             {party ? "Abrir a sala" : "Começar partida"}

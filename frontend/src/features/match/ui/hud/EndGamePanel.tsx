@@ -143,4 +143,4 @@ export function EndGamePanel({ stats, players, winnerId, colorOf, onRestart, onR
 const SECONDARY =
   "rounded-xl bg-white/5 px-4 py-2 text-xs font-black tracking-wider text-zinc-200 uppercase ring-1 ring-white/10 transition hover:bg-white/10";
 const PRIMARY =
-  "rounded-xl bg-orange-600 px-4 py-2 text-xs font-black tracking-wider text-white uppercase transition hover:bg-orange-500";
+  "rounded-xl bg-orange-700 px-4 py-2 text-xs font-black tracking-wider text-white uppercase transition hover:bg-orange-600";

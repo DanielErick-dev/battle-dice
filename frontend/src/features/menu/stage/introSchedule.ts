@@ -1,0 +1,65 @@
+import type { CharacterDefinition } from "@/features/characters";
+
+/** Without an intro, a levitating character stands a moment before rising, so the lift reads. */
+export const RISE_DELAY_MS = 600;
+// Intro pour (CharacterDefinition.introPourSeconds): tip, pour, and the drops' fall to the floor.
+const POUR_TIP_MS = 300;
+const POUR_MS = 1000;
+const POUR_DROP_MS = 550;
+/** Share of a meditating figure's intro after which it starts to levitate. */
+const MEDITATE_RISE_AT = 0.7;
+
+export type IntroCue =
+  | "introEnd"
+  | "showcase"
+  | "meditateRise"
+  | "frostImpact"
+  | "voice"
+  | "swordPlant"
+  | "swordCatch"
+  | "tip"
+  | "pour"
+  | "smoke"
+  | "pourEnd";
+
+export interface IntroBeat {
+  at: number;
+  cue: IntroCue;
+}
+
+type IntroBeats = Pick<
+  CharacterDefinition,
+  "introFrost" | "introPourSeconds" | "introSword" | "introVoice" | "introSpeed" | "meditates"
+>;
+
+/** When each intro beat fires (ms after the clips load), in the order they're scheduled: same-time beats keep it. */
+export function introSchedule(character: IntroBeats, introSeconds: number, floats: boolean): IntroBeat[] {
+  const introMs = introSeconds * 1000;
+  const speed = character.introSpeed ?? 1;
+  // Straight on from the intro (it hands over before its end, see shownSeconds): a held last pose looks frozen.
+  const beats: IntroBeat[] = [
+    { at: introMs, cue: "introEnd" },
+    { at: introMs > 0 ? introMs : floats ? RISE_DELAY_MS : 0, cue: "showcase" },
+  ];
+  if (introMs <= 0) return beats;
+  // Tenzai's intro ends crouched: he starts rising into his floating lotus before it's over, on his own.
+  if (character.meditates) beats.push({ at: introMs * MEDITATE_RISE_AT, cue: "meditateRise" });
+  if (character.introFrost) beats.push({ at: character.introFrost.impactSeconds * 1000, cue: "frostImpact" });
+  if (character.introVoice) beats.push({ at: (character.introVoice.seconds / speed) * 1000, cue: "voice" });
+  if (character.introSword) {
+    beats.push(
+      { at: (character.introSword.plantSeconds / speed) * 1000, cue: "swordPlant" },
+      { at: (character.introSword.catchSeconds / speed) * 1000, cue: "swordCatch" },
+    );
+  }
+  const pourAt = (character.introPourSeconds ?? Infinity) * 1000;
+  if (pourAt < introMs) {
+    beats.push(
+      { at: pourAt, cue: "tip" },
+      { at: pourAt + POUR_TIP_MS, cue: "pour" },
+      { at: pourAt + POUR_TIP_MS + POUR_DROP_MS, cue: "smoke" },
+      { at: pourAt + POUR_TIP_MS + POUR_MS, cue: "pourEnd" },
+    );
+  }
+  return beats;
+}

@@ -121,7 +121,7 @@ export function PauseOverlay({
         <button
           type="button"
           onClick={onResume}
-          className="flex items-center gap-2 rounded-xl bg-orange-600 px-6 py-3 text-sm font-black tracking-wider text-white uppercase transition hover:bg-orange-500 active:scale-95"
+          className="flex items-center gap-2 rounded-xl bg-orange-700 px-6 py-3 text-sm font-black tracking-wider text-white uppercase transition hover:bg-orange-600 active:scale-95"
         >
           <Play className="size-4" /> Continuar
         </button>

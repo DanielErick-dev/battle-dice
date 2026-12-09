@@ -26,22 +26,14 @@ import { FigureAttachments, WhileHovering } from "./FigureAttachments";
 import { FIGURE_HEIGHT, FLOOR_Y } from "./layout";
 import { GUSTS, gustAt, wingStroke } from "./seraphielEntrance";
 import { WindGusts, type WingTips } from "./WindGusts";
+import { introSchedule, type IntroCue } from "./introSchedule";
 
 /** A levitating character's hover over the pedestal (on top of its float clip's own lift) and bob. */
 const HOVER_HEIGHT = 0.36;
 /** Tenzai floats much higher, from the very start of his intro. */
 const MEDITATE_HEIGHT = 0.95;
 const HOVER_BOB = 0.035;
-/** Without an intro, a levitating character stands a moment before rising, so the lift reads. */
-const RISE_DELAY_MS = 600;
-// Intro pour (CharacterDefinition.introPourSeconds): tip, pour, and the drops' fall to the floor.
-const POUR_TIP_MS = 300;
-const POUR_MS = 1000;
-const POUR_DROP_MS = 550;
 const TIP_RATE = 7;
-
-/** Share of a meditating figure's intro after which it starts to levitate. */
-const MEDITATE_RISE_AT = 0.7;
 
 /** The figure's intro once (when it has one), then its showcase loop; a levitating one rises off the pedestal. */
 export function Presentation({
@@ -58,10 +50,7 @@ export function Presentation({
   onIntro: (at: number | null) => void;
 }) {
   const character: CharacterDefinition = CHARACTERS[characterId];
-  const frost = character.introFrost;
   const showcase: CharacterClip = character.levitates || character.meditates ? "float" : "showcase";
-  const pourSeconds = character.introPourSeconds;
-  const sword = character.introSword;
   const introVoice = character.introVoice;
   const clip = useRef<CharacterClip>("intro");
   const hovering = useRef(false);
@@ -127,63 +116,38 @@ export function Presentation({
       const floats = showcase === "float";
       inIntro.current = introMs > 0;
       propOut.current = introMs > 0;
-      timers.current = [
-        window.setTimeout(() => {
+      swordAway.current = false;
+      const actions: Record<IntroCue, () => void> = {
+        introEnd: () => {
           inIntro.current = false;
           propOut.current = lengths.showcase !== undefined;
-        }, introMs),
-        window.setTimeout(
-          () => {
-            clip.current = showcase;
-            hovering.current = floats;
-            if (floats) setBurst(performance.now());
-          },
-          // Straight on from the intro (it hands over before its end, see shownSeconds): a held last pose looks frozen.
-          introMs > 0 ? introMs : floats ? RISE_DELAY_MS : 0,
-        ),
-      ];
-      // Tenzai's intro ends crouched: he starts rising into his floating lotus before it's over, on his own.
-      if (introMs > 0 && character.meditates)
-        timers.current.push(window.setTimeout(() => (hovering.current = true), introMs * MEDITATE_RISE_AT));
-      if (introMs > 0 && frost) timers.current.push(window.setTimeout(sounds.groundBreak, frost.impactSeconds * 1000));
-      swordAway.current = false;
-      if (introMs > 0 && introVoice)
-        timers.current.push(
-          window.setTimeout(
-            () => sounds.voice(introVoice.src),
-            (introVoice.seconds / (character.introSpeed ?? 1)) * 1000,
-          ),
-        );
-      if (introMs > 0 && sword) {
-        const speed = character.introSpeed ?? 1;
-        timers.current.push(
-          window.setTimeout(
-            () => {
-              swordAway.current = true;
-              sounds.groundBreak();
-            },
-            (sword.plantSeconds / speed) * 1000,
-          ),
-          window.setTimeout(() => (swordAway.current = false), (sword.catchSeconds / speed) * 1000),
-        );
-      }
-      const pourAt = (pourSeconds ?? Infinity) * 1000;
-      if (introMs > 0 && pourAt < introMs) {
-        timers.current.push(
-          window.setTimeout(() => (tipped.current = true), pourAt),
-          window.setTimeout(() => (pouring.current = true), pourAt + POUR_TIP_MS),
-          window.setTimeout(() => setSmoke(performance.now()), pourAt + POUR_TIP_MS + POUR_DROP_MS),
-          window.setTimeout(
-            () => {
-              pouring.current = false;
-              tipped.current = false;
-            },
-            pourAt + POUR_TIP_MS + POUR_MS,
-          ),
-        );
-      }
+        },
+        showcase: () => {
+          clip.current = showcase;
+          hovering.current = floats;
+          if (floats) setBurst(performance.now());
+        },
+        meditateRise: () => (hovering.current = true),
+        frostImpact: sounds.groundBreak,
+        voice: () => introVoice && sounds.voice(introVoice.src),
+        swordPlant: () => {
+          swordAway.current = true;
+          sounds.groundBreak();
+        },
+        swordCatch: () => (swordAway.current = false),
+        tip: () => (tipped.current = true),
+        pour: () => (pouring.current = true),
+        smoke: () => setSmoke(performance.now()),
+        pourEnd: () => {
+          pouring.current = false;
+          tipped.current = false;
+        },
+      };
+      timers.current = introSchedule(character, lengths.intro ?? 0, floats).map(({ at, cue }) =>
+        window.setTimeout(actions[cue], at),
+      );
     },
-    [showcase, pourSeconds, frost, sounds, sword, character.introSpeed, character.meditates, introVoice, onIntro],
+    [showcase, character, sounds, introVoice, onIntro],
   );
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
 
