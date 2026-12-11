@@ -10,12 +10,15 @@ export interface VoiceLine {
 
 /** Shouts timed against each cast clip; until a recording exists, a synthesized stand-in or nothing plays (see SynthSounds). */
 export const ABILITY_VOICES: Partial<Record<AbilityId, VoiceLine>> = {
-  // A roar, then "Indomável!", over the chest beats of Bjorn's cast.
-  untamed: { src: "/audio/voices/bjorn/bjorn-untamed.mp3", delay: 0 },
+  // A roar into "Indomável!" or "Nada me detém!", over the chest beats of Bjorn's cast.
+  untamed: { src: takes("bjorn/bjorn-untamed", 2), delay: 0.3 },
+  ocularAwakening: { src: takes("kage/kage-awaken", 3), delay: 0.3 },
   // One of Themis's two cold lines, as the giant scale fades in (verdictTimeline's appear).
   // One of the Fairy's lines as her snow settles on the traps ahead.
   fairyBloom: { src: takes("fairy/fairy-bloom", 3), delay: 0.3 },
   silentVerdict: { src: [1, 2].map((take) => `/audio/voices/themis/themis-verdict-${take}.mp3`), delay: 0.3 },
+  seraphielBlessing: { src: takes("seraphiel/seraphiel-blessing", 3), delay: 0.3 },
+  hellsDrag: { src: takes("seraphiel/seraphiel-drag", 2), delay: 0.2 },
 };
 
 /** Said as one of a character's own cards is cast. */
@@ -25,7 +28,27 @@ export const CARD_VOICES: Partial<Record<CardId, VoiceLine>> = {
   crystalWings: { src: "/audio/voices/fairy/fairy-card-crystalWings.mp3", delay: 0.2 },
   glacialHarvest: { src: "/audio/voices/fairy/fairy-card-glacialHarvest.mp3", delay: 0.2 },
   absoluteZero: { src: "/audio/voices/fairy/fairy-card-absoluteZero.mp3", delay: 0.2 },
+  ...cardLines("kage", ["bloodTear", "scarletMirage", "amaterasuBreeze", "susanooSword", "eternalEclipse"]),
+  ...cardLines("bjorn", ["scentOfBlood", "doubleImpact", "glacialPunch", "avalanche", "glacialHunt"]),
+  ...cardLines("seraphiel", [
+    "swiftPrayer",
+    "graceFlight",
+    "firmamentPortal",
+    "holyPillar",
+    "seraphJudgment",
+    "darkRite",
+    "celestialDesecration",
+    "abyssRift",
+    "ashAura",
+    "apocalypseFall",
+  ]),
 };
+
+/** Seraphiel's turning points: crowned on leaving heaven, and his fall into hell. */
+export const SERAPH_VOICES = {
+  crowned: { src: "/audio/voices/seraphiel/seraphiel-crowned.mp3", delay: 0.3 },
+  fell: { src: "/audio/voices/seraphiel/seraphiel-fell.mp3", delay: 0.2 },
+} as const satisfies Record<string, VoiceLine>;
 
 /** The Fairy's Eternal Winter: her line as it begins, and the ones for freezing a tile once it reigns. */
 export const WINTER_VOICES = {
@@ -38,6 +61,23 @@ export const SNOW_VOICES = {
   slide: { src: takes("fairy/fairy-slide", 3), delay: 0.15 },
   caught: { src: takes("fairy/fairy-caught", 2), delay: 0.3 },
 } as const satisfies Record<string, VoiceLine>;
+
+/** Kage Rubra over her black flame burning someone, and her Susanoo turning something away. */
+export const KAGE_VOICES = {
+  scorched: { src: "/audio/voices/kage/kage-scorched.mp3", delay: 0.3 },
+  repelled: { src: "/audio/voices/kage/kage-repelled.mp3", delay: 0.2 },
+} as const satisfies Record<string, VoiceLine>;
+
+/** Bjorn as he runs someone over. */
+export const BJORN_VOICES = {
+  trample: { src: takes("bjorn/bjorn-trample", 1), delay: 0.1 },
+} as const satisfies Record<string, VoiceLine>;
+
+function cardLines(character: string, cards: readonly CardId[]): Partial<Record<CardId, VoiceLine>> {
+  return Object.fromEntries(
+    cards.map((card) => [card, { src: `/audio/voices/${character}/${character}-card-${card}.mp3`, delay: 0.2 }]),
+  );
+}
 
 function takes(stem: string, count: number): string[] {
   return Array.from({ length: count }, (_, index) => `/audio/voices/${stem}-${index + 1}.mp3`);

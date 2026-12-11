@@ -10,7 +10,7 @@ import type { CardInstance } from "@/game/domain/core/state";
 import type { MatchView } from "../model/matchView";
 import type { TileEffectView } from "../model/matchView/effect";
 import type { MatchSounds } from "./soundEffects";
-import { CARD_VOICES, SNOW_VOICES, WINTER_VOICES } from "./voices";
+import { BJORN_VOICES, CARD_VOICES, KAGE_VOICES, SERAPH_VOICES, SNOW_VOICES, WINTER_VOICES } from "./voices";
 
 async function setup(rolls: number[], start = 1) {
   const game = createGame(CLASSIC_BOARD, [{ id: "p1", name: "Aria" }], { seed: 1 });
@@ -147,5 +147,28 @@ describe("recorded lines", () => {
     expect(lines).toEqual([]);
     show(landed("fairyBloom"));
     expect(lines).toEqual([SNOW_VOICES.slide]);
+  });
+
+  it("crowns Seraphiel aloud leaving heaven, and lets the fall speak for the infernal crown", async () => {
+    const { base, lines, show } = await voiced();
+    const crown = (kind: "seraphic" | "infernal"): MatchView => ({
+      ...base,
+      effect: { kind: "crown", playerId: base.players[0]!.id, from: 1, to: 1, crown: kind },
+    });
+    show(crown("infernal"));
+    expect(lines).toEqual([]);
+    show(crown("seraphic"));
+    expect(lines).toEqual([SERAPH_VOICES.crowned]);
+  });
+
+  it("lets Bjorn gloat over a trample and Kage over her black flame", async () => {
+    const { base, lines, show } = await voiced();
+    const at = (kind: TileEffectView["kind"]): MatchView => ({
+      ...base,
+      effect: { kind, playerId: base.players[0]!.id, from: 2, to: 2 },
+    });
+    show(at("trampled"));
+    show(at("flames"));
+    expect(lines).toEqual([BJORN_VOICES.trample, KAGE_VOICES.scorched]);
   });
 });

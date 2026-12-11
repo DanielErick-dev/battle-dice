@@ -12,4 +12,5 @@ export const kage = {
   stage: "burningShrine",
   shieldColor: "#ff4d2e",
   armourLook: "susanoo",
+  introVoice: { src: "/audio/voices/kage/kage-intro.mp3", seconds: 0.6 },
 } as const satisfies CharacterDefinition;

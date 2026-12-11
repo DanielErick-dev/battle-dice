@@ -17,5 +17,7 @@ export const seraphiel = {
   chair: "celestialThrone",
   fallenChair: "ashenThrone",
   descends: true,
+  // Just after he lands at the end of the descent (DESCENT_SECONDS 5.2).
+  introVoice: { src: "/audio/voices/seraphiel/seraphiel-intro.mp3", seconds: 5.4 },
   stage: "sanctuary",
 } as const satisfies CharacterDefinition;

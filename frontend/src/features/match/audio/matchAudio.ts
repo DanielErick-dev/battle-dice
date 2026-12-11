@@ -1,7 +1,7 @@
 import { DEFAULT_TIMINGS } from "@/features/shared/config";
 import type { MatchView, TileEffectKind, TileEffectView } from "../model/matchView";
 import type { MatchSounds } from "./soundEffects";
-import { CARD_VOICES, SNOW_VOICES, WINTER_VOICES } from "./voices";
+import { BJORN_VOICES, CARD_VOICES, KAGE_VOICES, SERAPH_VOICES, SNOW_VOICES, WINTER_VOICES } from "./voices";
 
 interface ViewSource {
   subscribe: (listener: () => void) => () => void;
@@ -52,11 +52,25 @@ const EFFECT_SOUNDS: Record<TileEffectKind, EffectSound> = {
   },
   levitated: (sounds) => sounds.shieldBlock(),
   cleansed: (sounds) => sounds.portal(),
-  trampled: (sounds) => sounds.shove(),
-  repelled: (sounds) => sounds.shove(),
+  trampled: (sounds, _effect, rate) => {
+    sounds.shove();
+    sounds.voice(BJORN_VOICES.trample, rate);
+  },
+  repelled: (sounds, _effect, rate) => {
+    sounds.shove();
+    sounds.voice(KAGE_VOICES.repelled, rate);
+  },
   timeBent: (sounds) => sounds.portal(),
-  fallen: (sounds) => sounds.fall(),
-  crown: (sounds, effect) => (effect.crown === "infernal" ? sounds.powerUp() : sounds.bonus()),
+  fallen: (sounds, _effect, rate) => {
+    sounds.fall();
+    sounds.voice(SERAPH_VOICES.fell, rate);
+  },
+  crown: (sounds, effect, rate) => {
+    // The infernal crown comes with the fall, whose line already plays.
+    if (effect.crown === "infernal") return sounds.powerUp();
+    sounds.bonus();
+    sounds.voice(SERAPH_VOICES.crowned, rate);
+  },
   heavenBarred: (sounds) => sounds.penalty(),
   dragged: (sounds) => sounds.realmGate("infernal"),
   // Reactive, so no abilityUsed carries her line: the verdict itself does.
@@ -103,7 +117,10 @@ const EFFECT_SOUNDS: Record<TileEffectKind, EffectSound> = {
     if (own) sounds.voice(SNOW_VOICES.slide, rate);
     else if ((effect.enchanted?.frozen ?? 0) > 0) sounds.voice(SNOW_VOICES.caught, rate);
   },
-  flames: (sounds) => sounds.trap(),
+  flames: (sounds, _effect, rate) => {
+    sounds.trap();
+    sounds.voice(KAGE_VOICES.scorched, rate);
+  },
   winter: (sounds, _effect, rate) => {
     sounds.boost();
     sounds.voice(WINTER_VOICES.began, rate);

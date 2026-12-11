@@ -220,7 +220,7 @@ export class SynthSounds implements MatchSounds {
     const line = ABILITY_VOICES[ability];
     if (!line) return;
     const delay = line.delay / rate;
-    // Until the recording is in, Bjorn roars all the same.
+    // If his recording fails to load, Bjorn still roars.
     void this.engine.playSample(voiceTake(line), "voice", delay).then((played) => {
       if (!played && ability === "untamed") this.roar(delay);
     });
