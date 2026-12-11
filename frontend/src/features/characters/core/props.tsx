@@ -162,7 +162,8 @@ export function useFittedProp(id: PropId): {
   const { geometry, material } = usePropMesh(id);
   // One fitted copy per model, shared by every tile and scattered copy using it, freed with the last of them.
   const fitted = useSharedDerived("fitted", geometry, fittedCopy, disposeFields);
-  return { ...fitted, material };
+  // Stable between renders: callers key their bent and merged geometry on it (see PathSlabs).
+  return useMemo(() => ({ ...fitted, material }), [fitted, material]);
 }
 
 function fittedCopy(geometry: BufferGeometry) {

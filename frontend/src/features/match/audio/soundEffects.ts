@@ -3,7 +3,9 @@ import type { CardId } from "@/game/domain/cards/catalog";
 import type { RealmKind } from "@/game/domain/types";
 import type { AudioEngine } from "@/features/shared/audio/audioEngine";
 import { playSfx, type Synth } from "@/features/shared/audio/synth";
-import { ABILITY_VOICES, voiceTake } from "./voices";
+import { ABILITY_VOICES, voiceTake, type VoiceLine } from "./voices";
+
+const REPEAT_GAP_MS = 2500;
 
 /** Sounds the match can play. Kept as an interface so tests and a future asset-based player can swap in. */
 export interface MatchSounds {
@@ -41,6 +43,8 @@ export interface MatchSounds {
   arrowVolley: (landsIn: number) => void;
   /** The character's shout as they use their ability, when they have one (see ABILITY_VOICES). */
   abilityVoice: (ability: AbilityId, rate?: number) => void;
+  /** Any other recorded line: a card's, a moment of a kit (see CARD_VOICES, WINTER_VOICES). */
+  voice: (line: VoiceLine, rate?: number) => void;
   /** A body slammed out of the way: a heavy thud and the whoosh of them flying off (a trample). */
   shove: () => void;
   /** Hell's Drag: the ground tearing open under someone and the pull downwards. */
@@ -220,6 +224,16 @@ export class SynthSounds implements MatchSounds {
     void this.engine.playSample(voiceTake(line), "voice", delay).then((played) => {
       if (!played && ability === "untamed") this.roar(delay);
     });
+  };
+
+  private readonly lastSaid = new Map<VoiceLine, number>();
+
+  voice = (line: VoiceLine, rate = 1): void => {
+    // A chain of snow slides lands every second or so: one line per chain, not one per landing.
+    const now = performance.now();
+    if (now - (this.lastSaid.get(line) ?? -Infinity) < REPEAT_GAP_MS) return;
+    this.lastSaid.set(line, now);
+    void this.engine.playSample(voiceTake(line), "voice", line.delay / rate);
   };
 
   hellGrasp = (): void =>

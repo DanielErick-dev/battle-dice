@@ -2,7 +2,7 @@
 
 import { PerformanceMonitor, Preload } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Vector3 } from "three";
 import { getTile } from "@/game/domain/board/board";
 import { withRifts } from "@/game/domain/characters/zarek/rifts";
@@ -44,6 +44,9 @@ import { SceneClock } from "./SceneClock";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
 reportNanGeometry();
+
+/** Grace after warmup before slow frames step the quality down: late texture uploads still land in this window. */
+const JUDGE_AFTER_MS = 5000;
 
 interface BoardSceneProps {
   board: Board;
@@ -139,6 +142,18 @@ export default function BoardScene({
 
   // Slow frames (a hot laptop GPU, a weak phone) step the rendering down a rung at a time; room to spare steps it back.
   const [step, setStep] = useState(() => firstStep(quality));
+  // Loading, warmup and the first frames after it crawl by nature: judged then, the match starts on the cheapest rung.
+  const [warmed, setWarmed] = useState(false);
+  const [judging, setJudging] = useState(false);
+  const onWarmed = useCallback(() => {
+    setWarmed(true);
+    onReady();
+  }, [onReady]);
+  useEffect(() => {
+    if (!warmed) return;
+    const timer = setTimeout(() => setJudging(true), JUDGE_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [warmed]);
   const rung = QUALITY_STEPS[Math.max(step, firstStep(quality))] ?? QUALITY_STEPS[0]!;
   const sparse = quality === "low" || rung.sparseScenery;
   const reducedMotion = useReducedMotion();
@@ -238,14 +253,16 @@ export default function BoardScene({
           </RealmAtmosphere>
         </AmongTreesContext>
         <Preload all />
-        <SceneWarmup models={models} onReady={onReady} />
+        <SceneWarmup models={models} onReady={onWarmed} />
       </Suspense>
-      <PerformanceMonitor
-        onDecline={() => setStep((current) => stepQuality(current, 1, quality))}
-        onIncline={() => setStep((current) => stepQuality(current, -1, quality))}
-        // Past this many changes back and forth it settles where it is, so the look doesn't keep shifting.
-        flipflops={6}
-      />
+      {judging && (
+        <PerformanceMonitor
+          onDecline={() => setStep((current) => stepQuality(current, 1, quality))}
+          onIncline={() => setStep((current) => stepQuality(current, -1, quality))}
+          // Past this many changes back and forth it settles where it is, so the look doesn't keep shifting.
+          flipflops={6}
+        />
+      )}
       <PostEffects step={rung} scale={scale} />
       <PerfMeter quality={`degrau ${step} de ${QUALITY_STEPS.length - 1}`} />
     </Canvas>

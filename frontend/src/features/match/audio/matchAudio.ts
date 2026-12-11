@@ -1,6 +1,7 @@
 import { DEFAULT_TIMINGS } from "@/features/shared/config";
 import type { MatchView, TileEffectKind, TileEffectView } from "../model/matchView";
 import type { MatchSounds } from "./soundEffects";
+import { CARD_VOICES, SNOW_VOICES, WINTER_VOICES } from "./voices";
 
 interface ViewSource {
   subscribe: (listener: () => void) => () => void;
@@ -20,7 +21,9 @@ export function connectMatchAudio(source: ViewSource, sounds: MatchSounds): () =
   });
 }
 
-const EFFECT_SOUNDS: Record<TileEffectKind, (sounds: MatchSounds, effect: TileEffectView, rate: number) => void> = {
+type EffectSound = (sounds: MatchSounds, effect: TileEffectView, rate: number, view: MatchView) => void;
+
+const EFFECT_SOUNDS: Record<TileEffectKind, EffectSound> = {
   portal: (sounds) => sounds.portal(),
   trap: (sounds) => sounds.trap(),
   hiddenTrap: (sounds) => sounds.trap(),
@@ -41,9 +44,11 @@ const EFFECT_SOUNDS: Record<TileEffectKind, (sounds: MatchSounds, effect: TileEf
   blessing: (sounds) => sounds.bonus(),
   teleport: (sounds) => sounds.portal(),
   abilityReady: (sounds) => sounds.bonus(),
-  abilityUsed: (sounds, effect, rate) => {
+  abilityUsed: (sounds, effect, rate, view) => {
     sounds.powerUp();
-    if (effect.ability) sounds.abilityVoice(effect.ability.id, rate);
+    // Once her Eternal Winter reigns, the Fairy's ability freezes a tile instead of snowing: its own lines.
+    if (effect.ability?.id === "fairyBloom" && view.winter) sounds.voice(WINTER_VOICES.freeze, rate);
+    else if (effect.ability) sounds.abilityVoice(effect.ability.id, rate);
   },
   levitated: (sounds) => sounds.shieldBlock(),
   cleansed: (sounds) => sounds.portal(),
@@ -88,9 +93,21 @@ const EFFECT_SOUNDS: Record<TileEffectKind, (sounds: MatchSounds, effect: TileEf
   // Breaking one's own seal (alone on the board) pays out; anyone else's strikes.
   seal: (sounds, effect) => (effect.seal?.owner === effect.playerId ? sounds.bonus() : sounds.trap()),
   // The fairy's own enchanted tile carries her on; anyone else's traps them in the snow.
-  enchanted: (sounds, effect) => (effect.enchanted?.owner === effect.playerId ? sounds.boost() : sounds.penalty()),
+  enchanted: (sounds, effect, rate, view) => {
+    const own = effect.enchanted?.owner === effect.playerId;
+    if (own) sounds.boost();
+    else sounds.penalty();
+    // Only the Fairy's own snow speaks: not the violet snow Zarek took from her.
+    const owner = view.players.find((player) => player.id === effect.enchanted?.owner);
+    if (owner?.ability !== "fairyBloom") return;
+    if (own) sounds.voice(SNOW_VOICES.slide, rate);
+    else if ((effect.enchanted?.frozen ?? 0) > 0) sounds.voice(SNOW_VOICES.caught, rate);
+  },
   flames: (sounds) => sounds.trap(),
-  winter: (sounds) => sounds.boost(),
+  winter: (sounds, _effect, rate) => {
+    sounds.boost();
+    sounds.voice(WINTER_VOICES.began, rate);
+  },
   armour: (sounds) => sounds.shieldBlock(),
   specter: (sounds) => sounds.penalty(),
   elementBent: (sounds) => sounds.powerUp(),
@@ -182,8 +199,12 @@ function playTransition(previous: MatchView, next: MatchView, sounds: MatchSound
   if (next.fx.drag && next.fx.drag.id !== previous.fx.drag?.id) sounds.hellGrasp();
   if (next.fx.volley && next.fx.volley.id !== previous.fx.volley?.id)
     sounds.arrowVolley(DEFAULT_TIMINGS.arrowVolleyMs / 1000 / rate);
-  if (next.effect && next.effect !== previous.effect) EFFECT_SOUNDS[next.effect.kind](sounds, next.effect, rate);
-  if (next.fx.cast && next.fx.cast.id !== previous.fx.cast?.id) sounds.cardCast(next.fx.cast.card.cardId, rate);
+  if (next.effect && next.effect !== previous.effect) EFFECT_SOUNDS[next.effect.kind](sounds, next.effect, rate, next);
+  if (next.fx.cast && next.fx.cast.id !== previous.fx.cast?.id) {
+    sounds.cardCast(next.fx.cast.card.cardId, rate);
+    const line = CARD_VOICES[next.fx.cast.card.cardId];
+    if (line) sounds.voice(line, rate);
+  }
   if (next.fx.drawing && next.fx.drawing.id !== previous.fx.drawing?.id) sounds.cardFlip();
   if (next.lastDrawnUid !== null && next.lastDrawnUid !== previous.lastDrawnUid) sounds.cardDraw();
 

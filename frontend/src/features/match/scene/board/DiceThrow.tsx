@@ -26,16 +26,19 @@ interface DicePalette {
   glow: Color;
 }
 
+/** Ivory below pure white: under the day sun a whiter body crosses the bloom threshold and its halo swallows the pips. */
+const IVORY = "#cfc7b6";
+
 /** Ivory reads on the night sea and lava; over bright celestial clouds it turns lapis so it doesn't wash out. */
 const PALETTES: Readonly<Record<"mortal" | RealmKind, DicePalette>> = {
   mortal: {
-    body: "#f5f1e8",
+    body: IVORY,
     pip: "#18181b",
     ace: "#c1121f",
     glow: new Color(0, 0, 0),
   },
   infernal: {
-    body: "#f5f1e8",
+    body: IVORY,
     pip: "#18181b",
     ace: "#c1121f",
     glow: new Color(0, 0, 0),
@@ -138,7 +141,7 @@ export function DiceThrow({ roll, landing, onImpact, realm }: DiceThrowProps) {
   return (
     <group ref={group} visible={false}>
       <RoundedBox args={[SIZE, SIZE, SIZE]} radius={0.09} smoothness={4} castShadow>
-        <meshStandardMaterial color={palette.body} roughness={0.35} metalness={0.05} />
+        <meshStandardMaterial color={palette.body} roughness={0.6} metalness={0} />
       </RoundedBox>
       {PIP_MESHES.map(({ key, position, rotation, red }) => (
         <mesh key={key} position={position} rotation={rotation}>

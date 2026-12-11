@@ -45,12 +45,13 @@ export function WinterIce({
 }) {
   const snow = useSnowTexture();
   const assets = useMemo(() => {
+    // Same toned-down white as the Fairy's snow (see EnchantedTileMark), so the ice field doesn't bloom out.
     const snowMaterial = new MeshStandardMaterial({
-      color: "#f4fbff",
+      color: "#c9d4de",
       map: snow,
       roughness: 0.95,
       emissive: "#9fd8ff",
-      emissiveIntensity: 0.12,
+      emissiveIntensity: 0.03,
     });
     return {
       drift: new SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2),
@@ -59,11 +60,11 @@ export function WinterIce({
       frost: new CylinderGeometry(TILE_PITCH * 0.75, TILE_PITCH * 0.75, 0.03, 24),
       snowMaterial,
       frostMaterial: new MeshStandardMaterial({
-        color: "#dff1ff",
+        color: "#bfd3e2",
         map: snow,
         roughness: 0.6,
         emissive: "#7cc8ff",
-        emissiveIntensity: 0.1,
+        emissiveIntensity: 0.04,
       }),
       crystalMaterial: new MeshStandardMaterial({
         color: "#e0fbff",

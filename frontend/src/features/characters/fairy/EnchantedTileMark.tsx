@@ -16,7 +16,8 @@ const TILE_TOP = TILE_HEIGHT / 2;
 
 /** The fairy's fresh white snow, or the violet snow of the Void when Zarek has taken it over. */
 const LOOKS = {
-  fairy: { slab: "#f4fbff", drift: "#f8fdff", shine: "#9fd8ff", crystal: "#e0fbff", dust: "#e0f7ff" },
+  // Below pure white and barely self-lit: brighter, the day sun pushes it past the bloom threshold and its texture is lost.
+  fairy: { slab: "#c9d4de", drift: "#d0dae3", shine: "#9fd8ff", crystal: "#e0fbff", dust: "#e0f7ff" },
   void: { slab: "#c7b2f2", drift: "#cdb9f5", shine: "#6d28d9", crystal: "#d9c8ff", dust: "#b794ff" },
 } as const;
 
@@ -61,7 +62,7 @@ export function EnchantedTileMark({
           map={snow}
           roughness={0.95}
           emissive={tint.shine}
-          emissiveIntensity={look === "void" ? 0.25 : 0.12}
+          emissiveIntensity={look === "void" ? 0.25 : 0.03}
         />
       </mesh>
       {DRIFTS.map(({ x, z, radius }) => (
@@ -78,7 +79,7 @@ export function EnchantedTileMark({
             map={snow}
             roughness={0.9}
             emissive={tint.shine}
-            emissiveIntensity={look === "void" ? 0.2 : 0.1}
+            emissiveIntensity={look === "void" ? 0.2 : 0.03}
           />
         </mesh>
       ))}

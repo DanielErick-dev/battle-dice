@@ -5,7 +5,12 @@ import { loadedDice } from "@/game/domain/testing";
 import { createGame } from "@/game/domain/core/engine";
 import { MatchStore } from "../model/matchStore";
 import { connectMatchAudio } from "./matchAudio";
+import type { AbilityId } from "@/game/domain/abilities/ability";
+import type { CardInstance } from "@/game/domain/core/state";
+import type { MatchView } from "../model/matchView";
+import type { TileEffectView } from "../model/matchView/effect";
 import type { MatchSounds } from "./soundEffects";
+import { CARD_VOICES, SNOW_VOICES, WINTER_VOICES } from "./voices";
 
 async function setup(rolls: number[], start = 1) {
   const game = createGame(CLASSIC_BOARD, [{ id: "p1", name: "Aria" }], { seed: 1 });
@@ -35,6 +40,7 @@ async function setup(rolls: number[], start = 1) {
     electricRush: record("electricRush"),
     arrowVolley: record("arrowVolley"),
     abilityVoice: record("abilityVoice"),
+    voice: record("voice"),
     shove: record("shove"),
     hellGrasp: record("hellGrasp"),
     fall: record("fall"),
@@ -76,5 +82,70 @@ describe("connectMatchAudio", () => {
     win.store.rollDice();
     vi.runAllTimers();
     expect(win.played.at(-1)).toBe("win");
+  });
+});
+
+describe("recorded lines", () => {
+  async function voiced() {
+    const { store } = await setup([1]);
+    const base = store.getSnapshot()!;
+    const lines: { src: string | readonly string[] }[] = [];
+    const sounds = new Proxy({} as MatchSounds, {
+      get: (_target, name) =>
+        name === "voice" ? (line: { src: string | readonly string[] }) => void lines.push(line) : () => undefined,
+    });
+    let view: MatchView = base;
+    const listeners = new Set<() => void>();
+    connectMatchAudio(
+      {
+        subscribe: (listener) => (listeners.add(listener), () => listeners.delete(listener)),
+        getSnapshot: () => view,
+      },
+      sounds,
+    );
+    const show = (next: MatchView) => {
+      view = next;
+      listeners.forEach((listener) => listener());
+    };
+    return { base, lines, show };
+  }
+  const bloom = (base: MatchView): TileEffectView => ({
+    kind: "abilityUsed",
+    playerId: base.players[0]!.id,
+    from: 1,
+    to: 1,
+    ability: { id: "fairyBloom" },
+  });
+
+  it("gives the Fairy her freezing lines once her Eternal Winter reigns", async () => {
+    const { base, lines, show } = await voiced();
+    show({ ...base, effect: bloom(base) });
+    expect(lines).toEqual([]);
+
+    show({ ...base, winter: { owner: base.players[0]!.id, frontier: 1, iced: [] }, effect: bloom(base) });
+    expect(lines).toEqual([WINTER_VOICES.freeze]);
+  });
+
+  it("says a card's line as it is cast", async () => {
+    const { base, lines, show } = await voiced();
+    const card = { uid: "c1", cardId: "absoluteZero" } as CardInstance;
+    show({
+      ...base,
+      fx: { ...base.fx, cast: { id: 1, playerId: base.players[0]!.id, card, targetId: null, value: null } },
+    });
+    expect(lines).toEqual([CARD_VOICES.absoluteZero]);
+  });
+  it("cheers as the Fairy rides her own snow, and only her snow speaks", async () => {
+    const { base, lines, show } = await voiced();
+    const fairy = base.players[0]!;
+    const landed = (ability: AbilityId): MatchView => ({
+      ...base,
+      players: [{ ...fairy, ability }],
+      effect: { kind: "enchanted", playerId: fairy.id, from: 3, to: 3, enchanted: { owner: fairy.id, frozen: 0 } },
+    });
+    show(landed("theVoid"));
+    expect(lines).toEqual([]);
+    show(landed("fairyBloom"));
+    expect(lines).toEqual([SNOW_VOICES.slide]);
   });
 });
