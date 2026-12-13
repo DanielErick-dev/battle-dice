@@ -1,5 +1,6 @@
 import { inHeaven } from "@/game/domain/board/blessings";
 import type { Board, Player } from "@/game/domain/types";
+import type { CardChoice } from "@/game/domain/cards/choice";
 import type { MatchStore } from "../../model/matchStore";
 import { cardTable, cardsLeftThisTurn, type MatchView, type ViewerControls } from "../../model/matchView";
 import { CardHand } from "../cards/CardHand";
@@ -24,6 +25,8 @@ interface HandColumnProps {
   onReleaseVoidItem: (release: number, doubled: boolean) => void;
   onUseStolen: (slot: number, fuse: boolean) => void;
   onFlood: () => void;
+  /** The Grand Ball, its other picks made: its dance is picked on the board. */
+  onDance: (cardUid: string, choice: CardChoice) => void;
 }
 
 /** The hand and its meters, in a column on the right. */
@@ -37,6 +40,7 @@ export function HandColumn({
   onReleaseVoidItem,
   onUseStolen,
   onFlood,
+  onDance,
 }: HandColumnProps) {
   return (
     <div className="absolute top-4 right-4 flex flex-col items-end gap-4 sm:top-6 sm:right-6">
@@ -52,6 +56,7 @@ export function HandColumn({
             cardsLeft={cardsLeftThisTurn(view)}
             lastDrawnUid={view.lastDrawnUid}
             onPlay={store.playCard}
+            onDance={onDance}
             onFuse={controls.canRoll ? store.fuseCards : null}
             onSacrifice={controls.canRoll ? store.sacrificeEnergy : null}
             onBreakScroll={controls.canRoll ? store.breakScroll : null}
@@ -62,6 +67,7 @@ export function HandColumn({
                   inUse={controls.ownsTurn && view.abilityInUse !== null && view.abilityInUse === player.ability}
                   onActivate={onActivateAbility}
                   canActivate={controls.canActivateAbility}
+                  reach={{ board, players: view.players }}
                 />
                 <VoidHold player={player} canAct={controls.canRoll} onRelease={onReleaseVoidItem} />
                 <StolenFaces player={player} canAct={controls.canRoll} onUse={onUseStolen} />

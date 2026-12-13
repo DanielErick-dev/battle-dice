@@ -21,6 +21,7 @@ import { levitationLift, stepLevitation } from "@/features/characters/witch/levi
 import { LevitationAura } from "@/features/characters/witch/LevitationAura";
 import { LevitationBurst } from "@/features/characters/witch/LevitationBurst";
 import { useAge } from "@/features/shared/three/useAge";
+import type { SamplePlayback } from "@/features/shared/audio/audioEngine";
 import type { StageSounds } from "../audio/stageSounds";
 import { FigureAttachments, WhileHovering } from "./FigureAttachments";
 import { FIGURE_HEIGHT, FLOOR_Y } from "./layout";
@@ -102,17 +103,41 @@ export function Presentation({
       Math.sin(state.clock.elapsedTime * 1.6) * HOVER_BOB * lift;
   });
   const inIntro = useRef(false);
+  /** When the intro started and how long it plays (seconds), for one walking onto the stage. */
+  const walk = useRef<{ from: number; seconds: number } | null>(null);
+  const stroll = useRef<Group>(null);
+  const strolling = useRef(false);
+  useFrame(() => {
+    const node = stroll.current;
+    if (!node || !character.introWalk) return;
+    const started = walk.current;
+    const progress =
+      started && started.seconds > 0 ? Math.min(1, (performance.now() / 1000 - started.from) / started.seconds) : 0;
+    // Slowing into her spot over the walk's last stretch.
+    const eased = 1 - (1 - progress) ** 1.6;
+    strolling.current = started !== null && progress < 1;
+    node.position.z = -character.introWalk.distance * FIGURE_HEIGHT * (1 - eased);
+  });
   /** Themis's sword, planted in the ground through her intro instead of in her hand. */
   const swordAway = useRef(false);
   /** A hand prop is out through the intro and the showcase, not the plain idle. */
   const propOut = useRef(false);
   const timers = useRef<number[]>([]);
+  const introLine = useRef<SamplePlayback | null>(null);
+  useEffect(() => {
+    if (introVoice) sounds.preloadVoice(introVoice.src);
+  }, [introVoice, sounds]);
   const onClipLengths = useCallback(
     (lengths: ClipLengths) => {
       timers.current.forEach((timer) => window.clearTimeout(timer));
+      introLine.current?.stop();
       onIntro(performance.now() / 1000);
       // Without an intro, straight to the showcase (a levitating one after a beat, to rise).
       const introMs = (lengths.intro ?? 0) * 1000;
+      walk.current = {
+        from: performance.now() / 1000,
+        seconds: Math.min(character.introWalk?.seconds ?? 0, lengths.intro ?? 0) / (character.introSpeed ?? 1),
+      };
       const floats = showcase === "float";
       inIntro.current = introMs > 0;
       propOut.current = introMs > 0;
@@ -129,7 +154,9 @@ export function Presentation({
         },
         meditateRise: () => (hovering.current = true),
         frostImpact: sounds.groundBreak,
-        voice: () => introVoice && sounds.voice(introVoice.src),
+        voice: () => {
+          if (introVoice) introLine.current = sounds.voice(introVoice.src);
+        },
         swordPlant: () => {
           swordAway.current = true;
           sounds.groundBreak();
@@ -149,7 +176,14 @@ export function Presentation({
     },
     [showcase, character, sounds, introVoice, onIntro],
   );
-  useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
+  // The next character's intro must not play over this one's line, even one still loading.
+  useEffect(
+    () => () => {
+      timers.current.forEach((timer) => window.clearTimeout(timer));
+      introLine.current?.stop();
+    },
+    [],
+  );
 
   return (
     <group position-y={FLOOR_Y}>
@@ -169,35 +203,38 @@ export function Presentation({
       {character.holdsHoe && <PlantedHoe size={FIGURE_HEIGHT} />}
       {character.introChair && <ChairIntro size={FIGURE_HEIGHT} riseSeconds={character.introChair.riseSeconds} />}
       {entrance && <WindGusts tips={tips} />}
-      <group ref={descent} position-y={character.descends ? descentHeight(0) * FIGURE_HEIGHT : 0}>
-        <group ref={hover}>
-          {character.meditates && (
-            <WhileHovering hovering={hovering}>
-              <ConvergenceAura />
-            </WhileHovering>
-          )}
-          <CharacterModel
-            url={character.model}
-            height={FIGURE_HEIGHT}
-            clip={clip}
-            onClipLengths={onClipLengths}
-            introSpeed={character.introSpeed}
-          >
-            {(figure) => (
-              <FigureAttachments
-                figure={figure}
-                character={character}
-                inIntro={inIntro}
-                hovering={hovering}
-                stroke={stroke}
-                tips={entrance ? tips : undefined}
-                swordAway={swordAway}
-                propOut={propOut}
-                tilt={tilt}
-                mouth={mouth}
-              />
+      <group ref={stroll} position-z={character.introWalk ? -character.introWalk.distance * FIGURE_HEIGHT : 0}>
+        <group ref={descent} position-y={character.descends ? descentHeight(0) * FIGURE_HEIGHT : 0}>
+          <group ref={hover}>
+            {character.meditates && (
+              <WhileHovering hovering={hovering}>
+                <ConvergenceAura />
+              </WhileHovering>
             )}
-          </CharacterModel>
+            <CharacterModel
+              url={character.model}
+              height={FIGURE_HEIGHT}
+              clip={clip}
+              onClipLengths={onClipLengths}
+              introSpeed={character.introSpeed}
+            >
+              {(figure) => (
+                <FigureAttachments
+                  figure={figure}
+                  character={character}
+                  inIntro={inIntro}
+                  strolling={strolling}
+                  hovering={hovering}
+                  stroke={stroke}
+                  tips={entrance ? tips : undefined}
+                  swordAway={swordAway}
+                  propOut={propOut}
+                  tilt={tilt}
+                  mouth={mouth}
+                />
+              )}
+            </CharacterModel>
+          </group>
         </group>
       </group>
     </group>

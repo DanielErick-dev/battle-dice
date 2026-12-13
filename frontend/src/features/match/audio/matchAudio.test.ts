@@ -161,14 +161,32 @@ describe("recorded lines", () => {
     expect(lines).toEqual([SERAPH_VOICES.crowned]);
   });
 
-  it("lets Bjorn gloat over a trample and Kage over her black flame", async () => {
+  it("lets only Bjorn gloat over a trample, not Akane in her Impetus", async () => {
     const { base, lines, show } = await voiced();
-    const at = (kind: TileEffectView["kind"]): MatchView => ({
+    const walker = base.players[0]!;
+    const trampled = (ability: AbilityId): MatchView => ({
       ...base,
-      effect: { kind, playerId: base.players[0]!.id, from: 2, to: 2 },
+      players: [{ ...walker, ability }],
+      fx: { ...base.fx, trample: { id: 1, by: walker.id, victim: "p2", tile: 2, phase: "flying" } },
+      effect: { kind: "trampled", playerId: "p2", from: 2, to: 2 },
     });
-    show(at("trampled"));
-    show(at("flames"));
-    expect(lines).toEqual([BJORN_VOICES.trample, KAGE_VOICES.scorched]);
+    show(trampled("fireZone"));
+    expect(lines).toEqual([]);
+    show(trampled("untamed"));
+    expect(lines).toEqual([BJORN_VOICES.trample]);
+  });
+
+  it("lets Kage speak over her own black flame, not over one Zarek set down", async () => {
+    const { base, lines, show } = await voiced();
+    const owner = base.players[0]!;
+    const scorched = (ability: AbilityId): MatchView => ({
+      ...base,
+      players: [{ ...owner, ability }],
+      effect: { kind: "flames", playerId: "p2", from: 2, to: 2, flames: { energyLost: 1, owner: owner.id } },
+    });
+    show(scorched("theVoid"));
+    expect(lines).toEqual([]);
+    show(scorched("ocularAwakening"));
+    expect(lines).toEqual([KAGE_VOICES.scorched]);
   });
 });

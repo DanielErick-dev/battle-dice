@@ -9,6 +9,7 @@ import { mirageFire } from "../characters/kage/cards";
 import { slideTile } from "../characters/fairy/cards";
 import type { Element } from "../characters/tenzai/types";
 import type { Clause } from "../characters/scribe/types";
+import type { DanceStep } from "../characters/enchantress/types";
 import type { TimedBlessing } from "../board/types";
 import { isOutOfSight } from "../characters/warden/shadow";
 import type { CardInstance, Player, PlayerId } from "../core/state";
@@ -22,6 +23,8 @@ export interface CardChoice {
   element?: Element;
   clauses?: readonly Clause[];
   blessings?: readonly TimedBlessing[];
+  /** The Grand Ball's steps for each charmed opponent. */
+  dance?: readonly DanceStep[];
 }
 
 /** Anyone in the same place, protected or not; the Call of the Abyss only reaches the main path (see dragTargets). */

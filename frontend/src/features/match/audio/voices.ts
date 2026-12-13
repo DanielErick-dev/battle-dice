@@ -1,5 +1,5 @@
 import type { AbilityId } from "@/game/domain/abilities/ability";
-import type { CardId } from "@/game/domain/cards/catalog";
+import { CARD_CATALOG, type CardId } from "@/game/domain/cards/catalog";
 import { pick } from "@/features/shared/collections/items";
 
 /** A line a character shouts: a recording in public/audio/voices/<character>/ (one picked at random), heard `delay` seconds after its cue. */
@@ -13,9 +13,9 @@ export const ABILITY_VOICES: Partial<Record<AbilityId, VoiceLine>> = {
   // A roar into "Indomável!" or "Nada me detém!", over the chest beats of Bjorn's cast.
   untamed: { src: takes("bjorn/bjorn-untamed", 2), delay: 0.3 },
   ocularAwakening: { src: takes("kage/kage-awaken", 3), delay: 0.3 },
-  // One of Themis's two cold lines, as the giant scale fades in (verdictTimeline's appear).
   // One of the Fairy's lines as her snow settles on the traps ahead.
   fairyBloom: { src: takes("fairy/fairy-bloom", 3), delay: 0.3 },
+  // One of Themis's two cold lines, as the giant scale fades in (verdictTimeline's appear).
   silentVerdict: { src: [1, 2].map((take) => `/audio/voices/themis/themis-verdict-${take}.mp3`), delay: 0.3 },
   seraphielBlessing: { src: takes("seraphiel/seraphiel-blessing", 3), delay: 0.3 },
   hellsDrag: { src: takes("seraphiel/seraphiel-drag", 2), delay: 0.2 },
@@ -72,6 +72,34 @@ export const KAGE_VOICES = {
 export const BJORN_VOICES = {
   trample: { src: takes("bjorn/bjorn-trample", 1), delay: 0.1 },
 } as const satisfies Record<string, VoiceLine>;
+
+/** Lines a character says that no ability or card of theirs carries; Seraphiel's fall brings his Hell's Drag. */
+const KIT_VOICES: Partial<Record<AbilityId, readonly VoiceLine[]>> = {
+  fairyBloom: [...Object.values(WINTER_VOICES), ...Object.values(SNOW_VOICES)],
+  ocularAwakening: Object.values(KAGE_VOICES),
+  untamed: Object.values(BJORN_VOICES),
+  seraphielBlessing: Object.values(SERAPH_VOICES),
+};
+
+/** An ability a character takes on mid-match: Seraphiel's fall brings his Hell's Drag and its cards. */
+const LATER_ABILITY: Partial<Record<AbilityId, AbilityId>> = { seraphielBlessing: "hellsDrag" };
+
+/** Every recording the characters with these abilities may say in a match: their ability, cards and kit lines. */
+export function voiceFilesOf(abilities: readonly AbilityId[]): string[] {
+  const kits = abilities.flatMap((ability) => {
+    const later = LATER_ABILITY[ability];
+    return later ? [ability, later] : [ability];
+  });
+  const lines = kits.flatMap((ability) => [
+    ABILITY_VOICES[ability],
+    ...(KIT_VOICES[ability] ?? []),
+    ...Object.entries(CARD_VOICES)
+      .filter(([card]) => CARD_CATALOG[card as CardId].exclusive === ability)
+      .map(([, line]) => line),
+  ]);
+  const files = lines.flatMap((line) => (line ? (typeof line.src === "string" ? [line.src] : line.src) : []));
+  return [...new Set(files)];
+}
 
 function cardLines(character: string, cards: readonly CardId[]): Partial<Record<CardId, VoiceLine>> {
   return Object.fromEntries(

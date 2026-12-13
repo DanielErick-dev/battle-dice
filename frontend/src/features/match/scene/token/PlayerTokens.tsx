@@ -8,7 +8,7 @@ import { characterFor, playerColor } from "@/features/characters";
 import type { BoardLayout } from "@/features/shared/board/boardLayout";
 import type { MatchView } from "../../model/matchView";
 import { PlayerToken } from "./PlayerToken";
-import { fireStatus, judgedBy, nameTagText, tileSeat } from "./tokenCues";
+import { fireStatus, facingCue, nameTagText, tileSeat } from "./tokenCues";
 import { pathDirection, tokenTarget } from "./tokenPlacement";
 import { crowdChairScale } from "@/features/shared/board/boardLayout";
 import { tokenSignals } from "./tokenSignals";
@@ -59,7 +59,7 @@ export function PlayerTokens({ view, board, layout, seerId, hiddenIds, wandTips,
               pathDirection={pathDirection(board, layout, player.position)}
               signals={tokenSignals(view, player)}
               wandTip={wandTips.get(player.id)}
-              faceToward={judgedBy(view, layout, player.id)}
+              faceToward={facingCue(view, layout, player.id)}
               // An unseen Warden's steps would give him away.
               onFootfall={hiddenIds.has(player.id) ? undefined : onFootfall}
             />

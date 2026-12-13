@@ -8,6 +8,8 @@ import type { GameCommand } from "../core/commands";
 import type { DiceRoller } from "../core/dice";
 import { at } from "../core/invariant";
 import { createGame } from "../core/engine";
+import { startDraft, type Draft } from "../core/draft";
+import { seededRandom, type RandomSource } from "../core/random";
 import { resolveCommand } from "../handlers/resolve";
 import type { GameTransition } from "../handlers/types";
 import type { GameEvent } from "../core/events";
@@ -30,6 +32,11 @@ export function newGame(
 ): GameState {
   const players = Object.entries(seats).map(([id, ability]) => ({ id, name: id, ability }));
   return createGame(board, players, { seed });
+}
+
+/** A working copy of `state` for calling one rule directly; draws come from `random` (a fixed seed by default). */
+export function draftOf(state: GameState, random: RandomSource = seededRandom(GAME_SEED)): Draft {
+  return startDraft(state, random);
 }
 
 export function withPlayer(state: GameState, id: PlayerId, patch: Partial<Player>): GameState {

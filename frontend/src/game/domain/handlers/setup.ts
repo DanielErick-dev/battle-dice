@@ -18,6 +18,7 @@ import { NO_AURIC } from "../characters/auric/types";
 import { NO_SCRIBE } from "../characters/scribe/types";
 import { NO_BJORN } from "../characters/bjorn/types";
 import { NO_SERAPH } from "../characters/seraphiel/cards";
+import { NO_ENCHANTRESS } from "../characters/enchantress/types";
 import type { GameState, Player, PlayerId } from "../core/state";
 
 export interface NewPlayer {
@@ -130,5 +131,7 @@ function dealPlayer({ id, name, ability = null }: NewPlayer, { startTile, cards,
     bjorn: NO_BJORN,
     moveDebt: 0,
     seraph: NO_SERAPH,
+    charm: null,
+    enchantress: NO_ENCHANTRESS,
   };
 }

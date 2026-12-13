@@ -276,6 +276,28 @@ const CASES: Readonly<Record<GameEvent["type"], readonly Fields[]>> = {
   cardTeleported: [{ to: 9 }],
   playerWon: none,
   turnChanged: none,
+  charmed: [{ by: "p2", rounds: 3, gained: 2, cause: "near" }],
+  charmFaded: [{ by: "p2" }, { by: "p2", broken: true }],
+  charmFed: [{ from: "p2", charge: 1 }],
+  loveRefused: [
+    { targetId: "p2", energyGained: 2, cardId: "arcaneBlast" },
+    { targetId: "p2", energyGained: 2, ability: "hellsDrag" },
+  ],
+  loveShieldSet: none,
+  loveShieldStruck: [{ attackerId: "p2", redirectedTo: "p3", cardId: "arcaneBlast" }],
+  crimsonBallDanced: [
+    {
+      dance: [
+        { targetId: "p2", steps: 3 },
+        { targetId: "p3", steps: -1 },
+        { targetId: "p1", steps: 0 },
+      ],
+    },
+    { dance: [], grand: true },
+  ],
+  crimsonBallEnded: none,
+  waltzForced: [{ first: "p2", second: "p3" }],
+  heartBorrowed: [{ from: "p2", energy: 3 }],
   verdictPassed: [
     { attackerId: "p2", defendedId: "p3" },
     { attackerId: "p2", defendedId: null },

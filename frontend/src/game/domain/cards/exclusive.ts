@@ -77,7 +77,16 @@ import {
 } from "../characters/seraphiel/cards";
 import type { TimedBlessing } from "../board/types";
 import type { Clause } from "../characters/scribe/types";
-import type { GameState, Player, PlayerId } from "../core/state";
+import {
+  borrowHeart,
+  enchantedKiss,
+  enchantressBlocker,
+  forcedWaltz,
+  setLoveShield,
+} from "../characters/enchantress/cards";
+import { grandBall } from "../characters/enchantress/ball";
+import type { DanceStep } from "../characters/enchantress/types";
+import type { CardInstance, GameState, Player, PlayerId } from "../core/state";
 
 /** Charge the Void Hunger feeds Zarek's Void. */
 export const VOID_HUNGER_CHARGE = 2;
@@ -147,6 +156,10 @@ export function exclusiveBlocker(table: HarmTable, player: Player, cardId: CardI
       return firmamentPortal(table.board, player) !== null ? null : "NO_HEAVEN_AHEAD";
     case "abyssRift":
       return table.board.tracks.some((track) => track.realm === "infernal") ? null : "NO_HELL";
+    case "forcedWaltz":
+    case "borrowedHeart":
+    case "loveShield":
+      return enchantressBlocker(table.board, table.players, player, cardId);
     default:
       return null;
   }
@@ -180,20 +193,41 @@ export function riftBehind(board: Board, target: Player, owner: PlayerId): TileI
   return behind.find((tile) => getTile(board, tile).rift?.owner === owner) ?? null;
 }
 
+/** What some of the characters' own cards ask for when played. */
+interface ExclusiveChoice {
+  element?: Element | null;
+  clauses?: readonly Clause[];
+  blessings?: readonly TimedBlessing[];
+  dance?: readonly DanceStep[];
+}
+
 /** The characters' own cards, after cardPlay has paid for them and handled wards and the Silent Verdict. */
 export function playExclusive(
   draft: Draft,
   playerId: PlayerId,
-  cardId: CardId,
+  card: CardInstance,
   targetId: PlayerId | null,
   rollDie: DiceRoller,
-  element: Element | null = null,
-  clauses?: readonly Clause[],
-  blessings?: readonly TimedBlessing[],
+  { element = null, clauses, blessings, dance }: ExclusiveChoice = {},
 ): void {
   const player = playerIn(draft, playerId);
 
-  switch (cardId) {
+  switch (card.cardId) {
+    case "enchantedKiss":
+      if (targetId !== null) enchantedKiss(draft, playerId, targetId);
+      return;
+    case "forcedWaltz":
+      forcedWaltz(draft, playerId);
+      return;
+    case "borrowedHeart":
+      borrowHeart(draft, playerId);
+      return;
+    case "loveShield":
+      setLoveShield(draft, playerId, card);
+      return;
+    case "grandBall":
+      grandBall(draft, playerId, dance);
+      return;
     case "blindJustice":
       blindJustice(draft, playerId);
       return;

@@ -50,3 +50,6 @@ export function carried(playerId: PlayerId, path: readonly TileId[], timings: Pl
     durationMs: index === path.length - 1 ? timings.arriveMs : timings.stepMs,
   }));
 }
+
+/** A player's name in the view, if they're in it. */
+export const nameIn = (view: MatchView, id: PlayerId) => view.players.find((player) => player.id === id)?.name;

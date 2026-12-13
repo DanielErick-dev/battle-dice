@@ -50,13 +50,8 @@ Item do MVP: cada personagem soma **5 cartas próprias** ao baralho, no estilo d
 
 Ideias para discutir e cortar. Os números são ponto de partida.
 
-### Encantadora Carmesim (Conjuração Dupla)
-| Carta | Raridade · custo | Efeito |
-|---|---|---|
-| Sangue por Mana | Comum · 1 | +3 de energia, mas você volta 2 casas. |
-| Lâmina de Sangue | Incomum · 2 | Mira: empurra 4 casas, ou 8 se for a segunda carta do turno (Conjuração Dupla). |
-| Eco Carmesim | Rara · 2 | A última carta do seu descarte volta para a mão. |
-| Ritual Carmesim | Épica · 3 | +2 de carga na habilidade e compre 1 carta. |
+### Encantadora Carmesim (Baile Carmesim) · implementadas 12/12
+As 5 cartas estão em `docs/encantadora-kit.md` §5, em `docs/regras.md` §2 e em `characters/enchantress/cards.ts`: Beijo Encantado, Valsa Forçada, Coração Emprestado, Escudo de Amor e Grande Baile.
 
 ### Bruxa Carmesim (Levitação)
 | Carta | Raridade · custo | Efeito |

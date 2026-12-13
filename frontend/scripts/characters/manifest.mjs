@@ -30,6 +30,10 @@ export const OPTIONAL_CLIPS = [
   "punch",
   "ouch",
   "limp",
+  // The Enchantress's Grand Ball (her Crimson Ball is her cast).
+  "dance",
+  // Her blown kiss, made in Blender (scripts/blender/blown-kiss.py).
+  "kiss",
 ];
 
 // Clips borrowed by everyone without their own (one fall and one way of sitting fit every body).
@@ -62,6 +66,8 @@ export const IN_PLACE_CLIPS = [
   "fume",
   // The token's own walk carries the figure over the wall: the export's run-up would fly it ahead, then snap back.
   "vault",
+  "dance",
+  "kiss",
 ];
 /** Share of travel an in-place clip keeps: a dash lunges forward a little yet stays on its tile. */
 export const KEPT_TRAVEL = { dash: 0.4 };
@@ -71,7 +77,8 @@ const MODELS = {
   zarek: {
     sequences: { knocked: ["fall@0-1.3:grounded", "stand-up@1.5-6.4*1.4:grounded"] },
   },
-  enchantress: {},
+  // Enchantress: her intro walks on with her handbag and ends on Meshy's blown kiss; in game she blows the Blender one.
+  enchantress: { sequences: { intro: ["handbag-walk", "intro-kiss"], kiss: ["kiss"] } },
   witch: {},
   alchemist: {},
   monk: {

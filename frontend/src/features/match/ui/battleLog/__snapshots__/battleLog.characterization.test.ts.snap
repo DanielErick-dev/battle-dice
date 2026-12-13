@@ -323,6 +323,29 @@ exports[`battle log lines, one per branch > cardsStolen > case 2 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > charmFaded > case 0 1`] = `
+{
+  "actor": "p2",
+  "text": "🌹 O encanto de J1 (Bruxa Carmesim) passou",
+}
+`;
+
+exports[`battle log lines, one per branch > charmFaded > case 1 1`] = `
+{
+  "actor": "p2",
+  "text": "🌹 O Elixir da Vida quebrou o encanto de J1 (Bruxa Carmesim)",
+}
+`;
+
+exports[`battle log lines, one per branch > charmFed > case 0 1`] = `null`;
+
+exports[`battle log lines, one per branch > charmed > case 0 1`] = `
+{
+  "actor": "p2",
+  "text": "🌹 J1 (Bruxa Carmesim) ficou encantado por J2 (Bjorn) (+2 rodadas, 3 no total)",
+}
+`;
+
 exports[`battle log lines, one per branch > cloneShattered > case 0 1`] = `
 {
   "actor": "p1",
@@ -389,6 +412,22 @@ exports[`battle log lines, one per branch > corruptedPurged > case 0 1`] = `
   "text": "⚡ J1 (Bruxa Carmesim) apagou uma Carta Corrompida sacrificando Passo do Vento",
 }
 `;
+
+exports[`battle log lines, one per branch > crimsonBallDanced > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "🌹 Baile Carmesim: J2 (Bjorn) avança 3 casas, J3 (Zarek) volta 1 casa, J1 (Bruxa Carmesim) fica",
+}
+`;
+
+exports[`battle log lines, one per branch > crimsonBallDanced > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "🌹 Grande Baile: ninguém dança",
+}
+`;
+
+exports[`battle log lines, one per branch > crimsonBallEnded > case 0 1`] = `null`;
 
 exports[`battle log lines, one per branch > crownGained > case 0 1`] = `
 {
@@ -766,6 +805,13 @@ exports[`battle log lines, one per branch > handSpasm > case 0 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > heartBorrowed > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "🌹 Coração Emprestado: J1 (Bruxa Carmesim) tirou 3 de energia de J2 (Bjorn)",
+}
+`;
+
 exports[`battle log lines, one per branch > heavenBarred > case 0 1`] = `
 {
   "actor": "p1",
@@ -914,6 +960,29 @@ exports[`battle log lines, one per branch > levitatedOver > case 0 1`] = `
 {
   "actor": "p1",
   "text": "J1 (Bruxa Carmesim) flutuou por cima de uma armadilha",
+}
+`;
+
+exports[`battle log lines, one per branch > loveRefused > case 0 1`] = `
+{
+  "actor": "p2",
+  "text": "🌹 "Você não pode atacar quem ama": Rajada Arcana de J1 (Bruxa Carmesim) se perdeu, e J2 (Bjorn) ganhou 2 de energia",
+}
+`;
+
+exports[`battle log lines, one per branch > loveRefused > case 1 1`] = `
+{
+  "actor": "p2",
+  "text": "🌹 "Você não pode atacar quem ama": Arrasto Infernal de J1 (Bruxa Carmesim) se perdeu, e J2 (Bjorn) ganhou 2 de energia",
+}
+`;
+
+exports[`battle log lines, one per branch > loveShieldSet > case 0 1`] = `null`;
+
+exports[`battle log lines, one per branch > loveShieldStruck > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "🌹 Escudo de Amor! O ataque de J2 (Bjorn) acertou J3 (Zarek) no lugar de J1 (Bruxa Carmesim)",
 }
 `;
 
@@ -1602,6 +1671,13 @@ exports[`battle log lines, one per branch > wallStrengthened > case 0 1`] = `
 {
   "actor": "p1",
   "text": "🪨 A muralha da casa 12 agora aguenta 16",
+}
+`;
+
+exports[`battle log lines, one per branch > waltzForced > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "🌹 Valsa Forçada: J2 (Bjorn) e J3 (Zarek) trocaram de lugar",
 }
 `;
 

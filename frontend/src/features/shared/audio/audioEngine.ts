@@ -10,6 +10,12 @@ const BUS_VOLUME: Record<AudioBus, number> = {
 const ALWAYS_ON: readonly AudioBus[] = ["sfx", "voice"];
 const FADE_SECONDS = 0.4;
 
+/** A recording asked to play: `played` resolves once it starts (false if it never will); `stop` cuts it or calls it off. */
+export interface SamplePlayback {
+  readonly played: Promise<boolean>;
+  stop: () => void;
+}
+
 /** What the player set: the global mute, the music switch and the two volume sliders (0 to 1). */
 export interface AudioMix {
   muted: boolean;
@@ -77,20 +83,40 @@ export class AudioEngine {
     this.applyVolumes();
   }
 
-  /** Plays the recording at `url` `delay` seconds from now; resolves to false if not running or not loadable. */
-  async playSample(url: string, bus: AudioBus, delay = 0): Promise<boolean> {
-    const context = this.running;
-    const output = this.bus(bus);
-    if (!context || !output) return false;
-    const requested = context.currentTime;
-    const buffer = await this.sample(context, url);
-    if (!buffer) return false;
-    const source = context.createBufferSource();
-    source.buffer = buffer;
-    source.connect(output);
-    // Loading may have eaten into the delay.
-    source.start(Math.max(context.currentTime, requested + delay));
-    return true;
+  /** Plays the recording at `url` `delay` seconds from now; `played` is false if not running or not loadable. */
+  playSample(url: string, bus: AudioBus, delay = 0): SamplePlayback {
+    let stopped = false;
+    let source: AudioBufferSourceNode | null = null;
+    const start = async (): Promise<boolean> => {
+      const context = this.running;
+      const output = this.bus(bus);
+      if (!context || !output) return false;
+      const requested = context.currentTime;
+      const buffer = await this.sample(context, url);
+      // Called off while it was still fetching or decoding.
+      if (!buffer || stopped) return false;
+      source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(output);
+      // Loading may have eaten into the delay.
+      source.start(Math.max(context.currentTime, requested + delay));
+      return true;
+    };
+    return {
+      played: start(),
+      stop: () => {
+        stopped = true;
+        source?.stop();
+        source?.disconnect();
+      },
+    };
+  }
+
+  /** Fetches and decodes recordings ahead, so their first play isn't late; a no-op before the context exists. */
+  preload(urls: Iterable<string>): void {
+    const context = this.context;
+    if (!context || context.state === "closed") return;
+    for (const url of urls) void this.sample(context, url);
   }
 
   private sample(context: AudioContext, url: string): Promise<AudioBuffer | null> {

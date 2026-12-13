@@ -9,6 +9,7 @@ import type { ArcherEvent } from "../characters/archer/types";
 import type { AuricEvent } from "../characters/auric/types";
 import type { BjornEvent } from "../characters/bjorn/types";
 import type { CronosEvent } from "../characters/cronos/types";
+import type { EnchantressEvent } from "../characters/enchantress/types";
 import type { FairyEvent } from "../characters/fairy/types";
 import type { JesterEvent } from "../characters/jester/types";
 import type { KageEvent } from "../characters/kage/types";
@@ -35,6 +36,7 @@ export type GameEvent =
   | AuricEvent
   | BjornEvent
   | CronosEvent
+  | EnchantressEvent
   | FairyEvent
   | JesterEvent
   | KageEvent

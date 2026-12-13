@@ -41,7 +41,7 @@ As durações e cargas são contadas nas **suas** vezes: um efeito "por 3 rodada
 
 Antes de rolar o dado, em qualquer ordem e quantas vezes as regras deixarem:
 
-1. **Jogar cartas**: **1 carta por vez** (2 com a Conjuração Dupla).
+1. **Jogar cartas**: **1 carta por vez** (o Coração Emprestado da Encantadora não conta).
 2. **Usar a habilidade**, se estiver carregada. Usar a habilidade não encerra a vez.
 3. **Fundir cartas** (3 cópias iguais viram 1 carta fundida, ver [Fusão](#fusão)). Fundir é grátis e não conta como a carta da vez.
 4. **Sacrificar energia**: pague **5** de energia e compre **1** carta do seu baralho (o descarte é reembaralhado se ele acabar). Pode repetir enquanto tiver energia; não dá com a mão cheia nem sem nenhuma carta no baralho e no descarte.
@@ -88,9 +88,9 @@ Energia paga as cartas. Também vem de casas de energia (+2), da Fonte de Luz (+
 | Ciclo | Habilidades |
 |---|---|
 | **2** | Fúria Indomável (só carrega depois que acaba) |
-| **3** | Conjuração Dupla, Bênção do Serafim, Transmutação, Aposta do Coringa |
+| **3** | Bênção do Serafim, Transmutação, Aposta do Coringa |
 | **4** | O Vazio (mais +1 por armadilha disparada, destruída ou presa), Veredito Silencioso (reativo, carga secreta), Roubo de Face, Domínio Abissal |
-| **5** | Levitação Carmesim, Fúria Adormecida, Chuva de Flechas, Ressurreição, Contrato Envenenado, Florescimento Feérico, Zona de Incêndio, Pulso Eletromagnético, Domínio dos 4 Elementos |
+| **5** | Levitação Carmesim, Fúria Adormecida, Chuva de Flechas, Ressurreição, Contrato Envenenado, Florescimento Feérico, Zona de Incêndio, Pulso Eletromagnético, Domínio dos 4 Elementos, Baile Carmesim (mais +1 por rolagem de encantado) |
 | **6** | Despertar Ocular |
 | **7** | Arrastar ao Inferno, Engrenagem do Tempo |
 
@@ -228,7 +228,7 @@ Para quem quer o detalhe exato, nesta ordem:
 |---|---|
 | Mão inicial | **6** cartas |
 | Limite da mão | **8** cartas |
-| Cartas por vez | **1** (2 com Conjuração Dupla); fundir não conta |
+| Cartas por vez | **1**; fundir e o Coração Emprestado não contam |
 | Baralho padrão | **26** cartas com oponentes, **20** sozinho (cartas que miram oponentes ficam de fora), mais as **exclusivas** do personagem, se ele já as tiver (1 cópia de cada) |
 
 **Custo por raridade** (algumas cartas têm custo próprio):
@@ -382,7 +382,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 | # | Personagem | Habilidade | Carga |
 |---|---|---|---|
 | 1 | Zarek, o Cavaleiro do Vazio | O Vazio | 4 |
-| 2 | Encantadora Carmesim | Conjuração Dupla | 3 |
+| 2 | Encantadora Carmesim | Baile Carmesim | 5 |
 | 3 | Bruxa Carmesim | Levitação Carmesim | 5 |
 | 4 | Alquimista Esmeralda | Grande Inversão Alquímica | 5 |
 | 5 | Monge Ancião | Fúria Adormecida | 5 |
@@ -443,16 +443,27 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 ### 2. Encantadora Carmesim
 *Feiticeira de sangue*
 
-**Habilidade:** Conjuração Dupla · **Carga:** 3
+**Habilidade:** Baile Carmesim · **Carga:** 5 · **Passiva:** Encanto
 
-**O que faz**
-1. Nesta vez, você pode jogar **2 cartas** em vez de 1.
+**Encanto (passiva)**
+1. Quem **termina o movimento a até 2 casas dela** (para frente ou para trás) fica **encantado por 2 rodadas**. Só passar perto não conta.
+2. Quem **mira nela** com carta ou habilidade, sem estar encantado: o ataque passa normalmente, e quem atacou fica encantado por 2 rodadas.
+3. **"Você não pode atacar quem ama":** um encantado pode mirar nela, mas o ataque se perde e ela ganha **+2 de energia**.
+4. Cada vez que um encantado rola o dado, ela ganha **+1 de carga**.
+
+**Baile Carmesim (ativa)**
+1. Para cada encantado, ela escolhe de **1 a 4 casas, para frente ou para trás**. Ele anda até lá, um de cada vez, e a casa onde parar faz efeito (armadilha, Inversão da Alquimista e o resto).
+2. Cada encantado **perde 1 casa na próxima rolagem** (tonto) e ganha **+2 rodadas** de encanto.
+3. Sem ninguém encantado, a habilidade fica **inativa** (o botão apaga e a carga fica guardada).
 
 **Detalhes e exceções**
-- Vale até o fim da vez em que foi usada, e cada carta ainda paga a sua energia.
-- As outras regras continuam valendo: só uma carta de lançamento esperando o dado, sem escudo duplo e assim por diante.
+- O encanto **acumula**: cada novo encanto soma as rodadas dele às que faltam. As rodadas contam no fim de cada vez do encantado (inclusive a vez perdida).
+- **Proteções** (Indomável, Convergência, Susanoo, armadura, Égide) impedem o encanto de pegar, mas não quebram um que já pegou.
+- A Erva Curativa não quebra o encanto. **Só o Elixir da Vida** (3 Ervas fundidas) quebra.
+- A Têmis julga antes: um ataque que cai no Veredito não chega à Encantadora.
+- No Baile, parar perto dela não dá encanto a mais. As escolhas de proteção e de bênção que aparecerem no caminho são resolvidas sozinhas, como na Justiça Cega.
 
-> no código: `abilities/basic.ts` (`cardsPerTurn`)
+> no código: `characters/enchantress/` (`charm.ts`, `ball.ts`, `cards.ts`)
 
 ---
 
@@ -651,7 +662,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 5. A carga do Roubo continua subindo enquanto ele guarda. O que a habilidade roubada seguraria da carga do dono original (PEM, Engrenagem do Tempo) não segura a dele.
 
 **Detalhes e exceções**
-- Dá para roubar só as habilidades que disparam com um alvo ou um poder: Conjuração Dupla, Zona de Fogo, Bênção do Serafim, Arrastar ao Inferno, Domínio Abissal, Indomável, Engrenagem do Tempo, PEM, Levitação, Grande Inversão, Fúria Adormecida, Chuva de Flechas, Aposta do Coringa. As que escolhem casas ou cartas, as reativas, as passivas e as que vivem no estado do dono (Tenzai) ficam de fora.
+- Dá para roubar só as habilidades que disparam com um alvo ou um poder: Zona de Fogo, Bênção do Serafim, Arrastar ao Inferno, Domínio Abissal, Indomável, Engrenagem do Tempo, PEM, Levitação, Grande Inversão, Fúria Adormecida, Chuva de Flechas, Aposta do Coringa. As que escolhem casas ou cartas, as reativas, as passivas e as que vivem no estado do dono (Tenzai) ficam de fora.
 - Mirado num protegido, o Roubo é gasto à toa. Devolvido pela Têmis, só falha.
 - Usar uma roubada que mexe no mapa (Zona de Fogo, Domínio Abissal, Grande Inversão, Chuva de Flechas) desfaz o Clone Oco.
 
@@ -885,7 +896,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 
 **Reino Submerso** (com **20** casas alagadas no mapa)
 - O surfe passa a **+4**.
-- Uma vez por turno, ele alaga a casa que quiser do caminho (botão "Alagar casa").
+- Ele alaga a casa que quiser do caminho (botão "Alagar casa") e depois espera **3 turnos dele** para usar de novo, como uma habilidade que recarrega (o botão mostra "Alagar em N").
 
 **Cartas exclusivas**
 - **Ressaca Purificadora** (incomum, 1): alaga a casa dele e as 2 à frente, +2 de carga.
@@ -932,7 +943,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 
 **Detalhes e exceções**
 - Mirar num protegido: BLOQUEADO, habilidade gasta.
-- **Sem ninguém para arrastar** (sozinho, todos em reinos, ou tabuleiro sem inferno), o inferno engole as próximas **2** armadilhas à sua frente, para sempre.
+- **Sem ninguém para arrastar** (sozinho, todos em reinos, ou tabuleiro sem inferno), a habilidade fica **inativa**: o botão não acende e a carga espera até alguém estar ao alcance.
 - A carta **Chamado do Abismo** faz o mesmo arrasto (qualquer personagem pode usar).
 
 **Passivas do Anjo Caído**

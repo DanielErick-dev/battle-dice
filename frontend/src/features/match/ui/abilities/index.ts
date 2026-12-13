@@ -3,6 +3,7 @@ import type { AbilityId } from "@/game/domain/abilities/ability";
 import { arrowRain } from "./arrowRain";
 import { resurrection } from "./cardChoices";
 import { cardGamble } from "./cardGamble";
+import { crimsonBall } from "./crimsonBall";
 import { fourElements } from "./fourElements";
 import { hellsDrag } from "./hellsDrag";
 import { ocularAwakening } from "./ocularAwakening";
@@ -15,6 +16,7 @@ import type { AbilityFlow } from "./types";
 export const ABILITY_FLOWS: Partial<Readonly<Record<AbilityId, AbilityFlow>>> = {
   arrowRain,
   cardGamble,
+  crimsonBall,
   faceTheft,
   fairyBloom,
   fourElements,

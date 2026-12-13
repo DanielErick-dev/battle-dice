@@ -4,6 +4,8 @@ import { preloadProps, PROPS, type PropId } from "./props";
 /** Props a character's figure wears or keeps mounted from the first frame: the curtain waits for these. */
 const WORN_PROPS: Partial<Record<CharacterId, readonly PropId[]>> = {
   archer: ["elvenBow"],
+  // Worn on the head of everyone she charms.
+  enchantress: ["crimsonRose"],
   fairy: ["frostWand", "fairyWings"],
   kage: ["susanoo"],
   seraphiel: ["seraphCrown", "fallenCrown", "seraphWings", "fallenWings"],

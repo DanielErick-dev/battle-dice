@@ -31,6 +31,15 @@ export interface LocalMatch {
   finished: () => boolean;
 }
 
+/** A saved match played back to where it stopped; null if a rule change since makes one of its commands illegal. */
+function resumed(recording: MatchRecording, seat: PlayerId | null): LocalGameClient | null {
+  try {
+    return LocalGameClient.resume(recording, undefined, seat);
+  } catch {
+    return null;
+  }
+}
+
 /** Composition root for an offline match. A room match will swap in a network GameClient. */
 export function createLocalMatch(
   board: BoardDefinition,
@@ -39,9 +48,8 @@ export function createLocalMatch(
 ): LocalMatch {
   // Offline the browser hosts the match, so it picks the seed; online the server will.
   const seed = Math.floor(Math.random() * 2 ** 32);
-  const client = resume
-    ? LocalGameClient.resume(resume, undefined, seat)
-    : new LocalGameClient(createGame(board, roster, { seed, chargedAbilities }), undefined, seat);
+  const fresh = () => new LocalGameClient(createGame(board, roster, { seed, chargedAbilities }), undefined, seat);
+  const client = resume ? (resumed(resume, seat) ?? fresh()) : fresh();
   const store = new MatchStore(client, fast ? quickTimings(DEFAULT_TIMINGS) : DEFAULT_TIMINGS);
   const botIds = bots.flatMap((index) => roster[index]?.id ?? []);
   store.computerSeats = botIds;

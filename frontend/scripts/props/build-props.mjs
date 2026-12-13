@@ -27,7 +27,18 @@ await mkdir(OUTPUT_DIR, { recursive: true });
 
 for (const [
   id,
-  { file, vertices, texture = TEXTURE_SIZE, emissive, sloppy = false, sloppyError, cropZ, error = 0.01, out },
+  {
+    file,
+    vertices,
+    texture = TEXTURE_SIZE,
+    emissive,
+    sloppy = false,
+    sloppyError,
+    cropZ,
+    error = 0.01,
+    out,
+    skinned = false,
+  },
 ] of Object.entries(PROPS)) {
   if (values.only && values.only !== id) continue;
   const document = await io.read(path.join(values.source, file));
@@ -37,7 +48,7 @@ for (const [
     material.setNormalTexture(null).setMetallicRoughnessTexture(null).setMetallicFactor(0).setRoughnessFactor(0.8);
   }
   if (cropZ !== undefined) await document.transform(cropBehind(cropZ));
-  dropSkins(document);
+  if (!skinned) dropSkins(document);
   const count = root.listMeshes()[0].listPrimitives()[0].getAttribute("POSITION").getCount();
   await document.transform(
     dedup(),

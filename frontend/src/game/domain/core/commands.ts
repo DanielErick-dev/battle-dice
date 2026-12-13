@@ -4,6 +4,7 @@ import type { PlayerId } from "./state";
 import type { TileId, TimedBlessing } from "../board/types";
 import type { Element } from "../characters/tenzai/types";
 import type { Clause } from "../characters/scribe/types";
+import type { DanceStep } from "../characters/enchantress/types";
 
 export type GameCommand =
   | { type: "rollDice"; playerId: PlayerId }
@@ -24,6 +25,8 @@ export type GameCommand =
       clauses?: readonly Clause[];
       /** Seraph's Judgment: the heaven blessings picked. */
       blessings?: readonly TimedBlessing[];
+      /** The Grand Ball: each charmed opponent's steps. */
+      dance?: readonly DanceStep[];
     }
   | { type: "discardCard"; playerId: PlayerId; cardUid: string }
   /** SACRIFICE_ENERGY for a card off the top of the deck, any time in the player's turn. */
@@ -76,4 +79,6 @@ export interface AbilityChoice {
   /** Tenzai's bending; earth also needs `wallTile`, water a `targetId`. */
   element?: Element;
   wallTile?: TileId;
+  /** The Crimson Ball: each charmed opponent's steps (the ones left out stay put). */
+  dance?: readonly DanceStep[];
 }

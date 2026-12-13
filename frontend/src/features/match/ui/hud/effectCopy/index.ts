@@ -17,6 +17,7 @@ import { viniciusCopy } from "./vinicius";
 import { tenzaiCopy } from "./tenzai";
 import { alchemistCopy } from "./alchemist";
 import { alvaCopy } from "./alva";
+import { enchantressCopy } from "./enchantress";
 import type { Copy, CopyEntry } from "./types";
 
 const EFFECT_COPY: Readonly<Record<TileEffectKind, CopyEntry>> = {
@@ -38,6 +39,7 @@ const EFFECT_COPY: Readonly<Record<TileEffectKind, CopyEntry>> = {
   ...tenzaiCopy,
   ...alchemistCopy,
   ...alvaCopy,
+  ...enchantressCopy,
 };
 
 /** What the banner says for this effect. */

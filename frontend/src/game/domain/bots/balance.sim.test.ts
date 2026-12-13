@@ -12,7 +12,7 @@ const PLAYERS = Number(process.env.PLAYERS ?? 4);
 const MOVE_CAP = 6000;
 
 const ABILITIES: readonly AbilityId[] = [
-  "doubleCast",
+  "crimsonBall",
   "theVoid",
   "fourElements",
   "fireZone",

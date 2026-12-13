@@ -48,7 +48,7 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
   - **Fase 2, online:** exige rollback (netcode de jogo de luta), bem mais difícil que o online por turnos. Aproveitar o backend FastAPI.
 
 ## Pendências do Daniel (22/11)
-- **Tela de carregamento sem graça:** e a barra enche e volta pro zero várias vezes, então não dá para saber se está acabando. Uma barra só, do começo ao fim, e algo mais vivo na tela (dicas já existem; arte, personagem animado, tabuleiro se montando).
+- ~~**Tela de carregamento sem graça:** e a barra enche e volta pro zero várias vezes, então não dá para saber se está acabando. Uma barra só, do começo ao fim, e algo mais vivo na tela (dicas já existem; arte, personagem animado, tabuleiro se montando).~~ *Feito em 11/12/2026:* o `useProgress` do drei conta cada lote de arquivos do zero, e a cortina provisória (antes do tabuleiro existir) dava lugar a outra que recomeçava. Agora uma barra só (`ui/hud/curtainProgress.ts`, com testes): segue os contadores acumulados do carregador desde que a cortina subiu, rasteja sozinha entre lotes e enquanto os shaders compilam, nunca volta, para em 95% e só chega a 100% quando a cortina sobe; a cortina seguinte continua de onde a anterior parou. Em cima, um dado em CSS girando devagar sobre um brilho que pulsa. Falta ver na tela.
 - **Música:** hoje é um crepitar de fogueira, mas quase não há fogueira no mapa. Trocar por algo mais místico e sombrio.
 - **Ciclo do mundo:** amanhecer, dia, entardecer e noite passando ao longo da partida, e às vezes chuva (como no Minecraft). A névoa já muda de lugar sozinha; o próximo passo é o céu e a luz mudarem também.
 

@@ -1,4 +1,5 @@
 import { bloom } from "../characters/fairy/bloom";
+import { crimsonBall } from "../characters/enchantress/ball";
 import { bendElement } from "../characters/tenzai/elements";
 import { freezeTiles } from "../characters/fairy/winter";
 import { abyssalDominion } from "../characters/auric/tide";
@@ -32,6 +33,7 @@ type AbilityEffect = (
 /** What each activated ability does; null for those that only boost the turn or answer the board's prompts. */
 export const ABILITY_EFFECTS: Readonly<Record<AbilityId, AbilityEffect | null>> = {
   doubleCast: null,
+  crimsonBall: (draft, playerId, { dance }) => crimsonBall(draft, playerId, dance),
   fourElements: (draft, playerId, choice) => bendElement(draft, playerId, choice),
   dormantFury: null,
   silentVerdict: null,

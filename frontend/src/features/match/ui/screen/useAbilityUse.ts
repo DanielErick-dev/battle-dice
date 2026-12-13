@@ -5,6 +5,7 @@ import type { Board, Player, TileId } from "@/game/domain/types";
 import type { MatchStore } from "../../model/matchStore";
 import type { MatchView, ViewerControls } from "../../model/matchView";
 import type { BoardPicking } from "../../scene/board/pickCursor";
+import type { CardChoice } from "@/game/domain/cards/choice";
 import { ABILITY_FLOWS, placementOf, type AbilityContext, type AbilityScene, type Placement } from "../abilities";
 
 const NO_TILES: TileId[] = [];
@@ -81,21 +82,29 @@ export function useAbilityUse(
   const placement = placing && scene && canPlace ? placementOf(placing, scene) : null;
   const picking: BoardPicking | null = placement && {
     tiles: new Set(
-      picked.length < placement.steps.length ? placement.tiles.filter((tile) => !picked.includes(tile)) : [],
+      picked.length >= placement.steps.length
+        ? []
+        : (placement.tilesAt?.(picked) ?? placement.tiles.filter((tile) => !picked.includes(tile))),
     ),
     picked: picked.flatMap((tile, index) => {
       const step = placement.steps[index];
       return step ? [{ tile, tag: step.tag, color: step.color }] : [];
     }),
-    onPick: (tile) => setPicked((current) => (current.includes(tile) ? current : [...current, tile])),
+    // Dancers may share a tile; anything else is placed once per tile.
+    onPick: (tile) =>
+      setPicked((current) => (current.includes(tile) && !placement.tilesAt ? current : [...current, tile])),
     cursor: placement.cursor,
+    focus: placement.focusAt?.(picked),
   };
   const releaseVoidItem = (release: number, doubled: boolean) => setPlacing({ release, doubled });
   const floodAtWill = () => setPlacing("flood");
+  /** The Grand Ball card, its cards to burn picked: its dance is picked on the board. */
+  const danceGrandBall = (cardUid: string, choice: CardChoice) => setPlacing({ grandBall: cardUid, choice });
   return {
     canFire,
     fireStolen,
     floodAtWill,
+    danceGrandBall,
     choosing,
     AbilityPicker: flow?.Picker,
     abilityCtx,

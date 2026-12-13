@@ -236,8 +236,9 @@ export default function BoardScene({
 
             <CameraRig
               layout={layout}
-              focus={focusPoint(view, layout)}
-              focusFigure={focusFigureId(view)}
+              // Picking a dancer's tile, the camera goes to that dancer.
+              focus={picking?.focus !== undefined ? layout.position(picking.focus) : focusPoint(view, layout)}
+              focusFigure={picking?.focus !== undefined ? null : focusFigureId(view)}
               // A realm track is off the board: framing the whole board would lose the player.
               framing={cameraFraming === "board" && focusRealm !== null ? "close" : cameraFraming}
               effect={view.effect}

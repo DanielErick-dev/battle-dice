@@ -66,7 +66,7 @@ export const kageSteps: StepHandlers<
             playerId: event.playerId,
             from: event.tile,
             to: event.tile,
-            flames: { energyLost: event.energyLost },
+            flames: { energyLost: event.energyLost, owner: event.owner },
           },
         }),
         durationMs: timings.noticeMs,

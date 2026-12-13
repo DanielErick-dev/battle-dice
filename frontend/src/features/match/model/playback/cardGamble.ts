@@ -50,6 +50,7 @@ export const cardGambleSteps: StepHandlers<"gambleRolled" | "cardsStolen"> = {
                   id: nextFxId(view.fx.drawing),
                   playerId: event.playerId,
                   card,
+                  durationMs: timings.drawRevealMs,
                   takenFrom: view.players.find((player) => player.id === event.from)?.name,
                 },
               },

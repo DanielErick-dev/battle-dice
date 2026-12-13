@@ -8,8 +8,8 @@ function habitat(load: () => Promise<ComponentType<SceneryProps>>) {
 }
 
 const AlchemyLab = habitat(() => import("./alchemyLab/AlchemyLab").then((module) => module.AlchemyLab));
-const BloodRoseGarden = habitat(() =>
-  import("./bloodRoseGarden/BloodRoseGarden").then((module) => module.BloodRoseGarden),
+const CrimsonSanctuary = habitat(() =>
+  import("./crimsonSanctuary/CrimsonSanctuary").then((module) => module.CrimsonSanctuary),
 );
 const BurningShrine = habitat(() => import("./burningShrine/BurningShrine").then((module) => module.BurningShrine));
 const CardTable = habitat(() => import("./cardTable/CardTable").then((module) => module.CardTable));
@@ -55,7 +55,8 @@ export const SCENERY = {
   voidRift: { component: VoidCitadel, dim: true },
   mistRuins: { component: MistRuins, light: "#5a6e9a", dim: true },
   burningShrine: { component: BurningShrine, weather: true },
-  bloodRoseGarden: { component: BloodRoseGarden, weather: true },
+  // Its own falling petals take the place of the rising motes.
+  crimsonSanctuary: { component: CrimsonSanctuary, weather: true },
   // Lit gold like her sacred fire, not the character's blue; no blue motes drifting over the stone either.
   tribunal: { component: Tribunal, light: "#ffcf7a", weather: true },
   // Under the sea the gold is lit by a teal wash; the bubbles stand in for the motes.

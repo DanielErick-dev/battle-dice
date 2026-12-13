@@ -21,11 +21,14 @@ export const CHARACTER_GUIDES: Readonly<Record<CharacterId, CharacterGuide>> = {
     ],
   },
   enchantress: {
-    role: "Cartas · ritmo",
-    style: "Joga duas cartas no mesmo turno e transforma uma mão boa numa jogada decisiva.",
+    role: "Controle · encanto",
+    style:
+      "Encanta quem chega perto ou a ataca, e no Baile Carmesim faz cada encantado andar até 4 casas para onde ela quiser: direto para as armadilhas.",
     tips: [
-      "Junte cartas que combinam (bônus de dado + lançamento) para usar tudo de uma vez.",
-      "Segure a habilidade para o turno em que tiver energia para duas cartas.",
+      "Quem está encantado não consegue atacar você: o ataque se perde e você ganha 2 de energia.",
+      "Cada vez que um encantado rola o dado, a sua habilidade carrega 1. Quanto mais encantados, mais rápido.",
+      "Olhe o tabuleiro antes do Baile: uma armadilha 4 casas atrás de um encantado é um presente.",
+      "Guarde o Escudo de Amor: ninguém vê que você o armou, e o próximo ataque volta para o líder encantado.",
     ],
   },
   witch: {

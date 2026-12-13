@@ -91,7 +91,7 @@ export function MatchTable({
   const canFollow = isLargeBoard(preset);
   const { framing, pickFraming, freeLook, onFreeLook, follow } = useCameraChoice(view.activePlayerId);
   const models = useMemo(() => [...new Set(roster.flatMap(({ character }) => firstFrameFiles(character)))], [roster]);
-  const { ready, onReady, tips } = useSceneCurtain(view.players, audio.setLive, onSceneReady);
+  const { ready, onReady, tips } = useSceneCurtain(view.players, audio, onSceneReady);
   const nameOf = (id: string | null) => view.players.find((player) => player.id === id)?.name ?? null;
   const activePlayer = activePlayerOf(view);
   const controls = viewerControls(view, store.pinnedSeat, store.spectator, store.computerSeats);
@@ -110,6 +110,7 @@ export function MatchTable({
     releaseVoidItem,
     fireStolen,
     floodAtWill,
+    danceGrandBall,
     canFire,
     placement,
     picking,
@@ -208,6 +209,7 @@ export function MatchTable({
           onReleaseVoidItem={releaseVoidItem}
           onUseStolen={fireStolen}
           onFlood={floodAtWill}
+          onDance={danceGrandBall}
         />
 
         {/* Pinned to the bottom, so a tall left column (eight players and the log) never pushes the roll off screen. */}
@@ -247,7 +249,7 @@ export function MatchTable({
         />
       )}
       <PlaybackRate rate={rate}>
-        <CastOverlay cast={view.fx.cast} />
+        <CastOverlay cast={view.fx.cast} rate={rate} />
         <DrawOverlay drawing={view.fx.drawing} />
         <FusionOverlay fusing={view.fx.fusing} />
       </PlaybackRate>

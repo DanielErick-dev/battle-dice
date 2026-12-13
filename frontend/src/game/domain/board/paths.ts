@@ -6,6 +6,13 @@ export function walkPath(board: Board, origin: TileId, steps: number, entry?: Re
   return followPath(origin, steps, (tile) => nextTile(board, tile, entry));
 }
 
+/** Steps from origin forward until `target` (rifts on the way add steps); the board's end if target never comes. */
+export function stepsTo(board: Board, origin: TileId, target: TileId, entry?: RealmEntry | null): number {
+  let steps = 0;
+  for (let tile: TileId | null = origin; tile !== null && tile !== target; steps++) tile = nextTile(board, tile, entry);
+  return steps;
+}
+
 export function pushPath(board: Board, origin: TileId, steps: number, entry?: RealmEntry | null): TileId[] {
   return followPath(origin, steps, (tile) => previousTile(board, tile, entry));
 }

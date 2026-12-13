@@ -1,6 +1,8 @@
 import { HIDDEN, hideCards, hiddenCard } from "./hidden";
 import type { VoidItem } from "../characters/zarek/types";
 import { spiesOn } from "../characters/alva/systems";
+import { CARD_CATALOG } from "../cards/catalog";
+import { NO_ENCHANTRESS } from "../characters/enchantress/types";
 import { isUnseen } from "../characters/warden/shadow";
 import type { GameEvent } from "./events";
 import type { CardInstance, GameState, PendingDiscard, Player, PlayerId } from "./state";
@@ -55,6 +57,8 @@ function projectPlayer(state: GameState, player: Player, viewerId: ViewerId): Pl
     // Not even the owner knows the order of their own deck.
     deck: hideCards(player.deck),
     abilityCharge: !own && player.ability === "silentVerdict" ? 0 : player.abilityCharge,
+    // The Love Shield lies face down: only she knows it's there.
+    enchantress: own ? player.enchantress : NO_ENCHANTRESS,
     zarek: own ? player.zarek : { ...player.zarek, hold: player.zarek.hold.map(hideSeal) },
     // The target knows a prophecy hangs over them; only its writer knows the clauses.
     prophecy:
@@ -121,9 +125,17 @@ function projectEvent(event: GameEvent, viewerId: ViewerId): GameEvent[] {
           ? { ...event, cards: event.cards.map(veilScroll), discarded: event.discarded.map(veilScroll) }
           : { ...event, cards: hideCards(event.cards), discarded: hideCards(event.discarded) },
       ];
+    case "cardPlayed":
+      // A secret card (the Love Shield) shows only as a card played face down.
+      return [
+        CARD_CATALOG[event.card.cardId].secret && event.playerId !== viewerId
+          ? { ...event, card: hiddenCard(0) }
+          : event,
+      ];
     case "breezeArmed":
     case "breezeFaded":
     case "spectersSummoned":
+    case "loveShieldSet":
       return event.playerId === viewerId ? [event] : [];
     case "prophecyJudged":
       return [

@@ -1,3 +1,4 @@
+import type { AbilityId } from "@/game/domain/abilities/ability";
 import { DEFAULT_TIMINGS } from "@/features/shared/config";
 import type { MatchView, TileEffectKind, TileEffectView } from "../model/matchView";
 import type { MatchSounds } from "./soundEffects";
@@ -52,9 +53,10 @@ const EFFECT_SOUNDS: Record<TileEffectKind, EffectSound> = {
   },
   levitated: (sounds) => sounds.shieldBlock(),
   cleansed: (sounds) => sounds.portal(),
-  trampled: (sounds, _effect, rate) => {
+  trampled: (sounds, _effect, rate, view) => {
     sounds.shove();
-    sounds.voice(BJORN_VOICES.trample, rate);
+    // Akane tramples too during her Impetus: only Bjorn gloats.
+    if (abilityOf(view, view.fx.trample?.by) === "untamed") sounds.voice(BJORN_VOICES.trample, rate);
   },
   repelled: (sounds, _effect, rate) => {
     sounds.shove();
@@ -112,14 +114,14 @@ const EFFECT_SOUNDS: Record<TileEffectKind, EffectSound> = {
     if (own) sounds.boost();
     else sounds.penalty();
     // Only the Fairy's own snow speaks: not the violet snow Zarek took from her.
-    const owner = view.players.find((player) => player.id === effect.enchanted?.owner);
-    if (owner?.ability !== "fairyBloom") return;
+    if (abilityOf(view, effect.enchanted?.owner) !== "fairyBloom") return;
     if (own) sounds.voice(SNOW_VOICES.slide, rate);
     else if ((effect.enchanted?.frozen ?? 0) > 0) sounds.voice(SNOW_VOICES.caught, rate);
   },
-  flames: (sounds, _effect, rate) => {
+  flames: (sounds, effect, rate, view) => {
     sounds.trap();
-    sounds.voice(KAGE_VOICES.scorched, rate);
+    // Only Kage's own flame speaks: not a devoured one Zarek set down.
+    if (abilityOf(view, effect.flames?.owner) === "ocularAwakening") sounds.voice(KAGE_VOICES.scorched, rate);
   },
   winter: (sounds, _effect, rate) => {
     sounds.boost();
@@ -191,6 +193,13 @@ const EFFECT_SOUNDS: Record<TileEffectKind, EffectSound> = {
   crystalsRaised: (sounds) => sounds.thunder(0.3),
   crystalShattered: (sounds) => sounds.shove(),
   moveDebt: (sounds) => sounds.penalty(),
+  charmed: (sounds) => sounds.bonus(),
+  charmFaded: (sounds) => sounds.shieldBlock(),
+  loveRefused: (sounds) => sounds.shieldBlock(),
+  loveShieldStruck: (sounds) => sounds.shieldBlock(),
+  crimsonBall: (sounds) => sounds.powerUp(),
+  waltz: (sounds) => sounds.portal(),
+  heartBorrowed: (sounds) => sounds.bonus(),
   debtPaid: (sounds) => sounds.shieldBlock(),
   echoReady: (sounds) => sounds.bonus(),
   echoed: (sounds) => sounds.bonus(),
@@ -201,6 +210,10 @@ const EFFECT_SOUNDS: Record<TileEffectKind, EffectSound> = {
   apocalypseFall: (sounds) => sounds.hellGrasp(),
   hellGate: (sounds) => sounds.realmGate("infernal"),
 };
+
+function abilityOf(view: MatchView, playerId: string | undefined): AbilityId | null {
+  return view.players.find((player) => player.id === playerId)?.ability ?? null;
+}
 
 function playTransition(previous: MatchView, next: MatchView, sounds: MatchSounds, rate: number): void {
   // Die impacts come from the 3D throw itself (see DiceThrow), in sync with each bounce.

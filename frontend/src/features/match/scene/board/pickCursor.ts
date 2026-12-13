@@ -1,7 +1,7 @@
 import type { TileId } from "@/game/domain/types";
 
 /** Whose ability is being placed on the board, which picks the pointer's look. */
-export type PickCursor = "flood" | "flames" | "frost" | "void" | "wall";
+export type PickCursor = "flood" | "flames" | "frost" | "void" | "wall" | "dance";
 
 /** Each placement's glow: Auric's flood, Kage Rubra's black fire, the fairy's ice. */
 const GLOW: Record<PickCursor, string> = {
@@ -10,6 +10,7 @@ const GLOW: Record<PickCursor, string> = {
   frost: "#a5f3fc",
   void: "#a78bfa",
   wall: "#d97706",
+  dance: "#fb7185",
 };
 
 /**
@@ -48,4 +49,6 @@ export interface BoardPicking {
   onPick: (tile: TileId) => void;
   /** The pointer over a pickable tile (see pickCursor): whose ability is being placed. */
   cursor: PickCursor;
+  /** Where the camera looks while picking (the Enchantress's dancer), instead of the active player. */
+  focus?: TileId;
 }

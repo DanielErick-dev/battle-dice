@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { CardId } from "@/game/domain/cards/catalog";
 import { ART } from "./art";
+import { ArcaneScene } from "./art/ArcaneScene";
 
 /** Background gradient behind each card's artwork. */
 export const CARD_PALETTE: Readonly<Record<CardId, { from: string; to: string }>> = {
@@ -23,6 +24,11 @@ export const CARD_PALETTE: Readonly<Record<CardId, { from: string; to: string }>
   celestialLight: { from: "#fef9c3", to: "#ca8a04" },
   heavenlyAegis: { from: "#e0f2fe", to: "#0369a1" },
   ascension: { from: "#fae8ff", to: "#7e22ce" },
+  enchantedKiss: { from: "#fb7185", to: "#4c0519" },
+  forcedWaltz: { from: "#f43f5e", to: "#1f0510" },
+  borrowedHeart: { from: "#fda4af", to: "#881337" },
+  loveShield: { from: "#e11d48", to: "#0f0207" },
+  grandBall: { from: "#ffe4e6", to: "#9f1239" },
   blindJustice: { from: "#fde68a", to: "#78350f" },
   confiscation: { from: "#d6d3d1", to: "#292524" },
   justiceMark: { from: "#fbbf24", to: "#451a03" },
@@ -168,6 +174,12 @@ const CARD_IMAGES: Partial<Record<CardId, string>> = {
   abyssRift: "/cards/abyssRift.webp",
   ashAura: "/cards/ashAura.webp",
   apocalypseFall: "/cards/apocalypseFall.webp",
+  // Until these files arrive, the procedural art shows (see cardImage).
+  enchantedKiss: "/cards/enchantedKiss.webp",
+  forcedWaltz: "/cards/forcedWaltz.webp",
+  borrowedHeart: "/cards/borrowedHeart.webp",
+  loveShield: "/cards/loveShield.webp",
+  grandBall: "/cards/grandBall.webp",
 };
 
 /** The painted image to show, or null to draw the card (no image, or this one already failed to load). */
@@ -199,11 +211,14 @@ export function CardArt({ cardId }: { cardId: CardId }) {
   return <DrawnArt cardId={cardId} />;
 }
 
-/** The procedural SVG artwork, which every card has. */
+/** The procedural SVG artwork, which every card has, staged as a small spell scene. */
 export function DrawnArt({ cardId }: { cardId: CardId }) {
+  const { from, to } = CARD_PALETTE[cardId];
   return (
-    <svg viewBox="0 0 100 70" className="h-full w-full" aria-hidden>
-      {ART[cardId]}
+    <svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden>
+      <ArcaneScene seed={cardId} from={from} to={to}>
+        {ART[cardId]}
+      </ArcaneScene>
     </svg>
   );
 }

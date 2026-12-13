@@ -3,6 +3,7 @@ import { cardsPerTurn } from "../abilities/basic";
 import { GameRuleError } from "../core/errors";
 import { aimWard } from "../core/playerStatus";
 import { judgeAim } from "../characters/themis/verdict";
+import { answerLove } from "../characters/enchantress/charm";
 import { playerIn, updatePlayer, type Draft } from "../core/draft";
 import { throwOnPile } from "./decks";
 import { feedCondenser } from "../characters/alchemist/condenser";
@@ -28,10 +29,10 @@ export function playCard(
 ): void {
   const { cardsPlayedThisTurn, abilityInUse } = draft.state;
   const player = playerIn(draft, playerId);
-  if (cardsPlayedThisTurn >= cardsPerTurn(abilityInUse)) throw new GameRuleError("CARD_ALREADY_PLAYED");
-
   const card = player.hand.find((candidate) => candidate.uid === cardUid);
   if (!card) throw new GameRuleError("UNKNOWN_CARD");
+  const spent = cardsPlayedThisTurn >= cardsPerTurn(abilityInUse);
+  if (spent && !CARD_CATALOG[card.cardId].free) throw new GameRuleError("CARD_ALREADY_PLAYED");
   const blocker = cardBlocker(draft.state, player, card.cardId, card.surcharge);
   if (blocker) throw new GameRuleError(blocker);
 
@@ -41,11 +42,11 @@ export function playCard(
   const portal = card.cardId === "mysticGate" ? nextPortalAhead(draft.state, player.position, player.realmEntry) : null;
   const sacrificed = validSacrifices(player.hand, card, choice.sacrificeUids);
   const clauses = definition.clauses ? validClauses(choice.clauses, definition.clauses) : undefined;
-  const spent = new Set([cardUid, ...sacrificed.map((burnt) => burnt.uid)]);
+  const used = new Set([cardUid, ...sacrificed.map((burnt) => burnt.uid)]);
 
   updatePlayer(draft, playerId, (current) => ({
     energy: current.energy - instanceCost(card),
-    hand: current.hand.filter((candidate) => !spent.has(candidate.uid)),
+    hand: current.hand.filter((candidate) => !used.has(candidate.uid)),
     discard: throwOnPile(current.discard, [card, ...sacrificed]),
     graveyard: [...current.graveyard, card.uid],
   }));
@@ -64,6 +65,7 @@ export function playCard(
     element: choice.element ?? null,
     clauses,
     blessings: choice.blessings,
+    dance: choice.dance,
   });
 }
 
@@ -79,20 +81,24 @@ export function deliverCard(draft: Draft, playerId: PlayerId, card: CardInstance
       applyCardEffect(draft, playerId, card, { targetId: playerId, value, portal, rollDie });
     return;
   }
-  const target = targetId === null || definition.spares ? null : playerIn(draft, targetId);
+  const aimed = targetId === null || definition.spares ? null : playerIn(draft, targetId);
   // A marked attacker's next attack goes before Themis instead, and comes back on them twice as hard.
-  const judgeId = target && judgeAim(draft, playerId, target.id, { cardId: card.cardId });
+  const judgeId = aimed && judgeAim(draft, playerId, aimed.id, { cardId: card.cardId });
   if (judgeId) {
     // A swap has no side to turn, and Zarek's rifts never harm him: those are only undone.
     if (!VERDICT_UNDOES.includes(card.cardId))
       applyCardEffect(draft, judgeId, card, { targetId: playerId, value, portal, rollDie, doubled: true });
     return;
   }
+  // Aimed at the Enchantress: lost if the attacker is charmed, or turned by her Love Shield.
+  const struck = aimed ? answerLove(draft, playerId, aimed.id, { cardId: card.cardId }) : null;
+  if (aimed && struck === null) return;
+  const target = struck === null || struck === aimed?.id ? aimed : playerIn(draft, struck);
   // Thrown at a protected opponent, the card is spent for nothing.
   const ward = target && aimWard(target);
   if (target && ward) {
     draft.events.push({ type: "cardBlocked", playerId, targetId: target.id, cardId: card.cardId, ward });
     return;
   }
-  applyCardEffect(draft, playerId, card, context);
+  applyCardEffect(draft, playerId, card, target && target !== aimed ? { ...context, targetId: target.id } : context);
 }

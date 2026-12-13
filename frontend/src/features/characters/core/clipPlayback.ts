@@ -37,6 +37,8 @@ export const CLIP_PLAYBACK: Readonly<Record<CharacterClip, ClipPlayback>> = {
   punch: { speed: 1, once: true },
   ouch: { speed: 1.4, once: true },
   limp: { speed: 1, once: false },
+  dance: { speed: 1, once: true },
+  kiss: { speed: 1, once: true },
 };
 
 export const CHARACTER_CLIPS = Object.keys(CLIP_PLAYBACK) as readonly CharacterClip[];

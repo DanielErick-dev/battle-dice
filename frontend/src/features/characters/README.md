@@ -33,6 +33,22 @@ Os clipes (`CharacterClip` em `types.ts`) saem do `scripts/characters/build-char
 
 A troca não usa o `crossFadeFrom` do three.js, que sempre recomeça do peso cheio: trocar de clipe no meio de uma transição dava um tranco. O `ClipBlend` (`core/clipBlend.ts`) leva cada clipe do peso que ele tem agora até o novo, todos na mesma curva (a soma continua 1). Um clipe em loop que ainda estava sumindo (voltar a correr logo depois de parar) continua de onde estava em vez de recomeçar. As props `speed` (o congelamento de um golpe, a corrida freando) e `flash` (o branco do golpe) são lidas a cada quadro. Cada boneco tem a própria cópia dos materiais, para o flash não acender outro boneco com o mesmo modelo.
 
+### Pés no chão
+
+Os rigs do Meshy põem a origem na altura dos tornozelos: na pose parada, as solas (botas, saltos) ficavam de 2 a 5 cm abaixo do chão. O `CharacterModel` mede uma vez por modelo o ponto mais baixo da malha no primeiro quadro do `idle` (numa cópia posada) e levanta o boneco nessa medida.
+
+## Água do Auric (`auric/FloodWater.tsx`)
+
+Cada casa alagada é uma poça, não uma placa: borda irregular diferente em cada casa (ruído e giro por posição), rasa e transparente na beirada, funda e escura no meio. O material é o `MeshStandardMaterial` da cena com um trecho de shader, então reflete o céu (o `scene.environment`), os postes e o sol, com ondulação que corre pelo mundo e reflexo mais forte em ângulo raso (Fresnel). Todas as poças são um único desenho instanciado.
+
+## Feitiços da Encantadora (`enchantress/`)
+
+Os efeitos dela no tabuleiro moram aqui; o registro (`match/scene/effects/enchantress.tsx`) só decide quando aparecem. Para saber onde cada boneco está e onde ficam a mão direita e o peito dele, os efeitos recebem um `FigureAnchors`. O `PlayerToken` publica esses dados em `figurePositions` e `figureJoints`, e `anchors.ts` lê com `handOf`/`heartOf`; quando o boneco não está montado, usa a altura padrão em cima da casa. O fio (`CharmThread`) é um `Line2` com o buffer feito uma vez só e reescrito a cada quadro. O beijo (`BlownKiss`), o círculo do Baile (`BallCircle`), os coraçõezinhos dos encantados (`CharmedHearts`) e o Coração Emprestado (`BorrowedHeart`) usam cores acima de 1 para pegar o bloom. Os tempos do beijo ficam em `kissTiming.ts`: a reprodução, o efeito e o banner leem dali. A bolsa da intro (`Handbag.tsx`) vai presa ao osso da mão direita.
+
+## Espectro do Vazio (`zarek/VoidWraith.tsx`)
+
+O Meshy entregou o espectro com esqueleto e sem clipe. Quem anima é o código: `wraithRig.ts` diz qual osso numerado é qual e gira cada um em torno de um eixo do próprio boneco, por cima do que já girou no quadro (o pai antes do filho). Ele tem 1,7× a altura de um boneco.
+
 ## Neve da Fada (`fairy/snowBlanket.ts`)
 
 A neve das casas encantadas e do Inverno Eterno é um manto, não uma caixa: fina no meio do caminho, amontoada sobre o meio-fio (cobre as pedras da borda) e escorrendo até o chão por fora. A altura depende só da posição na largura do caminho e da posição no mundo (o ruído dos calombos), então duas casas vizinhas se encontram no meio do vão sem emenda. Ao derreter, só a parte acima da casa abaixa, e o caminho fica com uma camada fina em vez de afundar na pedra.
@@ -48,12 +64,12 @@ Na intro, onde o punho dele bate no altar brotam dois cristais do Meshy (`frostC
 
 ## Pastas
 
-| Pasta           | O que tem                                                                                                                                                                                                                                                                                                                             |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core/`         | O genérico, usado por todos: `CharacterModel` (carrega o `.glb` e toca os clipes), `clipPlayback` (velocidade e "toca uma vez" de cada clipe, testado), `bones` (achar um osso do rig Mixamo), `inHand` (prender um objeto na mão), `props` (registro dos objetos de cada personagem), `worldPlacement`, `figure`, `figureMaterials`. |
-| `accessories/`  | Peças que vários personagens podem usar: asas (`Wings`), coroa (`HeadCrown`), cadeira de descanso (`RestChair`).                                                                                                                                                                                                                      |
-| `shared/`       | Ferramentas de desenho sem personagem dono: texturas de canvas (`canvas`, `softDisc`, `parchment`, `runeCircle`, `ice`), números pseudoaleatórios estáveis (`hash`), `easing`, brilho aditivo (`additive`, `glowColor`), descarte de recursos (`disposal`), marcas no chão (`PickedTileMark`, `tileCover`), `NameTag`.                |
-| `<personagem>/` | Uma pasta por personagem com tudo que só ele usa (ex.: `zarek/` com o Vazio, `scribe/` com a intro de sangue, `alchemist/` com o frasco).                                                                                                                                                                                             |
+| Pasta           | O que tem                                                                                                                                                                                                                                                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `core/`         | O genérico, usado por todos: `CharacterModel` (carrega o `.glb` e toca os clipes), `clipPlayback` (velocidade e "toca uma vez" de cada clipe, testado), `bones` (achar um osso do rig Mixamo), `inHand` (prender um objeto na mão), `props` (registro dos objetos de cada personagem), `worldPlacement`, `figure`, `figureMaterials`.            |
+| `accessories/`  | Peças que vários personagens podem usar: asas (`Wings`), coroa (`HeadCrown`), cadeira de descanso (`RestChair`).                                                                                                                                                                                                                                 |
+| `shared/`       | Ferramentas de desenho sem personagem dono: texturas de canvas (`canvas`, `softDisc`, `parchment`, `runeCircle`, `ice`), números pseudoaleatórios estáveis (`hash`), `easing`, brilho aditivo (`additive`, `glowColor`), descarte de recursos (`disposal`), pétala de rosa (`petal`), marcas no chão (`PickedTileMark`, `tileCover`), `NameTag`. |
+| `<personagem>/` | Uma pasta por personagem com tudo que só ele usa (ex.: `zarek/` com o Vazio, `scribe/` com a intro de sangue, `alchemist/` com o frasco).                                                                                                                                                                                                        |
 
 ## Regras da pasta
 

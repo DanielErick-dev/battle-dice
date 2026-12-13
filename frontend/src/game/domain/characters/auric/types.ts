@@ -7,11 +7,11 @@ export interface AuricState {
   reverseRounds: number;
   /** His turn starts until the Sea Dragon leaps again; null until it is woken. */
   leviathan: number | null;
-  /** The Sunken Kingdom's one tile flooded at will this turn. */
-  floodedThisTurn: boolean;
+  /** His turn starts left before the Sunken Kingdom's tile at will can be flooded again (0 = ready). */
+  floodRecharge: number;
 }
 
-export const NO_AURIC: AuricState = { reverseRounds: 0, leviathan: null, floodedThisTurn: false };
+export const NO_AURIC: AuricState = { reverseRounds: 0, leviathan: null, floodRecharge: 0 };
 
 export type AuricEvent =
   /** `tiles` are flooded for good; `cleansed` lost someone's spell to the water, earning `energy`. */

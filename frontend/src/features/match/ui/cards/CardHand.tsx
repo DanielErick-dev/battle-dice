@@ -31,6 +31,8 @@ interface CardHandProps {
   cardsLeft: number;
   lastDrawnUid: string | null;
   onPlay: (cardUid: string, choice: CardChoice) => void;
+  /** The Grand Ball, its other picks made: where each opponent dances is picked on the board. */
+  onDance: (cardUid: string, choice: CardChoice) => void;
   /** Fuses three plain copies of a card in hand into one (see fusion.ts); null when it isn't their moment. */
   onFuse: ((cardId: CardId) => void) | null;
   /** Gives up SACRIFICE_ENERGY for a card off the deck; null when it isn't their moment. */
@@ -50,6 +52,7 @@ export function CardHand({
   cardsLeft,
   lastDrawnUid,
   onPlay,
+  onDance,
   onFuse,
   onSacrifice,
   onBreakScroll = null,
@@ -101,6 +104,11 @@ export function CardHand({
       return;
     }
     setBurning(null);
+    // The Grand Ball's dance is picked on the board, tile by tile.
+    if (missing === "dance") {
+      onDance(card.uid, choice);
+      return;
+    }
     onPlay(card.uid, choice);
   };
 

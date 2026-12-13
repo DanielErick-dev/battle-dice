@@ -20,8 +20,13 @@ const CROWNS = {
   seraph: { prop: "seraphCrown", size: 0.21, offset: [0, -0.025, -0.005] },
   // His crown of black-red thorns once fallen: a slimmer band, sitting lower.
   fallen: { prop: "fallenCrown", size: 0.2, offset: [0, -0.035, -0.005] },
+  // The Enchantress's rose on whoever she charms, tucked above the left ear.
+  rose: { prop: "crimsonRose", size: 0.12, offset: [0.075, -0.06, 0.01] },
 } as const satisfies Record<string, CrownLook>;
 export type CrownId = keyof typeof CROWNS;
+
+/** From the head bone to the top of the skull, in model units, on rigs without a HeadTop_End. */
+const HEAD_TOP = new Vector3(0, 0.17, 0);
 
 /** Only the head's turn away from bind pose is applied: Mixamo's head leans forward at rest, the crown must not. */
 export function HeadCrown({ figure, crown }: { figure: Object3D; crown: CrownId }) {
@@ -29,8 +34,9 @@ export function HeadCrown({ figure, crown }: { figure: Object3D; crown: CrownId 
   const { geometry, material } = usePropMesh(look.prop);
   const bones = useMemo(() => {
     const head = findBone(figure, "Head");
+    // Some rigs end at the head: its top is then taken a head's height above it.
     const top = findBone(figure, "HeadTop_End");
-    if (!head || !top) return null;
+    if (!head) return null;
     // The head's bind orientation, from the skin that binds it.
     const unbind = new Quaternion();
     figure.traverse((node) => {
@@ -59,7 +65,8 @@ export function HeadCrown({ figure, crown }: { figure: Object3D; crown: CrownId 
     matrix.decompose(place, turn, lift);
     turn.multiply(bones.unbind);
     root.current.quaternion.copy(turn);
-    root.current.position.copy(figure.worldToLocal(bones.top.getWorldPosition(place)));
+    if (bones.top) root.current.position.copy(figure.worldToLocal(bones.top.getWorldPosition(place)));
+    else root.current.position.copy(figure.worldToLocal(bones.head.getWorldPosition(place))).add(HEAD_TOP);
     root.current.position.add(lift.copy(offset).applyQuaternion(turn));
   });
 

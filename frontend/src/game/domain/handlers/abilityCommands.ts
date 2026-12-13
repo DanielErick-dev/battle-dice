@@ -36,7 +36,7 @@ export const abilityCommands: CommandHandlers<
     assertCanAct(state, playerId);
     const draft = startDraft(state, deps.random);
     const player = playerIn(draft, playerId);
-    const blocker = abilityBlocker(player);
+    const blocker = abilityBlocker(player, { board: draft.state.board, players: draft.players });
     if (blocker || !player.ability) throw new GameRuleError(blocker ?? "NO_ABILITY");
 
     updatePlayer(draft, playerId, () => ({ abilityCharge: 0 }));

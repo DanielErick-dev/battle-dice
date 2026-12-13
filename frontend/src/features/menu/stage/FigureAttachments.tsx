@@ -6,6 +6,7 @@ import type { Object3D, Vector3 } from "three";
 import type { CharacterDefinition } from "@/features/characters";
 import { ConvergenceEyes } from "@/features/characters/tenzai/ElementalVfx";
 import { HeldVial } from "@/features/characters/alchemist/HeldVial";
+import { Handbag } from "@/features/characters/enchantress/Handbag";
 import { Wings } from "@/features/characters/accessories/Wings";
 import { HeadCrown } from "@/features/characters/accessories/HeadCrown";
 import { FrostWand } from "@/features/characters/fairy/FrostWand";
@@ -32,6 +33,7 @@ export function FigureAttachments({
   figure,
   character,
   inIntro,
+  strolling,
   hovering,
   stroke,
   tips,
@@ -43,6 +45,8 @@ export function FigureAttachments({
   figure: Object3D;
   character: CharacterDefinition;
   inIntro: RefObject<boolean>;
+  /** Still walking onto the stage (introWalk): her handbag is out only then. */
+  strolling: RefObject<boolean>;
   hovering: RefObject<boolean>;
   stroke: RefObject<number | null>;
   /** Only during a winged entrance, whose gusts fly from them. */
@@ -119,6 +123,7 @@ export function FigureAttachments({
       {character.introSword && (
         <ThemisIntro figure={figure} size={FIGURE_HEIGHT} beats={character.introSword} speed={character.introSpeed} />
       )}
+      {character.introBag && <Handbag figure={figure} active={strolling} />}
       {character.handProp === "vial" && (
         <HeldVial figure={figure} color={character.color} active={propOut} tilt={tilt} mouth={mouth} />
       )}

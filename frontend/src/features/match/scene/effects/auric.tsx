@@ -23,7 +23,8 @@ export function Flooding({ fx: { view, layout, shown } }: { fx: BoardFx }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [key, layout],
   );
-  return positions.length > 0 ? <FloodWater positions={positions} /> : null;
+  // Mounted with no water too, so its shader compiles with the scene instead of mid-match.
+  return <FloodWater positions={positions} />;
 }
 
 export function Whirlpools({ fx: { view, layout } }: { fx: BoardFx }) {

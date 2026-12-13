@@ -101,7 +101,13 @@ export type CardId =
   | "celestialDesecration"
   | "abyssRift"
   | "ashAura"
-  | "apocalypseFall";
+  | "apocalypseFall"
+  // The Crimson Enchantress's own (see characters/enchantress/cards.ts).
+  | "enchantedKiss"
+  | "forcedWaltz"
+  | "borrowedHeart"
+  | "loveShield"
+  | "grandBall";
 
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
 
@@ -141,6 +147,12 @@ export interface CardDefinition {
   clauses?: number;
   /** Asks for this many heaven blessings (Seraph's Judgment). */
   blessingPicks?: number;
+  /** Doesn't use up the turn's card (the Borrowed Heart pays for the next one). */
+  free?: boolean;
+  /** Asks where each charmed opponent dances to, up to this many tiles (the Grand Ball). */
+  danceReach?: number;
+  /** Played face down: the others only see that a card was played (the Love Shield). */
+  secret?: boolean;
 }
 
 const card = (
@@ -266,6 +278,24 @@ export const CARD_CATALOG: Readonly<Record<CardId, CardDefinition>> = {
   ashAura: card("ashAura", "epic", { exclusive: "hellsDrag", cost: 4 }),
   // The Fallen Angel's trump: everyone into hell and deeper, and hell gates in his wake.
   apocalypseFall: card("apocalypseFall", "epic", { exclusive: "hellsDrag", cost: 5, needsOpponent: true }),
+
+  enchantedKiss: card("enchantedKiss", "rare", { exclusive: "crimsonBall", targetsOpponent: true }),
+  forcedWaltz: card("forcedWaltz", "uncommon", { exclusive: "crimsonBall", needsOpponent: true }),
+  borrowedHeart: card("borrowedHeart", "uncommon", {
+    exclusive: "crimsonBall",
+    needsOpponent: true,
+    cost: 0,
+    free: true,
+  }),
+  loveShield: card("loveShield", "rare", { exclusive: "crimsonBall", needsOpponent: true, secret: true }),
+  // Her trump: every opponent charmed and danced, paid with energy and another card.
+  grandBall: card("grandBall", "epic", {
+    exclusive: "crimsonBall",
+    needsOpponent: true,
+    cost: 5,
+    sacrifices: 1,
+    danceReach: 10,
+  }),
 
   tectonicFortification: card("tectonicFortification", "common", { exclusive: "fourElements" }),
   riptideLash: card("riptideLash", "common", { exclusive: "fourElements", cost: 2, needsOpponent: true }),

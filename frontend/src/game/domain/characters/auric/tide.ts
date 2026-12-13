@@ -211,33 +211,32 @@ export function ride(draft: Draft, playerId: PlayerId, tiles: number, from?: Til
   return extra;
 }
 
-/** The Sunken Kingdom: once per turn, any tile on the board flooded at will. */
+/** His turn starts before the Sunken Kingdom's flood at will is back, like a charging ability. */
+export const FLOOD_RECHARGE = 3;
+
+/** The Sunken Kingdom: any tile on the board flooded at will, then it recharges for FLOOD_RECHARGE of his turns. */
 export function floodAtWill(draft: Draft, playerId: PlayerId, tile: TileId): void {
   const player = playerIn(draft, playerId);
   if (!isAuric(player)) throw new GameRuleError("NO_ABILITY");
   if (!isSubmerged(draft)) throw new GameRuleError("NOT_SUBMERGED");
-  if (player.auric.floodedThisTurn) throw new GameRuleError("ALREADY_FLOODED");
+  if (player.auric.floodRecharge > 0) throw new GameRuleError("ALREADY_FLOODED");
   if (!floodable(draft.state.board, tile) || draft.floodedTiles.includes(tile))
     throw new GameRuleError("INVALID_FLOOD");
-  patchAuric(draft, playerId, () => ({ floodedThisTurn: true }));
+  patchAuric(draft, playerId, () => ({ floodRecharge: FLOOD_RECHARGE }));
   floodTiles(draft, playerId, [tile]);
 }
 
-/** His turn starting: the Reverse Current wears a round, and the Sea Dragon may leap. */
+/** His turn starting: the Reverse Current wears a round, the flood at will recharges, and the Sea Dragon may leap. */
 export function tickTide(draft: Draft, playerId: PlayerId): void {
   const player = playerIn(draft, playerId);
   if (!isAuric(player)) return;
   const { leviathan } = player.auric;
   patchAuric(draft, playerId, (auric) => ({
     reverseRounds: Math.max(0, auric.reverseRounds - 1),
+    floodRecharge: Math.max(0, auric.floodRecharge - 1),
     leviathan: leviathan === null ? null : leviathan - 1,
   }));
   if (leviathan !== null && leviathan - 1 <= 0) leviathanLeap(draft, playerId);
-}
-
-/** His turn ending: the Sunken Kingdom's flood comes back. */
-export function wearTide(draft: Draft, playerId: PlayerId): void {
-  if (playerIn(draft, playerId).auric.floodedThisTurn) patchAuric(draft, playerId, () => ({ floodedThisTurn: false }));
 }
 
 /** Sea Dragon: leaps every LEVIATHAN_ROUNDS of his turns once woken. */

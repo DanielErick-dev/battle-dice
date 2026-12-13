@@ -1,6 +1,6 @@
 import { Sparkles } from "lucide-react";
 import { isPassive, isReactive } from "@/game/domain/abilities/ability";
-import { abilityBlocker } from "@/game/domain/abilities/blocker";
+import { abilityBlocker, type AbilityReach } from "@/game/domain/abilities/blocker";
 import { abilityCycle, isAbilityReady } from "@/game/domain/abilities/charge";
 import type { Player } from "@/game/domain/types";
 import { cn } from "@/lib/utils";
@@ -14,6 +14,8 @@ interface AbilityMeterProps {
   onActivate?: () => void;
   /** The button can be pressed now (it's the player's moment to act). */
   canActivate?: boolean;
+  /** The board and players, so an ability with nobody in reach shows as unusable. */
+  reach?: AbilityReach;
 }
 
 /** Why a charged ability can't be used right now, from the player's own state. */
@@ -21,15 +23,17 @@ const WAIT_REASONS: Partial<Record<string, string>> = {
   ENERGY_FULL: "Sua energia já está no máximo",
   EMPTY_DISCARD: "Nenhuma carta foi jogada ainda",
   HAND_FULL: "Sua mão está cheia",
+  NO_CHARMED: "Ninguém encantado",
+  NO_DRAG_TARGET: "Ninguém ao alcance para arrastar",
 };
 
 /** One pip per turn of charge; a reactive ability asks the player instead of waiting for the button. */
-export function AbilityMeter({ player, inUse = false, onActivate, canActivate = false }: AbilityMeterProps) {
+export function AbilityMeter({ player, inUse = false, onActivate, canActivate = false, reach }: AbilityMeterProps) {
   if (!player.ability) return null;
   const text = ABILITY_TEXT[player.ability];
   const ready = isAbilityReady(player);
   const reactive = isReactive(player.ability);
-  const blocker = abilityBlocker(player);
+  const blocker = abilityBlocker(player, reach);
   const waitReason = blocker ? WAIT_REASONS[blocker] : undefined;
 
   return (
@@ -67,7 +71,7 @@ export function AbilityMeter({ player, inUse = false, onActivate, canActivate = 
         <button
           type="button"
           onClick={onActivate}
-          disabled={!canActivate}
+          disabled={!canActivate || blocker !== null}
           title={waitReason ?? (canActivate ? `Usar ${text.name}` : "Aguarde sua vez")}
           className="rounded-md bg-violet-500 px-2 py-0.5 text-[10px] font-black tracking-wider text-white uppercase shadow-[0_0_12px_rgba(167,139,250,0.7)] transition hover:bg-violet-400 active:scale-95 disabled:opacity-40 disabled:shadow-none"
         >

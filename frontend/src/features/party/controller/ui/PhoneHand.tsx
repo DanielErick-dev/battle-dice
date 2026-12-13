@@ -29,6 +29,8 @@ interface PhoneHandProps {
   cardsLeft: number;
   lastDrawnUid: string | null;
   onPlay: (cardUid: string, choice: CardChoice) => void;
+  /** The Grand Ball, its other picks made: where each opponent dances is picked from the tile list. */
+  onDance: (cardUid: string, choice: CardChoice) => void;
   /** Null when it isn't the player's moment (see CardHand). */
   onFuse: ((cardId: CardId) => void) | null;
   onSacrifice: (() => void) | null;
@@ -45,6 +47,7 @@ export function PhoneHand({
   cardsLeft,
   lastDrawnUid,
   onPlay,
+  onDance,
   onFuse,
   onSacrifice,
   onBreakScroll = null,
@@ -78,6 +81,10 @@ export function PhoneHand({
       return;
     }
     setBurning(null);
+    if (missing === "dance") {
+      onDance(card.uid, choice);
+      return;
+    }
     onPlay(card.uid, choice);
   };
 

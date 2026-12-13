@@ -13,12 +13,19 @@ import { landOnScarlet } from "../characters/akane/fire";
 import { weedOut } from "../characters/vinicius/weeding";
 import { invertedLanding } from "../characters/alchemist/inversion";
 import { soak } from "../characters/auric/tide";
+import { charmOnLanding } from "../characters/enchantress/charm";
 import { fallThroughGate } from "../characters/seraphiel/cards";
 import type { Threat, TileId } from "./types";
 import type { PlayerId } from "../core/state";
 
 /** Destinations never chain into another effect; a ward prompt pauses resolving until resolveWard. */
 export function resolveLanding(draft: Draft, playerId: PlayerId, landed: TileId): void {
+  resolveTile(draft, playerId, landed);
+  // Where the move really ends, after whatever the tile did: a trap thrown back from beside her doesn't charm.
+  charmOnLanding(draft, playerId);
+}
+
+function resolveTile(draft: Draft, playerId: PlayerId, landed: TileId): void {
   const { board } = draft.state;
   const { effect, rift } = getTile(board, landed);
   moveTo(draft, playerId, landed);

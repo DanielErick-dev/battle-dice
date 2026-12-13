@@ -21,6 +21,8 @@ import { stepPose } from "./pose";
 import { bodyPose, idleSeed } from "./bodyPose";
 import { Placeholder, TokenEffects } from "./TokenParts";
 import { figureFooting, figurePositions } from "./figureTrack";
+import { FigureJoints } from "./FigureJoints";
+import { ndcToCss, tokenScreen, type ScreenPoint } from "./tokenScreen";
 import { createInertia, stepInertia } from "./inertia";
 import { actTraits, createTokenActs } from "./poseModel";
 
@@ -49,6 +51,9 @@ interface PlayerTokenProps {
 const TAG_HEIGHT = 2;
 const TURN_RATE = 12;
 const LEVITATE_BOB = 0.12;
+/** Where a card flying at the figure lands: about its chest. */
+const CHEST_HEIGHT = FIGURE_HEIGHT * 0.55;
+const projected = new Vector3();
 
 /** A player's figure: follows its target tile by tile as one run, picks its clip and mounts TOKEN_EFFECTS around it. */
 
@@ -114,6 +119,7 @@ export function PlayerToken({
   const stride = useRef(0);
   const shown = useRef(1);
   const untilFootfall = useRef(FOOTFALL_SECONDS / 2);
+  const onScreen = useRef<ScreenPoint>({ x: 0, y: 0 });
 
   // Its live position, shared by reference: the crows read it to take off as it comes near.
   useEffect(() => {
@@ -123,6 +129,7 @@ export function PlayerToken({
     return () => {
       figurePositions.delete(player.id);
       figureFooting.delete(player.id);
+      tokenScreen.delete(player.id);
     };
   }, [player.id]);
 
@@ -238,6 +245,13 @@ export function PlayerToken({
       body.current.scale.set(...shape.scale);
     }
     if (effects.current) effects.current.position.y = hover;
+
+    // Last frame's matrices: a frame behind is fine for the cast overlay reading it once.
+    projected.set(0, CHEST_HEIGHT, 0).applyMatrix4(node.matrixWorld).project(state.camera);
+    const seen = shown.current > 0.5 && node.parent?.visible !== false;
+    if (seen && ndcToCss(projected, state.size.width, state.size.height, onScreen.current)) {
+      tokenScreen.set(player.id, onScreen.current);
+    } else tokenScreen.delete(player.id);
   });
 
   const token: TokenFx = {
@@ -289,13 +303,16 @@ export function PlayerToken({
               speed={animationSpeed}
               flash={flash}
             >
-              {(figure) =>
-                TOKEN_EFFECTS.figure.map((Effect, index) => (
-                  <Suspense key={index} fallback={null}>
-                    <Effect token={token} figure={figure} />
-                  </Suspense>
-                ))
-              }
+              {(figure) => (
+                <>
+                  <FigureJoints id={player.id} figure={figure} />
+                  {TOKEN_EFFECTS.figure.map((Effect, index) => (
+                    <Suspense key={index} fallback={null}>
+                      <Effect token={token} figure={figure} />
+                    </Suspense>
+                  ))}
+                </>
+              )}
             </CharacterModel>
           </Suspense>
         ) : (

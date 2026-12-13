@@ -117,6 +117,7 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
             inUse={controls.ownsTurn && view.abilityInUse !== null && view.abilityInUse === me.ability}
             onActivate={ability.activateAbility}
             canActivate={controls.canActivateAbility}
+            reach={{ board, players: view.players }}
           />
           <VoidHold player={me} canAct={controls.canRoll} onRelease={ability.releaseVoidItem} />
           <StolenFaces player={me} canAct={controls.canRoll} onUse={ability.fireStolen} />
@@ -178,6 +179,7 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
             cardsLeft={cardsLeftThisTurn(view)}
             lastDrawnUid={view.lastDrawnUid}
             onPlay={store.playCard}
+            onDance={ability.danceGrandBall}
             onFuse={controls.canRoll ? store.fuseCards : null}
             onSacrifice={controls.canRoll ? store.sacrificeEnergy : null}
             onBreakScroll={controls.canRoll ? store.breakScroll : null}

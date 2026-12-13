@@ -3,6 +3,7 @@
 **Decisão (2026-11-16):** por enquanto fica só anotado. A passada completa vem depois, de uma vez, porque ainda vão entrar muitas animações pesadas e o jogo precisa continuar leve.
 
 Enquanto isso, o que entrar de novo já segue as regras abaixo:
+
 - objeto repetido é instanciado;
 - recorte (`alphaTest`) em vez de transparência sempre que der;
 - nada de um `useFrame` por objeto;
@@ -72,7 +73,7 @@ O Daniel sentiu travadas quando o personagem corre e umas piscadas na tela no ma
 ## Suspeitos, por prioridade
 
 1. ~~**Sombra do mapa inteiro a cada quadro.**~~ (feito, opção a) A luz da lua (`SceneLights`) projeta sombra num quadrado do tamanho do tabuleiro todo (`shadowExtent`), com mapa de 2048 px. Isso redesenha quase toda a cena de novo a cada quadro: pinheiros, pedras, arbustos, postes e personagens. Opções: (a) a câmera de sombra segue o foco da câmera com uma área bem menor, o que deixa a sombra mais nítida e mais barata; (b) sombra estática (`shadowMap.autoUpdate = false`), atualizada só quando algo muda, com os personagens usando uma sombra falsa (um disco escuro no chão).
-2. **Efeitos que aparecem pela primeira vez no meio da partida.** *Feito (2026-11-19): o montado e escondido compila no carregamento; o que monta no meio da partida espera a compilação em segundo plano (WarmGroup). Conferir no F9 se ainda há travada na primeira vez de algum efeito.* Qualquer material novo (habilidade, carta, portal ativado) compila o shader na hora e trava um quadro. Dá para pré-compilar todos os efeitos do elenco da partida durante o carregamento, montando-os escondidos debaixo do mapa como os dragões.
+2. **Efeitos que aparecem pela primeira vez no meio da partida.** _Feito (2026-11-19): o montado e escondido compila no carregamento; o que monta no meio da partida espera a compilação em segundo plano (WarmGroup). Conferir no F9 se ainda há travada na primeira vez de algum efeito. Conferido em 11/12/2026 (4 bots com habilidades carregadas, Kage, Alva, Auric e Zarek, contando os shaders compilados em cada quadro lento): a única travada grande (até 1,3 s no WSL) é a **troca de nível de qualidade**, que recompila o pós-processamento inteiro (EffectMaterial). Efeitos novos compilam no máximo 1 ou 2 programas por vez (armadura da Kage, água alagada do Auric, entrada no inferno), em quadros de ~200–300 ms no WSL, perto do ruído normal dessa máquina. Próximo passo, se o Daniel sentir travada no PC dele: trocar de nível sem desmontar efeitos (manter montado e zerar a opacidade, como o DoF já faz)._ Qualquer material novo (habilidade, carta, portal ativado) compila o shader na hora e trava um quadro. Dá para pré-compilar todos os efeitos do elenco da partida durante o carregamento, montando-os escondidos debaixo do mapa como os dragões.
 3. ~~**Bloom com 8 níveis + multisampling 4 no "alto".**~~ (feito: degraus) São várias passadas em tela cheia. Testar 5 níveis e multisampling 2, ou ligar o "baixo" automaticamente quando o FPS cair (medir o tempo de quadro e trocar de qualidade sozinho).
 4. ~~**Um `useFrame` por casa.**~~ (feito: saem cedo quando paradas) As ~200 `TileMesh` rodam um `useFrame` cada (brilho, elevação), e alguns ornamentos têm o seu. Trocar por um único laço que só atualiza as casas que estão animando (alcançáveis, destacadas, sob o ponteiro).
 5. **Transparências.** Estrada (`TrailRoad`), brilhos aditivos, portais e faíscas (`Sparkles`, 29 usos) são desenhados em ordem por distância a cada quadro, e misturas erradas dão piscadas. Preferir recorte (`alphaTest`) onde der, como já fizemos nas plaquinhas.
@@ -89,9 +90,10 @@ O Daniel sentiu travadas quando o personagem corre e umas piscadas na tela no ma
 
 ## Fluidez: ideias gerais (2026-11-16)
 
-Além do peso da cena, o que faz o jogo *parecer* fluido. Também fica para depois, um item = uma tarefa.
+Além do peso da cena, o que faz o jogo _parecer_ fluido. Também fica para depois, um item = uma tarefa.
 
 ### Técnico (quadros estáveis)
+
 - [x] **Qualidade adaptativa de verdade:** hoje o `PerformanceMonitor` só desce para "baixo" uma vez e não volta. Fazer em degraus (resolução, depois bloom, depois sombra, depois quantidade de grama e partículas), subindo de novo quando sobrar folga.
 - [x] **Pré-compilar tudo do elenco no carregamento:** (feito de outro jeito: WarmGroup) efeitos, cartas e habilidades dos personagens da partida montados escondidos debaixo do mapa, para nenhum shader compilar no meio do jogo.
 - [x] **Nada de estado do React por quadro:** (revisado em 2026-11-19: nenhum caso por quadro) o que muda todo quadro vai por `ref` e `useFrame`, nunca por `setState` (cada `setState` re-renderiza a árvore). Revisar HUD e efeitos.
@@ -103,6 +105,7 @@ Além do peso da cena, o que faz o jogo *parecer* fluido. Também fica para depo
 - [x] **Medir sempre:** um contador de FPS e de tempo de quadro escondido (tecla de atalho) para jogar de olho no desempenho.
 
 ### Sensação (game feel)
+
 - [x] **Resposta imediata ao clique:** (2026-11-19: todo botão encolhe e clareia no toque, regra global em `globals.css`) o botão e a carta reagem na hora (brilho, som, leve encolhida), mesmo que a ação ainda esteja processando.
 - [x] **Transições em vez de cortes:** (2026-12-06: as janelas de escolha que ainda saltavam, a pausa e o "Vez de" do painel do dado agora entram com fade e leve zoom/deslize; com "reduzir movimento" no sistema, só o fade) câmera, painéis e trocas de turno sempre deslizam com aceleração e desaceleração suaves (easing), nunca saltam.
 - [x] **Câmera com folga:** (2026-11-19: segue a figura em movimento, não a casa) segue o personagem com um leve atraso e amortecimento, e prevê para onde ele vai, em vez de grudar nele.
@@ -119,4 +122,24 @@ Além do peso da cena, o que faz o jogo *parecer* fluido. Também fica para depo
 - ~~**Atlas de faces nos outros mapas**~~ (feito em 22/11, conferido na tela em 08/12).
 - ~~**Transparências** (item 5)~~: revisado em 08/12, sem piscada vista; ficou como está.
 - ~~**Carregamento em etapas, texturas KTX2 e piscina de partículas**~~ (07/12, ver acima).
-- **Sensação de jogo (feita em 2026-12-06, falta ver na tela):** 2× e pular já vista, hit-stop, passos pelos pés e ritmo do turno. Falta ajustar vendo: `noticeMs` (1,3 s de leitura dos avisos), a força do hit-stop e o volume dos passos. A "Partida rápida" ainda corta a revelação da carta (`drawRevealMs`) sem acelerar a animação CSS dela.
+- **Sensação de jogo (feita em 2026-12-06, falta ver na tela):** 2× e pular já vista, hit-stop, passos pelos pés e ritmo do turno. Falta ajustar vendo: `noticeMs` (1,3 s de leitura dos avisos), a força do hit-stop e o volume dos passos. ~~A "Partida rápida" ainda corta a revelação da carta (`drawRevealMs`) sem acelerar a animação CSS dela.~~ Feito em 11/12/2026: a carta revelada leva a própria duração (`CardDrawView.durationMs`, vinda do `drawRevealMs`) e o `DrawOverlay` passa para a animação pela variável CSS `--draw-ms`.
+
+## Levantamento de 12/12 (realismo e performance)
+
+Já feito nesta rodada: fio do encanto com buffer fixo (antes recriava o buffer da GPU a cada quadro), água do Auric em alfa pré-multiplicado com sombra e montada desde o início, cores HDR nos efeitos aditivos da Encantadora, espectro do Vazio sem recalcular o esqueleto inteiro a cada osso.
+
+Próximos, em ordem de ganho:
+
+- [ ] Luzes pontuais dos efeitos: trocar por emissivo + bloom, ou usar um conjunto fixo de luzes reaproveitadas.
+- [ ] Casas da masmorra e do deserto em um só desenho (batch), como já é na ilha.
+- [ ] Alagamento como máscara de pedra molhada (escurece e brilha a laje) em volta das poças.
+- [ ] Sombras dos bonecos com LOD: sem sombra projetada de longe.
+- [ ] Discos de sombra no chão instanciados (um desenho para todos).
+- [ ] Pontos do dado gravados na textura em vez de malhas.
+- [ ] Cordas das pontes juntadas numa malha só.
+- [ ] Etiquetas `Html` trocadas por sprites onde não precisam de texto vivo.
+- [ ] Um `useFrame` por sistema em vez de um por objeto (partículas, fios, corações).
+- [ ] Aquecer (compilar) os efeitos que montam tarde, como já é com a água.
+- [ ] Anel do boneco suave (sem borda serrilhada).
+- [ ] `soleLift` medido no build em vez de no navegador.
+- [ ] Unificar `zarek/wraithRig.ts` com `environment/island/rig.ts` (rig compartilhado).

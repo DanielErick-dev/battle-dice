@@ -2,11 +2,11 @@
 
 ## Onde ficam
 
-| Pasta | O que é | No git? |
-|---|---|---|
-| `Downloads/battle-dice-personagens/` | Arquivos brutos do Meshy (pesados, ~3 GB) | Não |
-| `frontend/public/models/characters/` | Um GLB por personagem, com todos os clipes, comprimido (~1,5 MB) | Sim |
-| `frontend/public/models/props/<codeId>/` | Objetos estáticos comprimidos (~200–500 KB), uma pasta por personagem com os mesmos nomes da fonte (`themis/chair.glb`) | Sim |
+| Pasta                                    | O que é                                                                                                                 | No git? |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------- |
+| `Downloads/battle-dice-personagens/`     | Arquivos brutos do Meshy (pesados, ~3 GB)                                                                               | Não     |
+| `frontend/public/models/characters/`     | Um GLB por personagem, com todos os clipes, comprimido (~1,5 MB)                                                        | Sim     |
+| `frontend/public/models/props/<codeId>/` | Objetos estáticos comprimidos (~200–500 KB), uma pasta por personagem com os mesmos nomes da fonte (`themis/chair.glb`) | Sim     |
 
 ## Padrão da pasta de origem
 
@@ -23,38 +23,39 @@ battle-dice-personagens/
 ```
 
 Regras:
+
 - Arquivos em **inglês, minúsculas, com hífen**: `stand-up.glb`, `arms-up.glb`.
-- Clipes que o jogo conhece: `idle`, `run`, `intro`, `showcase`, `cast`, `float`, `dash`, `land`, `shove`, `knocked`, `rest`, `hop`, `brake` (de correr para andar na última casa do trajeto; desligado no jogo, sem fonte por enquanto), `sit` (sentar no trono antes do `rest`), `guard` e `scoff` (reações da Têmis), `strike` (Akane golpeando o chão), `fume` (pisada furiosa do Akane num 1 ou 2), os gestos do Tenzai `quake` (terra), `tide` (água), `flare` (fogo), `gust` (vento), `meditate`/`lotus` (Convergência) e os compartilhados com todos a partir dele: `vault` (pular a muralha), `punch` (socar a muralha), `ouch` (espinho) e `limp` (voltar ferido da armadilha).
+- Clipes que o jogo conhece: `dance` (o Grande Baile da Encantadora), `kiss` (o beijo soprado dela, feito no Blender), `idle`, `run`, `intro`, `showcase`, `cast`, `float`, `dash`, `land`, `shove`, `knocked`, `rest`, `hop`, `brake` (de correr para andar na última casa do trajeto; desligado no jogo, sem fonte por enquanto), `sit` (sentar no trono antes do `rest`), `guard` e `scoff` (reações da Têmis), `strike` (Akane golpeando o chão), `fume` (pisada furiosa do Akane num 1 ou 2), os gestos do Tenzai `quake` (terra), `tide` (água), `flare` (fogo), `gust` (vento), `meditate`/`lotus` (Convergência) e os compartilhados com todos a partir dele: `vault` (pular a muralha), `punch` (socar a muralha), `ouch` (espinho) e `limp` (voltar ferido da armadilha).
 - Tudo o que o Daniel baixa cai solto em `Downloads/`; o Claude identifica cada arquivo (medindo o clipe), renomeia e guarda na pasta certa.
 - **Corpo novo com as animações antigas:** quando um personagem troca de modelo, o export novo vira `<id>/body.glb`, os clipes antigos vão para `parts/` e o manifesto ganha `body: "body"`, `retargetParts: true` e uma sequência por clipe (`idle: ["idle"]`, `run: ["run"]`…). Os clipes passam a usar só as rotações dos ossos, com a altura do quadril ajustada ao corpo novo. Ossos que só o corpo antigo tinha são ignorados. Exemplo: o Tenzai (`zephyr`), no corpo do Runebound Acolyte. A intro (`parts/intro.glb`) e o pulo da muralha (`parts/vault.glb`, o Jump Over Obstacle) já vêm no corpo novo. O `vault` é um clipe parado no lugar (quem leva o boneco por cima da muralha é a caminhada), e por isso não voa pra frente e volta.
 - O que não é usado é apagado. Não deixamos pastas `extras/` ou `antigo/`.
 
 ## Ids dos personagens
 
-| Id | Nome no jogo |
-|---|---|
-| `zarek` | Zarek, o Cavaleiro do Vazio |
-| `enchantress` | Encantadora Carmesim |
-| `witch` | Bruxa Carmesim |
-| `alchemist` | Alquimista Esmeralda |
-| `monk` | Monge Ancião |
-| `archer` | Arqueira Élfica |
-| `jester` | Coringa Carmesim |
-| `necromancer` | Necromante |
-| `scribe` | Escriba da Carne |
-| `warden` | Guardião das Sombras |
-| `kage` | Kage Rubra |
-| `fairy` | Fada Cristalina |
-| `zephyr` | Tenzai (ex-Zéfiro) |
-| `themis` | Têmis |
-| `akane` | Akane |
-| `bjorn` | Bjorn Presa-Gélida |
-| `auric` | Auric |
-| `seraphiel` | Seraphiel |
+| Id                | Nome no jogo                            |
+| ----------------- | --------------------------------------- |
+| `zarek`           | Zarek, o Cavaleiro do Vazio             |
+| `enchantress`     | Encantadora Carmesim                    |
+| `witch`           | Bruxa Carmesim                          |
+| `alchemist`       | Alquimista Esmeralda                    |
+| `monk`            | Monge Ancião                            |
+| `archer`          | Arqueira Élfica                         |
+| `jester`          | Coringa Carmesim                        |
+| `necromancer`     | Necromante                              |
+| `scribe`          | Escriba da Carne                        |
+| `warden`          | Guardião das Sombras                    |
+| `kage`            | Kage Rubra                              |
+| `fairy`           | Fada Cristalina                         |
+| `zephyr`          | Tenzai (ex-Zéfiro)                      |
+| `themis`          | Têmis                                   |
+| `akane`           | Akane                                   |
+| `bjorn`           | Bjorn Presa-Gélida                      |
+| `auric`           | Auric                                   |
+| `seraphiel`       | Seraphiel                               |
 | `seraphielFallen` | Seraphiel caído (forma, não personagem) |
-| `cronos` | Cronos |
-| `alva` | Unidade Alva |
-| `vinicius` | Vinicius (o primo do Daniel, de zoeira) |
+| `cronos`          | Cronos                                  |
+| `alva`            | Unidade Alva                            |
+| `vinicius`        | Vinicius (o primo do Daniel, de zoeira) |
 
 ## Gerando os arquivos do jogo
 
@@ -74,18 +75,30 @@ node scripts/props/build-props.mjs --source $S [--only frostThrone]
 
 Montam um clipe a partir de pedaços em `parts/`, tocados em sequência:
 
-| Sintaxe | Significado |
-|---|---|
-| `fall` | toca `parts/fall.glb` inteiro |
-| `lunge@0.4` | começa em 0,4 s |
-| `write@0-3.85` | só de 0 a 3,85 s |
-| `stand-up*1.4` | 1,4× mais rápido |
-| `:reverse` | de trás para frente |
-| `:grounded` | mantém o corpo no chão |
+| Sintaxe        | Significado                   |
+| -------------- | ----------------------------- |
+| `fall`         | toca `parts/fall.glb` inteiro |
+| `lunge@0.4`    | começa em 0,4 s               |
+| `write@0-3.85` | só de 0 a 3,85 s              |
+| `stand-up*1.4` | 1,4× mais rápido              |
+| `:reverse`     | de trás para frente           |
+| `:grounded`    | mantém o corpo no chão        |
 
 Exemplo: `knocked: ["fall@0-1.3:grounded", "stand-up@1.5-6.4*1.4:grounded"]`.
 
 Quando o modelo de um personagem é trocado e as peças de `parts/` foram feitas no corpo antigo, `retargetParts: true` no manifest aproveita só as rotações delas e ajusta a altura do quadril ao corpo novo (sem isso, o corpo novo herda as medidas dos ossos antigos e deforma).
+
+### Blender (para o que o código não resolve)
+
+O Blender 4.0 está instalado no WSL (`/usr/bin/blender`). O importador de GLB dele precisa do numpy, que fica numa pasta à parte. Use sempre assim:
+
+```bash
+PYTHONPATH=~/.local/share/blender-py blender -b --python script.py -- <argumentos>
+```
+
+- Modelo com faces demais e muitas costuras de textura (o simplificador do build não consegue reduzir): reduza no Blender primeiro, com o modificador Decimate. O resultado vai para a mesma pasta com o sufixo `-lite`, e o manifest aponta para ele. Exemplo: a rosa da Encantadora, `rose.glb` (3 milhões de faces) → `rose-lite.glb` (16 mil).
+- Prop com esqueleto e sem clipe (o espectro do Vazio): use `skinned: true` no manifest de props para manter os ossos. Quem mexe nos ossos é o código (`characters/zarek/wraithRig.ts`).
+- Gesto que o Meshy não tem: `scripts/blender/blown-kiss.py` faz o beijo da Encantadora a partir do `idle` dela. O braço direito vai por IK no antebraço (mão nos lábios, depois o braço abre para a frente), e a mão é dobrada à parte para o pulso não entortar. Os argumentos opcionais são `pole_angle`, `twist` (quanto a palma vira para cima), `lip_z` (altura dos lábios) e `bend` (dobra do pulso). O script tira as curvas dos ossos que não são do Mixamo (cabelo e roupa) e exporta tudo linear, porque o build junta clipes por partes. A saída vai para `enchantress/parts/kiss.glb`. No manifest, `kiss: ["kiss"]`; a intro é `["handbag-walk", "intro-kiss"]` (ela entra andando com a bolsa e termina no beijo do Meshy). Confira sempre o clipe inteiro numa folha de quadros, de frente e de lado, antes de usar.
 
 ## Kit de cenário (KayKit Medieval Hexagon, CC0)
 
@@ -112,6 +125,7 @@ node scripts/props/build-kits.mjs --source <Downloads>/battle-dice-personagens/i
 ## Mapas (masmorra, terra devastada) e figurantes
 
 O mesmo script também monta:
+
 - `dungeon.glb`: **KayKit Dungeon Remastered** (paredes, pilares, tochas, barris, baús, moedas, estandartes), em `island/kaykit-extra/`.
 - `wasteland.glb`: **Kenney Retro Urban, Car, Graveyard e Survival** (ruínas, carros, árvores mortas, cercas, barracos, cestos de fogo), em `island/kenney/`.
 - Os figurantes animados (`npcs/`, KayKit Character Packs) foram apagados em 2026-10-29: os mapas ficaram sem figurantes.

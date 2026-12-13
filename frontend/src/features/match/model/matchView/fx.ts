@@ -16,6 +16,8 @@ export interface CardDrawView {
   id: number;
   playerId: PlayerId;
   card: CardInstance;
+  /** The reveal's length (drawRevealMs), so the CSS animation follows a fast-pace match. */
+  durationMs: number;
   /** Name of the player it was taken from (Card Gamble), rather than drawn off the deck. */
   takenFrom?: string;
 }

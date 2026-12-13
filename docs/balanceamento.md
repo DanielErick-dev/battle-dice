@@ -61,3 +61,48 @@ A coluna `usesPerMatch` diz quantas vezes a habilidade foi usada por partida. **
 | Ressurreição (Necromante) | 9,0% |
 
 **Leitura:** o que anda mais (dado dobrado, triplicado, neve que leva, fogo que segura os outros) domina. O Tenzai saiu forte demais: o Dado de Combustão (×2 e vez extra) e o Sequestro de Brisa (anda o 6 roubado) somam muito movimento. Candidatos a ajuste: combustão só no 6, ou sem a vez extra.
+
+## Encantadora "Marionetista" (12/12/2026)
+Simulação de bots, 200 partidas de 4 (esperado ~25% cada), depois do kit novo:
+
+| Habilidade | Vitórias | Usos por partida |
+|---|---|---|
+| Baile Carmesim (Encantadora) | **33,3%** (antes 6,6%) | 19,3 |
+
+**Leitura:** passou do pior para um pouco acima da média. O Baile está saindo muito (19 vezes por partida), porque cada rolagem de encantado dá +1 de carga e o encanto acumula. Se ficar forte demais na mesa, os botões mais diretos são: +1 de carga só na primeira rolagem de cada encantado por rodada, ou o encanto do Baile renovando +1 em vez de +2. Os números ficam com o Daniel.
+
+## Rodada da noite de 12/12/2026 (2000 partidas de 4; o esperado é ~25% cada)
+Depois de duas mudanças: o "Alagar casa" do Auric passou a recarregar (3 turnos dele) e o encanto da Encantadora passou a pegar também quando **ela** para a até 2 casas de alguém.
+
+| Habilidade | Vitórias | Usos por partida |
+|---|---|---|
+| Baile Carmesim (Encantadora) | **51,4%** (antes 33,3%) | 25,6 |
+| Indomável (Bjorn) | **50,8%** | 13,5 |
+| Domínio Abissal (Auric) | **46,3%** (antes 58,5%) | 20,6 |
+| Grande Inversão (Alquimista) | **44,6%** | 12,0 |
+| Florescimento Feérico (Fada) | **43,3%** | 6,9 |
+| Fúria Adormecida (Monge) | 36,3% | 9,4 |
+| Domínio dos 4 Elementos (Tenzai) | 34,7% | 10,2 |
+| Zona de Incêndio (Akane) | 29,4% | 8,1 |
+| Despertar Ocular (Kage) | 21,6% | 8,7 |
+| Chuva de Flechas (Arqueira) | 20,3% | 12,3 |
+| O Vazio (Zarek) | 19,2% | 6,5 |
+| Bênção do Serafim | 16,3% | 7,7 |
+| Aposta do Coringa | 12,2% | 16,8 |
+| Veredito Silencioso (Têmis) | 12,0% | reativa |
+| Capina (Vinicius) | 11,4% | passiva |
+| Roubo de Face (Guardião) | 11,2% | 8,5 |
+| Contrato Envenenado (Escriba) | 10,2% | 12,1 |
+| Ressurreição (Necromante) | 9,5% | 7,7 |
+| Distorção do Tempo (Cronos) | 7,1% | 5,4 |
+| Levitação (Bruxa) | 7,0% | 10,4 |
+| Pulso EMP (Alva) | 5,3% | 7,1 |
+
+### Fortes demais, para verificar (entre os que já foram refeitos)
+- **Encantadora (51%)**: o encanto nos dois sentidos fez o Baile sair 25 vezes por partida. Botões: +1 de carga só na primeira rolagem de cada encantado por rodada, ou o Baile renovando +1 rodada em vez de +2.
+- **Bjorn (51%)**: Indomável segue forte desde a rodada de 06/12.
+- **Auric (46%)**: caiu 12 pontos com a recarga do alagamento, mas segue acima. Próximos botões: o redemoinho do Domínio Abissal puxando só a até 5 casas, ou o pedágio da água sem tirar energia.
+- **Alquimista (45%)** e **Fada (43%)**: acima da média, mas o Daniel já disse que vai baixar todos juntos depois.
+
+### Os mais fracos (candidatos ao próximo rework)
+Alva (5%), Bruxa (7%), Cronos (7%), Necromante (10%), Escriba (10%), Guardião (11%).

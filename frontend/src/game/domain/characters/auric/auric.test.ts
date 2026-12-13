@@ -17,7 +17,15 @@ import {
 } from "../../testing";
 import type { GameState } from "../../core/state";
 import { DELUGE_RIDE, REVERSE_ROUNDS, TUNNEL_WHIRLPOOL, UNDERTOW_CHARGE } from "./cards";
-import { DOMINION_TILES, LEVIATHAN_ROUNDS, SUBMERGED_AT, SURF_TILES, TOLL_CHARGE, TOLL_ENERGY } from "./tide";
+import {
+  DOMINION_TILES,
+  FLOOD_RECHARGE,
+  LEVIATHAN_ROUNDS,
+  SUBMERGED_AT,
+  SURF_TILES,
+  TOLL_CHARGE,
+  TOLL_ENERGY,
+} from "./tide";
 
 const BOARD: BoardDefinition = { size: 120, effects: { 40: { kind: "trap", to: 36 } } };
 
@@ -138,11 +146,28 @@ describe("Auric's cards", () => {
 });
 
 describe("the Sunken Kingdom", () => {
-  it(`with ${SUBMERGED_AT} flooded tiles he floods one at will each turn`, () => {
+  it(`with ${SUBMERGED_AT} flooded tiles he floods one at will, then waits ${FLOOD_RECHARGE} of his turns`, () => {
     const start = flooded(duel(), ...range(60, SUBMERGED_AT));
     const { state } = send(start, { type: "floodTile", playerId: "auric", tile: 5 });
     expect(state.floodedTiles).toContain(5);
+    expect(playerOf(state, "auric").auric.floodRecharge).toBe(FLOOD_RECHARGE);
     expectRuleError(() => send(state, { type: "floodTile", playerId: "auric", tile: 6 }), "ALREADY_FLOODED");
+    const later = withPlayer(state, "auric", { auric: { ...playerOf(state, "auric").auric, floodRecharge: 0 } });
+    expect(send(later, { type: "floodTile", playerId: "auric", tile: 6 }).state.floodedTiles).toContain(6);
     expectRuleError(() => send(duel(), { type: "floodTile", playerId: "auric", tile: 6 }), "NOT_SUBMERGED");
+  });
+
+  it("recharges one of his turns at a time", () => {
+    let state = send(flooded(duel(), ...range(60, SUBMERGED_AT)), {
+      type: "floodTile",
+      playerId: "auric",
+      tile: 5,
+    }).state;
+    const left = [];
+    for (let round = 0; round < FLOOD_RECHARGE; round++) {
+      state = roll(roll(state, "auric", 1).state, "rival", 1).state;
+      left.push(playerOf(state, "auric").auric.floodRecharge);
+    }
+    expect(left).toEqual([2, 1, 0]);
   });
 });

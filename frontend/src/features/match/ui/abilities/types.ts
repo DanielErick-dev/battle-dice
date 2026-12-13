@@ -3,12 +3,18 @@ import type { Board, Player } from "@/game/domain/types";
 import type { MatchStore } from "../../model/matchStore";
 import type { MatchView } from "../../model/matchView";
 import type { PickCursor } from "../../scene/board/pickCursor";
+import type { CardChoice } from "@/game/domain/cards/choice";
 
 /**
  * Tiles picked on the board: seals, apparitions, Kage Rubra's black fire, the fairy's ice, the spell
  * Zarek's Void takes over ("seize"), or where the Void's `release`th item goes (doubled for energy).
  */
-export type Placement = Exclude<PickCursor, "void"> | "seize" | { release: number; doubled: boolean };
+export type Placement =
+  | Exclude<PickCursor, "void">
+  | "seize"
+  | { release: number; doubled: boolean }
+  /** The Grand Ball card, its other picks made: where each opponent dances. */
+  | { grandBall: string; choice: CardChoice };
 
 /** What an ability is used with: the cards, tiles, opponent or power the player picked. */
 export type AbilityChoice = NonNullable<Parameters<MatchStore["activateAbility"]>[0]>;

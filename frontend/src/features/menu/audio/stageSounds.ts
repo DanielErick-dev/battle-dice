@@ -1,12 +1,15 @@
-import type { AudioEngine } from "@/features/shared/audio/audioEngine";
+import type { AudioEngine, SamplePlayback } from "@/features/shared/audio/audioEngine";
 import { playSfx, type Synth } from "@/features/shared/audio/synth";
 
 /** Sounds of the characters' intros on the menu stage, synthesized like the match's. */
 export class StageSounds {
   constructor(private readonly engine: AudioEngine) {}
 
-  /** A recorded line from public/audio/voices/<character>/. */
-  voice = (src: string): void => void this.engine.playSample(src, "voice");
+  /** A recorded line from public/audio/voices/<character>/; stop it when its figure leaves the stage. */
+  voice = (src: string): SamplePlayback => this.engine.playSample(src, "voice");
+
+  /** Loads a line ahead, so it isn't late the first time it plays. */
+  preloadVoice = (src: string): void => this.engine.preload([src]);
 
   /** A fist breaking the ground: a heavy thud, a run of cracks, rubble settling under a rumble. */
   groundBreak = (): void =>

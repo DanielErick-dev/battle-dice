@@ -7,7 +7,6 @@ import { GameRuleError } from "../../core/errors";
 import { giveCard } from "../../cards/hand";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { grantBlessing, TIMED_BLESSINGS } from "../../board/blessings";
-import { blastTrapsAhead } from "../../board/traps";
 import { aimAbility } from "../../abilities/aim";
 import type { Board, TileId, TimedBlessing } from "../../board/types";
 import type { Player, PlayerId } from "../../core/state";
@@ -18,8 +17,6 @@ import type { Player, PlayerId } from "../../core/state";
 export const CROWN_BONUS = 1;
 /** Lost turns when the Fallen Angel stops on a celestial portal. */
 export const DIVINE_CHAINS_ROUNDS = 3;
-/** Alone on the board, the traps ahead Hell's Drag swallows instead. */
-export const DRAG_TRAPS = 2;
 
 export const GRACE_BLESSINGS = TIMED_BLESSINGS;
 
@@ -92,14 +89,11 @@ export function dragTargets(board: Board, players: readonly Player[], playerId: 
   return players.filter((player) => player.id !== playerId && !inRealm(board, player.position));
 }
 
-/** Hell costs the target time and curses, not ground; with nobody to pull down, it swallows traps ahead. */
+/** Hell costs the target time and curses, not ground; with nobody to pull down it stays unusable (see abilityBlocker). */
 export function hellsDrag(draft: Draft, playerId: PlayerId, targetId: PlayerId | undefined): void {
   const { board } = draft.state;
   const targets = dragTargets(board, draft.players, playerId);
-  if (targets.length === 0) {
-    blastTrapsAhead(draft, playerId, DRAG_TRAPS);
-    return;
-  }
+  if (targets.length === 0) throw new GameRuleError("NO_DRAG_TARGET");
   const target = targets.find((candidate) => candidate.id === targetId);
   const hell = board.tracks.find((track) => track.realm === "infernal");
   if (!target || !hell) throw new GameRuleError("INVALID_TARGET");

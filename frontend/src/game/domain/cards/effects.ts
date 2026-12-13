@@ -1,3 +1,5 @@
+import { breakCharm } from "../characters/enchantress/charm";
+import type { DanceStep } from "../characters/enchantress/types";
 import { sapMovement } from "../characters/alva/systems";
 import { MAX_ENERGY } from "../core/energy";
 import { announceReady, chargeInDraft, fillAbility } from "../abilities/charge";
@@ -50,6 +52,8 @@ export interface CardEffectContext {
   clauses?: readonly Clause[];
   /** Seraph's Judgment's picks. */
   blessings?: readonly TimedBlessing[];
+  /** The Grand Ball's steps. */
+  dance?: readonly DanceStep[];
 }
 
 /** What the card does once paid for and past every ward; exclusive cards go on to playExclusive. */
@@ -57,7 +61,7 @@ export function applyCardEffect(
   draft: Draft,
   playerId: PlayerId,
   card: CardInstance,
-  { targetId, value, portal, rollDie, doubled = false, element = null, clauses, blessings }: CardEffectContext,
+  { targetId, value, portal, rollDie, doubled = false, element = null, clauses, blessings, dance }: CardEffectContext,
 ): void {
   // Turned by Themis's verdict, the attack comes back twice as hard.
   const times = doubled ? VERDICT_MULTIPLIER : 1;
@@ -95,6 +99,8 @@ export function applyCardEffect(
       // It soothes burns too, before the energy comes in.
       quench(draft, playerId, [playerId]);
       if (card.fused && chargeInDraft(draft, playerId, FUSED_HERB_CHARGE).becameReady) announceReady(draft, playerId);
+      // Only the Elixir of Life is strong enough to break a charm.
+      if (card.fused) breakCharm(draft, playerId);
       break;
     case "arcaneShield":
       updatePlayer(draft, playerId, () => ({ shielded: true }));
@@ -218,6 +224,6 @@ export function applyCardEffect(
       }));
       break;
     default:
-      playExclusive(draft, playerId, card.cardId, targetId, rollDie, element, clauses, blessings);
+      playExclusive(draft, playerId, card, targetId, rollDie, { element, clauses, blessings, dance });
   }
 }

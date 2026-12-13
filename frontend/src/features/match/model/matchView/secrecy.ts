@@ -1,5 +1,7 @@
 import { isUnseen } from "@/game/domain/characters/warden/shadow";
 import { placesHidden } from "@/game/domain/core/projection";
+import { CARD_CATALOG, type CardId } from "@/game/domain/cards/catalog";
+import { hiddenCard } from "@/game/domain/core/hidden";
 import type { PlayerId } from "@/game/domain/types";
 import type { MatchView } from "./view";
 
@@ -19,8 +21,27 @@ export function secretSeer(
   return humans.length === 1 ? (humans[0]?.id ?? null) : null;
 }
 
-/** The view as `seer` sees it: an unseen Warden stands on his clone or nowhere, and his traps are hidden. */
+/** The view as `seer` sees it: secret cards face down, an unseen Warden on his clone or nowhere, his traps hidden. */
 export function maskView(view: MatchView, seer: PlayerId | null): MatchView {
+  return maskSecretCards(maskWarden(view, seer), seer);
+}
+
+/** A secret card (the Love Shield) cast by someone else shows face down and stays out of the log. */
+function maskSecretCards(view: MatchView, seer: PlayerId | null): MatchView {
+  const secret = (event: { playerId: PlayerId; card: { cardId: string } }) =>
+    event.playerId !== seer && CARD_CATALOG[event.card.cardId as CardId]?.secret === true;
+  const { cast } = view.fx;
+  const castHidden = cast !== null && secret(cast);
+  const logged = view.log.filter(({ event }) => !(event.type === "cardPlayed" && secret(event)));
+  if (!castHidden && logged.length === view.log.length) return view;
+  return {
+    ...view,
+    fx: castHidden ? { ...view.fx, cast: { ...cast, card: hiddenCard(0) } } : view.fx,
+    log: logged,
+  };
+}
+
+function maskWarden(view: MatchView, seer: PlayerId | null): MatchView {
   const hidden = view.players.filter((player) => player.id !== seer && isUnseen(player));
   const ownTraps = view.specters.filter((specter) => specter.owner === seer);
   if (hidden.length === 0 && ownTraps.length === view.specters.length) return view;

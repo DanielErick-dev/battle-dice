@@ -2,17 +2,25 @@
 
 import { useProgress } from "@react-three/drei";
 import { useEffect, useState } from "react";
-
-/** Share of the bar the files fill; the rest creeps along while the effects are prepared. */
-const FILES_SHARE = 0.7;
-/** Where the bar creeps to while the effects are prepared, and how long it takes to get there. */
-const PREPARING_SHARE = 0.95;
-const PREPARING_SECONDS = 4;
+import { PIPS } from "../../diceFaces";
+import { advanceCurtain } from "./curtainProgress";
 
 /** Seconds each tip stays on the curtain. */
 const TIP_SECONDS = 4.5;
+/** How often the bar is advanced. */
+const TICK_MS = 120;
+/** A curtain mounted this soon after another went away (placeholder → table) carries its bar on. */
+const CARRY_MS = 3000;
 
-/** A longer wait up front instead of stalls mid-match; shader compiling can't be measured, so that stage creeps. */
+/** The bar left by the last curtain that went away still down. */
+let carried: { bar: number; base: number; at: number } | null = null;
+
+function startSession() {
+  if (carried && performance.now() - carried.at < CARRY_MS) return { bar: carried.bar, base: carried.base };
+  return { bar: 0, base: useProgress.getState().loaded };
+}
+
+/** A longer wait up front instead of stalls mid-match; one bar from mount to lift (see curtainProgress). */
 export function LoadingCurtain({ ready, tips = [] }: { ready: boolean; tips?: readonly string[] }) {
   const [tipIndex, setTipIndex] = useState(0);
   useEffect(() => {
@@ -21,20 +29,31 @@ export function LoadingCurtain({ ready, tips = [] }: { ready: boolean; tips?: re
     return () => clearInterval(timer);
   }, [ready, tips.length]);
   const tip = tips[tipIndex % Math.max(1, tips.length)];
-  const { progress, active } = useProgress();
-  // Starts empty and moves from the next frame, so it's seen filling even when the files are cached.
-  const [started, setStarted] = useState(false);
+
+  const [session] = useState(startSession);
+  const [bar, setBar] = useState(session.bar);
+  const loadingFiles = useProgress((state) => state.active);
   useEffect(() => {
-    const frame = requestAnimationFrame(() => setStarted(true));
-    return () => cancelAnimationFrame(frame);
-  }, []);
-  // Files come in batches: once the first is in, a later one must not send the bar back to 0%.
-  const [stage, setStage] = useState<"waiting" | "files" | "prepared">("waiting");
-  const fileBatch = active && progress < 100;
-  if (fileBatch && stage === "waiting") setStage("files");
-  if (!fileBatch && stage === "files") setStage("prepared");
-  const loadingFiles = fileBatch && stage !== "prepared";
-  const filled = !started ? 0 : ready ? 1 : loadingFiles ? (progress / 100) * FILES_SHARE : PREPARING_SHARE;
+    if (ready) {
+      carried = null;
+      return;
+    }
+    let current = session.bar;
+    let last = performance.now();
+    const timer = setInterval(() => {
+      const now = performance.now();
+      const { loaded, total, active } = useProgress.getState();
+      current = advanceCurtain(current, { files: { loaded, total }, active, ready: false }, session.base, now - last);
+      last = now;
+      setBar(current);
+    }, TICK_MS);
+    return () => {
+      clearInterval(timer);
+      carried = { bar: current, base: session.base, at: performance.now() };
+    };
+  }, [ready, session]);
+  const filled = ready ? 1 : bar;
+  const percent = Math.round(filled * 100);
 
   return (
     <div
@@ -44,24 +63,22 @@ export function LoadingCurtain({ ready, tips = [] }: { ready: boolean; tips?: re
       }`}
     >
       <div className="flex w-64 flex-col items-center gap-4">
+        <CurtainDie />
         <h2 className="text-2xl font-black tracking-[0.2em] uppercase">
           Battle <span className="text-orange-500">Dice</span>
         </h2>
         <div
           className="h-1.5 w-full overflow-hidden rounded-full bg-white/10"
           role="progressbar"
-          aria-valuenow={Math.round(filled * 100)}
+          aria-valuenow={percent}
         >
           <div
-            className="h-full rounded-full bg-orange-500 transition-[width] ease-out"
-            style={{
-              width: `${Math.max(4, filled * 100)}%`,
-              transitionDuration: loadingFiles || ready ? "300ms" : `${PREPARING_SECONDS}s`,
-            }}
+            className="h-full rounded-full bg-orange-500 transition-[width] duration-300 ease-out"
+            style={{ width: `${Math.max(2, filled * 100)}%` }}
           />
         </div>
-        <p className="text-xs font-semibold tracking-widest text-zinc-400 uppercase">
-          {loadingFiles ? `Carregando arena… ${Math.round(progress)}%` : "Preparando efeitos…"}
+        <p className="text-xs font-semibold tracking-widest text-zinc-400 uppercase tabular-nums">
+          {loadingFiles && !ready ? "Carregando arena…" : "Preparando efeitos…"} {percent}%
         </p>
       </div>
       {tip && (
@@ -74,6 +91,41 @@ export function LoadingCurtain({ ready, tips = [] }: { ready: boolean; tips?: re
           {tip}
         </p>
       )}
+    </div>
+  );
+}
+
+/** Each face's turn onto the cube, in die order (opposite faces add up to 7). */
+const FACE_TURNS = [
+  "rotateY(0deg)",
+  "rotateX(90deg)",
+  "rotateY(90deg)",
+  "rotateY(-90deg)",
+  "rotateX(-90deg)",
+  "rotateY(180deg)",
+];
+
+/** A CSS die slowly tumbling over a pulsing glow: no WebGL, so it moves while the scene loads. */
+function CurtainDie() {
+  return (
+    <div className="relative grid size-24 place-items-center [perspective:400px]">
+      <div className="curtain-glow absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(249,115,22,0.45),transparent_65%)]" />
+      <div className="curtain-die relative size-12 [transform-style:preserve-3d]">
+        {FACE_TURNS.map((turn, face) => (
+          <div
+            key={turn}
+            className="absolute inset-0 grid grid-cols-3 grid-rows-3 place-items-center rounded-lg border border-orange-200/40 bg-gradient-to-br from-zinc-50 to-zinc-300 p-1.5"
+            style={{ transform: `${turn} translateZ(1.5rem)` }}
+          >
+            {Array.from({ length: 9 }, (_, slot) => (
+              <span
+                key={slot}
+                className={`size-1.5 rounded-full ${PIPS[face + 1]?.includes(slot) ? "bg-zinc-900" : ""}`}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

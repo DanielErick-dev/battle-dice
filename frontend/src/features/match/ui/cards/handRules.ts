@@ -4,14 +4,15 @@ import { HAND_LIMIT, SACRIFICE_ENERGY } from "@/game/domain/cards/hand";
 import type { Player } from "@/game/domain/types";
 
 /** A full-screen pick a card still needs before it's played, in the order they're asked. */
-export type HandPick = "blessings" | "clauses" | "sacrifices";
+export type HandPick = "blessings" | "clauses" | "sacrifices" | "dance";
 
 /** The first pick `choice` still lacks for this card, or null when it can be played as it is. */
 export function missingPick(cardId: CardId, choice: CardChoice): HandPick | null {
-  const { blessingPicks, clauses, sacrifices } = CARD_CATALOG[cardId];
+  const { blessingPicks, clauses, sacrifices, danceReach } = CARD_CATALOG[cardId];
   if (blessingPicks && !choice.blessings) return "blessings";
   if (clauses && !choice.clauses) return "clauses";
   if (sacrifices && !choice.sacrificeUids) return "sacrifices";
+  if (danceReach && !choice.dance) return "dance";
   return null;
 }
 

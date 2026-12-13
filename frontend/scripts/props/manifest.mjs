@@ -4,7 +4,7 @@
 export const TEXTURE_SIZE = 512;
 
 // Prop id → source file, vertex budget, texture size (default TEXTURE_SIZE), glow map size `emissive`, `sloppy` (see sloppySimplify)
-// and `cropZ` (see cropBehind).
+// `cropZ` (see cropBehind) and `skinned` (keeps the rig, for a prop whose bones are moved in code).
 export const PROPS = {
   skull: { file: "necromancer/props/skull.glb", vertices: 6_000 },
   skeletalHand: { file: "necromancer/props/hand.glb", vertices: 4_000 },
@@ -15,7 +15,8 @@ export const PROPS = {
   archerTarget: { file: "archer/props/target.glb", vertices: 8_000 },
   frostWand: { file: "fairy/props/wand.glb", vertices: 6_000 },
   // Zarek's Void roaming the board: a wraith of black smoke (moved in code, not rigged).
-  voidWraith: { file: "zarek/props/wraith.glb", vertices: 10_000, texture: 1024 },
+  // The Void's Voidwraith Ascendant, rigged by Meshy with no clip: its bones are moved in code (see VoidWraith).
+  voidWraith: { file: "zarek/props/wraith-rigged.glb", vertices: 12_000, texture: 1024, skinned: true },
   // Themis's scales of justice, hanging from her hand.
   justiceScale: { file: "themis/props/scale.glb", vertices: 8_000, texture: 1024 },
   // Her sword, held point down at her right side.
@@ -148,6 +149,12 @@ export const PROPS = {
   islandRockyTree: { file: "island/props/rockyTree.glb", vertices: 12_000, sloppy: true },
   bjornCrystal: { file: "bjorn/props/crystal.glb", vertices: 6_000 },
   roseCandelabra: { file: "enchantress/props/candelabra.glb", vertices: 9_000, sloppy: true },
+  // Cut to 16k faces in Blender first (rose-lite.glb, see docs/assets.md): meshopt can't collapse its UV seams.
+  crimsonRose: { file: "enchantress/props/rose-lite.glb", vertices: 9_000, texture: 1024 },
+  // Her menu habitat, a crimson astral sanctuary: 56k vertices after Meshy's remesh, kept nearly whole.
+  crimsonSanctuary: { file: "enchantress/props/sanctuary.glb", vertices: 40_000, texture: 2048 },
+  // Her handbag on the crook of her right arm through the intro walk (see Handbag).
+  enchantressHandbag: { file: "enchantress/props/handbag.glb", vertices: 6_000, texture: 1024 },
   // Kage Rubra's Susanoo towers over the tile: more detail than the small props.
   susanoo: { file: "kage/props/susanoo.glb", vertices: 16_000, texture: 1024 },
   // The island's path furniture: lamp posts along the trail, benches and a wooden bridge.

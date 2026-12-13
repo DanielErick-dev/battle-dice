@@ -71,11 +71,15 @@ export function CardView({
         >
           <span
             className={cn(
-              "line-clamp-2 leading-tight font-black text-white uppercase drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]",
+              "card-title line-clamp-2 leading-tight font-black text-amber-50 uppercase drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]",
               // Always two lines tall on the phone: one-line names would lift their art out of line with the rest.
               compact && "flex min-h-[2.5em] items-end",
-              // Long single words (Teletransporte) can't wrap, so they shrink instead.
-              text.name.length > 12 ? "text-[9px] tracking-normal" : "text-[11px] tracking-wide",
+              // The carved serif runs wide: long names shrink so most stay on one line.
+              text.name.length > 17
+                ? "text-[8px] tracking-normal"
+                : text.name.length > 12
+                  ? "text-[9px] tracking-normal"
+                  : "text-[11px]",
             )}
           >
             {text.name}
@@ -102,16 +106,17 @@ export function CardView({
 
         <div
           // Never squeezed by a long rules text: the text shrinks instead.
-          className="mx-1.5 mt-1 aspect-[10/7] shrink-0 overflow-hidden rounded-md border border-white/25 shadow-[inset_0_0_12px_rgba(0,0,0,0.35)]"
+          className="card-art-frame relative mx-1.5 mt-1 aspect-[10/7] shrink-0 overflow-hidden rounded-md"
           style={{ background: `radial-gradient(circle at 50% 40%, ${palette.from}, ${palette.to})` }}
         >
           <CardArt cardId={cardId} />
+          <CornerFlourishes />
         </div>
 
         <p
           className={cn(
             compact && "hidden",
-            "mx-1.5 mt-1.5 min-h-0 flex-1 rounded-md bg-white/5 px-1.5 py-1 leading-snug font-medium text-zinc-200",
+            "card-rules mx-1.5 mt-1.5 min-h-0 flex-1 rounded-md px-1.5 py-1 leading-snug font-medium text-zinc-200",
             expanded
               ? "text-[11px]"
               : cn(
@@ -151,6 +156,25 @@ export function CardView({
         <div className="card-glare pointer-events-none absolute inset-0" />
       </div>
     </div>
+  );
+}
+
+/** Gilded corner brackets over the art window, the same on every card. */
+function CornerFlourishes() {
+  return (
+    <svg
+      viewBox="0 0 100 70"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      aria-hidden
+    >
+      <g fill="none" stroke="#fde68a" strokeOpacity="0.75" strokeWidth="0.8" vectorEffect="non-scaling-stroke">
+        <path d="M1.5 10 V1.5 H12 M4 6 L6 4" />
+        <path d="M98.5 10 V1.5 H88 M96 6 L94 4" />
+        <path d="M1.5 60 V68.5 H12 M4 64 L6 66" />
+        <path d="M98.5 60 V68.5 H88 M96 64 L94 66" />
+      </g>
+    </svg>
   );
 }
 

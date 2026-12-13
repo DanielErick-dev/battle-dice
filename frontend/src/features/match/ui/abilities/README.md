@@ -26,6 +26,7 @@ As habilidades sem pergunta nenhuma (a maioria) não aparecem aqui e são usadas
 | Arquivo               | Habilidade                                                                                                                                       |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `hellsDrag.tsx`       | Arrastar ao Inferno (Anjo Caído)                                                                                                                 |
+| `crimsonBall.tsx`     | Baile Carmesim (Encantadora): clicar no tabuleiro a casa de cada encantado (`placements.ts`, "dance"; também o Grande Baile)                    |
 | `timeWarp.tsx`        | Engrenagem do Tempo (Cronos): poder primeiro, alvo depois                                                                                        |
 | `cardGamble.tsx`      | Aposta do Coringa                                                                                                                                |
 | `arrowRain.tsx`       | Chuva de Flechas                                                                                                                                 |

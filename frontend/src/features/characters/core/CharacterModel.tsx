@@ -15,6 +15,7 @@ import {
   type AnimationAction,
   type Object3D,
 } from "three";
+import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type { CharacterClip, ClipLengths } from "..";
 import { CHARACTER_CLIPS, CLIP_PLAYBACK, clipToPlay, crossfadeSeconds, shownSeconds } from "./clipPlayback";
 import { ClipBlend } from "./clipBlend";
@@ -59,6 +60,7 @@ export function CharacterModel({
   const { scene: source, animations } = useGLTF(url);
   const figure = useMemo(() => prepareFigure(source, ghost, fallen), [source, ghost, fallen]);
   const scale = useMemo(() => height / modelHeight(source), [source, height]);
+  const lift = useMemo(() => soleLift(source, animations), [source, animations]);
   const mixer = useMemo(() => new AnimationMixer(figure), [figure]);
   const clips = useMemo(() => new Map(animations.map((animation) => [animation.name, animation])), [animations]);
   const playing = useRef<CharacterClip | null>(null);
@@ -138,7 +140,7 @@ export function CharacterModel({
   });
 
   return (
-    <primitive object={figure} scale={scale} name="personagem">
+    <primitive object={figure} scale={scale} position-y={lift * scale} name="personagem">
       {children?.(figure)}
     </primitive>
   );
@@ -178,6 +180,25 @@ function flashable(figure: Object3D) {
 /** Height of the model in its own units (Meshy exports stand 1.7 tall). */
 function modelHeight(source: Object3D): number {
   return new Box3().setFromObject(source).getSize(new Vector3()).y || 1;
+}
+
+const LIFTS = new WeakMap<Object3D, number>();
+
+/** How far the soles sink under the origin in the idle's first frame, in model units (see the README). */
+function soleLift(source: Object3D, animations: readonly AnimationClip[]): number {
+  const known = LIFTS.get(source);
+  if (known !== undefined) return known;
+  const idle = animations.find((animation) => animation.name === "idle");
+  const posed = cloneSkinned(source);
+  // Measured before the mixer is let go: stopping it puts the bones back in their bind pose.
+  const mixer = new AnimationMixer(posed);
+  if (idle) mixer.clipAction(idle).play().getMixer().setTime(0);
+  posed.updateMatrixWorld(true);
+  const lowest = new Box3().setFromObject(posed, true).min.y;
+  mixer.uncacheRoot(posed);
+  const lift = Math.max(0, -lowest);
+  LIFTS.set(source, lift);
+  return lift;
 }
 
 /** Starts downloading a model before it's needed (e.g. as a match opens). */

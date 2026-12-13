@@ -22,6 +22,7 @@ import { tenzaiLines } from "./tenzai";
 import { alchemistLines } from "./alchemist";
 import { alvaLines } from "./alva";
 import { silentLines } from "./silent";
+import { enchantressLines } from "./enchantress";
 import type { LogLine, LogLines, LogTools } from "./lines";
 
 export type { LogLine } from "./lines";
@@ -49,6 +50,7 @@ const LINES: LogLines<GameEvent["type"]> = {
   ...alchemistLines,
   ...alvaLines,
   ...silentLines,
+  ...enchantressLines,
 };
 
 /** What `event` reads like in the log, or null for those it leaves out (walks, draws, prompts). */

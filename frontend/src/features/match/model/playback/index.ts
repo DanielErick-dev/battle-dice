@@ -26,6 +26,7 @@ import { viniciusSteps } from "./vinicius";
 import { tenzaiSteps } from "./tenzai";
 import { alchemistSteps } from "./alchemist";
 import { alvaSteps } from "./alva";
+import { enchantressSteps } from "./enchantress";
 import type { PlaybackStep, StepHandlers } from "./types";
 
 export type { PlaybackStep } from "./types";
@@ -52,6 +53,7 @@ const HANDLERS: StepHandlers<GameEvent["type"]> = {
   ...tenzaiSteps,
   ...alchemistSteps,
   ...alvaSteps,
+  ...enchantressSteps,
 };
 
 export function eventToSteps(event: GameEvent, timings: PlaybackTimings): PlaybackStep[] {

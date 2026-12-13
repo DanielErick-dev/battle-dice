@@ -1,5 +1,6 @@
 import { feedCondenser } from "../characters/alchemist/condenser";
 import { playCard } from "../cards/play";
+import { CARD_CATALOG } from "../cards/catalog";
 import { GameRuleError } from "../core/errors";
 import { throwOnPile } from "../cards/decks";
 import { giveCard, sacrificeEnergy } from "../cards/hand";
@@ -47,12 +48,15 @@ export const cardCommands: CommandHandlers<
     const { playerId, cardUid } = command;
     assertCanAct(state, playerId);
     const draft = startDraft(state, deps.random);
+    const played = currentPlayer(state).hand.find((card) => card.uid === cardUid);
     playCard(draft, playerId, cardUid, command, deps.rollDice);
 
     const settled = settle(draft, playerId, KEEPS_TURN);
     if (settled.state.turn !== state.turn) return settled;
     const bonusTurn = state.bonusTurn || draft.extraTurn;
-    const cardsPlayedThisTurn = state.cardsPlayedThisTurn + 1;
+    // The Borrowed Heart pays for the turn's card instead of being it.
+    const free = played !== undefined && CARD_CATALOG[played.cardId].free === true;
+    const cardsPlayedThisTurn = state.cardsPlayedThisTurn + (free ? 0 : 1);
     return { ...settled, state: { ...settled.state, cardsPlayedThisTurn, bonusTurn } };
   },
 

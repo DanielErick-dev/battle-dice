@@ -44,6 +44,8 @@ export interface Draft {
   hellGates: HellGate[];
   /** For reshuffles and moving sprung hidden traps. */
   random: RandomSource;
+  /** Set while the Enchantress's Ball moves her charmed: stopping near her charms no more. */
+  charmPaused?: boolean;
 }
 
 interface OverflowCard {

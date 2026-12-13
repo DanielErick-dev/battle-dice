@@ -1,3 +1,11 @@
+import {
+  CHARM_FEED,
+  CHARM_RANGE,
+  CHARM_ROUNDS,
+  DIZZY_TILES,
+  LOVE_ENERGY,
+} from "@/game/domain/characters/enchantress/charm";
+import { BALL_REACH } from "@/game/domain/characters/enchantress/ball";
 import { abilityCycle } from "@/game/domain/abilities/charge";
 import { INVERSION_TURNS } from "@/game/domain/characters/alchemist/inversion";
 import { CONDENSER_CARDS } from "@/game/domain/characters/alchemist/condenser";
@@ -73,7 +81,7 @@ import { ENCHANT_TILES } from "@/game/domain/characters/fairy/bloom";
 import { ENCHANT_ADVANCE, ENCHANT_FREEZE, SNOW_DRAIN } from "@/game/domain/characters/fairy/snow";
 import { WINTER_PICKS, WINTER_TILES } from "@/game/domain/characters/fairy/winter";
 import { BLESSING_TURNS } from "@/game/domain/board/blessings";
-import { CROWN_BONUS, DRAG_TRAPS } from "@/game/domain/characters/seraphiel/seraph";
+import { CROWN_BONUS } from "@/game/domain/characters/seraphiel/seraph";
 import { MARKS_TO_JUDGE } from "@/game/domain/characters/themis/verdict";
 
 /** Player-facing copy only (pt-BR): `description` on pickers, `active` once it's used; rules live in the domain. */
@@ -82,6 +90,11 @@ export const ABILITY_TEXT: Readonly<Record<AbilityId, { name: string; descriptio
     name: "Conjuração Dupla",
     description: `Carrega em ${abilityCycle("doubleCast")} turnos. Ao usar, você pode jogar 2 cartas no turno.`,
     active: "Use até 2 cartas neste turno",
+  },
+  crimsonBall: {
+    name: "Baile Carmesim",
+    description: `Encanto (passiva): quem para a até ${CHARM_RANGE} casas de você fica encantado por ${CHARM_ROUNDS} rodadas, e quem mira em você também (o ataque passa). O encanto acumula. Encantado, quem mirar em você perde o ataque e você ganha ${LOVE_ENERGY} de energia ("você não pode atacar quem ama"). Cada rolagem de um encantado te dá +${CHARM_FEED} de carga. Proteções impedem o encanto de pegar, mas não quebram um que já pegou; só o Elixir da Vida quebra. Baile (carrega em ${abilityCycle("crimsonBall")} turnos): escolha para cada encantado de 1 a ${BALL_REACH} casas, para frente ou para trás. A casa onde ele parar faz efeito, ele perde ${DIZZY_TILES} casa na próxima rolagem e o encanto ganha +${CHARM_ROUNDS} rodadas. Sem ninguém encantado, fica inativo.`,
+    active: "O baile começou",
   },
   theVoid: {
     name: "O Vazio",
@@ -106,7 +119,7 @@ export const ABILITY_TEXT: Readonly<Record<AbilityId, { name: string; descriptio
 
   hellsDrag: {
     name: "Arrasto Infernal",
-    description: `Carrega em ${abilityCycle("hellsDrag")} turnos. Ao usar, escolha um oponente: uma mão do inferno o agarra e o leva direto para o começo do inferno (quem está no céu ou no inferno escapa). Se ele estiver Indomável ou com armadura, a mão é repelida e a habilidade é gasta à toa. Sozinho, o inferno engole as próximas ${DRAG_TRAPS} armadilhas à frente. Passivas do Anjo Caído: o inferno não te fere, o céu está fechado para você e a Coroa Infernal dá +${CROWN_BONUS} casa em toda rolagem.`,
+    description: `Carrega em ${abilityCycle("hellsDrag")} turnos. Ao usar, escolha um oponente: uma mão do inferno o agarra e o leva direto para o começo do inferno (quem está no céu ou no inferno escapa). Se ele estiver Indomável ou com armadura, a mão é repelida e a habilidade é gasta à toa. Sem ninguém ao alcance, a habilidade fica parada até alguém aparecer. Passivas do Anjo Caído: o inferno não te fere, o céu está fechado para você e a Coroa Infernal dá +${CROWN_BONUS} casa em toda rolagem.`,
     active: "O inferno cobra a sua parte",
   },
   abyssalDominion: {

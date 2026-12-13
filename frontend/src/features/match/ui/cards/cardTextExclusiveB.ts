@@ -1,3 +1,5 @@
+import { BORROWED_ENERGY, KISS_ROUNDS } from "@/game/domain/characters/enchantress/cards";
+import { GRAND_BALL_REACH, GRAND_BALL_ROUNDS } from "@/game/domain/characters/enchantress/ball";
 import {
   ECLIPSE_CARDS,
   ECLIPSE_ENERGY,
@@ -194,5 +196,26 @@ export const EXCLUSIVE_CARD_TEXT_B = {
   apocalypseProtocol: {
     name: "Protocolo Apocalipse",
     description: `Injeta ${MALWARE_CARDS} Corrompidas em todos os oponentes, explode a Sobrecarga de Memória na hora e você avança ${HARVEST_PER_CARD} casas por carta destruída.`,
+  },
+  enchantedKiss: {
+    name: "Beijo Encantado",
+    description: `Escolha um rival em qualquer lugar: ele fica encantado por ${KISS_ROUNDS} rodadas (soma ao que já tinha).`,
+  },
+  forcedWaltz: {
+    name: "Valsa Forçada",
+    description: "Dois encantados trocam de lugar: o mais à frente e o mais atrás. Nenhuma das casas faz efeito.",
+  },
+  borrowedHeart: {
+    name: "Coração Emprestado",
+    description: `Tire até ${BORROWED_ENERGY} de energia do encantado mais rico. Não conta como a carta do turno: use a energia para pagar outra.`,
+  },
+  loveShield: {
+    name: "Escudo de Amor",
+    description:
+      "Secreta: os rivais só veem que você jogou uma carta. O próximo ataque mirado em você acerta um encantado no seu lugar.",
+  },
+  grandBall: {
+    name: "Grande Baile",
+    description: `Triunfo. Queime outra carta da mão. Todos os rivais ficam encantados por ${GRAND_BALL_ROUNDS} rodadas, e você escolhe para onde cada um anda: até ${GRAND_BALL_REACH} casas, para frente ou para trás.`,
   },
 } satisfies Partial<Record<CardId, { name: string; description: string }>>;

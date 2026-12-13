@@ -1,7 +1,7 @@
 import type { PlayerId } from "@/game/domain/types";
 import { VERDICT_CHARGE } from "@/game/domain/characters/themis/verdict";
 import { nextFxId, withFx, withPlayer, type MatchView, type VerdictView } from "../matchView";
-import { playerTileEffect } from "./helpers";
+import { nameIn, playerTileEffect } from "./helpers";
 import type { StepHandlers } from "./types";
 
 /** The giant scale between Themis and `attackerId`: weighing first, then dropping on their side. */
@@ -13,8 +13,6 @@ function scale(view: MatchView, judgeId: PlayerId, attackerId: PlayerId, phase: 
     phase,
   };
 }
-
-const nameIn = (view: MatchView, id: PlayerId) => view.players.find((player) => player.id === id)?.name;
 
 export const verdictSteps: StepHandlers<
   "verdictPassed" | "justiceMarked" | "justiceMarched" | "justiceMarchEnded" | "decreeIssued" | "finalJudgment"

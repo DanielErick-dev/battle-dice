@@ -191,7 +191,15 @@ export type TileEffectKind =
   | "desecrated"
   | "ashAura"
   | "apocalypseFall"
-  | "hellGate";
+  | "hellGate"
+  /** The Crimson Enchantress: `count` rounds charmed, energy taken; `love` what was thrown and at whom. */
+  | "charmed"
+  | "charmFaded"
+  | "loveRefused"
+  | "loveShieldStruck"
+  | "crimsonBall"
+  | "waltz"
+  | "heartBorrowed";
 
 /** A tile effect or turn notice; without travel, `from` and `to` are the same tile. */
 export interface TileEffectView {
@@ -231,7 +239,8 @@ export interface TileEffectView {
   aimed?: boolean;
   /** Who the snow's energy went to (the fairy, or Zarek on snow he took). */
   drainedBy?: string;
-  flames?: { energyLost: number };
+  /** `owner` set the flame: Kage, or Zarek on one he took from her. */
+  flames?: { energyLost: number; owner?: PlayerId };
   seal?: { kind: SealKind; owner: PlayerId; energyLost: number; energyGained: number };
   /** `kind` null: the Warden's apparitions were dispelled. */
   specter?: {
@@ -247,4 +256,16 @@ export interface TileEffectView {
   verdict?: { judgeName: string; defendedName?: string; cardId?: CardId; ability?: AbilityId };
   /** The Final Judgment: the Die of Justice and the distance it was multiplied by. */
   judgment?: { die: number; distance: number };
+  /** The Enchantress's: what was aimed at her, by or onto whom (`otherName`), and whether the Elixir broke a charm. */
+  love?: {
+    cardId?: CardId;
+    ability?: AbilityId;
+    otherName?: string;
+    broken?: boolean;
+    grand?: boolean;
+    /** The Enchantress blowing a kiss at this tile's player (her Enchanted Kiss, or a refused attack). */
+    kisserId?: PlayerId;
+    /** The charmed one whose energy her Borrowed Heart took. */
+    donorId?: PlayerId;
+  };
 }

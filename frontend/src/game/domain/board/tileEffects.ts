@@ -10,7 +10,7 @@ import { grantBlessing } from "./blessings";
 import { loseTurns } from "./harm";
 import { moveTo, playerIn, updatePlayer, type Draft } from "../core/draft";
 import { unpinPassed } from "../characters/archer/arrowRain";
-import { walkPath } from "./paths";
+import { stepsTo, walkPath } from "./paths";
 import { clipAtWalls } from "../characters/tenzai/elements";
 import type { Blessing, TileEffect, TileId } from "./types";
 import type { PlayerId } from "../core/state";
@@ -64,7 +64,7 @@ export function applyTileEffect(
       break;
     case "advance": {
       // Tenzai's walls stop the advance like any walk.
-      const { path } = clipAtWalls(draft, playerId, walkPath(board, landed, effect.to - landed));
+      const { path } = clipAtWalls(draft, playerId, walkPath(board, landed, stepsTo(board, landed, effect.to)));
       draft.events.push(
         { type: "advanceTriggered", playerId, from: landed, to: effect.to },
         { type: "playerMoved", playerId, path },

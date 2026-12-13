@@ -34,6 +34,23 @@ function fakeStore() {
 }
 
 describe("placementOf", () => {
+  it("dance: each charmed opponent's tiles within reach, camera on them, sent as steps", () => {
+    const charmed = (view: MatchView) =>
+      view.players.map((player) =>
+        player.id === "p2" ? { ...player, position: 12, charm: { by: "p1", rounds: 2, dizzy: false } } : player,
+      );
+    const base = sceneWith();
+    const scene = { ...base, view: { ...base.view, players: charmed(base.view) } };
+    const spec = placementOf("dance", scene);
+    expect(spec.steps.map((step) => step.tag)).toEqual(["Bran"]);
+    expect(spec.tilesAt?.([])).toEqual([8, 9, 10, 11, 12, 13, 14, 15, 16]);
+    expect(spec.focusAt?.([])).toBe(12);
+
+    const { store, activateAbility } = fakeStore();
+    spec.send(store, [9]);
+    expect(activateAbility).toHaveBeenCalledWith({ dance: [{ targetId: "p2", steps: -3 }] });
+  });
+
   it("flood: dry main-path tiles, sent as a flood", () => {
     const scene = sceneWith({ view: { floodedTiles: [4] } });
     const spec = placementOf("flood", scene);

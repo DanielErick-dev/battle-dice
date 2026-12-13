@@ -1,72 +1,118 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef, useEffect } from "react";
-import { Color, DoubleSide, Object3D, ShaderMaterial, type InstancedMesh } from "three";
+import { useLayoutEffect, useMemo, useRef } from "react";
+import { MeshStandardMaterial, Object3D, type InstancedMesh, type WebGLProgramParametersWithUniforms } from "three";
 import { TILE_HEIGHT, TILE_SIZE, type Vec3 } from "@/features/shared/board/boardLayout";
-import { uniform } from "@/features/shared/three/uniform";
+import { glslValueNoise } from "@/features/shared/three/glslNoise";
+import { useDisposable } from "../shared/disposal";
+import { jitter } from "../shared/hash";
 
-/** How far the water stands over the tile's top, and how much of the tile it covers. */
-const WATER_RISE = 0.05;
-const WATER_SIZE = TILE_SIZE * 0.96;
+/** How far the water stands over the tile's top, and the sheet it's cut from (the ragged edge stays on the slab). */
+const WATER_RISE = 0.035;
+const WATER_SIZE = TILE_SIZE;
 /** Room for the whole board's water in one draw. */
 const MAX_TILES = 256;
 
-const VERTEX = /* glsl */ `
-  varying vec2 vUv;
-  varying vec3 vWorld;
-  void main() {
-    vUv = uv;
-    vec4 world = modelMatrix * instanceMatrix * vec4(position, 1.0);
-    vWorld = world.xyz;
-    gl_Position = projectionMatrix * viewMatrix * world;
-  }
+const HEAD = /* glsl */ `
+uniform float floodTime;
+varying vec2 vFloodUv;
+varying vec3 vFloodWorld;
+varying vec2 vFloodSeed;
+${glslValueNoise("flood", [23.7, 157.3])}
+// The puddle's outline: a squarish blob (it fills a slab) with a ragged, per-tile edge; 1 inside, 0 outside.
+float floodShape(vec2 uv, vec2 seed, out float depth) {
+  vec2 p = (uv - 0.5) * 2.0;
+  float r = pow(pow(abs(p.x), 3.0) + pow(abs(p.y), 3.0), 1.0 / 3.0);
+  float wobble = floodNoise(p * 2.3 + seed) * 0.14 + floodNoise(p * 6.1 + seed * 1.7) * 0.05;
+  float edge = min(0.8 + wobble, 0.97);
+  depth = smoothstep(edge, edge - 0.45, r);
+  return smoothstep(edge, edge - 0.04, r);
+}
+// Wind ripples over a slow swell.
+float floodHeight(vec2 p, float t) {
+  return floodNoise(p * 2.2 + vec2(t * 0.35, t * 0.2)) + floodNoise(p * 5.3 - vec2(t * 0.5, -t * 0.3)) * 0.45;
+}
+vec2 floodSlope(vec2 p, float t) {
+  float e = 0.05;
+  float h = floodHeight(p, t);
+  return vec2(floodHeight(p + vec2(e, 0.0), t) - h, floodHeight(p + vec2(0.0, e), t) - h) / e;
+}
 `;
 
-const FRAGMENT = /* glsl */ `
-  uniform float uTime;
-  uniform vec3 uDeep;
-  uniform vec3 uShallow;
-  varying vec2 vUv;
-  varying vec3 vWorld;
-  void main() {
-    // Ripples drifting across the board in world space, so neighbouring tiles join into one stretch of water.
-    float ripple = sin(vWorld.x * 3.1 + uTime * 1.6) * sin(vWorld.z * 2.7 - uTime * 1.3);
-    float glint = smoothstep(0.82, 1.0, ripple);
-    vec2 edge = abs(vUv - 0.5) * 2.0;
-    float rim = smoothstep(0.82, 1.0, max(edge.x, edge.y));
-    vec3 color = mix(uDeep, uShallow, 0.5 + 0.5 * ripple) + glint * 0.35 + rim * vec3(0.9, 0.75, 0.35) * 0.5;
-    gl_FragColor = vec4(color, 0.72 + rim * 0.2);
-  }
-`;
+/** The ripples' clock, shared by every flood sheet (there is one at a time). */
+const floodTime = { value: 0 };
 
-/** Auric's flooded tiles: one sheet of rippling water over each, drawn together. */
+/** Lit like the rest of the scene (sky reflections, lamps, sun glints) with a pooled shape, ripples and depth. */
+function floodMaterial(): MeshStandardMaterial {
+  const material = new MeshStandardMaterial({
+    color: "#0f3442",
+    roughness: 0.06,
+    metalness: 0,
+    transparent: true,
+    premultipliedAlpha: true,
+    depthWrite: false,
+    envMapIntensity: 1.3,
+  });
+  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
+    shader.uniforms.floodTime = floodTime;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        "#include <common>",
+        "#include <common>\nvarying vec2 vFloodUv;\nvarying vec3 vFloodWorld;\nvarying vec2 vFloodSeed;",
+      )
+      .replace(
+        "#include <project_vertex>",
+        `#include <project_vertex>
+        vFloodUv = uv;
+        vFloodWorld = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
+        vFloodSeed = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz * 1.37;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>\n${HEAD}`)
+      .replace(
+        "#include <alphamap_fragment>",
+        `#include <alphamap_fragment>
+        float floodDepth;
+        float floodMask = floodShape(vFloodUv, vFloodSeed, floodDepth);
+        if (floodMask < 0.01) discard;
+        // Shallow at the rim (the stone shows through, silty), deep and dark in the middle.
+        diffuseColor.rgb = mix(vec3(0.16, 0.22, 0.2), diffuseColor.rgb, floodDepth);
+        diffuseColor.a = floodMask * mix(0.38, 0.9, floodDepth);`,
+      )
+      .replace(
+        "#include <normal_fragment_maps>",
+        `#include <normal_fragment_maps>
+        vec2 floodTilt = floodSlope(vFloodWorld.xz * 1.6, floodTime) * 0.05;
+        normal = normalize((viewMatrix * vec4(normalize(vec3(-floodTilt.x, 1.0, -floodTilt.y)), 0.0)).xyz);`,
+      )
+      // Premultiplied: the body of the water fades at the rim, its reflections (sky, lamps, sun) stay whole.
+      .replace(
+        "#include <opaque_fragment>",
+        `float floodFresnel = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 4.0);
+        float floodAlpha = clamp(diffuseColor.a + floodFresnel * 0.4 * floodMask, 0.0, 1.0);
+        vec3 floodBody = (totalDiffuse + totalEmissiveRadiance) * floodAlpha;
+        gl_FragColor = vec4(floodBody + totalSpecular * floodMask, floodAlpha);`,
+      )
+      // Already premultiplied above: three's own pass would scale it by alpha a second time.
+      .replace("#include <premultiplied_alpha_fragment>", "");
+  };
+  material.customProgramCacheKey = () => "flood-water";
+  return material;
+}
+
+/** Auric's flooded tiles, a pooled rippling sheet over each, in one draw; mounted empty too, to compile early. */
 export function FloodWater({ positions }: { positions: readonly Vec3[] }) {
   const mesh = useRef<InstancedMesh>(null);
-  const material = useMemo(
-    () =>
-      new ShaderMaterial({
-        vertexShader: VERTEX,
-        fragmentShader: FRAGMENT,
-        uniforms: {
-          uTime: { value: 0 },
-          uDeep: { value: new Color("#0e4f6e") },
-          uShallow: { value: new Color("#2fb6d0") },
-        },
-        transparent: true,
-        depthWrite: false,
-        side: DoubleSide,
-      }),
-    [],
-  );
-  useEffect(() => () => material.dispose(), [material]);
+  const material = useDisposable(useMemo(() => floodMaterial(), []));
   useLayoutEffect(() => {
     const node = mesh.current;
     if (!node) return;
     const place = new Object3D();
     positions.slice(0, MAX_TILES).forEach(([x, y, z], index) => {
       place.position.set(x, y + TILE_HEIGHT / 2 + WATER_RISE, z);
-      place.rotation.set(-Math.PI / 2, 0, 0);
+      // Each puddle turned its own way, so no two look stamped from the same mould.
+      place.rotation.set(-Math.PI / 2, 0, jitter(x, z) * Math.PI * 2);
       place.updateMatrix();
       node.setMatrixAt(index, place.matrix);
     });
@@ -74,10 +120,16 @@ export function FloodWater({ positions }: { positions: readonly Vec3[] }) {
     node.instanceMatrix.needsUpdate = true;
   }, [positions]);
   useFrame(({ clock }) => {
-    uniform(material, "uTime").value = clock.elapsedTime;
+    floodTime.value = clock.elapsedTime;
   });
   return (
-    <instancedMesh ref={mesh} args={[undefined, material, MAX_TILES]} frustumCulled={false} renderOrder={1}>
+    <instancedMesh
+      ref={mesh}
+      args={[undefined, material, MAX_TILES]}
+      frustumCulled={false}
+      renderOrder={1}
+      receiveShadow
+    >
       <planeGeometry args={[WATER_SIZE, WATER_SIZE]} />
     </instancedMesh>
   );

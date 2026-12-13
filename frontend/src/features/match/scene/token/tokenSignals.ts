@@ -3,6 +3,7 @@ import { isSeated } from "@/game/domain/core/playerStatus";
 import type { Player } from "@/game/domain/types";
 import type { MatchView, TileEffectView } from "../../model/matchView";
 import { effectKey } from "../vfx/effectKey";
+import { kissTarget } from "./tokenCues";
 import type { TokenSignals } from "../effects";
 import { HITS_DEALT, HITS_TAKEN, type Hit } from "./impact";
 import { ARRIVE_SECONDS } from "./motion";
@@ -84,7 +85,7 @@ const TRAMPLE_HIT = 1_000_000;
 /** Tenzai's gesture for each element he bends. */
 const BENDING_CLIPS = { earth: "quake", water: "tide", fire: "flare", wind: "gust" } as const;
 
-/** A one-off clip the figure acts out: Akane's fury, Tenzai bending, punching a wall. */
+/** A one-off clip the figure acts out: Akane's fury, Tenzai bending, punching a wall, the Grand Ball. */
 function outburstOf(view: MatchView, id: string, own: TileEffectView | null): TokenSignals["outburst"] {
   const { blaze, bending } = view.fx;
   if (blaze?.playerId === id && blaze.act) return { id: blaze.id, clip: blaze.act };
@@ -94,6 +95,10 @@ function outburstOf(view: MatchView, id: string, own: TileEffectView | null): To
     if (clip) return { id: 1000 + bending.id, clip };
   }
   if (own?.kind === "wallHit") return { id: 2000 + effectKey(own), clip: "punch" };
+  // Her blown kiss, turned to whoever she sends it to (see facingCue).
+  if (view.effect && kissTarget(view, id) !== null) return { id: 4000 + effectKey(view.effect), clip: "kiss" };
+  // The Grand Ball: she dances it out while the rivals are sent round the board.
+  if (own?.kind === "crimsonBall" && own.love?.grand) return { id: 3000 + effectKey(own), clip: "dance" };
   return null;
 }
 

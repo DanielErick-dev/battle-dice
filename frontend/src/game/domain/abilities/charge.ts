@@ -21,6 +21,7 @@ const ABYSSAL_DOMINION_CYCLE = 4;
 /** Own turns to charge each ability; a new ability doesn't compile until it has one. */
 const ABILITY_CYCLES: Readonly<Record<AbilityId, number>> = {
   doubleCast: ABILITY_CYCLE,
+  crimsonBall: LONG_ABILITY_CYCLE,
   theVoid: VOID_CYCLE,
   fourElements: LONG_ABILITY_CYCLE,
   seraphielBlessing: ABILITY_CYCLE,

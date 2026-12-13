@@ -1,11 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { at } from "../../core/invariant";
 import { abilityCycle } from "../../abilities/charge";
+import { abilityBlocker } from "../../abilities/blocker";
 import type { AbilityId } from "../../abilities/ability";
 import type { BoardDefinition } from "../../board/board";
 import { BLESSING_TURNS } from "../../board/blessings";
 import { CROWN_BONUS, DIVINE_CHAINS_ROUNDS, dragTargets } from "./seraph";
-import { activate, card, newGame, onTurnOf, play, playerOf, readyAbility, roll, send, withPlayer } from "../../testing";
+import {
+  activate,
+  card,
+  expectRuleError,
+  newGame,
+  onTurnOf,
+  play,
+  playerOf,
+  readyAbility,
+  roll,
+  send,
+  withPlayer,
+} from "../../testing";
 import type { GameState } from "../../core/state";
 
 /**
@@ -212,10 +225,11 @@ describe("Hell's Drag", () => {
     expect(() => drag(fallen(duel()))).toThrow("INVALID_TARGET");
   });
 
-  it("alone, hell swallows the traps ahead", () => {
-    const { state, events } = drag(withPlayer(fallen(solo()), "hero", { position: 45 }));
-    expect(state.destroyedTraps).toEqual([50, 55]);
-    expect(events.filter((event) => event.type === "trapDestroyed")).toHaveLength(2);
+  it("with nobody in reach stays unusable and keeps its charge, the traps ahead untouched", () => {
+    const lonely = withPlayer(fallen(solo()), "hero", { position: 45, abilityCharge: abilityCycle("hellsDrag") });
+    expectRuleError(() => drag(lonely), "NO_DRAG_TARGET");
+    expect(abilityBlocker(playerOf(lonely, "hero"), lonely)).toBe("NO_DRAG_TARGET");
+    expect(abilityBlocker(playerOf(lonely, "hero"))).toBeNull();
   });
 });
 

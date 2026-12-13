@@ -32,7 +32,9 @@ export type CharacterClip =
   | "vault"
   | "punch"
   | "ouch"
-  | "limp";
+  | "limp"
+  | "dance"
+  | "kiss";
 
 /** Seconds each clip lasts, for the clips a model has. */
 export type ClipLengths = Partial<Record<CharacterClip, number>>;
@@ -66,6 +68,10 @@ export interface CharacterDefinition {
   handFlame?: boolean;
   /** A prop made in code, held in the right hand in the moves that use it (see HeldVial). */
   handProp?: "vial";
+  /** Carries a handbag on her arm through the menu intro (see Handbag); not a hand prop in the match. */
+  introBag?: boolean;
+  /** Walks onto the menu stage over the intro's first `seconds`, from `distance` figure heights back (an in-place walk). */
+  introWalk?: { distance: number; seconds: number };
   /** Carries her bow slung on her back, drawn for her ability (see BackBow). */
   bow?: boolean;
   /** Holds the frost wand (see FrostWand) through the intro and while using the ability, instead of leaping. */
@@ -216,7 +222,7 @@ export type SceneryId =
   | "voidRift"
   | "mistRuins"
   | "burningShrine"
-  | "bloodRoseGarden"
+  | "crimsonSanctuary"
   | "tribunal"
   | "sunkenTemple"
   | "gearworks"

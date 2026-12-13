@@ -17,6 +17,7 @@ import type { Elementals, TenzaiState } from "../characters/tenzai/types";
 import type { AlchemistState, Inversion, PendingRaid } from "../characters/alchemist/types";
 import type { AlvaState } from "../characters/alva/types";
 import type { VoidBound } from "../characters/zarek/apex";
+import type { Charm, EnchantressState } from "../characters/enchantress/types";
 
 export type { PlayerId };
 
@@ -108,6 +109,10 @@ export interface Player {
   moveDebt: number;
   /** Seraphiel's Echo, Pillar and hell gates; NO_SERAPH for everyone else. */
   seraph: SeraphState;
+  /** Under a Crimson Enchantress's charm. */
+  charm: Charm | null;
+  /** The Crimson Enchantress's face-down Love Shield; NO_ENCHANTRESS for everyone else. */
+  enchantress: EnchantressState;
 }
 
 /** One physical copy of a card; `uid` tells copies of the same card apart. */

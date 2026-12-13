@@ -57,6 +57,7 @@ export type GameErrorCode =
   | "TARGET_ON_HARM_TILE"
   | "GRAVEYARDS_EMPTY"
   | "BLACKED_OUT"
+  | "NO_DRAG_TARGET"
   | "NO_CORRUPTED"
   | "NO_OVERLOADED_OPPONENT"
   | "IN_THE_VOID"
@@ -74,7 +75,12 @@ export type GameErrorCode =
   | "SEALED_SCROLL"
   | "NO_ECHO"
   | "INVALID_ECHO"
-  | "NO_HEAVEN_AHEAD";
+  | "NO_HEAVEN_AHEAD"
+  | "NO_CHARMED"
+  | "NOT_ENOUGH_CHARMED"
+  | "NO_CHARMED_ENERGY"
+  | "LOVE_SHIELD_UP"
+  | "INVALID_DANCE";
 
 export class GameRuleError extends Error {
   constructor(readonly code: GameErrorCode) {

@@ -19,6 +19,7 @@ import { Gate, HiddenTrap } from "./tiles";
 import { HandVial, VialThrow } from "./transmutation";
 import { HeldSword, JusticeMark, Verdict } from "./verdict";
 import { Hoe } from "./vinicius";
+import { BlownKisses, BorrowedHearts, CharmHearts, CharmRose, CharmThreads, CrimsonBallCircle } from "./enchantress";
 import { Bending, BendingHands, Combustion, GlowingEyes, HiddenBreeze, Orbit, StoneWalls, Tethers } from "./tenzai";
 import { ApexPocket, LightBlades, Rifts, SmashedTraps, TheVoid, VoidAtWork } from "./void";
 import type { BoardEffect, FigureEffect, TokenEffect } from "./types";
@@ -71,6 +72,7 @@ export const TOKEN_EFFECTS: {
     PitchFire,
     BackWings,
     WornCrown,
+    CharmRose,
     SlungBow,
     GlowingEyes,
     BendingHands,
@@ -92,6 +94,11 @@ export const BOARD_EFFECTS: readonly BoardEffect[] = [
   ScarletFlames,
   StoneWalls,
   Tethers,
+  CharmThreads,
+  BlownKisses,
+  CrimsonBallCircle,
+  CharmHearts,
+  BorrowedHearts,
   HiddenBreeze,
   Flooding,
   IceCrystals,

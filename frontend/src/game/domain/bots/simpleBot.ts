@@ -23,6 +23,13 @@ import { ELEMENTS } from "../characters/tenzai/types";
 import { isHarm } from "../characters/zarek/void";
 import { harmGround, spellGround } from "../characters/zarek/ground";
 
+import { BALL_REACH } from "../characters/enchantress/ball";
+import { charmedBy } from "../characters/enchantress/charm";
+import type { DanceStep } from "../characters/enchantress/types";
+import { getTile } from "../board/board";
+import { pushPath, walkPath } from "../board/paths";
+import { aimWard } from "../core/playerStatus";
+
 type Choice = AbilityChoice;
 
 /** Answers prompts, plays its rarest working card, uses its ability with the plainest choice, then rolls; else null. */
@@ -132,6 +139,7 @@ function playCard(state: GameState, me: Player): GameCommand | null {
       element: "earth",
       clauses: BOT_CLAUSES.slice(0, CARD_CATALOG[card.cardId].clauses ?? 0),
       blessings: TIMED_BLESSINGS.slice(0, CARD_CATALOG[card.cardId].blessingPicks ?? 0),
+      dance: botDance(state, me, CARD_CATALOG[card.cardId].danceReach ?? 0, rivalsOf(state, me)),
       ...(sacrifices > 0 && {
         sacrificeUids: me.hand
           .filter((other) => other.uid !== card.uid)
@@ -183,7 +191,7 @@ function choices(state: GameState, me: Player): Choice[] {
   const leader = leadingOpponent(state, me.id);
   const target: Choice = leader ? { targetId: leader.id } : {};
   return [
-    ...preferredChoices(me),
+    ...preferredChoices(state, me),
     {},
     target,
     { power: "armour" },
@@ -197,8 +205,10 @@ function choices(state: GameState, me: Player): Choice[] {
 }
 
 /** The plainest choice often passes but wastes the kit: Resurrection needs cards, the Archer a volley at people. */
-function preferredChoices(me: Player): Choice[] {
+function preferredChoices(state: GameState, me: Player): Choice[] {
   switch (me.ability) {
+    case "crimsonBall":
+      return [{ dance: botDance(state, me, BALL_REACH, charmedBy(state.players, me.id)) }];
     case "resurrection": {
       const room = Math.min(RESURRECTION_CARDS, HAND_LIMIT - me.hand.length);
       const rarest = [...me.discard].sort((a, b) => rarityLevel(b.cardId) - rarityLevel(a.cardId)).slice(0, room);
@@ -263,9 +273,36 @@ function accepted(state: GameState, command: GameCommand): boolean {
   }
 }
 
+/** Each dancer onto a harm within `reach` (the nearest), else as far back as it goes. */
+function botDance(state: GameState, me: Player, reach: number, dancers: readonly Player[]): DanceStep[] {
+  if (reach === 0) return [];
+  const { board } = state;
+  return dancers.map((dancer) => {
+    const harmAt = (steps: number) => {
+      const path =
+        steps > 0
+          ? walkPath(board, dancer.position, steps, dancer.realmEntry)
+          : pushPath(board, dancer.position, -steps, dancer.realmEntry);
+      const tile = path.at(-1);
+      if (tile === undefined || path.length < Math.abs(steps)) return false;
+      const { kind } = getTile(board, tile).effect;
+      return kind === "trap" || kind === "curse" || kind === "skipTurn";
+    };
+    const offsets = Array.from({ length: reach }, (_, i) => [-(i + 1), i + 1]).flat();
+    return { targetId: dancer.id, steps: offsets.find(harmAt) ?? -reach };
+  });
+}
+
+/** Everyone else not warded, plus those already under my charm: who a Grand Ball dances. */
+function rivalsOf(state: GameState, me: Player): Player[] {
+  return state.players.filter((player) => player.id !== me.id && (!aimWard(player) || player.charm?.by === me.id));
+}
+
+/** The opponent furthest ahead, but never the Enchantress I'm charmed by (an attack on her is lost). */
 function leadingOpponent(state: GameState, playerId: PlayerId): Player | null {
+  const charmer = playerOf(state, playerId).charm?.by;
   return state.players
-    .filter((player) => player.id !== playerId)
+    .filter((player) => player.id !== playerId && player.id !== charmer)
     .reduce<Player | null>((best, player) => (best && best.position >= player.position ? best : player), null);
 }
 

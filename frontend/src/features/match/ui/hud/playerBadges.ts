@@ -50,6 +50,12 @@ export function playerBadges(player: Player, inversion: Inversion | null, active
     title: "Marca da Justiça: o próximo ataque dele pode ir para o Veredito da Têmis",
     tone: "bg-amber-400/20 text-amber-200",
   });
+  add(player.charm, {
+    id: "charm",
+    label: `🌹 Encantado ×${player.charm?.rounds ?? 0}${player.charm?.dizzy ? " · tonto" : ""}`,
+    title: "Encantado: atacar a Encantadora perde o ataque e dá energia a ela; cada rolagem carrega o Baile dela",
+    tone: "bg-rose-500/25 text-rose-200",
+  });
   add(player.prophecy, {
     id: "prophecy",
     label: "Profecia",

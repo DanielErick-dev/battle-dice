@@ -30,6 +30,7 @@ import {
   stealRoll,
 } from "../characters/tenzai/elements";
 import { openingState } from "./setup";
+import { feedOnRoll, takeDizziness } from "../characters/enchantress/charm";
 import { assertCanAct, settle } from "./shared";
 import type { CommandHandlers } from "./types";
 
@@ -53,7 +54,8 @@ export const turnCommands: CommandHandlers<"rollDice" | "forfeitTurn" | "restart
           blessingCount(state.board, player, "wings") * WINGS_BONUS +
           (player.crown ? CROWN_BONUS : 0) +
           pillarBonus(player) +
-          impetus,
+          impetus -
+          takeDizziness(draft, playerId),
         multiplier: rollMultiplier(state.abilityInUse),
       },
       rollDie,
@@ -117,6 +119,8 @@ export const turnCommands: CommandHandlers<"rollDice" | "forfeitTurn" | "restart
     const face = thrown.best ? Math.max(...thrown.dice) : thrown.dice.reduce((sum, die) => sum + die, 0);
     settleRoll(draft, playerId, face, boost?.kind === "fixed");
     tallyDie(draft, playerId, face);
+    // As charmed before the roll: a charm it lands them in feeds her from the next one.
+    feedOnRoll(draft, playerId, player.charm);
     walkClone(draft, playerId, deps.rollDice);
     openHellGate(draft, playerId);
 

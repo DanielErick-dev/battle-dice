@@ -1,11 +1,12 @@
 /** Each charges one step per own turn started, stays ready until used, and empties when used. */
 export type AbilityId =
   | "doubleCast" // two cards this turn
+  | "crimsonBall" // the Crimson Enchantress's: dances her charmed; her charm is the passive (characters/enchantress/)
   | "theVoid" // Zarek's: swallows the harm he stops on when offered, sets it down anew (characters/zarek/)
   | "fourElements" // Tenzai's: earth wall, water bond, fire die or wind heist (characters/tenzai/)
   | "fireZone" // Akane's: sets the tiles ahead alight; Brilliant Impetus is his passive (characters/akane/)
   | "seraphielBlessing" // a random heaven blessing or heaven card (characters/seraphiel/)
-  | "hellsDrag" // the Fallen Angel pulls an opponent into hell; alone, hell swallows traps ahead
+  | "hellsDrag" // the Fallen Angel pulls an opponent into hell; with nobody in reach it stays unusable
   | "abyssalDominion" // Auric's: floods the tiles ahead and opens a whirlpool (characters/auric/)
   | "untamed" // nothing harms the Berserker for a while; trampling is his passive (characters/bjorn/)
   | "silentVerdict" // Themis's: armed once charged, turns what's aimed at her on the attacker (characters/themis/)

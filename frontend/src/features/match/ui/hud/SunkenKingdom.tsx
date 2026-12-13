@@ -9,7 +9,7 @@ interface SunkenKingdomProps {
   onFlood: () => void;
 }
 
-/** Auric's water on the board, and once the Sunken Kingdom has risen, his tile flooded at will. */
+/** Auric's water on the board, and once the Sunken Kingdom has risen, his tile flooded at will (then recharging). */
 export function SunkenKingdom({ player, floodedTiles, canAct, onFlood }: SunkenKingdomProps) {
   if (player.ability !== "abyssalDominion") return null;
   const risen = isSubmerged({ floodedTiles });
@@ -26,11 +26,11 @@ export function SunkenKingdom({ player, floodedTiles, canAct, onFlood }: SunkenK
       {risen && (
         <button
           type="button"
-          disabled={!canAct || player.auric.floodedThisTurn}
+          disabled={!canAct || player.auric.floodRecharge > 0}
           onClick={onFlood}
           className="rounded-md bg-cyan-600 px-1.5 py-0.5 text-[9px] font-bold text-white transition hover:bg-cyan-500 disabled:opacity-40"
         >
-          Alagar casa
+          {player.auric.floodRecharge > 0 ? `Alagar em ${player.auric.floodRecharge}` : "Alagar casa"}
         </button>
       )}
     </div>

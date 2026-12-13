@@ -3,7 +3,9 @@ import type { CardId } from "@/game/domain/cards/catalog";
 import type { RealmKind } from "@/game/domain/types";
 import type { AudioEngine } from "@/features/shared/audio/audioEngine";
 import { playSfx, type Synth } from "@/features/shared/audio/synth";
-import { ABILITY_VOICES, voiceTake, type VoiceLine } from "./voices";
+import { VoiceSlot } from "@/features/shared/audio/voiceSlot";
+import { SKIP_RATE } from "../model/matchStore";
+import { ABILITY_VOICES, voiceFilesOf, voiceTake, type VoiceLine } from "./voices";
 
 const REPEAT_GAP_MS = 2500;
 
@@ -216,12 +218,15 @@ export class SynthSounds implements MatchSounds {
       notes.forEach((frequency) => synth.tone(chordAt, 0.9, frequency, frequency, "triangle", 0.14));
     });
 
+  private readonly speaking = new VoiceSlot();
+
   abilityVoice = (ability: AbilityId, rate = 1): void => {
     const line = ABILITY_VOICES[ability];
-    if (!line) return;
+    if (!line || rate >= SKIP_RATE) return;
     const delay = line.delay / rate;
+    const playback = this.speaking.play(() => this.engine.playSample(voiceTake(line), "voice", delay));
     // If his recording fails to load, Bjorn still roars.
-    void this.engine.playSample(voiceTake(line), "voice", delay).then((played) => {
+    void playback.played.then((played) => {
       if (!played && ability === "untamed") this.roar(delay);
     });
   };
@@ -229,12 +234,17 @@ export class SynthSounds implements MatchSounds {
   private readonly lastSaid = new Map<VoiceLine, number>();
 
   voice = (line: VoiceLine, rate = 1): void => {
+    // A skipped animation races by: its lines would only pile up behind it.
+    if (rate >= SKIP_RATE) return;
     // A chain of snow slides lands every second or so: one line per chain, not one per landing.
     const now = performance.now();
     if (now - (this.lastSaid.get(line) ?? -Infinity) < REPEAT_GAP_MS) return;
     this.lastSaid.set(line, now);
-    void this.engine.playSample(voiceTake(line), "voice", line.delay / rate);
+    this.speaking.play(() => this.engine.playSample(voiceTake(line), "voice", line.delay / rate));
   };
+
+  /** Loads every line these abilities' characters may say, so none lands late the first time. */
+  preloadVoices = (abilities: readonly AbilityId[]): void => this.engine.preload(voiceFilesOf(abilities));
 
   hellGrasp = (): void =>
     this.play((synth, at) => {

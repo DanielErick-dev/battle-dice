@@ -16,7 +16,9 @@ function revealThenDeal(
   return [
     {
       apply: (view: MatchView) =>
-        withFx(withPlayer(view, playerId, takeOut), { drawing: { id: nextFxId(view.fx.drawing), playerId, card } }),
+        withFx(withPlayer(view, playerId, takeOut), {
+          drawing: { id: nextFxId(view.fx.drawing), playerId, card, durationMs: timings.drawRevealMs },
+        }),
       durationMs: timings.drawRevealMs,
     },
     {
@@ -117,7 +119,14 @@ export const cardsSteps: StepHandlers<
     return [
       {
         apply: (view) =>
-          withFx(view, { drawing: { id: nextFxId(view.fx.drawing), playerId: event.playerId, card: event.card } }),
+          withFx(view, {
+            drawing: {
+              id: nextFxId(view.fx.drawing),
+              playerId: event.playerId,
+              card: event.card,
+              durationMs: timings.drawRevealMs,
+            },
+          }),
         durationMs: timings.drawRevealMs,
       },
       {
