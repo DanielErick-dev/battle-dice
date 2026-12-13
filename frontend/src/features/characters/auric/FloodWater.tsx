@@ -44,10 +44,10 @@ vec2 floodSlope(vec2 p, float t) {
 const floodTime = { value: 0 };
 
 /** Lit like the rest of the scene (sky reflections, lamps, sun glints) with a pooled shape, ripples and depth. */
-function floodMaterial(): MeshStandardMaterial {
+function floodMaterial(wet: boolean): MeshStandardMaterial {
   const material = new MeshStandardMaterial({
-    color: "#0f3442",
-    roughness: 0.06,
+    color: wet ? "#000000" : "#0f3442",
+    roughness: wet ? 0.22 : 0.06,
     metalness: 0,
     transparent: true,
     premultipliedAlpha: true,
@@ -75,15 +75,23 @@ function floodMaterial(): MeshStandardMaterial {
         `#include <alphamap_fragment>
         float floodDepth;
         float floodMask = floodShape(vFloodUv, vFloodSeed, floodDepth);
+        ${
+          wet
+            ? `// Wet stone round the puddle: a darker, glossier band that dries out in a ragged edge.
+        float floodWater = floodMask;
+        floodMask = floodShape(vFloodUv * 0.86 + 0.07, vFloodSeed, floodDepth) * (1.0 - floodWater * 0.6);
         if (floodMask < 0.01) discard;
+        diffuseColor.a = floodMask * 0.42;`
+            : `if (floodMask < 0.01) discard;
         // Shallow at the rim (the stone shows through, silty), deep and dark in the middle.
         diffuseColor.rgb = mix(vec3(0.16, 0.22, 0.2), diffuseColor.rgb, floodDepth);
-        diffuseColor.a = floodMask * mix(0.38, 0.9, floodDepth);`,
+        diffuseColor.a = floodMask * mix(0.38, 0.9, floodDepth);`
+        }`,
       )
       .replace(
         "#include <normal_fragment_maps>",
         `#include <normal_fragment_maps>
-        vec2 floodTilt = floodSlope(vFloodWorld.xz * 1.6, floodTime) * 0.05;
+        vec2 floodTilt = floodSlope(vFloodWorld.xz * 1.6, floodTime) * ${wet ? "0.0" : "0.05"};
         normal = normalize((viewMatrix * vec4(normalize(vec3(-floodTilt.x, 1.0, -floodTilt.y)), 0.0)).xyz);`,
       )
       // Premultiplied: the body of the water fades at the rim, its reflections (sky, lamps, sun) stay whole.
@@ -97,14 +105,16 @@ function floodMaterial(): MeshStandardMaterial {
       // Already premultiplied above: three's own pass would scale it by alpha a second time.
       .replace("#include <premultiplied_alpha_fragment>", "");
   };
-  material.customProgramCacheKey = () => "flood-water";
+  material.customProgramCacheKey = () => (wet ? "flood-wet" : "flood-water");
   return material;
 }
 
 /** Auric's flooded tiles, a pooled rippling sheet over each, in one draw; mounted empty too, to compile early. */
 export function FloodWater({ positions }: { positions: readonly Vec3[] }) {
   const mesh = useRef<InstancedMesh>(null);
-  const material = useDisposable(useMemo(() => floodMaterial(), []));
+  const material = useDisposable(useMemo(() => floodMaterial(false), []));
+  const wetMaterial = useDisposable(useMemo(() => floodMaterial(true), []));
+  const wet = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     const node = mesh.current;
     if (!node) return;
@@ -118,19 +128,37 @@ export function FloodWater({ positions }: { positions: readonly Vec3[] }) {
     });
     node.count = Math.min(positions.length, MAX_TILES);
     node.instanceMatrix.needsUpdate = true;
+    // The wet stone shares each puddle's place, just under the water.
+    const band = wet.current;
+    if (!band) return;
+    band.instanceMatrix.copy(node.instanceMatrix);
+    band.count = node.count;
+    band.instanceMatrix.needsUpdate = true;
   }, [positions]);
   useFrame(({ clock }) => {
     floodTime.value = clock.elapsedTime;
   });
   return (
-    <instancedMesh
-      ref={mesh}
-      args={[undefined, material, MAX_TILES]}
-      frustumCulled={false}
-      renderOrder={1}
-      receiveShadow
-    >
-      <planeGeometry args={[WATER_SIZE, WATER_SIZE]} />
-    </instancedMesh>
+    <>
+      <instancedMesh
+        ref={wet}
+        args={[undefined, wetMaterial, MAX_TILES]}
+        frustumCulled={false}
+        renderOrder={0}
+        position-y={-WATER_RISE * 0.6}
+        receiveShadow
+      >
+        <planeGeometry args={[WATER_SIZE, WATER_SIZE]} />
+      </instancedMesh>
+      <instancedMesh
+        ref={mesh}
+        args={[undefined, material, MAX_TILES]}
+        frustumCulled={false}
+        renderOrder={1}
+        receiveShadow
+      >
+        <planeGeometry args={[WATER_SIZE, WATER_SIZE]} />
+      </instancedMesh>
+    </>
   );
 }

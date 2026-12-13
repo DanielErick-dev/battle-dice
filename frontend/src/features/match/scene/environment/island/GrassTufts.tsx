@@ -11,16 +11,16 @@ import { smoothstepBetween } from "@/features/characters/shared/easing";
 
 /** A blade: a thin strip tapering to a point, its segments climbing to a height of 1 (scaled per blade). */
 const SEGMENTS = 4;
-const BLADE_WIDTH = 0.05;
+const BLADE_WIDTH = 0.07;
 /** Blades per tuft spot (fewer on low quality), how far they spread, and how tall they stand (a few shoot up). */
-const BLADES = 10;
+const BLADES = 14;
 const BLADES_LOW = 3;
 const SPREAD = 0.3;
 const HEIGHT = { least: 0.18, more: 0.24, tall: 0.22 };
 const TALL_SHARE = 0.12;
 /** Dark at the root, lit at the tip: the root colour and the tip colours a meadow mixes between. */
-const ROOT = new Color("#121a14");
-const TIPS = [new Color("#4d6b45"), new Color("#6b7a44"), new Color("#3f5a3c")];
+const ROOT = new Color("#1f2b1b");
+const TIPS = [new Color("#5d7a4a"), new Color("#7d8a4c"), new Color("#4c6a42")];
 /** Dry straw in whole patches of the meadow, and a dead blade here and there in any tuft. */
 const STRAW = [new Color("#8c7f4e"), new Color("#a3915a")];
 const DEAD = new Color("#5b4a33");
@@ -41,7 +41,8 @@ function bladeGeometry(segments: number): BufferGeometry {
     // Curved forward a little, more towards the tip.
     const lean = share * share * 0.16;
     positions.push(-half, share, lean, half, share, lean);
-    const shade = 0.25 + share * 0.75;
+    // Darker low in the clump, where the blades shade each other, not black: real turf is lit through.
+    const shade = 0.55 + share * 0.45;
     colors.push(shade, shade, shade, shade, shade, shade);
     if (step < segments) {
       const row = step * 2;

@@ -23,6 +23,8 @@ const GLOWING: ReadonlySet<PropId> = new Set(["shadowFlower", "nebulaBloom", "is
 const LOW_PROPS: Partial<Record<PropId, PropId>> = {
   islandRock: "islandRockLow",
   islandShrub: "islandShrubLow",
+  shadowFlower: "shadowFlowerLow",
+  nebulaBloom: "nebulaBloomLow",
   islandDeadTree: "islandDeadTreeLow",
   islandMossyRocks: "islandMossyRocksLow",
   islandPine: "islandPineLow",
@@ -40,6 +42,11 @@ const SWAYING: Partial<Record<PropId, number>> = {
   // As the shrubs': one shared program (the dead trees stand only in the middle stretch, often off screen at load).
   islandDeadTree: 0.18,
 };
+
+/** Plants shaded at the root by their own leaves (see withWind's rootShade), so they sit in the ground. */
+const ROOT_SHADE: Partial<Record<PropId, number>> = { islandShrub: 0.6, shadowFlower: 0.4, nebulaBloom: 0.4 };
+/** Meshy's leaves come out a saturated mint: muted towards the meadow's olive green. */
+const TONE: Partial<Record<PropId, Color>> = { islandShrub: new Color(0.7, 0.74, 0.52) };
 
 type ScatterItem = { piece: string; x: number; y: number; z: number; turn: number; scale: number };
 
@@ -63,6 +70,7 @@ export function ScatterProps({ prop, items }: { prop: PropId; items: readonly Sc
           items={group}
           // Glowing plants give light, not shade; small and many, their shadows only cost a second draw.
           shadows={!GLOWING.has(prop)}
+          tone={TONE[prop]}
         />
       ))}
     </>
@@ -83,7 +91,7 @@ function scatterMaterial(prop: PropId, source: MeshStandardMaterial): MeshStanda
     }
     return withWetness(stone, 1.1);
   }
-  const copy = sway ? withWind(source, { sway, height: 1 }) : source.clone();
+  const copy = sway ? withWind(source, { sway, height: 1, rootShade: ROOT_SHADE[prop] }) : source.clone();
   if (glowing) {
     copy.emissiveMap = copy.map;
     copy.emissive = new Color("#ffffff");
@@ -100,6 +108,7 @@ function ScatterChunk({
   material,
   items,
   shadows,
+  tone,
 }: {
   name: string;
   geometry: BufferGeometry;
@@ -107,6 +116,7 @@ function ScatterChunk({
   material: Material;
   items: readonly ScatterItem[];
   shadows: boolean;
+  tone?: Color;
 }) {
   const mesh = useRef<InstancedMesh>(null);
   useChunkLod(mesh, items, geometry, low);
@@ -125,12 +135,13 @@ function ScatterChunk({
       transform.scale.set(height * wide, height, height * deep);
       transform.updateMatrix();
       current.setMatrixAt(index, transform.matrix);
-      current.setColorAt(index, copyTint(item.x, item.z, tint));
+      copyTint(item.x, item.z, tint);
+      current.setColorAt(index, tone ? tint.multiply(tone) : tint);
     });
     current.instanceMatrix.needsUpdate = true;
     if (current.instanceColor) current.instanceColor.needsUpdate = true;
     current.computeBoundingSphere();
-  }, [items]);
+  }, [items, tone]);
   return (
     <instancedMesh
       key={items.length}

@@ -132,7 +132,9 @@ Próximos, em ordem de ganho:
 
 - [ ] Luzes pontuais dos efeitos: trocar por emissivo + bloom, ou usar um conjunto fixo de luzes reaproveitadas.
 - [ ] Casas da masmorra e do deserto em um só desenho (batch), como já é na ilha.
-- [ ] Alagamento como máscara de pedra molhada (escurece e brilha a laje) em volta das poças.
+- [x] Alagamento como máscara de pedra molhada (escurece e brilha a laje) em volta das poças. (13/12)
+- [x] Mato da ilha menos artificial: arbustos e flores remalhados no Blender (`scripts/blender/decimate.py`), flores com versão leve de longe, arbustos verde-oliva com sombra na raiz (`rootShade` no vento), grama em tufos. (13/12)
+- [ ] Chão entre o mato ainda cinza-azulado e "pelado": dar cor de terra/musgo.
 - [ ] Sombras dos bonecos com LOD: sem sombra projetada de longe.
 - [ ] Discos de sombra no chão instanciados (um desenho para todos).
 - [ ] Pontos do dado gravados na textura em vez de malhas.

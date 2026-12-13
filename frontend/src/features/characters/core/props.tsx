@@ -20,6 +20,8 @@ export const PROPS = {
   islandRockyTreeLow: "/models/props/island/rockyTree-low.glb",
   islandRockLow: "/models/props/island/rock-low.glb",
   islandShrubLow: "/models/props/island/shrub-low.glb",
+  shadowFlowerLow: "/models/props/island/shadow-flower-low.glb",
+  nebulaBloomLow: "/models/props/island/nebula-bloom-low.glb",
   islandDeadTreeLow: "/models/props/island/dead-tree-low.glb",
   islandMossyRocksLow: "/models/props/island/mossy-rocks-low.glb",
   islandRockyTree: "/models/props/island/rockyTree.glb",

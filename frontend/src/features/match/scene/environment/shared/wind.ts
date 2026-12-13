@@ -120,6 +120,8 @@ export interface WindOptions {
   trodden?: boolean;
   /** Thins out with distance from the camera: blades past the near band shrink into their roots, a random share at a time. */
   thinFar?: boolean;
+  /** How dark the root is, shaded by the plant's own leaves (0: no shading), so it sits in the ground. */
+  rootShade?: number;
 }
 
 /** Thinning (see thinFar): full up to the first distance, down to the kept share at the second. */
@@ -131,6 +133,7 @@ const WIND_PARS = /* glsl */ `
   uniform float uGustAt;
   uniform vec4 uFigures[${FIGURE_SLOTS}];
   uniform vec4 uPressed[${PRESSED_SLOTS}];
+  varying float vWindRise;
 `;
 
 /** The world position bent by the wind (and, `trodden`, by figures) before it's projected. */
@@ -155,6 +158,7 @@ function windVertex({ sway, height, trodden = false, thinFar = false }: WindOpti
         : ""
     }
     float windBend = clamp(position.y / ${height.toFixed(3)}, 0.0, 1.0);
+    vWindRise = windBend;
     windBend *= windBend;
     vec2 windAt = windWorld.xz;
     float windWave = sin(dot(windAt, vec2(0.35, 0.22)) + uWindTime * 1.6) * 0.5
@@ -207,19 +211,26 @@ export function withWind<M extends Material>(material: M, options: WindOptions):
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>\n${WIND_PARS}`)
       .replace("#include <project_vertex>", windVertex(options));
-    shader.fragmentShader = shader.fragmentShader.replace("#include <lights_fragment_end>", TRANSLUCENT_FRAGMENT);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying float vWindRise;")
+      .replace("#include <lights_fragment_end>", TRANSLUCENT_FRAGMENT)
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        diffuseColor.rgb *= mix(${(1 - (options.rootShade ?? 0)).toFixed(2)}, 1.0, smoothstep(0.0, 0.55, vWindRise));`,
+      );
   };
   // Each sway gets its own program; the same sway shares one.
   swaying.customProgramCacheKey = () =>
-    `wind3:${options.sway}:${options.height}:${options.trodden ? 1 : 0}:${options.thinFar ? 1 : 0}`;
+    `wind4:${options.sway}:${options.height}:${options.trodden ? 1 : 0}:${options.thinFar ? 1 : 0}:${options.rootShade ?? 0}`;
   return withWetness(swaying, 0.6);
 }
 
 /** `withWind` kept for the component's life. */
 export function useWind<M extends Material>(material: M, options: WindOptions): M {
-  const { sway, height, trodden, thinFar } = options;
+  const { sway, height, trodden, thinFar, rootShade } = options;
   return useMemo(
-    () => withWind(material, { sway, height, trodden, thinFar }),
-    [material, sway, height, trodden, thinFar],
+    () => withWind(material, { sway, height, trodden, thinFar, rootShade }),
+    [material, sway, height, trodden, thinFar, rootShade],
   );
 }

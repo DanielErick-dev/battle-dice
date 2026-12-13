@@ -122,13 +122,18 @@ export const PROPS = {
     sloppyError: 0.3,
     out: "island/rock-low.glb",
   },
-  islandShrubLow: {
-    file: "island/props/shrub.glb",
-    vertices: 900,
+  islandShrubLow: { file: "island/props/shrub-low.glb", vertices: 3_000, texture: 256, out: "island/shrub-low.glb" },
+  shadowFlowerLow: {
+    file: "island/props/shadow-flower-low.glb",
+    vertices: 3_000,
     texture: 128,
-    sloppy: true,
-    sloppyError: 0.3,
-    out: "island/shrub-low.glb",
+    out: "island/shadow-flower-low.glb",
+  },
+  nebulaBloomLow: {
+    file: "island/props/nebula-bloom-low.glb",
+    vertices: 3_000,
+    texture: 128,
+    out: "island/nebula-bloom-low.glb",
   },
   islandDeadTreeLow: {
     file: "island/props/dead-tree.glb",
@@ -172,7 +177,8 @@ export const PROPS = {
   bambooBoat: { file: "island/props/boat.glb", vertices: 4_000, texture: 1024 },
   // The countryside's boulders and bushes, many copies each.
   islandRock: { file: "island/props/rock.glb", vertices: 1_800, texture: 1024, sloppy: true },
-  islandShrub: { file: "island/props/shrub.glb", vertices: 6_000, texture: 1024, sloppy: true },
+  // Cut in Blender (-lite): sloppy ignores UV seams and smeared the leaves' texture into shreds.
+  islandShrub: { file: "island/props/shrub-lite.glb", vertices: 9_000, texture: 1024, out: "island/shrub.glb" },
   // Woodland variety: a dead tree, a mossy log, glowing mushrooms and a mossy rock cluster, many copies each.
   islandDeadTree: { file: "island/props/dead-tree.glb", vertices: 8_000, texture: 1024, sloppy: true },
   islandDriftwood: { file: "island/props/driftwood.glb", vertices: 3_000, texture: 1024, sloppy: true },
@@ -186,8 +192,19 @@ export const PROPS = {
   // The same crow with its wings spread and rigged: swapped in when a perched one takes off.
   islandCrowFlight: { file: "island/props/crow-flight.glb", vertices: 12_000, texture: 1024, sloppy: true },
   // Variety among the bushes: two dark glowing flowers (many copies).
-  shadowFlower: { file: "island/props/shadow-flower.glb", vertices: 3_000, texture: 512, sloppy: true },
-  nebulaBloom: { file: "island/props/nebula-bloom.glb", vertices: 3_000, texture: 512, sloppy: true },
+  // Cut in Blender first (-lite, scripts/blender/decimate.py), which keeps their UV seams.
+  shadowFlower: {
+    file: "island/props/shadow-flower-lite.glb",
+    vertices: 5_000,
+    texture: 512,
+    out: "island/shadow-flower.glb",
+  },
+  nebulaBloom: {
+    file: "island/props/nebula-bloom-lite.glb",
+    vertices: 5_000,
+    texture: 512,
+    out: "island/nebula-bloom.glb",
+  },
   // Auric's Leviathan, rigged (a 12-bone tail swayed in code): it also replaces the old sea dragon off the shore.
   leviathan: { file: "island/props/tidewyrm.glb", vertices: 20_000, texture: 1024, sloppy: true },
   hangingSign: { file: "island/props/sign.glb", vertices: 6_000, texture: 1024, sloppy: true },
