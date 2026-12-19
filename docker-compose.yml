@@ -1,0 +1,52 @@
+# `docker compose up -d --build` brings up everything the game needs online; the frontend runs on its own.
+name: battle-dice
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: battledice
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-battledice}
+      POSTGRES_DB: battledice
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U battledice"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # The rules: only the API talks to it, so its port stays on this machine.
+  engine:
+    build: { context: ., dockerfile: engine/Dockerfile }
+    ports: ["127.0.0.1:4100:4100"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4100/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: backend
+    environment:
+      BATTLE_DICE_DATABASE_URL: postgresql+psycopg://battledice:${POSTGRES_PASSWORD:-battledice}@db:5432/battledice
+      BATTLE_DICE_ENGINE_URL: http://engine:4100
+      BATTLE_DICE_ENVIRONMENT: ${BATTLE_DICE_ENVIRONMENT:-development}
+      BATTLE_DICE_JWT_SECRET: ${BATTLE_DICE_JWT_SECRET:-dev-only-secret-never-use-it-in-production}
+      BATTLE_DICE_CORS_ORIGINS: ${BATTLE_DICE_CORS_ORIGINS:-["http://localhost:3001"]}
+    # Open to the home network, so phones reach it.
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      db: { condition: service_healthy }
+      engine: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  db:

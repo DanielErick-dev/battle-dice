@@ -1,0 +1,25 @@
+import { ApiError } from "@/lib/api/http";
+
+const TEXT: Readonly<Record<string, string>> = {
+  OFFLINE: "O servidor não respondeu. Confira se ele está ligado e tente de novo.",
+  ENGINE_UNAVAILABLE: "O servidor das regras está fora do ar. Tente de novo em instantes.",
+  TOO_MANY_ATTEMPTS: "Muitas tentativas seguidas. Espere alguns minutos.",
+  EMAIL_TAKEN: "Já existe uma conta com esse e-mail.",
+  WRONG_CREDENTIALS: "E-mail ou senha incorretos.",
+  SESSION_EXPIRED: "Sua sessão acabou. Entre de novo.",
+  UNAUTHORIZED: "Entre para continuar.",
+  UNKNOWN_ROOM: "Essa sala não existe mais. Confira o código.",
+  ROOM_FULL: "A sala está cheia.",
+  MATCH_IN_PROGRESS: "A partida dessa sala já começou.",
+  NOT_HOST: "Só quem criou a sala pode fazer isso.",
+  NOT_IN_ROOM: "Você não está mais nesta sala.",
+  NOT_ENOUGH_PLAYERS: "Faltam jogadores: chame alguém ou adicione um bot.",
+  NOT_READY: "Ainda falta alguém marcar que está pronto.",
+  UNKNOWN_SEAT: "Esse jogador já saiu da sala.",
+  UNKNOWN_MATCH: "Essa partida não foi encontrada.",
+};
+
+/** Any failure in words a player understands. */
+export function errorText(error: unknown): string {
+  return (error instanceof ApiError && TEXT[error.code]) || "Algo deu errado. Tente de novo.";
+}

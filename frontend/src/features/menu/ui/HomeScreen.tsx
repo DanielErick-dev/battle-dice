@@ -1,12 +1,13 @@
 "use client";
 
-import { History, Layers, Lock, Play, Settings, ShoppingBag, Users, type LucideIcon } from "lucide-react";
+import { Globe, History, Layers, Lock, Play, Settings, ShoppingBag, Users, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CHARACTERS, parseCharacterList } from "@/features/characters";
 import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { LazyCharacterStage as CharacterStage } from "../stage/LazyCharacterStage";
+import { HAS_SERVER } from "@/lib/api/url";
 import { MenuBackdrop } from "./MenuShell";
 import { loadSavedMatch, matchHref } from "@/features/match/model/savedMatch";
 
@@ -62,6 +63,12 @@ export function HomeScreen() {
               >
                 <History className="size-4" />
                 Continuar partida
+              </Link>
+            )}
+            {HAS_SERVER && (
+              <Link href="/online" className={SECONDARY_LINK}>
+                <Globe className="size-4" />
+                Jogar online
               </Link>
             )}
             <Link href="/configuracoes" className={SECONDARY_LINK}>

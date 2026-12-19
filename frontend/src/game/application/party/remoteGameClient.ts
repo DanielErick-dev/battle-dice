@@ -25,11 +25,18 @@ export type JoinRequest = Omit<JoinMessage, "type">;
 export interface RemoteGameClientOptions {
   /** How long connect and send wait for the host before rejecting. */
   timeoutMs?: number;
+  /** The account's access token for a room server, asked on every connect since it expires. */
+  token?: () => Promise<string | null>;
 }
 
 export type Presence = Omit<PresenceMessage, "type" | "to">;
 
-const HOST_CODES: readonly string[] = ["NOT_SEATED", "NOT_YOUR_SEAT", "RESTART_NOT_ALLOWED"] satisfies HostErrorCode[];
+const HOST_CODES: readonly string[] = [
+  "NOT_SEATED",
+  "NOT_YOUR_SEAT",
+  "RESTART_NOT_ALLOWED",
+  "SERVER_ERROR",
+] satisfies HostErrorCode[];
 
 function isHostErrorCode(code: string): code is HostErrorCode {
   return HOST_CODES.includes(code);
@@ -60,12 +67,14 @@ export class RemoteGameClient implements GameClient {
   private latestPresence: Presence | null = null;
   private onClosedByHost: ((reason: "HOST_CLOSED" | "SEAT_RELEASED") => void) | null = null;
   private readonly timeoutMs: number;
+  private readonly token: (() => Promise<string | null>) | null;
 
   constructor(
     private readonly openTransport: () => ControllerTransport,
     private readonly request: JoinRequest,
-    { timeoutMs = 8000 }: RemoteGameClientOptions = {},
+    { timeoutMs = 8000, token }: RemoteGameClientOptions = {},
   ) {
+    this.token = token ?? null;
     this.timeoutMs = timeoutMs;
   }
 
@@ -110,7 +119,14 @@ export class RemoteGameClient implements GameClient {
         }
         this.receive(message);
       });
-      transport.send({ type: "join", ...this.request });
+      if (!this.token) return transport.send({ type: "join", ...this.request });
+      this.token().then(
+        (token) => {
+          // Closed (or reconnected) while the token was on its way: that join is no longer wanted.
+          if (this.transport === transport) transport.send({ type: "join", ...this.request, ...(token && { token }) });
+        },
+        () => fail(new Error("Could not get an access token")),
+      );
     });
   }
 

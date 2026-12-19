@@ -1,6 +1,5 @@
 import { BOARD_PRESETS } from "@/features/shared/presets/boards";
 import { MAP_PRESETS } from "@/features/shared/presets/maps";
-import { preferences } from "@/features/settings/preferences";
 import { cn } from "@/lib/utils";
 
 function optionClass(selected: boolean): string {
@@ -10,8 +9,15 @@ function optionClass(selected: boolean): string {
   );
 }
 
-/** The mode (board) and the map radio groups of the match setup; picks are saved as preferences. */
-export function BoardAndMapPicker({ boardId, mapId }: { boardId: string; mapId: string }) {
+interface BoardAndMapPickerProps {
+  boardId: string;
+  mapId: string;
+  onBoard: (id: string) => void;
+  onMap: (id: string) => void;
+}
+
+/** The mode (board) and the map radio groups of the match setup, here and in an online room. */
+export function BoardAndMapPicker({ boardId, mapId, onBoard, onMap }: BoardAndMapPickerProps) {
   return (
     <>
       <section aria-labelledby="mode-title" className="flex flex-col gap-3 xl:col-start-2">
@@ -27,7 +33,7 @@ export function BoardAndMapPicker({ boardId, mapId }: { boardId: string; mapId: 
                 type="button"
                 role="radio"
                 aria-checked={selected}
-                onClick={() => preferences.board.set(preset.id)}
+                onClick={() => onBoard(preset.id)}
                 className={optionClass(selected)}
               >
                 <span className="flex items-baseline justify-between gap-2">
@@ -54,7 +60,7 @@ export function BoardAndMapPicker({ boardId, mapId }: { boardId: string; mapId: 
                 type="button"
                 role="radio"
                 aria-checked={selected}
-                onClick={() => preferences.map.set(preset.id)}
+                onClick={() => onMap(preset.id)}
                 className={optionClass(selected)}
               >
                 <span className="text-base font-black tracking-wide uppercase">{preset.name}</span>

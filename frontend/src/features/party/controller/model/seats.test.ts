@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { joinRefusalMessage, roomCodeFrom, seatOptions } from "./seats";
-import { controllerId, saveSeat, savedSeat, type KeyValueStore } from "./identity";
+import { controllerId, saveSeat, savedSeat, type KeyValueStore } from "@/features/shared/party/identity";
 
 function memoryStore(): KeyValueStore {
   const items = new Map<string, string>();

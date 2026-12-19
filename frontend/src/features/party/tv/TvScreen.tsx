@@ -11,7 +11,11 @@ import { useGameAudio } from "@/features/match/hooks/useGameAudio";
 import { chairsOf, modelsOf } from "@/features/match/ui/screen/characterAssets";
 import { boardPresetFor } from "@/features/shared/presets/boards";
 import type { MapId } from "@/features/shared/presets/maps";
+import { errorText } from "@/features/account/errorText";
+import { HAS_SERVER } from "@/lib/api/url";
 import { PartyRoom } from "./partyRoom";
+import { ServerPartyRoom } from "./serverRoom";
+import { serverTable } from "./serverTable";
 import { TvLobby } from "./TvLobby";
 import { OpeningRoom } from "./OpeningRoom";
 import { TvMatch } from "./TvMatch";
@@ -38,7 +42,7 @@ function useTvScale(): void {
   }, []);
 }
 
-/** The party TV: hosts the match in this tab, shows the lobby until everyone is seated, then the board as a spectator. */
+/** The party TV: opens the room (on the server, or in this tab without one), shows the lobby until everyone is seated, then the board as a spectator. */
 export function TvScreen({
   code,
   boardId,
@@ -51,7 +55,10 @@ export function TvScreen({
   const preset = boardPresetFor(boardId);
   const [roster] = useState(() => rosterOf(characters));
   const [room] = useState(() => {
-    // The TV tab hosts the match, so it picks the seed; the room server will once it exists.
+    if (HAS_SERVER) {
+      return new ServerPartyRoom(serverTable({ code, boardId, mapId, characters, bots, chargedAbilities }));
+    }
+    // Without a server the TV tab hosts the match, so it picks the seed.
     const state = createGame(preset.definition, roster, {
       seed: Math.floor(Math.random() * 2 ** 32),
       chargedAbilities,
@@ -65,7 +72,9 @@ export function TvScreen({
       return host;
     });
   });
-  const { host, seats } = useSyncExternalStore(room.subscribe, room.getSnapshot, room.getSnapshot);
+  const snapshot = useSyncExternalStore(room.subscribe, room.getSnapshot, room.getSnapshot);
+  const { host, seats, error } = snapshot;
+  const roomCode = snapshot.code ?? code;
   const [started, setStarted] = useState(false);
   const audio = useGameAudio();
   useTvScale();
@@ -83,17 +92,22 @@ export function TvScreen({
     preloadRareProps(characters);
   }, [roster]);
 
-  if (!host) return <OpeningRoom />;
+  if (!host) return <OpeningRoom error={error ? errorText(error) : null} onRetry={room.open} />;
   if (!started)
     return (
       <TvLobby
         lanOrigin={lanOrigin}
-        code={code}
+        code={roomCode}
         seats={seats}
         roster={roster}
-        onStart={() => setStarted(true)}
+        onStart={() => {
+          host.begin();
+          setStarted(true);
+        }}
         onToggleComputer={(seat) => host.setComputer(seat.playerId, !seat.computer)}
       />
     );
-  return <TvMatch host={host} code={code} seats={seats} preset={preset} mapId={mapId} roster={roster} audio={audio} />;
+  return (
+    <TvMatch host={host} code={roomCode} seats={seats} preset={preset} mapId={mapId} roster={roster} audio={audio} />
+  );
 }

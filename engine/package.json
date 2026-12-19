@@ -1,0 +1,19 @@
+{
+  "name": "battle-dice-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "rolldown -c",
+    "start": "node dist/server.mjs",
+    "dev": "npm run build && npm start",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "rolldown": "^1.3.4",
+    "typescript": "^5",
+    "vitest": "^5.1.0"
+  }
+}

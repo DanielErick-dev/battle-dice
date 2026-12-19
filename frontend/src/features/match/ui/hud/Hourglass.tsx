@@ -59,7 +59,8 @@ export function HourglassPanel({
   seconds: number;
   running: boolean;
   pausesLeft: number;
-  onPause: () => void;
+  /** Null where the match can't be stopped. */
+  onPause: (() => void) | null;
 }) {
   const hurry = seconds <= HURRY_SECONDS;
   return (
@@ -88,15 +89,17 @@ export function HourglassPanel({
           />
         </span>
       </div>
-      <button
-        type="button"
-        onClick={onPause}
-        disabled={pausesLeft === 0}
-        title={pausesLeft > 0 ? `Pausar a partida (${pausesLeft} restantes)` : "Sem pausas restantes"}
-        className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-black tracking-wider text-zinc-200 uppercase ring-1 ring-white/15 transition hover:bg-white/10 disabled:opacity-35"
-      >
-        <Pause className="size-3" /> Pausar · {pausesLeft}
-      </button>
+      {onPause && (
+        <button
+          type="button"
+          onClick={onPause}
+          disabled={pausesLeft === 0}
+          title={pausesLeft > 0 ? `Pausar a partida (${pausesLeft} restantes)` : "Sem pausas restantes"}
+          className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-black tracking-wider text-zinc-200 uppercase ring-1 ring-white/15 transition hover:bg-white/10 disabled:opacity-35"
+        >
+          <Pause className="size-3" /> Pausar · {pausesLeft}
+        </button>
+      )}
     </div>
   );
 }

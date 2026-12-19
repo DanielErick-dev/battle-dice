@@ -1,5 +1,7 @@
 # Preparação do frontend para o backend
 
+> O backend existe desde 18/12/2026 (ver [backend/README.md](../backend/README.md)). Daqui só falta o item 5.
+
 Pendências levantadas na inspeção de arquitetura de 07/11/2026, pensando na **opção B** do [backend-plano.md](backend-plano.md): o FastAPI cuida de contas, salas e WebSocket e, a cada jogada, repassa estado + comando para um serviço Node pequeno que só roda o `applyCommand` e não guarda nada.
 
 **Legenda:** ⬜ a fazer · 🔄 em andamento · ✅ feito

@@ -18,7 +18,8 @@ interface DicePanelProps {
   isAnimating: boolean;
   isFinished: boolean;
   onRoll: () => void;
-  onRestart: () => void;
+  /** Null when someone else decides whether to play again. */
+  onRestart: (() => void) | null;
 }
 
 export function DicePanel({
@@ -84,13 +85,15 @@ export function DicePanel({
         </p>
 
         {isFinished ? (
-          <Button
-            onClick={onRestart}
-            disabled={isAnimating}
-            className={cn(ACTION_BUTTON, "bg-emerald-500 hover:bg-emerald-400")}
-          >
-            Jogar novamente
-          </Button>
+          onRestart && (
+            <Button
+              onClick={onRestart}
+              disabled={isAnimating}
+              className={cn(ACTION_BUTTON, "bg-emerald-500 hover:bg-emerald-400")}
+            >
+              Jogar novamente
+            </Button>
+          )
         ) : waitingName !== null ? (
           <p className="grid h-12 w-full place-items-center rounded-xl bg-white/5 text-sm font-bold tracking-wide text-zinc-300 ring-1 ring-white/10">
             Vez de {waitingName}…

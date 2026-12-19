@@ -56,7 +56,12 @@ export function MatchSetupScreen() {
     <MenuPage title="Nova partida" subtitle="Escolha o modo, os jogadores e os personagens." wide>
       {/* On wide screens the stage becomes a tall panel on the left, kept in view; everything else stacks on the right. */}
       <div className="flex flex-col gap-8 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,46rem)] xl:gap-x-0 2xl:grid-cols-[minmax(0,1fr)_minmax(0,60rem)]">
-        <BoardAndMapPicker boardId={boardId} mapId={mapId} />
+        <BoardAndMapPicker
+          boardId={boardId}
+          mapId={mapId}
+          onBoard={preferences.board.set}
+          onMap={preferences.map.set}
+        />
 
         <section aria-labelledby="players-title" className="flex flex-col gap-3 xl:col-start-2">
           <h2 id="players-title" className="text-xs font-bold tracking-[0.3em] text-zinc-400 uppercase">

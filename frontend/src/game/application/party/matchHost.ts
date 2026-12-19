@@ -72,7 +72,13 @@ export class MatchHost {
   seats(): SeatPresence[] {
     return this.current.players.map((player) => {
       if (this.computers.has(player.id))
-        return { playerId: player.id, playerName: player.name, controllerName: COMPUTER_NAME, character: null };
+        return {
+          playerId: player.id,
+          playerName: player.name,
+          controllerName: COMPUTER_NAME,
+          character: null,
+          computer: true,
+        };
       const holder = [...this.clients.values()].find(({ seat }) => seat === player.id);
       return {
         playerId: player.id,

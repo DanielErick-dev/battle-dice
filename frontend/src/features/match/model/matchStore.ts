@@ -123,6 +123,8 @@ interface QueuedStep {
 export interface MatchStoreOptions {
   /** A spectator's snapshot has no seat either, so null alone can't tell it from hot-seat. */
   spectator?: boolean;
+  /** Updates wait in the queue until `release()`, while the 3D board loads behind the curtain. */
+  held?: boolean;
 }
 
 /** Sends commands to the GameClient and replays the resulting events step by step (see model/README.md). */
@@ -147,13 +149,15 @@ export class MatchStore {
   private readonly listeners = new Set<() => void>();
   /** Only watches (the party TV): sends no commands and shows no controls (see viewerControls). */
   readonly spectator: boolean;
+  private held: boolean;
 
   constructor(
     private readonly client: GameClient,
     private readonly timings: PlaybackTimings = DEFAULT_TIMINGS,
-    { spectator = false }: MatchStoreOptions = {},
+    { spectator = false, held = false }: MatchStoreOptions = {},
   ) {
     this.spectator = spectator;
+    this.held = held;
   }
 
   /** Speed-up and skipping, as the player set them; a change applies from the next step. */
@@ -207,6 +211,12 @@ export class MatchStore {
     joined = true;
     this.setView(createInitialView(snapshot.state));
     early.forEach(this.enqueue);
+  };
+
+  /** The board is on screen: whatever happened meanwhile plays out now. */
+  release = (): void => {
+    this.held = false;
+    if (this.timer === null && this.queue.length > 0) this.runNextStep();
   };
 
   close = (): void => {
@@ -388,7 +398,10 @@ export class MatchStore {
       { apply: (view: MatchView) => ({ ...view, stats: tallyStats(view.stats, events) }), durationMs: 0 },
     ];
     this.queue.push(...steps.map((step) => ({ step, update, ability })));
-    if (this.timer === null) this.runNextStep();
+    if (this.held) {
+      // Busy rather than idle, so nobody acts on a table that has already moved on.
+      if (this.view && !this.view.isAnimating) this.setView({ ...this.view, isAnimating: true });
+    } else if (this.timer === null) this.runNextStep();
   };
 
   private rateOf({ update }: QueuedStep): number {

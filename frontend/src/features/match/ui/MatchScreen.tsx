@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { boardPresetFor, type BoardPreset } from "@/features/shared/presets/boards";
 import type { MapId } from "@/features/shared/presets/maps";
 import { rosterOf, type CharacterId, type RosterEntry } from "@/features/characters";
@@ -9,12 +9,9 @@ import { clearSavedMatch, loadSavedMatch, sameSetup, saveMatch, type MatchSetup 
 import type { MatchRecording } from "@/game/application/replayGameClient";
 import { useGameAudio, type GameAudio } from "../hooks/useGameAudio";
 import { useMatchAudio } from "../hooks/useMatchAudio";
-import { preloadCharacterModel } from "@/features/characters/core/CharacterModel";
-import { preloadChairs } from "@/features/characters/accessories/chairs";
-import { preloadRosterProps } from "@/features/characters/core/rosterProps";
 import { LoadingCurtain } from "./hud/LoadingCurtain";
-import { chairsOf, modelsOf } from "./screen/characterAssets";
 import { MatchTable } from "./screen/MatchTable";
+import { usePreloadedRoster } from "./screen/usePreloadedRoster";
 
 interface MatchScreenProps {
   boardId: string;
@@ -58,10 +55,7 @@ export function MatchScreen({
   );
   const seatId = roster.find(({ id }) => id.split(":")[0] === seat)?.id ?? null;
   const audio = useGameAudio();
-  // Start fetching the models while the arena's code is still loading.
-  useEffect(() => roster.flatMap(({ character }) => modelsOf(character)).forEach(preloadCharacterModel), [roster]);
-  useEffect(() => preloadChairs(roster.flatMap(({ character }) => chairsOf(character))), [roster]);
-  useEffect(() => preloadRosterProps(roster.map(({ character }) => character)), [roster]);
+  usePreloadedRoster(roster);
 
   return (
     <Match

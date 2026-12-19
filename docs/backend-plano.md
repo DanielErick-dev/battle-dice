@@ -1,5 +1,11 @@
 # Plano do backend (FastAPI)
 
+> **Feito em 18/12/2026.** O Daniel decidiu que o Claude escreveria o backend, e vai usar outros projetos para estudar. Está em [`backend/`](../backend/README.md) e [`engine/`](../engine/README.md), com a opção B (engine em Node) e os marcos 1 a 6 prontos. Este arquivo fica como registro do plano.
+>
+> **O que saiu diferente:** login próprio do Battle Dice (com convidado) em vez do token do Organizador; `fetch` simples em vez de axios + TanStack Query; e sessão em cookie `httpOnly` desde o começo.
+>
+> **Continua em aberto:** juntar a conta com o Organizador, moedas, coleção de cartas, decks, login pelo Google e o deploy na AWS.
+
 Roteiro para estudar e construir o backend. **O Daniel escreve o código**; o Claude explica cada passo e revisa.
 Cada marco termina com algo funcionando e testado.
 

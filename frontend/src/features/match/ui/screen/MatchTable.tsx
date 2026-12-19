@@ -55,8 +55,10 @@ export interface MatchTableProps {
   view: MatchView;
   /** The board without the Void's rifts, as the snapshot brought it. */
   plainBoard: Board;
-  /** "Jogar novamente" when this screen restarts the match itself (the party TV hosts it); else store.restart. */
-  onRestart?: () => void;
+  /** "Jogar novamente" when this screen restarts the match itself (the party TV hosts it), null when it may not. */
+  onRestart?: (() => void) | null;
+  /** Online nobody can stop the others' clock. */
+  canPause?: boolean;
   /** "Assistir replay" on the end-of-match screen, when this screen can replay the match. */
   onReplay?: () => void;
   /** Called once the scene has loaded and the curtain lifts (the computer players wait for it). */
@@ -77,7 +79,8 @@ export function MatchTable({
   roster,
   hourglass,
   audio,
-  onRestart,
+  onRestart = store.spectator ? null : store.restart,
+  canPause = true,
   onReplay,
   onReady: onSceneReady,
   className,
@@ -166,7 +169,7 @@ export function MatchTable({
               seconds={seconds}
               running={clockRunning}
               pausesLeft={pausesLeft(view.activePlayerId)}
-              onPause={pause}
+              onPause={canPause ? pause : null}
             />
           )}
           {/* Beside the board on the left, so the right column stays free for the hand. */}
@@ -231,7 +234,7 @@ export function MatchTable({
               isAnimating={view.isAnimating}
               isFinished={view.winnerId !== null}
               onRoll={store.rollDice}
-              onRestart={onRestart ?? store.restart}
+              onRestart={onRestart}
             />
           </div>
         </footer>
@@ -244,7 +247,7 @@ export function MatchTable({
           players={view.players}
           winnerId={view.winnerId}
           colorOf={playerColor}
-          onRestart={store.spectator && !onRestart ? undefined : (onRestart ?? store.restart)}
+          onRestart={onRestart ?? undefined}
           onReplay={onReplay}
         />
       )}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { JoinRefusedError, joinPartyOnChannel, type JoinRefusal, type Presence } from "@/game/application/party";
+import { JoinRefusedError, type JoinRefusal, type Presence } from "@/game/application/party";
+import { joinRoom } from "@/features/shared/party/joinRoom";
 
 export type RoomPeek =
   { kind: "loading" } | { kind: "ready"; presence: Presence | null } | { kind: "error"; reason: JoinRefusal | null };
@@ -11,7 +12,7 @@ export function useRoomPeek(room: string | null, clientId: string, name: string)
   useEffect(() => {
     if (!room) return;
     let live = true;
-    const client = joinPartyOnChannel(room, { clientId, role: "spectator", name });
+    const client = joinRoom(room, { clientId, role: "spectator", name });
     const stop = client.subscribePresence((presence) => {
       if (live) setPeek({ room, value: { kind: "ready", presence } });
     });

@@ -1,9 +1,9 @@
 import type { CommandResult, GameClient, GameUpdateListener, Snapshot } from "@/game/application/gameClient";
 import { HostRefusedError, JoinRefusedError, type JoinRefusal, type RemoteGameClient } from "@/game/application/party";
 import type { GameCommand } from "@/game/domain/core/commands";
-import { MatchStore } from "@/features/match/model/matchStore";
+import { MatchStore } from "./matchStore";
 
-/** Where the phone's link to the room stands; the screen shows one state per kind. */
+/** Where a screen's link to the room stands; the screen shows one state per kind. */
 export type ConnectionStatus =
   | { kind: "connecting" }
   | { kind: "live" }
@@ -11,12 +11,16 @@ export type ConnectionStatus =
   | { kind: "reconnecting"; attempt: number }
   /** The very first join failed: refused (`reason`) or nobody answered (null). */
   | { kind: "failed"; reason: JoinRefusal | null }
-  /** Over for this phone: the host ended the match, freed the seat, or someone took it while we were away. */
+  /** Over for this screen: the host ended the match, freed the seat, or someone took it while we were away. */
   | { kind: "closed"; reason: "HOST_CLOSED" | "SEAT_RELEASED" | "SEAT_LOST" };
 
-export interface ControllerConnectionOptions {
+export interface RoomConnectionOptions {
   /** Pause between reconnect attempts. */
   retryMs?: number;
+  /** Moves wait until `store.release()`: a screen with a 3D board shows nothing before it loads. */
+  held?: boolean;
+  /** Only watches, like the party TV. */
+  spectator?: boolean;
 }
 
 /** Passes everything through, but reports a send that never got an answer: the room is gone, not the rules. */
@@ -46,8 +50,8 @@ class WatchedClient implements GameClient {
   }
 }
 
-/** A seated phone's MatchStore plus its room link; rejoins the same seat when the room goes quiet. */
-export class ControllerConnection {
+/** A seated screen's MatchStore plus its room link; rejoins the same seat when the room goes quiet. */
+export class RoomConnection {
   readonly store: MatchStore;
   private status: ConnectionStatus = { kind: "connecting" };
   private readonly listeners = new Set<() => void>();
@@ -60,10 +64,10 @@ export class ControllerConnection {
 
   constructor(
     private readonly client: RemoteGameClient,
-    { retryMs = 3000 }: ControllerConnectionOptions = {},
+    { retryMs = 3000, held = false, spectator = false }: RoomConnectionOptions = {},
   ) {
     this.retryMs = retryMs;
-    this.store = new MatchStore(new WatchedClient(client, this.lost));
+    this.store = new MatchStore(new WatchedClient(client, this.lost), undefined, { held, spectator });
     client.onClosed((reason) => this.finish(reason));
     client.onLost(this.lost);
   }

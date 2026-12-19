@@ -4,7 +4,7 @@ import { MemoryRoom, type MemoryControllerTransport } from "@/game/application/p
 import { CLASSIC_BOARD } from "@/game/domain/board/presets";
 import { createGame } from "@/game/domain/core/engine";
 import { loadedDice } from "@/game/domain/testing";
-import { ControllerConnection } from "./connection";
+import { RoomConnection } from "./roomConnection";
 
 const PLAYERS = [
   { id: "p1", name: "Aria" },
@@ -26,13 +26,13 @@ function room() {
       request,
       { timeoutMs: 50 },
     );
-  const connection = (request: JoinRequest) => new ControllerConnection(client(request), { retryMs: 100 });
+  const connection = (request: JoinRequest) => new RoomConnection(client(request), { retryMs: 100 });
   return { host, client, connection, lastTransport: () => last };
 }
 
 afterEach(() => vi.useRealTimers());
 
-describe("ControllerConnection", () => {
+describe("RoomConnection", () => {
   it("joins the seat it asked for and goes live", async () => {
     const { connection } = room();
     const phone = connection({ clientId: "a", role: "player", seat: "p2", name: "Ana" });
@@ -54,7 +54,7 @@ describe("ControllerConnection", () => {
 
   it("fails with no reason when no room answers", async () => {
     vi.useFakeTimers();
-    const phone = new ControllerConnection(
+    const phone = new RoomConnection(
       new RemoteGameClient(() => new MemoryRoom().connect(), { clientId: "a", role: "player" }, { timeoutMs: 50 }),
     );
     phone.start();

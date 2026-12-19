@@ -4,6 +4,7 @@ import { ArrowLeft, Bot, ExternalLink, Play, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { CHARACTERS, type RosterEntry } from "@/features/characters";
+import { HAS_SERVER } from "@/lib/api/url";
 import { cn } from "@/lib/utils";
 import { everySeatTaken, type TvSeat } from "./partyRoom";
 
@@ -19,8 +20,8 @@ interface TvLobbyProps {
 }
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
-/** Phones on other devices reach the room through the dev relay (npm run dev:party); without it, only this browser. */
-const ACROSS_DEVICES = Boolean(process.env.NEXT_PUBLIC_WS_URL);
+/** Phones on other devices need the server (or the dev relay, npm run dev:party); without it, only this browser. */
+const ACROSS_DEVICES = HAS_SERVER || Boolean(process.env.NEXT_PUBLIC_WS_URL);
 
 /** Where each phone opens the controller: on localhost a phone can't follow it, so the home-network address instead. */
 function controllerUrl(code: string, lanOrigin: string | null): string {
@@ -75,9 +76,8 @@ export function TvLobby({ code, seats, roster, lanOrigin, onStart, onToggleCompu
                 </p>
               ) : (
                 <p>
-                  <span className="font-bold text-white">Só neste navegador.</span> Sem o relay, cada controle é uma aba
-                  (ou janela) deste mesmo navegador. Para entrar pelo celular, rode{" "}
-                  <span className="font-mono text-amber-200">npm run dev:party</span>.
+                  <span className="font-bold text-white">Só neste navegador.</span> Sem o servidor, cada controle é uma
+                  aba (ou janela) deste mesmo navegador. Para entrar pelo celular, ligue o servidor (README do projeto).
                 </p>
               )}
               <button

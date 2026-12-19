@@ -1,24 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { joinPartyOnChannel, type MatchHost } from "@/game/application/party";
+import { joinRoom } from "@/features/shared/party/joinRoom";
 import type { RosterEntry } from "@/features/characters";
 import type { GameAudio } from "@/features/match/hooks/useGameAudio";
 import { useMatchAudio } from "@/features/match/hooks/useMatchAudio";
 import { driveBots } from "@/features/match/model/bots";
-import { MatchStore } from "@/features/match/model/matchStore";
+import { useRoomConnection } from "@/features/match/hooks/useRoomConnection";
+import { RoomConnection } from "@/features/match/model/roomConnection";
 import type { MatchView } from "@/features/match/model/matchView";
 import { MatchTable } from "@/features/match/ui/screen/MatchTable";
 import { LoadingCurtain } from "@/features/match/ui/hud/LoadingCurtain";
 import type { BoardPreset } from "@/features/shared/presets/boards";
 import type { MapId } from "@/features/shared/presets/maps";
-import type { TvSeat } from "./partyRoom";
+import type { TvHost, TvSeat } from "./partyRoom";
 
 /** The TV's own clientId: one TV per room, so it never needs to be unique. */
 const TV_CLIENT_ID = "tv";
 
 interface TvMatchProps {
-  host: MatchHost;
+  host: TvHost;
   code: string;
   seats: readonly TvSeat[];
   preset: BoardPreset;
@@ -29,27 +30,29 @@ interface TvMatchProps {
 
 /** The board as the table sees it: a spectator store on the room, no controls; restart goes straight to the host. */
 export function TvMatch({ host, code, seats, preset, mapId, roster, audio }: TvMatchProps) {
-  const [store] = useState(
+  const [connection] = useState(
     () =>
-      new MatchStore(joinPartyOnChannel(code, { clientId: TV_CLIENT_ID, role: "spectator", name: "TV" }), undefined, {
+      new RoomConnection(joinRoom(code, { clientId: TV_CLIENT_ID, role: "spectator", name: "TV" }), {
         spectator: true,
+        held: true,
       }),
   );
-  useEffect(() => {
-    // A failed join leaves the curtain down; the host lives in this same tab, so it only fails if it closed.
-    store.open().catch(() => {});
-    return store.close;
-  }, [store]);
+  useRoomConnection(connection);
+  const { store } = connection;
   const [sceneReady, setSceneReady] = useState(false);
-  const onSceneReady = useCallback(() => setSceneReady(true), []);
-  // The TV hosts the match, so it plays the computer's seats itself, once the board is on screen.
+  const onSceneReady = useCallback(() => {
+    setSceneReady(true);
+    store.release();
+  }, [store]);
+  // When this tab runs the match it plays the computer's seats itself, once the board is on screen.
   useEffect(() => {
-    if (!sceneReady) return;
+    const local = host.drive;
+    if (!sceneReady || !local) return;
     return driveBots(
       store,
-      () => host.state,
-      (command) => host.sendAsComputer(command),
-      host.computerSeats,
+      () => local.state,
+      (command) => local.sendAsComputer(command),
+      local.computerSeats,
     );
   }, [store, host, sceneReady]);
   const view = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
@@ -72,7 +75,7 @@ export function TvMatch({ host, code, seats, preset, mapId, roster, audio }: TvM
       roster={roster}
       hourglass={false}
       audio={audio}
-      onRestart={() => void host.restart()}
+      onRestart={host.restart}
       onReady={onSceneReady}
     >
       <TurnBanner view={view} seats={seats} />

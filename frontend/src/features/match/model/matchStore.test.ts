@@ -67,6 +67,21 @@ describe("MatchStore", () => {
     expect(shown(store).isAnimating).toBe(false);
   });
 
+  it("holds what happens until the board is on screen", async () => {
+    const client = new LocalGameClient(createGame(CLASSIC_BOARD, PLAYERS, { seed: 1 }), loadedDice([3]));
+    const store = new MatchStore(client, undefined, { held: true });
+    await store.open();
+    await client.send({ type: "rollDice", playerId: "p1" });
+    vi.advanceTimersByTime(60_000);
+    expect(positionOf(store, "p1")).toBe(1);
+    expect(shown(store).isAnimating).toBe(true);
+
+    store.release();
+    vi.runAllTimers();
+    expect(positionOf(store, "p1")).toBe(4);
+    expect(shown(store).isAnimating).toBe(false);
+  });
+
   it("ignores rolls while an animation is playing", async () => {
     const { store } = await setup([3, 6]);
 

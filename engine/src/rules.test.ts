@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import type { GameState } from "@/game/domain/types";
+import { apply, BadRequest, botCommand, catalog, newMatch, statusOf, timeoutCommand } from "./rules";
+
+const open = (characters = ["witch", "archer"], seed = 7) => newMatch({ board: "training", characters, seed });
+
+describe("engine service", () => {
+  it("deals the same match for the same seed", () => {
+    expect(open()).toEqual(open());
+    expect(open(undefined, 8).state).not.toEqual(open().state);
+  });
+
+  it("refuses a board or character it doesn't know", () => {
+    expect(() => newMatch({ board: "nope", characters: ["witch"], seed: 1 })).toThrow(BadRequest);
+    expect(() => open(["nope"])).toThrow(BadRequest);
+    expect(() => open([])).toThrow(BadRequest);
+  });
+
+  it("answers a rule refusal as data", () => {
+    const { state, stats } = open();
+    const command = { type: "rollDice", playerId: "p2:archer" } as const;
+    expect(apply({ state, stats, command, viewers: [] })).toEqual({ ok: false, code: "NOT_YOUR_TURN" });
+  });
+
+  it("sends each viewer only their own hand and times the animation", () => {
+    const { state, stats } = open();
+    const command = { type: "rollDice", playerId: "p1:witch" } as const;
+    const result = apply({ state, stats, command, viewers: ["p1:witch", null] });
+    if (!result.ok) throw new Error(result.code);
+    expect(result.animationMs).toBeGreaterThan(1000);
+    const [mine, table] = result.views;
+    const handOf = (view: GameState | undefined) => view?.players[0]?.hand;
+    expect(handOf(mine?.state)).toEqual(result.state.players[0]?.hand);
+    expect(handOf(table?.state)).not.toEqual(result.state.players[0]?.hand);
+    expect(result.stats["p1:witch"]?.rolls).toBe(1);
+  });
+
+  it("forfeits the turn of whoever ran out of time", () => {
+    expect(timeoutCommand(open().state)).toEqual({ type: "forfeitTurn", playerId: "p1:witch" });
+  });
+
+  it.each(catalog().characters)("plays a whole match of bots with %s", (character) => {
+    let { state, stats } = open([character, "witch"], 11);
+    for (let move = 0; move < 2000 && !statusOf(state).finished; move++) {
+      const command = botCommand(state);
+      if (!command) throw new Error("The bots got stuck");
+      const result = apply({ state, stats, command, viewers: [] });
+      if (!result.ok) throw new Error(`${command.type}: ${result.code}`);
+      ({ state, stats } = result);
+    }
+    expect(statusOf(state)).toMatchObject({ finished: true, waitingFor: null });
+    expect(botCommand(state)).toBeNull();
+  });
+});

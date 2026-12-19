@@ -6,9 +6,10 @@ import type { PlayerId } from "../../domain/core/ids";
 import type { GameState } from "../../domain/types";
 
 /** Refusals decided by the host before the rules run; never reach the domain. */
-export type HostErrorCode = "NOT_SEATED" | "NOT_YOUR_SEAT" | "RESTART_NOT_ALLOWED";
+export type HostErrorCode = "NOT_SEATED" | "NOT_YOUR_SEAT" | "RESTART_NOT_ALLOWED" | "SERVER_ERROR";
 
-export type JoinRefusal = "ROOM_FULL" | "SEAT_TAKEN" | "UNKNOWN_SEAT";
+/** The last two only come from the room server: a bad or expired login, and no such room. */
+export type JoinRefusal = "ROOM_FULL" | "SEAT_TAKEN" | "UNKNOWN_SEAT" | "UNAUTHORIZED" | "UNKNOWN_ROOM";
 
 export type WireCommandResult = { ok: true } | { ok: false; code: GameErrorCode | HostErrorCode };
 
@@ -25,6 +26,8 @@ export interface JoinMessage {
   name?: string;
   /** The character the player wants; only a hint for a future pre-game lobby, the seats are fixed today. */
   character?: string;
+  /** The account's access token; online rooms seat players by account, party rooms ignore it. */
+  token?: string;
 }
 
 export interface CommandMessage {
@@ -100,6 +103,8 @@ export interface SeatPresence {
   controllerName: string | null;
   /** Hint sent by the controller holding the seat. */
   character: string | null;
+  /** The computer plays it, so no controller may take it. */
+  computer?: boolean;
 }
 
 /** Sent to every client whenever someone joins or leaves. */

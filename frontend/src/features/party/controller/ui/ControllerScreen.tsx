@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { PlayerId } from "@/game/domain/types";
-import { browserStore, controllerId, saveName, savedName, savedSeat, saveSeat } from "../model/identity";
+import { browserStore, controllerId, saveName, savedName, savedSeat, saveSeat } from "@/features/shared/party/identity";
 import { roomCodeFrom } from "../model/seats";
 import { JoinPanel } from "./JoinPanel";
 import { PhoneController } from "./PhoneController";

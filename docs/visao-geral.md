@@ -150,7 +150,7 @@ As casas são **lajes de pedra da própria estrada**, afundadas na terra, cada u
 - Existe **um só céu e um só inferno** por tabuleiro: todos os portais do mesmo tipo dão no mesmo corredor, e jogadores de portais diferentes andam pelas mesmas casas.
 - **Cada um sai pelo próprio portal**: ao passar da última casa, você volta ao caminho principal no destino do portal por onde entrou.
 - **O reino é isolado**: quem está num reino só alcança (e só é alcançado por) quem está no mesmo reino.
-- Visual: os corredores ficam fora do tabuleiro e só aparecem quando há alguém neles. O céu é um claustro aberto e largo (piso arredondado, balaustrada, colunas e arcos dourados, abside curva). O inferno é um corredor fechado. O mundo (céu, luzes, partículas) muda para o clima do reino do jogador que a câmera acompanha.
+- Visual: os corredores ficam fora do tabuleiro e só aparecem quando há alguém neles. O céu sobe num S largo por um passeio de mármore entre nuvens (balaustrada, arcos dourados, templo no começo, ilhas flutuantes). O inferno desce em zigue-zague por um platô de basalto rachado de lava, com rochas e costelas gigantes em volta. O mundo (céu, luzes, partículas) muda para o clima do reino do jogador que a câmera acompanha.
 
 ### No inferno: só tira
 
@@ -570,7 +570,7 @@ O autor pediu que os poderes "sigam uma lógica". Hoje:
 ## 12. Tecnologia e como os assets são feitos
 
 - **Frontend:** Next.js + React + **React Three Fiber** (Three.js) para o 3D. As regras ficam em TypeScript puro (`frontend/src/game/`), separadas da tela, com mais de 470 testes automáticos.
-- **Backend planejado:** FastAPI + WebSocket na AWS, escrito pelo autor (ele quer aprender FastAPI na prática). A interface já fala com o jogo por uma "porta" (`GameClient`) pensada para trocar o jogo local pelo servidor sem mudar a tela.
+- **Backend:** FastAPI + Postgres em `backend/`, com um serviço Node (`engine/`) que roda as mesmas regras do frontend. Contas (ou convidado), salas com código, partida por WebSocket com os segredos de cada um escondidos, bots no servidor, reconexão, histórico, replay e ranking. Falta publicar (AWS).
 - **Personagens e objetos:** gerados no **Meshy AI** (texto ou imagem para 3D, com esqueleto e animações), comprimidos por scripts próprios. Personagens com asas são gerados **sem asas**, e as asas vêm como objeto separado batendo em código.
 - **Cenários dos mapas:** kits gratuitos (CC0) da **KayKit** e da **Kenney**.
 - **Efeitos:** feitos em código (shaders, partículas, brilho com bloom), sem luzes reais nos efeitos para não pesar. A biblioteca wawa-vfx já está em uso (partículas de cura da Erva Curativa).
@@ -622,13 +622,13 @@ O autor pediu que os poderes "sigam uma lógica". Hoje:
 
 ### Visual
 
-- Paredes e arcos dos corredores do céu e do inferno mais bonitos (os atuais são "quadrados").
+- Caminhos do céu e do inferno: refeitos em 2026-12-18, falta aprovar na tela.
 - Mais vida nos mapas; usar os kits baixados.
 
 ## 15. Futuro do projeto
 
 - **Deploy na Vercel** para os amigos jogarem.
-- **Multiplayer online** (prioridade): salas via FastAPI + WebSocket. Cada jogador na sua tela, mãos e baralhos escondidos dos outros. Nas vezes dos outros a câmera acompanha quem joga.
+- **Multiplayer online**: feito. Ideias para depois: conta junto com o Organizador, moedas, coleção de cartas e decks.
 - **Decks por personagem.**
 - **Organizador:** coleção de cartas e montagem de baralho, com moedas, roletas e carta diária, compartilhado com um futuro projeto estilo Yu-Gi-Oh.
 - Ideias antigas, não decididas: loja de personagens com moedas, cofre de personagens lendários desbloqueados em eventos, evolução de personagens, uma casa "arena" que abre um minijogo ou batalha, caminhos que se ramificam (o tabuleiro hoje é linear), bots, minimapa.

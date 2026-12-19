@@ -26,7 +26,7 @@ describe("PartyRoom", () => {
     expect(room.getSnapshot().host).not.toBeNull();
     expect(room.getSnapshot().seats.map((seat) => seat.controllerName)).toEqual([null, null]);
     room.close();
-    expect(room.getSnapshot()).toEqual({ host: null, seats: [] });
+    expect(room.getSnapshot()).toMatchObject({ host: null, seats: [] });
   });
 
   it("fills the seats as phones join and tells when all are taken", async () => {
@@ -63,7 +63,7 @@ describe("PartyRoom", () => {
     room.open();
     expect(room.getSnapshot().host).not.toBe(first);
     await phone("a", "Ana").connect();
-    expect(first?.seats()[0]?.controllerName).toBeNull();
+    expect(first?.drive?.seats()[0]?.controllerName).toBeNull();
     room.close();
   });
 });

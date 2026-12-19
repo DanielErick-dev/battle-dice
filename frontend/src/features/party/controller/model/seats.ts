@@ -38,6 +38,8 @@ const REFUSALS: Readonly<Record<JoinRefusal, string>> = {
   ROOM_FULL: "A sala está cheia: todos os lugares já têm dono.",
   SEAT_TAKEN: "Alguém pegou esse lugar antes de você. Escolha outro.",
   UNKNOWN_SEAT: "Esse lugar não existe nesta partida. Escolha outro.",
+  UNAUTHORIZED: "Entre na sua conta para jogar nesta sala.",
+  UNKNOWN_ROOM: "Nenhuma sala aberta com esse código. Confira o código na TV.",
 };
 
 /** A refused join in words; anything else (no answer) means the room isn't open. */

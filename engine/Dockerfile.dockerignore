@@ -1,0 +1,5 @@
+*
+!engine
+!frontend/src
+engine/node_modules
+engine/dist

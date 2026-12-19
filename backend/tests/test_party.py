@@ -1,0 +1,85 @@
+from fastapi.testclient import TestClient
+
+from tests.helpers import guest, open_screen
+
+SETUP = {"board": "training", "map": "island", "characters": ["witch", "archer"]}
+
+
+def test_phones_sit_down_by_touch_and_the_tv_only_watches(api: TestClient) -> None:
+    tv = guest(api, "TV")
+    code = tv.call("POST", "/parties", {**SETUP, "code": "KPRW"})["code"]
+    assert code == "KPRW"
+    with open_screen(api, code, "tv") as board, open_screen(api, code, "ana") as ana:
+        board.join("spectator", name="TV")
+        assert ana.join(seat="p2:archer", name="Ana")["localPlayerId"] == "p2:archer"
+        while board.presence.get("seats", [{}, {}])[1].get("controllerName") != "Ana":
+            board.read()
+        with open_screen(api, code, "bia") as bia:
+            assert bia.join(seat="p2:archer")["reason"] == "SEAT_TAKEN"
+        with open_screen(api, code, "bia") as bia:
+            assert bia.join(seat="p9:nobody")["reason"] == "UNKNOWN_SEAT"
+        with open_screen(api, code, "bia") as bia:
+            assert bia.join(name="Bia")["localPlayerId"] == "p1:witch"
+            with open_screen(api, code, "caio") as caio:
+                assert caio.join()["reason"] == "ROOM_FULL"
+            assert bia.roll() == {"ok": True}
+        # Her phone went away: the seat is free and the same phone can have it back.
+        with open_screen(api, code, "bia") as bia:
+            assert bia.join(seat="p1:witch")["localPlayerId"] == "p1:witch"
+
+
+def test_bots_wait_for_the_tv_to_start(api: TestClient) -> None:
+    tv = guest(api, "TV")
+    code = tv.call("POST", "/parties", {**SETUP, "bots": [0]})["code"]
+    with open_screen(api, code, "tv") as board:
+        board.join("spectator")
+        assert board.until("presence")["seats"][0] | {"character": ""} == {
+            "playerId": "p1:witch",
+            "playerName": "Bruxa Carmesim",
+            "controllerName": "Bot",
+            "character": "",
+            "computer": True,
+        }
+        tv.call("PUT", f"/parties/{code}/seats/p2:archer", {"bot": True})
+        assert board.until("presence")["seats"][1]["computer"]
+        assert board.seq == 0
+        tv.call("POST", f"/parties/{code}/start")
+        while board.state["status"] != "finished":
+            board.read()
+        tv.call("POST", f"/parties/{code}/restart")
+        assert board.until("update")["state"]["status"] == "playing"
+
+
+def test_taking_a_seat_for_the_computer_releases_the_phone(api: TestClient) -> None:
+    tv = guest(api, "TV")
+    code = tv.call("POST", "/parties", SETUP)["code"]
+    with open_screen(api, code, "ana") as ana:
+        ana.join(seat="p1:witch")
+        tv.call("PUT", f"/parties/{code}/seats/p1:witch", {"bot": True})
+        assert ana.until("closed")["reason"] == "SEAT_RELEASED"
+
+
+def test_reloading_the_tv_keeps_the_match(api: TestClient) -> None:
+    tv = guest(api, "TV")
+    body = {**SETUP, "code": "KPRW"}
+    tv.call("POST", "/parties", body)
+    with open_screen(api, "KPRW", "ana") as ana:
+        ana.join(seat="p1:witch")
+        ana.roll()
+        assert tv.call("POST", "/parties", body)["code"] == "KPRW"
+        ana.send({"type": "resync", "sinceSeq": 0})
+        assert ana.until("update")["seq"] == 1
+    # Another table on the same screen replaces it.
+    assert tv.call("POST", "/parties", {**body, "characters": ["monk"]})["code"] == "KPRW"
+    with open_screen(api, "KPRW", "ana") as ana:
+        assert ana.join()["localPlayerId"] == "p1:monk"
+
+
+def test_someone_elses_code_and_controls_are_off_limits(api: TestClient) -> None:
+    tv, other = guest(api, "TV"), guest(api, "Outra")
+    tv.call("POST", "/parties", {**SETUP, "code": "KPRW"})
+    assert other.call("POST", "/parties", {**SETUP, "code": "KPRW"})["code"] != "KPRW"
+    assert other.error("POST", "/parties/KPRW/start") == "NOT_HOST"
+    assert other.error("DELETE", "/rooms/KPRW") == "NOT_HOST"
+    tv.call("DELETE", "/rooms/KPRW", status=204)
+    assert tv.error("GET", "/rooms/KPRW") == "UNKNOWN_ROOM"

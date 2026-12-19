@@ -22,19 +22,21 @@ frontend/src/
 │   ├── menu/                ← seleção de personagem com as intros
 │   ├── party/tv/            ← modo festa: a TV (`/mesa`) hospeda a sala e mostra a partida como espectadora
 │   ├── party/controller/    ← modo festa: o celular (`/controle`) como controle, sem 3D
+│   ├── account/             ← quem está logado neste navegador (convidado, login, cadastro)
+│   ├── online/              ← salas, partida online, perfil e replay (`/online`, `/sala`, `/perfil`, `/replay`)
 │   ├── codex/               ← tela Personagens (`/personagens`): estilo, habilidade, cartas e dicas de cada um
 │   └── settings/            ← configurações
-├── app/                     ← rotas do Next.js (/, /jogar, /partida, /mesa, /controle, /configuracoes, /personagens)
+├── app/                     ← rotas do Next.js (/, /jogar, /partida, /mesa, /controle, /online, /sala, /perfil, /replay, /configuracoes, /personagens)
 ├── components/ui/           ← peças visuais genéricas (button) no estilo shadcn/ui
 └── lib/                     ← utilitários
 ```
 
-**Direção das dependências em `features/`:** `menu` e `match` importam `characters`, que importa `shared`. `characters` e `shared` não importam `menu` nem `match`, e `match` não importa `menu`. `menu` e `settings` não importam `match`. `party` importa `match` (reusa o `MatchTable` e o `MatchStore`); ninguém importa `party`. `codex` importa `menu` e `match` (o palco do personagem e as cartas); ninguém importa `codex`. O código da sala fica em `shared/party/`, para o menu e o celular usarem.
+**Direção das dependências em `features/`:** `menu` e `match` importam `characters`, que importa `shared`. `characters` e `shared` não importam `menu` nem `match`, e `match` não importa `menu`. `menu` e `settings` não importam `match`. `party` importa `match` (reusa o `MatchTable` e o `MatchStore`); ninguém importa `party`. `codex` importa `menu` e `match` (o palco do personagem e as cartas); ninguém importa `codex`. `online` importa `match`, `menu` e `account`; ninguém importa `online`. `account` só importa `lib`. O código da sala fica em `shared/party/`, para o menu e o celular usarem.
 
 **Regra de ouro:** `game/` não importa nada de `features/`. As regras do jogo não sabem que existe 3D, som ou React. O ESLint garante isso: em `src/game/**` só valem imports relativos (e `vitest` nos testes); qualquer pacote, alias `@/` ou camada de apresentação dá erro, e `game/domain/` também não pode importar `game/application/`. Isso permite:
 
 - testar todas as regras com vitest, sem navegador;
-- levar o mesmo código para o servidor no futuro (o backend FastAPI vai validar as jogadas reimplementando ou espelhando essas regras);
+- rodar o mesmo código no servidor: o `engine/` (Node) empacota essas regras e o FastAPI o consulta a cada jogada;
 - trocar a interface inteira sem tocar nas regras.
 
 ## O fluxo de uma jogada
@@ -52,7 +54,7 @@ flowchart LR
 
 1. **Comando** (`domain/commands.ts`): a intenção do jogador, como `rollDice`, `playCard`, `activateAbility` ou `discardCard`.
 2. **Engine** (`domain/engine.ts` → `applyCommand`): função pura. Recebe o estado atual e o comando e devolve o **novo estado** mais os **eventos** do que aconteceu (`diceRolled`, `playerMoved`, `abilityBlocked`…). Nada é alterado no lugar; cada jogada gera um estado novo.
-3. **GameClient** (`application/gameClient.ts`): a interface entre a tela e o "dono" do jogo. Hoje é o `LocalGameClient`, que roda a engine no navegador e grava os comandos aceitos (o `ReplayGameClient` refaz a partida a partir dessa gravação). No multiplayer será um `WebSocketGameClient` falando com a sala no FastAPI, **com o mesmo contrato**. A tela não vai perceber a diferença.
+3. **GameClient** (`application/gameClient.ts`): a interface entre a tela e o "dono" do jogo. Hoje é o `LocalGameClient`, que roda a engine no navegador e grava os comandos aceitos (o `ReplayGameClient` refaz a partida a partir dessa gravação). No online é o `RemoteGameClient`, falando por WebSocket com a sala no FastAPI, **com o mesmo contrato**. A tela não vai perceber a diferença.
 4. **Playback** (`features/match/model/playback/`): o estado novo chega de uma vez, mas a tela precisa _contar a história_ em ordem: o dado gira, o boneco anda casa por casa, a armadilha dispara. Cada evento vira uma lista de `PlaybackStep { apply, durationMs }`, executados em fila pelo `matchStore`. Os handlers ficam um arquivo por tema (`turn.ts`, `cards.ts`, `fairy.ts`, `seraph.ts`…), e o `index.ts` junta tudo num mapa `evento → handler`.
 5. **MatchView** (`model/matchView/`): o "estado da tela", ou seja, a posição mostrada de cada boneco, qual efeito está tocando e qual banner aparece. É ela que a cena 3D e o HUD leem. Fica atrás do `GameState` até o playback alcançá-lo.
 

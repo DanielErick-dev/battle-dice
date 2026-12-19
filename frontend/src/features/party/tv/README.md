@@ -7,7 +7,7 @@ A TV (rota `/mesa`) é a **anfitriã** da partida: roda o `MatchHost` nesta aba 
 | `partyRoom.ts`       | `PartyRoom`: abre e fecha o `MatchHost` (pelo `useEffect`, para o modo estrito do React nunca deixar dois anfitriões no canal) e guarda a lista de assentos, com o último nome de cada celular. Sem React; testado em `partyRoom.test.ts`. |
 | `TvScreen.tsx`       | A tela inteira: cria o jogo (a TV sorteia a semente), abre a sala, mostra o lobby e depois a partida. Liga a classe `party-tv` no `<html>`.                                                                                                |
 | `TvLobby.tsx`        | Código da sala grande, QR code para `/controle?sala=<código>`, os assentos (quem já entrou) e o botão "Começar", que só libera com todos os assentos ocupados.                                                                             |
-| `TvMatch.tsx`        | A partida: um `MatchStore` espectador (`{ spectator: true }`) sobre `joinPartyOnChannel`, desenhado pelo `MatchTable` da partida normal, mais a faixa "Vez de <nome>" e os avisos de queda.                                                |
+| `TvMatch.tsx`        | A partida: um `MatchStore` espectador (`{ spectator: true }`) sobre `joinRoom`, desenhado pelo `MatchTable` da partida normal, mais a faixa "Vez de <nome>" e os avisos de queda.                                                |
 | `ClientTvScreen.tsx` | Carrega a tela só no navegador (BroadcastChannel, semente sorteada, 3D).                                                                                                                                                                   |
 | `OpeningRoom.tsx`    | "Abrindo a sala…": enquanto a página carrega e enquanto a sala abre.                                                                                                                                                                       |
 
@@ -30,6 +30,6 @@ O snapshot de espectador vem com `localPlayerId` `null`, igual ao hot-seat. Por 
 - **Queda**: quando um celular sai (`leave`), o assento fica livre e a TV mostra "<nome> desconectou"; ao voltar com o mesmo `clientId`, o aviso some. O BroadcastChannel não percebe uma aba fechada sozinho: o celular precisa mandar o `leave` (o `close()` do `RemoteGameClient`) ao sair da página.
 - **Tela grande**: `html.party-tv` aumenta o `font-size` da raiz (`--tv-scale`, em `globals.css`), então tudo que é medido em `rem` cresce. Só vale enquanto a `/mesa` está aberta.
 
-## Por enquanto, um navegador só
+## Com e sem servidor
 
-Até o servidor FastAPI existir, os "celulares" são abas do mesmo navegador (o lobby avisa e tem o botão "Abrir um controle em nova aba"). Quando houver o `WebSocketTransport`, a TV deixa de ser anfitriã: vira só mais uma espectadora, e o `PartyRoom` passa a ler a presença do `RemoteGameClient` (`subscribePresence`) em vez do `MatchHost`.
+**Com o servidor** (`NEXT_PUBLIC_API_URL`), a TV só abre a mesa e assiste: `serverTable.ts` faz os pedidos à API e `serverRoom.ts` (`ServerPartyRoom`) acompanha quem sentou. Recarregar a TV volta à mesma partida. **Sem ele**, a aba da TV roda a partida (`partyRoom.ts`) e os "celulares" são abas do mesmo navegador (o lobby avisa e tem o botão "Abrir um controle em nova aba").

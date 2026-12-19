@@ -1,0 +1,56 @@
+from functools import lru_cache
+from typing import Literal, Self
+
+from pydantic import model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEV_SECRET = "dev-only-secret-never-use-it-in-production"  # noqa: S105
+
+# The dev server is opened by IP from phones on the home network.
+DEV_ORIGINS = r"http://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)(:\d+)?"
+
+
+class Settings(BaseSettings):
+    """Read from the environment or .env, every name prefixed with BATTLE_DICE_."""
+
+    model_config = SettingsConfigDict(env_prefix="BATTLE_DICE_", env_file=".env", extra="ignore")
+
+    environment: Literal["development", "production"] = "development"
+    database_url: str = "postgresql+psycopg://battledice:battledice@localhost:5433/battledice"
+    engine_url: str = "http://localhost:4100"
+    cors_origins: list[str] = ["http://localhost:3001"]
+
+    jwt_secret: str = DEV_SECRET
+    access_token_minutes: int = 15
+    session_days: int = 30
+
+    # Match clock, in seconds (see modules/matches/live.py).
+    bot_think_seconds: float = 0.7
+    opening_seconds: float = 12
+    turn_seconds: float = 60
+    turn_grace_seconds: float = 20
+    reconnect_seconds: float = 45
+    abandon_seconds: float = 30 * 60
+    # Multiplies the animation time the engine reports; tests set it to 0.
+    animation_scale: float = 1
+
+    lobby_silence_seconds: float = 90
+
+    @property
+    def production(self) -> bool:
+        return self.environment == "production"
+
+    @property
+    def cors_origin_regex(self) -> str | None:
+        return None if self.production else DEV_ORIGINS
+
+    @model_validator(mode="after")
+    def require_real_secret(self) -> Self:
+        if self.production and (self.jwt_secret == DEV_SECRET or len(self.jwt_secret) < 32):
+            raise ValueError("BATTLE_DICE_JWT_SECRET must be set to 32+ random characters in production")
+        return self
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

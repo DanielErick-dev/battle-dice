@@ -31,7 +31,7 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
 - **Coroas na cabeça:** por enquanto só os anjos usam coroa.
 
 ## Visual
-- Paredes e arcos dos corredores do céu e do inferno gerados no Meshy/Tripo (as atuais estão "quadradas").
+- **Caminhos do céu e do inferno:** refeitos em código em 2026-12-18 (curvas, platô de lava, passeio de mármore). Falta o teste na tela; se ainda faltar vida, trocar arcos, templo e costelas por modelos do Meshy/Tripo.
 - Uma cadeira por personagem (a fada, o Seraphiel e o Anjo Caído já têm a sua).
 - **Tabuleiro como mapa:** trocar o tabuleiro quadrado por uma paisagem (estilo mapa), para não ficar um tabuleiro no meio do nada. Depois de terminar as cadeiras e os elementos dos habitats.
 
@@ -57,7 +57,7 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
 
 ## Modos e longo prazo
 - **Hot-seat local** de 3–4 jogadores (a engine já aceita N jogadores; falta a interface).
-- **Multiplayer online** (prioridade): backend FastAPI + WebSocket na AWS, escrito pelo Daniel.
+- **Multiplayer online**: feito em 18/12/2026 ([backend](../backend/README.md)). Falta publicar na AWS.
 - **Organizador:** coleção de cartas e deck builder com moedas, roletas e carta diária, compartilhado com o projeto Yu-Gi-Oh. Ele alimenta os `decks` do `createGame`.
 - **Decks por personagem.**
 - **App de celular para o modo festa (2026-11-19):** um app próprio no lugar da página no navegador. Evita que o modo escuro do navegador escureça as cores (como no Samsung Internet) e permite vibração, tela sempre acesa e entrar na sala sem digitar o endereço. Dá para começar como PWA (página instalável) e depois empacotar com Capacitor ou React Native.

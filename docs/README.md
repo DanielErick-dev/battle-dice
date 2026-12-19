@@ -10,10 +10,13 @@
 - [Status da refatoração](refatoracao-status.md): quais pastas já foram organizadas e quais faltam
 - [Assets 3D](assets.md): padrão de nomes e como gerar os modelos
 - [Checklist do MVP](mvp.md): o que falta antes de fechar o MVP
-- [Plano do backend](backend-plano.md): FastAPI em marcos, arquitetura e a decisão sobre o engine
+- [Plano do backend](backend-plano.md): o plano original, a decisão sobre o engine e o que ficou em aberto
 - [Banco de ideias](ideias.md): o que ainda não virou decisão (e o pós-MVP)
 
 ## Por módulo (README dentro da pasta)
+- [backend](../backend/README.md): contas, salas e a partida ao vivo no servidor
+- [engine](../engine/README.md): as regras rodando para o servidor
+- [online](../frontend/src/features/online/README.md): as telas de sala, partida online, perfil e replay
 - [game/domain](../frontend/src/game/domain/README.md): as regras do jogo
 - [game/application](../frontend/src/game/application/README.md): a porta entre a tela e o jogo (multiplayer)
 - [match/model](../frontend/src/features/match/model/README.md): o store e a MatchView (o "cérebro" da tela)

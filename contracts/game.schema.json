@@ -50,8 +50,81 @@
         "riptideLash",
         "forcedTailwind",
         "elementalExchange",
-        "elementalConvergence"
+        "elementalConvergence",
+        "catalyticStep",
+        "polarityContamination",
+        "graveyardRaider",
+        "strictEquivalence",
+        "magnumOpus",
+        "malwareInjection",
+        "overloadThruster",
+        "firewallLock",
+        "dataCollapse",
+        "apocalypseProtocol",
+        "voidApex",
+        "bloodTear",
+        "scarletMirage",
+        "amaterasuBreeze",
+        "susanooSword",
+        "eternalEclipse",
+        "frostBreath",
+        "slipperyTrack",
+        "crystalWings",
+        "glacialHarvest",
+        "absoluteZero",
+        "silentStep",
+        "ghostTrap",
+        "hollowClone",
+        "hollowMirror",
+        "facelessEclipse",
+        "purifyingUndertow",
+        "reverseCurrent",
+        "currentTunnel",
+        "seaDragonDive",
+        "sunkenDeluge",
+        "selfFlagellation",
+        "bloodAndAshSeals",
+        "tamperedClause",
+        "cursedHandSpasm",
+        "livingGrimoire",
+        "sealedScroll",
+        "scentOfBlood",
+        "doubleImpact",
+        "glacialPunch",
+        "avalanche",
+        "glacialHunt",
+        "swiftPrayer",
+        "graceFlight",
+        "firmamentPortal",
+        "holyPillar",
+        "seraphJudgment",
+        "darkRite",
+        "celestialDesecration",
+        "abyssRift",
+        "ashAura",
+        "apocalypseFall",
+        "enchantedKiss",
+        "forcedWaltz",
+        "borrowedHeart",
+        "loveShield",
+        "grandBall"
       ]
+    },
+    "Clause": {
+      "type": "string",
+      "enum": [
+        "hasty",
+        "hesitant",
+        "restless",
+        "restrained",
+        "awakening",
+        "caution",
+        "ambition",
+        "misstep",
+        "cleanGround",
+        "approach"
+      ],
+      "description": "The ten conditions a Blood Prophecy may set on its target's next turn."
     },
     "ClosedMessage": {
       "type": "object",
@@ -181,6 +254,23 @@
         }
       ]
     },
+    "DanceStep": {
+      "type": "object",
+      "properties": {
+        "targetId": {
+          "$ref": "#/definitions/PlayerId"
+        },
+        "steps": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "targetId",
+        "steps"
+      ],
+      "additionalProperties": false,
+      "description": "One charmed opponent's walk in her Ball: negative steps go back."
+    },
     "Element": {
       "type": "string",
       "enum": [
@@ -256,6 +346,27 @@
             "element": {
               "$ref": "#/definitions/Element",
               "description": "What Tenzai's Elemental Exchange turns into."
+            },
+            "clauses": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Clause"
+              },
+              "description": "The Flesh Scribe's prophecy clauses (Tampered Clause, Final Judgment of the Living Grimoire)."
+            },
+            "blessings": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/TimedBlessing"
+              },
+              "description": "Seraph's Judgment: the heaven blessings picked."
+            },
+            "dance": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/DanceStep"
+              },
+              "description": "The Grand Ball: each charmed opponent's steps."
             }
           },
           "required": [
@@ -326,38 +437,18 @@
         },
         {
           "type": "object",
+          "additionalProperties": false,
           "properties": {
-            "type": {
-              "type": "string",
-              "const": "activateAbility"
-            },
-            "playerId": {
-              "$ref": "#/definitions/PlayerId"
-            },
             "cardUids": {
               "type": "array",
               "items": {
                 "type": "string"
               },
-              "description": "Hand cards (Transmutation) or discard pile cards (Resurrection)."
-            },
-            "sealTiles": {
-              "type": "array",
-              "items": {
-                "$ref": "#/definitions/TileId"
-              },
-              "description": "In SEAL_KINDS order."
-            },
-            "specterTiles": {
-              "type": "array",
-              "items": {
-                "$ref": "#/definitions/TileId"
-              },
-              "description": "In SPECTER_KINDS order."
+              "description": "Discard pile cards (Resurrection)."
             },
             "targetId": {
               "$ref": "#/definitions/PlayerId",
-              "description": "Card Gamble (random when absent), Time Warp and Hell's Drag."
+              "description": "Card Gamble (random when absent), Time Warp, Hell's Drag and Face Theft."
             },
             "volley": {
               "type": "string",
@@ -394,11 +485,195 @@
             },
             "wallTile": {
               "$ref": "#/definitions/TileId"
+            },
+            "dance": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/DanceStep"
+              },
+              "description": "The Crimson Ball: each charmed opponent's steps (the ones left out stay put)."
+            },
+            "type": {
+              "type": "string",
+              "const": "activateAbility"
+            },
+            "playerId": {
+              "$ref": "#/definitions/PlayerId"
+            }
+          },
+          "required": [
+            "playerId",
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cardUids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Discard pile cards (Resurrection)."
+            },
+            "targetId": {
+              "$ref": "#/definitions/PlayerId",
+              "description": "Card Gamble (random when absent), Time Warp, Hell's Drag and Face Theft."
+            },
+            "volley": {
+              "type": "string",
+              "enum": [
+                "opponents",
+                "traps"
+              ],
+              "description": "Arrow Rain; traps by default."
+            },
+            "power": {
+              "$ref": "#/definitions/AbilityPower",
+              "description": "Ocular Awakening, Time Warp and Card Gamble's pick."
+            },
+            "flameTiles": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/TileId"
+              }
+            },
+            "frostTiles": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/TileId"
+              },
+              "description": "Crystal Fairy once Eternal Winter has begun."
+            },
+            "seizeTile": {
+              "$ref": "#/definitions/TileId",
+              "description": "Zarek's Void, idle long enough: the tile whose spell it takes over."
+            },
+            "element": {
+              "$ref": "#/definitions/Element",
+              "description": "Tenzai's bending; earth also needs `wallTile`, water a `targetId`."
+            },
+            "wallTile": {
+              "$ref": "#/definitions/TileId"
+            },
+            "dance": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/DanceStep"
+              },
+              "description": "The Crimson Ball: each charmed opponent's steps (the ones left out stay put)."
+            },
+            "type": {
+              "type": "string",
+              "const": "useStolenAbility"
+            },
+            "playerId": {
+              "$ref": "#/definitions/PlayerId"
+            },
+            "slot": {
+              "type": "number"
+            },
+            "fuse": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "playerId",
+            "slot",
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "writeProphecy"
+            },
+            "playerId": {
+              "$ref": "#/definitions/PlayerId"
+            },
+            "targetId": {
+              "$ref": "#/definitions/PlayerId"
+            },
+            "clauses": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Clause"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "playerId",
+            "targetId",
+            "clauses"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "echoBlessing"
+            },
+            "playerId": {
+              "$ref": "#/definitions/PlayerId"
+            },
+            "cardUid": {
+              "type": "string"
+            },
+            "blessing": {
+              "$ref": "#/definitions/TimedBlessing"
             }
           },
           "required": [
             "type",
             "playerId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "breakScroll"
+            },
+            "playerId": {
+              "$ref": "#/definitions/PlayerId"
+            },
+            "cardUid": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "playerId",
+            "cardUid"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "floodTile"
+            },
+            "playerId": {
+              "$ref": "#/definitions/PlayerId"
+            },
+            "tile": {
+              "$ref": "#/definitions/TileId"
+            }
+          },
+          "required": [
+            "type",
+            "playerId",
+            "tile"
           ],
           "additionalProperties": false
         },
@@ -435,7 +710,7 @@
           "properties": {
             "type": {
               "type": "string",
-              "const": "plunderCards"
+              "const": "raidGraveyard"
             },
             "playerId": {
               "$ref": "#/definitions/PlayerId"
@@ -451,6 +726,27 @@
             "type",
             "playerId",
             "cardUids"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "purgeCorrupted"
+            },
+            "playerId": {
+              "$ref": "#/definitions/PlayerId"
+            },
+            "cardUid": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "playerId",
+            "cardUid"
           ],
           "additionalProperties": false
         },
@@ -538,18 +834,14 @@
         "ABILITY_NOT_READY",
         "ENERGY_FULL",
         "ABILITY_ALREADY_READY",
-        "EMPTY_HAND",
         "EMPTY_DISCARD",
         "HAND_FULL",
         "NO_CARDS_LEFT",
         "TOO_MANY_CARDS",
         "INVALID_SEALS",
         "SILENCED",
-        "INVALID_SPECTERS",
         "INVALID_FLAMES",
         "INVALID_FROST",
-        "PLUNDER_PENDING",
-        "NO_PLUNDER_PENDING",
         "GRACE_PENDING",
         "NO_GRACE_PENDING",
         "INVALID_GRACE",
@@ -562,11 +854,46 @@
         "INVALID_SACRIFICE",
         "NO_INNER_FLAME",
         "NO_FIRE",
+        "NO_BLACK_FIRE",
+        "NO_SNOW_AHEAD",
+        "NO_SNOWBOUND",
         "INVALID_ELEMENT",
         "ELEMENT_LOCKED",
         "INVALID_WALL",
         "NO_TARGET_AHEAD",
-        "NO_CREATION"
+        "NO_CREATION",
+        "RAID_PENDING",
+        "NO_RAID_PENDING",
+        "NO_HARM_TILE_AHEAD",
+        "NO_GIFT_TILE_AHEAD",
+        "NOT_ON_HARM_TILE",
+        "TARGET_ON_HARM_TILE",
+        "GRAVEYARDS_EMPTY",
+        "BLACKED_OUT",
+        "NO_DRAG_TARGET",
+        "NO_CORRUPTED",
+        "NO_OVERLOADED_OPPONENT",
+        "IN_THE_VOID",
+        "STOLEN_SLOTS_FULL",
+        "NO_STOLEN_ABILITY",
+        "STOLEN_ALREADY_USED",
+        "CLONE_ALREADY_UP",
+        "NOT_SUBMERGED",
+        "ALREADY_FLOODED",
+        "INVALID_FLOOD",
+        "NO_WATER_AHEAD",
+        "INK_NOT_FULL",
+        "INVALID_CLAUSES",
+        "NOT_A_SCROLL",
+        "SEALED_SCROLL",
+        "NO_ECHO",
+        "INVALID_ECHO",
+        "NO_HEAVEN_AHEAD",
+        "NO_CHARMED",
+        "NOT_ENOUGH_CHARMED",
+        "NO_CHARMED_ENERGY",
+        "LOVE_SHIELD_UP",
+        "INVALID_DANCE"
       ]
     },
     "GameUpdateMessage": {
@@ -597,7 +924,8 @@
       "enum": [
         "NOT_SEATED",
         "NOT_YOUR_SEAT",
-        "RESTART_NOT_ALLOWED"
+        "RESTART_NOT_ALLOWED",
+        "SERVER_ERROR"
       ],
       "description": "Refusals decided by the host before the rules run; never reach the domain."
     },
@@ -630,6 +958,10 @@
         "character": {
           "type": "string",
           "description": "The character the player wants; only a hint for a future pre-game lobby, the seats are fixed today."
+        },
+        "token": {
+          "type": "string",
+          "description": "The account's access token; online rooms seat players by account, party rooms ignore it."
         }
       },
       "required": [
@@ -644,8 +976,11 @@
       "enum": [
         "ROOM_FULL",
         "SEAT_TAKEN",
-        "UNKNOWN_SEAT"
-      ]
+        "UNKNOWN_SEAT",
+        "UNAUTHORIZED",
+        "UNKNOWN_ROOM"
+      ],
+      "description": "The last two only come from the room server: a bad or expired login, and no such room."
     },
     "JoinRefusedMessage": {
       "type": "object",
@@ -858,6 +1193,10 @@
             "null"
           ],
           "description": "Hint sent by the controller holding the seat."
+        },
+        "computer": {
+          "type": "boolean",
+          "description": "The computer plays it, so no controller may take it."
         }
       },
       "required": [

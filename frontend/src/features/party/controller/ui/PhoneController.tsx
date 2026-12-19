@@ -1,8 +1,9 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { WifiOff } from "lucide-react";
-import { joinPartyOnChannel } from "@/game/application/party";
+import { useRoomConnection } from "@/features/match/hooks/useRoomConnection";
+import { RoomConnection, type ConnectionStatus } from "@/features/match/model/roomConnection";
+import { joinRoom } from "@/features/shared/party/joinRoom";
 import type { PlayerId } from "@/game/domain/types";
-import { ControllerConnection, type ConnectionStatus } from "../model/connection";
 import { joinRefusalMessage } from "../model/seats";
 import { PhoneMatch } from "./PhoneMatch";
 import { PHONE } from "./phoneStyles";
@@ -24,38 +25,8 @@ const CLOSED_TEXT: Readonly<Record<Extract<ConnectionStatus, { kind: "closed" }>
 
 /** One seated phone: its connection to the room and what to show for each state of it. */
 export function PhoneController({ room, seat, name, clientId, onLeave }: PhoneControllerProps) {
-  const [connection] = useState(
-    () => new ControllerConnection(joinPartyOnChannel(room, { clientId, role: "player", seat, name })),
-  );
-  const status = useSyncExternalStore(connection.subscribe, connection.getStatus, connection.getStatus);
-
-  useEffect(() => {
-    connection.start();
-    return connection.dispose;
-  }, [connection]);
-
-  // A phone that slept or switched apps catches up as soon as it's looked at again.
-  useEffect(() => {
-    const wake = () => {
-      if (document.visibilityState === "visible") connection.resync();
-    };
-    // BroadcastChannel can't tell a closed tab: leaving says so, and the TV shows "<nome> desconectou".
-    const leave = () => connection.dispose();
-    // Back from the browser's page cache the link is gone; a reload rejoins the saved seat.
-    const back = (event: PageTransitionEvent) => {
-      if (event.persisted) window.location.reload();
-    };
-    document.addEventListener("visibilitychange", wake);
-    window.addEventListener("online", connection.retryNow);
-    window.addEventListener("pagehide", leave);
-    window.addEventListener("pageshow", back);
-    return () => {
-      document.removeEventListener("visibilitychange", wake);
-      window.removeEventListener("online", connection.retryNow);
-      window.removeEventListener("pagehide", leave);
-      window.removeEventListener("pageshow", back);
-    };
-  }, [connection]);
+  const [connection] = useState(() => new RoomConnection(joinRoom(room, { clientId, role: "player", seat, name })));
+  const status = useRoomConnection(connection);
 
   useEffect(() => {
     if (status.kind === "failed") onLeave(joinRefusalMessage(status.reason));

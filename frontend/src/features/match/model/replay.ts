@@ -9,10 +9,10 @@ export interface Replay {
   stop: () => void;
 }
 
-/** Watches a recorded match again: a spectator store fed one command each time the previous one has played out. */
-export function startReplay(recording: MatchRecording): Replay {
+/** Watches a recorded match again (from `store.release()` on when `held`): a spectator store fed one command each time the previous one has played out. */
+export function startReplay(recording: MatchRecording, { held = false } = {}): Replay {
   const client = new ReplayGameClient(recording);
-  const store = new MatchStore(client, undefined, { spectator: true });
+  const store = new MatchStore(client, undefined, { spectator: true, held });
   let timer: ReturnType<typeof setTimeout> | null = null;
   const advance = () => {
     const view = store.getSnapshot();
