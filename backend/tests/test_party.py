@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from tests.helpers import guest, open_screen
+from tests.helpers import guest, new_room, open_screen
 
 SETUP = {"board": "training", "map": "island", "characters": ["witch", "archer"]}
 
@@ -83,3 +83,19 @@ def test_someone_elses_code_and_controls_are_off_limits(api: TestClient) -> None
     assert other.error("DELETE", "/rooms/KPRW") == "NOT_HOST"
     tv.call("DELETE", "/rooms/KPRW", status=204)
     assert tv.error("GET", "/rooms/KPRW") == "UNKNOWN_ROOM"
+
+
+def test_the_tables_controls_need_a_table_and_a_seat(api: TestClient) -> None:
+    tv = guest(api, "TV")
+    code = tv.call("POST", "/parties", SETUP)["code"]
+    assert tv.error("PUT", f"/parties/{code}/seats/p9:nobody", {"bot": True}) == "UNKNOWN_SEAT"
+    assert tv.error("POST", f"/rooms/{code}/lobby") == "MATCH_IN_PROGRESS"
+    lobby = new_room(tv)
+    assert tv.error("POST", f"/parties/{lobby}/start") == "UNKNOWN_ROOM"
+
+
+def test_starting_the_table_twice_changes_nothing(api: TestClient) -> None:
+    tv = guest(api, "TV")
+    code = tv.call("POST", "/parties", SETUP)["code"]
+    for _ in range(2):
+        tv.call("POST", f"/parties/{code}/start", status=204)

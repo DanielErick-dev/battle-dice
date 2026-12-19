@@ -1,3 +1,5 @@
+import time
+from collections.abc import Callable
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from typing import Any
@@ -99,6 +101,12 @@ class Screen:
             pass
         return message
 
+    def until_closed(self) -> bool:
+        """Reads whatever was already on its way, up to the server hanging up."""
+        while self.socket.receive()["type"] != "websocket.close":
+            pass
+        return True
+
     def join(self, role: str = "player", **extra: Any) -> Json:
         self.send({"type": "join", "role": role, **extra})
         return self.read()
@@ -124,3 +132,22 @@ class open_screen(AbstractContextManager[Screen]):
 
     def __exit__(self, *error: Any) -> None:
         self._session.__exit__(*error)
+
+
+def play_out(screen: Screen) -> None:
+    """One person rolling, letting the clock answer any other prompt, until someone wins."""
+    while screen.state["status"] != "finished":
+        if screen.roll()["ok"]:
+            continue
+        prompt = screen.state.get("pendingDiscard")
+        if prompt and prompt["playerId"] == screen.seat:
+            screen.play({"type": "discardCard", "playerId": screen.seat, "cardUid": prompt["drawn"]["uid"]})
+        elif screen.state["status"] != "finished":
+            screen.read()
+
+
+def wait_for(condition: Callable[[], bool], seconds: float = 3) -> None:
+    deadline = time.monotonic() + seconds
+    while not condition():
+        assert time.monotonic() < deadline, "It never happened"
+        time.sleep(0.02)

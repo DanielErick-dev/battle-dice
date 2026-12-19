@@ -15,6 +15,7 @@ const TEXT: Readonly<Record<string, string>> = {
   NOT_IN_ROOM: "Você não está mais nesta sala.",
   NOT_ENOUGH_PLAYERS: "Faltam jogadores: chame alguém ou adicione um bot.",
   NOT_READY: "Ainda falta alguém marcar que está pronto.",
+  CHARACTER_LOCKED: "Esse personagem ainda está bloqueado. Ele abre num nível mais alto do Organizador.",
   UNKNOWN_SEAT: "Esse jogador já saiu da sala.",
   UNKNOWN_MATCH: "Essa partida não foi encontrada.",
 };

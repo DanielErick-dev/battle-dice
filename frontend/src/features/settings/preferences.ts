@@ -92,6 +92,13 @@ export const preferences = {
     (stored) => stored,
     (value) => value,
   ),
+  /** The last level heard from the server (see features/unlocks); null when nothing is locked. */
+  level: createPreference<number | null>(
+    "battle-dice:level",
+    null,
+    (stored) => (/^\d+$/.test(stored) ? Number(stored) : undefined),
+    (value) => String(value ?? ""),
+  ),
   /** Test mode: every ability starts the match charged. */
   chargedAbilities: booleanPreference("battle-dice:charged-abilities", false),
   hourglass: booleanPreference("battle-dice:hourglass", true),

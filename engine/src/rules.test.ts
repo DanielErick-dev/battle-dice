@@ -10,6 +10,10 @@ describe("engine service", () => {
     expect(open(undefined, 8).state).not.toEqual(open().state);
   });
 
+  it("tells which level opens the locked characters", () => {
+    expect(catalog().unlockLevels).toEqual({ alva: 5, seraphiel: 10 });
+  });
+
   it("refuses a board or character it doesn't know", () => {
     expect(() => newMatch({ board: "nope", characters: ["witch"], seed: 1 })).toThrow(BadRequest);
     expect(() => open(["nope"])).toThrow(BadRequest);

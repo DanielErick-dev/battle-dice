@@ -34,7 +34,8 @@ export type CharacterClip =
   | "ouch"
   | "limp"
   | "dance"
-  | "kiss";
+  | "kiss"
+  | "victory";
 
 /** Seconds each clip lasts, for the clips a model has. */
 export type ClipLengths = Partial<Record<CharacterClip, number>>;
@@ -52,6 +53,8 @@ export interface CharacterDefinition {
   fallenAbility?: AbilityId;
   /** Can be picked; the others show on the picker as coming soon (being remade). */
   playable: boolean;
+  /** Level in the Organizador that opens them (see features/unlocks); without one they are open from the start. */
+  unlockLevel?: number;
   /** Blades of light appear in their hands during the intro (their modelled swords can't move). */
   energyBlades?: boolean;
   /** Seconds into their cast clip when the blow lands: the ability's burst waits for it. */

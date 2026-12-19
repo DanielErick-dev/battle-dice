@@ -56,4 +56,10 @@ describe("the clip a model plays", () => {
     expect(clipToPlay("brake", has(["idle", "run"]), "run")).toBe("run");
     expect(clipToPlay("brake", has(["idle", "run"]), null)).toBe("idle");
   });
+
+  it("shows off for a missing victory, or idles without a showcase either", () => {
+    expect(clipToPlay("victory", has(["idle", "showcase", "victory"]), null)).toBe("victory");
+    expect(clipToPlay("victory", has(["idle", "showcase"]), null)).toBe("showcase");
+    expect(clipToPlay("victory", has(["idle"]), null)).toBe("idle");
+  });
 });

@@ -1,6 +1,8 @@
+from concurrent.futures import ThreadPoolExecutor
+
 from fastapi.testclient import TestClient
 
-from tests.helpers import Player, account, guest, new_room
+from tests.helpers import Player, account, guest, new_room, open_screen, play_out, start_duel
 
 
 def seats(room) -> list[tuple]:
@@ -125,3 +127,126 @@ def test_closed_tabs_lose_their_seat(api: TestClient, db) -> None:
     db.execute("UPDATE room_seats SET last_seen_at = now() - interval '5 minutes'")
     room = bia.call("GET", f"/rooms/{code}")
     assert seats(room) == [("Bia", "archer", True)] and room["is_host"]
+
+
+def test_the_host_closes_the_lobby(api: TestClient) -> None:
+    ana = guest(api, "Ana")
+    code = new_room(ana)
+    ana.call("DELETE", f"/rooms/{code}", status=204)
+    assert ana.error("GET", f"/rooms/{code}") == "UNKNOWN_ROOM"
+    assert ana.call("GET", "/me/room") is None
+
+
+def test_outsiders_have_no_seat_to_change_or_leave(api: TestClient) -> None:
+    ana, bia = guest(api, "Ana"), guest(api, "Bia")
+    code = new_room(ana)
+    assert bia.error("PATCH", f"/rooms/{code}/me", {"ready": True}) == "NOT_IN_ROOM"
+    bia.call("POST", f"/rooms/{code}/leave", status=204)
+    assert len(ana.call("GET", f"/rooms/{code}")["seats"]) == 1
+
+
+def test_the_host_is_always_ready_and_bots_are_found_by_their_seat(api: TestClient) -> None:
+    ana = guest(api, "Ana")
+    code = new_room(ana)
+    room = ana.call("PATCH", f"/rooms/{code}/me", {"ready": False, "character": "monk"})
+    assert seats(room) == [("Ana", "monk", True)]
+    own = room["seats"][0]["id"]
+    assert ana.error("PATCH", f"/rooms/{code}/bots/{own}", {"character": "witch"}) == "UNKNOWN_SEAT"
+
+
+def test_once_playing_the_lobby_is_frozen(api: TestClient) -> None:
+    code, (ana, _) = start_duel(api)
+    for method, path, body in [
+        ("PATCH", "", {"map": "dungeon"}),
+        ("PATCH", "/me", {"ready": False}),
+        ("POST", "/bots", {"character": "monk"}),
+    ]:
+        assert ana.error(method, f"/rooms/{code}{path}", body) == "MATCH_IN_PROGRESS"
+
+
+def test_a_poll_never_locks_horns_with_another_change(api: TestClient, db) -> None:
+    ana, bia = guest(api, "Ana"), guest(api, "Bia")
+    code = new_room(ana)
+    bia.call("POST", f"/rooms/{code}/join", {"character": "archer"})
+    with ThreadPoolExecutor(2) as pool:
+        for turn in range(25):
+            # Old enough that the poll writes too.
+            db.execute("UPDATE room_seats SET last_seen_at = now() - interval '15 seconds'")
+            poll = pool.submit(bia.call, "GET", f"/rooms/{code}")
+            change = pool.submit(bia.call, "PATCH", f"/rooms/{code}/me", {"ready": turn % 2 == 0})
+            assert poll.result()["is_member"] and change.result()["is_member"]
+
+
+def test_the_last_seat_goes_to_one_of_two(api: TestClient) -> None:
+    ana, bia, caio = guest(api, "Ana"), guest(api, "Bia"), guest(api, "Caio")
+    code = new_room(ana)
+    for _ in range(6):
+        ana.call("POST", f"/rooms/{code}/bots", {"character": "monk"})
+
+    def join(player: Player) -> int:
+        headers = {"Authorization": f"Bearer {player.token}"}
+        return api.post(f"/rooms/{code}/join", json={"character": "monk"}, headers=headers).status_code
+
+    with ThreadPoolExecutor(2) as pool:
+        assert sorted(pool.map(join, [bia, caio])) == [200, 409]
+    assert len(ana.call("GET", f"/rooms/{code}")["seats"]) == 8
+
+
+def test_starting_twice_at_once_deals_one_match(api: TestClient, db) -> None:
+    ana = guest(api, "Ana")
+    code = new_room(ana)
+    ana.call("POST", f"/rooms/{code}/bots", {"character": "monk"})
+
+    def start(_: int) -> int:
+        headers = {"Authorization": f"Bearer {ana.token}"}
+        return api.post(f"/rooms/{code}/start", headers=headers).status_code
+
+    with ThreadPoolExecutor(2) as pool:
+        assert sorted(pool.map(start, range(2))) == [200, 409]
+    assert db.execute("SELECT count(*) FROM matches").fetchone() == (1,)
+
+
+def test_a_new_lobby_leaves_the_match_being_played_alone(api: TestClient, db) -> None:
+    _, (ana, _) = start_duel(api)
+    new_room(ana)
+    assert db.execute("SELECT status FROM matches").fetchone() == ("playing",)
+    assert db.execute("SELECT count(*) FROM room_seats").fetchone() == (3,)
+
+
+def test_taken_codes_are_drawn_again(api: TestClient, monkeypatch) -> None:
+    letters = iter("AAAA" * 20 + "AAAA" + "BBBB" * 19 + "AAAA" * 20)
+    monkeypatch.setattr("app.modules.rooms.base.secrets.choice", lambda _: next(letters))
+    assert new_room(guest(api, "Ana")) == "AAAA"
+    assert new_room(guest(api, "Bia")) == "BBBB"
+    setup = {"board": "training", "map": "island", "character": "witch"}
+    assert guest(api, "Caio").error("POST", "/rooms", setup) == "NO_FREE_CODE"
+
+
+def test_going_back_to_the_lobby_twice_keeps_what_was_picked_since(api: TestClient) -> None:
+    code, (ana, bia) = start_duel(api)
+    with open_screen(api, code) as screen:
+        screen.join(token=ana.token)
+        play_out(screen)
+        ana.call("POST", f"/rooms/{code}/lobby")
+    bia.call("PATCH", f"/rooms/{code}/me", {"ready": True})
+    room = ana.call("POST", f"/rooms/{code}/lobby")
+    assert room["status"] == "lobby" and all(seat["ready"] for seat in room["seats"])
+
+
+def test_leaving_with_the_rules_down_does_all_or_nothing(api: TestClient, engine_down) -> None:
+    code, (ana, _) = start_duel(api)
+    with engine_down():
+        assert ana.error("POST", f"/rooms/{code}/leave") == "ENGINE_UNAVAILABLE"
+    assert ana.call("GET", "/me/room")["is_member"]
+    ana.call("POST", f"/rooms/{code}/leave")
+    assert ana.call("GET", "/me/room") is None
+
+
+def test_a_room_whose_match_was_lost_can_still_be_closed(api: TestClient, db) -> None:
+    code, (ana, _) = start_duel(api)
+    api.app.state.hub._live.clear()
+    db.execute("DELETE FROM matches")
+    with open_screen(api, code) as screen:
+        assert screen.join(token=ana.token)["reason"] == "UNKNOWN_ROOM"
+    ana.call("DELETE", f"/rooms/{code}")
+    assert db.execute("SELECT status, code FROM rooms").fetchone() == ("closed", None)

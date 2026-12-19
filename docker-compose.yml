@@ -35,6 +35,8 @@ services:
       BATTLE_DICE_ENGINE_URL: http://engine:4100
       BATTLE_DICE_ENVIRONMENT: ${BATTLE_DICE_ENVIRONMENT:-development}
       BATTLE_DICE_JWT_SECRET: ${BATTLE_DICE_JWT_SECRET:-dev-only-secret-never-use-it-in-production}
+      BATTLE_DICE_ORGANIZADOR_URL: ${BATTLE_DICE_ORGANIZADOR_URL:-}
+      BATTLE_DICE_ORGANIZADOR_TOKEN: ${BATTLE_DICE_ORGANIZADOR_TOKEN:-}
       BATTLE_DICE_CORS_ORIGINS: ${BATTLE_DICE_CORS_ORIGINS:-["http://localhost:3001"]}
     # Open to the home network, so phones reach it.
     ports: ["8000:8000"]

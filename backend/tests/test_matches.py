@@ -2,7 +2,7 @@ import time
 
 from fastapi.testclient import TestClient
 
-from tests.helpers import account, guest, new_room, open_screen, start_duel
+from tests.helpers import account, guest, new_room, open_screen, play_out, start_duel
 
 
 def test_each_screen_gets_its_own_seat_and_secrets(api: TestClient) -> None:
@@ -119,18 +119,6 @@ def test_a_server_restart_resumes_the_match(api: TestClient) -> None:
         assert screen.state["players"][0]["position"] == position
 
 
-def play_out(screen) -> None:
-    """One person rolling against a bot, letting the clock answer any prompt, until someone wins."""
-    while screen.state["status"] != "finished":
-        if screen.roll()["ok"]:
-            continue
-        prompt = screen.state.get("pendingDiscard")
-        if prompt and prompt["playerId"] == screen.seat:
-            screen.play({"type": "discardCard", "playerId": screen.seat, "cardUid": prompt["drawn"]["uid"]})
-        elif screen.state["status"] != "finished":
-            screen.read()
-
-
 def test_a_whole_match_against_a_bot_is_recorded(api: TestClient, db) -> None:
     code, (ana,) = start_duel(api, people=1)
     with open_screen(api, code) as screen:
@@ -169,14 +157,7 @@ def test_back_to_the_lobby_with_the_same_people(api: TestClient) -> None:
     assert ana.error("POST", f"/rooms/{code}/lobby") == "MATCH_IN_PROGRESS"
     with open_screen(api, code, "a") as one:
         one.join(token=ana.token)
-        while one.state["status"] != "finished":
-            if not one.roll()["ok"]:
-                play = one.state.get("pendingDiscard")
-                if play and play["playerId"] == one.seat:
-                    uid = play["drawn"]["uid"]
-                    one.play({"type": "discardCard", "playerId": one.seat, "cardUid": uid})
-                elif one.state["status"] != "finished":
-                    one.read()
+        play_out(one)
         assert bia.error("POST", f"/rooms/{code}/lobby") == "NOT_HOST"
         room = ana.call("POST", f"/rooms/{code}/lobby")
         assert (room["status"], [s["ready"] for s in room["seats"]]) == ("lobby", [True, False])
@@ -218,4 +199,66 @@ def test_forgotten_rooms_are_swept(api: TestClient, db) -> None:
     api.portal.call(api.app.state.hub.sweep)
     rooms = db.execute("SELECT status, code FROM rooms").fetchall()
     assert rooms == [("closed", None)] * 2, (lobby, code)
+    assert db.execute("SELECT status FROM matches").fetchone() == ("abandoned",)
+
+
+def test_whoever_only_watches_sees_no_hand(api: TestClient) -> None:
+    code, (ana, _) = start_duel(api)
+    with open_screen(api, code, "a") as one, open_screen(api, code, "tv") as tv:
+        one.join(token=ana.token)
+        tv.join("spectator")
+        for player in range(2):
+            assert tv.state["players"][player]["hand"] != one.state["players"][0]["hand"]
+        one.roll()
+        assert tv.until("update")["state"]["players"][0]["hand"] != one.state["players"][0]["hand"]
+
+
+def test_giving_up_hangs_up_on_that_player_only(api: TestClient) -> None:
+    code, (ana, bia) = start_duel(api)
+    with open_screen(api, code, "a") as one, open_screen(api, code, "b") as two:
+        one.join(token=ana.token)
+        two.join(token=bia.token)
+        ana.call("POST", f"/rooms/{code}/leave")
+        assert one.until_closed()
+        assert two.until("update")["seq"] == 1
+
+
+def test_whoever_walked_out_has_no_part_in_the_win_or_the_rematch(api: TestClient, db) -> None:
+    code, (ana, bia) = start_duel(api, people=2)
+    bia.call("POST", f"/rooms/{code}/leave")
+    with open_screen(api, code) as screen:
+        screen.join(token=ana.token)
+        play_out(screen)
+        # She played part of the first one, and can't have won it.
+        record = bia.call("GET", "/me/stats")
+        assert (record["played"], record["won"]) == (1, 0)
+        assert screen.play({"type": "restart"}) == {"ok": True}
+        play_out(screen)
+    assert bia.call("GET", "/me/stats")["played"] == 1
+    assert ana.call("GET", "/me/stats")["played"] == 2
+    ranked = {entry["name"]: entry["played"] for entry in api.get("/ranking").json()}
+    assert ranked == {"Ana": 1, "Bia": 1}
+    rows = db.execute("SELECT user_id IS NULL, is_bot FROM match_players WHERE player_id LIKE 'p2%'")
+    assert sorted(rows.fetchall()) == [(False, True), (True, True)]
+
+
+def test_history_comes_in_pages_newest_first(api: TestClient) -> None:
+    code, (ana,) = start_duel(api, people=1)
+    with open_screen(api, code) as screen:
+        screen.join(token=ana.token)
+        play_out(screen)
+        screen.play({"type": "restart"})
+        play_out(screen)
+    newest, oldest = ana.call("GET", "/me/matches")
+    assert newest["finished_at"] > oldest["finished_at"]
+    assert ana.call("GET", "/me/matches?limit=1&offset=1") == [oldest]
+    ana.call("GET", "/me/matches?limit=0", status=422)
+
+
+def test_closing_the_room_mid_match_ends_it_for_everyone(api: TestClient, db) -> None:
+    code, (ana, bia) = start_duel(api)
+    with open_screen(api, code) as screen:
+        screen.join(token=bia.token)
+        ana.call("DELETE", f"/rooms/{code}", status=204)
+        assert screen.until("closed")["reason"] == "HOST_CLOSED"
     assert db.execute("SELECT status FROM matches").fetchone() == ("abandoned",)

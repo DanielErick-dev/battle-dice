@@ -15,6 +15,7 @@ import { preferences, usePreference } from "@/features/settings/preferences";
 import { parseRoomCode } from "@/features/shared/party/roomCode";
 import { boardPresetFor } from "@/features/shared/presets/boards";
 import { mapPresetFor } from "@/features/shared/presets/maps";
+import { openSeats, useLevel } from "@/features/unlocks/unlocks";
 import { cn } from "@/lib/utils";
 import { onlineApi } from "../api";
 import { useLoad } from "../useLoad";
@@ -98,7 +99,7 @@ function CreateRoom() {
   const router = useRouter();
   const board = usePreference(preferences.board);
   const map = usePreference(preferences.map);
-  const [character] = parseCharacterList(usePreference(preferences.players));
+  const [character] = openSeats(parseCharacterList(usePreference(preferences.players)), useLevel());
   const [isPublic, setPublic] = useState(false);
   const { busy, error, run } = useRequest();
   const create = () =>

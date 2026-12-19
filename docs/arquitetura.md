@@ -24,6 +24,7 @@ frontend/src/
 │   ├── party/controller/    ← modo festa: o celular (`/controle`) como controle, sem 3D
 │   ├── account/             ← quem está logado neste navegador (convidado, login, cadastro)
 │   ├── online/              ← salas, partida online, perfil e replay (`/online`, `/sala`, `/perfil`, `/replay`)
+│   ├── unlocks/             ← personagens bloqueados pelo nível do Organizador
 │   ├── codex/               ← tela Personagens (`/personagens`): estilo, habilidade, cartas e dicas de cada um
 │   └── settings/            ← configurações
 ├── app/                     ← rotas do Next.js (/, /jogar, /partida, /mesa, /controle, /online, /sala, /perfil, /replay, /configuracoes, /personagens)
@@ -31,7 +32,7 @@ frontend/src/
 └── lib/                     ← utilitários
 ```
 
-**Direção das dependências em `features/`:** `menu` e `match` importam `characters`, que importa `shared`. `characters` e `shared` não importam `menu` nem `match`, e `match` não importa `menu`. `menu` e `settings` não importam `match`. `party` importa `match` (reusa o `MatchTable` e o `MatchStore`); ninguém importa `party`. `codex` importa `menu` e `match` (o palco do personagem e as cartas); ninguém importa `codex`. `online` importa `match`, `menu` e `account`; ninguém importa `online`. `account` só importa `lib`. O código da sala fica em `shared/party/`, para o menu e o celular usarem.
+**Direção das dependências em `features/`:** `menu` e `match` importam `characters`, que importa `shared`. `characters` e `shared` não importam `menu` nem `match`, e `match` não importa `menu`. `menu` e `settings` não importam `match`. `party` importa `match` (reusa o `MatchTable` e o `MatchStore`); ninguém importa `party`. `codex` importa `menu` e `match` (o palco do personagem e as cartas); ninguém importa `codex`. `online` importa `match`, `menu` e `account`; ninguém importa `online`. `account` só importa `lib`. `unlocks` importa `account`, `characters` e `settings`; `menu`, `match`, `online` e `codex` o usam. O código da sala fica em `shared/party/`, para o menu e o celular usarem.
 
 **Regra de ouro:** `game/` não importa nada de `features/`. As regras do jogo não sabem que existe 3D, som ou React. O ESLint garante isso: em `src/game/**` só valem imports relativos (e `vitest` nos testes); qualquer pacote, alias `@/` ou camada de apresentação dá erro, e `game/domain/` também não pode importar `game/application/`. Isso permite:
 
@@ -73,7 +74,7 @@ O `GameState` diz **a verdade** (o jogador está na casa 42). A `MatchView` diz 
 | `abilities/`         | ids, carga e alvo das habilidades; as habilidades simples                                                                                                                                                                                            |
 | `characters/<nome>/` | a mecânica própria de cada personagem, com seus números e tipos (`zarek/void.ts`, `fairy/winter.ts`, `kage/flames.ts`…), um arquivo por mecânica                                                                                                     |
 | `bots/`              | `simpleBot.ts`: o jogador do computador (escolhe lances legais testando nas regras) e a simulação de balanceamento (`npm run balance`)                                                                                                               |
-| `stats/`             | `matchStats.ts`: as estatísticas e os prêmios do fim de partida, somados a partir dos eventos                                                                                                                                                        |
+| `stats/`             | `matchStats.ts`: as estatísticas e os prêmios do fim de partida, somados a partir dos eventos; `standings.ts`: a classificação final                                                                                                                 |
 | `types.ts`           | vitrine: reexporta os tipos para `features/`                                                                                                                                                                                                         |
 
 Detalhes no README de `frontend/src/game/domain/`.
@@ -94,4 +95,6 @@ npm run typecheck && npm run lint && npm test && npm run build
 
 O `tsconfig.json` liga `noUncheckedIndexedAccess` no frontend todo, testes incluídos: ler uma lista por índice pode dar `undefined`. Em `game/` o código usa `at` (`core/invariant.ts`) ou `randomItem` (`core/random.ts`), que falham na hora se a regra garantida não valer; em `features/` vale o mesmo com `itemAt`, `cycle` e `pick` (`features/shared/collections/items.ts`) e, para uniforms de shader, `uniform` (`features/shared/three/uniform.ts`). Fora isso, prefira tratar a falta de verdade (`?.`, `??`, retorno antecipado, iterar a própria lista) a usar `!`. O `tsconfig.game.json` só serve ao gerador do schema.
 
-Os testes vivem ao lado do código (`*.test.ts`). O grosso deles cobre `game/domain/`; `playback.test.ts` e `matchStore.test.ts` cobrem a camada de animação.
+Os testes vivem ao lado do código (`*.test.ts` e `*.test.tsx`). O grosso deles cobre `game/domain/`; `playback.test.ts` e `matchStore.test.ts` cobrem a camada de animação.
+
+As telas de conta, online e menu são testadas num navegador simulado (jsdom + Testing Library): o arquivo começa com `// @vitest-environment jsdom` e usa `src/testing/screen.tsx`, que traz um servidor de mentira (`server`), o login (`logIn`) e o `show`. O palco 3D e a mesa entram como dublês: o visual continua sendo conferido na tela. `npm run test:coverage` mostra o que falta cobrir.

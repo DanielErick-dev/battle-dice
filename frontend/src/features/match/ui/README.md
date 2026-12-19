@@ -11,6 +11,13 @@ HTML e CSS por cima da cena 3D. Lê a `MatchView` e manda cliques para o `matchS
 | `hud/`            | Dado, jogadores, ampulheta, banner. O texto do banner fica em `hud/effectCopy/`, um arquivo por tema. |
 | `cards/`          | Mão, overlays e cartas. A arte desenhada fica em `cards/art/`, um arquivo por dono.                   |
 
+## Fim de partida
+
+`screen/EndOfMatch.tsx` conduz as etapas: o tabuleiro por um instante (o banner "VITÓRIA!"), o pódio (`hud/ChampionScreen.tsx`) e, se pedirem, os prêmios e números (`hud/EndGamePanel.tsx`) por cima dele. O celular do modo festa mostra só o `EndGamePanel`.
+
+- **Quem fica onde:** `game/domain/stats/standings.ts` ordena por quão longe cada um chegou; empatados dividem a colocação.
+- **O pódio** é um canvas próprio (`scene/podium/`). Enquanto ele cobre a tela, a cena do tabuleiro fica invisível (`scene/SceneCurtain.tsx`), para a placa de vídeo não desenhar as duas.
+
 ## Personagem ou evento novo
 
 Os registros são exaustivos: o TypeScript acusa o que falta.

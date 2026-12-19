@@ -34,6 +34,8 @@ export const OPTIONAL_CLIPS = [
   "dance",
   // Her blown kiss, made in Blender (scripts/blender/blown-kiss.py).
   "kiss",
+  // The champion on the podium, in a loop.
+  "victory",
 ];
 
 // Clips borrowed by everyone without their own (one fall and one way of sitting fit every body).
@@ -44,6 +46,7 @@ export const SHARED_CLIPS = {
   punch: "zephyr",
   ouch: "zephyr",
   limp: "zephyr",
+  victory: "zarek",
 };
 
 /** Clips played on one spot (menu stage, ability), so the figure never wanders off it. */
@@ -68,6 +71,7 @@ export const IN_PLACE_CLIPS = [
   "vault",
   "dance",
   "kiss",
+  "victory",
 ];
 /** Share of travel an in-place clip keeps: a dash lunges forward a little yet stays on its tile. */
 export const KEPT_TRAVEL = { dash: 0.4 };

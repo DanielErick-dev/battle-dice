@@ -5,11 +5,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CHARACTERS, parseCharacterList } from "@/features/characters";
 import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
+import { openSeats, useLevel } from "@/features/unlocks/unlocks";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { LazyCharacterStage as CharacterStage } from "../stage/LazyCharacterStage";
 import { HAS_SERVER } from "@/lib/api/url";
 import { MenuBackdrop } from "./MenuShell";
-import { loadSavedMatch, matchHref } from "@/features/match/model/savedMatch";
+import { loadSavedMatch, matchHref } from "@/features/shared/savedMatch";
 
 /** Shown so the menu hints at where the game is going. */
 const COMING_SOON: readonly { label: string; icon: LucideIcon }[] = [
@@ -22,7 +23,7 @@ const SECONDARY_LINK =
 
 /** Main menu: start a match, open the settings, and a peek at the chosen character. */
 export function HomeScreen() {
-  const [characterId] = parseCharacterList(usePreference(preferences.players));
+  const [characterId] = openSeats(parseCharacterList(usePreference(preferences.players)), useLevel());
   const character = CHARACTERS[characterId];
   // Read after mounting: the server has no saved match, so the first render must match it.
   const [resumeHref, setResumeHref] = useState<string | null>(null);

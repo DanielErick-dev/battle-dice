@@ -9,8 +9,10 @@ from app.core.config import Settings
 from app.db.base import now
 from app.db.session import SessionMaker
 from app.modules.matches.engine import RulesEngine
-from app.modules.matches.live import LiveMatch, Seat
+from app.modules.matches.live import LiveMatch
 from app.modules.matches.models import Match, MatchStatus
+from app.modules.matches.store import MatchStore
+from app.modules.matches.table import Seat, Table, loop_time
 from app.modules.rooms.models import Room, RoomStatus
 
 log = logging.getLogger(__name__)
@@ -30,9 +32,6 @@ class MatchHub:
         self.settings = settings
         self._live: dict[str, LiveMatch] = {}
         self._loading = asyncio.Lock()
-
-    def find(self, code: str) -> LiveMatch | None:
-        return self._live.get(code)
 
     async def get(self, code: str) -> LiveMatch | None:
         """The room's live match, resumed from the database the first time someone asks for it."""
@@ -61,15 +60,11 @@ class MatchHub:
             )
         if match is None:
             return None
-        loop_now = asyncio.get_running_loop().time()
         fresh = match.seq == match.first_seq
         return LiveMatch(
-            room_id=room.id,
             code=code,
-            kind=room.kind,
             host_id=room.host_id,
             hourglass=room.hourglass,
-            match_id=match.id,
             board=match.board,
             map=match.map,
             started=match.started,
@@ -77,25 +72,24 @@ class MatchHub:
             stats=match.stats,
             status=await self.engine.status(match.state),
             seq=match.seq,
-            seats=[
-                Seat(p.player_id, p.name, p.character, p.user_id, p.is_bot, p.left, dropped_at=loop_now)
-                for p in match.players
-            ],
-            sessions=self.sessions,
+            table=Table(
+                room.kind,
+                [Seat(p.player_id, p.name, p.character, p.user_id, p.is_bot, p.left) for p in match.players],
+            ),
+            store=MatchStore(self.sessions, room.id, match.id),
             engine=self.engine,
             settings=self.settings,
             on_closed=self._forget,
             # The 3D board takes a while to load before the first move can be seen.
-            idle_from=loop_now + (self.settings.opening_seconds if fresh else 0),
+            idle_from=loop_time() + (self.settings.opening_seconds if fresh else 0),
         )
 
     def _forget(self, live: LiveMatch) -> None:
         if self._live.get(live.code) is live:
             del self._live[live.code]
 
-    def stop(self) -> None:
-        for live in list(self._live.values()):
-            live.stop()
+    async def stop(self) -> None:
+        await asyncio.gather(*[live.shut_down() for live in list(self._live.values())])
 
     async def sweep_forever(self) -> None:
         while True:

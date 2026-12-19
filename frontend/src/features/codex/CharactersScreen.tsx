@@ -1,5 +1,6 @@
 "use client";
 
+import { Lock } from "lucide-react";
 import { useState } from "react";
 import { abilityCycle } from "@/game/domain/abilities/charge";
 import { isPassive, type AbilityId } from "@/game/domain/abilities/ability";
@@ -14,6 +15,7 @@ import {
 import { CHARACTER_GUIDES } from "@/features/characters/guide";
 import { CardView } from "@/features/match/ui/cards/CardView";
 import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
+import { lockedUntil, useLevel } from "@/features/unlocks/unlocks";
 import { cn } from "@/lib/utils";
 import { LazyCharacterStage as CharacterStage } from "@/features/menu/stage/LazyCharacterStage";
 import { MenuPage } from "@/features/menu/ui/MenuShell";
@@ -34,6 +36,8 @@ export function CharactersScreen({ initial }: { initial?: string }) {
   /** Seraphiel's second form, the Fallen Angel: its own ability and deck. */
   const [fallenForm, setFallenForm] = useState(false);
   const character: CharacterDefinition = CHARACTERS[selected];
+  const level = useLevel();
+  const opensAt = lockedUntil(selected, level);
   const guide = CHARACTER_GUIDES[selected];
   const hasFallenForm = character.fallenAbility !== undefined;
   const shownAbility: AbilityId = (fallenForm && character.fallenAbility) || character.ability;
@@ -88,6 +92,11 @@ export function CharactersScreen({ initial }: { initial?: string }) {
           <p className="relative z-10 text-xs font-semibold tracking-widest text-zinc-400 uppercase">
             {character.epithet}
           </p>
+          {opensAt !== null && (
+            <p className="relative z-10 mt-2 flex items-center gap-1.5 text-xs font-bold text-amber-200">
+              <Lock className="size-3.5" /> Abre no nível {opensAt} do Organizador (agora: {level})
+            </p>
+          )}
           <p
             className="relative z-10 mt-1 text-[11px] font-bold tracking-wider uppercase"
             style={{ color: character.color }}

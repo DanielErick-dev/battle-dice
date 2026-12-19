@@ -9,6 +9,7 @@ import { useRequest } from "@/features/account/useRequest";
 import { parseCharacterList } from "@/features/characters";
 import { MenuPage } from "@/features/menu/ui/MenuShell";
 import { preferences, usePreference } from "@/features/settings/preferences";
+import { openSeats, useLevel } from "@/features/unlocks/unlocks";
 import { onlineApi, type Room } from "../api";
 import { useLoad } from "../useLoad";
 import { RoomLobby } from "./RoomLobby";
@@ -54,7 +55,7 @@ function Lobby({ code, onPlaying }: { code: string; onPlaying: () => void }) {
   const load = useCallback(() => onlineApi.room(code), [code]);
   const { data: polled, error: lost, reload } = useLoad(load, POLL_MS);
   const { busy, error, run } = useRequest();
-  const [character] = parseCharacterList(usePreference(preferences.players));
+  const [character] = openSeats(parseCharacterList(usePreference(preferences.players)), useLevel());
   /** Every change goes through here, so the screen shows the answer without waiting for the next poll. */
   const change = (request: () => Promise<Room | void>) => void run(request).then(() => reload());
 

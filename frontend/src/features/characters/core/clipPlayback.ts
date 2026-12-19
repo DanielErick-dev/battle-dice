@@ -39,6 +39,7 @@ export const CLIP_PLAYBACK: Readonly<Record<CharacterClip, ClipPlayback>> = {
   limp: { speed: 1, once: false },
   dance: { speed: 1, once: true },
   kiss: { speed: 1, once: true },
+  victory: { speed: 1, once: false },
 };
 
 export const CHARACTER_CLIPS = Object.keys(CLIP_PLAYBACK) as readonly CharacterClip[];
@@ -87,13 +88,14 @@ export function crossfadeSeconds(previous: CharacterClip | null, next: Character
   return CROSSFADE_SECONDS;
 }
 
-/** A missing showcase or float clip idles; any other missing clip keeps the current one going. */
+/** A missing victory clip shows off, a missing showcase or float idles; any other missing clip keeps the current one going. */
 export function clipToPlay(
   wanted: CharacterClip,
   has: (clip: CharacterClip) => boolean,
   playing: CharacterClip | null,
 ): CharacterClip {
   if (has(wanted)) return wanted;
-  if (wanted === "showcase" || wanted === "float") return "idle";
+  if (wanted === "victory" && has("showcase")) return "showcase";
+  if (wanted === "victory" || wanted === "showcase" || wanted === "float") return "idle";
   return playing ?? "idle";
 }

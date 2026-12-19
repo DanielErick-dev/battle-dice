@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Path, Request
 
 from app.db.session import Session
 from app.modules.auth.dependencies import CurrentUser
+from app.modules.rooms.parties import PartyService
 from app.modules.rooms.schemas import (
     JoinIn,
     PartyIn,
@@ -21,11 +22,20 @@ from app.modules.rooms.service import RoomService
 router = APIRouter(tags=["rooms"])
 
 
-def get_service(request: Request, session: Session) -> RoomService:
-    return RoomService(session, request.app.state.engine, request.app.state.hub)
+def get_rooms(request: Request, session: Session) -> RoomService:
+    return RoomService(
+        session, request.app.state.engine, request.app.state.hub, request.app.state.organizador
+    )
 
 
-Rooms = Annotated[RoomService, Depends(get_service)]
+def get_parties(request: Request, session: Session) -> PartyService:
+    return PartyService(
+        session, request.app.state.engine, request.app.state.hub, request.app.state.organizador
+    )
+
+
+Rooms = Annotated[RoomService, Depends(get_rooms)]
+Parties = Annotated[PartyService, Depends(get_parties)]
 Code = Annotated[RoomCode, Path()]
 
 
@@ -104,23 +114,23 @@ async def back_to_lobby(code: Code, user: CurrentUser, rooms: Rooms) -> RoomOut:
 
 
 @router.post("/parties", status_code=201)
-async def open_party(data: PartyIn, user: CurrentUser, rooms: Rooms) -> RoomOut:
+async def open_party(data: PartyIn, user: CurrentUser, parties: Parties) -> RoomOut:
     """The TV opens a table; opening the same one again (a reload) brings the match back."""
-    return await rooms.open_party(user, data)
+    return await parties.open(user, data)
 
 
 @router.post("/parties/{code}/start", status_code=204)
-async def begin_party(code: Code, user: CurrentUser, rooms: Rooms) -> None:
-    await rooms.begin_party(code, user)
+async def begin_party(code: Code, user: CurrentUser, parties: Parties) -> None:
+    await parties.begin(code, user)
 
 
 @router.post("/parties/{code}/restart", status_code=204)
-async def restart_party(code: Code, user: CurrentUser, rooms: Rooms) -> None:
-    await rooms.restart_party(code, user)
+async def restart_party(code: Code, user: CurrentUser, parties: Parties) -> None:
+    await parties.restart(code, user)
 
 
 @router.put("/parties/{code}/seats/{player_id}", status_code=204)
 async def set_party_bot(
-    code: Code, player_id: str, data: PartySeatIn, user: CurrentUser, rooms: Rooms
+    code: Code, player_id: str, data: PartySeatIn, user: CurrentUser, parties: Parties
 ) -> None:
-    await rooms.set_party_bot(code, user, player_id, data.bot)
+    await parties.set_bot(code, user, player_id, data.bot)

@@ -2,17 +2,20 @@
 
 import asyncio
 import json
+import logging
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
 
 from app.contracts.game import CommandMessage, ControllerMessage, JoinMessage, LeaveMessage, ResyncMessage
+from app.core.errors import AppError
 from app.core.security import read_access_token
 from app.db.base import Json
 from app.modules.matches.connection import Connection
 from app.modules.matches.hub import MatchHub
 from app.modules.matches.live import LiveMatch
 
+log = logging.getLogger(__name__)
 router = APIRouter()
 
 JOIN_SECONDS = 15
@@ -34,6 +37,9 @@ async def room_socket(socket: WebSocket, code: str) -> None:
             await _handle(live, connection, await socket.receive_text())
     except (WebSocketDisconnect, TimeoutError, _Hangup):
         pass
+    except AppError as error:
+        # The rules are out of reach: the screen hears the line drop and tries again by itself.
+        log.error("Hung up on a screen of room %s: %s", code, error.code)
     finally:
         if live:
             live.leave(connection)
@@ -78,7 +84,7 @@ async def _handle(live: LiveMatch, connection: Connection, text: str) -> None:
 
 def _read(text: str) -> tuple[ControllerBody, Json]:
     try:
-        raw = json.loads(text)
-        return ControllerMessage.model_validate(raw).root, raw
+        # Strict: a "5" where a number goes would pass here and reach the rules as text.
+        return ControllerMessage.model_validate_json(text, strict=True).root, json.loads(text)
     except (ValueError, ValidationError) as error:
         raise _Hangup from error

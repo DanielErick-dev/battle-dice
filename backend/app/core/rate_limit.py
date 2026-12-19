@@ -5,20 +5,24 @@ from app.core.errors import AppError
 
 
 class RateLimit:
-    """At most `limit` hits per key in the last `seconds`; in memory, like the live matches."""
+    """At most `limit` attempts per key in the last `seconds`; in memory, like the live matches."""
 
     def __init__(self, limit: int, seconds: float) -> None:
         self.limit = limit
         self.seconds = seconds
         self._hits: defaultdict[str, deque[float]] = defaultdict(deque)
 
-    def check(self, key: str) -> None:
+    def take(self, key: str) -> None:
+        """Counts the attempt before it's made, or a burst of them would all find the count at zero."""
         hits = self._recent(key)
         if len(hits) >= self.limit:
             raise AppError(429, "TOO_MANY_ATTEMPTS")
+        hits.append(time.monotonic())
 
-    def hit(self, key: str) -> None:
-        self._recent(key).append(time.monotonic())
+    def give_back(self, key: str) -> None:
+        """The attempt turned out fine."""
+        if hits := self._recent(key):
+            hits.pop()
 
     def clear(self) -> None:
         self._hits.clear()

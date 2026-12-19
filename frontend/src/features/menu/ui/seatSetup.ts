@@ -1,4 +1,4 @@
-import { matchHref, roomHref } from "@/features/match/model/savedMatch";
+import { matchHref, roomHref } from "@/features/shared/savedMatch";
 
 /** Seats (0-based) the computer takes when everyone plays on one screen: all but the first. */
 export function soloBots(seatCount: number): number[] {

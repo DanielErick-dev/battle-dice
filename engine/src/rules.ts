@@ -1,4 +1,12 @@
-import { CHARACTERS, MAX_LOCAL_PLAYERS, isCharacterId, rosterOf, type CharacterId } from "@/features/characters";
+import {
+  CHARACTER_IDS,
+  CHARACTERS,
+  MAX_LOCAL_PLAYERS,
+  isCharacterId,
+  rosterOf,
+  type CharacterDefinition,
+  type CharacterId,
+} from "@/features/characters";
 import { updateSteps } from "@/features/match/model/playback";
 import { DEFAULT_TIMINGS } from "@/features/shared/config";
 import { BOARD_PRESETS } from "@/features/shared/presets/boards";
@@ -35,6 +43,13 @@ export function catalog() {
     boards: BOARD_PRESETS.map(({ id }) => id),
     maps: MAP_PRESETS.map(({ id }) => id),
     characters: Object.entries(CHARACTERS).flatMap(([id, { playable }]) => (playable ? [id] : [])),
+    /** The level that opens each locked character; the others are open from the start. */
+    unlockLevels: Object.fromEntries(
+      CHARACTER_IDS.flatMap((id) => {
+        const { unlockLevel }: CharacterDefinition = CHARACTERS[id];
+        return unlockLevel === undefined ? [] : [[id, unlockLevel]];
+      }),
+    ),
     maxPlayers: MAX_LOCAL_PLAYERS,
   };
 }

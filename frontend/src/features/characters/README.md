@@ -26,6 +26,7 @@ Os clipes (`CharacterClip` em `types.ts`) saem do `scripts/characters/build-char
 | `rest` / `sit`    | `rest` em loop, sentado na cadeira, enquanto perde turnos; `sit` ao se sentar antes (compartilhados igual) |
 | `brake`           | ao parar depois de correr, desacelerando até andar                                                         |
 | `hop`             | quando a Fada para na própria neve, antes dela a levar adiante                                             |
+| `victory`         | em loop no pódio, para quem venceu (sem ele, `showcase` ou `idle`); compartilhado como o `knocked`         |
 | `guard` / `scoff` | da Têmis: ao dar o veredito ela se guarda, aponta (`cast`) para o julgado e debocha quando volta nele      |
 | `strike` / `fume` | do Akane: golpeia o chão quando o fogo explode (Sangue Quente, Ímpeto) e bate o pé de raiva num dado baixo |
 

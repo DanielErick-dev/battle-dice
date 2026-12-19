@@ -15,6 +15,8 @@ from app.modules.matches.engine import RulesEngine
 from app.modules.matches.hub import MatchHub
 from app.modules.matches.router import router as matches_router
 from app.modules.matches.socket import router as socket_router
+from app.modules.progress.organizador import Organizador
+from app.modules.progress.router import router as progress_router
 from app.modules.rooms.router import router as rooms_router
 
 
@@ -23,12 +25,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     database, app.state.sessions = connect(settings.database_url)
     app.state.engine = RulesEngine(settings.engine_url)
+    app.state.organizador = Organizador(
+        settings.organizador_url, settings.organizador_token.get_secret_value()
+    )
     app.state.hub = MatchHub(app.state.sessions, app.state.engine, settings)
     sweeper = asyncio.create_task(app.state.hub.sweep_forever())
     yield
     sweeper.cancel()
-    app.state.hub.stop()
+    await asyncio.gather(sweeper, return_exceptions=True)
+    await app.state.hub.stop()
     await app.state.engine.close()
+    await app.state.organizador.close()
     await database.dispose()
 
 
@@ -44,13 +51,13 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     install_error_handler(app)
-    for router in (auth_router, rooms_router, matches_router, socket_router):
+    for router in (auth_router, rooms_router, matches_router, progress_router, socket_router):
         app.include_router(router)
 
     @app.get("/health", tags=["health"])
     async def health(session: Session) -> dict[str, bool]:
         await session.execute(text("select 1"))
-        await app.state.engine.catalog()
+        await app.state.engine.check()
         return {"ok": True}
 
     return app

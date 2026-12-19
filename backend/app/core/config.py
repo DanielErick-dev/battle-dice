@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal, Self
 
-from pydantic import model_validator
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEV_SECRET = "dev-only-secret-never-use-it-in-production"  # noqa: S105
@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     access_token_minutes: int = 15
     session_days: int = 30
 
+    # Both or neither: the level there opens the locked characters (see modules/progress/).
+    organizador_url: str = ""
+    organizador_token: SecretStr = SecretStr("")
+
     # Match clock, in seconds (see modules/matches/live.py).
     bot_think_seconds: float = 0.7
     opening_seconds: float = 12
@@ -43,6 +47,12 @@ class Settings(BaseSettings):
     @property
     def cors_origin_regex(self) -> str | None:
         return None if self.production else DEV_ORIGINS
+
+    @model_validator(mode="after")
+    def require_whole_link(self) -> Self:
+        if bool(self.organizador_url) != bool(self.organizador_token.get_secret_value()):
+            raise ValueError("Set both BATTLE_DICE_ORGANIZADOR_URL and BATTLE_DICE_ORGANIZADOR_TOKEN")
+        return self
 
     @model_validator(mode="after")
     def require_real_secret(self) -> Self:

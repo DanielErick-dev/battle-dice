@@ -1,8 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo, type ReactNode } from "react";
-import { playerColor, type RosterEntry } from "@/features/characters";
+import { useMemo, useState, type ReactNode } from "react";
+import type { RosterEntry } from "@/features/characters";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { useFullscreen } from "@/lib/useFullscreen";
 import { cn } from "@/lib/utils";
@@ -20,7 +20,6 @@ import { FusionOverlay } from "../cards/FusionOverlay";
 import { BoardSpells } from "../hud/BoardSpells";
 import { DicePanel } from "../hud/DicePanel";
 import { EffectBanner } from "../hud/EffectBanner";
-import { EndGamePanel } from "../hud/EndGamePanel";
 import { ErrorToast } from "../hud/ErrorToast";
 import { HourglassPanel, PauseOverlay } from "../hud/Hourglass";
 import { LoadingCurtain } from "../hud/LoadingCurtain";
@@ -28,6 +27,7 @@ import { PlayersPanel } from "../hud/PlayersPanel";
 import { BattleLog } from "../hud/BattleLog";
 import { TilePicking } from "../hud/TilePicking";
 import { CameraControls } from "./CameraControls";
+import { EndOfMatch } from "./EndOfMatch";
 import { firstFrameFiles } from "./characterAssets";
 import { HandColumn } from "./HandColumn";
 import { MatchTitleBar } from "./MatchTitleBar";
@@ -93,6 +93,7 @@ export function MatchTable({
   const { doubleSpeed, toggleSpeed } = usePlaybackPace(store);
   const rate = view.isAnimating ? store.playbackRate : 1;
   const { sounds } = audio;
+  const [covered, setCovered] = useState(false);
   const { fullscreen, toggle: toggleFullscreen } = useFullscreen();
   const canFollow = isLargeBoard(preset);
   const { framing, pickFraming, freeLook, onFreeLook, follow } = useCameraChoice(view.activePlayerId);
@@ -153,6 +154,7 @@ export function MatchTable({
           onFreeLook={onFreeLook}
           picking={picking}
           timeScale={rate}
+          covered={covered}
         />
       </div>
 
@@ -245,12 +247,13 @@ export function MatchTable({
       </div>
 
       {view.winnerId !== null && !view.isAnimating && (
-        <EndGamePanel
+        <EndOfMatch
           key={view.winnerId}
+          board={board}
           stats={view.stats}
           players={view.players}
           winnerId={view.winnerId}
-          colorOf={playerColor}
+          onCover={setCovered}
           onRestart={onRestart ?? undefined}
           onReplay={onReplay}
         />

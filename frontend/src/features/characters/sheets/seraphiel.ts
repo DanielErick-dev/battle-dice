@@ -9,6 +9,7 @@ export const seraphiel = {
   ability: "seraphielBlessing",
   fallenAbility: "hellsDrag",
   playable: true,
+  unlockLevel: 10,
   shieldColor: "#fde68a",
   wings: "seraph",
   fallenWings: "fallen",

@@ -41,6 +41,7 @@ import { EffectLayer } from "./effects/EffectLayer";
 import { PlayerTokens } from "./token/PlayerTokens";
 import { strongestHit } from "./token/tokenSignals";
 import { SceneClock } from "./SceneClock";
+import { SceneCurtain } from "./SceneCurtain";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
 reportNanGeometry();
@@ -79,6 +80,8 @@ interface BoardSceneProps {
   onFreeLook: () => void;
   /** How many times faster than normal the playback runs now (see MatchStore.playbackRate). */
   timeScale: number;
+  /** Something covers the whole board (the podium): nothing in it is drawn meanwhile. */
+  covered: boolean;
 }
 
 export default function BoardScene({
@@ -99,6 +102,7 @@ export default function BoardScene({
   onFreeLook,
   picking,
   timeScale,
+  covered,
 }: BoardSceneProps) {
   const roadLayout = useMemo(() => createBoardLayout(plainBoard, columns), [plainBoard, columns]);
   // The path as it stands, with the rifts Zarek's Void opened linked in beside the road.
@@ -178,6 +182,7 @@ export default function BoardScene({
       }}
     >
       <SceneClock rate={timeScale} hit={strongestHit(view)} hitStops={!reducedMotion && !sparse} />
+      <SceneCurtain covered={covered} />
       <color attach="background" args={[HORIZON_COLOR]} />
       {/* Closer in than a clear night: the far shore and the sea sink into the murk. */}
       <fog attach="fog" args={[HORIZON_COLOR, 26 * scale, 78 * scale]} />
@@ -256,7 +261,7 @@ export default function BoardScene({
         <Preload all />
         <SceneWarmup models={models} onReady={onWarmed} />
       </Suspense>
-      {judging && (
+      {judging && !covered && (
         <PerformanceMonitor
           onDecline={() => setStep((current) => stepQuality(current, 1, quality))}
           onIncline={() => setStep((current) => stepQuality(current, -1, quality))}

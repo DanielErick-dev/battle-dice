@@ -209,6 +209,8 @@ O Battle Dice serve de projeto prático para tudo isso.
 
 ## Integração com o Organizador
 
+> **Decidido em 19/12/2026:** por enquanto as contas continuam separadas. O Battle Dice só lê o nível do Daniel, com um token de leitura, e ele vale para todos os jogadores ([como funciona](../backend/README.md#níveis-do-organizador)). O resto desta seção é a ideia original.
+
 O **Organizador** já está no ar (`organizador.monarcafinanceiro.com.br`): um gerenciador de tarefas gamificado, com categorias (Corpo, Trabalho, Estudos, Desenvolvimento, Outros), hoje/backlog, **nível e XP** no perfil.
 
 ### A ideia (Daniel, 26/10/2026)

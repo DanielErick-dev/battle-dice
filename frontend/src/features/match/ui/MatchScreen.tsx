@@ -4,8 +4,10 @@ import { useCallback, useState } from "react";
 import { boardPresetFor, type BoardPreset } from "@/features/shared/presets/boards";
 import type { MapId } from "@/features/shared/presets/maps";
 import { rosterOf, type CharacterId, type RosterEntry } from "@/features/characters";
+import { preferences } from "@/features/settings/preferences";
 import { useMatch, type Autosave } from "../hooks/useMatch";
-import { clearSavedMatch, loadSavedMatch, sameSetup, saveMatch, type MatchSetup } from "../model/savedMatch";
+import { chooseMatch } from "../model/chooseMatch";
+import { clearSavedMatch, saveMatch, type MatchSetup } from "@/features/shared/savedMatch";
 import type { MatchRecording } from "@/game/application/replayGameClient";
 import { useGameAudio, type GameAudio } from "../hooks/useGameAudio";
 import { useMatchAudio } from "../hooks/useMatchAudio";
@@ -18,7 +20,7 @@ interface MatchScreenProps {
   /** The world it's played in (see maps.ts): scenery only. */
   mapId: MapId;
   /** One player per character, in turn order (picked on /jogar); the same character may repeat. */
-  characters: readonly CharacterId[];
+  characters: readonly [CharacterId, ...CharacterId[]];
   /** Test mode: every ability starts charged. */
   chargedAbilities: boolean;
   /** Each turn has TURN_SECONDS to think, and players may pause (see Hourglass). */
@@ -35,7 +37,7 @@ interface MatchScreenProps {
 export function MatchScreen({
   boardId,
   mapId,
-  characters,
+  characters: asked,
   chargedAbilities,
   hourglass,
   seat,
@@ -43,13 +45,11 @@ export function MatchScreen({
   resume = false,
 }: MatchScreenProps) {
   const preset = boardPresetFor(boardId);
-  const [setup] = useState<MatchSetup>(() => ({ boardId, mapId, characters, bots, hourglass }));
-  const [saved] = useState(() => {
-    const found = resume ? loadSavedMatch() : null;
-    return found && sameSetup(found.setup, setup) ? found.recording : null;
-  });
+  const [{ setup, saved }] = useState(() =>
+    chooseMatch({ boardId, mapId, characters: asked, bots, hourglass }, resume, preferences.level.get()),
+  );
   const [roster] = useState(() =>
-    rosterOf(characters).map((entry, index) =>
+    rosterOf(setup.characters).map((entry, index) =>
       bots.includes(index) ? { ...entry, name: `${entry.name} · bot` } : entry,
     ),
   );

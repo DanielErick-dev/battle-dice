@@ -14,8 +14,14 @@ Credentials = Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)]
 
 
 async def get_optional_user(session: Session, credentials: Credentials) -> User | None:
-    user_id = read_access_token(credentials.credentials) if credentials else None
-    return await session.get(User, user_id) if user_id else None
+    """Nobody only without a token: an expired one is refused, so the browser renews it and asks again."""
+    if credentials is None:
+        return None
+    user_id = read_access_token(credentials.credentials)
+    user = await session.get(User, user_id) if user_id else None
+    if user is None:
+        raise AppError(401, "UNAUTHORIZED")
+    return user
 
 
 async def get_current_user(user: Annotated[User | None, Depends(get_optional_user)]) -> User:

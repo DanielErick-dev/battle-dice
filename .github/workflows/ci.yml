@@ -68,7 +68,7 @@ jobs:
           uv run ruff check .
           uv run ruff format --check .
           uv run mypy app
-          uv run pytest
+          uv run pytest --cov --cov-fail-under=98
       - name: Pydantic models match the contract
         working-directory: backend
         run: |

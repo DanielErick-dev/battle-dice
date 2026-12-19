@@ -1,5 +1,6 @@
 """The rules, behind HTTP: the Node service in engine/ runs the same TypeScript the browser does."""
 
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -9,6 +10,9 @@ from app.core.errors import AppError
 from app.db.base import Json
 
 type Viewer = str | None
+
+# The engine may be rebuilt with a new character while the API keeps running.
+CATALOG_SECONDS = 60
 
 
 @dataclass(frozen=True)
@@ -28,6 +32,7 @@ class Catalog:
     maps: frozenset[str]
     characters: frozenset[str]
     max_players: int
+    unlock_levels: dict[str, int]
 
 
 @dataclass(frozen=True)
@@ -57,19 +62,26 @@ class RulesEngine:
     def __init__(self, base_url: str) -> None:
         self._http = httpx.AsyncClient(base_url=base_url, timeout=10)
         self._catalog: Catalog | None = None
+        self._catalog_until = 0.0
 
     async def close(self) -> None:
         await self._http.aclose()
 
+    async def check(self) -> None:
+        """Raises when the service doesn't answer."""
+        await self._call("GET", "/health")
+
     async def catalog(self) -> Catalog:
-        if self._catalog is None:
+        if self._catalog is None or time.monotonic() >= self._catalog_until:
             raw = await self._call("GET", "/catalog")
             self._catalog = Catalog(
                 boards=frozenset(raw["boards"]),
                 maps=frozenset(raw["maps"]),
                 characters=frozenset(raw["characters"]),
                 max_players=raw["maxPlayers"],
+                unlock_levels=raw["unlockLevels"],
             )
+            self._catalog_until = time.monotonic() + CATALOG_SECONDS
         return self._catalog
 
     async def new_match(

@@ -7,6 +7,7 @@ export const alva = {
   model: model("alva"),
   ability: "empPulse",
   playable: true,
+  unlockLevel: 5,
   shieldColor: "#e2e8f0",
   chair: "cyberThrone",
   stage: "hangar",

@@ -58,6 +58,7 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
 ## Modos e longo prazo
 - **Hot-seat local** de 3–4 jogadores (a engine já aceita N jogadores; falta a interface).
 - **Multiplayer online**: feito em 18/12/2026 ([backend](../backend/README.md)). Falta publicar na AWS.
+- **Níveis do Organizador (decidido em 19/12/2026):** o nível do Daniel abre coisas para todos. Já feito para personagens (Alva no 5, Seraphiel no 10). Depois: itens visuais e, mais provável, **monstros e cartas armadilha**.
 - **Organizador:** coleção de cartas e deck builder com moedas, roletas e carta diária, compartilhado com o projeto Yu-Gi-Oh. Ele alimenta os `decks` do `createGame`.
 - **Decks por personagem.**
 - **App de celular para o modo festa (2026-11-19):** um app próprio no lugar da página no navegador. Evita que o modo escuro do navegador escureça as cores (como no Samsung Internet) e permite vibração, tela sempre acesa e entrar na sala sem digitar o endereço. Dá para começar como PWA (página instalável) e depois empacotar com Capacitor ou React Native.
@@ -80,7 +81,7 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
 
 ## Organizador libera coisas no jogo (Daniel, 19/12/2026)
 
-- **Personagens trancados:** alguns só abrem para quem avança no Organizador. O mesmo vale para outras partes do jogo.
+- **Personagens trancados** (os primeiros: Seraphiel no nível 10 e Unidade Alva no 5): alguns só abrem para quem avança no Organizador. O mesmo vale para outras partes do jogo.
 - **Conta para jogar online:** registra a pessoa e guarda o histórico.
-- **Registro das partidas:** log e momentos marcantes de cada uma.
-- **Tela de campeão:** quem venceu na frente e os outros atrás, cada um com o seu personagem.
+- **Registro das partidas:** log de cada uma. Melhores momentos ficaram de fora por enquanto (Daniel, 19/12/2026).
+- ~~**Tela de campeão:** quem venceu na frente e os outros atrás, cada um com o seu personagem.~~ Feito em 19/12/2026; falta a animação de vitória.

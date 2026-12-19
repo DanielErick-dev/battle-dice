@@ -5,7 +5,8 @@ import shutil
 import socket
 import subprocess
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, contextmanager
 from pathlib import Path
 
 import httpx
@@ -34,6 +35,9 @@ os.environ |= {
     "BATTLE_DICE_BOT_THINK_SECONDS": "0",
     "BATTLE_DICE_OPENING_SECONDS": "0",
     "BATTLE_DICE_RECONNECT_SECONDS": "0.3",
+    # A developer's .env may hold the real link.
+    "BATTLE_DICE_ORGANIZADOR_URL": "",
+    "BATTLE_DICE_ORGANIZADOR_TOKEN": "",
 }
 
 
@@ -85,3 +89,31 @@ def api() -> Iterator[TestClient]:
 def db() -> Iterator[psycopg.Connection]:
     with psycopg.connect(f"{SERVER}/{DATABASE}", autocommit=True) as connection:
         yield connection
+
+
+@pytest.fixture
+def tune(monkeypatch: pytest.MonkeyPatch) -> Callable[..., None]:
+    """Changes settings for one test, even with the server already running."""
+    from app.core.config import get_settings
+
+    def change(**values: object) -> None:
+        for name, value in values.items():
+            monkeypatch.setattr(get_settings(), name, value)
+
+    return change
+
+
+@pytest.fixture
+def engine_down(api: TestClient) -> Callable[[], AbstractContextManager[None]]:
+    """While inside it, the API can't reach the rules."""
+
+    @contextmanager
+    def cut() -> Iterator[None]:
+        rules = api.app.state.engine
+        working, rules._http = rules._http, httpx.AsyncClient(base_url="http://127.0.0.1:9", timeout=1)
+        try:
+            yield
+        finally:
+            rules._http = working
+
+    return cut

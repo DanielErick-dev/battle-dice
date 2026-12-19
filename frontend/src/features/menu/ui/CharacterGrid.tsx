@@ -2,6 +2,7 @@ import { Lock, Sparkles } from "lucide-react";
 import { CHARACTER_IDS, CHARACTERS, type CharacterId } from "@/features/characters";
 import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
 import { cn } from "@/lib/utils";
+import { lockedUntil, useLevel } from "@/features/unlocks/unlocks";
 import { ColorDot } from "./SetupControls";
 
 /** Playable characters first; the ones being remade follow, locked. */
@@ -15,13 +16,15 @@ export function CharacterGrid({
   characterId: CharacterId;
   onPick: (id: CharacterId) => void;
 }) {
+  const level = useLevel();
   return (
     <div role="radiogroup" aria-labelledby="character-title" className="grid gap-3 sm:grid-cols-2 xl:col-start-2">
       {PICKER_ORDER.map((id) => {
         const character = CHARACTERS[id];
         const ability = ABILITY_TEXT[character.ability];
         const selected = id === characterId;
-        const locked = !character.playable;
+        const opensAt = lockedUntil(id, level);
+        const locked = !character.playable || opensAt !== null;
         return (
           <button
             key={id}
@@ -29,7 +32,13 @@ export function CharacterGrid({
             role="radio"
             aria-checked={selected}
             disabled={locked}
-            title={locked ? "Em breve: personagem sendo refeito" : undefined}
+            title={
+              opensAt !== null
+                ? `Abre no nível ${opensAt} do Organizador (agora: ${level})`
+                : locked
+                  ? "Em breve: personagem sendo refeito"
+                  : undefined
+            }
             onClick={() => onPick(id)}
             className={cn(
               "flex flex-col gap-1 rounded-2xl p-4 text-left ring-1 transition",
@@ -42,7 +51,7 @@ export function CharacterGrid({
               <span className="text-base font-black tracking-wider uppercase">{character.name}</span>
               {locked && (
                 <span className="ml-auto flex items-center gap-1 text-[10px] font-bold tracking-widest text-zinc-300 uppercase">
-                  <Lock className="size-3" /> Em breve
+                  <Lock className="size-3" /> {opensAt === null ? "Em breve" : `Nível ${opensAt}`}
                 </span>
               )}
             </span>

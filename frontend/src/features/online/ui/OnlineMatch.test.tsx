@@ -1,0 +1,117 @@
+// @vitest-environment jsdom
+import { ANA, logIn, server, show } from "@/testing/screen";
+import { screen } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ConnectionStatus } from "@/features/match/model/roomConnection";
+import { OnlineMatch } from "./OnlineMatch";
+
+// What the room says, set by each test; the socket, the sound and the 3D board stay out.
+const room = vi.hoisted(() => ({
+  status: { kind: "live" } as unknown,
+  view: null as unknown,
+  presence: { seats: [] as unknown[] },
+  retryNow: vi.fn(),
+  restart: vi.fn(),
+}));
+vi.mock("@/features/shared/party/joinRoom", () => ({
+  joinRoom: () => ({ subscribePresence: () => () => {}, presence: room.presence }),
+}));
+vi.mock("@/features/match/hooks/useRoomConnection", () => ({ useRoomConnection: () => room.status }));
+vi.mock("@/features/match/model/roomConnection", () => ({
+  RoomConnection: class {
+    retryNow = room.retryNow;
+    store = {
+      subscribe: () => () => {},
+      getSnapshot: () => room.view,
+      board: {},
+      pinnedSeat: "p1:witch",
+      restart: room.restart,
+    };
+  },
+}));
+vi.mock("@/features/match/hooks/useGameAudio", () => ({ useGameAudio: () => ({ sounds: {} }) }));
+vi.mock("@/features/match/hooks/useMatchAudio", () => ({ useMatchAudio: () => {} }));
+vi.mock("@/features/match/ui/screen/usePreloadedRoster", () => ({ usePreloadedRoster: () => {} }));
+vi.mock("@/features/match/ui/hud/LoadingCurtain", () => ({ LoadingCurtain: () => <p>Carregando</p> }));
+vi.mock("@/features/match/ui/screen/MatchTable", () => ({
+  MatchTable: ({ children, onRestart }: { children: ReactNode; onRestart: (() => void) | null }) => (
+    <main>
+      {onRestart && <button onClick={onRestart}>De novo</button>}
+      {children}
+    </main>
+  ),
+}));
+
+const PLAYERS = [
+  { id: "p1:witch", name: "Ana" },
+  { id: "p2:monk", name: "Bia" },
+];
+
+function play(status: ConnectionStatus, { over = false, host = true, dropped = false } = {}) {
+  room.status = status;
+  room.view = { players: PLAYERS, winnerId: over ? "p1:witch" : null, isAnimating: false };
+  room.presence.seats = PLAYERS.map(({ id, name }) => ({
+    playerId: id,
+    playerName: name,
+    controllerName: dropped ? null : name,
+  }));
+  server.on("GET /rooms/ABCD", { board: "training", map: "island", hourglass: true, is_host: host });
+  const onEnd = vi.fn();
+  return { onEnd, ...show(<OnlineMatch code="ABCD" onEnd={onEnd} />) };
+}
+
+describe("OnlineMatch", () => {
+  beforeEach(() => logIn(ANA));
+
+  it("waits behind the curtain until the room is known", async () => {
+    play({ kind: "live" });
+    expect(screen.getByText("Carregando")).toBeDefined();
+    expect(await screen.findByRole("main")).toBeDefined();
+  });
+
+  it("names the others who dropped, never yourself", async () => {
+    play({ kind: "live" }, { dropped: true });
+    expect((await screen.findByRole("status")).textContent).toContain("Bia está fora");
+  });
+
+  it("keeps the board under a notice while it reconnects", async () => {
+    const { user } = play({ kind: "reconnecting", attempt: 1 });
+    await user.click(await screen.findByRole("button", { name: "Tentar agora" }));
+    expect(room.retryNow).toHaveBeenCalledOnce();
+  });
+
+  it("after the match the host deals again or takes everyone back to the lobby", async () => {
+    server.on("POST /rooms/ABCD/lobby", {});
+    const { user } = play({ kind: "live" }, { over: true });
+    await user.click(await screen.findByRole("button", { name: "De novo" }));
+    expect(room.restart).toHaveBeenCalledOnce();
+    await user.click(screen.getByRole("button", { name: /Voltar à sala/ }));
+    expect(server.sentTo("POST /rooms/ABCD/lobby")).toHaveLength(1);
+  });
+
+  it("after the match the others wait for the host", async () => {
+    play({ kind: "live" }, { over: true, host: false });
+    expect(await screen.findByText(/O anfitrião decide/)).toBeDefined();
+    expect(screen.queryByRole("button", { name: "De novo" })).toBeNull();
+  });
+
+  it("goes straight back when the room ended the match for everyone", () => {
+    const { onEnd } = play({ kind: "closed", reason: "HOST_CLOSED" });
+    expect(onEnd).toHaveBeenCalledOnce();
+  });
+
+  it("explains first when only this screen is out", async () => {
+    const { onEnd, user } = play({ kind: "closed", reason: "SEAT_RELEASED" });
+    expect(screen.getByRole("alert").textContent).toContain("outra aba");
+    expect(onEnd).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Continuar aqui" }));
+    expect(onEnd).toHaveBeenCalledOnce();
+  });
+
+  it("offers another try when nobody answered", () => {
+    play({ kind: "failed", reason: null });
+    expect(screen.getByRole("alert").textContent).toContain("Não deu para conectar");
+    expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeDefined();
+  });
+});

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { CHARACTERS, MAX_LOCAL_PLAYERS, parseCharacterList } from "@/features/characters";
 import { PAUSES_PER_PLAYER, TURN_SECONDS } from "@/features/shared/config";
 import { preferences, usePreference } from "@/features/settings/preferences";
+import { openSeats, useLevel } from "@/features/unlocks/unlocks";
 import { cn } from "@/lib/utils";
 import { LazyCharacterStage as CharacterStage } from "../stage/LazyCharacterStage";
 import { BoardAndMapPicker } from "./BoardAndMapPicker";
@@ -21,7 +22,7 @@ const TEST_MODE = process.env.NODE_ENV !== "production";
 export function MatchSetupScreen() {
   const boardId = usePreference(preferences.board);
   const mapId = usePreference(preferences.map);
-  const seats = parseCharacterList(usePreference(preferences.players));
+  const seats = openSeats(parseCharacterList(usePreference(preferences.players)), useLevel());
   const chargedAbilities = usePreference(preferences.chargedAbilities);
   const hourglass = usePreference(preferences.hourglass);
   const fastPace = usePreference(preferences.fastPace);

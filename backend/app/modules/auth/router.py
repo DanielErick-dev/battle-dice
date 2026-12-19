@@ -52,29 +52,23 @@ def _token_for(user: User) -> TokenOut:
 async def register(
     data: RegisterIn, request: Request, response: Response, session: Session, guest: OptionalUser
 ) -> TokenOut:
-    new_accounts.check(_address(request))
-    user = await service.register(session, data, guest)
-    new_accounts.hit(_address(request))
-    return await _log_in(session, response, user)
+    new_accounts.take(_address(request))
+    return await _log_in(session, response, await service.register(session, data, guest))
 
 
 @router.post("/auth/login")
 async def login(data: LoginIn, request: Request, response: Response, session: Session) -> TokenOut:
     key = f"{_address(request)}:{data.email}"
-    failed_logins.check(key)
-    try:
-        user = await service.login(session, data)
-    except AppError:
-        failed_logins.hit(key)
-        raise
+    failed_logins.take(key)
+    user = await service.login(session, data)
+    failed_logins.give_back(key)
     return await _log_in(session, response, user)
 
 
 @router.post("/auth/guest", status_code=201)
 async def guest(data: GuestIn, request: Request, response: Response, session: Session) -> TokenOut:
     """Plays without an account: the cookie is the only way back in."""
-    new_accounts.check(_address(request))
-    new_accounts.hit(_address(request))
+    new_accounts.take(_address(request))
     return await _log_in(session, response, await service.create_guest(session, data.name))
 
 

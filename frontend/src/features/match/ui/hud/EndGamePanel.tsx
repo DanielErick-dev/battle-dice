@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { awardsOf, type AwardId, type MatchStats, type PlayerStats } from "@/game/domain/stats/matchStats";
 import type { Player } from "@/game/domain/types";
 import { cn } from "@/lib/utils";
+import { END_BUTTONS } from "./endButtons";
 
 /** The winner's banner gets the stage to itself for a moment first. */
 const SHOW_AFTER_MS = 2600;
@@ -37,16 +38,30 @@ interface EndGamePanelProps {
   colorOf: (playerId: string) => string;
   onRestart?: () => void;
   onReplay?: () => void;
+  delayMs?: number;
+  closeLabel?: string;
+  /** Left out, closing just hides the panel. */
+  onClose?: () => void;
 }
 
 /** After a win: the match's awards and everyone's numbers, then play again (or watch it again). */
-export function EndGamePanel({ stats, players, winnerId, colorOf, onRestart, onReplay }: EndGamePanelProps) {
-  const [shown, setShown] = useState(false);
+export function EndGamePanel({
+  stats,
+  players,
+  winnerId,
+  colorOf,
+  onRestart,
+  onReplay,
+  delayMs = SHOW_AFTER_MS,
+  closeLabel = "Ver o tabuleiro",
+  onClose,
+}: EndGamePanelProps) {
+  const [shown, setShown] = useState(delayMs === 0);
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
-    const timer = window.setTimeout(() => setShown(true), SHOW_AFTER_MS);
+    const timer = window.setTimeout(() => setShown(true), delayMs);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [delayMs]);
   if (!shown || hidden) return null;
   const nameOf = (id: string) => players.find((player) => player.id === id)?.name ?? id;
   const awards = awardsOf(stats);
@@ -121,16 +136,16 @@ export function EndGamePanel({ stats, players, winnerId, colorOf, onRestart, onR
         </div>
 
         <footer className="flex flex-wrap justify-center gap-2">
-          <button type="button" onClick={() => setHidden(true)} className={SECONDARY}>
-            Ver o tabuleiro
+          <button type="button" onClick={onClose ?? (() => setHidden(true))} className={END_BUTTONS.secondary}>
+            {closeLabel}
           </button>
           {onReplay && (
-            <button type="button" onClick={onReplay} className={SECONDARY}>
+            <button type="button" onClick={onReplay} className={END_BUTTONS.secondary}>
               Assistir replay
             </button>
           )}
           {onRestart && (
-            <button type="button" onClick={onRestart} className={PRIMARY}>
+            <button type="button" onClick={onRestart} className={END_BUTTONS.primary}>
               Jogar de novo
             </button>
           )}
@@ -139,8 +154,3 @@ export function EndGamePanel({ stats, players, winnerId, colorOf, onRestart, onR
     </div>
   );
 }
-
-const SECONDARY =
-  "rounded-xl bg-white/5 px-4 py-2 text-xs font-black tracking-wider text-zinc-200 uppercase ring-1 ring-white/10 transition hover:bg-white/10";
-const PRIMARY =
-  "rounded-xl bg-orange-700 px-4 py-2 text-xs font-black tracking-wider text-white uppercase transition hover:bg-orange-600";
