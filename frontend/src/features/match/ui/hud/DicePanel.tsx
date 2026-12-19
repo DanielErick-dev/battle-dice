@@ -113,12 +113,13 @@ export function DicePanel({
   );
 }
 
-/** Space rolls too, unless a field or a button has the keyboard (a focused button already answers Space itself). */
+/** Space rolls too, unless a dialog is open or a field or button has the keyboard (a focused button answers Space itself). */
 function useRollKey(enabled: boolean, roll: () => void): void {
   useEffect(() => {
     if (!enabled) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.code !== "Space" || event.repeat) return;
+      if (document.querySelector("dialog[open]")) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, button, [contenteditable='true']")) return;
       event.preventDefault();

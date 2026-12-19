@@ -57,6 +57,8 @@ export interface MatchTableProps {
   plainBoard: Board;
   /** "Jogar novamente" when this screen restarts the match itself (the party TV hosts it), null when it may not. */
   onRestart?: (() => void) | null;
+  /** What leaving does to the match, asked while it runs; null lets go at once (a replay). */
+  leaveNote: string | null;
   /** Online nobody can stop the others' clock. */
   canPause?: boolean;
   /** "Assistir replay" on the end-of-match screen, when this screen can replay the match. */
@@ -80,6 +82,7 @@ export function MatchTable({
   hourglass,
   audio,
   onRestart = store.spectator ? null : store.restart,
+  leaveNote,
   canPause = true,
   onReplay,
   onReady: onSceneReady,
@@ -157,6 +160,7 @@ export function MatchTable({
         <header className="hud-scroll flex max-h-[calc(100%-5.5rem)] min-h-0 flex-col items-start gap-3 overflow-y-auto">
           <MatchTitleBar
             preset={preset}
+            leaveNote={view.winnerId === null ? leaveNote : null}
             audio={audio}
             fullscreen={fullscreen}
             toggleFullscreen={toggleFullscreen}

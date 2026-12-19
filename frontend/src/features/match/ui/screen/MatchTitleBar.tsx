@@ -1,11 +1,15 @@
 import { ArrowLeft, Maximize, Minimize, Music, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
+import { ConfirmLeave, LEAVE_ACTION } from "@/features/shared/ui/ConfirmLeave";
 import { cn } from "@/lib/utils";
 import type { BoardPreset } from "@/features/shared/presets/boards";
 import type { GameAudio } from "../../hooks/useGameAudio";
 
 interface MatchTitleBarProps {
   preset: BoardPreset;
+  /** Asked before leaving (what happens to the match); null leaves at once. */
+  leaveNote: string | null;
   audio: GameAudio;
   fullscreen: boolean;
   toggleFullscreen: () => void;
@@ -17,12 +21,14 @@ interface MatchTitleBarProps {
 /** The way back to the menu, the board's name and the speed, sound and screen switches. */
 export function MatchTitleBar({
   preset,
+  leaveNote,
   audio,
   fullscreen,
   toggleFullscreen,
   doubleSpeed,
   toggleSpeed,
 }: MatchTitleBarProps) {
+  const [leaving, setLeaving] = useState(false);
   const { muted, toggleMuted, musicOn, toggleMusic } = audio;
   return (
     <div className="hud-panel pointer-events-auto flex flex-col gap-3 px-4 py-3">
@@ -32,10 +38,22 @@ export function MatchTitleBar({
             href="/"
             aria-label="Voltar ao menu"
             title="Voltar ao menu"
+            onClick={(event) => {
+              if (leaveNote === null) return;
+              event.preventDefault();
+              setLeaving(true);
+            }}
             className="grid size-9 place-items-center rounded-lg text-zinc-300 transition-colors hover:bg-white/10 hover:text-white"
           >
             <ArrowLeft className="size-5" />
           </Link>
+          {leaving && leaveNote !== null && (
+            <ConfirmLeave note={leaveNote} onStay={() => setLeaving(false)}>
+              <Link href="/" className={LEAVE_ACTION}>
+                Sair
+              </Link>
+            </ConfirmLeave>
+          )}
           <div>
             <h1 className="text-lg leading-none font-black tracking-[0.2em] uppercase">
               Battle <span className="text-orange-500">Dice</span>

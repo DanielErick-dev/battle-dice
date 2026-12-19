@@ -4,6 +4,7 @@ import { ChevronDown, LogOut } from "lucide-react";
 import { inHeaven } from "@/game/domain/board/blessings";
 import { withRifts } from "@/game/domain/characters/zarek/rifts";
 import type { Board } from "@/game/domain/types";
+import { ConfirmLeave, LEAVE_ACTION } from "@/features/shared/ui/ConfirmLeave";
 import { cn } from "@/lib/utils";
 import { characterFor, playerColor } from "@/features/characters";
 import type { MatchStore } from "@/features/match/model/matchStore";
@@ -66,6 +67,7 @@ interface PhoneTableProps extends PhoneMatchProps {
 }
 
 function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps) {
+  const [leaving, setLeaving] = useState(false);
   const controls = viewerControls(view, store.pinnedSeat);
   const me = view.players.find((player) => player.id === controls.viewerId);
   const board = useMemo(() => withRifts(plainBoard, view.rifts), [plainBoard, view.rifts]);
@@ -98,12 +100,22 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
           </div>
           <button
             type="button"
-            onClick={onLeave}
+            onClick={() => (view.winnerId === null ? setLeaving(true) : onLeave())}
             aria-label="Sair da sala"
             className="grid size-11 place-items-center rounded-full bg-white/5 text-zinc-100 ring-1 ring-white/20 active:bg-white/15"
           >
             <LogOut className="size-5" />
           </button>
+          {leaving && view.winnerId === null && (
+            <ConfirmLeave
+              note="Seu personagem fica sem ninguém no controle até alguém entrar de novo na sala."
+              onStay={() => setLeaving(false)}
+            >
+              <button type="button" onClick={onLeave} className={LEAVE_ACTION}>
+                Sair
+              </button>
+            </ConfirmLeave>
+          )}
         </header>
 
         <section

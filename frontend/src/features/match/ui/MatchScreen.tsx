@@ -120,6 +120,13 @@ function Match({ preset, mapId, roster, chargedAbilities, seat, hourglass, audio
       roster={roster}
       hourglass={hourglass && !replaying}
       audio={audio}
+      leaveNote={
+        replaying
+          ? null
+          : setup
+            ? "Ela fica salva neste navegador a cada jogada. Para voltar, use “Continuar partida” no menu."
+            : "Esta partida não fica salva."
+      }
       onReplay={watchReplay}
       onReady={onSceneReady}
     >

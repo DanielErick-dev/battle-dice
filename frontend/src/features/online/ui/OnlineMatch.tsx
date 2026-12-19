@@ -76,6 +76,7 @@ export function OnlineMatch({ code, onEnd }: OnlineMatchProps) {
       roster={roster}
       hourglass={room.hourglass}
       canPause={false}
+      leaveNote="A partida continua sem você, e suas vezes passam sozinhas depois de um tempo. Seu lugar fica guardado: para voltar, entre em Jogar online."
       audio={audio}
       onRestart={room.is_host ? store.restart : null}
       onReady={store.release}

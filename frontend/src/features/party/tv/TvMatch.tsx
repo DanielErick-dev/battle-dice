@@ -74,6 +74,11 @@ export function TvMatch({ host, code, seats, preset, mapId, roster, audio }: TvM
       mapId={mapId}
       roster={roster}
       hourglass={false}
+      leaveNote={
+        host.drive
+          ? "A partida roda nesta tela: se você sair, ela acaba para todo mundo."
+          : "Os celulares continuam na sala, mas ficam sem o tabuleiro."
+      }
       audio={audio}
       onRestart={host.restart}
       onReady={onSceneReady}

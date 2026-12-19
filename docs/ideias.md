@@ -77,3 +77,10 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
   - começar com poucas cartas armadilha.
 - **Cartas mágicas** viradas para cima (depois das cartas armadilha).
 - **Invocação de monstros.**
+
+## Organizador libera coisas no jogo (Daniel, 19/12/2026)
+
+- **Personagens trancados:** alguns só abrem para quem avança no Organizador. O mesmo vale para outras partes do jogo.
+- **Conta para jogar online:** registra a pessoa e guarda o histórico.
+- **Registro das partidas:** log e momentos marcantes de cada uma.
+- **Tela de campeão:** quem venceu na frente e os outros atrás, cada um com o seu personagem.

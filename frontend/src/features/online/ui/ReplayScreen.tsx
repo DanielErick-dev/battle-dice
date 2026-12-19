@@ -96,6 +96,7 @@ function ReplayTable({ match, recording, replay: { store } }: ReplayTableProps) 
       mapId={mapPresetFor(match.map).id}
       roster={roster}
       hourglass={false}
+      leaveNote={null}
       audio={audio}
       onReady={store.release}
     >
