@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Vector3, type Group } from "three";
 import { PROPS } from "@/features/characters/core/props";
-import { bend, joint, useRigged, Z } from "./rig";
+import { bend, joint, useRigged, Z } from "@/features/shared/three/rig";
 import { nearestFigure, perch, type CrowSpot } from "./crowPerch";
 
 /** World size: a crow's height (a figure is about 1.7). */

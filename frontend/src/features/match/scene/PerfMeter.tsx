@@ -162,7 +162,8 @@ function heaviest(scene: Scene, camera: Camera): string {
     if (!mesh.isMesh || !mesh.geometry) return;
     if (mesh.frustumCulled && mesh.geometry.boundingSphere && !frustum.intersectsObject(mesh)) return;
     const index = mesh.geometry.index;
-    const corners = index ? index.count : (mesh.geometry.attributes.position?.count ?? 0);
+    const own = index ? index.count : (mesh.geometry.attributes.position?.count ?? 0);
+    const corners = typeof mesh.userData.corners === "number" ? mesh.userData.corners : own;
     const copies = (mesh as InstancedMesh).isInstancedMesh ? (mesh as InstancedMesh).count : 1;
     const name = ownerName(mesh);
     totals.set(name, (totals.get(name) ?? 0) + ((corners / 3) * copies * (mesh.castShadow ? 2 : 1)) / 1000);

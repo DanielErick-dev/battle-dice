@@ -17,10 +17,18 @@ export interface TileFace {
   bare?: boolean;
   /** Leave the rune out (a 3D ornament already says what the tile does): the number alone. */
   runeless?: boolean;
+  /** How many times wider than a plain face this one is laid out (see UPRIGHT_SPREAD); the marks keep near their size. */
+  spread?: number;
   /** Leave the number out (shown on its own plaque, see TileNumber). */
   numberless?: boolean;
 }
 
+/**
+ * A face kept upright to the camera on a broad slab turned any way: wide enough to cover its corners,
+ * its marks the road's size (the number must fit the shortest slab).
+ */
+export const UPRIGHT_SPREAD = 1.75;
+export const UPRIGHT_MARKS = 1;
 export const CENTER = SIZE / 2;
 /** The engraved rune's reach from the middle. */
 export const RUNE = 120;

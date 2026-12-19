@@ -3,7 +3,8 @@
 import { RoundedBox } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
-import { Color, Euler, Quaternion, Vector3, type Group } from "three";
+import { CircleGeometry, Color, Euler, Matrix4, Quaternion, Vector3, type BufferGeometry, type Group } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { RealmKind } from "@/game/domain/types";
 import { PIPS } from "../../diceFaces";
 import { TILE_HEIGHT, type Vec3 } from "@/features/shared/board/boardLayout";
@@ -51,24 +52,29 @@ const PALETTES: Readonly<Record<"mortal" | RealmKind, DicePalette>> = {
   },
 };
 
-const PIP_MESHES = Object.entries(FACES).flatMap(([value, { normal, u, v }]) =>
-  (PIPS[Number(value)] ?? []).map((cell) => {
-    const column = (cell % 3) - 1;
-    const row = Math.floor(cell / 3) - 1;
-    const position = normal
-      .clone()
-      .multiplyScalar(HALF + 0.002)
-      .addScaledVector(u, column * PIP_SPACING)
-      .addScaledVector(v, -row * PIP_SPACING);
-    const rotation = new Euler().setFromQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), normal));
-    return {
-      key: `${value}:${cell}`,
-      position: position.toArray(),
-      rotation,
-      red: value === "1",
-    };
-  }),
-);
+/** The pips of the faces `values`, as one geometry lying just over the body. */
+function pipGeometry(values: readonly number[], radius: number): BufferGeometry {
+  const discs = values.flatMap((value) => {
+    const face = FACES[value];
+    if (!face) return [];
+    const { normal, u, v } = face;
+    const turn = new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), normal);
+    return (PIPS[value] ?? []).map((cell) => {
+      const column = (cell % 3) - 1;
+      const row = Math.floor(cell / 3) - 1;
+      const position = normal
+        .clone()
+        .multiplyScalar(HALF + 0.002)
+        .addScaledVector(u, column * PIP_SPACING)
+        .addScaledVector(v, -row * PIP_SPACING);
+      return new CircleGeometry(radius, 20).applyMatrix4(new Matrix4().compose(position, turn, new Vector3(1, 1, 1)));
+    });
+  });
+  return mergeGeometries(discs);
+}
+
+const ACE = pipGeometry([1], SIZE * 0.12);
+const DOTS = pipGeometry([2, 3, 4, 5, 6], SIZE * 0.085);
 
 interface Throw {
   id: number;
@@ -143,12 +149,12 @@ export function DiceThrow({ roll, landing, onImpact, realm }: DiceThrowProps) {
       <RoundedBox args={[SIZE, SIZE, SIZE]} radius={0.09} smoothness={4} castShadow>
         <meshStandardMaterial color={palette.body} roughness={0.6} metalness={0} />
       </RoundedBox>
-      {PIP_MESHES.map(({ key, position, rotation, red }) => (
-        <mesh key={key} position={position} rotation={rotation}>
-          <circleGeometry args={[SIZE * (red ? 0.12 : 0.085), 20]} />
-          <meshStandardMaterial color={red ? palette.ace : palette.pip} emissive={palette.glow} roughness={0.5} />
-        </mesh>
-      ))}
+      <mesh geometry={DOTS}>
+        <meshStandardMaterial color={palette.pip} emissive={palette.glow} roughness={0.5} />
+      </mesh>
+      <mesh geometry={ACE}>
+        <meshStandardMaterial color={palette.ace} emissive={palette.glow} roughness={0.5} />
+      </mesh>
     </group>
   );
 }

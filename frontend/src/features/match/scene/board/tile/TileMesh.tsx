@@ -7,6 +7,7 @@ import type { Tile } from "@/game/domain/types";
 import { TILE_HEIGHT, type BoardLayout, type Vec3 } from "@/features/shared/board/boardLayout";
 import { SQUARE_SLAB } from "@/features/shared/board/slab";
 import { pickCursor, type PickCursor } from "../pickCursor";
+import { UPRIGHT_SPREAD } from "./face/canvas";
 import { useTileFaceTexture } from "./face/useTileFaceTexture";
 import { FinishBeacon } from "./ornaments/FinishBeacon";
 import { TileOrnaments } from "./ornaments/TileOrnaments";
@@ -21,8 +22,10 @@ const HIGHLIGHT_FALLBACK = "#f97316";
 interface TileMeshProps {
   tile: Tile;
   position: Vec3;
-  /** Its slab of the road (see BoardLayout.slab); a square slab without one (realm tracks). */
+  /** Its slab of the road (see BoardLayout.slab); a square slab without one (rifts). */
   slab?: ReturnType<BoardLayout["slab"]>;
+  /** Its face stays upright to the camera however the slab lies (realm tracks run towards it, not across). */
+  upright?: boolean;
   /** Path colour at this tile (see pathColor). */
   accent: string;
   /** Direction to the next tile on the face texture, or null on the last tile. */
@@ -62,6 +65,7 @@ export const TileMesh = memo(function TileMesh({
   tile,
   position,
   slab,
+  upright = false,
   accent,
   arrowAngle,
   highlighted,
@@ -83,8 +87,9 @@ export const TileMesh = memo(function TileMesh({
   const [peeking, setPeeking] = useState(false);
   const { outline, heading: way } = slab ?? { outline: SQUARE_SLAB, heading: 0 };
   // Laid along the way, but never upside down to the camera: on rows running right to left it turns round.
-  const heading = Math.cos(way) < 0 ? way + Math.PI : way;
-  const shapes = useSlabGeometry(outline, heading);
+  const heading = upright ? 0 : Math.cos(way) < 0 ? way + Math.PI : way;
+  const spread = upright ? UPRIGHT_SPREAD : undefined;
+  const shapes = useSlabGeometry(outline, heading, spread);
   const hovering = hovered && onPick !== undefined;
   // Picked (or the picking over) under the pointer: the pointer goes back to normal.
   useEffect(() => {
@@ -109,6 +114,7 @@ export const TileMesh = memo(function TileMesh({
     bare: walkway !== null,
     runeless: walkway !== null,
     numberless: walkway !== null,
+    spread,
   });
   const bodyMaterial = useRef<MeshStandardMaterial>(null);
   const underglow = useRef<MeshBasicMaterial>(null);

@@ -1,14 +1,13 @@
 import { isSeated } from "@/game/domain/core/playerStatus";
-import type { Board, Player, RealmTrack, TileId } from "@/game/domain/types";
+import type { Board, Player, TileId } from "@/game/domain/types";
+import { TILE_GAP, TILE_HEIGHT, TILE_PITCH, TILE_SIZE } from "./tileSize";
+import { REALM_SLAB_HALF_WIDTH, realmPath } from "./realmPath";
 
 export type Vec3 = [number, number, number];
 
-export const TILE_SIZE = 2;
-export const TILE_HEIGHT = 0.32;
-export const TILE_GAP = 0.3;
+export { TILE_GAP, TILE_HEIGHT, TILE_PITCH, TILE_SIZE };
 /** Half the width of a slab of the road (see tileSlab): a little wider than a tile is long. */
 const SLAB_HALF_WIDTH = TILE_SIZE * 0.56;
-export const TILE_PITCH = TILE_SIZE + TILE_GAP;
 /** Room between two rows of the trail, for the island's woods and rocks to grow in. */
 const ROW_GAP = TILE_PITCH * 2.4;
 /** How far the trail sways off a straight row, at most. */
@@ -25,28 +24,20 @@ export interface BoardLayout {
   position: (id: TileId) => Vec3;
   /** The main path's tiles in order, for the island to lay its trail under. */
   trail: readonly Vec3[];
-  /** Main-path slab, CCW from above, cut square so neighbours share an edge; heading 0 = +x; null off the path. */
+  /** A tile's slab, CCW from above, cut square so neighbours share an edge; heading 0 = +x; null for a rift. */
   slab: (id: TileId) => { outline: readonly [number, number][]; heading: number } | null;
-  /** The realm corridors: each one's centre line (x), half its width and how far it reaches either side of z = 0. */
-  corridors: readonly { x: number; halfWidth: number; halfLength: number }[];
 }
 
 /** Which side of the board each realm's tracks run along (+1 right, -1 left). */
 const TRACK_SIDE = { infernal: 1, celestial: -1 } as const;
-/** Height of track tiles: just over the lava, or floating a little above the clouds. */
-const TRACK_LEVEL = { infernal: -0.35, celestial: 1.1 } as const;
-/** Gap from the trail's edge to the corridor's wall, clear of the island's shore. */
+/** Gap from the trail's edge to the realm's land, clear of the island's shore. */
 const TRACK_CLEARANCE = 10.5;
-/** Distance between consecutive track tiles. */
-const TRACK_SPACING = TILE_PITCH * 1.08;
-/** Distance between the centre lines of two corridors of a realm, at the least. */
-const TRACK_LANE_WIDTH = TILE_PITCH * 3.2;
-/** Room left between two corridors of a realm, when they're wide. */
-const LANE_GAP = 1.4;
-/** Hell is a tight passage, heaven an open cloister. */
-export const CORRIDOR_HALF_WIDTH = { infernal: TILE_SIZE / 2 + 0.85, celestial: TILE_SIZE / 2 + 2.4 } as const;
+/** How far a realm's land reaches either side of its track (see scene/realm/scenery). */
+export const REALM_REACH = 3.6;
+/** Room left between two tracks of a realm. */
+const LANE_GAP = 3;
 
-/** Snakes from the far side towards the camera (finish near); realm corridors sit off the island, over the sea. */
+/** Snakes from the far side towards the camera (finish near); realm tracks wind off the island, over the sea. */
 export function createBoardLayout(board: Board, columns: number): BoardLayout {
   const trail = windingTrail(board.finishTile, columns);
   const rows = Math.ceil(board.finishTile / columns);
@@ -57,21 +48,19 @@ export function createBoardLayout(board: Board, columns: number): BoardLayout {
   const grid = (id: TileId): Vec3 => trail[id - 1] ?? [0, 0, 0];
 
   const trackPositions = new Map<TileId, Vec3>();
-  const corridors: { x: number; halfWidth: number; halfLength: number }[] = [];
-  const lanes = { infernal: 0, celestial: 0 };
-  for (const track of board.tracks) {
-    const lane = lanes[track.realm]++;
-    const positions = corridorPositions(track, width, lane);
-    track.tiles.forEach((tile, index) => {
-      const position = positions[index];
+  const trackSlabs = new Map<TileId, ReturnType<typeof tileSlab>>();
+  // Where the next track of each realm may begin, measured out from the trail's edge.
+  const taken = { infernal: TRACK_CLEARANCE, celestial: TRACK_CLEARANCE };
+  for (const { realm, tiles } of board.tracks) {
+    const path = realmPath(realm, tiles.length);
+    const reach = Math.max(0, ...path.map(([x]) => Math.abs(x))) + REALM_REACH;
+    const centre = TRACK_SIDE[realm] * (width / 2 + taken[realm] + reach);
+    taken[realm] += reach * 2 + LANE_GAP;
+    const placed = path.map(([x, y, z]): Vec3 => [centre + x, y, z]);
+    tiles.forEach((tile, index) => {
+      const position = placed[index];
       if (position) trackPositions.set(tile, position);
-    });
-    const [first] = positions;
-    if (!first) continue;
-    corridors.push({
-      x: first[0],
-      halfWidth: CORRIDOR_HALF_WIDTH[track.realm],
-      halfLength: Math.abs(first[2]) + TILE_PITCH,
+      trackSlabs.set(tile, tileSlab(placed, index, { halfWidth: REALM_SLAB_HALF_WIDTH[realm], plaza: 0 }));
     });
   }
 
@@ -83,8 +72,7 @@ export function createBoardLayout(board: Board, columns: number): BoardLayout {
     // Cached, so a tile gets the same array and slab every render and memoized tiles can skip re-rendering.
     position: remember((id) => trackPositions.get(id) ?? grid(id)),
     trail,
-    slab: remember((id) => (trackPositions.has(id) ? null : tileSlab(trail, id - 1))),
-    corridors,
+    slab: remember((id) => (trackPositions.has(id) ? (trackSlabs.get(id) ?? null) : tileSlab(trail, id - 1))),
   };
 }
 
@@ -188,8 +176,12 @@ function windingTrail(count: number, columns: number): Vec3[] {
   return tiles.map(([x, y, z]) => [x - (minX + maxX) / 2, y, z - (minZ + maxZ) / 2]);
 }
 
-/** The slab of the road under trail tile `index` (see BoardLayout.slab). */
-export function tileSlab(trail: readonly Vec3[], index: number) {
+/** The slab of the road under trail tile `index` (see BoardLayout.slab); `plaza` is how much longer the first one is. */
+export function tileSlab(
+  trail: readonly Vec3[],
+  index: number,
+  { halfWidth, plaza }: { halfWidth: number; plaza: number } = { halfWidth: SLAB_HALF_WIDTH, plaza: START_PLAZA },
+) {
   const here = trail[index];
   if (!here) return null;
   const [x, , z] = here;
@@ -210,15 +202,15 @@ export function tileSlab(trail: readonly Vec3[], index: number) {
     const [cx, cz] = [centre[0] + dx * inset, centre[1] + dz * inset];
     // Left of the way is (dz, -dx) with +z towards the viewer.
     return {
-      left: [cx + dz * SLAB_HALF_WIDTH, cz - dx * SLAB_HALF_WIDTH] as [number, number],
-      right: [cx - dz * SLAB_HALF_WIDTH, cz + dx * SLAB_HALF_WIDTH] as [number, number],
+      left: [cx + dz * halfWidth, cz - dx * halfWidth] as [number, number],
+      right: [cx - dz * halfWidth, cz + dx * halfWidth] as [number, number],
     };
   };
   const back = end(
     before
       ? [(before[0] - x) / 2, (before[2] - z) / 2]
       : // The start reaches back further: the plaza everyone lines up on.
-        [-inward[0] * (TILE_PITCH * 0.5 + START_PLAZA), -inward[1] * (TILE_PITCH * 0.5 + START_PLAZA)],
+        [-inward[0] * (TILE_PITCH * 0.5 + plaza), -inward[1] * (TILE_PITCH * 0.5 + plaza)],
     inward,
     TILE_GAP / 2,
   );
@@ -229,16 +221,6 @@ export function tileSlab(trail: readonly Vec3[], index: number) {
   );
   const [hx, hz] = unit(inward[0] + onward[0], inward[1] + onward[1]);
   return { outline: [back.right, front.right, front.left, back.left], heading: Math.atan2(hz, hx) };
-}
-
-/** Runs far to near, towards the camera, so the corridor's walls never hide its tiles. */
-function corridorPositions(track: RealmTrack, width: number, lane: number): Vec3[] {
-  const side = TRACK_SIDE[track.realm];
-  const halfWidth = CORRIDOR_HALF_WIDTH[track.realm];
-  const x =
-    side * (width / 2 + TRACK_CLEARANCE + halfWidth + lane * Math.max(TRACK_LANE_WIDTH, halfWidth * 2 + LANE_GAP));
-  const count = track.tiles.length;
-  return track.tiles.map((_, index) => [x, TRACK_LEVEL[track.realm], (index - (count - 1) / 2) * TRACK_SPACING]);
 }
 
 /** How much longer the start's slab is, reaching back: a little square where everyone lines up. */

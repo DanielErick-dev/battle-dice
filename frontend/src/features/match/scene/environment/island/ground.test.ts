@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Color } from "three";
-import { coverWeights, faceColor } from "./ground";
+import { coverWeights, faceColor, soilAt } from "./ground";
 import { WATER_LEVEL } from "./terrain";
 
 const flat = { x: 3, z: 7, height: 0.5, upright: 1 };
@@ -37,6 +37,16 @@ describe("the photographed surfaces on the island ground", () => {
     expect(coverWeights("rock", 0.3)).toEqual([0, 0, 0, 1, 0]);
     expect(coverWeights("snow", 1)).toEqual([0, 0, 0, 0, 1]);
     expect(coverWeights("paving", 1)).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it("wear the turf to earth in patches, never all of it, and leave other covers alone", () => {
+    const spots = Array.from({ length: 400 }, (_, index) => soilAt("grass", index * 0.7, (index % 20) * 1.3));
+    const worn = spots.filter((soil) => soil > 0.3).length / spots.length;
+    expect(worn).toBeGreaterThan(0.1);
+    expect(worn).toBeLessThan(0.6);
+    expect(Math.max(...spots)).toBeLessThan(1);
+    expect(soilAt("sand", 3, 7)).toBe(0);
+    expect(coverWeights("grass", 1, 0.5)).toEqual([0.5, 0, 0.5, 0, 0]);
   });
 
   it("bare steep grass and earth down to rock", () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import {
   AdditiveBlending,
   CatmullRomCurve3,
@@ -18,14 +18,16 @@ import type { BoardPicking } from "../board/pickCursor";
 import { TILE_HEIGHT, type BoardLayout, type Vec3 } from "@/features/shared/board/boardLayout";
 import { TileMesh } from "../board/tile/TileMesh";
 import { REALM_PALETTES } from "../board/tile/theme/palettes";
-import { CorridorWalls } from "./corridor/CorridorWalls";
+import { CelestialWalk } from "./scenery/CelestialWalk";
+import { InfernalLand } from "./scenery/InfernalLand";
 import { UV_VERTEX } from "./glsl";
-import { ARRIVAL_OFFSET, stepPresence, tileArrival, wallRise } from "./track/arrival";
-import { FlameWall } from "./track/FlameWall";
+import { ARRIVAL_OFFSET, stepPresence, tileArrival, landRise } from "./track/arrival";
 import { RIBBON_FRAGMENT } from "./track/ribbonShader";
 import { TrackSparkles } from "./track/TrackSparkles";
-import { HaloUnderside, MoltenUnderside } from "./track/TrackUndersides";
 import { uniform } from "@/features/shared/three/uniform";
+
+/** Depth the land comes up from, under the sea and the other maps' floors. */
+const BURIED = 1.6;
 
 interface RealmTrackViewProps {
   track: RealmTrack;
@@ -56,13 +58,12 @@ export function RealmTrackView({
 }: RealmTrackViewProps) {
   const palette = REALM_PALETTES[track.realm];
   const presence = useRef(0);
-  const [flames] = useState(() => new Set<ShaderMaterial>());
   const root = useRef<Group>(null);
   const tiles = useRef<(Group | null)[]>([]);
-  const walls = useRef<Group>(null);
+  const land = useRef<Group>(null);
   const ribbon = useRef<ShaderMaterial>(null);
   const positions = useMemo(() => track.tiles.map((id) => layout.position(id)), [track, layout]);
-  const floorLevel = positions[0]?.[1] ?? 0;
+  const floorLevel = Math.min(...positions.map(([, y]) => y));
 
   const ribbonGeometry = useMemo(() => {
     const lift = (position: Vec3) => new Vector3(position[0], position[1] + TILE_HEIGHT / 2 + 0.05, position[2]);
@@ -95,13 +96,14 @@ export function RealmTrackView({
       tile.visible = local > 0.01;
     });
 
-    // The corridor's walls rise out of its floor as the track appears, and sink back into it.
-    if (walls.current) walls.current.scale.y = wallRise(amount);
+    // The land rises as the track appears, and sinks back with it.
+    if (land.current) {
+      const rise = landRise(amount);
+      land.current.scale.y = rise;
+      // Flat, it starts under the sea rather than as a sheet hanging at the tiles' height.
+      land.current.position.y = floorLevel - (1 - rise) * (floorLevel + BURIED);
+    }
 
-    flames.forEach((material) => {
-      uniform(material, "uTime").value = clock.elapsedTime;
-      uniform(material, "uOpacity").value = amount;
-    });
     if (ribbon.current) {
       uniform(ribbon.current, "uTime").value = clock.elapsedTime;
       uniform(ribbon.current, "uOpacity").value = amount;
@@ -140,6 +142,8 @@ export function RealmTrackView({
             <TileMesh
               tile={tile}
               position={[0, 0, 0]}
+              slab={layout.slab(id)}
+              upright
               accent={palette.glow}
               arrowAngle={arrowAngle}
               highlighted={highlighted.has(id)}
@@ -149,22 +153,18 @@ export function RealmTrackView({
               onPick={picking?.tiles.has(id) ? picking.onPick : undefined}
               pickCursor={picking?.cursor}
             />
-            {track.realm === "infernal" ? (
-              <>
-                <MoltenUnderside color={palette.glow} />
-                {i % 2 === 0 && <FlameWall flames={flames} />}
-              </>
-            ) : (
-              <HaloUnderside color={palette.glow} phase={i} />
-            )}
           </group>
         );
       })}
 
-      {/* Scaled from the tiles' level, so the walls grow up from the corridor floor. */}
-      <group ref={walls} position-y={floorLevel}>
+      {/* Scaled from the lowest tile's level, so the land grows up round the track. */}
+      <group ref={land} position-y={floorLevel}>
         <group position-y={-floorLevel}>
-          <CorridorWalls realm={track.realm} positions={positions} />
+          {track.realm === "celestial" ? (
+            <CelestialWalk positions={positions} />
+          ) : (
+            <InfernalLand positions={positions} />
+          )}
         </group>
       </group>
 

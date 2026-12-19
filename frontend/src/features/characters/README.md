@@ -47,7 +47,7 @@ Os efeitos dela no tabuleiro moram aqui; o registro (`match/scene/effects/enchan
 
 ## Espectro do Vazio (`zarek/VoidWraith.tsx`)
 
-O Meshy entregou o espectro com esqueleto e sem clipe. Quem anima é o código: `wraithRig.ts` diz qual osso numerado é qual e gira cada um em torno de um eixo do próprio boneco, por cima do que já girou no quadro (o pai antes do filho). Ele tem 1,7× a altura de um boneco.
+O Meshy entregou o espectro com esqueleto e sem clipe. Quem anima é o código: `wraithBones.ts` diz qual osso numerado é qual, e o `shared/three/rig.ts` (o mesmo da fauna da ilha) gira cada um em torno de um eixo do próprio boneco, por cima do que já girou no quadro (o pai antes do filho). Ele tem 1,7× a altura de um boneco.
 
 ## Neve da Fada (`fairy/snowBlanket.ts`)
 

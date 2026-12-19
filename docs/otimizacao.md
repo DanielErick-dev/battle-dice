@@ -130,18 +130,18 @@ Já feito nesta rodada: fio do encanto com buffer fixo (antes recriava o buffer 
 
 Próximos, em ordem de ganho:
 
-- [ ] Luzes pontuais dos efeitos: trocar por emissivo + bloom, ou usar um conjunto fixo de luzes reaproveitadas.
-- [ ] Casas da masmorra e do deserto em um só desenho (batch), como já é na ilha.
+- [x] Luzes pontuais dos efeitos: (18/12) só restavam duas na partida. A do farol da chegada virou um brilho pintado na laje. A do fogo do inferno (`RealmAtmosphere`) ficou: apagada, ainda é calculada em todo pixel, mas tirá-la muda a cara do inferno e precisa ser visto na tela.
+- [x] Peças da masmorra e do deserto em lote (`shared/pieceBatches.ts`, 18/12): um `BatchedMesh` por material. Contado com os kits reais, no mapa inteiro: masmorra de 186 desenhos para 1, deserto de 293 para 16, mesmos triângulos (a passada de sombra cai na mesma proporção).
 - [x] Alagamento como máscara de pedra molhada (escurece e brilha a laje) em volta das poças. (13/12)
 - [x] Mato da ilha menos artificial: arbustos e flores remalhados no Blender (`scripts/blender/decimate.py`), flores com versão leve de longe, arbustos verde-oliva com sombra na raiz (`rootShade` no vento), grama em tufos. (13/12)
-- [ ] Chão entre o mato ainda cinza-azulado e "pelado": dar cor de terra/musgo.
-- [ ] Sombras dos bonecos com LOD: sem sombra projetada de longe.
-- [ ] Discos de sombra no chão instanciados (um desenho para todos).
-- [ ] Pontos do dado gravados na textura em vez de malhas.
-- [ ] Cordas das pontes juntadas numa malha só.
-- [ ] Etiquetas `Html` trocadas por sprites onde não precisam de texto vivo.
+- [x] Chão entre o mato: (18/12, falta ver na tela) verdes mais quentes e manchas de terra com a foto de terra por baixo (`soilAt` em `island/ground.ts`).
+- [x] Sombras dos bonecos com LOD: (18/12) a mais de 40 unidades da câmera fica só a sombra de contato (`token/shadowLod.ts`).
+- ~~Discos de sombra no chão instanciados~~: descartado em 18/12. Pouparia no máximo 7 desenhos e teria de repetir a regra de quem está escondido, com risco de entregar o Guardião invisível.
+- [x] Pontos do dado: (18/12) de 21 malhas para 2, juntadas numa geometria só por cor.
+- [x] Cordas das pontes em um desenho só. (18/12)
+- ~~Etiquetas `Html` trocadas por sprites~~: revisado em 18/12. Só restam a da casa sob o mouse e a do muro do Tenzai, nenhuma fixa na tela.
 - [ ] Um `useFrame` por sistema em vez de um por objeto (partículas, fios, corações).
 - [ ] Aquecer (compilar) os efeitos que montam tarde, como já é com a água.
-- [ ] Anel do boneco suave (sem borda serrilhada).
-- [ ] `soleLift` medido no build em vez de no navegador.
-- [ ] Unificar `zarek/wraithRig.ts` com `environment/island/rig.ts` (rig compartilhado).
+- [x] Anel do boneco suave: (18/12) as bordas somem pelo alfa dos vértices (`token/ringGeometry.ts`).
+- ~~`soleLift` medido no build~~: medido em 18/12, custa de 4 a 8 ms por modelo, uma vez no carregamento. Não compensa.
+- [x] Rig compartilhado em `shared/three/rig.ts`; os ossos do espectro ficaram em `zarek/wraithBones.ts`. (18/12)

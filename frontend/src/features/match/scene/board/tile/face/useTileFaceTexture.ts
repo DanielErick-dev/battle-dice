@@ -2,7 +2,7 @@ import { useContext, useEffect, useMemo } from "react";
 import { cellTexture, FaceAtlasContext, paintCell } from "./faceAtlas";
 import { CanvasTexture, SRGBColorSpace } from "three";
 import { seededRandom } from "@/game/domain/core/random";
-import { SIZE, type TileFace } from "./canvas";
+import { CENTER, SIZE, UPRIGHT_MARKS, type TileFace } from "./canvas";
 import { engrave, paintNumber } from "./carving";
 import { runePath } from "./rune";
 import { paintEmberCracks, paintShattered, paintStone } from "./stone";
@@ -20,6 +20,7 @@ export function useTileFaceTexture({
   bare,
   runeless,
   numberless,
+  spread,
 }: TileFace): CanvasTexture | null {
   const atlas = useContext(FaceAtlasContext);
   const texture = useMemo(() => {
@@ -27,7 +28,7 @@ export function useTileFaceTexture({
     // On a board with an atlas, the face is painted into its cell and the tile gets a view of it.
     if (atlas?.slots.has(tileId)) {
       paintCell(atlas, tileId, SIZE, (ctx) =>
-        paintFace(ctx, { tileId, theme, accent, arrowAngle, resolution, bare, runeless, numberless }),
+        paintFace(ctx, { tileId, theme, accent, arrowAngle, resolution, bare, runeless, numberless, spread }),
       );
       return cellTexture(atlas, tileId);
     }
@@ -37,14 +38,14 @@ export function useTileFaceTexture({
     const ctx = canvas.getContext("2d");
     if (ctx) {
       ctx.scale(resolution / SIZE, resolution / SIZE);
-      paintFace(ctx, { tileId, theme, accent, arrowAngle, resolution, bare, runeless, numberless });
+      paintFace(ctx, { tileId, theme, accent, arrowAngle, resolution, bare, runeless, numberless, spread });
     }
 
     const result = new CanvasTexture(canvas);
     result.colorSpace = SRGBColorSpace;
     result.anisotropy = 8;
     return result;
-  }, [atlas, tileId, theme, accent, arrowAngle, resolution, bare, runeless, numberless]);
+  }, [atlas, tileId, theme, accent, arrowAngle, resolution, bare, runeless, numberless, spread]);
 
   useEffect(() => () => texture?.dispose(), [texture]);
   return texture;
@@ -61,6 +62,13 @@ function paintFace(ctx: CanvasRenderingContext2D, face: TileFace): void {
     if (theme.kind === "trapZone") paintEmberCracks(ctx, random);
     if (theme.kind === "destroyed") paintShattered(ctx, theme.glow, random);
   }
+  ctx.save();
+  if (face.spread) {
+    ctx.translate(CENTER, CENTER);
+    ctx.scale(UPRIGHT_MARKS / face.spread, UPRIGHT_MARKS / face.spread);
+    ctx.translate(-CENTER, -CENTER);
+  }
   if (!face.runeless) engrave(ctx, glow, theme.kind === "regular" ? 0.55 : 1, () => runePath(ctx, face));
   if (!face.numberless) paintNumber(ctx, theme.badge ?? String(face.tileId), glow, face.bare);
+  ctx.restore();
 }

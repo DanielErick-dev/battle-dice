@@ -10,9 +10,9 @@ import { smoothstepBetween } from "@/features/characters/shared/easing";
 
 /** Ground cover colours, a grim night: muddy, cold and desaturated; each vertex varies one a little. */
 const COVER_COLORS: Record<Cover, string> = {
-  earth: "#4a3d31",
-  grass: "#2b3a2f",
-  meadow: "#34432f",
+  earth: "#4d3d2c",
+  grass: "#34402a",
+  meadow: "#3d4a2b",
   paving: "#57565d",
   sand: "#6d6556",
   bank: "#3a3129",
@@ -20,16 +20,29 @@ const COVER_COLORS: Record<Cover, string> = {
   snow: "#9ba4ae",
 };
 /** Patches the grass drifts into: deep moss in hollows, dry straw on the rises, bare stone on the steep. */
-const MOSS = new Color("#24402f");
-const STRAW = new Color("#4b4a33");
+const MOSS = new Color("#2f4426");
+const STRAW = new Color("#544d30");
+/** Dark soil showing between the plants (see soilAt). */
+const SOIL = new Color("#45372a");
 const CLIFF = new Color("#3d3a3d");
 /** Sand the waves wash over, darker and colder. */
 const WET_SAND = new Color("#4a4842");
+
+/** Even the barest patch keeps some green in it. */
+const SOIL_MOST = 0.75;
 
 /** Ground cells per world unit: enough for the hills. */
 const CELLS_PER_UNIT = 1.6;
 /** The detail texture darkens the ground by about this much on average: the colours are lifted to match. */
 const DETAIL_LIFT = 1.25;
+
+/** How bare the turf is at a point, 0 grown over to SOIL_MOST: small ragged patches of earth, more in the thin grass. */
+export function soilAt(cover: Cover, x: number, z: number): number {
+  if (cover !== "grass" && cover !== "meadow") return 0;
+  const ragged = noise(x * 0.42 + 71, z * 0.42) * 0.65 + noise(x * 1.1 + 9, z * 1.1 + 33) * 0.35;
+  const from = cover === "meadow" ? 0.56 : 0.46;
+  return smoothstepBetween(from, from + 0.2, ragged) * SOIL_MOST;
+}
 
 /** One face's colour: its cover, drifting into moss, straw or bare stone by place and slope; wet by the sea. */
 export function faceColor(
@@ -43,6 +56,7 @@ export function faceColor(
     const patch = noise(x * 0.07 + 13, z * 0.07);
     out.lerp(MOSS, smoothstepBetween(0.55, 0.8, patch) * 0.8);
     out.lerp(STRAW, smoothstepBetween(0.35, 0.12, patch) * 0.6);
+    out.lerp(SOIL, soilAt(cover, x, z));
   }
   // Steep slopes shed their grass or earth and show the stone under it.
   if (cover === "grass" || cover === "meadow" || cover === "earth" || cover === "bank")
@@ -89,10 +103,10 @@ const paintDetail: Painter = (ctx, size, random) => {
   }
 };
 
-/** How much of each photographed surface (grass, sand, earth, rock, snow) lies on a cover; steep slopes bare to rock. */
-export function coverWeights(cover: Cover, upright: number): [number, number, number, number, number] {
+/** How much of each photographed surface (grass, sand, earth, rock, snow) lies on a cover, `soil` of the grass worn to earth; steep is rock. */
+export function coverWeights(cover: Cover, upright: number, soil = 0): [number, number, number, number, number] {
   const kept = smoothstepBetween(0.65, 0.9, upright);
-  if (cover === "grass" || cover === "meadow") return [kept, 0, 0, 1 - kept, 0];
+  if (cover === "grass" || cover === "meadow") return [kept * (1 - soil), 0, kept * soil, 1 - kept, 0];
   if (cover === "sand") return [0, 1, 0, 0, 0];
   if (cover === "earth" || cover === "bank") return [0, 0, kept, 1 - kept, 0];
   if (cover === "rock") return [0, 0, 0, 1, 0];
@@ -128,7 +142,7 @@ export function useIslandGround(shape: IslandShape) {
       const { cover } = groundAt(shape, x, z);
       const upright = Math.abs(normals.getY(index));
       faceColor(cover, { x, z, height, upright }, color).toArray(colors, index * 3);
-      const [grass, sand, earth, rock, snow] = coverWeights(cover, upright);
+      const [grass, sand, earth, rock, snow] = coverWeights(cover, upright, soilAt(cover, x, z));
       covers.set([grass, sand, earth], index * 3);
       highCovers.set([rock, snow], index * 2);
     }

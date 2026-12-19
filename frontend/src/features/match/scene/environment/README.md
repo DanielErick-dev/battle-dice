@@ -40,7 +40,7 @@ Nada aqui decide regra: só desenha a partir da trilha (`layout.trail`).
 | `trailPlan.ts`                         | Contas de posicionamento usadas pelos três planos: `TRAIL_GROUND` (a altura do chão na trilha), `trailBounds`, `trailNearest`, `hidesTiles` (se algo alto esconde uma casa da câmera), `clearOfStart`, `isFree`, `footprint` e `pickWeighted` (sorteio com peso) |
 | `kits.ts`                              | Os arquivos `.glb` dos kits gratuitos e o tipo `KitItem` (uma peça posta no mapa)                                                                                                                                                                                |
 | `bakedPiece.ts`                        | Tira a malha de uma peça do `.glb`, já na posição, e tinge o material (`tinted`)                                                                                                                                                                                 |
-| `KitPieces.tsx`                        | Desenha várias peças de um kit: um `InstancedMesh` por tipo de peça                                                                                                                                                                                              |
+| `KitPieces.tsx`                        | Desenha várias peças de um kit em lote: um `BatchedMesh` por material (`pieceBatches.ts`), com cada peça fora da tela ainda descartada sozinha                                                                                                                   |
 | `Instances.tsx`                        | O `InstancedMesh` genérico (tipo `Placed`), usado também pelos pinheiros, tufos e pontes                                                                                                                                                                         |
 | `roadRibbon.ts` + `TrailRoad.tsx`      | A estrada: a faixa ao longo de uma curva suave pela trilha (conta pura, com teste) e o componente que a pinta                                                                                                                                                    |
 | `roadPaint.ts`                         | `fadeSides`: apaga as bordas da textura da estrada para ela sumir no chão                                                                                                                                                                                        |
@@ -57,7 +57,7 @@ Nada aqui decide regra: só desenha a partir da trilha (`layout.trail`).
 1. O componente do mapa chama o seu **plano** (`planSettlements`, `planDungeon`, `planWasteland`…): uma função pura que recebe a trilha e devolve listas de peças (`KitItem`), chamas e chaminés.
 2. O plano usa um `seededRandom` fixo, então o mapa sai **igual toda vez** para o mesmo tabuleiro.
 3. Nada fica em cima da estrada, e nada alto fica na frente de uma casa vista da câmera (`hidesTiles`).
-4. O componente entrega as listas ao `KitPieces`, que desenha tudo instanciado.
+4. O componente entrega as listas ao `KitPieces`, que desenha tudo em lote.
 
 Os planos têm testes vitest ao lado (`*.test.ts`). Para mudar onde as coisas aparecem, mexa no plano e no teste.
 

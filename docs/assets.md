@@ -97,7 +97,9 @@ PYTHONPATH=~/.local/share/blender-py blender -b --python script.py -- <argumento
 ```
 
 - Modelo com faces demais e muitas costuras de textura (o simplificador do build não consegue reduzir): reduza no Blender primeiro, com o modificador Decimate. O resultado vai para a mesma pasta com o sufixo `-lite`, e o manifest aponta para ele. Exemplo: a rosa da Encantadora, `rose.glb` (3 milhões de faces) → `rose-lite.glb` (16 mil).
-- Prop com esqueleto e sem clipe (o espectro do Vazio): use `skinned: true` no manifest de props para manter os ossos. Quem mexe nos ossos é o código (`characters/zarek/wraithRig.ts`).
+- Prop com esqueleto e sem clipe (o espectro do Vazio): use `skinned: true` no manifest de props para manter os ossos. Quem mexe nos ossos é o código (`characters/zarek/wraithBones.ts`).
+- Nuvens do céu: `scripts/blender/clouds.py` renderiza quatro nuvens volumétricas com o sol do jogo. `scripts/blender/clouds-sheet.py` junta as quatro em `public/textures/realm/clouds.webp` (dois por dois).
+- Chamas do inferno: `python scripts/blender/fire-sheet.py public/textures/realm/flames.webp` simula o fogo em 3D e monta os 32 quadros em ciclo (precisa de numpy, scipy e Pillow; leva uns 2 minutos). O simulador de fogo do Blender não funciona nesta instalação.
 - Gesto que o Meshy não tem: `scripts/blender/blown-kiss.py` faz o beijo da Encantadora a partir do `idle` dela. O braço direito vai por IK no antebraço (mão nos lábios, depois o braço abre para a frente), e a mão é dobrada à parte para o pulso não entortar. Os argumentos opcionais são `pole_angle`, `twist` (quanto a palma vira para cima), `lip_z` (altura dos lábios) e `bend` (dobra do pulso). O script tira as curvas dos ossos que não são do Mixamo (cabelo e roupa) e exporta tudo linear, porque o build junta clipes por partes. A saída vai para `enchantress/parts/kiss.glb`. No manifest, `kiss: ["kiss"]`; a intro é `["handbag-walk", "intro-kiss"]` (ela entra andando com a bolsa e termina no beijo do Meshy). Confira sempre o clipe inteiro numa folha de quadros, de frente e de lado, antes de usar.
 
 ## Kit de cenário (KayKit Medieval Hexagon, CC0)

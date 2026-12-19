@@ -1,8 +1,15 @@
 "use client";
 
-import { QuadraticBezierLine } from "@react-three/drei";
+import { Line } from "@react-three/drei";
 import { useMemo } from "react";
-import { BoxGeometry, CylinderGeometry, MeshStandardMaterial, type Object3D } from "three";
+import {
+  BoxGeometry,
+  CylinderGeometry,
+  MeshStandardMaterial,
+  QuadraticBezierCurve3,
+  Vector3,
+  type Object3D,
+} from "three";
 import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { Instances, type Placed } from "../shared/Instances";
 import type { BridgeSpan } from "./scatter";
@@ -16,7 +23,10 @@ const POST_LENGTH = 1.2;
 const bridgePostGeometry = new CylinderGeometry(0.07, 0.08, POST_LENGTH, 6);
 /** Pillars are posts stretched down to the stream bed, this much thicker. */
 const PILLAR_GIRTH = 1.7;
-const ropeMaterial = new MeshStandardMaterial({ color: "#7a6c58", roughness: 0.9 });
+const ROPE_COLOR = "#7a6c58";
+/** How far a rope hangs at its control point, and how many straight bits draw its curve. */
+const ROPE_SAG = 0.18;
+const ROPE_STEPS = 20;
 
 /** Wooden planks under the stones where the trail crosses the stream, on pillars, posts each side and a rope rail. */
 export function Bridges({
@@ -30,7 +40,8 @@ export function Bridges({
   const { planks, posts, ropes, stretch } = useMemo(() => {
     const planks: Placed[] = [];
     const posts: Placed[] = [];
-    const ropes: { from: Vec3; to: Vec3 }[] = [];
+    // Every rope in one list of separate segments (pairs of points): one draw for them all.
+    const ropes: Vector3[] = [];
     spans.forEach(({ from, to }, index) => {
       const [dx, dz] = [to[0] - from[0], to[2] - from[2]];
       const length = Math.hypot(dx, dz) || 1;
@@ -56,7 +67,7 @@ export function Bridges({
         const [a, b] = [offset(from), offset(to)];
         if (index === 0) posts.push({ x: a[0], y: DECK_TOP, z: a[2], size: 1, turn: 0, tilt: 0 });
         posts.push({ x: b[0], y: DECK_TOP, z: b[2], size: 1, turn: 0, tilt: 0 });
-        ropes.push({ from: [a[0], DECK_TOP + 0.5, a[2]], to: [b[0], DECK_TOP + 0.5, b[2]] });
+        ropes.push(...ropeSegments(a, b));
       }
     });
     // Drawn with the posts (one draw), each stretched from its foot to the deck.
@@ -78,16 +89,19 @@ export function Bridges({
     <group>
       <Instances geometry={plankGeometry} material={woodMaterial} items={planks} shadows />
       <Instances geometry={bridgePostGeometry} material={woodMaterial} items={posts} shape={stretch} shadows />
-      {ropes.map(({ from, to }, index) => (
-        <QuadraticBezierLine
-          key={index}
-          start={from}
-          end={to}
-          mid={[(from[0] + to[0]) / 2, from[1] - 0.18, (from[2] + to[2]) / 2]}
-          color={ropeMaterial.color}
-          lineWidth={2}
-        />
-      ))}
+      {ropes.length > 0 && <Line segments points={ropes} color={ROPE_COLOR} lineWidth={2} />}
     </group>
   );
+}
+
+/** The sagging rope between two posts' tops, as pairs of points. */
+function ropeSegments(a: Vec3, b: Vec3): Vector3[] {
+  const height = DECK_TOP + 0.5;
+  const curve = new QuadraticBezierCurve3(
+    new Vector3(a[0], height, a[2]),
+    new Vector3((a[0] + b[0]) / 2, height - ROPE_SAG, (a[2] + b[2]) / 2),
+    new Vector3(b[0], height, b[2]),
+  );
+  const points = curve.getPoints(ROPE_STEPS);
+  return points.slice(1).flatMap((point, index) => [points[index] ?? point, point]);
 }

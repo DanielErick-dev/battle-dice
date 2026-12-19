@@ -22,6 +22,8 @@ import { bodyPose, idleSeed } from "./bodyPose";
 import { Placeholder, TokenEffects } from "./TokenParts";
 import { figureFooting, figurePositions } from "./figureTrack";
 import { FigureJoints } from "./FigureJoints";
+import { FigureShadow } from "./FigureShadow";
+import { softRing } from "./ringGeometry";
 import { ndcToCss, tokenScreen, type ScreenPoint } from "./tokenScreen";
 import { createInertia, stepInertia } from "./inertia";
 import { actTraits, createTokenActs } from "./poseModel";
@@ -54,6 +56,7 @@ const LEVITATE_BOB = 0.12;
 /** Where a card flying at the figure lands: about its chest. */
 const CHEST_HEIGHT = FIGURE_HEIGHT * 0.55;
 const projected = new Vector3();
+const RING = softRing();
 
 /** A player's figure: follows its target tile by tile as one run, picks its clip and mounts TOKEN_EFFECTS around it. */
 
@@ -285,9 +288,15 @@ export function PlayerToken({
         <TokenEffects effects={TOKEN_EFFECTS.aura} token={token} />
       </group>
       <TokenEffects effects={TOKEN_EFFECTS.ground} token={token} />
-      <mesh ref={ring} rotation-x={-Math.PI / 2} position-y={0.02}>
-        <ringGeometry args={[0.62, 0.75, 48]} />
-        <meshBasicMaterial color={color} transparent opacity={isActive ? 0.9 : 0.35} toneMapped={false} />
+      <mesh ref={ring} geometry={RING} rotation-x={-Math.PI / 2} position-y={0.02}>
+        <meshBasicMaterial
+          color={color}
+          vertexColors
+          transparent
+          opacity={isActive ? 0.9 : 0.35}
+          depthWrite={false}
+          toneMapped={false}
+        />
       </mesh>
 
       <group ref={body}>
@@ -306,6 +315,7 @@ export function PlayerToken({
               {(figure) => (
                 <>
                   <FigureJoints id={player.id} figure={figure} />
+                  <FigureShadow figure={figure} />
                   {TOKEN_EFFECTS.figure.map((Effect, index) => (
                     <Suspense key={index} fallback={null}>
                       <Effect token={token} figure={figure} />

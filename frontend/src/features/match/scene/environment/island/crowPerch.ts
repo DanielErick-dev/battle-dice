@@ -2,7 +2,7 @@ import type { Group } from "three";
 import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { figurePositions } from "../../token/figureTrack";
 import { groundAt, trailNearest, type IslandShape } from "./terrain";
-import { bend, X, Y, type Joint } from "./rig";
+import { bend, X, Y, type Joint } from "@/features/shared/three/rig";
 
 /** One crow every this many trail points, sat this far off the road's middle. */
 const CROW_EVERY = 22;

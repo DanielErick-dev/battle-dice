@@ -1,5 +1,5 @@
 import { PROPS } from "@/features/characters/core/props";
-import { bend, joint, useRigged, Y, type Joint } from "./rig";
+import { bend, joint, useRigged, Y, type Joint } from "@/features/shared/three/rig";
 import type { Object3D } from "three";
 import { useMemo } from "react";
 

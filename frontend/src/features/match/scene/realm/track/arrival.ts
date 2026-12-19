@@ -17,7 +17,7 @@ export function tileArrival(presence: number, index: number, count: number): num
   return Math.min(1, Math.max(0, presence * (count + 1.5) - index));
 }
 
-/** The corridor walls' height share: they rise a little ahead of the tiles (never 0, see the scene README). */
-export function wallRise(presence: number): number {
+/** The land's height share: it rises a little ahead of the tiles (never 0, see the scene README). */
+export function landRise(presence: number): number {
   return Math.max(0.001, easeOutCubic(Math.min(1, presence * 1.2)));
 }

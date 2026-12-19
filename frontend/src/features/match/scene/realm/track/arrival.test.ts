@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { stepPresence, tileArrival, wallRise } from "./arrival";
+import { stepPresence, tileArrival, landRise } from "./arrival";
 
 describe("a realm track's arrival", () => {
   it("eases its presence in while open and out once closed, never overshooting", () => {
@@ -16,9 +16,9 @@ describe("a realm track's arrival", () => {
     expect(tileArrival(1, 5, 6)).toBe(1);
   });
 
-  it("raises the walls ahead of the tiles and never scales them to zero", () => {
-    expect(wallRise(0)).toBe(0.001);
-    expect(wallRise(1 / 1.2)).toBe(1);
-    expect(wallRise(0.4)).toBeGreaterThan(0.4);
+  it("raises the land ahead of the tiles and never scales them to zero", () => {
+    expect(landRise(0)).toBe(0.001);
+    expect(landRise(1 / 1.2)).toBe(1);
+    expect(landRise(0.4)).toBeGreaterThan(0.4);
   });
 });

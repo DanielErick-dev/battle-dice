@@ -13,7 +13,8 @@ import { FIGURE_HEIGHT } from "../core/figure";
 import { useDisposables } from "../shared/disposal";
 import { SURGE_SECONDS } from "./VoidSurge";
 import { wraithTrack } from "./wraithTrack";
-import { rigBone, turnInFigure, WRAITH_BONES, X, Y, Z, type RigBone } from "./wraithRig";
+import { rigBone, turnInFigure, X, Y, Z, type RigBone } from "@/features/shared/three/rig";
+import { WRAITH_BONES } from "./wraithBones";
 
 /** Seconds a wander leg lasts, and of each cycle the Void shows for (it only now and then comes out). */
 const WANDER_SECONDS = 6;

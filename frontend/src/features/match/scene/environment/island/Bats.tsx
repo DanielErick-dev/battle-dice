@@ -6,7 +6,7 @@ import { Vector3, type Group } from "three";
 import { PROPS } from "@/features/characters/core/props";
 import { seededRandom } from "@/game/domain/core/random";
 import type { IslandShape } from "./terrain";
-import { bend, joint, useRigged, X, Z } from "./rig";
+import { bend, joint, useRigged, X, Z } from "@/features/shared/three/rig";
 
 /** World size: a bat's wingspan (a figure is about 1.7). */
 const BAT_SPAN = 0.95;

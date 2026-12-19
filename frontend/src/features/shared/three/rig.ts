@@ -6,7 +6,7 @@ import { Box3, Quaternion, Vector3, type Bone, type Object3D } from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { boundLoosely } from "@/features/shared/three/looseBounds";
 
-// Rigged props bent in code (the island's fauna and the Leviathan): no clips, only bones turned each frame.
+// Rigged models with no clips (the island's fauna, the Leviathan, the Voidwraith): only bones turned each frame.
 
 export const X = new Vector3(1, 0, 0);
 export const Y = new Vector3(0, 1, 0);
@@ -36,6 +36,31 @@ export function bend(target: Joint | null, axis: Vector3, angle: number): void {
   if (!target) return;
   turn.setFromAxisAngle(axis, angle);
   target.bone.quaternion.copy(target.parentInverse).multiply(turn).multiply(target.parent).multiply(target.rest);
+}
+
+/** A bone with its rest turn, so each frame starts again from rest. */
+export interface RigBone {
+  bone: Bone;
+  rest: Quaternion;
+}
+
+export function rigBone(root: Object3D, name: string): RigBone | null {
+  const bone = root.getObjectByName(name) as Bone | undefined;
+  return bone ? { bone, rest: bone.quaternion.clone() } : null;
+}
+
+const scratch = { parent: new Quaternion(), figure: new Quaternion(), axis: new Vector3(), turn: new Quaternion() };
+
+/** Turns a bone by `angle` round an axis of the figure's own frame, on top of this frame's turns; parents first. */
+export function turnInFigure(figure: Object3D, { bone }: RigBone, axis: Vector3, angle: number): void {
+  if (angle === 0 || !bone.parent) return;
+  bone.parent.getWorldQuaternion(scratch.parent);
+  figure.getWorldQuaternion(scratch.figure);
+  // The figure's axis, seen from the parent's frame.
+  scratch.parent.invert().multiply(scratch.figure);
+  scratch.axis.copy(axis).applyQuaternion(scratch.parent).normalize();
+  scratch.turn.setFromAxisAngle(scratch.axis, angle);
+  bone.quaternion.premultiply(scratch.turn);
 }
 
 /** A clone of a rigged prop with its own skeleton, scaled so `measure` of its bounds comes to `size`. */
