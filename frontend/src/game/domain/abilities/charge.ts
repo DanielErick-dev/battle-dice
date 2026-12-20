@@ -17,6 +17,8 @@ const FACE_THEFT_CYCLE = 4;
 /** Bjorn's Untamed Fury comes back fast, but only charges once it has worn off. */
 const UNTAMED_CYCLE = 2;
 const ABYSSAL_DOMINION_CYCLE = 4;
+/** The Great Inversion turned out too strong at 5 (playtest 2026-12-20). */
+const INVERSION_CYCLE = 8;
 
 /** Own turns to charge each ability; a new ability doesn't compile until it has one. */
 const ABILITY_CYCLES: Readonly<Record<AbilityId, number>> = {
@@ -25,7 +27,7 @@ const ABILITY_CYCLES: Readonly<Record<AbilityId, number>> = {
   theVoid: VOID_CYCLE,
   fourElements: LONG_ABILITY_CYCLE,
   seraphielBlessing: ABILITY_CYCLE,
-  grandInversion: LONG_ABILITY_CYCLE,
+  grandInversion: INVERSION_CYCLE,
   cardGamble: ABILITY_CYCLE,
   levitation: LONG_ABILITY_CYCLE,
   dormantFury: LONG_ABILITY_CYCLE,

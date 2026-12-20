@@ -40,7 +40,7 @@ Como a raridade e o custo foram medidos: o Beijo é um encanto longo à distânc
 ## 6. Interações
 - Contra a Têmis armada, a Têmis julga primeiro (como sempre).
 - O Escudo de Amor só desvia ataques de quem **não** está encantado. Ataque de encantado já se perde sozinho, sem gastar o escudo.
-- O Escudo precisa de um encantado (que não seja o próprio atacante) para receber o golpe. Sem ninguém, o escudo continua armado e o ataque vai nela.
+- Se houver um encantado (que não seja o próprio atacante), ele recebe o golpe. Sem ninguém, o escudo **bloqueia** o ataque e se gasta (mudado no playtest de 20/12: antes ele ficava parado e o golpe passava, o que no 1×1 o tornava inútil).
 - No Baile e no Grande Baile, quem para perto dela não ganha mais encanto pela parada: o próprio Baile já renova.
 
 ## Visual, animação e voz

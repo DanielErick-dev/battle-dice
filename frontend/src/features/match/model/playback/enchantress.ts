@@ -84,7 +84,11 @@ export const enchantressSteps: StepHandlers<
         ...withPlayer(view, event.playerId, (her) => ({ enchantress: { ...her.enchantress, loveShield: null } })),
         effect: {
           ...playerTileEffect(view, event.playerId, "loveShieldStruck"),
-          love: { otherName: nameIn(view, event.redirectedTo), cardId: event.cardId, ability: event.ability },
+          love: {
+            otherName: event.redirectedTo ? nameIn(view, event.redirectedTo) : undefined,
+            cardId: event.cardId,
+            ability: event.ability,
+          },
         },
       }),
       durationMs: timings.noticeMs,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { abilityCycle, LONG_ABILITY_CYCLE } from "../../abilities/charge";
+import { abilityCycle } from "../../abilities/charge";
 import type { BoardDefinition } from "../../board/board";
 import type { GameState } from "../../core/state";
 import {
@@ -40,8 +40,8 @@ const withHand = (state: GameState, id: string, ...cardIds: Parameters<typeof ca
   withPlayer(state, id, { hand: cardIds.map((cardId) => card(cardId)), energy: 10 });
 
 describe("Great Alchemical Inversion", () => {
-  it(`charges in ${LONG_ABILITY_CYCLE} turns and lasts ${INVERSION_TURNS} of her rounds`, () => {
-    expect(abilityCycle("grandInversion")).toBe(LONG_ABILITY_CYCLE);
+  it(`charges in 8 turns and lasts ${INVERSION_TURNS} of her rounds`, () => {
+    expect(abilityCycle("grandInversion")).toBe(8);
     let state = inverted();
     expect(state.inversion?.owner).toBe("alchemist");
     for (let round = 0; round <= INVERSION_TURNS; round++) {
@@ -111,6 +111,24 @@ describe("Graveyard Condenser", () => {
     expect(playerOf(taken, "alchemist").hand.map((held) => held.uid)).toContain("mine");
     expect(playerOf(taken, "alchemist").alchemist.condensed).toBe(0);
     expect(taken.pendingRaid).toBeNull();
+  });
+
+  it("lets her refuse the pick, which still spends it", () => {
+    const start = withPlayers(duel(), {
+      alchemist: {
+        discard: [card("luckyCharm", "mine")],
+        graveyard: ["mine"],
+        alchemist: { condensed: CONDENSER_CARDS - 1, extraTurns: 0, recoveries: 0 },
+      },
+      rival: { hand: [card("healingHerb")], energy: 10 },
+    });
+    const { state } = play(onTurnOf(start, "rival"), "rival", "test:healingHerb");
+    const { state: after, events } = send(state, { type: "raidGraveyard", playerId: "alchemist", cardUids: [] });
+    expect(after.pendingRaid).toBeNull();
+    expect(playerOf(after, "alchemist").hand.map((held) => held.uid)).not.toContain("mine");
+    expect(playerOf(after, "alchemist").graveyard).toEqual(["mine"]);
+    expect(playerOf(after, "alchemist").alchemist.recoveries).toBe(1);
+    expect(eventsOfType(events, "graveyardRaided")[0]?.cards).toEqual([]);
   });
 
   it("only offers her own graveyard", () => {

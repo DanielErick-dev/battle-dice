@@ -9,7 +9,7 @@ import { throwOnPile } from "../../cards/decks";
 import { sameSpace } from "../../board/reach";
 import { distanceBetween } from "../themis/cards";
 import type { Board } from "../../board/types";
-import type { Player, PlayerId } from "../../core/state";
+import type { CardInstance, Player, PlayerId } from "../../core/state";
 import type { Charm, CharmCause } from "./types";
 
 /** Stopping this close to her, ahead or behind, charms. */
@@ -126,7 +126,7 @@ export function breakCharm(draft: Draft, playerId: PlayerId): void {
 /**
  * An attack aimed at `targetId` meets the Enchantress, if she is the target: a charmed attacker's is lost ("you can't
  * attack the one you love") and pays her; anyone else's goes through and charms them, unless her Love Shield turns it
- * onto one of her charmed. Returns who it strikes, or null when lost.
+ * onto one of her charmed, or stops it when there is none. Returns who it strikes, or null when lost.
  */
 export function answerLove(draft: Draft, attackerId: PlayerId, targetId: PlayerId, aim: LoveAim): PlayerId | null {
   const her = playerIn(draft, targetId);
@@ -137,23 +137,28 @@ export function answerLove(draft: Draft, attackerId: PlayerId, targetId: PlayerI
     return null;
   }
   charm(draft, her.id, attackerId, CHARM_ROUNDS, "aimed");
-  return shieldedBy(draft, her.id, attackerId, aim) ?? targetId;
+  const shield = playerIn(draft, her.id).enchantress.loveShield;
+  return shield ? springShield(draft, her.id, attackerId, shield, aim) : targetId;
 }
 
-/** Her Love Shield spent on the charmed leader (never the attacker): who the attack strikes instead. */
-function shieldedBy(draft: Draft, herId: PlayerId, attackerId: PlayerId, aim: LoveAim): PlayerId | null {
-  const shield = playerIn(draft, herId).enchantress.loveShield;
-  if (!shield) return null;
+/** Her Love Shield, spent: the attack strikes her charmed leader (never the attacker), or nobody when she has none. */
+function springShield(
+  draft: Draft,
+  herId: PlayerId,
+  attackerId: PlayerId,
+  shield: CardInstance,
+  aim: LoveAim,
+): PlayerId | null {
   const { board } = draft.state;
   const here = playerIn(draft, herId).position;
   const decoy = charmedBy(draft.players, herId)
     .filter((player) => player.id !== attackerId && sameSpace(board, player.position, here))
     .sort((a, b) => progressOf(board, b) - progressOf(board, a))[0];
-  if (!decoy) return null;
   updatePlayer(draft, herId, (player) => ({
     enchantress: { ...player.enchantress, loveShield: null },
     discard: throwOnPile(player.discard, [shield]),
   }));
-  draft.events.push({ type: "loveShieldStruck", playerId: herId, attackerId, redirectedTo: decoy.id, ...aim });
-  return decoy.id;
+  const redirectedTo = decoy?.id ?? null;
+  draft.events.push({ type: "loveShieldStruck", playerId: herId, attackerId, redirectedTo, ...aim });
+  return redirectedTo;
 }

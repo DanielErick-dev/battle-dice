@@ -162,6 +162,16 @@ describe("love: aiming at her", () => {
       },
     ]);
   });
+
+  it("her Love Shield stops the attack outright when no charmed one can take it", () => {
+    const shielded = withPlayer(trio(), "her", { enchantress: { loveShield: card("loveShield", "shield") } });
+    const { state, events } = play(blasting(shielded), "rival", "blast", { targetId: "her" });
+    expect(playerOf(state, "her").position).toBe(20);
+    expect(playerOf(state, "her").enchantress.loveShield).toBeNull();
+    expect(playerOf(state, "her").discard.some((pile) => pile.uid === "shield")).toBe(true);
+    expect(playerOf(state, "rival").charm?.by).toBe("her");
+    expect(eventsOfType(events, "loveShieldStruck")[0]?.redirectedTo).toBeNull();
+  });
 });
 
 describe("the Crimson Ball", () => {

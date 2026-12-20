@@ -384,7 +384,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 | 1 | Zarek, o Cavaleiro do Vazio | O Vazio | 4 |
 | 2 | Encantadora Carmesim | Baile Carmesim | 5 |
 | 3 | Bruxa Carmesim | Levitação Carmesim | 5 |
-| 4 | Alquimista Esmeralda | Grande Inversão Alquímica | 5 |
+| 4 | Alquimista Esmeralda | Grande Inversão Alquímica | 8 |
 | 5 | Monge Ancião | Fúria Adormecida | 5 |
 | 6 | Arqueira Élfica | Chuva de Flechas | 5 |
 | 7 | Coringa Carmesim | Aposta do Coringa | 3 |
@@ -492,14 +492,14 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 ### 4. Alquimista Esmeralda
 *Mestra da Grande Inversão*
 
-**Habilidade:** Grande Inversão Alquímica · **Carga:** 5
+**Habilidade:** Grande Inversão Alquímica · **Carga:** 8 (era 5; subiu no playtest de 20/12 porque ativava toda hora)
 
 **O que faz**
 1. Por **2 rodadas** (dela), o tabuleiro fica invertido.
 2. **Para os oponentes**, casas boas viram ruins: avançar N vira recuar N; jogar de novo vira perde a vez (1); casa de carta vira descartar 1 carta aleatória; portal do céu leva ao inferno; bênção vira maldição (energia e fonte drenam energia, as outras custam uma carta). As casas ruins continuam ruins.
 3. **Para ela**, casas ruins viram boas: armadilha que recua N vira avançar N (escondida: avança 5); perde a vez vira **tantas jogadas extras quanto perderia**, jogadas em seguida; maldição de descarte vira comprar 1 carta, a de drenar vira +2 de energia; portal do inferno leva ao céu. As casas boas continuam boas.
 
-**Passiva, Condensador de Cemitério:** conta toda carta que vai para qualquer cemitério (jogada, descartada, queimada; dela ou dos oponentes). A cada **4**, ela escolhe **1 carta do próprio cemitério** para voltar à mão. Cheio, o Condensador para de contar até ela pegar a carta: muitas cartas de uma vez (a Sobrecarga da Unidade Alva, por exemplo) dão só uma escolha. Se o cemitério dela estiver vazio, a escolha espera. Vale **3 vezes por partida**; depois o Condensador se esgota.
+**Passiva, Condensador de Cemitério:** conta toda carta que vai para qualquer cemitério (jogada, descartada, queimada; dela ou dos oponentes). A cada **4**, ela escolhe **1 carta do próprio cemitério** para voltar à mão. Cheio, o Condensador para de contar até ela pegar a carta: muitas cartas de uma vez (a Sobrecarga da Unidade Alva, por exemplo) dão só uma escolha. Se o cemitério dela estiver vazio, a escolha espera. Ela pode **recusar** a carta; a escolha conta do mesmo jeito. Vale **3 vezes por partida**; depois o Condensador se esgota.
 
 **Cemitério** = só as cartas que o jogador **jogou** (as descartadas por mão cheia, queimadas ou roubadas vão para o descarte, mas não para o cemitério). O Condensador e as cartas dela (Saqueador de Cemitério, Magnum Opus) só oferecem cartas jogadas. Quando o baralho acaba e o descarte é embaralhado de volta, o cemitério esvazia junto.
 

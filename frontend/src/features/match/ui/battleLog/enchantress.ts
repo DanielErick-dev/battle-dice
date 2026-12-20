@@ -43,7 +43,9 @@ export const enchantressLines: LogLines<
   loveShieldStruck: (event, { who, line }) =>
     line(
       event.playerId,
-      `🌹 Escudo de Amor! O ataque de ${who(event.attackerId)} acertou ${who(event.redirectedTo)} no lugar de ${who(event.playerId)}`,
+      event.redirectedTo
+        ? `🌹 Escudo de Amor! O ataque de ${who(event.attackerId)} acertou ${who(event.redirectedTo)} no lugar de ${who(event.playerId)}`
+        : `🌹 Escudo de Amor! O ataque de ${who(event.attackerId)} em ${who(event.playerId)} foi bloqueado`,
     ),
   crimsonBallDanced: (event, { who, line }) =>
     line(

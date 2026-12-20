@@ -46,7 +46,9 @@ export const alchemistLines: LogLines<
   graveyardRaided: (event, { who, line }) =>
     line(
       event.playerId,
-      `⚗️ ${who(event.playerId)} pegou do cemitério: ${event.cards.map(({ card }) => cardText(card.cardId, card.fused).name).join(", ")}`,
+      event.cards.length === 0
+        ? `⚗️ ${who(event.playerId)} recusou as cartas do cemitério`
+        : `⚗️ ${who(event.playerId)} pegou do cemitério: ${event.cards.map(({ card }) => cardText(card.cardId, card.fused).name).join(", ")}`,
     ),
   magnumOpus: (event, { who, line }) =>
     line(

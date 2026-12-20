@@ -73,9 +73,13 @@ export function raidPiles(players: readonly GraveyardOwner[], raid: PendingRaid)
   return { offered, picks: Math.min(raid.picks, offered.length) };
 }
 
-/** Moves the picked cards from their graveyards into her hand (a full hand asks for discards as usual). */
+/** Moves the picked cards from their graveyards into her hand (a full hand asks for discards as usual); none refuses. */
 export function raidGraveyard(draft: Draft, raid: PendingRaid, cardUids: readonly string[]): void {
   const { offered, picks } = raidPiles(draft.players, raid);
+  if (cardUids.length === 0) {
+    draft.events.push({ type: "graveyardRaided", playerId: raid.owner, cards: [] });
+    return;
+  }
   const found = cardUids.map((uid) => offered.find(({ card }) => card.uid === uid) ?? null);
   if (new Set(cardUids).size !== cardUids.length || cardUids.length !== picks || found.some((entry) => !entry)) {
     throw new GameRuleError("UNKNOWN_CARD");

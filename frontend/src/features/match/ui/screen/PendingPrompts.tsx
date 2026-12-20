@@ -53,6 +53,8 @@ export function PendingPrompts({ store, view, controls, nameOf }: PendingPrompts
           required
           confirmLabel="Trazer de volta"
           onPick={store.raidGraveyard}
+          onCancel={() => store.raidGraveyard([])}
+          cancelLabel="Recusar"
         />
       )}
       {view.pendingWard && wardingPlayer?.ability && controls.answers.ward && !view.isAnimating && (

@@ -44,6 +44,7 @@ export function PlayersPanel({ players, activePlayerId, viewerId, board, inversi
           const ready = isAbilityReady(player);
           // The Silent Verdict's charge is hers to know: a pinned seat gets 0 for it, so only her screen shows it.
           const secret = player.ability === "silentVerdict" && player.id !== viewerId;
+          const badges = playerBadges(player, inversion, activePlayerId);
 
           return (
             <li
@@ -63,15 +64,6 @@ export function PlayersPanel({ players, activePlayerId, viewerId, board, inversi
                 <span className="min-w-0 flex-1 truncate text-xs font-bold text-zinc-100" title={player.name}>
                   {player.name}
                 </span>
-                {playerBadges(player, inversion, activePlayerId).map((badge) => (
-                  <span
-                    key={badge.id}
-                    title={badge.title}
-                    className={cn("rounded-full px-1.5 text-[9px] font-bold uppercase", badge.tone)}
-                  >
-                    {badge.label}
-                  </span>
-                ))}
                 {track ? (
                   <span className={cn("text-[10px] font-bold whitespace-nowrap", REALM_TONES[track.realm])}>
                     {REALM_NAMES[track.realm]} {track.index + 1}/{trackLength}
@@ -82,6 +74,22 @@ export function PlayersPanel({ players, activePlayerId, viewerId, board, inversi
                   </span>
                 )}
               </div>
+              {badges.length > 0 && (
+                <div className="mt-1 flex flex-wrap gap-1 pl-3.5">
+                  {badges.map((badge) => (
+                    <span
+                      key={badge.id}
+                      title={badge.title}
+                      className={cn(
+                        "rounded-full px-1.5 text-[9px] leading-4 font-bold whitespace-nowrap uppercase",
+                        badge.tone,
+                      )}
+                    >
+                      {badge.label}
+                    </span>
+                  ))}
+                </div>
+              )}
               <div className="mt-1 flex items-center gap-2.5 pl-3.5">
                 <MiniEnergy energy={player.energy} />
                 <span

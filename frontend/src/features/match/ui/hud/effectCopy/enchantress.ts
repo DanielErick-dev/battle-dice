@@ -32,7 +32,8 @@ export const enchantressCopy = {
   loveShieldStruck: {
     title: "ESCUDO DE AMOR!",
     tone: ROSE,
-    subtitle: ({ love }, name) => `${love?.otherName ?? "Um encantado"} levou o golpe no lugar de ${name}`,
+    subtitle: ({ love }, name) =>
+      love?.otherName ? `${love.otherName} levou o golpe no lugar de ${name}` : `O ataque contra ${name} foi bloqueado`,
   },
   crimsonBall: {
     title: "BAILE CARMESIM!",

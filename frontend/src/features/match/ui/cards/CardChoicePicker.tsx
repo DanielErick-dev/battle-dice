@@ -54,6 +54,7 @@ interface CardChoicePickerProps {
   confirmLabel: string;
   onPick: (cardUids: string[]) => void;
   onCancel?: () => void;
+  cancelLabel?: string;
 }
 
 /** Picks up to `max` cards (exactly `max` when `required`): Resurrection's graveyard, Spectral Plunder's hand. */
@@ -67,6 +68,7 @@ export function CardChoicePicker({
   confirmLabel,
   onPick,
   onCancel,
+  cancelLabel = "Cancelar",
 }: CardChoicePickerProps) {
   const [picked, setPicked] = useState<string[]>([]);
   const colors = ACCENTS[accent];
@@ -129,7 +131,7 @@ export function CardChoicePicker({
               onClick={onCancel}
               className="rounded-lg px-4 py-2 text-xs font-bold tracking-wider text-zinc-300 uppercase transition hover:text-white"
             >
-              Cancelar
+              {cancelLabel}
             </button>
           )}
           <button

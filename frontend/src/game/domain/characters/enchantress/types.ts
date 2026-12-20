@@ -13,7 +13,7 @@ export interface Charm {
 
 /** Her own state on her Player; everyone else keeps NO_ENCHANTRESS. */
 export interface EnchantressState {
-  /** The Love Shield she set face down: the next attack aimed at her strikes one of her charmed instead. */
+  /** The Love Shield she set face down: the next attack aimed at her strikes one of her charmed instead, or nobody. */
   loveShield: CardInstance | null;
 }
 
@@ -46,12 +46,12 @@ export type EnchantressEvent =
     }
   /** The Love Shield set face down (only she sees it). */
   | { type: "loveShieldSet"; playerId: PlayerId }
-  /** Her Love Shield turned `attackerId`'s attack onto the charmed `redirectedTo`. */
+  /** Her Love Shield turned `attackerId`'s attack onto the charmed `redirectedTo`, or stopped it (null). */
   | {
       type: "loveShieldStruck";
       playerId: PlayerId;
       attackerId: PlayerId;
-      redirectedTo: PlayerId;
+      redirectedTo: PlayerId | null;
       cardId?: CardId;
       ability?: AbilityId;
     }
