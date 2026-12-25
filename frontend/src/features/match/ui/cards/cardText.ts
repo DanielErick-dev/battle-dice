@@ -75,6 +75,11 @@ const FUSED_TEXT: Readonly<Partial<Record<CardId, { name: string; description: s
 };
 
 /** The words on a card: its fused form's when it's fused. */
+/** A card named by an event, which may keep it secret (see projection.ts). */
+export function cardName(cardId: CardId): string {
+  return cardId in CARD_TEXT ? CARD_TEXT[cardId].name : "uma carta secreta";
+}
+
 export function cardText(cardId: CardId, fused = false): { name: string; description: string } {
   return (fused && FUSED_TEXT[cardId]) || CARD_TEXT[cardId];
 }

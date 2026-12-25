@@ -112,6 +112,12 @@ export function mainTileOf(board: Board, id: TileId, entry?: RealmEntry | null):
   return placement ? (entry?.portal ?? placement.portal) : id;
 }
 
+/** How far along the race a tile is. A rift's id comes after the whole path: it's half a step past the tile it opened after. */
+export function pathReached(board: Board, id: TileId, entry?: RealmEntry | null): number {
+  const { rift } = getTile(board, id);
+  return rift ? pathReached(board, rift.after, entry) + 0.5 : mainTileOf(board, id, entry);
+}
+
 /** Off a track's last tile, the exit of the portal the player came by. */
 export function nextTile(board: Board, id: TileId, entry?: RealmEntry | null): TileId | null {
   const tile = getTile(board, id);

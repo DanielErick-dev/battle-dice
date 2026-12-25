@@ -22,6 +22,12 @@ export function isOutOfSight(player: Player): boolean {
   return player.warden.shadow > 0 && player.warden.clone === null;
 }
 
+/** As the others see him: standing where his decoy is. */
+export function asSeen(player: Player): Player {
+  const { clone } = player.warden;
+  return clone === null ? player : { ...player, position: clone, realmEntry: null };
+}
+
 export function patchWarden(draft: Draft, playerId: PlayerId, patch: (warden: WardenState) => Partial<WardenState>) {
   updatePlayer(draft, playerId, (player) => ({ warden: { ...player.warden, ...patch(player.warden) } }));
 }

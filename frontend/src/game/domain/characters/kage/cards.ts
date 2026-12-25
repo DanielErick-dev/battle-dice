@@ -1,6 +1,6 @@
 import { rivalsOf } from "../../core/teams";
 import { chargeAbility } from "../../abilities/charge";
-import { getTile, mainTileOf } from "../../board/board";
+import { getTile, pathReached } from "../../board/board";
 import { pushPath, walkPath } from "../../board/paths";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { groundSpellsSpare, inSusanoo, isUntouchable } from "../../core/playerStatus";
@@ -134,7 +134,7 @@ export function eternalEclipse(draft: Draft, playerId: PlayerId): void {
     kindle(draft, playerId, tiles);
   }
 
-  const progress = (player: Player) => mainTileOf(board, player.position, player.realmEntry);
+  const progress = (player: Player) => pathReached(board, player.position, player.realmEntry);
   const leaders = [...opponents].sort((a, b) => progress(b) - progress(a)).slice(0, ECLIPSE_HYPNOSIS);
   for (const leader of leaders) {
     const struck = answerLove(draft, playerId, leader.id, { cardId: "eternalEclipse" });

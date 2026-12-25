@@ -1,7 +1,7 @@
 import { isCovered, type CoverTable } from "../../cards/blocker";
 import { isRival, rivalsOf } from "../../core/teams";
 import { announceReady, chargeInDraft } from "../../abilities/charge";
-import { getTile, mainTileOf } from "../../board/board";
+import { getTile, pathReached } from "../../board/board";
 import { grantBlessing, TIMED_BLESSINGS } from "../../board/blessings";
 import { applyCurse } from "../../board/harm";
 import { resolveLanding } from "../../board/landing";
@@ -91,7 +91,7 @@ export function graceFlight(draft: Draft, playerId: PlayerId): void {
 /** The nearest celestial portal ahead of him on the main path, passing by the covered ones; null when there is none. */
 export function firmamentPortal(table: CoverTable, player: Player): TileId | null {
   const { board } = table;
-  const from = mainTileOf(board, player.position, player.realmEntry);
+  const from = pathReached(board, player.position, player.realmEntry);
   const portal = board.tiles.find(
     (tile) =>
       tile.id > from &&

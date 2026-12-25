@@ -48,5 +48,6 @@ export function cardTable(view: MatchView, board: Board): CardTable {
     players: view.players,
     elementals: view.elementals,
     floodedTiles: view.floodedTiles,
+    bonusTurn: view.bonusTurn,
   };
 }

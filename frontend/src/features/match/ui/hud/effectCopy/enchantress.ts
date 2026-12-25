@@ -1,5 +1,5 @@
 import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
-import { CARD_TEXT } from "../../cards/cardText";
+import { cardName } from "../../cards/cardText";
 import type { CopyEntries } from "./types";
 
 const ROSE = "text-rose-400";
@@ -22,7 +22,7 @@ export const enchantressCopy = {
     tone: ROSE,
     subtitle: ({ love, count = 0 }, name) => {
       const thrown = love?.cardId
-        ? CARD_TEXT[love.cardId].name
+        ? cardName(love.cardId)
         : love?.ability
           ? ABILITY_TEXT[love.ability].name
           : "O ataque";

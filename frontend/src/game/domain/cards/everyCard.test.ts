@@ -1271,6 +1271,19 @@ const DEFECTS: Readonly<Record<string, () => void>> = {
     expect(me(plays("shootingStar", { foe: hidden }).state).position).toBe(9);
   },
   "enchantedKiss can't reach another realm": () => refuses("enchantedKiss", { foe: { position: HELL + 3 } }, AIMED),
+  "scarletFever is spent on the Hollow Clone": () => {
+    const hidden = { position: 40, ...ofMine("faceTheft", "warden", { clone: 30 }) };
+    const { state } = plays("scarletFever", { foe: hidden, other: { position: 2 } });
+    expect(foe(state).warden.clone).toBeNull();
+    expect(foe(state).burning).toBe(0);
+    expect(state.scarletFlames).toEqual([]);
+  },
+  "scarletFever can't find a Warden out of sight": () =>
+    refuses("scarletFever", {
+      foe: { position: 40, ...ofMine("faceTheft", "warden", { shadow: 2 }) },
+      other: { team: 0 },
+      me: { team: 0 },
+    }),
   "goldenHourglass is refused with an extra turn already won": () =>
     refuses("goldenHourglass", { table: () => ({ bonusTurn: true }) }),
   "graveyardRaider is refused with every graveyard empty": () => refuses("graveyardRaider", {}),

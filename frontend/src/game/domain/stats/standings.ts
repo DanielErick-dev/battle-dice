@@ -1,5 +1,5 @@
-import { getTile, mainTileOf } from "../board/board";
-import type { Board, RealmEntry, TileId } from "../board/types";
+import { pathReached } from "../board/board";
+import type { Board } from "../board/types";
 import { sameSide } from "../core/teams";
 import type { PlayerId } from "../core/ids";
 import type { Player } from "../core/state";
@@ -36,10 +36,4 @@ export function standingsOf(board: Board, players: readonly Runner[], winnerId: 
 /** Teams (or lone players) that got further than `side`. */
 function teamsAhead(sides: readonly { id: PlayerId; team: number | null; side: number }[], side: number): number {
   return new Set(sides.filter((other) => other.side > side).map(({ id, team }) => team ?? id)).size;
-}
-
-/** A rift's id comes after the whole path, so it counts as half a step past the tile it opened after. */
-function pathReached(board: Board, position: TileId, entry: RealmEntry | null): number {
-  const { rift } = getTile(board, position);
-  return rift ? pathReached(board, rift.after, entry) + 0.5 : mainTileOf(board, position, entry);
 }

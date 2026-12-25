@@ -1,5 +1,5 @@
 import { isUnseen } from "@/game/domain/characters/warden/shadow";
-import { placesHidden } from "@/game/domain/core/projection";
+import { placesHidden, veilName } from "@/game/domain/core/projection";
 import { CARD_CATALOG, type CardId } from "@/game/domain/cards/catalog";
 import { hiddenCard } from "@/game/domain/core/hidden";
 import type { PlayerId } from "@/game/domain/types";
@@ -49,12 +49,36 @@ function maskSecretCards(view: MatchView, seer: PlayerId | null): MatchView {
   const { cast } = view.fx;
   const castHidden = cast !== null && secret(cast);
   const logged = view.log.filter(({ event }) => !(event.type === "cardPlayed" && secret(event)));
-  if (!castHidden && logged.length === view.log.length) return view;
+  const named = logged.map((entry) => {
+    const { event } = entry;
+    if (event.type !== "loveRefused" && event.type !== "bluffCalled" && event.type !== "cardBlocked") return entry;
+    const veiled = sharesSecrets(view.players, seer, event.playerId) ? event : veilName(event);
+    return veiled === event ? entry : { ...entry, event: veiled };
+  });
+  const effect = veilEffect(view, seer);
+  const sameLog = logged.length === view.log.length && named.every((entry, index) => entry === logged[index]);
+  if (!castHidden && sameLog && effect === view.effect) return view;
   return {
     ...view,
     fx: castHidden ? { ...view.fx, cast: { ...cast, card: hiddenCard(0), targetId: null } } : view.fx,
-    log: logged,
+    log: sameLog ? view.log : named,
+    effect,
   };
+}
+
+/** The banner of an attack lost or judged names no secret card either, but to whoever threw it. */
+function veilEffect({ effect, players }: MatchView, seer: PlayerId | null): MatchView["effect"] {
+  if (!effect) return effect;
+  const seerName = players.find(({ id }) => id === seer)?.name;
+  if (effect.love?.cardId && (seerName === undefined || effect.love.otherName !== seerName)) {
+    const love = veilName(effect.love);
+    return love === effect.love ? effect : { ...effect, love };
+  }
+  if (effect.verdict?.cardId && !sharesSecrets(players, seer, effect.playerId)) {
+    const verdict = veilName(effect.verdict);
+    return verdict === effect.verdict ? effect : { ...effect, verdict };
+  }
+  return effect;
 }
 
 function maskWarden(view: MatchView, seer: PlayerId | null): MatchView {

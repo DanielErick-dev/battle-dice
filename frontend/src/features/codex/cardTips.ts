@@ -53,7 +53,7 @@ export const CARD_TIPS: Readonly<Record<CardId, readonly string[]>> = {
     "Quanto mais longe está quem vai logo à sua frente, mais ela rende.",
     "A casa onde você cai age: olhe se não é uma armadilha.",
   ],
-  answeredPrayer: ["Jogue com espaço na mão: a relíquia chega na hora e pode ser usada no mesmo turno."],
+  answeredPrayer: ["Jogue com espaço na mão: a relíquia chega na hora, pronta para o seu próximo turno."],
   goldenHourglass: ["Combine com uma carta de dado no segundo turno para disparar na frente."],
   abyssCall: [
     "O alvo volta para onde estava: serve para atrasar, não para empurrar.",

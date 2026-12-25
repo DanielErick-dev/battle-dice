@@ -5,7 +5,7 @@ import type { CardId } from "../../cards/catalog";
 import { gainEnergy } from "../../core/energy";
 import { aimWard } from "../../core/playerStatus";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
-import { mainTileOf } from "../../board/board";
+import { pathReached } from "../../board/board";
 import { throwOnPile } from "../../cards/decks";
 import { sameSpace } from "../../board/reach";
 import { distanceBetween } from "../themis/cards";
@@ -36,7 +36,7 @@ export function charmedBy(players: readonly Player[], playerId: PlayerId): Playe
 
 /** How far along the race, for picking the leader among her charmed. */
 export function progressOf(board: Board, player: Player): number {
-  return mainTileOf(board, player.position, player.realmEntry);
+  return pathReached(board, player.position, player.realmEntry);
 }
 
 /**

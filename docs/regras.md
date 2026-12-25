@@ -96,11 +96,12 @@ Energia paga as cartas. Também vem de casas de energia (+2), da Fonte de Luz (+
 | Ciclo | Habilidades |
 |---|---|
 | **2** | Fúria Indomável (só carrega depois que acaba) |
-| **3** | Bênção do Serafim, Transmutação, Aposta do Coringa |
+| **3** | Bênção do Serafim, Aposta do Coringa |
 | **4** | O Vazio (mais +1 por armadilha disparada, destruída ou presa), Veredito Silencioso (reativo, carga secreta), Roubo de Face, Domínio Abissal |
 | **5** | Levitação Carmesim, Fúria Adormecida, Chuva de Flechas, Ressurreição, Contrato Envenenado, Florescimento Feérico, Zona de Incêndio, Pulso Eletromagnético, Domínio dos 4 Elementos, Baile Carmesim (mais +1 por rolagem de encantado) |
 | **6** | Despertar Ocular |
 | **7** | Arrastar ao Inferno, Engrenagem do Tempo |
+| **8** | Grande Inversão |
 
 > no código: `abilities/charge.ts` (ciclos), `abilities/basic.ts`, `core/turn.ts` (fim da vez), `handlers/turnCommands.ts` (rolagem), `core/energy.ts` (energia)
 
@@ -214,7 +215,6 @@ As 18 casas alternam as **quatro bênçãos** e as **três relíquias** (ver [Re
 | Bênção | Efeito |
 |---|---|
 | **Asas Celestiais** | **+2** casas em cada rolagem |
-| **Convergência** | Passiva do Tenzai (4 elementos) | 2 rodadas, contando a atual | O mesmo que o Indomável | Bênçãos continuam valendo |
 | **Auréola Sagrada** | Armadilhas (escondidas também) e maldições não te atingem. "Perde a vez" ainda atinge. |
 | **Inspiração Divina** | A habilidade carrega em dobro (+2 por vez) |
 | **Fonte de Luz** | **+1** de energia no começo de cada vez sua |
@@ -393,6 +393,7 @@ Só as cartas dessa tabela fundem. O baralho tem 3 cópias de Passo do Vento, Er
 | **Égide Celestial** | Relíquia | 3 rodadas (9 fundida) | O mesmo que a Armadura Espectral (ela vem junto) | O mesmo |
 | **Susanoo** | Despertar Ocular da Kage Rubra | 3 rodadas | Tudo o que a Armadura bloqueia, **mais** armadilhas, maldições e perde a vez do tabuleiro. Ninguém para na casa dela. | A **armadilha escondida** e o **fogo negro** de outra pessoa (atacam por dentro) |
 | **Indomável** | Habilidade do Bjorn | 3 rodadas | Tudo o que a Armadura bloqueia, **mais** armadilhas (escondidas também), maldições e perde a vez. Desfaz o tempo invertido. | Bênçãos continuam valendo (é bom) |
+| **Convergência** | Passiva do Tenzai (4 elementos) | 2 rodadas, contando a atual | O mesmo que o Indomável | Bênçãos continuam valendo |
 | **Auréola Sagrada** | Bênção do céu | 3 rodadas | Armadilhas (escondidas também) e maldições | Perde a vez, nada mirado |
 | **Levitação** | Habilidade da Bruxa | 2 vezes | O efeito de **qualquer** casa onde ela para, inclusive as boas | Aparições, atropelo, empurrões, cartas miradas |
 | **Anjo Caído no inferno** | Passiva | Sempre | Maldições, armadilhas e perde a vez **do inferno** | Fora do inferno, nada |

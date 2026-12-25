@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createBoard, type BoardDefinition } from "../board/board";
+import { createBoard, linkRift, type BoardDefinition } from "../board/board";
+import { openRift } from "../characters/zarek/rifts";
 import { MAX_ENERGY } from "../core/energy";
 import { at } from "../core/invariant";
 import type { CardId } from "./catalog";
@@ -107,5 +108,20 @@ describe("cards opened by level", () => {
     const { players } = createGame(BOARD, [seat("new", 1), seat("old", 20)], { seed: 7 });
     const has = (player: Player) => [...player.deck, ...player.hand].some(({ cardId }) => cardId === "goldenHourglass");
     expect(players.map(has)).toEqual([false, true]);
+  });
+});
+
+describe("Shooting Star by a rift", () => {
+  const { board } = newGame(BOARD, { me: null, rival: null });
+  const rift = openRift(board, 26, "rival", { kind: "skipTurn" }, false);
+  const by = (position: number, rival: number) =>
+    play({ ...holding("shootingStar", { position }, { position: rival }), board: linkRift(board, rift) }, "me", "it");
+
+  it("reaches whoever stands on one", () => {
+    expect(hasEvent(by(24, rift.id).events, "cardTeleported")).toBe(true);
+  });
+
+  it("takes off from one", () => {
+    expect(mine(by(rift.id, 28).state).position).toBe(28);
   });
 });

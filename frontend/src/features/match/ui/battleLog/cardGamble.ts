@@ -1,5 +1,5 @@
 import { BLUFF_BACK, COIN_BACK } from "@/game/domain/characters/jester/cards";
-import { cardText } from "../cards/cardText";
+import { cardName, cardText } from "../cards/cardText";
 import { plural, type LogLines } from "./lines";
 
 /** The Jester. */
@@ -30,7 +30,7 @@ export const cardGambleLines: LogLines<
         : penalty === "energy"
           ? `perde ${lost} de energia`
           : `recua ${BLUFF_BACK} casas`;
-    return line(playerId, `${cardText(cardId).name} de ${who(playerId)} era um blefe de ${who(by)}: ${price}`);
+    return line(playerId, `${cardName(cardId)} de ${who(playerId)} era um blefe de ${who(by)}: ${price}`);
   },
   rouletteSpun: ({ playerId, colour, won }, { who, line }) =>
     line(

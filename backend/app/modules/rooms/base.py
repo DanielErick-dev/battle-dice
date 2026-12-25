@@ -1,5 +1,6 @@
 """What the online lobby and the party table share: finding, saving, dealing and showing a room."""
 
+import asyncio
 import secrets
 import uuid
 from dataclasses import dataclass
@@ -108,7 +109,10 @@ class RoomBase:
         """The levels that open cards: each player's own, or the host's for bots and the TV's seats."""
         ids = {seat.user_id or room.host_id for seat in seats}
         rows = await self.session.execute(select(User.id, User.organizador_id).where(User.id.in_(ids)))
-        levels = {user_id: await self.organizador.level(account) for user_id, account in rows.all()}
+        accounts = {user_id: account for user_id, account in rows.all()}
+        # All at once: the room is locked meanwhile, and a silent Organizador takes seconds to give up on.
+        found = await asyncio.gather(*(self.organizador.level(account) for account in accounts.values()))
+        levels = dict(zip(accounts, found, strict=True))
         return [levels[seat.user_id or room.host_id] for seat in seats]
 
     async def _find(self, code: str, *, lock: bool = False) -> Room | None:

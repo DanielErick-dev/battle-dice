@@ -13,12 +13,13 @@ import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { pushPath } from "../../board/paths";
 import { randomItem, shuffle } from "../../core/random";
 import { DICE_SIDES, type DiceRoller } from "../../core/dice";
-import { mainTileOf } from "../../board/board";
 import { TIMED_BLESSINGS } from "../../board/blessings";
 import { alchemyAimBlocker } from "../alchemist/cards";
 import { JUDGMENT_PICKS } from "../seraphiel/cards";
 import { exchangeSource } from "../tenzai/cards";
 import { ELEMENTS } from "../tenzai/types";
+import { leadingOpponent } from "../akane/cards";
+import { aimedAtClone } from "../warden/shadow";
 import { advance, moveOther } from "../themis/cards";
 import { answerLove } from "../enchantress/charm";
 import { breakScroll, poisonCards } from "./contract";
@@ -33,7 +34,7 @@ import {
   tallyCard,
   validClauses,
 } from "./prophecy";
-import type { CardInstance, Player, PlayerId } from "../../core/state";
+import type { CardInstance, PlayerId } from "../../core/state";
 import type { Clause } from "./types";
 
 /** Self-Flagellation Ink: steps back, and the ink and charge it bleeds. */
@@ -169,9 +170,8 @@ export function finalGrimoire(draft: Draft, playerId: PlayerId, clauses: readonl
 
   updatePlayer(draft, playerId, () => ({ scribe: { ink: INK_MAX } }));
   draft.events.push({ type: "inkGained", playerId, ink: INK_MAX });
-  const { board } = draft.state;
-  const progress = (player: Player) => mainTileOf(board, player.position, player.realmEntry);
-  const leader = [...rivalsOf(draft.players, playerId)].sort((a, b) => progress(b) - progress(a))[0];
+  const leader = leadingOpponent({ board: draft.state.board, players: draft.players }, playerId);
+  if (aimedAtClone(draft, playerId, leader?.id)) return;
   const struck = leader ? answerLove(draft, playerId, leader.id, { cardId: "livingGrimoire" }) : null;
   if (struck !== null) prophesy(draft, playerId, struck, picked);
 }

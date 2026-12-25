@@ -1,6 +1,6 @@
 import { MARKS_TO_JUDGE } from "@/game/domain/characters/themis/verdict";
 import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
-import { CARD_TEXT } from "../../cards/cardText";
+import { cardName } from "../../cards/cardText";
 import type { CopyEntries } from "./types";
 
 /** Themis's verdicts, marks and decrees. */
@@ -10,7 +10,7 @@ export const themisCopy = {
     tone: "text-amber-300",
     subtitle: ({ verdict }, name) => {
       const thrown = verdict?.cardId
-        ? CARD_TEXT[verdict.cardId].name
+        ? cardName(verdict.cardId)
         : verdict?.ability
           ? ABILITY_TEXT[verdict.ability].name
           : "o ataque";

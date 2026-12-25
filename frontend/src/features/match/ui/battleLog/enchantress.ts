@@ -1,4 +1,4 @@
-import { CARD_TEXT } from "../cards/cardText";
+import { cardName } from "../cards/cardText";
 import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
 import { plural, type LogLines } from "./lines";
 
@@ -30,7 +30,7 @@ export const enchantressLines: LogLines<
   charmFed: () => null,
   loveRefused: (event, { who, line }) => {
     const thrown = event.cardId
-      ? CARD_TEXT[event.cardId].name
+      ? cardName(event.cardId)
       : event.ability
         ? ABILITY_TEXT[event.ability].name
         : "o ataque";

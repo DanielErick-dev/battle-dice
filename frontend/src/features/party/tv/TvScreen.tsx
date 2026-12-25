@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { hostPartyOnChannel } from "@/game/application/party";
 import { createGame } from "@/game/domain/core/engine";
+import { preferences } from "@/features/settings/preferences";
 import { rosterOf, type CharacterId } from "@/features/characters";
 import { preloadCharacterModel } from "@/features/characters/core/CharacterModel";
 import { preloadChairs } from "@/features/characters/accessories/chairs";
@@ -56,7 +57,10 @@ export function TvScreen({
   lanOrigin = null,
 }: TvScreenProps) {
   const preset = boardPresetFor(boardId);
-  const [roster] = useState(() => rosterOf(characters, teamSize));
+  const [roster] = useState(() =>
+    // One device, one level: its owner's opens the cards of the whole table.
+    rosterOf(characters, teamSize).map((entry) => ({ ...entry, level: preferences.level.get() })),
+  );
   const [room] = useState(() => {
     if (HAS_SERVER) {
       return new ServerPartyRoom(serverTable({ code, boardId, mapId, characters, bots, teamSize, chargedAbilities }));

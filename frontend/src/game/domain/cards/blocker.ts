@@ -5,7 +5,7 @@ import { starTarget } from "./rewards";
 import { MAX_ENERGY } from "../core/energy";
 import { isAbilityReady } from "../abilities/charge";
 import type { GameErrorCode } from "../core/errors";
-import { mainTileOf } from "../board/board";
+import { pathReached } from "../board/board";
 import { isFrozen } from "../characters/fairy/winter";
 import { exclusiveBlocker, type HarmTable } from "./exclusive";
 import { isBlackedOut } from "../characters/alva/systems";
@@ -59,7 +59,7 @@ export function isCovered(table: CoverTable, tile: TileId): boolean {
 /** First main-path portal strictly ahead (from a track: ahead of the portal of `entry`), passing by the covered ones. */
 export function nextPortalAhead(table: CoverTable, position: TileId, entry?: RealmEntry | null): TileId | null {
   const { board } = table;
-  const from = mainTileOf(board, position, entry);
+  const from = pathReached(board, position, entry);
   const portal = board.tiles.find(
     (tile) =>
       tile.id > from && tile.id <= board.finishTile && tile.effect.kind === "portal" && !isCovered(table, tile.id),

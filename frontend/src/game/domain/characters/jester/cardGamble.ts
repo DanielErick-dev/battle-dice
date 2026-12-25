@@ -230,11 +230,17 @@ function isEpic(card: CardInstance): boolean {
   return rarityLevel(card.cardId) >= RARITY_LEVEL.epic;
 }
 
-/** Alone on the board, so no opponent-targeting epics; they join the deck for good. */
+/** Alone on the board, so none that needs an opponent or a teammate, nor one behind a level; they join the deck for good. */
 function conjureEpics(draft: Draft, playerId: PlayerId): void {
   const pool = Object.values(CARD_CATALOG).filter(
     (definition) =>
-      definition.rarity === "epic" && !definition.relic && !definition.exclusive && !definition.targetsOpponent,
+      definition.rarity === "epic" &&
+      !definition.relic &&
+      !definition.exclusive &&
+      !definition.targetsOpponent &&
+      !definition.needsOpponent &&
+      !definition.needsAlly &&
+      definition.unlockLevel === undefined,
   );
   for (let index = 0; index < CARD_GAMBLE_EPICS && pool.length > 0; index++) {
     const card: CardInstance = {

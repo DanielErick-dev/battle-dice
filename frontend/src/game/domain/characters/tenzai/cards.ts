@@ -1,7 +1,7 @@
 import { rivalsOf } from "../../core/teams";
-import { mainTileOf } from "../../board/board";
+import { pathReached } from "../../board/board";
 import { sameSpace } from "../../board/reach";
-import { isOutOfSight } from "../warden/shadow";
+import { aimedAtClone, asSeen, isOutOfSight } from "../warden/shadow";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { GameRuleError } from "../../core/errors";
 import { aimWard, isUntouchable } from "../../core/playerStatus";
@@ -50,9 +50,10 @@ export function exchangeSource(elementals: Elementals, playerId: PlayerId, into:
 export function lashTarget(board: Board, players: readonly Player[], playerId: PlayerId): Player | null {
   const self = players.find((player) => player.id === playerId);
   if (!self) return null;
-  const progress = (player: Player) => mainTileOf(board, player.position, player.realmEntry);
+  const progress = (player: Player) => pathReached(board, player.position, player.realmEntry);
   return (
     rivalsOf(players, playerId)
+      .map(asSeen)
       .filter(
         (other) =>
           !isUntouchable(other) &&
@@ -187,6 +188,7 @@ function raiseAheadOfLeader(draft: Draft, playerId: PlayerId, hp: number): void 
 
 /** Who a card of his that finds its own target strikes: Themis undoes it, love loses or turns it, a ward stops it. */
 function aimCard(draft: Draft, playerId: PlayerId, target: Player, cardId: CardId): Player | null {
+  if (aimedAtClone(draft, playerId, target.id)) return null;
   if (judgeAim(draft, playerId, target.id, { cardId })) return null;
   const struck = answerLove(draft, playerId, target.id, { cardId });
   if (struck === null) return null;

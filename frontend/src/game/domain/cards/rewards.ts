@@ -3,8 +3,9 @@ import { DIVINE_CARDS } from "./catalog";
 import { giveCard } from "./hand";
 import { MAX_ENERGY } from "../core/energy";
 import { getTile, nextTile } from "../board/board";
+import { walkPath } from "../board/paths";
 import { resolveLanding } from "../board/landing";
-import { isOutOfSight } from "../characters/warden/shadow";
+import { asSeen, isOutOfSight } from "../characters/warden/shadow";
 import { moveTo, playerIn, updatePlayer, type Draft } from "../core/draft";
 import { rivalsOf } from "../core/teams";
 import type { Board, TileId } from "../board/types";
@@ -38,13 +39,11 @@ export function starTarget(
   { board, players }: { board: Board; players: readonly Player[] },
   me: Player,
 ): TileId | null {
-  const onPath = (tile: TileId) => getTile(board, tile).role !== "track" && tile <= board.finishTile;
-  if (!onPath(me.position)) return null;
-  const ahead = rivalsOf(players, me.id)
+  if (getTile(board, me.position).track) return null;
+  const seen = rivalsOf(players, me.id)
     .filter((rival) => !isOutOfSight(rival))
-    .map((rival) => rival.warden.clone ?? rival.position)
-    .filter((tile) => onPath(tile) && tile > me.position && tile <= me.position + STAR_REACH);
-  return ahead.length === 0 ? null : Math.min(...ahead);
+    .map((rival) => asSeen(rival).position);
+  return walkPath(board, me.position, STAR_REACH).find((tile) => seen.includes(tile)) ?? null;
 }
 
 /** Down onto the tile of the rival just ahead, which acts as on anyone stopping there. */

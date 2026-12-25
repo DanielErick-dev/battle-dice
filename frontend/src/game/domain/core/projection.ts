@@ -1,7 +1,7 @@
 import { HIDDEN, hideCards, hiddenCard } from "./hidden";
 import type { VoidItem } from "../characters/zarek/types";
 import { spiesOn } from "../characters/alva/systems";
-import { CARD_CATALOG } from "../cards/catalog";
+import { CARD_CATALOG, type CardId } from "../cards/catalog";
 import { NO_ENCHANTRESS } from "../characters/enchantress/types";
 import { isUnseen } from "../characters/warden/shadow";
 import { sharesSecrets } from "./teams";
@@ -117,7 +117,6 @@ function hideSeal(item: VoidItem): VoidItem {
   return item.kind === "seal" ? { ...item, seal: HIDDEN } : item;
 }
 
-/** Walks that would give an unseen Warden away. */
 /** True when `event` would place one of `hidden` on the board: it names them and carries a tile, path or tiles. */
 export function placesHidden(event: GameEvent, hidden: ReadonlySet<PlayerId>): boolean {
   // His decoy's walk and its bursting happen where everyone already sees it.
@@ -144,6 +143,12 @@ export function projectEvents(events: readonly GameEvent[], viewerId: ViewerId, 
     .flatMap((event) => projectEvent(dropBluffs(event), viewerId, shared));
 }
 
+/** Names no card meant to stay secret (see CardDefinition.secret). */
+export function veilName<T extends { cardId?: string | null }>(event: T): T {
+  const secret = event.cardId ? CARD_CATALOG[event.cardId as CardId]?.secret : false;
+  return secret ? { ...event, cardId: hiddenCard(0).cardId } : event;
+}
+
 /** `shared` says whose secrets the viewer is in on: their own and their team's. */
 function projectEvent(event: GameEvent, viewerId: ViewerId, shared: (owner: PlayerId) => boolean): GameEvent[] {
   switch (event.type) {
@@ -167,11 +172,14 @@ function projectEvent(event: GameEvent, viewerId: ViewerId, shared: (owner: Play
           : event,
       ];
     case "cardBlocked":
-      return [
-        CARD_CATALOG[event.cardId].secret && !shared(event.playerId)
-          ? { ...event, cardId: hiddenCard(0).cardId }
-          : event,
-      ];
+    case "loveRefused":
+    case "bluffCalled":
+      return [shared(event.playerId) ? event : veilName(event)];
+    case "loveShieldStruck":
+    case "verdictPassed":
+      return [shared(event.attackerId) ? event : veilName(event)];
+    case "handSpasm":
+      return [shared(event.targetId) ? event : veilName(event)];
     case "breezeArmed":
     case "breezeFaded":
     case "spectersSummoned":

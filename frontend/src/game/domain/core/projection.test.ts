@@ -3,13 +3,13 @@ import { abilityBlocker } from "../abilities/blocker";
 import { POWER_TOURNAMENT_BOARD } from "../board/presets";
 import { cardBlocker } from "../cards/blocker";
 import { harmGround, seizableTiles, spellGround } from "../characters/zarek/ground";
-import { HARM_AHEAD_BOARD, newGame, playerOf, send, withPlayer } from "../testing";
+import { HARM_AHEAD_BOARD, newGame, playerOf, send, withPlayer, withPlayers } from "../testing";
 import type { GameCommand } from "./commands";
 import { applyCommand, createGame, currentPlayer } from "./engine";
 import type { GameEvent } from "./events";
 import { HIDDEN, isHiddenCard } from "./hidden";
 import { projectEvents, projectState, type ViewerId } from "./projection";
-import type { CardInstance, GameState, PlayerId } from "./state";
+import type { CardInstance, GameState, Player, PlayerId } from "./state";
 
 const SEATS = {
   scribe: "poisonedContract",
@@ -328,5 +328,34 @@ describe("a whole match seen from each seat", () => {
         expectNoneIn(json(projectEvents(transition.events, viewerId)), drawnByOthers);
       }
     }
+  });
+});
+
+describe("the name of a secret card", () => {
+  const table = (me: Partial<Player>, love: Partial<Player>) =>
+    withPlayers(newGame({ size: 60, effects: {} }, { me: null, love: "crimsonBall", third: null }), {
+      me: { energy: 8, position: 10, ...me },
+      love: { position: 12, ...love },
+    });
+  const told = (state: GameState, cardUid: string, name: string) => {
+    const { events, state: after } = send(state, { type: "playCard", playerId: "me", cardUid, targetId: "love" });
+    return ["me", "love", "third", null].filter((id) => json(projectEvents(events, id, after)).includes(`"${name}"`));
+  };
+
+  it("stays with whoever threw it when love refuses it", () => {
+    const charm = { by: "love", rounds: 2, dizzy: false };
+    const state = table(
+      { ability: "cardGamble", charm, hand: [{ uid: "it", cardId: "bluff" }] },
+      { hand: [{ uid: "d", cardId: "windStep" }] },
+    );
+    expect(told(state, "it", "bluff")).toEqual(["me"]);
+  });
+
+  it("stays with its owner when the Spasm forces it", () => {
+    const state = table(
+      { ability: "poisonedContract", hand: [{ uid: "it", cardId: "cursedHandSpasm" }] },
+      { hand: [{ uid: "ls", cardId: "loveShield" }] },
+    );
+    expect(told(state, "it", "loveShield")).toEqual(["love"]);
   });
 });

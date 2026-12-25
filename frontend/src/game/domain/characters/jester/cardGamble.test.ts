@@ -9,11 +9,14 @@ import {
   CARD_GAMBLE_JACKPOT_ENERGY,
   CARD_GAMBLE_LOSES_UP_TO,
   CARD_GAMBLE_STOLEN,
+  playCardGamble,
 } from "./cardGamble";
 import { CARD_CATALOG } from "../../cards/catalog";
 import { HAND_LIMIT } from "../../cards/hand";
 import { abilityBlocker } from "../../abilities/blocker";
 import { stolenBlocker } from "../warden/faceTheft";
+import { draftState } from "../../core/draft";
+import { seededRandom } from "../../core/random";
 import { MAX_ENERGY } from "../../core/energy";
 import { TRAP_AND_CURSE_BOARD } from "../../testing/boards";
 import {
@@ -21,6 +24,7 @@ import {
   cards,
   copies,
   discard,
+  draftOf,
   expectRuleError,
   newGame,
   playerOf,
@@ -81,6 +85,17 @@ describe("Card Gamble", () => {
       [CARD_GAMBLE_JACKPOT, 5 + CARD_GAMBLE_JACKPOT_ENERGY],
     ])("a %i leaves the energy at %i", (die, energy) => {
       expect(aria(gamble(alone(), die).state).energy).toBe(energy);
+    });
+
+    it("the jackpot never conjures a card behind a level, nor one that needs somebody else", () => {
+      for (let seed = 0; seed < 100; seed++) {
+        const draft = draftOf(alone(), seededRandom(seed));
+        playCardGamble(draft, "p1", () => 6);
+        for (const { cardId } of aria(draftState(draft)).hand) {
+          const { unlockLevel, needsOpponent, needsAlly } = CARD_CATALOG[cardId];
+          expect([unlockLevel, needsOpponent, needsAlly]).not.toContainEqual(expect.anything());
+        }
+      }
     });
 
     it("the jackpot never conjures a card aimed at an opponent", () => {

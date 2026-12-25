@@ -1,5 +1,5 @@
 import { rivalsOf } from "../../core/teams";
-import { mainTileOf } from "../../board/board";
+import { pathReached } from "../../board/board";
 import { pushPath, walkPath } from "../../board/paths";
 import { opponentsInSpace } from "../../board/reach";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
@@ -8,6 +8,7 @@ import { advance, distanceBetween } from "../themis/cards";
 import { answerLove } from "../enchantress/charm";
 import { judgeAim } from "../themis/verdict";
 import { isBurning, lightScarlet, quench, setAblaze } from "./fire";
+import { aimedAtClone, asSeen, isOutOfSight } from "../warden/shadow";
 import type { Board } from "../../board/types";
 import type { Player, PlayerId } from "../../core/state";
 
@@ -62,16 +63,16 @@ export function slideOnEmbers(draft: Draft, playerId: PlayerId): void {
   advance(draft, playerId, EMBER_SLIDE);
 }
 
-/** The opponent furthest along (ties: the first in seat order), wherever they are. */
+/** The opponent in sight furthest along (ties: the first in seat order), wherever they are; a Warden by his decoy. */
 export function leadingOpponent(
   { board, players }: { board: Board; players: readonly Player[] },
   playerId: PlayerId,
 ): Player | null {
-  const progress = (player: Player) => mainTileOf(board, player.position, player.realmEntry);
-  return rivalsOf(players, playerId).reduce<Player | null>(
-    (best, player) => (best && progress(best) >= progress(player) ? best : player),
-    null,
-  );
+  const progress = (player: Player) => pathReached(board, player.position, player.realmEntry);
+  return rivalsOf(players, playerId)
+    .filter((player) => !isOutOfSight(player))
+    .map(asSeen)
+    .reduce<Player | null>((best, player) => (best && progress(best) >= progress(player) ? best : player), null);
 }
 
 /**
@@ -80,7 +81,7 @@ export function leadingOpponent(
  */
 export function scarletFever(draft: Draft, playerId: PlayerId): void {
   const leader = leadingOpponent({ board: draft.state.board, players: draft.players }, playerId);
-  if (!leader) return;
+  if (!leader || aimedAtClone(draft, playerId, leader.id)) return;
   if (judgeAim(draft, playerId, leader.id, { cardId: "scarletFever" })) return;
   const struck = answerLove(draft, playerId, leader.id, { cardId: "scarletFever" });
   if (struck === null) return;

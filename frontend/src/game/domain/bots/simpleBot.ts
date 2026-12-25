@@ -29,7 +29,7 @@ import { BALL_REACH } from "../characters/enchantress/ball";
 import { rouletteVictims } from "../characters/jester/cards";
 import { charmedBy } from "../characters/enchantress/charm";
 import type { DanceStep } from "../characters/enchantress/types";
-import { getTile, mainTileOf } from "../board/board";
+import { getTile, pathReached } from "../board/board";
 import { sameSpace } from "../board/reach";
 import { pushPath, walkPath } from "../board/paths";
 import { aimWard } from "../core/playerStatus";
@@ -342,8 +342,8 @@ function opponentsByLead(state: GameState, playerId: PlayerId): Player[] {
     .sort((a, b) => away(a) - away(b) || progress(board, b) - progress(board, a));
 }
 
-function progress(board: Board, { position, realmEntry }: Player): TileId {
-  return mainTileOf(board, position, realmEntry);
+function progress(board: Board, { position, realmEntry }: Player): number {
+  return pathReached(board, position, realmEntry);
 }
 
 function furthest(board: Board, players: readonly Player[]): Player | null {

@@ -20,6 +20,7 @@ export function createInitialView(state: GameState): MatchView {
     lastDrawnUid: null,
     pendingDiscard: state.pendingDiscard,
     cardsPlayedThisTurn: state.cardsPlayedThisTurn,
+    bonusTurn: state.bonusTurn,
     abilityInUse: state.abilityInUse,
     pendingWard: state.pendingWard,
     pendingGrace: state.pendingGrace,

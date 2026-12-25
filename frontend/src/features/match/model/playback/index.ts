@@ -182,6 +182,7 @@ function syncStep(state: GameState): PlaybackStep {
       poweredPlayerId: null,
       pendingDiscard: state.pendingDiscard,
       cardsPlayedThisTurn: state.cardsPlayedThisTurn,
+      bonusTurn: state.bonusTurn,
       abilityInUse: state.abilityInUse,
       pendingWard: state.pendingWard,
       pendingGrace: state.pendingGrace,

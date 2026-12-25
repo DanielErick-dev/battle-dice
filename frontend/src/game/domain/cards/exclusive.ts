@@ -15,6 +15,7 @@ import { blindJustice, confiscate, finalJudgment, issueDecree, markEveryone } fr
 import {
   emberStep,
   hotBlood,
+  leadingOpponent,
   pureFuel,
   scarletFever,
   scarletSupernova,
@@ -113,9 +114,8 @@ export type HarmTable = Pick<
   | "players"
   | "elementals"
   | "floodedTiles"
-> &
-  // Not on the screen's copy of the match: there the rules have the last word.
-  Partial<Pick<GameState, "bonusTurn">>;
+  | "bonusTurn"
+>;
 
 /** A character's own card in someone else's hand (stolen) is dead; some need something more. */
 export function exclusiveBlocker(table: HarmTable, player: Player, cardId: CardId): GameErrorCode | null {
@@ -130,6 +130,8 @@ export function exclusiveBlocker(table: HarmTable, player: Player, cardId: CardI
       return opponentsInSpace(table.board, table.players, player.id).length > 0 ? null : "NO_ONE_HERE";
     case "hotBlood":
       return player.akane.innerFlame > 0 ? null : "NO_INNER_FLAME";
+    case "scarletFever":
+      return leadingOpponent(table, player.id) ? null : "NO_ONE_HERE";
     case "scarletSupernova": {
       const { fires, burning } = supernovaFuel(table, player.id);
       return fires + burning > 0 ? null : "NO_FIRE";
