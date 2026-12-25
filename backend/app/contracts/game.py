@@ -401,6 +401,7 @@ class SeatPresence(BaseModel):
     computer: Annotated[
         bool | None, Field(description='The computer plays it, so no controller may take it.')
     ] = None
+    team: Annotated[int | None, Field(description='Their team; left out when everyone plays alone.')] = None
 
 
 class SnapshotMessage(BaseModel):

@@ -117,3 +117,8 @@ Por cima disso:
 - **Céu**: arco-íris depois da chuva, com o sol de volta e o chão ainda molhado (`sky/skyShader.ts`). No relâmpago, a luz principal muda para o lado de onde veio o raio e as sombras giram junto (`SceneLights.tsx`). Neblina de madrugada sobre o mar (`atmosphere/`).
 - **Vento** (`shared/wind.ts`): as folhas tremulam e se agitam nas rajadas, e a fumaça (`ChimneySmoke`) se curva com o vento.
 - **Vida no ar** (`island/`): poeira e pólen em volta do que a câmera olha, só de dia (`AirMotes`), bandos de pássaros ao longe sobre o mar (`Flocks`) e borrifo com anel de espuma onde a onda quebra nas pedras e na praia (`SeaSpray`). Folhas e grama deixam a luz passar (o patch do vento em `shared/wind.ts`).
+
+## Marca no chão e portal
+
+- **Marca embaixo do boneco** (`token/GroundMark.tsx`): a cor do jogador é uma luz macia no piso, e não um anel de plástico. A vez dele acende a marca.
+- **Portal Místico** (`vfx/MysticPortal.tsx`): o portal abre em pé na frente do boneco, que salta para dentro (`leap`) e sai pelo outro lado. O caminho do salto é uma conta pura com teste (`token/gateDive.ts`).

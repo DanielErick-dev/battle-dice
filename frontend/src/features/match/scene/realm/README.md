@@ -45,9 +45,15 @@ As casas dos reinos usam `upright` no `TileMesh`: a laje segue a curva, mas a ru
 
 ## O chão do inferno
 
-As casas do inferno não são lajes cortadas: com `crag`, o `TileMesh` troca a laje por uma `CragSlab` (em `board/tile/`), um pedaço de basalto quebrado, com a borda lascada, o topo gasto e o pé abrindo no chão. Cada casa quebra de um jeito (a forma sai do número dela, em `crag.ts`, com teste). A runa e o número são pintados num plano transparente por cima, e o meio da laje fica sem rachadura acesa para eles se lerem bem (`aCalm`).
+As casas do inferno não são lajes cortadas: com `hewn="basalt"`, o `TileMesh` troca a laje por uma `CragSlab` (em `board/tile/`), um pedaço de basalto quebrado, com a borda lascada, o topo gasto e o pé abrindo no chão. Cada casa quebra de um jeito (a forma sai do número dela, em `crag.ts`, com teste). A runa e o número são pintados num plano transparente por cima, e o meio da laje fica sem rachadura acesa para eles se lerem bem (`aCalm`).
 
 A lava em volta é do próprio platô: `hellLand.ts` guarda em cada vértice a que distância ele está do meio do caminho e da fresta mais próxima entre duas casas (`aWay`), e `molten.ts` acende ali dois córregos, um de cada lado, e uma fissura em cada fresta. Eles abrem e fecham por trechos, com uma casca que anda por cima, e queimam a rocha em volta.
+
+A única casa boa (a carta Última Esperança) fica sob um feixe de luz que desce do teto (`HopeBeam`, em `board/tile/ornaments/RelicCard.tsx`). As armadilhas são ferros forjados cravados no basalto (`spikeBed.ts`, com teste).
+
+## O chão do céu
+
+Com `hewn="marble"` a laje vira uma `MarbleSlab`: mármore talhado, com a quina gasta. As ilhas flutuantes têm grama de foto por cima e rocha embaixo, e as nuvens de perto ganham relevo (`environment/ocean/cloudRelief.ts`).
 
 ## As chamas
 

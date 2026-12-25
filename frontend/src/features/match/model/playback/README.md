@@ -33,3 +33,7 @@ Em `fairy.ts`, procure `winterSpread`. Ele recebe o evento (quais casas congelar
 1. Crie o evento em `game/domain/events.ts`.
 2. O TypeScript vai acusar erro no `index.ts` ("falta a chave X").
 3. Adicione o handler no arquivo do tema certo.
+
+## O quadro congelado
+
+`heldFrame.ts` para o tempo um instante antes de um golpe de habilidade ou triunfo acertar, com a câmera chegando um pouco mais perto, e solta tudo em seguida. Só golpe grande para o mundo: armadilha e carta comum não. `blowOf` diz em que passo e em que instante cada golpe acerta; para um golpe novo, acrescente o evento ali.

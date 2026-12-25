@@ -95,5 +95,5 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
 
 ## Pódio com emoção e emotes (Daniel, 25/12/2026)
 
-- **Animações no pódio** (feitas no Blender): o primeiro lugar pula de alegria, o segundo fica com cara de tristeza.
-- **Emotes na partida:** alguns por personagem, para provocar os outros. Exemplo: a Encantadora manda alguém para o Inferno e, enquanto a pessoa olha para ela, manda um beijinho.
+- *(feito em 25/12)* **Animações no pódio** (feitas no Blender): o primeiro lugar pula de alegria, o segundo fica com cara de tristeza.
+- *(feito em 25/12)* **Emotes na partida:** alguns por personagem, para provocar os outros. Exemplo: a Encantadora manda alguém para o Inferno e, enquanto a pessoa olha para ela, manda um beijinho.

@@ -1,6 +1,7 @@
 import type { JoinRefusal, Presence } from "@/game/application/party";
 import type { PlayerId } from "@/game/domain/types";
 import { characterFor, playerColor } from "@/features/characters";
+import { teamLook } from "@/features/shared/teams";
 import { parseRoomCode } from "@/features/shared/party/roomCode";
 
 /** One seat on the join screen. */
@@ -13,6 +14,8 @@ export interface SeatOption {
   color: string;
   /** Who holds it (their join name); null while free. */
   takenBy: string | null;
+  /** Their team's name and colour; null when everyone plays alone. */
+  team: { name: string; color: string } | null;
 }
 
 /** The room's seats as the phone shows them, from the latest presence. */
@@ -25,6 +28,7 @@ export function seatOptions(presence: Presence | null): SeatOption[] {
       character: character ? { name: character.name, epithet: character.epithet } : null,
       color: playerColor(seat.playerId),
       takenBy: seat.controllerName,
+      team: teamLook(seat.team),
     };
   });
 }

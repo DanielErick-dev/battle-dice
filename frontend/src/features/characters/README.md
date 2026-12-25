@@ -27,6 +27,12 @@ Os clipes (`CharacterClip` em `types.ts`) saem do `scripts/characters/build-char
 | `brake`           | ao parar depois de correr, desacelerando até andar                                                         |
 | `hop`             | quando a Fada para na própria neve, antes dela a levar adiante                                             |
 | `victory`         | em loop no pódio, para quem venceu (sem ele, `showcase` ou `idle`); compartilhado como o `knocked`         |
+| `defeat`          | em loop no pódio, para quem perdeu; também é um gesto (compartilhado)                                      |
+| `laugh` / `wave`  | gestos de todo mundo, no acampamento e na partida (compartilhados)                                         |
+| `signature`       | o gesto só daquele personagem, feito no corpo dele (`emotes.ts` tem os nomes)                              |
+| `help`            | arrastado para o inferno: braços para o alto, pedindo socorro (compartilhado)                              |
+| `leap`            | o salto para dentro do Portal Místico (compartilhado)                                                      |
+| `warm` / `chat`   | no acampamento: mãos no fogo e conversa com quem está ao lado (compartilhados)                             |
 | `guard` / `scoff` | da Têmis: ao dar o veredito ela se guarda, aponta (`cast`) para o julgado e debocha quando volta nele      |
 | `strike` / `fume` | do Akane: golpeia o chão quando o fogo explode (Sangue Quente, Ímpeto) e bate o pé de raiva num dado baixo |
 
@@ -50,7 +56,7 @@ Os efeitos dela no tabuleiro moram aqui; o registro (`match/scene/effects/enchan
 
 O Meshy entregou o espectro com esqueleto e sem clipe. Quem anima é o código: `wraithBones.ts` diz qual osso numerado é qual, e o `shared/three/rig.ts` (o mesmo da fauna da ilha) gira cada um em torno de um eixo do próprio boneco, por cima do que já girou no quadro (o pai antes do filho). Ele tem 1,7× a altura de um boneco.
 
-## Neve da Fada (`fairy/snowBlanket.ts`)
+## Neve da Fada (`fairy/snowBlanket.ts`, `fairy/snowMaterial.ts`)
 
 A neve das casas encantadas e do Inverno Eterno assenta sobre a laje: rasa no meio do caminho, amontoada contra o meio-fio (o mato da borda aparece por cima dela) e escorrendo para o chão até acabar numa borda irregular. `snowDepth` diz a profundidade em cada ponto, a partir da distância até o lado e a ponta da laje e da posição no mundo (os montes que o vento deixou), então a neve de duas casas vizinhas continua uma na outra. O `snowMaterial.ts` faz o resto no shader: desfia a borda onde ela é rasa, azula as covas, dá o grão e acende alguns cristais conforme a câmera anda. Ao derreter (`thickness`), a neve fica mais rasa e o chão volta a aparecer aos poucos. O mesmo material cobre quem ela prende (`SnowBind`).
 

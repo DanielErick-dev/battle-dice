@@ -123,6 +123,11 @@ export interface SeatPresence {
   character: string | null;
   /** The computer plays it, so no controller may take it. */
   computer?: boolean;
+  /**
+   * Their team; left out when everyone plays alone.
+   * @asType integer
+   */
+  team?: number;
 }
 
 /** Sent to every client whenever someone joins or leaves. */

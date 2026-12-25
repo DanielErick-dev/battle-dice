@@ -198,9 +198,11 @@ Um portal de reino não te teleporta direto. Ele abre um **corredor de 18 casas*
 - **Cada um sai pelo próprio portal.** Ao passar da última casa do corredor, você volta ao caminho principal no destino do portal **por onde entrou**. Empurrado para trás da 1ª casa, você volta para a casa desse portal.
 - **O reino é isolado do tabuleiro.** Quem está num reino não pode mirar em quem está no caminho principal (nem o contrário), e só alcança quem está no mesmo reino. Num reino diferente, o oponente nem aparece como alvo.
 
-#### O inferno: só tira
+#### O inferno: só tira (menos uma casa)
 
-Todas as 18 casas fazem mal: maldições (descarte ou dreno de **2**), **perde a vez** e armadilhas que recuam de **2 a 4** casas dentro do corredor (algumas também amaldiçoadas). O padrão gira conforme o número do portal, então o inferno de cada tabuleiro é um pouco diferente. O Escudo Arcano bloqueia as armadilhas do inferno, mas não as maldições.
+17 das 18 casas fazem mal: maldições (descarte ou dreno de **2**), **perde a vez** e armadilhas que recuam de **2 a 4** casas dentro do corredor (algumas também amaldiçoadas). O padrão gira conforme o número do portal, então o inferno de cada tabuleiro é um pouco diferente. O Escudo Arcano bloqueia as armadilhas do inferno, mas não as maldições.
+
+A casa que sobra, entre a 6ª e a 11ª (depende do número do portal), dá a carta **Última Esperança**, uma cópia nova a cada vez.
 
 #### O céu: só dá
 
@@ -251,7 +253,7 @@ Para quem quer o detalhe exato, nesta ordem:
 | Mão inicial | **6** cartas |
 | Limite da mão | **8** cartas |
 | Cartas por vez | **1**; fundir e o Coração Emprestado não contam |
-| Baralho padrão | **26** cartas com oponentes, **20** sozinho (cartas que miram oponentes ficam de fora), mais as **exclusivas** do personagem, se ele já as tiver (1 cópia de cada) |
+| Baralho padrão | **26** cartas com oponentes, **20** sozinho (cartas que miram oponentes ficam de fora), mais as **exclusivas** do personagem, se ele já as tiver, e as [cartas de nível](#cartas-de-nível) que a pessoa já abriu (1 cópia de cada) |
 
 **Custo por raridade** (algumas cartas têm custo próprio):
 
@@ -280,6 +282,8 @@ Para quem quer o detalhe exato, nesta ordem:
 - **Luz Celestial** com a energia cheia.
 - **Ascensão** com a habilidade já pronta (ou sem habilidade).
 - **Chamado do Abismo** num tabuleiro sem inferno.
+- **Última Esperança** fora do inferno.
+- **Estrela Cadente** sem oponente à frente ao alcance (no caminho principal).
 - Uma **carta exclusiva** de outro personagem (roubada): só o dono a joga.
 - **Fome do Vazio** com a habilidade já pronta; **Fenda Faminta** com o Vazio cheio ou sem armadilha à vista; **Eco do Vazio** com o Vazio vazio ou cheio.
 - **Sangue Quente** sem Chamas Internas; **Supernova Escarlate** sem nenhum fogo.
@@ -305,8 +309,19 @@ Para quem quer o detalhe exato, nesta ordem:
 | **Luz Celestial** | Relíquia | **0** | A energia enche até o máximo. |
 | **Égide Celestial** | Relíquia | **2** | Por **3** rodadas (contando esta), nada que os oponentes mirarem em você funciona (inclui o tempo do Cronos). |
 | **Ascensão** | Relíquia | **2** | A habilidade fica pronta na hora. |
+| **Última Esperança** | Só no inferno | **0** | Só dentro do inferno: você sai na hora, na casa onde sairia andando (ela não age), com a energia cheia, um Escudo Arcano e nenhuma vez perdida. Dá para guardar para a próxima queda. Não é relíquia do céu: Seraphiel não a escolhe nem a duplica. |
 
 Cartas de **mira** escolhem um oponente no mesmo lugar (caminho principal ou o mesmo reino). Mirar num oponente protegido gasta a carta: ver [BLOQUEADO](#a-regra-do-bloqueado).
+
+### Cartas de nível
+
+Entram no baralho comum (1 cópia de cada) só de quem já tem o nível no Organizador. Sem Organizador ligado, todo mundo tem. Numa partida no mesmo aparelho vale o nível de quem está logado; no online, o de cada um (os bots usam o do dono da sala). Não saem da Transmutação nem dos sorteios do Coringa.
+
+| Carta | Nível | Raridade | Custo | Efeito |
+|---|---|---|---|---|
+| **Estrela Cadente** | 7 | Épica | 4 | Caia na casa do oponente logo à sua frente, a até **15** casas, no caminho principal. A casa tem efeito. |
+| **Prece Atendida** | 12 | Épica | 4 | Receba na hora uma das três relíquias do céu, sorteada. |
+| **Ampulheta Dourada** | 15 | Lendária | 7 | Você joga de novo ao fim deste turno. |
 
 ### Cartas exclusivas
 

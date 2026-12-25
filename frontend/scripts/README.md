@@ -12,6 +12,7 @@ Scripts Node que pegam os arquivos baixados do Meshy e geram os GLBs leves que o
 | `props/manifest.mjs`              | Cada prop: arquivo de origem, vértices, tamanho da textura e ajustes (`sloppy`, `cropZ`, `emissive`…)                                    |
 | `props/meshOps.mjs`               | Consertos de malha dos props: tira o rig, corta o fundo, normais zeradas, simplificação solta                                            |
 | `props/build-kits.mjs`            | Junta as peças dos kits CC0 (KayKit, Kenney) num GLB por kit                                                                             |
+| `film/render.mjs`                 | Filma a cena de `film/film.tsx` quadro a quadro e grava o vídeo da tela de espera (`public/videos/charge.*`)                              |
 | `gltf/io.mjs`                     | Leitor/gravador de GLB comum (meshopt pronto), `exists` e a pasta de saída (`--out`)                                                     |
 | `gltf/ktx2.mjs`                   | Troca as texturas por KTX2 (os builds chamam no fim; serve para converter um GLB avulso)                                                 |
 | `contract/generate-schema.mjs`    | Gera `contracts/game.schema.json` dos tipos do TS (`npm run schema`); ver [contracts/README.md](../../contracts/README.md)               |

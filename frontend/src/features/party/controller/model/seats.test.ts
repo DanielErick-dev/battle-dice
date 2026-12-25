@@ -16,13 +16,14 @@ describe("seatOptions", () => {
     const seats = seatOptions({
       seats: [
         { playerId: "p1:witch", playerName: "Bruxa", controllerName: "Ana", character: null },
-        { playerId: "p2", playerName: "Bran", controllerName: null, character: null },
+        { playerId: "p2", playerName: "Bran", controllerName: null, character: null, team: 1 },
       ],
       spectators: 1,
     });
     expect(seats[0]).toMatchObject({ playerName: "Bruxa", takenBy: "Ana" });
     expect(seats[0]?.character?.name).toBeTruthy();
     expect(seats[1]).toMatchObject({ character: null, takenBy: null });
+    expect(seats.map(({ team }) => team === null)).toEqual([true, false]);
   });
 
   it("is empty before presence arrives", () => {

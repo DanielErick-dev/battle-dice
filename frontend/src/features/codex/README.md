@@ -17,5 +17,6 @@ Rota `/personagens`, aberta pelo botão **Personagens** do menu principal.
 
 Rota `/cartas`, pelo botão **Cartas** do menu.
 
-- `CardsScreen.tsx`: todas as cartas, separadas por baralho (comum, relíquias do Céu, cada personagem), com busca e filtro por raridade e baralho. Clicar numa carta abre ela grande, com a forma fundida ao lado; as setas passam para a próxima.
+- `CardsScreen.tsx`: todas as cartas, separadas por baralho (comum, cartas de nível, relíquias do Céu, a do Inferno, cada personagem), com busca e filtro por raridade e baralho. Clicar numa carta abre ela grande, com a forma fundida ao lado; as setas passam para a próxima.
 - `cardCollection.ts`: monta os grupos a partir do `CARD_CATALOG` e filtra. Carta nova no catálogo aparece sozinha.
+- `LockedCard.tsx`: a carta que o nível ainda não abriu, apagada sob correntes e um cadeado dourado com o nível.

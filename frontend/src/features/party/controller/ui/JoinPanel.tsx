@@ -129,7 +129,14 @@ function SeatList({ room, name, clientId, onBack, onSeat }: SeatListProps) {
                 >
                   <Avatar name={seat.character?.name ?? seat.playerName} color={seat.color} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-base font-black">{seat.playerName}</span>
+                    <span className="block truncate text-base font-black">
+                      {seat.playerName}
+                      {seat.team && (
+                        <span className="ml-2 text-xs font-bold" style={{ color: seat.team.color }}>
+                          {seat.team.name}
+                        </span>
+                      )}
+                    </span>
                     {seat.character && (
                       <span className="block truncate text-xs text-zinc-200">{seat.character.epithet}</span>
                     )}

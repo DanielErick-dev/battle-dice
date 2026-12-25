@@ -1357,6 +1357,10 @@
         "computer": {
           "type": "boolean",
           "description": "The computer plays it, so no controller may take it."
+        },
+        "team": {
+          "type": "integer",
+          "description": "Their team; left out when everyone plays alone."
         }
       },
       "required": [

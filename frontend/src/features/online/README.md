@@ -15,3 +15,11 @@ Só aparece com um servidor configurado (`NEXT_PUBLIC_API_URL`, ver `lib/api/url
 - **Replay**: antes de tocar, confere se as regras de hoje ainda chegam ao mesmo vencedor (`model/playable.ts`). Uma regra mudada depois pode tornar uma partida antiga impossível de refazer.
 - A conta fica em `features/account/` (`session.ts`): convidado, login, cadastro e, se o servidor tiver (`GET /auth/ways`), o login pelo Organizador. O convidado que cria conta continua com o mesmo histórico.
 - **Login pelo Organizador**: o botão leva para lá, e a volta é em `/entrar` (`account/ui/ReturnScreen`), que termina o login e devolve a pessoa à página de onde saiu (`account/trip.ts`), como a sala de um amigo. Com ele ligado, o perfil do convidado não mostra desempenho nem histórico; as partidas aparecem se ele entrar numa conta nova.
+
+## O acampamento do lobby (`camp/`)
+
+Quem espera na sala fica em volta de uma fogueira de noite. O chão (`CampGround`) mistura fotos de campo, terra pisada e cinza; a grama são tufos de lâminas de verdade (`Turf`); os troncos (`log.ts`) e as barracas (`tent.ts`, `canvasCloth.ts`) são malhas feitas por código. `NightSky.tsx` guarda o céu e as cores da noite.
+
+- **Vida:** `moods.ts` (com teste) sorteia o que cada um faz enquanto espera (parado, mãos no fogo, conversa com o vizinho) e `Gaze.tsx` vira a cabeça para o fogo, para quem está do lado ou para fora do quadro.
+- **Gestos:** os botões mandam um gesto pela presença da sala; o mesmo elenco de gestos vale na partida, se a pessoa ligar em Configurações.
+- Fora da tela a cena para de desenhar.

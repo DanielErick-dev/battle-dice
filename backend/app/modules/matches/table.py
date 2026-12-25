@@ -119,4 +119,6 @@ class Table:
             "controllerName": (holder.name or seat.name) if holder else None,
             "character": seat.character,
         }
+        if seat.team is not None:
+            entry["team"] = seat.team
         return entry | {"controllerName": BOT_NAME, "computer": True} if seat.is_bot else entry
