@@ -4,6 +4,7 @@ import { ArrowLeft, Bot, ExternalLink, Play, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { CHARACTERS, type RosterEntry } from "@/features/characters";
+import { teamLook } from "@/features/shared/teams";
 import { HAS_SERVER } from "@/lib/api/url";
 import { cn } from "@/lib/utils";
 import { everySeatTaken, type TvSeat } from "./partyRoom";
@@ -96,7 +97,9 @@ export function TvLobby({ code, seats, roster, lanOrigin, onStart, onToggleCompu
             </h2>
             <ul className="flex flex-col gap-2">
               {seats.map((seat, index) => {
-                const character = roster.find(({ id }) => id === seat.playerId)?.character;
+                const entry = roster.find(({ id }) => id === seat.playerId);
+                const character = entry?.character;
+                const team = teamLook(entry?.team);
                 const color = character ? CHARACTERS[character].color : "#a1a1aa";
                 const joined = seat.controllerName !== null;
                 const status = seat.computer ? (
@@ -127,6 +130,11 @@ export function TvLobby({ code, seats, roster, lanOrigin, onStart, onToggleCompu
                     />
                     <span className="text-sm font-black tracking-widest text-zinc-400">J{index + 1}</span>
                     <span className="text-lg font-bold tracking-wide uppercase">{seat.playerName}</span>
+                    {team && (
+                      <span className="text-sm font-bold" style={{ color: team.color }}>
+                        {team.name}
+                      </span>
+                    )}
                     <span
                       className={cn(
                         "ml-auto flex items-center gap-2 text-base",

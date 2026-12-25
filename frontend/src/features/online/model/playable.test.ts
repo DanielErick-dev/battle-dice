@@ -32,8 +32,8 @@ describe("replaysTheSame", () => {
 
 describe("rosterFromPlayers", () => {
   it("reads the character from the id and keeps the player's own name", () => {
-    expect(rosterFromPlayers([{ id: "p1:archer", name: "Ana" }])).toMatchObject([
-      { id: "p1:archer", name: "Ana", character: "archer" },
+    expect(rosterFromPlayers([{ id: "p1:archer", name: "Ana", team: 1 }])).toMatchObject([
+      { id: "p1:archer", name: "Ana", character: "archer", team: 1 },
     ]);
   });
 });

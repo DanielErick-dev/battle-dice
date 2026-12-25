@@ -185,6 +185,7 @@ function PublicRooms() {
               <span className="text-base font-bold">Sala de {room.host_name}</span>
               <span className="text-sm text-zinc-400">
                 {boardPresetFor(room.board).name} · {mapPresetFor(room.map).name}
+                {room.team_size > 0 && ` · ${room.team_size === 2 ? "Duplas" : "Trios"}`}
               </span>
               <span className="ml-auto flex items-center gap-1.5 text-sm font-bold text-amber-200">
                 <Users className="size-4" /> {room.characters.length}/{room.max_players}

@@ -14,6 +14,7 @@ import { CHARACTERS, parseCharacterList } from "@/features/characters";
 import { MenuPage } from "@/features/menu/ui/MenuShell";
 import { ColorDot } from "@/features/menu/ui/SetupControls";
 import { boardPresetFor } from "@/features/shared/presets/boards";
+import { teamLook } from "@/features/shared/teams";
 import { cn } from "@/lib/utils";
 import { onlineApi, type PlayedMatch } from "../api";
 import { useLoad } from "../useLoad";
@@ -175,6 +176,14 @@ function HistoryRow({ match }: { match: PlayedMatch }) {
           {match.players.map((player) => (
             <span key={player.player_id} className="flex items-center gap-1">
               {player.won && <Crown aria-label="Venceu" className="size-3.5 text-amber-300" />}
+              {player.team !== null && (
+                <span
+                  aria-hidden
+                  title={teamLook(player.team)?.name}
+                  className="size-2 rounded-full"
+                  style={{ background: teamLook(player.team)?.color }}
+                />
+              )}
               {player.name}
             </span>
           ))}
