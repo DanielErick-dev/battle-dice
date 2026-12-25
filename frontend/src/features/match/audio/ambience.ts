@@ -9,14 +9,22 @@ const CRACKLE_CHANCE = 0.35;
 /** Loudness of the hiss and of the low drumming at full rain. */
 const RAIN_HISS = 0.16;
 const RAIN_DRUM = 0.11;
+const FIRE_RUMBLE = 0.18;
 
-/** Arena soundscape: surf (low-passed noise on two slow LFOs), the braziers' rumble and crackles, and the rain. */
+/** Arena soundscape: surf (low-passed noise on two slow LFOs), the rain and, on maps with fires, their rumble and crackles. */
 export class Ambience {
   private nodes: AudioScheduledSourceNode[] = [];
   private rainGains: { node: GainNode; level: number }[] = [];
+  /** The map burns torches or campfires: rumble and crackles sound only there. */
+  private openFires = false;
+  private rumble: GainNode | null = null;
   private crackles: ReturnType<typeof setInterval> | null = null;
 
   constructor(private readonly engine: AudioEngine) {}
+
+  setOpenFires(openFires: boolean): void {
+    this.openFires = openFires;
+  }
 
   start(): void {
     const context = this.engine.running;
@@ -34,6 +42,7 @@ export class Ambience {
     this.nodes.forEach((node) => node.stop());
     this.nodes = [];
     this.rainGains = [];
+    this.rumble = null;
     if (this.crackles !== null) clearInterval(this.crackles);
     this.crackles = null;
   }
@@ -71,7 +80,8 @@ export class Ambience {
     lowpass.type = "lowpass";
     lowpass.frequency.value = 160;
     const gain = context.createGain();
-    gain.gain.value = 0.18;
+    gain.gain.value = 0;
+    this.rumble = gain;
     source.connect(lowpass).connect(gain).connect(bus);
     source.start(0, 0.37);
     this.nodes.push(source);
@@ -102,9 +112,10 @@ export class Ambience {
       const rain = worldNow.rain;
       // Eased so a shower swells and fades instead of stepping every tick.
       for (const { node, level } of this.rainGains) node.gain.setTargetAtTime(rain * level, context.currentTime, 0.6);
+      this.rumble?.gain.setTargetAtTime(this.openFires ? FIRE_RUMBLE : 0, context.currentTime, 0.6);
       if (rain > 0.2 && Math.random() < rain * 0.3) this.drip(context);
     }
-    this.crackle();
+    if (this.openFires) this.crackle();
   }
 
   /** A single heavy drop on a leaf or a roof, now and then while it rains. */

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { RosterEntry } from "@/features/characters";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { useFullscreen } from "@/lib/useFullscreen";
@@ -92,7 +92,8 @@ export function MatchTable({
   const quality = usePreference(preferences.effectsQuality);
   const { doubleSpeed, toggleSpeed } = usePlaybackPace(store);
   const rate = view.isAnimating ? store.playbackRate : 1;
-  const { sounds } = audio;
+  const { sounds, setOpenFires } = audio;
+  useEffect(() => setOpenFires(mapId !== "island"), [setOpenFires, mapId]);
   const [covered, setCovered] = useState(false);
   const { fullscreen, toggle: toggleFullscreen } = useFullscreen();
   const canFollow = isLargeBoard(preset);

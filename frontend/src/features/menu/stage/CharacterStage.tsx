@@ -122,7 +122,9 @@ export function CharacterStage({ characterId, className }: { characterId: Charac
           ) : (
             !meditates && <RunePedestal color={color} />
           )}
-          {!scenery?.weather && !dim && <RisingMotes key={color} color={color} count={quality === "high" ? 48 : 18} />}
+          {!scenery?.weather && !dim && (
+            <RisingMotes look={scenery?.motes ?? "embers"} color={color} count={quality === "high" ? 48 : 18} />
+          )}
           <StageShake gust={gust} />
           <ContactShadows position={[0, FLOOR_Y + 0.002, 0]} scale={3} blur={2.4} opacity={0.7} far={2} />
         </Canvas>

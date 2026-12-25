@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { Ambience } from "../audio/ambience";
 import { AudioEngine } from "@/features/shared/audio/audioEngine";
@@ -15,6 +15,8 @@ export interface GameAudio {
   toggleMusic: () => void;
   /** The match is on screen (its loading curtain lifted): until then the game stays silent. */
   setLive: (live: boolean) => void;
+  /** The map has torches or campfires to hear. */
+  setOpenFires: (openFires: boolean) => void;
 }
 
 /** One engine for the whole session; browsers keep audio locked until the first pointer or key press. */
@@ -29,6 +31,7 @@ export function useGameAudio(): GameAudio {
   const musicVolume = usePreference(preferences.musicVolume);
   // Silent behind the loading curtain: music starting over a loading bar sounded like a glitch.
   const [live, setLive] = useState(false);
+  const setOpenFires = useCallback((openFires: boolean) => ambience.setOpenFires(openFires), [ambience]);
 
   useEffect(() => engine.setMuted(muted || !live), [engine, muted, live]);
   useEffect(() => engine.setMusicEnabled(musicOn), [engine, musicOn]);
@@ -68,5 +71,6 @@ export function useGameAudio(): GameAudio {
     musicOn,
     toggleMusic: () => preferences.music.set(!musicOn),
     setLive,
+    setOpenFires,
   };
 }

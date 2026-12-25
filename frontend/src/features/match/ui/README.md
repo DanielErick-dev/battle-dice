@@ -16,7 +16,7 @@ HTML e CSS por cima da cena 3D. Lê a `MatchView` e manda cliques para o `matchS
 `screen/EndOfMatch.tsx` conduz as etapas: o tabuleiro por um instante (o banner "VITÓRIA!"), o pódio (`hud/ChampionScreen.tsx`) e, se pedirem, os prêmios e números (`hud/EndGamePanel.tsx`) por cima dele. O celular do modo festa mostra só o `EndGamePanel`.
 
 - **Quem fica onde:** `game/domain/stats/standings.ts` ordena por quão longe cada um chegou; empatados dividem a colocação.
-- **O pódio** é um canvas próprio (`scene/podium/`). Enquanto ele cobre a tela, a cena do tabuleiro fica invisível (`scene/SceneCurtain.tsx`), para a placa de vídeo não desenhar as duas.
+- **O pódio** é um canvas próprio (`scene/podium/`). Enquanto ele cobre a tela, a cena do tabuleiro fica invisível (`scene/SceneCurtain.tsx`), para a placa de vídeo não desenhar as duas. Sem clipe `victory` nem `showcase`, o campeão pula em código (`podiumMotion.ts`) e os outros ficam curvados, respirando devagar.
 
 ## Personagem ou evento novo
 

@@ -1,5 +1,6 @@
 import { lazy, type ComponentType } from "react";
 import type { SceneryId } from "@/features/characters/types";
+import type { MoteId } from "../moteLooks";
 import type { SceneryProps } from "./types";
 
 // Each habitat (with the models it preloads) downloads only when its character is on stage.
@@ -44,14 +45,16 @@ export interface Scenery {
   dim?: boolean;
   /** Brings its own weather (snow, ash…), so the rising motes stay off. */
   weather?: boolean;
+  /** What drifts through the air, on a stage neither dim nor with weather (embers by default). */
+  motes?: MoteId;
 }
 
 export const SCENERY = {
   // A graveyard is lit by a cold, sickly glimmer rather than the character's bright accent.
   graveyard: { component: Graveyard, light: "#6f8a6c", dim: true },
-  scriptorium: { component: Scriptorium },
+  scriptorium: { component: Scriptorium, motes: "runes" },
   tundra: { component: FrozenWastes, weather: true },
-  sanctuary: { component: Sanctuary },
+  sanctuary: { component: Sanctuary, motes: "feathers" },
   voidRift: { component: VoidCitadel, dim: true },
   mistRuins: { component: MistRuins, light: "#5a6e9a", dim: true },
   burningShrine: { component: BurningShrine, weather: true },
@@ -61,17 +64,17 @@ export const SCENERY = {
   tribunal: { component: Tribunal, light: "#ffcf7a", weather: true },
   // Under the sea the gold is lit by a teal wash; the bubbles stand in for the motes.
   sunkenTemple: { component: SunkenTemple, light: "#3cc6c0", weather: true },
-  gearworks: { component: GearWorks },
-  hangar: { component: HangarBay, light: "#8ecbff" },
+  gearworks: { component: GearWorks, motes: "gearSparks" },
+  hangar: { component: HangarBay, light: "#8ecbff", motes: "static" },
   glade: { component: ElvenGlade, weather: true },
   grove: { component: CrystalGrove, weather: true },
   peak: { component: ElementalCrucible, weather: true },
-  temple: { component: StormTemple },
-  witchHollow: { component: WitchHollow },
-  alchemyLab: { component: AlchemyLab },
-  cardTable: { component: CardTable },
+  temple: { component: StormTemple, motes: "static" },
+  witchHollow: { component: WitchHollow, motes: "embers" },
+  alchemyLab: { component: AlchemyLab, motes: "bubbles" },
+  cardTable: { component: CardTable, motes: "suits" },
   // Its own falling petals take the place of the rising motes.
   sakuraCourtyard: { component: SakuraCourtyard, weather: true },
   // Warm afternoon sun over the soil.
-  farmPlot: { component: FarmPlot, light: "#ffd58a" },
+  farmPlot: { component: FarmPlot, light: "#ffd58a", motes: "seeds" },
 } as const satisfies Record<SceneryId, Scenery>;

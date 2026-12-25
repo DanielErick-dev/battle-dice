@@ -6,12 +6,12 @@ Legenda: ⬜ a fazer · 🔄 em andamento · ✅ feito
 
 ## 1. Animações (código, sem clipes novos)
 - ⬜ **Conjuração genérica em código** para quem não tem clipe de cast (Encantadora, Cronos, Coringa, Necromante, Arqueira): braço à frente, inclinação e brilho na mão, tocados ao jogar carta ou usar habilidade.
-- ⬜ **Reação a golpe:** recuo e tremida do boneco ao ser empurrado ou ao cair numa armadilha (hoje só o efeito aparece).
-- ⬜ **Comemoração e derrota** no fim da partida, montadas com os ossos (pulo e braços para cima; cabeça baixa).
+- ✅ (já feito em 29/11, `token/impact.ts`) **Reação a golpe:** recuo e tremida do boneco ao ser empurrado ou ao cair numa armadilha (hoje só o efeito aparece).
+- ✅ (24/12, no pódio, movendo o corpo inteiro e não os ossos; falta ver na tela) **Comemoração e derrota** no fim da partida, montadas com os ossos (pulo e braços para cima; cabeça baixa).
 - ⬜ **Física secundária leve** (capa, cabelo, cauda), item do `mapa-vivo.md`.
 - ⬜ **IK nos pés** nas ladeiras e degraus (`mapa-vivo.md`).
 - ⬜ **Coluna procedural do Leviatã/dragão** (ossos gerados no build, corpo serpenteando, mergulho com respingo; `mapa-vivo.md`).
-- ⬜ **Ressurreição do Necromante:** cartas subindo do chão em fogo verde-azulado (`ideias.md`).
+- ✅ (24/12, falta ver na tela) **Ressurreição do Necromante:** cartas subindo do chão em fogo verde-azulado (`ideias.md`).
 
 ## 2. Cartas
 - ✅ **Moldura e verso das cartas sem arte pintada:** *11/12: cena arcana em SVG atrás do desenho (fumaça, raios de luz, círculo de runas, volume e contorno), nome em Cinzel, moldura dourada na arte. Ver todas em `/tmp-cartas` (rota provisória, apagar antes do commit).*
@@ -23,7 +23,7 @@ Legenda: ⬜ a fazer · 🔄 em andamento · ✅ feito
 O do Coringa (`cardTable`) é todo feito em código. O da Encantadora agora é o santuário do Meshy (`crimsonSanctuary`, 2026-12-12). O da Bruxa (`witchHollow`, só o caldeirão é modelo) é quase todo em código, sem um palco do Meshy como os do Guardião, Seraphiel, Bjorn e Escriba.
 - ⬜ Procurar nos Downloads modelos já baixados que sirvam e organizar em `battle-dice-personagens/<id>/props`.
 - ⬜ Enquanto não chegam modelos: deixar mais ricos os palcos feitos em código, começando pelo da Encantadora, que vai ser refeita hoje.
-- ⬜ **Partículas por personagem** no lugar das que sobem iguais em todos os palcos (o Daniel não gostou de serem as mesmas para todo mundo): pétalas, cinzas, folhas, fagulhas.
+- ✅ (24/12, `menu/stage/moteLooks.ts`; falta ver na tela) **Partículas por personagem** no lugar das que sobem iguais em todos os palcos (o Daniel não gostou de serem as mesmas para todo mundo): pétalas, cinzas, folhas, fagulhas.
 - ⬜ **Profundidade de campo nas intros** do menu (`mapa-vivo.md`).
 
 ## 4. Pendências técnicas

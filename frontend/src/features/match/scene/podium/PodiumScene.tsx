@@ -1,9 +1,9 @@
 "use client";
 
-import { Environment, Html, Lightformer } from "@react-three/drei";
+import { Environment, Lightformer } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useState } from "react";
-import { BackSide } from "three";
+import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
+import { BackSide, Vector3 } from "three";
 import type { CharacterDefinition } from "@/features/characters";
 import { AdditiveMaterial } from "@/features/characters/shared/additive";
 import { beamTexture } from "@/features/characters/shared/beamTexture";
@@ -27,6 +27,8 @@ export interface PodiumPlayer {
 
 const GOLD = "#e0a526";
 const STONE = "#262a38";
+const CHAMPION_RADIUS = 0.72;
+const STAND_RADIUS = 0.52;
 
 /** The champion in front and everyone else behind, by place. `players` come in finishing order. */
 export default function PodiumScene({
@@ -37,11 +39,12 @@ export default function PodiumScene({
   quality: EffectsQuality;
 }) {
   const [ready, setReady] = useState(false);
+  const tags = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const spots = podiumSpots(players.length);
   const color = players[0]?.color ?? GOLD;
   return (
-    <div className={cn("h-full w-full transition-opacity duration-700", ready ? "opacity-100" : "opacity-0")}>
+    <div className={cn("relative h-full w-full transition-opacity duration-700", ready ? "opacity-100" : "opacity-0")}>
       <Canvas
         shadows="percentage"
         dpr={quality === "high" ? [1, 1.5] : 1}
@@ -50,6 +53,7 @@ export default function PodiumScene({
       >
         <Ktx2Support />
         <PodiumCamera spots={spots} still={reducedMotion} />
+        <TagPlacer spots={spots} tags={tags} />
         <ambientLight intensity={0.35} />
         <directionalLight
           position={[2.5, 6, 6]}
@@ -90,13 +94,28 @@ export default function PodiumScene({
           <Shown onShown={() => setReady(true)} />
         </Suspense>
       </Canvas>
+      {/* Plain DOM: drei's Html unmounts a React root of its own in the middle of a render. */}
+      <div ref={tags} className="pointer-events-none absolute inset-0 overflow-hidden">
+        {/* The champion's name is the screen's title. */}
+        {players.slice(1, spots.length).map((player) => (
+          <p
+            key={player.id}
+            className="absolute top-0 left-0 flex max-w-32 items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-white ring-1 ring-white/15"
+          >
+            <span className="text-amber-200">{player.place}º</span>
+            <span className="truncate" style={{ color: player.color }}>
+              {player.name}
+            </span>
+          </p>
+        ))}
+      </div>
     </div>
   );
 }
 
 function Stand({ player, spot, seat }: { player: PodiumPlayer; spot: PodiumSpot; seat: number }) {
   const champion = seat === 0;
-  const radius = champion ? 0.72 : 0.52;
+  const radius = champion ? CHAMPION_RADIUS : STAND_RADIUS;
   return (
     <group position={[spot.x, 0, spot.z]}>
       <mesh position-y={spot.step / 2} castShadow receiveShadow>
@@ -118,17 +137,6 @@ function Stand({ player, spot, seat }: { player: PodiumPlayer; spot: PodiumSpot;
           </mesh>
         )}
       </group>
-      {/* The champion's name is the screen's title. */}
-      {!champion && (
-        <Html center position={[0, spot.step * 0.5, radius]} zIndexRange={[5, 0]} style={{ pointerEvents: "none" }}>
-          <p className="flex max-w-32 items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-white ring-1 ring-white/15">
-            <span className="text-amber-200">{player.place}º</span>
-            <span className="truncate" style={{ color: player.color }}>
-              {player.name}
-            </span>
-          </p>
-        </Html>
-      )}
     </group>
   );
 }
@@ -169,6 +177,24 @@ function PodiumCamera({ spots, still }: { spots: readonly PodiumSpot[]; still: b
     const front = spots[0]?.z ?? 0;
     camera.position.set(Math.sin(sway) * distance, LOOK_AT_Y + 0.35, front + Math.cos(sway) * distance);
     camera.lookAt(0, LOOK_AT_Y, front);
+  });
+  return null;
+}
+
+const anchor = new Vector3();
+
+/** Keeps each name tag on the front of its block; mounted after the camera, so it reads this frame's view. */
+function TagPlacer({ spots, tags }: { spots: readonly PodiumSpot[]; tags: RefObject<HTMLDivElement | null> }) {
+  useFrame(({ camera, size }) => {
+    camera.updateMatrixWorld();
+    spots.slice(1).forEach((spot, index) => {
+      const tag = tags.current?.children[index];
+      if (!(tag instanceof HTMLElement)) return;
+      anchor.set(spot.x, spot.step * 0.5, spot.z + STAND_RADIUS).project(camera);
+      const x = ((anchor.x + 1) / 2) * size.width;
+      const y = ((1 - anchor.y) / 2) * size.height;
+      tag.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+    });
   });
   return null;
 }

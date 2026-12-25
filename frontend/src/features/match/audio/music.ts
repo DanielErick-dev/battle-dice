@@ -1,28 +1,12 @@
 import type { AudioEngine } from "@/features/shared/audio/audioEngine";
 import { Synth } from "@/features/shared/audio/synth";
-import { cycle, itemAt } from "@/features/shared/collections/items";
+import { notesAt, STEP_SECONDS, type Note } from "./score";
 
-const BPM = 96;
-const STEP_SECONDS = 60 / BPM / 4; // sixteenth notes
-const STEPS_PER_BAR = 16;
 /** How far ahead notes are scheduled, and how often the scheduler wakes up. */
 const LOOKAHEAD_SECONDS = 0.15;
 const TICK_MS = 40;
 
-/** Am – F – C – G, one bar each: MIDI notes of each chord, root first. */
-const PROGRESSION: readonly (readonly number[])[] = [
-  [57, 60, 64],
-  [53, 57, 60],
-  [48, 52, 55],
-  [55, 59, 62],
-];
-/** Arpeggio patterns as indexes into the chord (3+ = next octave), switched every 8 bars. */
-const ARPEGGIOS: readonly (readonly number[])[] = [
-  [0, 1, 2, 3, 2, 1, 0, 1],
-  [0, 2, 3, 5, 3, 2, 4, 2],
-];
-
-/** A heroic minor-key loop composed on the fly: pad, bass, echoing arpeggio, drums, a taiko hit every four bars. */
+/** A slow, dark loop composed on the fly (see score.ts): drone, drifting pads, far-off bells and a heartbeat. */
 export class GenerativeMusic {
   private timer: ReturnType<typeof setInterval> | null = null;
   private nextStepAt = 0;
@@ -53,66 +37,62 @@ export class GenerativeMusic {
     const bus = this.engine.bus("music");
     if (!context || !bus || !this.echo) return;
 
+    const dry = new Synth(context, bus, this.engine.noiseBuffer);
+    const wet = new Synth(context, this.echo, null);
+    // A tab left in the background wakes late: skip what's past instead of playing it all at once.
+    while (this.nextStepAt < context.currentTime - STEP_SECONDS) this.skipStep();
     while (this.nextStepAt < context.currentTime + LOOKAHEAD_SECONDS) {
-      this.playStep(new Synth(context, bus, this.engine.noiseBuffer), new Synth(context, this.echo, null));
-      this.nextStepAt += STEP_SECONDS;
-      this.step++;
+      for (const note of notesAt(this.step, Math.random)) playNote(note, this.nextStepAt + note.delay, dry, wet);
+      this.skipStep();
     }
   }
 
-  private playStep(dry: Synth, wet: Synth): void {
-    const at = this.nextStepAt;
-    const bar = Math.floor(this.step / STEPS_PER_BAR);
-    const inBar = this.step % STEPS_PER_BAR;
-    const chord = cycle(PROGRESSION, bar);
-    const barSeconds = STEP_SECONDS * STEPS_PER_BAR;
-
-    if (inBar === 0) {
-      for (const note of chord) {
-        const frequency = hz(note);
-        dry.tone(at, barSeconds * 1.05, frequency, frequency, "sawtooth", 0.05, {
-          lowpass: 900,
-          attack: 0.5,
-          detune: -8,
-        });
-        dry.tone(at, barSeconds * 1.05, frequency, frequency, "sawtooth", 0.05, {
-          lowpass: 900,
-          attack: 0.5,
-          detune: 8,
-        });
-      }
-      if (bar % 4 === 0) dry.tone(at, 0.6, 90, 38, "sine", 0.9);
-    }
-
-    const root = hz(itemAt(chord, 0) - 24);
-    if (inBar === 0 || inBar === 8) dry.tone(at, STEP_SECONDS * 5, root, root, "triangle", 0.5, { lowpass: 500 });
-    if (inBar === 6 || inBar === 14)
-      dry.tone(at, STEP_SECONDS * 2, root * 2, root * 2, "triangle", 0.3, { lowpass: 700 });
-
-    if (inBar % 2 === 0) {
-      const pattern = cycle(ARPEGGIOS, Math.floor(bar / 8));
-      const index = cycle(pattern, inBar / 2);
-      const note = cycle(chord, index) + 12 * (1 + Math.floor(index / chord.length));
-      wet.tone(at, STEP_SECONDS * 1.6, hz(note), hz(note), "triangle", 0.09);
-    }
-
-    if (inBar === 0 || inBar === 8) dry.tone(at, 0.18, 120, 45, "sine", 0.55);
-    if (inBar % 4 === 2) dry.noiseBurst(at, 0.04, 8000, 0.05);
+  private skipStep(): void {
+    this.nextStepAt += STEP_SECONDS;
+    this.step++;
   }
 }
 
-/** Input that plays dry and through a feedback delay, for an echoing arpeggio. */
+function playNote({ voice, midi, seconds }: Note, at: number, dry: Synth, wet: Synth): void {
+  const pitch = hz(midi);
+  switch (voice) {
+    case "drone":
+      dry.tone(at, seconds, pitch, pitch, "triangle", 0.34, { lowpass: 260, attack: 2 });
+      break;
+    case "pad":
+      for (const detune of [-9, 9]) {
+        dry.tone(at, seconds, pitch, pitch, "sawtooth", 0.07, { lowpass: 520, attack: 3, detune });
+      }
+      break;
+    case "bell":
+      wet.tone(at, seconds, pitch, pitch, "sine", 0.1);
+      // A bell's upper partial isn't a whole multiple of its pitch.
+      wet.tone(at, seconds * 0.4, pitch * 2.76, pitch * 2.76, "sine", 0.025);
+      break;
+    case "heart":
+      dry.tone(at, seconds, 62, 34, "sine", 0.5);
+      break;
+    case "breath":
+      dry.noiseSweep(at, seconds, 240, 620, 0.05, 2.5);
+      break;
+  }
+}
+
+/** Input that plays dry and through a long feedback delay, so the bells ring as if across a valley. */
 function createEcho(context: AudioContext, output: AudioNode): GainNode {
   const input = context.createGain();
-  const delay = context.createDelay(1);
-  delay.delayTime.value = STEP_SECONDS * 3;
+  const delay = context.createDelay(2);
+  delay.delayTime.value = STEP_SECONDS * 1.5;
   const feedback = context.createGain();
-  feedback.gain.value = 0.35;
+  feedback.gain.value = 0.5;
+  const damping = context.createBiquadFilter();
+  damping.type = "lowpass";
+  damping.frequency.value = 1800;
 
   input.connect(output);
   input.connect(delay);
-  delay.connect(feedback).connect(delay);
-  delay.connect(output);
+  delay.connect(damping).connect(feedback).connect(delay);
+  damping.connect(output);
   return input;
 }
 

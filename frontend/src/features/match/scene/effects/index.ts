@@ -9,6 +9,7 @@ import { DashBolt, DashLanding, FuryField, LimbBolts } from "./dormantFury";
 import { EnchantedTiles, EternalWinter, FrostWandProp, Snowbound, SnowHop, SnowStream } from "./fairy";
 import { ArmourShell, BlackFlames, SusanooArmour } from "./kage";
 import { LevitationCast, LevitationGlow, LevitationStaff } from "./levitation";
+import { Resurrection } from "./necromancer";
 import { Seals } from "./seals";
 import { Fall, HeavenChains, HellsDrag, HellGates } from "./seraphiel";
 import { ShadowTraps, WardenSmoke } from "./specters";
@@ -56,6 +57,7 @@ export const TOKEN_EFFECTS: {
     EmberFeet,
     Orbit,
     Combustion,
+    Resurrection,
     AbilityFlash,
   ],
   ground: [FuryField, DashLanding, LevitationGlow, LevitationCast, JusticeMark, HitBurst, FootDust, FootShadow],

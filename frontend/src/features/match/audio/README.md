@@ -5,8 +5,9 @@ Quase todo o som é **sintetizado no navegador** (Web Audio API), sem arquivos d
 | Arquivo           | O que faz                                                                                                                                                            |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `soundEffects.ts` | Cada efeito do jogo (dado, passo, armadilha…) montado com o `synth`                                                                                                  |
-| `music.ts`        | A música de fundo, gerada nota a nota                                                                                                                                |
-| `ambience.ts`     | O ambiente (braseiros estalando, mar)                                                                                                                                |
+| `music.ts`        | Toca a música de fundo, gerada nota a nota                                                                                                                           |
+| `score.ts`        | A partitura: o que soa em cada passo (bordão, acordes, sinos e batida em ré frígio), sem Web Audio, testada                                                          |
+| `ambience.ts`     | O ambiente: mar, chuva e, nos mapas com fogo aceso (masmorra e terra devastada), braseiros estalando                                                                 |
 | `voices.ts`       | Falas dos personagens: uma pasta por personagem em `public/audio/voices/<id>/`, arquivos `<id>-<fala>.mp3` (ex.: `themis/themis-intro.mp3`, `zarek/zarek-intro.mp3`) |
 | `matchAudio.ts`   | Decide **qual** som tocar a partir das mudanças da `MatchView`                                                                                                       |
 

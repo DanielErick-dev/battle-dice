@@ -19,7 +19,7 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
 ## Personagens
 - **Alquimista:** muitas vezes não tem carta para transmutar. Opções: ingredientes da mão OU do descarte; 2 de energia como ingrediente; "Pedra Filosofal" (uma armadilha à frente vira bênção).
 - **Coringa:** mais apostas e o seletor de 3 apostas aleatórias (hoje só existe o Roubo de Cartas).
-- **Necromante:** na Ressurreição, as cartas sobem do chão em fogo verde-azulado.
+- ~~**Necromante:** na Ressurreição, as cartas sobem do chão em fogo verde-azulado.~~ *Feito em 24/12/2026 (`necromancer/RisenCards.tsx`), falta ver na tela.*
 - **Fada / Inverno Eterno:**
   - O Bjorn ganha vantagem no gelo?
   - A onda de gelo pega primeiro quem está atrás (favorece o líder). Isso é intencional?
@@ -49,8 +49,8 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
 
 ## Pendências do Daniel (22/11)
 - ~~**Tela de carregamento sem graça:** e a barra enche e volta pro zero várias vezes, então não dá para saber se está acabando. Uma barra só, do começo ao fim, e algo mais vivo na tela (dicas já existem; arte, personagem animado, tabuleiro se montando).~~ *Feito em 11/12/2026:* o `useProgress` do drei conta cada lote de arquivos do zero, e a cortina provisória (antes do tabuleiro existir) dava lugar a outra que recomeçava. Agora uma barra só (`ui/hud/curtainProgress.ts`, com testes): segue os contadores acumulados do carregador desde que a cortina subiu, rasteja sozinha entre lotes e enquanto os shaders compilam, nunca volta, para em 95% e só chega a 100% quando a cortina sobe; a cortina seguinte continua de onde a anterior parou. Em cima, um dado em CSS girando devagar sobre um brilho que pulsa. Falta ver na tela.
-- **Música:** hoje é um crepitar de fogueira, mas quase não há fogueira no mapa. Trocar por algo mais místico e sombrio.
-- **Ciclo do mundo:** amanhecer, dia, entardecer e noite passando ao longo da partida, e às vezes chuva (como no Minecraft). A névoa já muda de lugar sozinha; o próximo passo é o céu e a luz mudarem também.
+- ~~**Música:** hoje é um crepitar de fogueira, mas quase não há fogueira no mapa. Trocar por algo mais místico e sombrio.~~ *Feito em 24/12/2026: música lenta e sombria (`audio/score.ts`), e o crepitar só toca na masmorra e na terra devastada. Falta o Daniel ouvir.*
+- ~~**Ciclo do mundo:** amanhecer, dia, entardecer e noite passando ao longo da partida, e às vezes chuva (como no Minecraft). A névoa já muda de lugar sozinha; o próximo passo é o céu e a luz mudarem também.~~ *Feito em 29/11/2026 (ver `mapa-vivo.md`).*
 
 ## Problemas para resolver
 - ~~**Casa pequena com 3 ou 4 personagens:**~~ *Feito em 08/12/2026:* quando alguém está sentado numa casa dividida, todos ficam numa fileira atravessada na estrada, a 1,9 de distância (a largura de um trono), indo até a beira; com 5 ou mais, o espaço e os tronos diminuem juntos (`crowdChairScale` em `shared/board/boardLayout.ts`). Visto no navegador com 3 sentados e 1 em pé.
@@ -58,7 +58,7 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
 ## Modos e longo prazo
 - **Hot-seat local** de 3–4 jogadores (a engine já aceita N jogadores; falta a interface).
 - **Multiplayer online**: feito em 18/12/2026 ([backend](../backend/README.md)). Falta publicar na AWS.
-- **Níveis do Organizador (decidido em 19/12/2026):** o nível do Daniel abre coisas para todos. Já feito para personagens (Alva no 5, Seraphiel no 10). Depois: itens visuais e, mais provável, **monstros e cartas armadilha**.
+- **Níveis do Organizador (decidido em 19/12/2026):** hoje o nível do Daniel abre coisas para todos. Já feito para personagens (Alva no 5, Seraphiel no 10). **Decidido em 24/12/2026:** com o login pelo Organizador, cada pessoa desbloqueia com o **próprio** nível (ainda não feito). Depois: itens visuais e, mais provável, **monstros e cartas armadilha**.
 - **Organizador:** coleção de cartas e deck builder com moedas, roletas e carta diária, compartilhado com o projeto Yu-Gi-Oh. Ele alimenta os `decks` do `createGame`.
 - **Decks por personagem.**
 - **App de celular para o modo festa (2026-11-19):** um app próprio no lugar da página no navegador. Evita que o modo escuro do navegador escureça as cores (como no Samsung Internet) e permite vibração, tela sempre acesa e entrar na sala sem digitar o endereço. Dá para começar como PWA (página instalável) e depois empacotar com Capacitor ou React Native.
