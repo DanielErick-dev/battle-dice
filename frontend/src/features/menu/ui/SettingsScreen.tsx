@@ -20,6 +20,7 @@ export function SettingsScreen() {
   const quality = usePreference(preferences.effectsQuality);
   const doubleSpeed = usePreference(preferences.doubleSpeed);
   const skipSeen = usePreference(preferences.skipSeenAbilities);
+  const emotes = usePreference(preferences.matchEmotes);
 
   return (
     <MenuPage title="Configurações" subtitle="Salvas neste navegador.">
@@ -63,6 +64,12 @@ export function SettingsScreen() {
           hint="A animação de cada habilidade passa inteira na primeira vez, depois corre acelerada"
           checked={skipSeen}
           onChange={(on) => preferences.skipSeenAbilities.set(on)}
+        />
+        <Toggle
+          label="Gestos durante a partida"
+          hint="Um botão para seu personagem acenar, rir e provocar; também mostra os gestos dos outros"
+          checked={emotes}
+          onChange={(on) => preferences.matchEmotes.set(on)}
         />
       </Group>
 

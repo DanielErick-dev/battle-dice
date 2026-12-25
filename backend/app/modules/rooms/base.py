@@ -77,6 +77,7 @@ class RoomBase:
             [seat.character for seat in seats],
             [seat.name for seat in seats],
             [seat.team for seat in seats],
+            await self._levels(room, seats),
             seed=secrets.randbelow(2**32),
             charged=charged,
         )
@@ -102,6 +103,13 @@ class RoomBase:
             )
         )
         room.status = RoomStatus.playing
+
+    async def _levels(self, room: Room, seats: list[DealtSeat]) -> list[int | None]:
+        """The levels that open cards: each player's own, or the host's for bots and the TV's seats."""
+        ids = {seat.user_id or room.host_id for seat in seats}
+        rows = await self.session.execute(select(User.id, User.organizador_id).where(User.id.in_(ids)))
+        levels = {user_id: await self.organizador.level(account) for user_id, account in rows.all()}
+        return [levels[seat.user_id or room.host_id] for seat in seats]
 
     async def _find(self, code: str, *, lock: bool = False) -> Room | None:
         query = select(Room).where(Room.code == code).options(selectinload(Room.seats))

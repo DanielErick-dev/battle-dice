@@ -333,6 +333,14 @@
     0 0 24px rgb(254 249 195 / 0.7);
 }
 
+/* Hell's one gift: embers at the edges, light breaking through. */
+.game-card[data-rarity="hope"] {
+  background: linear-gradient(145deg, #450a0a, #f97316 28%, #fffbeb 50%, #f59e0b 70%, #7f1d1d);
+  box-shadow:
+    0 12px 28px rgb(0 0 0 / 0.55),
+    0 0 26px rgb(251 146 60 / 0.75);
+}
+
 .card-title {
   font-family: var(--font-card), serif;
   letter-spacing: 0.02em;

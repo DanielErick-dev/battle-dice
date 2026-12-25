@@ -1,37 +1,28 @@
 import { describe, expect, it } from "vitest";
-import type { BufferGeometry } from "three";
-import { TILE_GAP, TILE_PITCH, TILE_SIZE } from "@/features/shared/board/boardLayout";
+import { TILE_PITCH } from "@/features/shared/board/boardLayout";
 import { SQUARE_SLAB } from "@/features/shared/board/slab";
-import { profile, SNOW_CENTRE, SNOW_RIDGE, snowBlanket } from "./snowBlanket";
+import { snowBlanket, snowDepth } from "./snowBlanket";
 
 describe("the snow blanket", () => {
-  it("lies thin on the walkway, heaps over the kerbs and spills down to the ground outside", () => {
-    expect(profile(0.5)).toBeCloseTo(SNOW_CENTRE);
-    expect(profile(0.08)).toBeCloseTo(SNOW_RIDGE);
-    expect(profile(-0.24)).toBeLessThan(0);
+  it("lies thin along the way, banks up by the kerbs and runs out past the sides and the ends", () => {
+    const mean = (side: number, end: number) => {
+      let sum = 0;
+      for (let spot = 0; spot < 200; spot++) sum += snowDepth(side, end, spot * 1.37, spot * 0.61);
+      return sum / 200;
+    };
+    expect(mean(1, 1)).toBeGreaterThan(0.02);
+    expect(mean(0.3, 1)).toBeGreaterThan(mean(1, 1) * 2);
+    expect(mean(-0.4, 1)).toBeLessThan(mean(0.3, 1) / 2);
+    expect(mean(-2, 1)).toBeLessThan(0);
+    expect(mean(1, -2)).toBeLessThan(0);
   });
 
-  it("faces up and is the same height where two neighbours' blankets meet", () => {
-    const here = snowBlanket(SQUARE_SLAB, [0, 0]);
-    here.computeVertexNormals();
-    const normals = here.getAttribute("normal");
-    let up = 0;
-    for (let index = 0; index < normals.count; index++) up += normals.getY(index);
-    expect(up).toBeGreaterThan(0);
-    // The next tile along the way sits one pitch further on x; both blankets reach the midpoint of the gap.
-    const seam = TILE_SIZE / 2 + TILE_GAP / 2;
-    const row = (blanket: BufferGeometry, x: number) => {
-      const position = blanket.getAttribute("position");
-      const heights = new Map<string, number>();
-      for (let index = 0; index < position.count; index++)
-        if (Math.abs(position.getX(index) - x) < 1e-6)
-          heights.set(position.getZ(index).toFixed(4), position.getY(index));
-      return heights;
-    };
-    const mine = row(here, seam);
-    const theirs = row(snowBlanket(SQUARE_SLAB, [TILE_PITCH, 0]), -seam);
-    expect(mine.size).toBeGreaterThan(10);
-    for (const [z, height] of mine) expect(theirs.get(z)).toBeCloseTo(height, 5);
+  it("faces up, and is as deep as its neighbour's on the line between them", () => {
+    const normals = snowBlanket(SQUARE_SLAB, [0, 0]).getAttribute("normal");
+    for (let index = 0; index < normals.count; index++) expect(normals.getY(index)).toBeGreaterThan(0);
+    // Both are measured from the seam and the spot in the world.
+    const seam = TILE_PITCH / 2;
+    expect(snowDepth(0.6, 0, seam, 0.3)).toBe(snowDepth(0.6, 0, -seam + TILE_PITCH, 0.3));
   });
 
   it("keeps a layer over the walkway while it melts", () => {

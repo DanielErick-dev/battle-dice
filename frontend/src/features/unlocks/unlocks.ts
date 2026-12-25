@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { session, useSession } from "@/features/account/session";
 import { CHARACTERS, DEFAULT_CHARACTER_ID, type CharacterDefinition, type CharacterId } from "@/features/characters";
 import { preferences, usePreference } from "@/features/settings/preferences";
+import { CARD_CATALOG, type CardId } from "@/game/domain/cards/catalog";
 import { HAS_SERVER } from "@/lib/api/url";
 
 /** The player's level in the Organizador, or its owner's for everyone (the server decides); null locks nothing. */
@@ -12,6 +13,12 @@ type Level = number | null;
 /** The level that opens this character, or null when they're open already. */
 export function lockedUntil(id: CharacterId, level: Level): number | null {
   const { unlockLevel = 0 }: CharacterDefinition = CHARACTERS[id];
+  return level !== null && unlockLevel > level ? unlockLevel : null;
+}
+
+/** The level that opens this card for the player's deck, or null when it's open already. */
+export function cardLockedUntil(id: CardId, level: Level): number | null {
+  const { unlockLevel = 0 } = CARD_CATALOG[id];
   return level !== null && unlockLevel > level ? unlockLevel : null;
 }
 

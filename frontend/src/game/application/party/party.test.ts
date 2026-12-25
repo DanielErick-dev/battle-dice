@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CLASSIC_BOARD } from "../../domain/board/presets";
 import { createGame } from "../../domain/core/engine";
 import { loadedDice, withPlayer } from "../../domain/testing";
 import type { GameUpdate } from "../gameClient";
-import { COMPUTER_NAME, MatchHost, type MatchHostOptions } from "./matchHost";
+import { COMPUTER_NAME, EMOTE_EVERY_MS, MatchHost, type MatchHostOptions } from "./matchHost";
 import { MemoryRoom } from "./memoryTransport";
 import type { JoinRequest } from "./remoteGameClient";
 import { HostRefusedError, JoinRefusedError, RemoteGameClient } from "./remoteGameClient";
@@ -44,8 +44,6 @@ async function seated(options?: MatchHostOptions) {
   return { ...setup, aria, bran, tv, snapshots };
 }
 
-afterEach(() => vi.useRealTimers());
-
 describe("party mode over a transport", () => {
   it("seats phones in order and the TV as a spectator", async () => {
     const { snapshots, host, aria } = await seated();
@@ -56,6 +54,21 @@ describe("party mode over a transport", () => {
     expect(host.seats().map(({ controllerName }) => controllerName)).toEqual(["Ana", "Beto"]);
     expect(host.spectators).toBe(1);
     expect(aria.presence?.spectators).toBe(1);
+  });
+
+  it("shows a seated player's gesture to every screen, one at a time and never the TV's", async () => {
+    let clock = 10_000;
+    const { aria, bran, tv } = await seated({ now: () => clock });
+    const seen: string[] = [];
+    for (const [name, screen] of Object.entries({ aria, bran, tv }))
+      screen.onEmote((playerId, emote) => seen.push(`${name}: ${playerId} ${emote}`));
+    tv.emote("laugh");
+    aria.emote("wave");
+    aria.emote("laugh");
+    expect(seen).toEqual(["aria: p1 wave", "bran: p1 wave", "tv: p1 wave"]);
+    clock += EMOTE_EVERY_MS;
+    aria.emote("laugh");
+    expect(seen).toHaveLength(6);
   });
 
   it("plays commands from two phones and shows every seq to everyone", async () => {

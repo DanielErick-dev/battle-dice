@@ -25,9 +25,11 @@ const IDLE_SIGNALS: PoseInput["signals"] = {
   knocked: null,
   hop: null,
   dragged: null,
+  gate: null,
   abilityCast: null,
   verdict: null,
   outburst: null,
+  emote: null,
   overWall: false,
   meditating: false,
   limping: false,
@@ -261,5 +263,17 @@ describe("knocked back by a trap", () => {
     );
     expect(pose.clip).toBe("limp");
     expect(pose.heading).toBe(Math.PI);
+  });
+
+  it("makes a gesture once, only standing free, and never one from before it came in", () => {
+    const lengths = { wave: 1, idle: 2 };
+    const waving = (id: number) => signals({ emote: { id, clip: "wave" } });
+    const acts = createTokenActs();
+    expect(stepPose(acts, input(0, { lengths, signals: waving(1) })).clip).toBe("idle");
+    expect(stepPose(acts, input(1, { lengths, signals: waving(2) })).clip).toBe("wave");
+    expect(stepPose(acts, input(5, { lengths, signals: waving(2) })).clip).toBe("idle");
+    // Asked for on the run, it's let go.
+    stepPose(acts, input(6, { lengths, signals: waving(3), motion: run(false) }));
+    expect(stepPose(acts, input(8, { lengths, delta: 2, signals: waving(3) })).clip).toBe("idle");
   });
 });

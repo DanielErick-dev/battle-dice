@@ -28,11 +28,11 @@ export const CLIP_PLAYBACK: Readonly<Record<CharacterClip, ClipPlayback>> = {
   strike: { speed: 1, once: true },
   fume: { speed: 1, once: true },
   quake: { speed: 1, once: true },
-  tide: { speed: 1.6, once: true },
+  tide: { speed: 1, once: true },
   flare: { speed: 1, once: true },
-  gust: { speed: 2.2, once: true },
+  gust: { speed: 1, once: true },
   meditate: { speed: 1, once: true },
-  lotus: { speed: 1, once: true },
+  lotus: { speed: 1, once: false },
   vault: { speed: 1, once: true },
   punch: { speed: 1, once: true },
   ouch: { speed: 1.4, once: true },
@@ -40,10 +40,15 @@ export const CLIP_PLAYBACK: Readonly<Record<CharacterClip, ClipPlayback>> = {
   dance: { speed: 1, once: true },
   kiss: { speed: 1, once: true },
   refuse: { speed: 1, once: true },
+  signature: { speed: 1, once: true },
   victory: { speed: 1, once: false },
   defeat: { speed: 1, once: false },
   laugh: { speed: 1, once: true },
   wave: { speed: 1, once: true },
+  help: { speed: 1, once: false },
+  leap: { speed: 1, once: true },
+  warm: { speed: 1, once: true },
+  chat: { speed: 1, once: true },
 };
 
 /** Clips lent to every body without its own (SHARED_CLIPS in scripts/characters/manifest.mjs). */
@@ -58,6 +63,10 @@ export const SHARED_CLIPS: ReadonlySet<CharacterClip> = new Set([
   "defeat",
   "laugh",
   "wave",
+  "help",
+  "leap",
+  "warm",
+  "chat",
 ]);
 
 export const CHARACTER_CLIPS = Object.keys(CLIP_PLAYBACK) as readonly CharacterClip[];

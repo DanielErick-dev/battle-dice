@@ -58,12 +58,23 @@ export interface ReadyMessage {
   clientId: string;
 }
 
+/** A gesture a figure can make for the others: a clip of its model ("signature" is each character's own). */
+export type Emote = "wave" | "laugh" | "victory" | "defeat" | "kiss" | "refuse" | "signature";
+
+/** Only for show: nothing in the match changes, and one sent too soon after the last is dropped. */
+export interface EmoteMessage {
+  type: "emote";
+  clientId: string;
+  emote: Emote;
+}
+
 export interface LeaveMessage {
   type: "leave";
   clientId: string;
 }
 
-export type ControllerMessage = JoinMessage | CommandMessage | ResyncMessage | ReadyMessage | LeaveMessage;
+export type ControllerMessage =
+  JoinMessage | CommandMessage | ResyncMessage | ReadyMessage | EmoteMessage | LeaveMessage;
 
 // ---- host → controller. `to` names the receiving clientId (a shared channel delivers to everyone).
 
@@ -130,5 +141,19 @@ export interface ClosedMessage {
   reason: "HOST_CLOSED" | "SEAT_RELEASED";
 }
 
+/** A player's figure makes a gesture, for every screen. */
+export interface EmotedMessage {
+  type: "emoted";
+  to: string;
+  playerId: PlayerId;
+  emote: Emote;
+}
+
 export type HostMessage =
-  SnapshotWireMessage | JoinRefusedMessage | UpdateWireMessage | CommandResultMessage | PresenceMessage | ClosedMessage;
+  | SnapshotWireMessage
+  | JoinRefusedMessage
+  | UpdateWireMessage
+  | CommandResultMessage
+  | PresenceMessage
+  | EmotedMessage
+  | ClosedMessage;

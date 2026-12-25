@@ -1,7 +1,8 @@
 "use client";
 
 import { useProgress } from "@react-three/drei";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { PIPS } from "../../diceFaces";
 import { advanceCurtain } from "./curtainProgress";
 
@@ -62,13 +63,14 @@ export function LoadingCurtain({ ready, tips = [] }: { ready: boolean; tips?: re
         ready ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <div className="flex w-64 flex-col items-center gap-4">
+      <CurtainFilm playing={!ready} />
+      <div className="relative flex w-72 flex-col items-center gap-4 self-end pb-28 [text-shadow:0_2px_12px_rgb(0_0_0/0.8)]">
         <CurtainDie />
         <h2 className="text-2xl font-black tracking-[0.2em] uppercase">
           Battle <span className="text-orange-500">Dice</span>
         </h2>
         <div
-          className="h-1.5 w-full overflow-hidden rounded-full bg-white/10"
+          className="h-1.5 w-full overflow-hidden rounded-full bg-black/50 ring-1 ring-white/20"
           role="progressbar"
           aria-valuenow={percent}
         >
@@ -77,7 +79,7 @@ export function LoadingCurtain({ ready, tips = [] }: { ready: boolean; tips?: re
             style={{ width: `${Math.max(2, filled * 100)}%` }}
           />
         </div>
-        <p className="text-xs font-semibold tracking-widest text-zinc-400 uppercase tabular-nums">
+        <p className="text-xs font-semibold tracking-widest text-zinc-200 uppercase tabular-nums">
           {loadingFiles && !ready ? "Carregando arena…" : "Preparando efeitos…"} {percent}%
         </p>
       </div>
@@ -85,12 +87,51 @@ export function LoadingCurtain({ ready, tips = [] }: { ready: boolean; tips?: re
         // Keyed by the tip, so each new one fades in instead of swapping in place.
         <p
           key={tip}
-          className="animate-in fade-in absolute inset-x-6 bottom-12 mx-auto max-w-md text-center text-sm text-zinc-300 duration-700"
+          className="animate-in fade-in absolute inset-x-6 bottom-12 mx-auto max-w-md text-center text-sm text-zinc-100 duration-700 [text-shadow:0_1px_8px_rgb(0_0_0/0.9)]"
         >
           <span className="mr-2 text-[10px] font-black tracking-[0.2em] text-orange-400 uppercase">Dica</span>
           {tip}
         </p>
       )}
+    </div>
+  );
+}
+
+/** Where the film had got to when the last curtain went away: the next one carries on from there. */
+let reel = 0;
+
+/** Everyone charging, leaping and fighting behind the bar (scripts/film); a still of it for who asked for less motion. */
+function CurtainFilm({ playing }: { playing: boolean }) {
+  const still = useReducedMotion();
+  const film = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = film.current;
+    if (!video || !playing) return;
+    video.currentTime = reel;
+    // Refused while the tab is hidden or on battery saver: the still stays.
+    Promise.resolve(video.play()).catch(() => {});
+    return () => {
+      reel = video.currentTime;
+      video.pause();
+    };
+  }, [playing, still]);
+  return (
+    <div aria-hidden className="absolute inset-0 overflow-hidden bg-[url(/videos/charge.webp)] bg-cover bg-center">
+      {!still && (
+        <video
+          ref={film}
+          className="size-full object-cover"
+          muted
+          loop
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+        >
+          <source src="/videos/charge.webm" type="video/webm" />
+          <source src="/videos/charge.mp4" type="video/mp4" />
+        </video>
+      )}
+      <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/10 to-black/30" />
     </div>
   );
 }

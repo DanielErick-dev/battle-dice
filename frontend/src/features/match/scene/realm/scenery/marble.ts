@@ -40,7 +40,7 @@ const COLOUR = /* glsl */ `
   vec3 laid = texture2D(pavingPhoto, vSurfaceWorld.xz / 4.2).rgb / ${PAVING_MEAN};
   stone *= mix(vec3(1.0), pow(mix(vec3(photoLuma(laid)), laid, 0.25), vec3(1.1)), pavedShare() * 0.85);
   float rock = photoLuma(wrappedPhoto(rockPhoto, vSurfaceWorld / 2.2)) / ${ROCK_LUMA.toFixed(3)};
-  diffuseColor.rgb = mix(stone, vec3(0.3, 0.28, 0.25) * rock, rockShare());
+  diffuseColor.rgb = mix(stone, vec3(0.5, 0.45, 0.38) * rock * (0.75 + 0.5 * marbleCloud(vec2(vSurfaceWorld.y * 3.0, p.x * 0.4))), rockShare());
 }
 `;
 

@@ -148,35 +148,98 @@ function dentils(): BufferGeometry[] {
 /** How far behind the first tile the temple's middle stands. */
 export const TEMPLE_BEHIND = 7.4;
 
-/** A floating island one unit in radius: a marble top over a rough tapering underside, and the golden orb on it. */
-export function isletShapes(): { marble: BufferGeometry; gold: BufferGeometry } {
-  const outline = [
-    [0, -1.5],
-    [0.16, -1.25],
-    [0.3, -0.8],
-    [0.62, -0.5],
-    [0.82, -0.2],
-    [1, -0.12],
-    [1, 0],
-    [0, 0],
-  ].map(([radius, y]) => new Vector2(radius, y));
-  const body = new LatheGeometry(outline, 40);
-  const position = body.getAttribute("position");
+/** What stands on a floating island: the golden orb on its column, cypresses, or a column long broken. */
+export const ISLET_KINDS = ["orb", "cypress", "ruin"] as const;
+
+/** A floating island one unit in radius: torn rock under a round lawn with a marble kerb. */
+export function isletShapes() {
+  return {
+    rock: isletRock(),
+    lawn: lawn(),
+    orb: {
+      marble: merged([kerb(), ...column(0, 0, 0.75, 0.14)]),
+      gold: merged([
+        new SphereGeometry(0.2, 24, 16).translate(0, 1.1, 0),
+        new TorusGeometry(0.33, 0.02, 8, 40).rotateX(1.1).translate(0, 1.1, 0),
+      ]),
+    },
+    cypress: {
+      marble: kerb(),
+      green: merged([cypress(-0.28, 0.12, 1.35), cypress(0.3, 0.26, 1), cypress(0.12, -0.36, 1.15)]),
+    },
+    ruin: {
+      marble: merged([
+        kerb(),
+        ...brokenColumn(-0.3, -0.1, 0.62),
+        ...brokenColumn(0.34, 0.2, 0.3),
+        // Its drum, fallen beside it.
+        new CylinderGeometry(0.12, 0.12, 0.42, 20)
+          .rotateZ(Math.PI / 2)
+          .rotateY(0.6)
+          .translate(0.02, 0.13, 0.5),
+      ]),
+      green: merged([cypress(0.3, -0.4, 0.8)]),
+    },
+  };
+}
+
+function kerb(): BufferGeometry {
+  return new TorusGeometry(0.93, 0.05, 8, 48).rotateX(Math.PI / 2).translate(0, 0.01, 0);
+}
+
+/** Torn out of the ground: strata in ledges, tapering to a few hanging points. */
+function isletRock(): BufferGeometry {
+  const rock = new CylinderGeometry(0.96, 0.02, 1.7, 56, 26, false).translate(0, -0.86, 0);
+  const position = rock.getAttribute("position");
   for (let index = 0; index < position.count; index++) {
     const [x, y, z] = [position.getX(index), position.getY(index), position.getZ(index)];
-    // Only the rock underneath is rough; the top stays round.
-    if (y > -0.15) continue;
-    const round = Math.hypot(x, z) || 1;
-    const girth = 0.75 + 0.6 * noise((x / round) * 2.2 + 9, (z / round) * 2.2 + y * 3 + 9);
-    position.setXYZ(index, x * girth, y * (0.8 + 0.4 * girth), z * girth);
+    const round = Math.hypot(x, z);
+    if (round < 0.001) continue;
+    const [wayX, wayZ] = [x / round, z / round];
+    const down = clamp01(-y / 1.7);
+    const bulk = noise(wayX * 1.7 + 9, wayZ * 1.7 + down * 2.4 + 9);
+    const crumbs = noise(wayX * 6 + 31, wayZ * 6 + down * 13 + 31);
+    const ledge = Math.abs(((down * 7 + bulk * 1.6) % 1) - 0.5);
+    // The cone hollowed in, so what hangs lowest is thin.
+    const girth = (1 - down) ** 0.35 * (0.62 + 0.62 * bulk) * (0.86 + 0.2 * crumbs + 0.14 * ledge);
+    const reach = down < 0.02 ? round : round * (down < 0.1 ? 1 + (girth - 1) * (down / 0.1) : girth);
+    const hang = 1 + 0.5 * (noise(wayX * 2.6 + 50, wayZ * 2.6 + 50) - 0.5) * down * 2;
+    position.setXYZ(index, wayX * reach, y * hang, wayZ * reach);
   }
-  body.computeVertexNormals();
-  return {
-    marble: merged([body, ...column(0, 0, 0.75, 0.14)]),
-    gold: merged([
-      new SphereGeometry(0.24, 18, 12).translate(0, 1.12, 0),
-      new TorusGeometry(0.38, 0.025, 6, 32).rotateX(1.1).translate(0, 1.12, 0),
-      new TorusGeometry(0.9, 0.035, 6, 40).rotateX(Math.PI / 2).translate(0, 0.01, 0),
-    ]),
-  };
+  rock.computeVertexNormals();
+  return rock;
+}
+
+function lawn(): BufferGeometry {
+  const top = new CylinderGeometry(0.91, 0.94, 0.05, 40, 1).translate(0, 0.01, 0);
+  top.computeVertexNormals();
+  return top;
+}
+
+/** A tall dark flame of a tree, ruffled all over. */
+function cypress(x: number, z: number, height: number): BufferGeometry {
+  const tree = new SphereGeometry(0.5, 22, 26);
+  const position = tree.getAttribute("position");
+  for (let index = 0; index < position.count; index++) {
+    const [px, py, pz] = [position.getX(index), position.getY(index), position.getZ(index)];
+    const up = py + 0.5;
+    const ruffle = 0.8 + 0.42 * noise(px * 17 + x * 40 + 60, pz * 17 + py * 21 + 60);
+    // Fullest a third of the way up.
+    const girth = 0.36 * (1 - up * 0.55) * ruffle;
+    position.setXYZ(index, px * girth, up * (0.96 + 0.06 * ruffle), pz * girth);
+  }
+  tree.computeVertexNormals();
+  return tree.scale(height, height, height).translate(x, 0.02, z);
+}
+
+function brokenColumn(x: number, z: number, height: number): BufferGeometry[] {
+  const [shaft, plinth, foot, head, slab] = column(x, z, height, 0.13);
+  head?.dispose();
+  slab?.dispose();
+  const position = shaft!.getAttribute("position");
+  for (let index = 0; index < position.count; index++) {
+    const [px, py, pz] = [position.getX(index), position.getY(index), position.getZ(index)];
+    if (py > height * 0.85) position.setY(index, py - 0.16 * noise(px * 14 + 20, pz * 14 + 20) - (px - x) * 0.5);
+  }
+  return [shaft!, plinth!, foot!, new CylinderGeometry(0.1, 0.1, 0.02, 16).translate(x, height * 0.86, z)];
 }

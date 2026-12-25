@@ -9,10 +9,11 @@ import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { centreLine, type LinePoint } from "./centreLine";
 import { Clouds } from "./Clouds";
 import { heavenArches, heavenClouds, heavenIslets, WALK_HALF_WIDTH, type Arch, type Islet } from "./heavenPlan";
-import { archShapes, balusterShape, isletShapes, TEMPLE_BEHIND, templeShapes } from "./heavenShapes";
+import { archShapes, balusterShape, ISLET_KINDS, isletShapes, TEMPLE_BEHIND, templeShapes } from "./heavenShapes";
 import { withMarble } from "./marble";
 import { Placements } from "./Placements";
 import { sweep } from "./ribbon";
+import { groundPhoto } from "../../environment/island/groundTextures";
 
 /** How far the promenade runs on past the first and last tiles. */
 const PAST = 3.2;
@@ -34,7 +35,8 @@ export function CelestialWalk({ positions }: { positions: readonly Vec3[] }) {
       walk: walkShapes(line),
     };
   }, [positions]);
-  const shapes = useMemo(() => ({ arch: archShapes(), temple: templeShapes(), islet: isletShapes() }), []);
+  const shapes = useMemo(() => ({ arch: archShapes(), temple: templeShapes() }), []);
+  const islet = useMemo(() => isletShapes(), []);
   const baluster = useMemo(() => balusterShape(RAIL_HEIGHT), []);
   const marble = useMemo(() => withMarble(new MeshStandardMaterial({ color: "#eceae6", roughness: 0.34 })), []);
   const gold = useMemo(
@@ -48,11 +50,29 @@ export function CelestialWalk({ positions }: { positions: readonly Vec3[] }) {
       }),
     [],
   );
+  const leaf = useMemo(() => new MeshStandardMaterial({ color: "#3c5a2a", roughness: 0.95 }), []);
+  const grass = useMemo(
+    () =>
+      new MeshStandardMaterial({
+        color: "#d9ffb0",
+        map: groundPhoto("/textures/ground/grass.webp", true),
+        roughness: 1,
+      }),
+    [],
+  );
+  const byKind = useMemo(
+    () =>
+      ISLET_KINDS.map((kind, own) => ({ kind, items: plan.islets.filter((_, at) => at % ISLET_KINDS.length === own) })),
+    [plan],
+  );
   useDisposables(plan.walk);
+  useDisposables(
+    useMemo(() => [islet.rock, islet.lawn, ...ISLET_KINDS.flatMap((kind) => Object.values(islet[kind]))], [islet]),
+  );
   useDisposables(
     useMemo(() => [...Object.values(shapes).flatMap((pair) => [pair.marble, pair.gold]), baluster], [shapes, baluster]),
   );
-  useDisposables(useMemo(() => [marble, gold], [marble, gold]));
+  useDisposables(useMemo(() => [marble, gold, leaf, grass], [marble, gold, leaf, grass]));
 
   return (
     <group name="céu">
@@ -61,8 +81,18 @@ export function CelestialWalk({ positions }: { positions: readonly Vec3[] }) {
       <Placements geometry={baluster} material={marble} items={plan.balusters} place={stand} shadows={false} />
       <Placements geometry={shapes.arch.marble} material={marble} items={plan.arches} place={stand} />
       <Placements geometry={shapes.arch.gold} material={gold} items={plan.arches} place={stand} />
-      <Placements geometry={shapes.islet.marble} material={marble} items={plan.islets} place={floatIslet} />
-      <Placements geometry={shapes.islet.gold} material={gold} items={plan.islets} place={floatIslet} />
+      <Placements geometry={islet.rock} material={marble} items={plan.islets} place={floatIslet} />
+      <Placements geometry={islet.lawn} material={grass} items={plan.islets} place={floatIslet} />
+      {byKind.map(({ kind, items }) => {
+        const { marble: stone, ...rest } = islet[kind];
+        return (
+          <group key={kind}>
+            <Placements geometry={stone} material={marble} items={items} place={floatIslet} />
+            {"gold" in rest && <Placements geometry={rest.gold} material={gold} items={items} place={floatIslet} />}
+            {"green" in rest && <Placements geometry={rest.green} material={leaf} items={items} place={floatIslet} />}
+          </group>
+        );
+      })}
       <mesh geometry={shapes.temple.marble} material={marble} position={plan.temple} castShadow receiveShadow />
       <mesh geometry={shapes.temple.gold} material={gold} position={plan.temple} castShadow />
       <Clouds puffs={plan.puffs} />

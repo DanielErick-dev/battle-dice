@@ -2,69 +2,69 @@ import { BufferGeometry, Float32BufferAttribute } from "three";
 import { TILE_GAP, TILE_HEIGHT } from "@/features/shared/board/boardLayout";
 import type { SlabOutline } from "@/features/shared/board/slab";
 
-/** Heights over the tile's top: a thin layer on the walkway, heaped over the kerbs, down to the ground outside. */
-export const SNOW_CENTRE = 0.06;
-export const SNOW_RIDGE = 0.42;
-const SNOW_GROUND = -TILE_HEIGHT - 0.02;
-/** Across the way, as shares of the slab's width: where the kerb heap peaks, and how far the snow spills past it. */
-const RIDGE_AT = 0.08;
-const RIDGE_FADE = 0.24;
-const SPILL = 0.24;
-/** Along the way the snow runs to the midpoint with the next tile, then dips to the ground over this share. */
-const END_TAPER = 0.14;
-const COLUMNS = 22;
-const ROWS = 14;
-const TAPER_ROWS = 3;
-const LUMPS = 0.025;
-const UV_SCALE = 0.35;
+/** Depth of the snow over the tile's top: trodden thin along the way, blown up against the kerbs. */
+export const SNOW_CENTRE = 0.05;
+export const SNOW_RIDGE = 0.17;
+/** Down to the ground beside the slab. */
+const SNOW_GROUND = -TILE_HEIGHT - 0.01;
+/** Metres in from the slab's side where the snow is deepest, and how far past the side it thins out to nothing. */
+const RIDGE_AT = 0.3;
+const RIDGE_FADE = 0.55;
+export const SPILL = 0.85;
+/** The same past the slab's two ends, over the next tiles. */
+const END_SPILL = 0.6;
+const COLUMNS = 34;
+const ROWS = 30;
+/** Low heaps over what the snow buried, in the tile's own axes. */
+const HEAPS = [
+  { x: -0.35, z: 0.1, radius: 0.55, height: 0.1 },
+  { x: 0.42, z: -0.25, radius: 0.48, height: 0.12 },
+  { x: 0.1, z: 0.5, radius: 0.4, height: 0.07 },
+] as const;
 
 type Corner = readonly [number, number];
 
-/** A seamless snow blanket over a road slab in the tile's frame, y = 0 on its top (see the characters README). */
+/**
+ * Snow settled over a road slab, in the tile's frame, y = 0 on its top (see the characters README). `aDepth` is how deep
+ * it lies there (0 where it runs out: the material frays that edge, see snowMaterial).
+ */
 export function snowBlanket(outline: SlabOutline, origin: readonly [number, number], thickness = 1): BufferGeometry {
   const [backRight, frontRight, frontLeft, backLeft] = outline as readonly Corner[];
   if (!backRight || !frontRight || !frontLeft || !backLeft) return new BufferGeometry();
-  const alongLength = Math.hypot(
-    (frontRight[0] + frontLeft[0] - backRight[0] - backLeft[0]) / 2,
-    (frontRight[1] + frontLeft[1] - backRight[1] - backLeft[1]) / 2,
-  );
-  const reach = TILE_GAP / 2 / (alongLength || 1);
-
-  const across: number[] = [];
-  for (let column = 0; column <= COLUMNS; column++) across.push(-SPILL + ((1 + 2 * SPILL) * column) / COLUMNS);
-  const along: number[] = [];
-  for (let row = TAPER_ROWS; row > 0; row--) along.push(-reach - (END_TAPER * row) / TAPER_ROWS);
-  for (let row = 0; row <= ROWS; row++) along.push(-reach + ((1 + 2 * reach) * row) / ROWS);
-  for (let row = 1; row <= TAPER_ROWS; row++) along.push(1 + reach + (END_TAPER * row) / TAPER_ROWS);
+  const length = (from: Corner, to: Corner) => Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+  const wide = (length(backRight, backLeft) + length(frontRight, frontLeft)) / 2;
+  const long = (length(backRight, frontRight) + length(backLeft, frontLeft)) / 2;
+  const [outAcross, outAlong] = [SPILL / wide, (TILE_GAP / 2 + END_SPILL) / long];
 
   const positions: number[] = [];
-  const uvs: number[] = [];
-  for (const a of along) {
-    const ends = a < -reach ? (a + reach) / -END_TAPER : a > 1 + reach ? (a - 1 - reach) / END_TAPER : 0;
-    for (const c of across) {
+  const depths: number[] = [];
+  for (let row = 0; row <= ROWS; row++) {
+    const a = -outAlong + ((1 + 2 * outAlong) * row) / ROWS;
+    for (let column = 0; column <= COLUMNS; column++) {
+      const c = -outAcross + ((1 + 2 * outAcross) * column) / COLUMNS;
       const x = bilinear(backRight[0], backLeft[0], frontRight[0], frontLeft[0], c, a);
       const z = bilinear(backRight[1], backLeft[1], frontRight[1], frontLeft[1], c, a);
       const [wx, wz] = [x + origin[0], z + origin[1]];
-      const lump = (valueNoise(wx * 1.7, wz * 1.7) - 0.5) * 2 * LUMPS;
-      const top = profile(Math.min(c, 1 - c)) + lump;
-      // Melting sinks only what lies over the slab, so the walkway keeps a thin layer instead of sinking into the stone.
-      const melted = top > 0 ? top * thickness : top;
-      const height = SNOW_GROUND + (melted - SNOW_GROUND) * (1 - smooth(ends));
-      positions.push(x, height, z);
-      uvs.push(wx * UV_SCALE, wz * UV_SCALE);
+      const side = Math.min(c, 1 - c) * wide;
+      const end = Math.min(a, 1 - a) * long + TILE_GAP / 2;
+      const depth = snowDepth(side, end, wx, wz) + heapAt(x, z) * smooth(side / 0.4);
+      // Off the slab's side the snow lies on the ground, not in the air.
+      const under = SNOW_GROUND * smooth((-side + 0.12) / 0.55);
+      positions.push(x, under + Math.max(depth * thickness, -0.02), z);
+      depths.push(depth * thickness);
     }
   }
   const indices: number[] = [];
-  const width = across.length;
-  for (let row = 0; row < along.length - 1; row++) {
-    for (let column = 0; column < width - 1; column++) {
+  const width = COLUMNS + 1;
+  for (let row = 0; row < ROWS; row++) {
+    for (let column = 0; column < COLUMNS; column++) {
       const corner = row * width + column;
       indices.push(corner, corner + width, corner + 1, corner + 1, corner + width, corner + width + 1);
     }
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+  geometry.setAttribute("aDepth", new Float32BufferAttribute(depths, 1));
   geometry.setIndex(indices);
   // Faces wound for the slab's corner order; whichever way that turns, the snow should face up.
   if (facesDown(geometry)) geometry.setIndex(flipped(indices));
@@ -72,10 +72,33 @@ export function snowBlanket(outline: SlabOutline, origin: readonly [number, numb
   return geometry;
 }
 
-/** Height over the tile's top by how far in from the nearer side (shares of the width; negative outside it). */
-export function profile(fromSide: number): number {
-  if (fromSide >= RIDGE_AT) return SNOW_RIDGE + (SNOW_CENTRE - SNOW_RIDGE) * smooth((fromSide - RIDGE_AT) / RIDGE_FADE);
-  return SNOW_GROUND + (SNOW_RIDGE - SNOW_GROUND) * smooth((fromSide + SPILL) / SPILL);
+/**
+ * How deep it lies `side` metres in from the slab's nearer side and `end` metres in from the seam with the next tile
+ * (both negative outside): the wind's drifts come from the spot in the world, so neighbours' snow runs on.
+ */
+export function snowDepth(side: number, end: number, wx: number, wz: number): number {
+  const drift =
+    valueNoise(wx * 1.1 + 5, wz * 1.1) * 0.6 +
+    valueNoise(wx * 2.7, wz * 2.7 + 9) * 0.3 +
+    valueNoise(wx * 6.1, wz * 6.1) * 0.1;
+  const bank =
+    side >= RIDGE_AT
+      ? SNOW_CENTRE + (SNOW_RIDGE - SNOW_CENTRE) * (1 - smooth((side - RIDGE_AT) / RIDGE_FADE))
+      : SNOW_RIDGE * smooth((side + SPILL) / (RIDGE_AT + SPILL));
+  const lying = bank * (0.35 + 1.3 * drift);
+  // It runs out unevenly: the drifts decide how far each stretch of the rim reaches.
+  const thinning = (at: number, over: number) => 1 - smooth((-at - over * ((drift - 0.5) * 3 - 0.1)) / (over * 0.5));
+  const cover = Math.min(thinning(side, SPILL), thinning(end, END_SPILL));
+  return lying * cover - 0.02 * (1 - cover);
+}
+
+function heapAt(x: number, z: number): number {
+  let height = 0;
+  for (const heap of HEAPS) {
+    const away = Math.hypot(x - heap.x, z - heap.z) / heap.radius;
+    if (away < 1) height += heap.height * (1 - away * away) ** 2;
+  }
+  return height;
 }
 
 function bilinear(backRight: number, backLeft: number, frontRight: number, frontLeft: number, c: number, a: number) {

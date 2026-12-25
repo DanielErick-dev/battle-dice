@@ -11,6 +11,9 @@ import {
   StoneWall,
   WaterTether,
 } from "@/features/characters/tenzai/ElementalVfx";
+import { useAge } from "@/features/shared/three/useAge";
+import { useFrame } from "@react-three/fiber";
+import { useState, type ReactNode } from "react";
 import { headingAlong, pathDirection, tokenPosition } from "../token/tokenPlacement";
 import type { Object3D } from "three";
 import type { BoardFx, TokenFx } from "./types";
@@ -66,11 +69,31 @@ export function Bending({ fx: { view, layout } }: { fx: BoardFx }) {
       />
     );
   }
+  const isOwn = bending.tile === undefined && bending.targetId === undefined;
   return (
     <group key={`bending${bending.id}`} position={at}>
-      <BendingBurst kind={bending.kind} />
+      <After
+        seconds={
+          isOwn && bending.kind in RELEASE_SECONDS ? RELEASE_SECONDS[bending.kind as keyof typeof RELEASE_SECONDS] : 0
+        }
+      >
+        <BendingBurst kind={bending.kind} />
+      </After>
     </group>
   );
+}
+
+/** Seconds into each bending's clip that his hands (or his foot) let the element go. */
+const RELEASE_SECONDS = { earth: 0.9, water: 1.4, fire: 0.88, wind: 1.3 } as const;
+
+/** Mounts what it holds `seconds` after itself. */
+function After({ seconds, children }: { seconds: number; children: ReactNode }) {
+  const age = useAge();
+  const [due, setDue] = useState(seconds === 0);
+  useFrame(({ clock }) => {
+    if (!due && age(clock.elapsedTime) >= seconds) setDue(true);
+  });
+  return due && children;
 }
 
 export function Orbit({ token }: { token: TokenFx }) {

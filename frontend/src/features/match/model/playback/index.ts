@@ -1,7 +1,7 @@
 /** Turns each GameEvent into the steps the store plays in order; HANDLERS' type demands one per event (see README.md). */
 import { currentPlayer } from "@/game/domain/handlers/shared";
 import type { GameEvent } from "@/game/domain/core/events";
-import type { GameState } from "@/game/domain/types";
+import type { GameState, PlayerId } from "@/game/domain/types";
 import { riftsOf } from "@/game/domain/characters/zarek/rifts";
 import type { PlaybackTimings } from "@/features/shared/config";
 import { sealViews, specterViews, withPlayerAt, type MatchView } from "../matchView";
@@ -28,6 +28,7 @@ import { tenzaiSteps } from "./tenzai";
 import { alchemistSteps } from "./alchemist";
 import { alvaSteps } from "./alva";
 import { enchantressSteps } from "./enchantress";
+import { withHeldFrame } from "./heldFrame";
 import type { PlaybackStep, StepHandlers } from "./types";
 
 export type { PlaybackStep } from "./types";
@@ -70,25 +71,57 @@ export const LOG_LIMIT = 300;
 export function updateSteps(events: readonly GameEvent[], state: GameState, timings: PlaybackTimings): PlaybackStep[] {
   const steps: PlaybackStep[] = [];
   let unlogged: GameEvent[] = [];
+  let watched: PlayerId | null = null;
+  let dancing = false;
   for (let index = 0; index < events.length; index++) {
     const event = events[index];
     if (!event) continue;
     unlogged.push(event);
-    const together = pushedTogether(events, index);
+    if (event.type === "crimsonBallDanced") dancing = true;
+    if (event.type === "crimsonBallEnded") dancing = false;
+    // Danced back, each is seen in turn instead of all at once.
+    const together = dancing ? [] : pushedTogether(events, index);
     if (together.length > 1) {
       unlogged.push(...together.slice(1));
       index += together.length - 1;
     }
-    const [first, ...rest] =
+    const played =
       together.length > 1
         ? pushSteps(together, timings)
-        : eventToSteps(event, pacedFor(event, events[index - 1], timings));
+        : withHeldFrame(event, eventToSteps(event, pacedFor(event, events[index - 1], timings)), timings);
+    if (event.type === "playerMoved" && watched !== null && event.playerId !== watched)
+      played.unshift(lookAt(event.playerId, timings));
+    // The camera stays on the one danced back: the tile they stopped on acts next.
+    if (event.type === "playerPushed" && dancing) played.pop();
+    watched = watchedAfter(event, watched);
+    const [first, ...rest] = played;
     if (!first) continue;
     steps.push(logged(unlogged, first), ...rest);
     unlogged = [];
   }
   steps.push(logged(unlogged, syncStep(state)));
   return steps;
+}
+
+/** Whoever the camera is on once `event` has played, as far as the events tell. */
+function watchedAfter(event: GameEvent, watched: PlayerId | null): PlayerId | null {
+  switch (event.type) {
+    case "cardPlayed":
+    case "abilityUsed":
+    case "diceRolled":
+    case "turnChanged":
+    case "playerMoved":
+    case "crimsonBallDanced":
+    case "crimsonBallEnded":
+      return event.playerId;
+    default:
+      return watched;
+  }
+}
+
+/** A beat for the camera to reach someone moved on another's turn, before they set off. */
+function lookAt(playerId: PlayerId, timings: PlaybackTimings): PlaybackStep {
+  return { apply: (view) => ({ ...view, movingPlayerId: playerId }), durationMs: timings.pushFocusMs };
 }
 
 /** The turn handed on straight after a plain walk waits less: the figure braking to a stop was the beat on it. */

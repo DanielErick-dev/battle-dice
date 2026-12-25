@@ -36,10 +36,15 @@ const CLIP_LABEL: Readonly<Record<CharacterClip, string>> = {
   dance: "Dança",
   kiss: "Beijo",
   refuse: "Dedo dizendo não",
+  signature: "Gesto próprio",
   victory: "Comemorando",
   defeat: "Tristeza",
   laugh: "Risada",
   wave: "Aceno",
+  help: "Pedindo socorro",
+  leap: "Pulo no portal",
+  warm: "Mãos no fogo",
+  chat: "Conversando",
 };
 
 interface AnimationListProps {

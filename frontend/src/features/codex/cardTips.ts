@@ -45,6 +45,16 @@ export const CARD_TIPS: Readonly<Record<CardId, readonly string[]>> = {
     "Protege do que é lançado contra você, não de um caminho mal escolhido.",
   ],
   ascension: ["Use a habilidade antes e jogue esta em seguida: são dois usos quase seguidos."],
+  lastHope: [
+    "Fica numa única casa do Inferno: se cair perto dela, conte as casas do dado.",
+    "Não precisa usar na hora: guardada na mão, ela salva a sua próxima queda.",
+  ],
+  shootingStar: [
+    "Quanto mais longe está quem vai logo à sua frente, mais ela rende.",
+    "A casa onde você cai age: olhe se não é uma armadilha.",
+  ],
+  answeredPrayer: ["Jogue com espaço na mão: a relíquia chega na hora e pode ser usada no mesmo turno."],
+  goldenHourglass: ["Combine com uma carta de dado no segundo turno para disparar na frente."],
   abyssCall: [
     "O alvo volta para onde estava: serve para atrasar, não para empurrar.",
     "Mire em quem está perto de vencer.",

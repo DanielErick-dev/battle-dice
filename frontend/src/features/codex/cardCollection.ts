@@ -12,7 +12,7 @@ export interface CardGroup {
 
 const byRarity = (a: CardDefinition, b: CardDefinition) => RARITY_LEVEL[a.rarity] - RARITY_LEVEL[b.rarity];
 
-/** Every card there is: the shared deck, heaven's relics, then each character's own (a fallen form's apart). */
+/** Every card there is: the shared deck, the cards opened by level, the realms' relics, then each character's own (a fallen form's apart). */
 export function cardGroups(): CardGroup[] {
   const all = Object.values(CARD_CATALOG).filter((card) => !card.token);
   const shared = all.filter((card) => !card.exclusive);
@@ -26,8 +26,20 @@ export function cardGroups(): CardGroup[] {
     ].map(({ ability: owner, ...group }) => ({ ...group, cards: all.filter((card) => card.exclusive === owner) }));
   });
   return [
-    { id: "shared", title: "Baralho comum", color: "#f59e0b", cards: shared.filter((card) => !card.relic) },
-    { id: "relics", title: "Relíquias do Céu", color: "#fde68a", cards: shared.filter((card) => card.relic) },
+    {
+      id: "shared",
+      title: "Baralho comum",
+      color: "#f59e0b",
+      cards: shared.filter((card) => !card.relic && !card.unlockLevel),
+    },
+    { id: "levels", title: "Cartas de nível", color: "#fbbf24", cards: shared.filter((card) => card.unlockLevel) },
+    {
+      id: "relics",
+      title: "Relíquias do Céu",
+      color: "#fde68a",
+      cards: shared.filter((card) => card.relic && !card.infernal),
+    },
+    { id: "hope", title: "Esperança do Inferno", color: "#fb923c", cards: shared.filter((card) => card.infernal) },
     ...own,
   ]
     .filter((group) => group.cards.length > 0)

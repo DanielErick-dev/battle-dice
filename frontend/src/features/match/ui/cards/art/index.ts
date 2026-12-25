@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { CardId } from "@/game/domain/cards/catalog";
 import { commonArt } from "./common";
 import { divineArt } from "./divine";
+import { rewardArt } from "./rewards";
 import { themisArt } from "./themis";
 import { akaneArt } from "./akane";
 import { zarekArt } from "./zarek";
@@ -22,6 +23,7 @@ import { jesterArt } from "./jester";
 export const ART: Readonly<Record<CardId, ReactNode>> = {
   ...commonArt,
   ...divineArt,
+  ...rewardArt,
   ...themisArt,
   ...akaneArt,
   ...zarekArt,

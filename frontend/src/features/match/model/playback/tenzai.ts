@@ -8,8 +8,8 @@ function bending(view: MatchView, fx: Omit<BendingView, "id">): MatchView {
   return withFx(view, { bending: { ...fx, id: nextFxId(view.fx.bending) } });
 }
 
-/** How long each bending holds the camera on him: his whole gesture (quake/tide/flare/gust, sped up) and a beat after. */
-const BENDING_MS = { earth: 2700, water: 3300, fire: 2600, wind: 3400 } as const;
+/** How long each bending holds the camera on him: his whole gesture (quake/tide/flare/gust) and a beat after. */
+const BENDING_MS = { earth: 2700, water: 2850, fire: 2500, wind: 2600 } as const;
 /** The camera's dart over to a wall's tile before it rises, and how long it watches it there. */
 const GLANCE_MS = 350;
 const WALL_WATCH_MS = 1800;

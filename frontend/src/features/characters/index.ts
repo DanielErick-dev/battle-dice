@@ -87,6 +87,8 @@ export interface RosterEntry {
   character: CharacterId;
   /** Their team; left out when everyone plays for themselves. */
   team?: number | null;
+  /** Their level in the Organizador (see NewPlayer). */
+  level?: number | null;
 }
 
 /** The player id is seat and character (`p2:witch`), so the same character can be played more than once. */

@@ -1,3 +1,4 @@
+import { STAR_REACH } from "@/game/domain/cards/rewards";
 import { LUCKY_CHARM_BONUS } from "@/game/domain/cards/effects";
 import { AEGIS_TURNS, ARCANE_BLAST_PUSH, HEALING_HERB_ENERGY } from "@/game/domain/cards/effects";
 import { BREATH_ENERGY, CRY_BONUS, SHOVE_TILES } from "@/game/domain/cards/allies";
@@ -79,4 +80,15 @@ export const BASIC_CARD_TEXT = {
     description: `Nada que os oponentes lancem em você funciona por ${AEGIS_TURNS} rodadas, nem o tempo do Cronos.`,
   },
   ascension: { name: "Ascensão", description: "Sua habilidade fica pronta na hora." },
+  lastHope: {
+    name: "Última Esperança",
+    description:
+      "Só dentro do Inferno: você sai dele na hora, com a energia cheia, um Escudo Arcano e sem nenhuma vez perdida.",
+  },
+  shootingStar: {
+    name: "Estrela Cadente",
+    description: `Caia na casa do oponente logo à sua frente, a até ${STAR_REACH} casas. A casa tem efeito.`,
+  },
+  answeredPrayer: { name: "Prece Atendida", description: "Receba na hora uma relíquia do Céu, sorteada." },
+  goldenHourglass: { name: "Ampulheta Dourada", description: "Jogue de novo ao fim deste turno." },
 } satisfies Partial<Record<CardId, { name: string; description: string }>>;

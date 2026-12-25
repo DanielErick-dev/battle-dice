@@ -1,6 +1,7 @@
 import asyncio
 import contextlib
 import json
+import math
 import uuid
 
 from fastapi import WebSocket, WebSocketDisconnect
@@ -22,6 +23,7 @@ class Connection:
         # The board is on screen, so its player can see their turn.
         self.ready = False
         self.joined_at = 0.0
+        self.emoted_at = -math.inf
         self._outbox: asyncio.Queue[str | None] = asyncio.Queue()
         self._closing = False
 

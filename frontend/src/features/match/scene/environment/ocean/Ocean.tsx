@@ -22,6 +22,7 @@ import { useRealmMix } from "../../realm/mix/useRealmMix";
 import { OCEAN_FRAGMENT, OCEAN_VERTEX } from "./oceanShader";
 import { uniform } from "@/features/shared/three/uniform";
 import { worldNow } from "../world/now";
+import { cloudRelief } from "./cloudRelief";
 import { waterFeatures } from "./waterFeatures";
 import { worldSurface } from "../shared/lampGlow";
 
@@ -69,6 +70,7 @@ export function Ocean({ level, size, shoreHalfSize, shoreCenterZ, moonPosition, 
             uHasSeabed: { value: 0 },
           },
         ]),
+        { uClouds: { value: cloudRelief() } },
         waterFeatures,
         { worldLamps: worldSurface.worldLamps },
       ),

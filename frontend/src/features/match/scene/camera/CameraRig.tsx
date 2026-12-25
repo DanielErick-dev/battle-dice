@@ -16,6 +16,9 @@ import {
   FIT_ASPECT,
   FOLLOW_RATE,
   QUICK_RATE,
+  HELD_ZOOM_DEGREES,
+  HELD_ZOOM_IN,
+  HELD_ZOOM_OUT,
   FOV_KICK_DECAY,
   FOV_KICK_DEGREES,
   SPOT_ELEVATION,
@@ -58,6 +61,8 @@ interface CameraRigProps {
   quick?: boolean;
   /** How hard knocks shake the camera: 1 in full, less on the cheap rung, 0 under reduced motion. */
   shakeScale?: number;
+  /** Time stands still before a blow: the lens leans in on it. */
+  held?: boolean;
 }
 
 /** Following moves camera and target together so the player's orbit angle is kept; a drag sets it `free`. */
@@ -75,6 +80,7 @@ export function CameraRig({
   chase,
   quick = false,
   shakeScale = 1,
+  held = false,
 }: CameraRigProps) {
   const camera = useThree((state) => state.camera);
   const aspect = useThree((state) => state.size.width / state.size.height);
@@ -92,6 +98,7 @@ export function CameraRig({
     trauma: 0,
     fovKick: 0,
   });
+  const lean = useRef({ zoom: 0, at: 0 });
   const appliedShake = useRef(new Vector3());
   /** The front shot under way (until `until`), and the orbit direction to come back to after it. */
   const spot = useRef({
@@ -235,7 +242,16 @@ export function CameraRig({
 
     if (camera instanceof PerspectiveCamera) {
       state.fovKick = Math.max(0, state.fovKick - delta * FOV_KICK_DECAY);
-      const fov = BASE_FOV + Math.sin(Math.min(1, state.fovKick) * Math.PI * 0.5) * FOV_KICK_DEGREES;
+      // In real time: the scene's own clock is all but stopped meanwhile.
+      const real = performance.now() / 1000;
+      const passed = Math.min(0.1, real - lean.current.at);
+      lean.current.at = real;
+      lean.current.zoom +=
+        ((held ? 1 : 0) - lean.current.zoom) * (1 - Math.exp(-passed * (held ? HELD_ZOOM_IN : HELD_ZOOM_OUT)));
+      const fov =
+        BASE_FOV +
+        Math.sin(Math.min(1, state.fovKick) * Math.PI * 0.5) * FOV_KICK_DEGREES -
+        lean.current.zoom * HELD_ZOOM_DEGREES;
       if (Math.abs(camera.fov - fov) > 0.01) {
         // eslint-disable-next-line react-hooks/immutability -- R3F mutates scene objects per frame, outside render
         camera.fov = fov;

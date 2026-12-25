@@ -87,7 +87,9 @@ export type GameErrorCode =
   | "NO_ONE_HERE"
   | "BLUFF_PENDING"
   | "NO_BLUFF_PENDING"
-  | "NO_ALLY";
+  | "NO_ALLY"
+  | "NOT_IN_HELL"
+  | "NO_STAR_TARGET";
 
 export class GameRuleError extends Error {
   constructor(readonly code: GameErrorCode) {

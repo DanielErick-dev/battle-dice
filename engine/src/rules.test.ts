@@ -31,6 +31,14 @@ describe("engine service", () => {
     expect(catalog().unlockLevels).toEqual({ alva: 5, seraphiel: 10 });
   });
 
+  it("opens each deck's cards by its player's level", () => {
+    const { state } = newMatch({ board: "training", characters: ["witch", "monk"], levels: [1, 20], seed: 7 });
+    const has = state.players.map(({ deck, hand }) =>
+      [...deck, ...hand].some(({ cardId }) => cardId === "goldenHourglass"),
+    );
+    expect(has).toEqual([false, true]);
+  });
+
   it("refuses a board or character it doesn't know", () => {
     expect(() => newMatch({ board: "nope", characters: ["witch"], seed: 1 })).toThrow(BadRequest);
     expect(() => open(["nope"])).toThrow(BadRequest);

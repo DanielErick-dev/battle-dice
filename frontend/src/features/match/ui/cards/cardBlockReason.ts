@@ -75,6 +75,10 @@ export function cardBlockReason(context: CardPlayContext, card: CardInstance): s
       return "Nenhum oponente no mesmo lugar que você";
     case "NO_ALLY":
       return "Só em partidas de time: precisa de um aliado";
+    case "NOT_IN_HELL":
+      return "Só dentro do Inferno: guarde para quando cair lá";
+    case "NO_STAR_TARGET":
+      return "Nenhum oponente à frente ao alcance da estrela";
     case "NO_CREATION":
       return "Precisa de uma muralha, laço ou brisa sua em jogo";
   }

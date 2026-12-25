@@ -43,6 +43,7 @@ async function setup(rolls: number[], start = 1) {
     voice: record("voice"),
     shove: record("shove"),
     hellGrasp: record("hellGrasp"),
+    heldFrame: record("heldFrame"),
     fall: record("fall"),
     win: record("win"),
   };

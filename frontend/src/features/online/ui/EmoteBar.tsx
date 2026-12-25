@@ -1,6 +1,6 @@
 import type { CharacterId } from "@/features/characters";
-import type { Emote } from "../api";
 import { emotesOf } from "../emotes";
+import type { Emote } from "@/game/application/party";
 
 interface EmoteBarProps {
   characterId: CharacterId;

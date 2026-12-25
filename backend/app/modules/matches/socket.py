@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from app.contracts.game import (
     CommandMessage,
     ControllerMessage,
+    EmoteMessage,
     JoinMessage,
     LeaveMessage,
     ReadyMessage,
@@ -27,7 +28,9 @@ router = APIRouter()
 
 JOIN_SECONDS = 15
 
-type ControllerBody = JoinMessage | CommandMessage | ResyncMessage | ReadyMessage | LeaveMessage
+type ControllerBody = (
+    JoinMessage | CommandMessage | ResyncMessage | ReadyMessage | EmoteMessage | LeaveMessage
+)
 
 
 @router.websocket("/ws/salas/{code}")
@@ -87,6 +90,8 @@ async def _handle(live: LiveMatch, connection: Connection, text: str) -> None:
             await live.resync(connection, message.since_seq)
         case ReadyMessage():
             live.ready(connection)
+        case EmoteMessage():
+            live.emote(connection, message.emote.value)
         case LeaveMessage():
             raise _Hangup
 

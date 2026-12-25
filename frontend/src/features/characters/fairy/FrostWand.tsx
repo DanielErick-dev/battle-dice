@@ -8,6 +8,7 @@ import {
   IcosahedronGeometry,
   MeshBasicMaterial,
   Object3D as Dummy,
+  Quaternion,
   Vector3,
   type Group,
   type InstancedMesh,
@@ -23,8 +24,14 @@ import { approach, growOrFade } from "../shared/easing";
 /** The wand's length, in model units (Meshy figures stand 1.7), and how much of it is below the grip. */
 const WAND_LENGTH = 0.95;
 const GRIP = 0.18;
-/** Where the grip sits from the wrist, in the hand bone's own frame (Mixamo: +y runs along the fingers). */
-const HOLD_OFFSET = new Vector3(0, 0.06, 0.02);
+/** Both in the hand bone's own frame, where +y runs along the fingers; the left hand mirrors x. */
+const GRIP_SPOT = new Vector3(-0.016, 0.085, 0.019);
+/** The wand leaves her fist between the fingers and the thumb: her wand clips (match_clips.py) are aimed for this. */
+const WAND_WAY = new Vector3(0.52, 0.72, 0.45).normalize();
+const HOLDS = {
+  RightHand: { spot: GRIP_SPOT, turn: heldAlong(WAND_WAY) },
+  LeftHand: { spot: mirrored(GRIP_SPOT), turn: heldAlong(mirrored(WAND_WAY)) },
+};
 /** How quickly the wand appears in the hand, and fades once put away. */
 const GROW_RATE = 8;
 const FADE_RATE = 4;
@@ -39,6 +46,14 @@ const SWIRL_TURN_RATE = 2.6;
 /** How quickly the flourish swells, and dies down. */
 const FLOURISH_RATE = 3;
 const DUST = new Color("#7fe3ff").multiplyScalar(2.6);
+
+function mirrored({ x, y, z }: Vector3): Vector3 {
+  return new Vector3(-x, y, z);
+}
+
+function heldAlong(way: Vector3): Quaternion {
+  return new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), way);
+}
 
 interface FrostWandProps {
   figure: Object3D;
@@ -55,12 +70,14 @@ interface FrostWandProps {
 export function FrostWand(props: FrostWandProps) {
   return (
     <InHand figure={props.figure} bone={props.hand ?? "RightHand"}>
-      {(hand) => <Held {...props} hand={hand} />}
+      {(hand) => <Held {...props} hand={hand} hold={HOLDS[props.hand ?? "RightHand"]} />}
     </InHand>
   );
 }
 
-function Held({ figure, hand, active, tip, flourish }: Omit<FrostWandProps, "hand"> & { hand: Object3D }) {
+type HeldProps = Omit<FrostWandProps, "hand"> & { hand: Object3D; hold: (typeof HOLDS)["RightHand"] };
+
+function Held({ figure, hand, hold, active, tip, flourish }: HeldProps) {
   const { geometry, material } = usePropMesh("frostWand");
   const group = useRef<Group>(null);
   const strength = useRef(0);
@@ -74,7 +91,8 @@ function Held({ figure, hand, active, tip, flourish }: Omit<FrostWandProps, "han
     if (!node.visible) return;
 
     const unit = handUnit(hand, figure, scratch);
-    node.position.copy(HOLD_OFFSET).multiplyScalar(unit);
+    node.position.copy(hold.spot).multiplyScalar(unit);
+    node.quaternion.copy(hold.turn);
     node.scale.setScalar(strength.current * unit);
     if (tip) {
       node.updateWorldMatrix(true, false);

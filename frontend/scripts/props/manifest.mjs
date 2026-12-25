@@ -17,6 +17,8 @@ export const PROPS = {
   // Zarek's Void roaming the board: a wraith of black smoke (moved in code, not rigged).
   // The Void's Voidwraith Ascendant, rigged by Meshy with no clip: its bones are moved in code (see VoidWraith).
   voidWraith: { file: "zarek/props/wraith-rigged.glb", vertices: 12_000, texture: 1024, skinned: true },
+  // The hand of Hell's Drag, sculpted and rigged in Blender (scripts/blender/hell-hand.py).
+  hellHand: { file: "seraphiel/props/hell-hand.glb", vertices: 8_000, skinned: true },
   // Themis's scales of justice, hanging from her hand.
   justiceScale: { file: "themis/props/scale.glb", vertices: 8_000, texture: 1024 },
   // Her sword, held point down at her right side.

@@ -1,6 +1,7 @@
 import type { CharacterClip, CharacterDefinition, ClipLengths } from "@/features/characters";
 import type { Vec3 } from "@/features/shared/board/boardLayout";
 import type { TokenSignals } from "../effects/types";
+import type { GateDive } from "./gateDive";
 import type { MotionFrame } from "./motion";
 
 /** Hell's Drag as the figure lives it, by the clock second each stage began. */
@@ -14,6 +15,7 @@ export interface TokenActs {
   dashStartedAt: number | null;
   landStartedAt: number | null;
   drag: Drag | null;
+  gate: GateDive | null;
   lastCast: number | null;
   castStartedAt: number | null;
   lastShove: number | null;
@@ -27,13 +29,15 @@ export interface TokenActs {
   runLinger: number;
   lastVerdict: number | null;
   lastOutburst: number | null;
+  /** Undefined until the first frame: a gesture made before the figure came in isn't news. */
+  lastEmote: number | null | undefined;
   /** Jumping a wall: when it took off, and whether it's still on the wall's tile. */
   vaultStartedAt: number | null;
   onWall: boolean;
   /** Sat into the lotus at this clock second (Tenzai's Convergence). */
   meditateStartedAt: number | null;
-  /** Themis passing her verdict, with the clips of it her model has. */
-  reaction: { startedAt: number; clips: readonly CharacterClip[] } | null;
+  /** A gesture acted out (a verdict, an outburst), with the clips of it the model has; `idle`: an emote, aimed at no one. */
+  reaction: { startedAt: number; clips: readonly CharacterClip[]; idle?: boolean } | null;
   sitStartedAt: number | null;
 }
 
@@ -61,9 +65,11 @@ export interface PoseInput {
     | "knocked"
     | "hop"
     | "dragged"
+    | "gate"
     | "abilityCast"
     | "verdict"
     | "outburst"
+    | "emote"
     | "overWall"
     | "meditating"
     | "limping"
@@ -98,6 +104,10 @@ export interface Pose {
   spin: number;
   /** How far forward the lunge standing in for a shove clip has thrown the figure. */
   lunge: number;
+  /** Off the ground, landing out of a portal. */
+  hop: number;
+  /** 1 as it is, down to 0 swallowed by a portal. */
+  through: number;
   /** How far back a figure sent flying without a knocked clip reels (0–1). */
   reel: number;
   seated: boolean;
@@ -116,6 +126,7 @@ export function createTokenActs(): TokenActs {
     dashStartedAt: null,
     landStartedAt: null,
     drag: null,
+    gate: null,
     lastCast: null,
     castStartedAt: null,
     lastShove: null,
@@ -131,6 +142,7 @@ export function createTokenActs(): TokenActs {
     meditateStartedAt: null,
     lastVerdict: null,
     lastOutburst: null,
+    lastEmote: undefined,
     reaction: null,
     sitStartedAt: null,
   };

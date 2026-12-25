@@ -52,9 +52,12 @@ export function MatchScreen({
     chooseMatch({ boardId, mapId, characters: asked, bots, hourglass, teamSize }, resume, preferences.level.get()),
   );
   const [roster] = useState(() =>
-    rosterOf(setup.characters, teamSize).map((entry, index) =>
-      bots.includes(index) ? { ...entry, name: `${entry.name} · bot` } : entry,
-    ),
+    rosterOf(setup.characters, teamSize).map((entry, index) => ({
+      ...entry,
+      name: bots.includes(index) ? `${entry.name} · bot` : entry.name,
+      // One device, one level: its owner's opens the cards of the whole table.
+      level: preferences.level.get(),
+    })),
   );
   const seatId = roster.find(({ id }) => id.split(":")[0] === seat)?.id ?? null;
   const audio = useGameAudio();

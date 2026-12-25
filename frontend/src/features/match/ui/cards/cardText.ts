@@ -27,8 +27,9 @@ export const RARITY_LABEL: Readonly<Record<Rarity, string>> = {
   legendary: "Lendária",
 };
 
-/** What a relic's footer says in place of its rarity. */
+/** What a relic's footer says in place of its rarity; one found in hell has its own. */
 export const RELIC_LABEL = "Divina · Caminho Celestial";
+export const HOPE_LABEL = "Esperança · Inferno";
 export const FUSED_LABEL = "Fundida · 3 em 1";
 /** Added to a character's own card's rarity. */
 export const EXCLUSIVE_LABEL = "Exclusiva";

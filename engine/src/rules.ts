@@ -80,11 +80,21 @@ export interface NewMatch {
   names?: readonly (string | null)[];
   /** Each player's team, or null for someone playing alone. */
   teams?: readonly (number | null)[];
+  /** Each player's level in the Organizador, which opens cards for their deck; null opens them all. */
+  levels?: readonly (number | null)[];
   seed: number;
   chargedAbilities?: boolean;
 }
 
-export function newMatch({ board, characters, names = [], teams = [], seed, chargedAbilities = false }: NewMatch) {
+export function newMatch({
+  board,
+  characters,
+  names = [],
+  teams = [],
+  levels = [],
+  seed,
+  chargedAbilities = false,
+}: NewMatch) {
   const preset = BOARD_PRESETS.find(({ id }) => id === board);
   if (!preset) throw new BadRequest(`Unknown board ${board}`);
   const playable = characters.filter((id): id is CharacterId => isCharacterId(id) && CHARACTERS[id].playable);
@@ -96,6 +106,7 @@ export function newMatch({ board, characters, names = [], teams = [], seed, char
     ...entry,
     name: names[index] ?? entry.name,
     team: sides[index],
+    level: levels[index],
   }));
   const state = createGame(preset.definition, roster, { seed, chargedAbilities });
   return {

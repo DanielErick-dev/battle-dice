@@ -32,6 +32,10 @@
         "celestialLight",
         "heavenlyAegis",
         "ascension",
+        "lastHope",
+        "shootingStar",
+        "answeredPrayer",
+        "goldenHourglass",
         "friendlyShove",
         "sharedBreath",
         "battleCry",
@@ -261,6 +265,9 @@
           "$ref": "#/definitions/ReadyMessage"
         },
         {
+          "$ref": "#/definitions/EmoteMessage"
+        },
+        {
           "$ref": "#/definitions/LeaveMessage"
         }
       ]
@@ -291,6 +298,67 @@
         "wind"
       ],
       "description": "Tenzai's four bendings; each one used for the first time joins his orbit (Primordial Awakening)."
+    },
+    "Emote": {
+      "type": "string",
+      "enum": [
+        "wave",
+        "laugh",
+        "victory",
+        "defeat",
+        "kiss",
+        "refuse",
+        "signature"
+      ],
+      "description": "A gesture a figure can make for the others: a clip of its model (\"signature\" is each character's own)."
+    },
+    "EmotedMessage": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "emoted"
+        },
+        "to": {
+          "type": "string"
+        },
+        "playerId": {
+          "$ref": "#/definitions/PlayerId"
+        },
+        "emote": {
+          "$ref": "#/definitions/Emote"
+        }
+      },
+      "required": [
+        "type",
+        "to",
+        "playerId",
+        "emote"
+      ],
+      "additionalProperties": false,
+      "description": "A player's figure makes a gesture, for every screen."
+    },
+    "EmoteMessage": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "emote"
+        },
+        "clientId": {
+          "type": "string"
+        },
+        "emote": {
+          "$ref": "#/definitions/Emote"
+        }
+      },
+      "required": [
+        "type",
+        "clientId",
+        "emote"
+      ],
+      "additionalProperties": false,
+      "description": "Only for show: nothing in the match changes, and one sent too soon after the last is dropped."
     },
     "GameCommand": {
       "anyOf": [
@@ -953,7 +1021,9 @@
         "NO_ONE_HERE",
         "BLUFF_PENDING",
         "NO_BLUFF_PENDING",
-        "NO_ALLY"
+        "NO_ALLY",
+        "NOT_IN_HELL",
+        "NO_STAR_TARGET"
       ]
     },
     "GameUpdateMessage": {
@@ -1102,6 +1172,9 @@
         },
         {
           "$ref": "#/definitions/PresenceMessage"
+        },
+        {
+          "$ref": "#/definitions/EmotedMessage"
         },
         {
           "$ref": "#/definitions/ClosedMessage"

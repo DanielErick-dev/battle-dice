@@ -2,16 +2,17 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import type { RosterEntry } from "@/features/characters";
+import { characterIdFor, type RosterEntry } from "@/features/characters";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { useFullscreen } from "@/lib/useFullscreen";
 import { cn } from "@/lib/utils";
 import { winnerNames } from "@/features/shared/teams";
 import { isLargeBoard, type BoardPreset } from "@/features/shared/presets/boards";
 import type { MapId } from "@/features/shared/presets/maps";
+import type { Emote } from "@/game/application/party";
 import type { Board } from "@/game/domain/types";
 import { withRifts } from "@/game/domain/characters/zarek/rifts";
-import { activePlayerOf, viewerControls, type MatchView } from "../../model/matchView";
+import { activePlayerOf, viewerControls, withFx, type MatchView } from "../../model/matchView";
 import type { MatchStore } from "../../model/matchStore";
 import { maskView, secretSeer, vanished } from "../../model/matchView/secrecy";
 import type { GameAudio } from "../../hooks/useGameAudio";
@@ -21,6 +22,7 @@ import { FusionOverlay } from "../cards/FusionOverlay";
 import { BoardSpells } from "../hud/BoardSpells";
 import { DicePanel } from "../hud/DicePanel";
 import { EffectBanner } from "../hud/EffectBanner";
+import { EmotePicker } from "../hud/EmotePicker";
 import { ErrorToast } from "../hud/ErrorToast";
 import { HourglassPanel, PauseOverlay } from "../hud/Hourglass";
 import { LoadingCurtain } from "../hud/LoadingCurtain";
@@ -46,6 +48,9 @@ const BoardScene = dynamic(() => import("../../scene/BoardScene"), {
   loading: () => <div className="grid h-full place-items-center text-sm text-zinc-500">Carregando arena…</div>,
 });
 
+/** With gestures switched off, nobody's show. */
+const NO_EMOTES = { emotes: {} };
+
 export interface MatchTableProps {
   preset: BoardPreset;
   mapId: MapId;
@@ -64,6 +69,8 @@ export interface MatchTableProps {
   giveUp?: GiveUp | null;
   /** Online nobody can stop the others' clock. */
   canPause?: boolean;
+  /** Sends this player's gesture to the others (the server shows it back); left out, it shows here at once. */
+  onEmote?: (emote: Emote) => void;
   /** "Assistir replay" on the end-of-match screen, when this screen can replay the match. */
   onReplay?: () => void;
   /** Called once the scene has loaded and the curtain lifts (the computer players wait for it). */
@@ -88,6 +95,7 @@ export function MatchTable({
   leaveNote,
   giveUp = null,
   canPause = true,
+  onEmote,
   onReplay,
   onReady: onSceneReady,
   className,
@@ -110,7 +118,10 @@ export function MatchTable({
   const viewer = view.players.find((player) => player.id === controls.viewerId);
   // What this screen may see of an unseen Shadow Warden (see model/matchView/secrecy.ts).
   const seer = secretSeer(controls.viewerId, view.players, store.computerSeats, store.spectator);
-  const shown = maskView(view, seer);
+  const emotesOn = usePreference(preferences.matchEmotes);
+  const masked = maskView(view, seer);
+  const shown = emotesOn ? masked : withFx(masked, NO_EMOTES);
+  const figure = viewer && characterIdFor(viewer.id);
   const hiddenIds = vanished(view, seer);
   // The path as it stands, with the rifts Zarek's Void opened (the store's board is the plain one).
   const board = useMemo(() => withRifts(plainBoard, view.rifts), [plainBoard, view.rifts]);
@@ -239,7 +250,14 @@ export function MatchTable({
             freeLook={freeLook}
             onPickFraming={pickFraming}
             onFollow={follow}
-          />
+          >
+            {emotesOn && viewer && figure && view.winnerId === null && (
+              <EmotePicker
+                characterId={figure}
+                onEmote={onEmote ?? ((emote: Emote) => store.showEmote(viewer.id, emote))}
+              />
+            )}
+          </CameraControls>
           <div className="pointer-events-auto relative w-full max-w-sm">
             {store.canSkip && <SkipButton onSkip={store.skipAnimation} />}
             <DicePanel

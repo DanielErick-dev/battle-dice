@@ -1,7 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute } from "three";
 
 /** Cells of cloth down a slope and along the ridge: enough for the sag to look soft. */
-const [DOWN, ALONG] = [8, 10];
+const [DOWN, ALONG] = [14, 18];
 const HALF_WIDTH = 0.72;
 const HALF_LENGTH = 0.85;
 /** How far the slopes and the ridge hang between the poles. */
@@ -12,10 +12,20 @@ const RIDGE_SAG = 0.05;
 export function tentCloth(): BufferGeometry {
   const positions: number[] = [];
   const index: number[] = [];
-  const grid = (columns: number, rows: number, at: (u: number, v: number) => [number, number, number]) => {
+  /** Down the slope and along the ridge (0 to 1), for the cloth's weave and seams (see canvasCloth). */
+  const cloth: number[] = [];
+  const grid = (
+    columns: number,
+    rows: number,
+    at: (u: number, v: number) => [number, number, number],
+    onCloth: (u: number, v: number) => [number, number] = (u, v) => [u, v],
+  ) => {
     const first = positions.length / 3;
     for (let row = 0; row <= rows; row++) {
-      for (let column = 0; column <= columns; column++) positions.push(...at(column / columns, row / rows));
+      for (let column = 0; column <= columns; column++) {
+        positions.push(...at(column / columns, row / rows));
+        cloth.push(...onCloth(column / columns, row / rows));
+      }
     }
     for (let row = 0; row < rows; row++) {
       for (let column = 0; column < columns; column++) {
@@ -39,12 +49,18 @@ export function tentCloth(): BufferGeometry {
   grid(DOWN, ALONG, slope(-1));
   grid(DOWN, ALONG, slope(1));
   // The back wall, a triangle whose edges lie on the slopes'.
-  grid(DOWN, DOWN, (across, u) => {
-    const [x, y, z] = slope(1)(u, 1);
-    return [x * (across * 2 - 1), y, z];
-  });
+  grid(
+    DOWN,
+    DOWN,
+    (across, u) => {
+      const [x, y, z] = slope(1)(u, 1);
+      return [x * (across * 2 - 1), y, z];
+    },
+    (across, u) => [u, across],
+  );
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("aCloth", new Float32BufferAttribute(cloth, 2));
   geometry.setIndex(index);
   geometry.computeVertexNormals();
   return geometry;
@@ -66,3 +82,14 @@ export const TENT_POLES: readonly (readonly [[number, number, number], [number, 
     [0, 1.02, -HALF_LENGTH - 0.12],
   ],
 ];
+
+/** Guy ropes from the ridge's ends to pegs in the ground: from, to. */
+export const TENT_ROPES: typeof TENT_POLES = [HALF_LENGTH, -HALF_LENGTH].flatMap((z) =>
+  [-1, 1].map(
+    (side) =>
+      [
+        [0, 1.02, z],
+        [side * HALF_WIDTH * 0.75, 0, z + Math.sign(z) * 0.62],
+      ] as [[number, number, number], [number, number, number]],
+  ),
+);

@@ -10,12 +10,15 @@ import { cn } from "@/lib/utils";
 import { cardGroups, filterGroups, fuses } from "./cardCollection";
 import { CARD_TIPS } from "./cardTips";
 import { CardSearch } from "./CardSearch";
+import { LockedCard } from "./LockedCard";
+import { cardLockedUntil, useLevel } from "@/features/unlocks/unlocks";
 
 const RARITIES = Object.keys(RARITY_LABEL) as Rarity[];
 
 /** Every card in the game, by whose deck it's in; one opens up large, with its details and tips. */
 export function CardsScreen() {
   const groups = useMemo(() => cardGroups(), []);
+  const level = useLevel();
   const [group, setGroup] = useState<string | null>(null);
   const [rarity, setRarity] = useState<Rarity | null>(null);
   const [search, setSearch] = useState("");
@@ -65,10 +68,12 @@ export function CardsScreen() {
                 <button
                   type="button"
                   onClick={() => setOpenId(card.id)}
-                  aria-label={`Ver ${cardText(card.id).name}`}
-                  className="block w-full rounded-xl text-left transition duration-200 hover:-translate-y-1.5 focus-visible:outline-2 focus-visible:outline-amber-300"
+                  aria-label={openLabel(card.id, cardLockedUntil(card.id, level))}
+                  className="group block w-full rounded-xl text-left transition duration-200 hover:-translate-y-1.5 focus-visible:outline-2 focus-visible:outline-amber-300"
                 >
-                  <CardView cardId={card.id} />
+                  <LockedCard opensAt={cardLockedUntil(card.id, level)}>
+                    <CardView cardId={card.id} />
+                  </LockedCard>
                 </button>
               </li>
             ))}
@@ -81,6 +86,7 @@ export function CardsScreen() {
         <CardCloseUp
           cardId={openId}
           deck={shown.find(({ cards }) => cards.some(({ id }) => id === openId))?.title ?? ""}
+          level={level}
           order={order.map(({ id }) => id)}
           onOpen={setOpenId}
         />
@@ -88,6 +94,9 @@ export function CardsScreen() {
     </MenuPage>
   );
 }
+
+const openLabel = (cardId: CardId, opensAt: number | null) =>
+  `Ver ${cardText(cardId).name}${opensAt === null ? "" : `, bloqueada até o nível ${opensAt}`}`;
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
@@ -141,13 +150,15 @@ interface CardCloseUpProps {
   cardId: CardId;
   /** Whose deck it's in. */
   deck: string;
+  /** The player's, which decides what is still locked. */
+  level: number | null;
   /** The cards on the page as they're filtered: the arrows walk through them. */
   order: readonly CardId[];
   onOpen: (cardId: CardId | null) => void;
 }
 
 /** One card large beside its details, over the page; a native dialog, so it traps focus and Esc closes it. */
-function CardCloseUp({ cardId, deck, order, onOpen }: CardCloseUpProps) {
+function CardCloseUp({ cardId, deck, level, order, onOpen }: CardCloseUpProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
@@ -183,9 +194,11 @@ function CardCloseUp({ cardId, deck, order, onOpen }: CardCloseUpProps) {
             className="animate-in zoom-in-95 fade-in flex flex-col items-center gap-6 duration-200 lg:flex-row lg:items-stretch"
           >
             <div className="w-44 shrink-0 [zoom:1.25] sm:[zoom:1.8]">
-              <CardView cardId={cardId} expanded />
+              <LockedCard opensAt={cardLockedUntil(cardId, level)}>
+                <CardView cardId={cardId} expanded />
+              </LockedCard>
             </div>
-            <CardDetails cardId={cardId} deck={deck} />
+            <CardDetails cardId={cardId} deck={deck} level={level} />
           </div>
           <button type="button" onClick={() => step(1)} aria-label="Próxima carta" className={arrow}>
             <ChevronRight className="size-5" />
@@ -209,8 +222,9 @@ function CardCloseUp({ cardId, deck, order, onOpen }: CardCloseUpProps) {
 }
 
 /** What the card is, its whole text at reading size and how to play it well. */
-function CardDetails({ cardId, deck }: { cardId: CardId; deck: string }) {
-  const { rarity, relic, exclusive, targetsOpponent, targetsAlly, needsAlly } = CARD_CATALOG[cardId];
+function CardDetails({ cardId, deck, level }: { cardId: CardId; deck: string; level: number | null }) {
+  const { rarity, relic, infernal, unlockLevel, exclusive, targetsOpponent, targetsAlly, needsAlly } =
+    CARD_CATALOG[cardId];
   const cost = cardCost(cardId);
   const facts = [
     ["Custo", cost === 0 ? "De graça" : `${cost} de energia`],
@@ -222,13 +236,17 @@ function CardDetails({ cardId, deck }: { cardId: CardId; deck: string }) {
     ],
     [
       "Como conseguir",
-      relic
-        ? "Só nas casas do Céu"
-        : exclusive
-          ? "Só com este personagem"
-          : targetsAlly || needsAlly
-            ? "Só em partidas de time"
-            : "Qualquer personagem",
+      infernal
+        ? "Só em uma casa do Inferno"
+        : relic
+          ? "Só nas casas do Céu"
+          : unlockLevel
+            ? `Nível ${unlockLevel} do Organizador${level === null ? "" : ` (você está no ${level})`}`
+            : exclusive
+              ? "Só com este personagem"
+              : targetsAlly || needsAlly
+                ? "Só em partidas de time"
+                : "Qualquer personagem",
     ],
   ];
   const fused = fuses(cardId) ? cardText(cardId, true) : null;

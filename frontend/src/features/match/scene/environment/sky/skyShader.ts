@@ -99,10 +99,32 @@ export const SKY_FRAGMENT = /* glsl */ `
     }
 
     if (uCelestial > 0.001) {
-      float cloud = fbm(layer * 1.2 + vec2(uTime * 0.012, uTime * 0.006));
-      float puff = smoothstep(0.48, 0.78, cloud) * smoothstep(0.0, 0.25, height);
-      vec3 heaven = mix(color, vec3(0.95, 0.9, 0.88), puff * 0.75);
-      heaven += vec3(1.0, 0.8, 0.5) * pow(1.0 - height, 5.0) * 0.25;
+      vec3 heaven = color;
+      vec3 way = normalize(vDirection);
+      float sun = max(dot(way, uOrbDirection), 0.0);
+      // High thin veils, combed by the wind.
+      float veil = fbm(vec2(layer.x * 0.7 + layer.y * 0.4, layer.y * 2.6) + vec2(uTime * 0.01, 0.0));
+      heaven = mix(heaven, vec3(1.0, 0.93, 0.86), smoothstep(0.45, 0.85, veil) * smoothstep(0.12, 0.5, height) * 0.45);
+      // Towers of cumulus standing round the horizon, three ranks of them, the far ones lost in the haze.
+      vec2 toSun = normalize(uOrbDirection.xz + 0.0001);
+      vec2 round = normalize(way.xz + 0.0001);
+      for (int rank = 0; rank < 3; rank++) {
+        float near = float(rank);
+        vec2 spot = round * (3.4 + near * 1.7) + vec2(uTime * 0.004 * (near + 1.0), near * 11.0);
+        float crown = (0.1 + 0.34 * pow(noise(spot * 1.1), 1.6)) * (1.15 - near * 0.24);
+        vec2 q = vec2(0.0, vDirection.y * (9.0 + near * 3.0));
+        float puffs = fbm(spot * 3.2 + q) * 0.6 + abs(noise(spot * 7.0 + q * 1.8) * 2.0 - 1.0) * 0.28;
+        float inside = crown * (0.45 + puffs) - vDirection.y;
+        float body = smoothstep(0.0, 0.025, inside);
+        // The side towards the sun is bright, folds and feet are blue with shade.
+        float turned = fbm(spot * 3.2 + q + vec2(dot(round, toSun), 1.0) * 0.22) - fbm(spot * 3.2 + q);
+        float light = clamp(0.62 - turned * 2.6 + smoothstep(0.12, 0.0, inside) * 0.35 - smoothstep(0.05, 0.3, inside) * 0.25, 0.0, 1.0);
+        vec3 tower = mix(vec3(0.42, 0.5, 0.74), vec3(1.06, 0.95, 0.82), light);
+        tower = mix(uHorizon, tower, 0.45 + near * 0.22);
+        heaven = mix(heaven, tower, body * (0.7 + near * 0.15) * smoothstep(-0.02, 0.05, vDirection.y + 0.02));
+      }
+      heaven += vec3(1.0, 0.84, 0.55) * (pow(sun, 8.0) * 0.28 + pow(sun, 90.0) * 0.5);
+      heaven = mix(heaven, uHorizon * 1.04, pow(1.0 - height, 14.0) * 0.8);
       color = mix(color, heaven, uCelestial);
     }
 

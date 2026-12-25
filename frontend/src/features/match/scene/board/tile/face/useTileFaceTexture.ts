@@ -1,6 +1,6 @@
 import { useContext, useEffect, useMemo } from "react";
 import { cellTexture, FaceAtlasContext, paintCell } from "./faceAtlas";
-import { CanvasTexture, SRGBColorSpace } from "three";
+import { CanvasTexture, Color, SRGBColorSpace } from "three";
 import { seededRandom } from "@/game/domain/core/random";
 import { CENTER, SIZE, UPRIGHT_MARKS, type TileFace } from "./canvas";
 import { engrave, paintNumber } from "./carving";
@@ -21,6 +21,7 @@ export function useTileFaceTexture({
   runeless,
   numberless,
   numberAbove,
+  onPale,
   spread,
 }: TileFace): CanvasTexture | null {
   const atlas = useContext(FaceAtlasContext);
@@ -39,6 +40,7 @@ export function useTileFaceTexture({
           runeless,
           numberless,
           numberAbove,
+          onPale,
           spread,
         }),
       );
@@ -60,6 +62,7 @@ export function useTileFaceTexture({
         runeless,
         numberless,
         numberAbove,
+        onPale,
         spread,
       });
     }
@@ -68,16 +71,23 @@ export function useTileFaceTexture({
     result.colorSpace = SRGBColorSpace;
     result.anisotropy = 8;
     return result;
-  }, [atlas, tileId, theme, accent, arrowAngle, resolution, bare, runeless, numberless, numberAbove, spread]);
+  }, [atlas, tileId, theme, accent, arrowAngle, resolution, bare, runeless, numberless, numberAbove, onPale, spread]);
 
   useEffect(() => () => texture?.dispose(), [texture]);
   return texture;
 }
 
+/** Dark enough to read as inlaid in pale marble. */
+function deepened(colour: string): string {
+  const { h, s } = new Color(colour).getHSL({ h: 0, s: 0, l: 0 });
+  return `#${new Color().setHSL(h, Math.min(1, s * 1.1), 0.19).getHexString()}`;
+}
+
 function paintFace(ctx: CanvasRenderingContext2D, face: TileFace): void {
   const { theme } = face;
   const random = seededRandom(face.tileId * 7919);
-  const glow = theme.kind === "regular" ? face.accent : theme.glow;
+  const colour = theme.kind === "regular" ? face.accent : theme.glow;
+  const glow = face.onPale ? deepened(colour) : colour;
 
   // Floated over a modelled slab there's no stone to crack: only the rune (if any) and the number.
   if (!face.bare) {
@@ -91,7 +101,8 @@ function paintFace(ctx: CanvasRenderingContext2D, face: TileFace): void {
     ctx.scale(UPRIGHT_MARKS / face.spread, UPRIGHT_MARKS / face.spread);
     ctx.translate(-CENTER, -CENTER);
   }
-  if (!face.runeless) engrave(ctx, glow, theme.kind === "regular" ? 0.55 : 1, () => runePath(ctx, face));
+  if (!face.runeless)
+    engrave(ctx, glow, theme.kind === "regular" && !face.onPale ? 0.55 : 1, () => runePath(ctx, face));
   if (!face.numberless) paintNumber(ctx, theme.badge ?? String(face.tileId), glow, face.bare && !face.numberAbove);
   ctx.restore();
 }

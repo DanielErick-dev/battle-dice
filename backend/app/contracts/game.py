@@ -39,6 +39,10 @@ class CardId(StrEnum):
     celestial_light = 'celestialLight'
     heavenly_aegis = 'heavenlyAegis'
     ascension = 'ascension'
+    last_hope = 'lastHope'
+    shooting_star = 'shootingStar'
+    answered_prayer = 'answeredPrayer'
+    golden_hourglass = 'goldenHourglass'
     friendly_shove = 'friendlyShove'
     shared_breath = 'sharedBreath'
     battle_cry = 'battleCry'
@@ -173,6 +177,26 @@ class Element(StrEnum):
     wind = 'wind'
 
 
+class Emote(StrEnum):
+    wave = 'wave'
+    laugh = 'laugh'
+    victory = 'victory'
+    defeat = 'defeat'
+    kiss = 'kiss'
+    refuse = 'refuse'
+    signature = 'signature'
+
+
+class EmoteMessage(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+        populate_by_name=True,
+    )
+    type: Literal['emote']
+    client_id: Annotated[str, Field(alias='clientId')]
+    emote: Emote
+
+
 class Volley(StrEnum):
     opponents = 'opponents'
     traps = 'traps'
@@ -276,6 +300,8 @@ class GameErrorCode(StrEnum):
     bluff_pending = 'BLUFF_PENDING'
     no_bluff_pending = 'NO_BLUFF_PENDING'
     no_ally = 'NO_ALLY'
+    not_in_hell = 'NOT_IN_HELL'
+    no_star_target = 'NO_STAR_TARGET'
 
 
 class HostErrorCode(StrEnum):
@@ -453,6 +479,17 @@ class DanceStep(BaseModel):
     )
     target_id: Annotated[str, Field(alias='targetId')]
     steps: float
+
+
+class EmotedMessage(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+        populate_by_name=True,
+    )
+    type: Literal['emoted']
+    to: str
+    player_id: Annotated[str, Field(alias='playerId')]
+    emote: Emote
 
 
 class GameCommandRollDice(BaseModel):
@@ -806,9 +843,9 @@ class CommandMessage(BaseModel):
 
 
 class ControllerMessage(
-    RootModel[JoinMessage | CommandMessage | ResyncMessage | ReadyMessage | LeaveMessage]
+    RootModel[JoinMessage | CommandMessage | ResyncMessage | ReadyMessage | EmoteMessage | LeaveMessage]
 ):
-    root: JoinMessage | CommandMessage | ResyncMessage | ReadyMessage | LeaveMessage
+    root: JoinMessage | CommandMessage | ResyncMessage | ReadyMessage | EmoteMessage | LeaveMessage
 
 
 class PartyHostMessage(
@@ -818,6 +855,7 @@ class PartyHostMessage(
         | PartyUpdateMessage
         | CommandResultMessage
         | PresenceMessage
+        | EmotedMessage
         | ClosedMessage
     ]
 ):
@@ -827,5 +865,6 @@ class PartyHostMessage(
         | PartyUpdateMessage
         | CommandResultMessage
         | PresenceMessage
+        | EmotedMessage
         | ClosedMessage
     )

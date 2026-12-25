@@ -49,6 +49,8 @@ export interface MatchSounds {
   voice: (line: VoiceLine, rate?: number) => void;
   /** A body slammed out of the way: a heavy thud and the whoosh of them flying off (a trample). */
   shove: () => void;
+  /** Time stopping before a blow: the sound sucked out of the air into a low hum. */
+  heldFrame: () => void;
   /** Hell's Drag: the ground tearing open under someone and the pull downwards. */
   hellGrasp: () => void;
   /** Seraphiel's Fall: heaven's chord torn down into a burning drone. */
@@ -268,6 +270,12 @@ export class SynthSounds implements MatchSounds {
       synth.noiseSweep(at + 0.3, 1.8, 3000, 200, 0.35, 0.6);
     });
 
+  heldFrame = (): void =>
+    this.play((synth, at) => {
+      synth.noiseSweep(at, 0.42, 300, 3200, 0.22);
+      synth.tone(at, 0.45, 95, 48, "sine", 0.5, { attack: 0.02 });
+    });
+
   shove = (): void =>
     this.play((synth, at) => {
       synth.tone(at, 0.28, 130, 42, "sine", 0.9);
@@ -365,6 +373,25 @@ const CARD_SIGNATURES: Partial<Record<CardId, (synth: Synth, at: number) => void
     [392, 587.33, 783.99, 1174.66].forEach((frequency, i) => {
       synth.tone(at + i * 0.12, 0.8, frequency, frequency, "triangle", 0.12);
     });
+  },
+  lastHope: (synth, at) => {
+    synth.tone(at, 0.9, 82, 164, "sine", 0.2, { attack: 0.3 });
+    [392, 523.25, 659.25, 783.99, 1046.5].forEach((frequency, i) => {
+      synth.tone(at + 0.35 + i * 0.09, 0.9, frequency, frequency, "sine", 0.1, { attack: 0.05 });
+    });
+  },
+  shootingStar: (synth, at) => {
+    synth.tone(at, 0.7, 2600, 420, "sine", 0.12);
+    synth.noiseSweep(at, 0.8, 5200, 400, 0.22, 0.8);
+  },
+  answeredPrayer: (synth, at) => {
+    [523.25, 783.99, 1046.5].forEach((frequency) =>
+      synth.tone(at, 1.1, frequency, frequency, "sine", 0.08, { attack: 0.3 }),
+    );
+  },
+  goldenHourglass: (synth, at) => {
+    for (let tick = 0; tick < 5; tick++) synth.tone(at + tick * 0.1, 0.06, 1900 - tick * 90, 1500, "triangle", 0.1);
+    synth.tone(at + 0.55, 0.8, 880, 880, "sine", 0.12);
   },
   windStep: (synth, at) => {
     synth.noiseSweep(at, 0.9, 300, 1400, 0.3, 0.5);

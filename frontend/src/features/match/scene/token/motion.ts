@@ -4,7 +4,7 @@ import { DEFAULT_TIMINGS } from "@/features/shared/config";
 import { TILE_HEIGHT, TILE_PITCH, TILE_SIZE, type Vec3 } from "@/features/shared/board/boardLayout";
 
 /** How the view sends the figure to its next tile; a dash wins over a teleport. */
-type Travel = "walk" | "teleport" | "dash";
+type Travel = "walk" | "teleport" | "gate" | "dash";
 
 export interface Waypoint {
   to: Vector3;
@@ -31,7 +31,7 @@ interface SegmentBase {
 
 /** A slide makes room on its own tile, without getting up or turning (seated on its chair). */
 export type Segment =
-  (SegmentBase & { motion: "run"; arriving: boolean }) | (SegmentBase & { motion: "leap" | "dash" | "slide" });
+  (SegmentBase & { motion: "run"; arriving: boolean }) | (SegmentBase & { motion: "leap" | "gate" | "dash" | "slide" });
 
 interface TokenMotion {
   /** The last target followed, as a key; null until the figure is first placed. */
@@ -73,6 +73,8 @@ const CATCH_UP = 0.35;
 export const ARRIVE_SECONDS = DEFAULT_TIMINGS.arriveMs / 1000;
 const DASH_SPEED = TILE_PITCH / (DEFAULT_TIMINGS.dashStepMs / 1000);
 export const LEAP_SECONDS = 0.55;
+/** Unseen from one portal to the other, only the camera makes the trip. */
+const GATE_SECONDS = 0.95;
 const LEAP_SECONDS_PER_UNIT = 0.03;
 /** Longer moves are never run, even without a teleport (e.g. restart). */
 export const MAX_RUN_DISTANCE = TILE_PITCH * 1.5;
@@ -126,7 +128,9 @@ export function advanceMotion(motion: TokenMotion, position: Vector3, delta: num
     if (current.progress === 0 && current.motion !== "slide" && !isNudge(current)) {
       // A leap lands facing along the path, not back towards where it came from.
       const direction: Vec3 =
-        current.motion === "leap" ? current.path : [current.to.x - current.from.x, 0, current.to.z - current.from.z];
+        current.motion === "leap" || current.motion === "gate"
+          ? current.path
+          : [current.to.x - current.from.x, 0, current.to.z - current.from.z];
       motion.heading = headingOf(direction) ?? motion.heading;
     }
     current.progress = Math.min(1, current.progress + delta / current.duration);
@@ -171,6 +175,8 @@ export function nextSegment(from: Vector3, waypoint: Waypoint | undefined): Segm
       return { ...base, motion: "dash", duration: Math.max(distance / DASH_SPEED, 0.01) };
     case "teleport":
       return leap(base, distance);
+    case "gate":
+      return { ...base, motion: "gate", duration: GATE_SECONDS };
     case "walk":
       if (distance > MAX_RUN_DISTANCE) return leap(base, distance);
       // Only a tile's worth of running brakes; a short shuffle (making room, stepping up to someone) doesn't.
@@ -202,6 +208,9 @@ function placeAlong(segment: Segment, position: Vector3): void {
       position.lerpVectors(segment.from, segment.to, eased);
       return;
     }
+    case "gate":
+      position.lerpVectors(segment.from, segment.to, easeInOut(segment.progress));
+      return;
     case "dash":
     case "slide":
       position.lerpVectors(segment.from, segment.to, segment.progress);

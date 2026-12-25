@@ -271,4 +271,30 @@ describe("turn pacing", () => {
     const notice: GameEvent = { type: "extraTurnGranted", playerId: "p1", tile: 3 };
     expect(durations([walk, notice, handOn])).toContain(DEFAULT_TIMINGS.turnHandoffMs);
   });
+
+  it("goes over to whoever is moved on another's turn before they set off, one after the other", () => {
+    const state = createGame(
+      CLASSIC_BOARD,
+      [
+        { id: "p1", name: "Aria" },
+        { id: "p2", name: "Bento" },
+        { id: "p3", name: "Caio" },
+      ],
+      { seed: 1 },
+    );
+    const steps = updateSteps(
+      [
+        { type: "crimsonBallDanced", playerId: "p1", dance: [] },
+        { type: "playerPushed", playerId: "p2", by: "p1", path: [3] },
+        { type: "playerPushed", playerId: "p3", by: "p1", path: [4] },
+        { type: "playerMoved", playerId: "p2", path: [5] },
+        { type: "crimsonBallEnded", playerId: "p1" },
+      ],
+      state,
+      DEFAULT_TIMINGS,
+    );
+    let view = createInitialView(state);
+    const watched = steps.map((step) => (view = step.apply(view)).movingPlayerId);
+    expect(watched.slice(1)).toEqual(["p2", "p2", "p3", "p3", "p2", "p2", "p1", null]);
+  });
 });

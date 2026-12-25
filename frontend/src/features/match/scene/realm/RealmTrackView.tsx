@@ -145,7 +145,7 @@ export function RealmTrackView({
               position={[0, 0, 0]}
               slab={layout.slab(id)}
               upright
-              crag={track.realm === "infernal"}
+              hewn={track.realm === "infernal" ? "basalt" : "marble"}
               accent={palette.glow}
               arrowAngle={arrowAngle}
               highlighted={highlighted.has(id)}

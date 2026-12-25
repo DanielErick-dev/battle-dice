@@ -8,6 +8,7 @@ const REST: BodyPoseInput = {
   hover: 0,
   spin: 0,
   sunk: 0,
+  through: 1,
   lunge: 0,
   reel: 0,
   flinch: { dip: 0, stagger: 0, lean: 0 },

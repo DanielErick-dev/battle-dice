@@ -24,6 +24,8 @@ export interface BodyPoseInput {
   spin: number;
   sunk: number;
   lunge: number;
+  /** 1 as it is, down to 0 as a portal swallows it. */
+  through: number;
   reel: number;
   flinch: { dip: number; stagger: number; lean: number };
   inertia: { pitch: number; roll: number };
@@ -40,7 +42,7 @@ export interface BodyPose {
 
 /** Where the figure sits within its token: hop and spin, sinking, lunges and hits, leaning into its weight, breathing. */
 export function bodyPose(input: BodyPoseInput): BodyPose {
-  const { now, own, yaw, hover, spin, sunk, lunge, reel, flinch, inertia, stillness } = input;
+  const { now, own, yaw, hover, spin, sunk, lunge, through, reel, flinch, inertia, stillness } = input;
   // A hit pushes the figure back along its facing, against any lunge.
   const forward = lunge - flinch.stagger;
   const breath = Math.sin(now * 1.7 + own * 6) * 0.007 * stillness;
@@ -48,7 +50,11 @@ export function bodyPose(input: BodyPoseInput): BodyPose {
   return {
     position: [
       Math.sin(yaw) * forward,
-      Math.sin(Math.PI * spin) * HOP_HEIGHT + hover - sunk * SINK_DEPTH - flinch.dip,
+      Math.sin(Math.PI * spin) * HOP_HEIGHT +
+        hover -
+        sunk * SINK_DEPTH -
+        flinch.dip +
+        (1 - through) * FIGURE_HEIGHT * 0.5,
       Math.cos(yaw) * forward,
     ],
     rotation: [
@@ -56,6 +62,6 @@ export function bodyPose(input: BodyPoseInput): BodyPose {
       yaw + easeInOut(spin) * Math.PI * 2,
       -inertia.roll + sway * 0.014,
     ],
-    scale: [1 - breath * 0.4, 1 + breath, 1 - breath * 0.4],
+    scale: [(1 - breath * 0.4) * through, (1 + breath) * through, (1 - breath * 0.4) * through],
   };
 }

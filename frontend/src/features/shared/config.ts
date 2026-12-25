@@ -28,6 +28,8 @@ export interface PlaybackTimings {
   drawMs: number;
   /** The Alchemist's cast: the vial taken out, thrown (2.3 s in), landing and bursting into smoke, before the Inversion. */
   vialThrowMs: number;
+  /** The frame held just before an ability's blow lands, the camera leaning in. */
+  heldFrameMs: number;
   /** Each tile of a knock-back (Arcane Blast): faster than walking. */
   pushStepMs: number;
   /** Dormant Fury: the player crouches and throws themselves forward, crackling with lightning. */
@@ -74,6 +76,10 @@ export interface PlaybackTimings {
   dragGrabMs: number;
   /** Hell's Drag: the hand sinks back with the victim, before they appear in hell. */
   dragSinkMs: number;
+  /** Mystic Gate: the portal opens ahead of the figure and it dives in. */
+  gateOpenMs: number;
+  /** Mystic Gate: carried across the board unseen, then out of the portal at the far end. */
+  gateTravelMs: number;
   /** Silent Verdict: the scale rises over the board and weighs, swinging. */
   verdictWeighMs: number;
   /** Silent Verdict: the scale drops on the attacker's side and judgment strikes them. */
@@ -112,6 +118,7 @@ export const DEFAULT_TIMINGS: PlaybackTimings = {
   fusionMs: 2600,
   drawMs: 700,
   vialThrowMs: 3400,
+  heldFrameMs: 420,
   pushStepMs: 200,
   // The old man's push-off: he crouches, then is flying forward 1.1 s into his dash clip.
   dashLaunchMs: 1100,
@@ -138,6 +145,8 @@ export const DEFAULT_TIMINGS: PlaybackTimings = {
   dragCastMs: 1400,
   dragGrabMs: 1500,
   dragSinkMs: 1100,
+  gateOpenMs: 2200,
+  gateTravelMs: 1900,
   verdictWeighMs: 1900,
   verdictTipMs: 1300,
   frostAimMs: 1500,

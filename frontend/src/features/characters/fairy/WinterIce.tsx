@@ -2,25 +2,16 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import {
-  Color,
-  CylinderGeometry,
-  MeshStandardMaterial,
-  Object3D,
-  OctahedronGeometry,
-  SphereGeometry,
-  type InstancedMesh,
-} from "three";
-import { TILE_HEIGHT, TILE_PITCH, TILE_SIZE, type Vec3 } from "@/features/shared/board/boardLayout";
+import { Color, MeshStandardMaterial, Object3D, type InstancedMesh } from "three";
+import { TILE_HEIGHT, TILE_SIZE, type Vec3 } from "@/features/shared/board/boardLayout";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { SlabOutline } from "@/features/shared/board/slab";
 import { useDisposables } from "../shared/disposal";
 import { SNOW_CENTRE, snowBlanket } from "./snowBlanket";
-import { CRYSTALS, DRIFTS, useSnowTexture } from "./snowCover";
+import { CRYSTALS, iceClump } from "./snowCover";
+import { snowMaterial } from "./snowMaterial";
 
 const TILE_TOP = TILE_HEIGHT / 2;
-/** Just over the ground along the trail (see TRAIL_GROUND in environment/shared/trailPlan), where frost spreads. */
-const FLOOR_Y = 0.075;
 const GROW_SECONDS = 0.6;
 
 interface FrozenTile {
@@ -43,40 +34,20 @@ export function WinterIce({
   /** The most tiles that can ever freeze (the whole path), so the buffers never need to grow. */
   capacity: number;
 }) {
-  const snow = useSnowTexture();
   const assets = useMemo(() => {
-    // Same toned-down white as the Fairy's snow (see EnchantedTileMark), so the ice field doesn't bloom out.
-    const snowMaterial = new MeshStandardMaterial({
-      color: "#c9d4de",
-      map: snow,
-      roughness: 0.95,
-      emissive: "#9fd8ff",
-      emissiveIntensity: 0.03,
-    });
     return {
-      drift: new SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2),
-      crystal: new OctahedronGeometry(1, 0),
-      // Wider than a stone's reach to the next, so the frosted ground runs on unbroken.
-      frost: new CylinderGeometry(TILE_PITCH * 0.75, TILE_PITCH * 0.75, 0.03, 24),
-      snowMaterial,
-      frostMaterial: new MeshStandardMaterial({
-        color: "#bfd3e2",
-        map: snow,
-        roughness: 0.6,
-        emissive: "#7cc8ff",
-        emissiveIntensity: 0.04,
-      }),
+      crystal: iceClump(),
+      snow: snowMaterial({ color: "#d9e2ea", shade: "#9fd8ff", glow: 0.02 }),
       crystalMaterial: new MeshStandardMaterial({
         color: "#e0fbff",
         emissive: new Color(color).multiplyScalar(1.4),
-        emissiveIntensity: 0.8,
-        metalness: 0.1,
-        roughness: 0.15,
+        emissiveIntensity: 0.18,
+        roughness: 0.12,
         transparent: true,
-        opacity: 0.85,
+        opacity: 0.82,
       }),
     };
-  }, [snow, color]);
+  }, [color]);
   useDisposables(assets);
 
   // Every cover in one mesh, rebuilt as the ice spreads.
@@ -89,9 +60,7 @@ export function WinterIce({
     );
   }, [tiles]);
   useEffect(() => () => covers?.dispose(), [covers]);
-  const drifts = useRef<InstancedMesh>(null);
   const crystals = useRef<InstancedMesh>(null);
-  const frosts = useRef<InstancedMesh>(null);
   /** When each tile froze, so a newly frozen one snows in while the rest stay put. */
   const born = useRef(new Map<number, number>());
   const settled = useRef(false);
@@ -120,36 +89,18 @@ export function WinterIce({
       if (grown < 1) growing = true;
       const top = y + TILE_TOP;
 
-      DRIFTS.forEach(({ x: dx, z: dz, radius }, drift) => {
-        place.position.set(x + dx * TILE_SIZE, top + (SNOW_CENTRE - 0.02) * rise, z + dz * TILE_SIZE);
-        place.scale.set(radius * TILE_SIZE, radius * 0.45 * rise, radius * TILE_SIZE);
-        place.updateMatrix();
-        drifts.current?.setMatrixAt(index * DRIFTS.length + drift, place.matrix);
-      });
-
       CRYSTALS.forEach(({ x: dx, z: dz, height, turn }, crystal) => {
-        place.position.set(x + dx * TILE_SIZE, top + (SNOW_CENTRE + height * 0.35) * rise, z + dz * TILE_SIZE);
+        place.position.set(x + dx * TILE_SIZE, top + SNOW_CENTRE * rise, z + dz * TILE_SIZE);
         place.rotation.set(0, turn, 0);
-        place.scale.set(0.08, height * rise, 0.08);
+        place.scale.setScalar(Math.max(0.001, height * rise));
         place.updateMatrix();
         crystals.current?.setMatrixAt(index * CRYSTALS.length + crystal, place.matrix);
       });
-
-      place.rotation.set(0, 0, 0);
-      place.position.set(x, FLOOR_Y, z);
-      place.scale.set(rise, 1, rise);
-      place.updateMatrix();
-      frosts.current?.setMatrixAt(index, place.matrix);
     });
-    for (const [mesh, count] of [
-      [drifts.current, tiles.length * DRIFTS.length],
-      [crystals.current, tiles.length * CRYSTALS.length],
-      [frosts.current, tiles.length],
-    ] as const) {
-      if (!mesh) continue;
-      mesh.count = count;
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.computeBoundingSphere();
+    if (crystals.current) {
+      crystals.current.count = tiles.length * CRYSTALS.length;
+      crystals.current.instanceMatrix.needsUpdate = true;
+      crystals.current.computeBoundingSphere();
     }
     primed.current = true;
     settled.current = !growing;
@@ -157,15 +108,8 @@ export function WinterIce({
 
   return (
     <group>
-      {covers && <mesh geometry={covers} material={assets.snowMaterial} receiveShadow />}
-      <instancedMesh
-        ref={drifts}
-        args={[assets.drift, assets.snowMaterial, capacity * DRIFTS.length]}
-        castShadow
-        receiveShadow
-      />
+      {covers && <mesh geometry={covers} material={assets.snow} receiveShadow />}
       <instancedMesh ref={crystals} args={[assets.crystal, assets.crystalMaterial, capacity * CRYSTALS.length]} />
-      <instancedMesh ref={frosts} args={[assets.frost, assets.frostMaterial, capacity]} receiveShadow />
     </group>
   );
 }

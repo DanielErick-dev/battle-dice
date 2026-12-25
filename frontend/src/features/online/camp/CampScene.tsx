@@ -11,7 +11,10 @@ import { useReducedMotion } from "@/lib/useReducedMotion";
 import { cn } from "@/lib/utils";
 import type { RoomSeat } from "../api";
 import { CampFigure } from "./CampFigure";
-import { CampGrounds, NIGHT } from "./CampGrounds";
+import { CampGrounds } from "./CampGrounds";
+import { LowDetailContext } from "@/features/match/scene/environment/shared/detail";
+import { neighbourOf } from "./moods";
+import { NIGHT } from "./NightSky";
 import { CAMERA_FOV, cameraDistance, campSpots, type CampSpot, FIRE, LOOK_AT_Y } from "./layout";
 
 const READY = "#34d399";
@@ -22,16 +25,26 @@ export default function CampScene({ seats }: { seats: readonly RoomSeat[] }) {
   const reducedMotion = useReducedMotion();
   const [shown, setShown] = useState(false);
   const tags = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
+  const frame = useRef<HTMLDivElement>(null);
+  // Scrolled away (phones), nothing is drawn.
+  useEffect(() => {
+    if (!frame.current) return;
+    const watcher = new IntersectionObserver(([entry]) => setOnScreen(entry?.isIntersecting ?? true));
+    watcher.observe(frame.current);
+    return () => watcher.disconnect();
+  }, []);
   const spots = useMemo(() => campSpots(seats), [seats]);
   const mine = teamLook(seats.find((seat) => seat.is_me)?.team);
   const rivals = new Set(seats.filter((seat) => !spots.get(seat.id)?.mine).map((seat) => seat.team));
   // The tent on the right takes a colour only while a single team camps there.
   const theirs = rivals.size === 1 ? teamLook([...rivals][0]) : null;
   return (
-    <div className="relative h-full w-full bg-[#0b1430]">
+    <div ref={frame} className="relative h-full w-full bg-[#0d1730]">
       <div className={cn("h-full w-full transition-opacity duration-700", shown ? "opacity-100" : "opacity-0")}>
         <Canvas
           shadows="percentage"
+          frameloop={onScreen ? "always" : "never"}
           dpr={quality === "high" ? [1, 1.5] : 1}
           camera={{ fov: CAMERA_FOV, far: 60 }}
           gl={{ powerPreference: "high-performance" }}
@@ -57,7 +70,9 @@ export default function CampScene({ seats }: { seats: readonly RoomSeat[] }) {
             shadow-camera-bottom={-6}
           />
           <Suspense fallback={null}>
-            <CampGrounds tints={[mine?.color ?? null, theirs?.color ?? null]} />
+            <LowDetailContext value={quality !== "high"}>
+              <CampGrounds tints={[mine?.color ?? null, theirs?.color ?? null]} shadows={quality === "high"} />
+            </LowDetailContext>
             <Shown onShown={() => setShown(true)} />
           </Suspense>
           {seats.map((seat) => {
@@ -70,6 +85,7 @@ export default function CampScene({ seats }: { seats: readonly RoomSeat[] }) {
                   <CampFigure
                     characterId={characterId}
                     spot={spot}
+                    neighbour={neighbourOf(spot, spots.values())}
                     color={teamLook(seat.team)?.color ?? (seat.ready ? READY : "#ffffff")}
                     ready={seat.ready}
                     emote={seat.emote}
@@ -139,13 +155,22 @@ function TagPlacer({
 }) {
   useFrame(({ camera, size }) => {
     camera.updateMatrixWorld();
+    const placed: { x: number; y: number; half: number }[] = [];
     seats.forEach(({ id }, index) => {
       const tag = tags.current?.children[index];
       const spot = spots.get(id);
       if (!(tag instanceof HTMLElement) || !spot) return;
       anchor.set(spot.x, 0, spot.z + 0.35).project(camera);
       const x = ((anchor.x + 1) / 2) * size.width;
-      const y = ((1 - anchor.y) / 2) * size.height;
+      const half = tag.offsetWidth / 2;
+      let y = ((1 - anchor.y) / 2) * size.height;
+      // On a narrow screen neighbours' tags would lie on each other: the later one goes under.
+      for (const other of placed) {
+        if (Math.abs(other.x - x) < half + other.half && Math.abs(other.y - y) < tag.offsetHeight) {
+          y = other.y + tag.offsetHeight + 2;
+        }
+      }
+      placed.push({ x, y, half });
       tag.style.transform = `translate(${x}px, ${y}px) translate(-50%, 0)`;
       // Those in front cover those behind.
       tag.style.zIndex = `${Math.round(100 + spot.z * 10)}`;

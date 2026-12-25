@@ -2,22 +2,20 @@
 
 import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
-import {
-  AdditiveBlending,
-  Color,
-  MeshStandardMaterial,
-  Plane,
-  ShaderMaterial,
-  Vector3,
-  type Group,
-  type Mesh,
-} from "three";
+import { useGLTF } from "@react-three/drei";
+import { useMemo, useRef } from "react";
+import { DoubleSide, Mesh, MeshStandardMaterial, Plane, Vector3, type Group, type ShaderMaterial } from "three";
+import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { DEFAULT_TIMINGS } from "@/features/shared/config";
 import { useAge } from "@/features/shared/three/useAge";
 import { uniform } from "@/features/shared/three/uniform";
-import { cycle, itemAt } from "@/features/shared/collections/items";
+import { itemAt } from "@/features/shared/collections/items";
+import { glslValueNoise } from "@/features/shared/three/glslNoise";
+import { bend, joint, X, Y } from "@/features/shared/three/rig";
+import { PROPS } from "../core/props";
+import { useDisposables } from "../shared/disposal";
 import { smoothstep } from "../shared/easing";
+import { PIT_REACH, pitMaterial, pitSlabs } from "./hellPit";
 
 /** Seconds the hand takes to come up and close, then to sink back with its prey (see the drag timings). */
 const GRAB_SECONDS = DEFAULT_TIMINGS.dragGrabMs / 1000;
@@ -25,112 +23,54 @@ const SINK_SECONDS = DEFAULT_TIMINGS.dragSinkMs / 1000;
 /** After the sink, the crack glows on a little, then seals. */
 const SEAL_SECONDS = 0.9;
 
-/** In effect units (a figure is 1.9 tall): the palm behind the figure, fingers reaching over its head. */
-const PALM = { width: 1.15, height: 1.05, depth: 0.32, behind: 0.5 };
-/** Phalanx lengths (base to tip) and thickness of the four fingers, from the index out. */
-const FINGERS = [
-  { x: -0.4, lengths: [0.48, 0.36, 0.28], radius: 0.12 },
-  { x: -0.13, lengths: [0.52, 0.4, 0.3], radius: 0.125 },
-  { x: 0.14, lengths: [0.5, 0.38, 0.29], radius: 0.12 },
-  { x: 0.4, lengths: [0.4, 0.3, 0.24], radius: 0.105 },
-];
-const THUMB = { lengths: [0.42, 0.34], radius: 0.13 };
-/** The thumb's tilt off the palm's side, splayed out and swung in across the front. */
-const THUMB_OPEN = -0.6;
-const THUMB_CLOSED = 0.5;
+/** In effect units (a figure is 1.9 tall): the wrist behind the figure, the fingers reaching over its head. */
+const BEHIND = 0.46;
+const HAND_SCALE = 0.92;
+const FINGERS = 4;
+/** The thumb swings in across the front as the fist closes. */
+const THUMB_SWING = 1.25;
 /** How far each joint bends once the fist is closed (radians), from the knuckle out. */
 const CURL = [1.0, 1.1, 0.9];
 /** Below the ground at the start (and the end), out of sight. */
 const SUNK_Y = -3.4;
 /** Up, the palm's base stays a little under the ground, as if the arm went on down into hell. */
 const RISEN_Y = -0.25;
-const CRACK_RADIUS = 1.5;
-
-const CRACK_VERTEX = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const CRACK_FRAGMENT = /* glsl */ `
-  uniform float uOpen;
-  uniform float uTime;
-  varying vec2 vUv;
-
-  float hash(float n) { return fract(sin(n) * 43758.5453); }
-  float noise(float x) {
-    float i = floor(x);
-    float f = fract(x);
-    return mix(hash(i), hash(i + 1.0), f * f * (3.0 - 2.0 * f));
-  }
-
-  void main() {
-    vec2 p = vUv * 2.0 - 1.0;
-    float r = length(p);
-    float a = atan(p.y, p.x);
-    // Jagged rays out of the centre, each wandering a little as it goes, reaching further as it opens.
-    float rays = 9.0;
-    float wander = (noise(r * 6.0 + a * 3.0) - 0.5) * 0.35;
-    float ray = abs(fract((a + wander) / 6.2831853 * rays) - 0.5) * 2.0;
-    float width = 0.06 * (1.0 - r);
-    float line = 1.0 - smoothstep(width * 0.4, width, 1.0 - ray);
-    float reach = uOpen * (0.65 + 0.35 * noise(floor((a + wander) / 6.2831853 * rays) * 7.0));
-    line *= step(r, reach);
-    // The pit at the centre, glowing from below.
-    float pit = 1.0 - smoothstep(0.0, 0.38 * uOpen, r);
-    float flicker = 0.8 + 0.2 * sin(uTime * 13.0 + r * 20.0);
-    float glow = max(line, pit) * flicker;
-    vec3 color = mix(vec3(1.0, 0.18, 0.02), vec3(1.0, 0.75, 0.3), pit * 0.6) * 2.4;
-    gl_FragColor = vec4(color, glow * smoothstep(1.0, 0.85, r));
-  }
-`;
-
 /** Clipped at `groundY` so the hand seems to come out of the floor (needs `localClippingEnabled`). */
 export function HellHand({ groundY }: { groundY: number }) {
   const root = useRef<Group>(null);
   const hand = useRef<Group>(null);
-  const joints = useRef<(Group | null)[]>([]);
-  const thumb = useRef<(Group | null)[]>([]);
-  const thumbBase = useRef<Group>(null);
-  const crack = useRef<Mesh>(null);
-  const palm = useRef<Mesh>(null);
+  const pit = useRef<Mesh>(null);
+  const slabs = useRef<Mesh>(null);
   const embers = useRef<Group>(null);
   const floor = useMemo(() => new Plane(new Vector3(0, 1, 0), -groundY), [groundY]);
-  const skin = useMemo(() => burningSkin(floor), [floor]);
-  const claw = useMemo(
-    () =>
-      new MeshStandardMaterial({
-        color: "#0a0303",
-        emissive: new Color("#ff3010"),
-        emissiveIntensity: 0.6,
-        roughness: 0.35,
-        clippingPlanes: [floor],
-      }),
+  const parts = useMemo(
+    () => ({
+      skin: burningSkin(floor),
+      pit: pitMaterial(),
+      slabs: pitSlabs(),
+      stone: new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: DoubleSide }),
+    }),
     [floor],
   );
-  const crackMaterial = useMemo(
-    () =>
-      new ShaderMaterial({
-        vertexShader: CRACK_VERTEX,
-        fragmentShader: CRACK_FRAGMENT,
-        uniforms: { uOpen: { value: 0 }, uTime: { value: 0 } },
-        transparent: true,
-        depthWrite: false,
-        blending: AdditiveBlending,
-        toneMapped: false,
-      }),
-    [],
-  );
-  useEffect(
-    () => () => {
-      skin.dispose();
-      claw.dispose();
-      crackMaterial.dispose();
-    },
-    [skin, claw, crackMaterial],
-  );
+  useDisposables(parts);
+  const { scene } = useGLTF(PROPS.hellHand);
+  const { model, fingers, thumb } = useMemo(() => {
+    const model = cloneSkinned(scene);
+    model.traverse((node) => {
+      if (!(node instanceof Mesh)) return;
+      node.name = "flesh";
+      node.material = parts.skin;
+      node.castShadow = true;
+      node.frustumCulled = false;
+    });
+    return {
+      model,
+      fingers: Array.from({ length: FINGERS }, (_, finger) =>
+        CURL.map((_, depth) => joint(model, `finger${finger}_${depth}`)),
+      ),
+      thumb: [joint(model, "thumb_0"), joint(model, "thumb_1")],
+    };
+  }, [scene, parts]);
   const age = useAge();
 
   useFrame(({ clock }) => {
@@ -151,131 +91,108 @@ export function HellHand({ groundY }: { groundY: number }) {
       // Leaning in over them as it closes.
       hand.current.rotation.x = 0.12 * close;
     }
-    joints.current.forEach((joint, index) => {
-      if (joint) joint.rotation.x = cycle(CURL, index) * close;
+    fingers.forEach((finger, index) => {
+      // One after another, from the little finger in, never quite together.
+      const curl = smoothstep(Math.min(1, Math.max(0, close * 1.25 - (FINGERS - 1 - index) * 0.08)));
+      // Clawing at the air as it comes up.
+      const reach = Math.sin(t * 9 + index * 1.7) * 0.12 * (1 - close) * rise;
+      finger.forEach((part, depth) => bend(part, X, itemAt(CURL, depth) * curl + reach - 0.18 * (1 - close)));
     });
-    // The thumb swings in across the front, then folds over.
-    if (thumbBase.current) thumbBase.current.rotation.z = THUMB_OPEN + (THUMB_CLOSED - THUMB_OPEN) * close;
-    thumb.current.forEach((joint, depth) => {
-      if (joint) joint.rotation.x = itemAt(CURL, depth + 1) * close;
-    });
-    const palmSkin = palm.current?.material as MeshStandardMaterial | undefined;
-    if (palmSkin) palmSkin.userData.uniforms.uTime.value = t;
+    bend(itemAt(thumb, 0), Y, -THUMB_SWING * close);
+    bend(itemAt(thumb, 1), X, itemAt(CURL, 1) * close);
+    const flesh = hand.current?.getObjectByName("flesh") as Mesh | undefined;
+    if (flesh) (flesh.material as MeshStandardMaterial).userData.uniforms.uTime.value = t;
 
-    const open = smoothstep(ramp(0, GRAB_SECONDS * 0.25)) * (1 - ramp(GRAB_SECONDS + SINK_SECONDS, SEAL_SECONDS));
-    const crackGlow = crack.current?.material as ShaderMaterial | undefined;
-    if (crackGlow) {
-      uniform(crackGlow, "uOpen").value = open;
-      uniform(crackGlow, "uTime").value = t;
+    const open = smoothstep(ramp(0, GRAB_SECONDS * 0.3)) * (1 - ramp(GRAB_SECONDS + SINK_SECONDS, SEAL_SECONDS) ** 2);
+    const shaft = pit.current?.material as ShaderMaterial | undefined;
+    if (shaft) {
+      uniform(shaft, "uOpen").value = open;
+      uniform(shaft, "uTime").value = t;
+      uniform(shaft, "uArm").value = hand.current && hand.current.position.y > SUNK_Y * 0.6 ? 1 : 0;
+    }
+    if (slabs.current) {
+      slabs.current.visible = open > 0.02;
+      // Thrown up with a jolt; sucked back down as it seals.
+      slabs.current.scale.set(
+        0.6 + 0.4 * open,
+        Math.max(0.02, open * (1 + 0.35 * Math.sin(ramp(0, GRAB_SECONDS * 0.45) * Math.PI))),
+        0.6 + 0.4 * open,
+      );
     }
     if (embers.current) embers.current.visible = open > 0.05;
   });
 
   return (
     <group ref={root}>
-      <mesh ref={crack} rotation-x={-Math.PI / 2} position-y={0.04} material={crackMaterial}>
-        <planeGeometry args={[CRACK_RADIUS * 2, CRACK_RADIUS * 2]} />
+      <mesh ref={pit} rotation-x={-Math.PI / 2} position-y={0.04} material={parts.pit} renderOrder={1}>
+        <circleGeometry args={[PIT_REACH, 48]} />
       </mesh>
+      <mesh ref={slabs} geometry={parts.slabs} material={parts.stone} position-y={0.02} castShadow visible={false} />
       <group ref={embers}>
         <Sparkles count={40} scale={[2.2, 2.6, 2.2]} position-y={1.3} size={7} speed={2.2} color="#ff4a1a" />
       </group>
       <group ref={hand} position-y={SUNK_Y}>
-        <group position-z={-PALM.behind}>
-          <mesh ref={palm} material={skin} position-y={PALM.height / 2}>
-            <boxGeometry args={[PALM.width, PALM.height, PALM.depth, 4, 4, 2]} />
-          </mesh>
-          {/* The wrist, running on down into the crack. */}
-          <mesh material={skin} position-y={-0.9}>
-            <cylinderGeometry args={[0.38, 0.46, 1.8, 12]} />
-          </mesh>
-          {FINGERS.map((finger, fingerIndex) => (
-            <group key={fingerIndex} position={[finger.x, PALM.height, 0]}>
-              <Finger
-                lengths={finger.lengths}
-                radius={finger.radius}
-                skin={skin}
-                claw={claw}
-                onJoint={(depth, joint) => (joints.current[fingerIndex * 3 + depth] = joint)}
-              />
-            </group>
-          ))}
-          {/* The thumb, off the palm's side, folding in across the front. */}
-          <group ref={thumbBase} position={[PALM.width / 2, PALM.height * 0.3, 0.05]} rotation-z={THUMB_OPEN}>
-            <Finger
-              lengths={THUMB.lengths}
-              radius={THUMB.radius}
-              skin={skin}
-              claw={claw}
-              onJoint={(depth, joint) => (thumb.current[depth] = joint)}
-            />
-          </group>
-        </group>
+        <primitive object={model} position-z={-BEHIND} scale={HAND_SCALE} />
       </group>
     </group>
   );
 }
 
-/** A finger of joints nested in each other (`depth` 0 at the knuckle), each bending towards +z, with a claw at its tip. */
-function Finger({
-  lengths,
-  radius,
-  skin,
-  claw,
-  depth = 0,
-  onJoint,
-}: {
-  lengths: readonly number[];
-  radius: number;
-  skin: MeshStandardMaterial;
-  claw: MeshStandardMaterial;
-  depth?: number;
-  onJoint: (depth: number, joint: Group | null) => void;
-}) {
-  const [length = 0, ...rest] = lengths;
-  return (
-    <group ref={(joint) => onJoint(depth, joint)}>
-      <mesh material={skin} position-y={length / 2}>
-        <capsuleGeometry args={[radius, length, 4, 10]} />
-      </mesh>
-      <group position-y={length}>
-        {rest.length > 0 ? (
-          <Finger lengths={rest} radius={radius * 0.88} skin={skin} claw={claw} depth={depth + 1} onJoint={onJoint} />
-        ) : (
-          <mesh material={claw} position-y={radius * 0.9} rotation-x={0.35}>
-            <coneGeometry args={[radius * 0.75, radius * 3, 8]} />
-          </mesh>
-        )}
-      </group>
-    </group>
-  );
-}
-
-/** Fire veins pulse in object space so they stay put as the hand moves; cut off at `floor`. */
+/** Charred skin, split by cracks with fire under it, that stay put as the hand bends; cut off at `floor`. */
 function burningSkin(floor: Plane): MeshStandardMaterial {
-  const material = new MeshStandardMaterial({
-    color: "#140806",
-    roughness: 0.95,
-    clippingPlanes: [floor],
-  });
+  const material = new MeshStandardMaterial({ color: "#4a2a20", roughness: 0.8, clippingPlanes: [floor] });
   const uniforms = { uTime: { value: 0 } };
   material.userData.uniforms = uniforms;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = uniforms.uTime;
     shader.vertexShader = shader.vertexShader
-      .replace("void main() {", "varying vec3 vLocal;\nvoid main() {")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\n  vLocal = position;");
-    shader.fragmentShader = shader.fragmentShader
-      .replace("void main() {", "uniform float uTime;\nvarying vec3 vLocal;\nvoid main() {")
       .replace(
-        "#include <emissivemap_fragment>",
-        `#include <emissivemap_fragment>
-        vec3 q = vLocal * 7.0;
-        float veins = abs(sin(q.x * 1.3 + sin(q.y * 1.7) * 1.6) * sin(q.z * 1.1 + sin(q.x * 1.9) * 1.4 + q.y * 0.8));
-        float vein = 1.0 - smoothstep(0.0, 0.09, veins);
-        float pulse = 0.75 + 0.25 * sin(uTime * 6.0 + vLocal.y * 9.0);
-        float facing = abs(dot(normalize(normal), normalize(vViewPosition)));
-        totalEmissiveRadiance += vec3(1.0, 0.22, 0.04) * (vein * 2.2 * pulse + pow(1.0 - facing, 3.0) * 0.8);`,
-      );
+        "#include <common>",
+        "#include <common>\nattribute vec4 color;\nvarying vec3 vLocal;\nvarying float vHorn;",
+      )
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n  vLocal = position;\n  vHorn = color.r;");
+    const after = (step: string, code: string) => {
+      shader.fragmentShader = shader.fragmentShader.replace(`#include <${step}>`, `#include <${step}>\n${code}`);
+    };
+    after(
+      "common",
+      /* glsl */ `
+      uniform float uTime;
+      varying vec3 vLocal;
+      varying float vHorn;
+      ${glslValueNoise("char", [61.3, 143.9])}
+      float skinNoise(vec3 p) {
+        return (charNoise(p.xy) + charNoise(p.yz + 7.0) + charNoise(p.zx + 13.0)) / 3.0;
+      }`,
+    );
+    after(
+      "map_fragment",
+      /* glsl */ `
+      float skinGrain = skinNoise(vLocal * 26.0);
+      float skinPatch = skinNoise(vLocal * vec3(5.0, 2.6, 5.0));
+      // Burnt black in patches, raw and dark red between them; the claws like wet horn.
+      diffuseColor.rgb *= mix(0.35, 1.5, smoothstep(0.38, 0.62, skinPatch)) * (0.55 + 0.9 * skinGrain);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.035, 0.022, 0.018) * (0.6 + skinGrain), smoothstep(0.3, 0.8, vHorn));`,
+    );
+    after(
+      "roughnessmap_fragment",
+      "roughnessFactor = mix(0.62 + 0.35 * skinGrain, 0.22, smoothstep(0.3, 0.8, vHorn));",
+    );
+    after(
+      "emissivemap_fragment",
+      /* glsl */ `
+      {
+        vec3 bent = vLocal * vec3(3.4, 2.2, 3.4) + skinNoise(vLocal * 5.0) * 1.3;
+        float split = abs(skinNoise(bent) - 0.5) + abs(skinNoise(bent * 2.3 + 5.0) - 0.5) * 0.35;
+        float open = 1.0 - smoothstep(0.004, 0.034, split);
+        float pulse = 0.65 + 0.35 * sin(uTime * 5.0 + vLocal.y * 6.0);
+        totalEmissiveRadiance += (vec3(2.4, 0.28, 0.02) * open + vec3(0.5, 0.03, 0.0) * (1.0 - smoothstep(0.0, 0.09, split)))
+          * pulse * (1.0 - smoothstep(0.3, 0.8, vHorn));
+        // The pit's fire on it from below.
+        float under = clamp(-(inverseTransformDirection(normal, viewMatrix)).y, 0.0, 1.0);
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(5.0, 0.9, 0.13) * (under * 0.6 + 0.2 * (1.0 - smoothstep(-0.4, 1.2, vLocal.y)));
+      }`,
+    );
   };
   material.customProgramCacheKey = () => "hell-hand-skin";
   return material;

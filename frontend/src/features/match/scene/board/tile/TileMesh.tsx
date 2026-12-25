@@ -15,6 +15,7 @@ import { themeFor } from "./theme/tileTheme";
 import { TileTag } from "./TileTag";
 import { useSlabGeometry } from "./useSlabGeometry";
 import { CragSlab } from "./CragSlab";
+import { MarbleSlab } from "./MarbleSlab";
 import { PathSlab } from "./PathSlab";
 import { SlabMaskContext } from "./slabMask";
 
@@ -51,8 +52,8 @@ interface TileMeshProps {
   pickCursor?: PickCursor;
   /** The island's mossy walkway (see PathSlab) instead of a carved stone slab; road slabs only. */
   mossy?: boolean;
-  /** A slab of broken basalt (hell's way, see CragSlab) instead of a carved stone one; road slabs only. */
-  crag?: boolean;
+  /** A slab of broken basalt (hell's way, see CragSlab) or polished marble (heaven's, see MarbleSlab); road slabs only. */
+  hewn?: "basalt" | "marble";
   /** A shortcut portal comes out here (see WARP_REACH). */
   warpExit?: boolean;
 }
@@ -81,7 +82,7 @@ export const TileMesh = memo(function TileMesh({
   onPick,
   pickCursor: cursor,
   mossy = false,
-  crag = false,
+  hewn,
   warpExit = false,
 }: TileMeshProps) {
   /** The pointer is over it while it can be picked: it rises and lights up. */
@@ -106,7 +107,7 @@ export const TileMesh = memo(function TileMesh({
   const theme = useMemo(() => themeFor(tile, { inTrapZone, destroyed }), [tile, inTrapZone, destroyed]);
   const emissive = theme.glowIntensity > 0 ? theme.glow : HIGHLIGHT_FALLBACK;
   const glowColor = theme.kind === "regular" ? accent : theme.glow;
-  const rough = crag && slab !== undefined && slab !== null;
+  const bared = slab ? hewn : undefined;
   const walkway = mossy && slab ? slab.outline : null;
   // Over a modelled walkway the face isn't drawn (its number and rune are on plaques, see TileNumbers): no texture.
   const faceTexture = useTileFaceTexture({
@@ -116,10 +117,11 @@ export const TileMesh = memo(function TileMesh({
     // The face is laid along the way: its arrows point relative to that.
     arrowAngle: arrowAngle === null ? null : arrowAngle - heading,
     resolution: walkway ? 0 : textureSize,
-    bare: walkway !== null || rough,
+    bare: walkway !== null || bared !== undefined,
     runeless: walkway !== null,
     numberless: walkway !== null,
-    numberAbove: rough,
+    numberAbove: bared !== undefined,
+    onPale: bared === "marble",
     spread,
   });
   const bodyMaterial = useRef<MeshStandardMaterial>(null);
@@ -159,9 +161,11 @@ export const TileMesh = memo(function TileMesh({
           ? 0
           : reachable || onPick
             ? 0.75 + Math.sin(time * 4 - tile.id * 0.6) * 0.2
-            : rough
-              ? 0.1
-              : 0.38;
+            : bared === "marble"
+              ? 0
+              : bared
+                ? 0.1
+                : 0.38;
       underglow.current.opacity += (breathe - underglow.current.opacity) * Math.min(1, delta * 8);
       moving ||= Math.abs(breathe - underglow.current.opacity) > 0.005;
       // Unlit, it isn't drawn at all: 200 invisible see-through draws a frame add up.
@@ -248,8 +252,10 @@ export const TileMesh = memo(function TileMesh({
             </>
           ) : (
             <>
-              {rough ? (
+              {bared === "basalt" ? (
                 <CragSlab outline={outline} seed={tile.id} materialRef={bodyMaterial} emissive={emissive} />
+              ) : bared === "marble" ? (
+                <MarbleSlab outline={outline} materialRef={bodyMaterial} emissive={emissive} />
               ) : (
                 <mesh geometry={shapes.body} castShadow receiveShadow>
                   <meshStandardMaterial
@@ -262,7 +268,12 @@ export const TileMesh = memo(function TileMesh({
                 </mesh>
               )}
               <mesh geometry={shapes.face} position-y={TILE_HEIGHT / 2 + 0.004} receiveShadow>
-                <meshStandardMaterial map={faceTexture} roughness={0.85} transparent={rough} depthWrite={!rough} />
+                <meshStandardMaterial
+                  map={faceTexture}
+                  roughness={0.85}
+                  transparent={bared !== undefined}
+                  depthWrite={!bared}
+                />
               </mesh>
             </>
           )}

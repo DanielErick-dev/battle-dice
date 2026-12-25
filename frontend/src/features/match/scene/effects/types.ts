@@ -30,6 +30,8 @@ export interface TokenSignals {
   hop: number | null;
   /** Hell's Drag on this figure: held, dragged under, then climbing back out in hell (`over`). */
   dragged: { id: number; phase: "grab" | "sink" | "over" } | null;
+  /** Diving into the Mystic Gate's portal, then out of the one at the far end. */
+  gate: { id: number; phase: "in" | "out" } | null;
   /** The card this player just cast. */
   cast: CardCastView | null;
   /** A fresh id per use of their ability. */
@@ -40,6 +42,8 @@ export interface TokenSignals {
   verdict: number | null;
   /** A fresh id per outburst Akane acts out (striking the ground, stomping in a fury) and its clip. */
   outburst: { id: number; clip: CharacterClip } | null;
+  /** A fresh id per gesture their player asks for, made only while nothing else is going on. */
+  emote: { id: number; clip: CharacterClip } | null;
   /** A fresh id per trap Vinicius hoes out. */
   weeded: number | null;
   /** On a wall's tile mid-walk: jumping over it (his own, or knocked back across one). */

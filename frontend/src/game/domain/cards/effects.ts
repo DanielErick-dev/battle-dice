@@ -24,6 +24,7 @@ import {
   FUSED_WIND_STEP_TILES,
 } from "./fusion";
 import { quench } from "../characters/akane/fire";
+import { answerPrayer, climbOutOfHell, rideStar } from "./rewards";
 import { battleCry, friendlyShove, sharedBreath } from "./allies";
 import { playExclusive } from "./exclusive";
 import type { TileId, TimedBlessing } from "../board/types";
@@ -233,6 +234,19 @@ export function applyCardEffect(
       fillAbility(draft, playerId);
       // Fused (Apotheosis): another turn once this one is over.
       if (card.fused) draft.extraTurn = true;
+      break;
+    case "lastHope":
+      climbOutOfHell(draft, playerId);
+      break;
+    case "shootingStar":
+      rideStar(draft, playerId);
+      break;
+    case "answeredPrayer":
+      answerPrayer(draft, playerId);
+      break;
+    case "goldenHourglass":
+      draft.extraTurn = true;
+      draft.events.push({ type: "extraTurnGranted", playerId, tile: playerIn(draft, playerId).position });
       break;
     case "blindingFlash":
       if (targetId === null) break;

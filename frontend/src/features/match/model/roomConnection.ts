@@ -70,6 +70,7 @@ export class RoomConnection {
     this.store = new MatchStore(new WatchedClient(client, this.lost), undefined, { held, spectator });
     client.onClosed((reason) => this.finish(reason));
     client.onLost(this.lost);
+    client.onEmote(this.store.showEmote);
   }
 
   getStatus = (): ConnectionStatus => this.status;

@@ -1,6 +1,7 @@
 import { CARD_GAMBLE_ENERGY } from "@/game/domain/characters/jester/cardGamble";
 import type { CardChoice } from "@/game/domain/cards/choice";
 import type { GameClient, GameUpdate } from "@/game/application/gameClient";
+import type { Emote } from "@/game/application/party";
 import type { CardId } from "@/game/domain/cards/catalog";
 import type { AbilityId } from "@/game/domain/abilities/ability";
 import type { GameErrorCode } from "@/game/domain/core/errors";
@@ -9,7 +10,7 @@ import type { GameCommand } from "@/game/domain/core/commands";
 import type { PlayerId } from "@/game/domain/core/ids";
 import type { Board, TimedBlessing } from "@/game/domain/types";
 import { DEFAULT_TIMINGS, type PlaybackTimings } from "@/features/shared/config";
-import { canActivateAbility, canPlayCard, canRoll, createInitialView, type MatchView } from "./matchView";
+import { canActivateAbility, canPlayCard, canRoll, createInitialView, withFx, type MatchView } from "./matchView";
 import { updateSteps, type PlaybackStep } from "./playback";
 import { tallyStats } from "@/game/domain/stats/matchStats";
 
@@ -87,6 +88,8 @@ const ERROR_MESSAGES: Record<GameErrorCode, string> = {
   INVALID_WALL: "A muralha só sobe numa casa livre perto de alguém.",
   NO_TARGET_AHEAD: "Não há oponente à frente para prender.",
   NO_ALLY: "Você não tem aliados nesta partida.",
+  NOT_IN_HELL: "Esta carta só funciona dentro do Inferno.",
+  NO_STAR_TARGET: "Nenhum oponente à frente ao alcance da estrela.",
   NO_CREATION: "Você precisa de uma muralha, laço ou brisa em jogo.",
   STOLEN_SLOTS_FULL: "Você já guarda o máximo de habilidades roubadas: use uma antes.",
   NO_STOLEN_ABILITY: "Você não guarda nenhuma habilidade roubada.",
@@ -397,6 +400,14 @@ export class MatchStore {
       () => this.showError("Falha ao enviar a jogada."),
     );
   }
+
+  /** A player's figure makes a gesture, over whatever is playing out: nothing in the match waits for it. */
+  showEmote = (playerId: PlayerId, emote: Emote): void => {
+    if (!this.view) return;
+    const { emotes } = this.view.fx;
+    const id = (emotes[playerId]?.id ?? 0) + 1;
+    this.setView(withFx(this.view, { emotes: { ...emotes, [playerId]: { id, emote } } }));
+  };
 
   private showError(message: string): void {
     if (!this.view) return;

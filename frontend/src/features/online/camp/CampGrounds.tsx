@@ -3,71 +3,81 @@
 import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import {
-  CanvasTexture,
   Color,
   CylinderGeometry,
-  DoubleSide,
   type InstancedMesh,
   Matrix4,
+  type MeshStandardMaterial,
   Object3D,
   type PointLight,
   Quaternion,
-  SRGBColorSpace,
   Vector3,
 } from "three";
 import { type PropId, useFittedProp } from "@/features/characters/core/props";
 import { useDisposable } from "@/features/characters/shared/disposal";
-import { groundPhoto } from "@/features/match/scene/environment/island/groundTextures";
+import { GrassTufts } from "@/features/match/scene/environment/island/GrassTufts";
+import { ChimneySmoke } from "@/features/match/scene/environment/shared/ChimneySmoke";
+import { WindDriver } from "@/features/match/scene/environment/shared/wind";
 import { Embers } from "@/features/match/scene/environment/shared/Embers";
 import { Fires } from "@/features/match/scene/realm/scenery/FireSprites";
 import type { Vec3 } from "@/features/shared/board/boardLayout";
-import { seededRandom } from "@/game/domain/core/random";
-import { CLEARING, TENTS, type Placed } from "./grounds";
+import { CampGround } from "./CampGround";
+import { CLEARING, LOGS, MEADOW, TALL_GRASS, TENTS, TURF, type Placed } from "./grounds";
 import { FIRE } from "./layout";
-import { TENT_POLES, tentCloth } from "./tent";
-
-export const NIGHT = "#0b1430";
+import { NightSky } from "./NightSky";
+import { Turf } from "./Turf";
+import { canvasCloth } from "./canvasCloth";
+import { fallenLog, LOG_LIFT } from "./log";
+import { TENT_POLES, TENT_ROPES, tentCloth } from "./tent";
 
 /** The clearing: ground, woods, a tent per side (`tints` dyes them) and the fire everyone stands around. */
-export function CampGrounds({ tints }: { tints: readonly [string | null, string | null] }) {
+export function CampGrounds({
+  tints,
+  shadows,
+}: {
+  tints: readonly [string | null, string | null];
+  /** The fire throws shadows too (high quality). */
+  shadows: boolean;
+}) {
   return (
     <>
       <NightSky />
-      <Ground />
+      <CampGround />
+      <WindDriver />
+      <Turf sods={TURF} />
+      <GrassTufts tufts={MEADOW} edges={TALL_GRASS} />
       {(Object.keys(CLEARING) as PropId[]).map((prop) => (
         <Props key={prop} prop={prop} placed={CLEARING[prop]!} />
       ))}
       {TENTS.map((tent, side) => (
         <Tent key={side} at={tent} tint={tints[side] ?? null} />
       ))}
-      <Campfire />
+      <Logs />
+      <Campfire shadows={shadows} />
     </>
   );
 }
 
-const GROUND_RADIUS = 16;
-/** Repeats of the grass photo across the ground. */
-const GRASS_REPEAT = 12;
+/** The woods are colder and darker by night than the island's sunny ones. */
+const TINTS: Readonly<Partial<Record<PropId, string>>> = {
+  islandPine: "#8ea9b8",
+  islandShrub: "#8fa08c",
+  islandMossyRocks: "#a9aeb0",
+};
 
-function grass(relief: boolean) {
-  const photo = groundPhoto(`/textures/ground/grass${relief ? "-normal" : ""}.webp`, !relief).clone();
-  photo.repeat.setScalar(GRASS_REPEAT);
-  return photo;
-}
+/** The fire lights the scene from inside its logs, and the woods stand too far back for their shadows to show. */
+const UNSHADED: ReadonlySet<PropId> = new Set(["campfire", "islandPine"]);
 
-function Ground() {
-  const colour = useDisposable(useMemo(() => grass(false), []));
-  const relief = useDisposable(useMemo(() => grass(true), []));
-  return (
-    <mesh rotation-x={-Math.PI / 2} receiveShadow>
-      <circleGeometry args={[GROUND_RADIUS, 64]} />
-      <meshStandardMaterial map={colour} normalMap={relief} roughness={1} color="#b9c4a4" />
-    </mesh>
-  );
+function tinted(material: MeshStandardMaterial, tint = "#ffffff"): MeshStandardMaterial {
+  const copy = material.clone();
+  copy.color.multiply(new Color(tint));
+  copy.roughness = 1;
+  return copy;
 }
 
 function Props({ prop, placed }: { prop: PropId; placed: readonly Placed[] }) {
-  const { geometry, material } = useFittedProp(prop);
+  const { geometry, material: own } = useFittedProp(prop);
+  const material = useDisposable(useMemo(() => tinted(own, TINTS[prop]), [own, prop]));
   const mesh = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     if (!mesh.current) return;
@@ -82,15 +92,23 @@ function Props({ prop, placed }: { prop: PropId; placed: readonly Placed[] }) {
     mesh.current.instanceMatrix.needsUpdate = true;
     mesh.current.computeBoundingSphere();
   }, [placed, geometry]);
-  return <instancedMesh ref={mesh} args={[geometry, material, placed.length]} castShadow receiveShadow />;
+  return (
+    <instancedMesh
+      ref={mesh}
+      args={[geometry, material, placed.length]}
+      castShadow={!UNSHADED.has(prop)}
+      receiveShadow
+    />
+  );
 }
 
 const CANVAS_CLOTH = "#b7a583";
 const POLE_RADIUS = 0.018;
+const ROPE_RADIUS = 0.004;
 const UP = new Vector3(0, 1, 0);
 
 /** Each pole as a stretched unit cylinder. */
-const POLES = TENT_POLES.map(([from, to]) => {
+const stretched = ([from, to]: (typeof TENT_POLES)[number]) => {
   const [start, end] = [new Vector3(...from), new Vector3(...to)];
   const along = end.clone().sub(start);
   const length = along.length();
@@ -99,24 +117,50 @@ const POLES = TENT_POLES.map(([from, to]) => {
     new Quaternion().setFromUnitVectors(UP, along.normalize()),
     new Vector3(1, length, 1),
   );
-});
+};
+const POLES = TENT_POLES.map(stretched);
+const ROPES = TENT_ROPES.map(stretched);
 
 function Tent({ at, tint }: { at: Placed; tint: string | null }) {
   const cloth = useDisposable(useMemo(() => tentCloth(), []));
   const pole = useDisposable(useMemo(() => new CylinderGeometry(POLE_RADIUS, POLE_RADIUS, 1, 8), []));
-  const colour = useMemo(() => new Color(CANVAS_CLOTH).lerp(new Color(tint ?? CANVAS_CLOTH), 0.45), [tint]);
+  const rope = useDisposable(useMemo(() => new CylinderGeometry(ROPE_RADIUS, ROPE_RADIUS, 1, 5), []));
+  const canvas = useDisposable(useMemo(() => canvasCloth(), []));
+  const colour = useMemo(() => new Color(CANVAS_CLOTH).lerp(new Color(tint ?? CANVAS_CLOTH), 0.34), [tint]);
   return (
     <group position={[at.x, 0, at.z]} rotation-y={at.turn} scale={at.size}>
       <mesh geometry={cloth} castShadow receiveShadow>
-        <meshStandardMaterial color={colour} roughness={0.95} side={DoubleSide} />
+        <primitive object={canvas} attach="material" color={colour} />
       </mesh>
       {POLES.map((matrix, index) => (
         <mesh key={index} geometry={pole} matrix={matrix} matrixAutoUpdate={false} castShadow>
           <meshStandardMaterial color="#6b4a2c" roughness={0.9} />
         </mesh>
       ))}
+      {ROPES.map((matrix, index) => (
+        <mesh key={index} geometry={rope} matrix={matrix} matrixAutoUpdate={false}>
+          <meshStandardMaterial color="#a8936c" roughness={1} />
+        </mesh>
+      ))}
     </group>
   );
+}
+
+function Logs() {
+  const bark = useDisposable(useMemo(() => fallenLog(), []));
+  return LOGS.map(({ x, z, turn, size }) => (
+    <mesh
+      key={x}
+      geometry={bark}
+      position={[x, LOG_LIFT * size, z]}
+      rotation-y={turn}
+      scale={size}
+      castShadow
+      receiveShadow
+    >
+      <meshStandardMaterial vertexColors roughness={0.95} />
+    </mesh>
+  ));
 }
 
 const FLAMES = [
@@ -125,9 +169,10 @@ const FLAMES = [
   { x: FIRE.x + 0.14, y: 0.08, z: FIRE.z + 0.04, size: 0.72, seed: 0.11 },
 ];
 const EMBERS: Vec3[] = [[FIRE.x, 0.35, FIRE.z]];
+const SMOKE: Vec3[] = [[FIRE.x, 1.05, FIRE.z - 0.05]];
 const FIRE_GLOW = 16;
 
-function Campfire() {
+function Campfire({ shadows }: { shadows: boolean }) {
   const light = useRef<PointLight>(null);
   useFrame(({ clock }) => {
     if (!light.current) return;
@@ -139,46 +184,20 @@ function Campfire() {
     <>
       <Fires fires={FLAMES} />
       <Embers fires={EMBERS} />
-      <pointLight ref={light} position={[FIRE.x, 0.95, FIRE.z + 0.25]} color="#ff9a4a" intensity={FIRE_GLOW} />
+      <ChimneySmoke chimneys={SMOKE} />
+      <pointLight
+        ref={light}
+        position={[FIRE.x, 0.95, FIRE.z + 0.25]}
+        color="#ff9a4a"
+        intensity={FIRE_GLOW}
+        castShadow={shadows}
+        shadow-mapSize={[512, 512]}
+        shadow-camera-near={0.3}
+        shadow-camera-far={6}
+        shadow-bias={-0.004}
+        shadow-normalBias={0.03}
+        shadow-radius={5}
+      />
     </>
   );
-}
-
-const SKY = { width: 60, height: 24, z: -15 };
-const STARS = 170;
-
-/** A painted night behind the woods: one flat picture, as the camera stays nearly still. */
-function NightSky() {
-  const texture = useDisposable(useMemo(() => paintNight(), []));
-  return (
-    <mesh position={[0, SKY.height / 2 - 2, SKY.z]}>
-      <planeGeometry args={[SKY.width, SKY.height]} />
-      <meshBasicMaterial map={texture} fog={false} toneMapped={false} />
-    </mesh>
-  );
-}
-
-function paintNight(): CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1280;
-  canvas.height = 512;
-  const context = canvas.getContext("2d")!;
-  const sky = context.createLinearGradient(0, 0, 0, canvas.height);
-  sky.addColorStop(0, "#050a1c");
-  sky.addColorStop(0.55, "#101d45");
-  sky.addColorStop(0.85, "#27386b");
-  sky.addColorStop(1, NIGHT);
-  context.fillStyle = sky;
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  const random = seededRandom(97);
-  for (let star = 0; star < STARS; star++) {
-    context.globalAlpha = 0.25 + random() * 0.7;
-    context.fillStyle = random() > 0.8 ? "#ffe9c9" : "#dfe8ff";
-    context.beginPath();
-    context.arc(random() * canvas.width, random() * canvas.height * 0.85, 0.5 + random() ** 3 * 1.3, 0, Math.PI * 2);
-    context.fill();
-  }
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  return texture;
 }

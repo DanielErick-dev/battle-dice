@@ -237,6 +237,7 @@ function playTransition(previous: MatchView, next: MatchView, sounds: MatchSound
     sounds.thunder(DEFAULT_TIMINGS.dashLaunchMs / 1000 / rate);
   }
   if (next.fx.dash?.arrived && !previous.fx.dash?.arrived) sounds.thunder();
+  if (next.fx.held && !previous.fx.held) sounds.heldFrame();
   if (next.fx.drag && next.fx.drag.id !== previous.fx.drag?.id) sounds.hellGrasp();
   if (next.fx.volley && next.fx.volley.id !== previous.fx.volley?.id)
     sounds.arrowVolley(DEFAULT_TIMINGS.arrowVolleyMs / 1000 / rate);

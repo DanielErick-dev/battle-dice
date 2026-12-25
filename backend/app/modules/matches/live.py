@@ -23,6 +23,8 @@ log = logging.getLogger(__name__)
 HISTORY = 24
 # The engine or the database failed: how long before the clock tries again.
 RETRY_SECONDS = 3.0
+# Gestures sooner than this after the last are dropped: a button held down isn't a flood of them.
+EMOTE_SECONDS = 1.0
 
 
 @dataclass(frozen=True)
@@ -112,6 +114,15 @@ class LiveMatch:
         if connection.seat is not None and connection.seat == self.status.waiting_for:
             self.idle_from = max(self.idle_from, loop_time())
         self._wake.set()
+
+    def emote(self, connection: Connection, emote: str) -> None:
+        """Their figure makes a gesture for everyone; only for show, so it isn't stored."""
+        moment = loop_time()
+        if connection.seat is None or moment - connection.emoted_at < EMOTE_SECONDS:
+            return
+        connection.emoted_at = moment
+        for screen in self.table.connections:
+            screen.send({"type": "emoted", "playerId": connection.seat, "emote": emote})
 
     def leave(self, connection: Connection) -> None:
         """The screen went away; an online seat stays reserved for its player."""

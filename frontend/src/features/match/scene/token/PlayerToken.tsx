@@ -23,7 +23,7 @@ import { Placeholder, TokenEffects } from "./TokenParts";
 import { figureFooting, figurePositions } from "./figureTrack";
 import { FigureJoints } from "./FigureJoints";
 import { FigureShadow } from "./FigureShadow";
-import { softRing } from "./ringGeometry";
+import { GroundMark } from "./GroundMark";
 import { ndcToCss, tokenScreen, type ScreenPoint } from "./tokenScreen";
 import { createInertia, stepInertia } from "./inertia";
 import { actTraits, createTokenActs } from "./poseModel";
@@ -31,9 +31,9 @@ import { actTraits, createTokenActs } from "./poseModel";
 interface PlayerTokenProps {
   player: Player;
   character: CharacterDefinition | null;
-  /** Ring and placeholder colour. */
+  /** Ground light and placeholder colour. */
   color: string;
-  /** Their team's colour, in a wider ring around their own. */
+  /** Their team's colour, in a wider wisp of light around their own. */
   teamColor?: string;
   target: Vec3;
   /** Below 1 when a long row of seats shares the tile (see crowdChairScale). */
@@ -58,8 +58,6 @@ const LEVITATE_BOB = 0.12;
 /** Where a card flying at the figure lands: about its chest. */
 const CHEST_HEIGHT = FIGURE_HEIGHT * 0.55;
 const projected = new Vector3();
-const RING = softRing();
-const TEAM_RING_SCALE = 1.28;
 
 /** A player's figure: follows its target tile by tile as one run, picks its clip and mounts TOKEN_EFFECTS around it. */
 
@@ -157,7 +155,7 @@ export function PlayerToken({
       target,
       pathDirection,
       {
-        travel: isDashing ? "dash" : isTeleporting ? "teleport" : "walk",
+        travel: isDashing ? "dash" : signals.gate ? "gate" : isTeleporting ? "teleport" : "walk",
         seated: seated.current && seatTile.current === player.position,
         // Not Bjorn's step up to the one he shoves: that must land on the playback's beat, not brake.
         arriving: isArriving && signals.shove === null,
@@ -172,10 +170,6 @@ export function PlayerToken({
     const drawnSpeed = moving > 0 ? node.position.distanceTo(lastShown.current) / moving : 0;
     const paced = travelled.segment?.motion === "run" ? runPace(drawnSpeed) : 1;
     pace.current += (paced - pace.current) * Math.min(1, delta * 10);
-
-    if (ring.current) {
-      ring.current.scale.setScalar(isActive ? 1 + Math.sin(state.clock.elapsedTime * 4) * 0.08 : 1);
-    }
 
     const pose = stepPose(acts.current, {
       now,
@@ -210,7 +204,7 @@ export function PlayerToken({
     propHeld.current = pose.propHeld;
     wandOut.current = pose.wandOut;
     if (body.current) body.current.visible = !pose.hidden && !pose.gone;
-    shown.current = pose.hidden || pose.gone || isDashing ? 0 : 1 - pose.sunk;
+    shown.current = pose.hidden || pose.gone || isDashing ? 0 : Math.min(1 - pose.sunk, pose.through);
     if (ring.current) ring.current.visible = !pose.hidden;
     if (effects.current) effects.current.visible = !pose.hidden;
 
@@ -237,7 +231,8 @@ export function PlayerToken({
         now,
         own: idleSeed(player.id),
         yaw: yaw.current,
-        hover,
+        hover: hover + pose.hop,
+        through: pose.through,
         spin: pose.spin,
         sunk: pose.sunk,
         lunge: pose.lunge,
@@ -293,29 +288,7 @@ export function PlayerToken({
         <TokenEffects effects={TOKEN_EFFECTS.aura} token={token} />
       </group>
       <TokenEffects effects={TOKEN_EFFECTS.ground} token={token} />
-      <mesh ref={ring} geometry={RING} rotation-x={-Math.PI / 2} position-y={0.02}>
-        <meshBasicMaterial
-          color={color}
-          vertexColors
-          transparent
-          opacity={isActive ? 0.9 : 0.35}
-          depthWrite={false}
-          toneMapped={false}
-        />
-        {/* A child, so it pulses and hides with the player's own ring. */}
-        {teamColor && (
-          <mesh geometry={RING} scale={TEAM_RING_SCALE}>
-            <meshBasicMaterial
-              color={teamColor}
-              vertexColors
-              transparent
-              opacity={isActive ? 0.95 : 0.6}
-              depthWrite={false}
-              toneMapped={false}
-            />
-          </mesh>
-        )}
-      </mesh>
+      <GroundMark ref={ring} color={color} teamColor={teamColor} active={isActive} />
 
       <group ref={body}>
         <TokenEffects effects={TOKEN_EFFECTS.body} token={token} />

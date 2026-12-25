@@ -1,0 +1,206 @@
+// Shoots the loading film (film.tsx) and writes public/videos/charge.{webm,mp4,webp}.
+//   CHROME=/path/to/chrome node scripts/film/render.mjs [width] [height]
+import { spawn } from "node:child_process";
+import { createReadStream, existsSync, mkdirSync, mkdtempSync, statSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { rolldown } from "rolldown";
+
+const ROOT = path.resolve(import.meta.dirname, "../..");
+const [WIDTH, HEIGHT] = [Number(process.argv[2] ?? 1280), Number(process.argv[3] ?? 720)];
+const FPS = 30;
+/** The scene moves this many times per frame, and the first few of them are blended: the shutter's blur. */
+const [STEPS, OPEN] = [4, 3];
+/** Seconds the end melts into the beginning, so the loop has no cut. */
+const MELT = 0.5;
+const OUT = path.join(ROOT, "public/videos");
+const TYPES = {
+  ".js": "text/javascript",
+  ".glb": "model/gltf-binary",
+  ".wasm": "application/wasm",
+  ".webp": "image/webp",
+};
+
+const bundle = await rolldown({
+  input: path.join(import.meta.dirname, "film.tsx"),
+  platform: "browser",
+  logLevel: "silent",
+  resolve: { alias: { "@": path.join(ROOT, "src") } },
+  transform: { jsx: "react-jsx", define: { "process.env.NODE_ENV": '"production"', "process.env": "{}" } },
+});
+const { output } = await bundle.generate({ format: "esm", codeSplitting: false });
+await bundle.close();
+const PAGE = `<!doctype html><style>html,body,#r{margin:0;height:100%;background:#000}</style><div id=r></div><script type=module src=/film.js></script>`;
+
+const server = createServer((request, response) => {
+  const url = decodeURIComponent(new URL(request.url, "http://x").pathname);
+  if (url === "/") return response.setHeader("content-type", "text/html").end(PAGE);
+  if (url === "/film.js") return response.setHeader("content-type", TYPES[".js"]).end(output[0].code);
+  const file = path.join(ROOT, "public", path.normalize(url));
+  if (!existsSync(file) || !statSync(file).isFile()) return response.writeHead(404).end();
+  response.setHeader("content-type", TYPES[path.extname(file)] ?? "application/octet-stream");
+  createReadStream(file).pipe(response);
+});
+await new Promise((done) => server.listen(0, "127.0.0.1", done));
+
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const port = 9300 + Math.floor(Math.random() * 500);
+const chrome = spawn(
+  process.env.CHROME ?? "google-chrome",
+  [
+    `--remote-debugging-port=${port}`,
+    `--user-data-dir=${mkdtempSync(path.join(tmpdir(), "film-"))}`,
+    "--no-first-run",
+    "--use-angle=gl",
+    "--ignore-gpu-blocklist",
+    "--window-position=-3000,0",
+    "--disable-renderer-backgrounding",
+    "--disable-backgrounding-occluded-windows",
+    "about:blank",
+  ],
+  { stdio: "ignore" },
+);
+try {
+  let page;
+  for (let turn = 0; turn < 60 && !page; turn++) {
+    await wait(250);
+    const pages = await fetch(`http://127.0.0.1:${port}/json`)
+      .then((reply) => reply.json())
+      .catch(() => []);
+    page = pages.find(({ type }) => type === "page");
+  }
+  const socket = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((done) => (socket.onopen = done));
+  let last = 0;
+  const waiting = new Map();
+  socket.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.id) waiting.get(message.id)?.(message.result);
+  };
+  const send = (method, params = {}) =>
+    new Promise((done) => {
+      waiting.set(++last, done);
+      socket.send(JSON.stringify({ id: last, method, params }));
+    });
+  const run = async (expression) =>
+    (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result?.value;
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: WIDTH,
+    height: HEIGHT,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/` });
+  for (let turn = 0; turn < 400 && !(await run("!!window.film && (film.step(0.0001), film.ready)")); turn++)
+    await wait(250);
+  // Compressed textures and grass photos still arrive after the models.
+  for (let turn = 0; turn < 24; turn++) {
+    await run("void film.step(0.0001)");
+    await wait(250);
+  }
+  const seconds = await run("film.length");
+  await run("(()=>{while(film.step(1/60)<-1/60);})()");
+
+  mkdirSync(OUT, { recursive: true });
+  const source = path.join(tmpdir(), `film-${process.pid}.mkv`);
+  const blend = `tmix=frames=${OPEN},select='eq(mod(n\\,${OPEN})\\,${OPEN - 1})',setpts=N/${FPS}/TB`;
+  const encoder = spawn(
+    "ffmpeg",
+    [
+      "-y",
+      "-v",
+      "error",
+      "-f",
+      "image2pipe",
+      "-c:v",
+      "mjpeg",
+      "-r",
+      String(FPS * OPEN),
+      "-i",
+      "-",
+      "-vf",
+      blend,
+      "-r",
+      String(FPS),
+      "-c:v",
+      "libx264",
+      "-crf",
+      "12",
+      "-preset",
+      "fast",
+      source,
+    ],
+    { stdio: ["pipe", "inherit", "inherit"] },
+  );
+  const frames = Math.round(seconds * FPS);
+  for (let frame = 0; frame < frames; frame++) {
+    for (let step = 0; step < STEPS; step++) {
+      await run(`void film.step(${1 / (FPS * STEPS)})`);
+      if (step >= OPEN) continue;
+      const { data } = await send("Page.captureScreenshot", { format: "jpeg", quality: 96 });
+      if (!encoder.stdin.write(Buffer.from(data, "base64")))
+        await new Promise((done) => encoder.stdin.once("drain", done));
+    }
+    if (frame % 60 === 0) console.log(`${frame}/${frames}`);
+  }
+  encoder.stdin.end();
+  await new Promise((done) => encoder.on("close", done));
+  await encode(source, frames / FPS);
+} finally {
+  chrome.kill();
+  server.close();
+}
+
+/** Melts the end into the start and writes the web copies and the still. */
+async function encode(source, seconds) {
+  const body = (seconds - MELT).toFixed(3);
+  const loop =
+    `[0:v]split[a][b];[a]trim=${MELT}:${seconds.toFixed(3)},setpts=PTS-STARTPTS[main];` +
+    `[b]trim=0:${MELT},setpts=PTS-STARTPTS[head];` +
+    `[main][head]xfade=transition=fade:duration=${MELT}:offset=${(Number(body) - MELT).toFixed(3)},format=yuv420p[v]`;
+  const ffmpeg = (...args) =>
+    new Promise((done, fail) =>
+      spawn("ffmpeg", ["-y", "-v", "error", ...args], { stdio: "inherit" }).on("close", (code) =>
+        code ? fail(new Error(`ffmpeg ${code}`)) : done(),
+      ),
+    );
+  const looped = ["-i", source, "-filter_complex", loop, "-map", "[v]", "-an"];
+  await ffmpeg(
+    ...looped,
+    "-c:v",
+    "libx264",
+    "-crf",
+    "24",
+    "-preset",
+    "slow",
+    "-movflags",
+    "+faststart",
+    path.join(OUT, "charge.mp4"),
+  );
+  await ffmpeg(
+    ...looped,
+    "-c:v",
+    "libvpx-vp9",
+    "-crf",
+    "36",
+    "-b:v",
+    "0",
+    "-row-mt",
+    "1",
+    "-threads",
+    "3",
+    path.join(OUT, "charge.webm"),
+  );
+  await ffmpeg(
+    "-ss",
+    "2.3",
+    "-i",
+    path.join(OUT, "charge.mp4"),
+    "-frames:v",
+    "1",
+    "-quality",
+    "78",
+    path.join(OUT, "charge.webp"),
+  );
+}

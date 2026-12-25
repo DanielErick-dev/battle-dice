@@ -88,8 +88,9 @@ describe("realm tracks", () => {
     ]);
   });
 
-  it("fill every infernal tile with something bad and every celestial tile with something good", () => {
-    for (const id of infernal.tiles) expect(HARMFUL.has(getTile(board, id).effect.kind), `tile ${id}`).toBe(true);
+  it("fill every infernal tile but the Last Hope's with something bad and every celestial tile with something good", () => {
+    const good = infernal.tiles.filter((id) => !HARMFUL.has(getTile(board, id).effect.kind));
+    expect(good.map((id) => getTile(board, id).effect)).toEqual([{ kind: "card", cardId: "lastHope" }]);
     for (const id of celestial.tiles) expect(HELPFUL.has(getTile(board, id).effect.kind), `tile ${id}`).toBe(true);
   });
 

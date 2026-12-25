@@ -52,7 +52,7 @@ O Meshy entregou o espectro com esqueleto e sem clipe. Quem anima é o código: 
 
 ## Neve da Fada (`fairy/snowBlanket.ts`)
 
-A neve das casas encantadas e do Inverno Eterno é um manto, não uma caixa: fina no meio do caminho, amontoada sobre o meio-fio (cobre as pedras da borda) e escorrendo até o chão por fora. A altura depende só da posição na largura do caminho e da posição no mundo (o ruído dos calombos), então duas casas vizinhas se encontram no meio do vão sem emenda. Ao derreter, só a parte acima da casa abaixa, e o caminho fica com uma camada fina em vez de afundar na pedra.
+A neve das casas encantadas e do Inverno Eterno assenta sobre a laje: rasa no meio do caminho, amontoada contra o meio-fio (o mato da borda aparece por cima dela) e escorrendo para o chão até acabar numa borda irregular. `snowDepth` diz a profundidade em cada ponto, a partir da distância até o lado e a ponta da laje e da posição no mundo (os montes que o vento deixou), então a neve de duas casas vizinhas continua uma na outra. O `snowMaterial.ts` faz o resto no shader: desfia a borda onde ela é rasa, azula as covas, dá o grão e acende alguns cristais conforme a câmera anda. Ao derreter (`thickness`), a neve fica mais rasa e o chão volta a aparecer aos poucos. O mesmo material cobre quem ela prende (`SnowBind`).
 
 ## Cristais do soco do Bjorn (`bjorn/ImpactCrystals.tsx`)
 

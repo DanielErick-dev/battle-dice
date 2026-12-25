@@ -3,11 +3,13 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import type { Hit } from "./token/impact";
-import { createTimeWarp, hitStop, warpDelta } from "./timeWarp";
+import { createTimeWarp, HELD_RATE, hitStop, warpDelta } from "./timeWarp";
 
 interface SceneClockProps {
   /** Playback speed now (2× and skips, see MatchStore.playbackRate): every clip, effect and camera move follows it. */
   rate: number;
+  /** Time stopped before an ability's blow; the playback waits as long, so nothing falls behind. */
+  held: boolean;
   /** The hardest hit landing this moment: a hard one stops the world for a few milliseconds. */
   hit: Hit | null;
   /** Off on the cheap rung and under reduced motion. */
@@ -15,14 +17,14 @@ interface SceneClockProps {
 }
 
 /** Warps the canvas clock, so every useFrame delta and elapsedTime runs at the playback's pace. */
-export function SceneClock({ rate, hit, hitStops }: SceneClockProps) {
+export function SceneClock({ rate, held, hit, hitStops }: SceneClockProps) {
   const get = useThree((state) => state.get);
   const warp = useMemo(() => createTimeWarp(), []);
   const target = useRef(rate);
 
   useEffect(() => {
-    target.current = rate;
-  }, [rate]);
+    target.current = held ? HELD_RATE : rate;
+  }, [rate, held]);
 
   useEffect(() => {
     const { clock } = get();

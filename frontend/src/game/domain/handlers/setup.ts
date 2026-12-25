@@ -27,6 +27,8 @@ export interface NewPlayer {
   ability?: AbilityId | null;
   /** Their team; left out when everyone plays for themselves. */
   team?: number | null;
+  /** Their level in the Organizador, which opens cards for their deck (see characterDeck). */
+  level?: number | null;
 }
 
 /** A fresh match on `board`: players dealt in seat order first, then the hidden traps placed. */

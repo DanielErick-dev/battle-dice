@@ -89,8 +89,9 @@ describe("hell's fires", () => {
 describe("the carved pieces", () => {
   // One NaN corner is a black square the bloom then spreads over the screen.
   it("have sound corners and normals", () => {
-    const shapes = [archShapes(), templeShapes(), isletShapes()].flatMap(({ marble, gold }) => [marble, gold]);
-    for (const shape of [...shapes, balusterShape(0.5), ribGeometry(), lavaLake(hellLine)]) {
+    const { rock, lawn, orb, cypress, ruin } = isletShapes();
+    const shapes = [archShapes(), templeShapes(), orb, cypress, ruin].flatMap((pieces) => Object.values(pieces));
+    for (const shape of [...shapes, rock, lawn, balusterShape(0.5), ribGeometry(), lavaLake(hellLine)]) {
       expect(finite(shape)).toBe(true);
       const normal = shape.getAttribute("normal");
       if (normal) expect(Array.from(normal.array).every(Number.isFinite)).toBe(true);

@@ -1,7 +1,7 @@
 import type { GameCommand } from "../../domain/core/commands";
 import type { PlayerId } from "../../domain/core/ids";
 import type { CommandResult, GameClient, GameUpdateListener, Snapshot } from "../gameClient";
-import type { HostErrorCode, HostMessage, JoinMessage, JoinRefusal, PresenceMessage } from "./protocol";
+import type { Emote, HostErrorCode, HostMessage, JoinMessage, JoinRefusal, PresenceMessage } from "./protocol";
 import type { ControllerTransport } from "./transport";
 
 /** The host turned the join down; `reason` is the wire code. */
@@ -60,6 +60,7 @@ export class RemoteGameClient implements GameClient {
   private onConnectionLost: (() => void) | null = null;
   private readonly listeners = new Set<GameUpdateListener>();
   private readonly presenceListeners = new Set<(presence: Presence) => void>();
+  private onEmoted: ((playerId: PlayerId, emote: Emote) => void) | null = null;
   private readonly pending = new Map<number, Pending>();
   private nextRequestId = 1;
   private lastSeq = -1;
@@ -158,6 +159,15 @@ export class RemoteGameClient implements GameClient {
     return () => this.presenceListeners.delete(listener);
   }
 
+  /** This player's figure makes a gesture; it shows once the host sends it back. */
+  emote = (emote: Emote): void => {
+    if (this.joined) this.transport?.send({ type: "emote", clientId: this.request.clientId, emote });
+  };
+
+  onEmote(listener: (playerId: PlayerId, emote: Emote) => void): void {
+    this.onEmoted = listener;
+  }
+
   /** The host ended the match or gave this seat away; the screen decides what to show. */
   onClosed(listener: (reason: "HOST_CLOSED" | "SEAT_RELEASED") => void): void {
     this.onClosedByHost = listener;
@@ -222,6 +232,9 @@ export class RemoteGameClient implements GameClient {
         this.presenceListeners.forEach((listener) => listener(presence));
         return;
       }
+      case "emoted":
+        this.onEmoted?.(message.playerId, message.emote);
+        return;
       case "closed": {
         const listener = this.onClosedByHost;
         this.detach();

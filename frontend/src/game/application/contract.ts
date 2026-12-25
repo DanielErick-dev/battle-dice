@@ -3,6 +3,7 @@ import type { GameUpdate, Snapshot } from "./gameClient";
 import type {
   ClosedMessage,
   CommandResultMessage,
+  EmotedMessage,
   HostMessage,
   JoinRefusedMessage,
   PresenceMessage,
@@ -44,6 +45,7 @@ export type PartyHostMessage =
   | PartyUpdateMessage
   | CommandResultMessage
   | PresenceMessage
+  | EmotedMessage
   | ClosedMessage;
 
 // Fails to compile if a host message is added to the protocol but not listed above.

@@ -55,11 +55,11 @@ export const cardsSteps: StepHandlers<
     return [
       {
         apply: (view) => ({ ...view, effect: { kind: "teleport", ...event } }),
-        durationMs: timings.effectWarmupMs,
+        durationMs: timings.gateOpenMs,
       },
       {
         apply: (view) => withPlayerAt(view, event.playerId, event.to),
-        durationMs: timings.effectTravelMs,
+        durationMs: timings.gateTravelMs,
       },
     ];
   },

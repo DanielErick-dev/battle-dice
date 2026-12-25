@@ -15,7 +15,7 @@ RoomCode = Annotated[
 
 # Players per team (frontend: game/domain/core/teams.ts); 0 when everyone plays alone.
 TeamSize = Literal[0, 2, 3]
-Emote = Literal["wave", "laugh", "victory", "defeat", "kiss", "refuse"]
+Emote = Literal["wave", "laugh", "victory", "defeat", "kiss", "refuse", "signature"]
 
 
 class RoomIn(BaseModel):

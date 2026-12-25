@@ -1,5 +1,7 @@
 import { alliesOf } from "../core/teams";
 import { CARD_CATALOG, helpsAllies, instanceCost, type CardId } from "./catalog";
+import { inHell } from "../characters/seraphiel/seraph";
+import { starTarget } from "./rewards";
 import { MAX_ENERGY } from "../core/energy";
 import { isAbilityReady } from "../abilities/charge";
 import type { GameErrorCode } from "../core/errors";
@@ -32,6 +34,8 @@ export function cardBlocker(table: CardTable, player: Player, cardId: CardId, su
   if (cardId === "celestialLight" && player.energy >= MAX_ENERGY) return "ENERGY_FULL";
   if (cardId === "ascension" && (player.ability === null || isAbilityReady(player))) return "ABILITY_ALREADY_READY";
   if (cardId === "abyssCall" && !board.tracks.some((track) => track.realm === "infernal")) return "NO_HELL";
+  if (cardId === "lastHope" && !inHell(board, player.position)) return "NOT_IN_HELL";
+  if (cardId === "shootingStar" && starTarget(table, player) === null) return "NO_STAR_TARGET";
   const { sacrifices = 0, stake = 0 } = CARD_CATALOG[cardId];
   if (player.hand.length <= sacrifices + stake) return "NO_SACRIFICE";
   if (helpsAllies(CARD_CATALOG[cardId]) && alliesOf(table.players, player.id).length === 0) return "NO_ALLY";

@@ -4,6 +4,7 @@ import { announceReady, chargeInDraft } from "../abilities/charge";
 import { BLESSING_ENERGY } from "./realms";
 import { crossSpecters } from "../characters/warden/specters";
 import { DIVINE_CHAINS_ROUNDS, isFallen, isSeraph, offerGrace } from "../characters/seraphiel/seraph";
+import { CARD_CATALOG } from "../cards/catalog";
 import { drawCard, giveCard } from "../cards/hand";
 import { gainEnergy } from "../core/energy";
 import { grantBlessing } from "./blessings";
@@ -83,7 +84,8 @@ export function applyTileEffect(
       break;
     case "card":
       // A relic of heaven is that very card, a fresh copy each time; any other card tile draws.
-      if (effect.cardId && isSeraph(playerIn(draft, playerId))) offerGrace(draft, playerId, landed, "relic");
+      if (effect.cardId && !CARD_CATALOG[effect.cardId].infernal && isSeraph(playerIn(draft, playerId)))
+        offerGrace(draft, playerId, landed, "relic");
       else if (effect.cardId)
         giveCard(draft, playerId, {
           uid: randomId(draft.random),

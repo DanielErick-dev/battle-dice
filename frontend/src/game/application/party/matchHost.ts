@@ -5,11 +5,21 @@ import { projectEvents, projectState } from "../../domain/core/projection";
 import type { GameState } from "../../domain/types";
 import type { CommandResult, GameUpdate } from "../gameClient";
 import { LocalGameClient } from "../localGameClient";
-import type { ControllerMessage, HostMessage, JoinMessage, SeatPresence, WireCommandResult } from "./protocol";
+import type {
+  ControllerMessage,
+  EmoteMessage,
+  HostMessage,
+  JoinMessage,
+  SeatPresence,
+  WireCommandResult,
+} from "./protocol";
 import type { HostTransport } from "./transport";
 
 /** What the seat list shows for a computer seat. */
 export const COMPUTER_NAME = "Bot";
+
+/** Gestures sooner than this after the last are dropped: a button held down isn't a flood of them. */
+export const EMOTE_EVERY_MS = 1000;
 
 type Resolve = (state: GameState, command: GameCommand) => GameTransition;
 
@@ -20,12 +30,16 @@ export interface MatchHostOptions {
   historySize?: number;
   /** Loaded dice for tests. */
   resolve?: Resolve;
+  /** Milliseconds, only ever going up: what paces the gestures. Without a clock they aren't paced. */
+  now?: () => number;
 }
 
 interface Client {
   seat: PlayerId | null;
   name: string | null;
   character: string | null;
+  /** When its player may make another gesture, by the host's clock. */
+  nextEmoteAt: number;
 }
 
 /**
@@ -45,15 +59,17 @@ export class MatchHost {
   private readonly stopGame: () => void;
   private readonly restartPolicy: "host" | "anyone";
   private readonly historySize: number;
+  private readonly now: () => number;
 
   constructor(
     state: GameState,
     private readonly transport: HostTransport,
-    { restart = "host", historySize = 64, resolve = applyCommand }: MatchHostOptions = {},
+    { restart = "host", historySize = 64, resolve = applyCommand, now = () => Infinity }: MatchHostOptions = {},
   ) {
     this.current = state;
     this.restartPolicy = restart;
     this.historySize = historySize;
+    this.now = now;
     this.game = new LocalGameClient(state, resolve);
     this.stopGame = this.game.subscribe(this.broadcast);
     this.stopListening = transport.onMessage(this.receive);
@@ -156,11 +172,21 @@ export class MatchHost {
       case "ready":
         // Only the server keeps a clock on its players.
         return;
+      case "emote":
+        return this.emote(message);
       case "leave":
         if (this.clients.delete(message.clientId)) this.changed();
         return;
     }
   };
+
+  private emote({ clientId, emote }: EmoteMessage): void {
+    const client = this.clients.get(clientId);
+    const at = this.now();
+    if (!client?.seat || at < client.nextEmoteAt) return;
+    client.nextEmoteAt = at + EMOTE_EVERY_MS;
+    for (const to of this.clients.keys()) this.post({ type: "emoted", to, playerId: client.seat, emote });
+  }
 
   private join({ clientId, role, seat, name, character }: JoinMessage): void {
     const previous = this.clients.get(clientId);
@@ -179,7 +205,7 @@ export class MatchHost {
         if (assigned === null) return this.refuse(clientId, "ROOM_FULL");
       }
     }
-    this.clients.set(clientId, { seat: assigned, name: name ?? null, character: character ?? null });
+    this.clients.set(clientId, { seat: assigned, name: name ?? null, character: character ?? null, nextEmoteAt: 0 });
     this.post({
       type: "snapshot",
       to: clientId,

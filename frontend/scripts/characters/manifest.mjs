@@ -36,12 +36,19 @@ export const OPTIONAL_CLIPS = [
   "kiss",
   // Her finger wagged "no" at a charmed attacker, also from Blender (refusal.py).
   "refuse",
+  "signature",
   // On the podium, in a loop: the champion's joy and the beaten's sorrow; then everyone's emotes. All made in Blender
   // (scripts/blender/podium.py).
   "victory",
   "defeat",
   "laugh",
   "wave",
+  // Dragged into hell, arms up; and diving into a portal (match_clips.py, as are Tenzai's bendings and the Fairy's wand).
+  "help",
+  "leap",
+  // Waiting round the camp's fire: warming their hands, talking to whoever is beside them (match_clips.py).
+  "warm",
+  "chat",
 ];
 
 // Clips borrowed by everyone without their own (one fall and one way of sitting fit every body).
@@ -56,6 +63,10 @@ export const SHARED_CLIPS = {
   defeat: "zarek",
   laugh: "zarek",
   wave: "zarek",
+  help: "zarek",
+  leap: "zarek",
+  warm: "zarek",
+  chat: "zarek",
 };
 
 /** Clips played on one spot (menu stage, ability), so the figure never wanders off it. */
@@ -81,10 +92,15 @@ export const IN_PLACE_CLIPS = [
   "dance",
   "kiss",
   "refuse",
+  "signature",
   "victory",
   "defeat",
   "laugh",
   "wave",
+  "help",
+  "leap",
+  "warm",
+  "chat",
 ];
 /** Share of travel an in-place clip keeps: a dash lunges forward a little yet stays on its tile. */
 export const KEPT_TRAVEL = { dash: 0.4 };
@@ -117,8 +133,9 @@ const MODELS = {
   scribe: { sequences: { intro: ["write@0-3.85", "arms-up"] } },
   warden: {},
   kage: {},
-  fairy: {},
-  // Tenzai: the meditation sits down slowly and its last pose is held (lotus) while he floats in his Convergence.
+  // Her intro and cast hold the wand (made in Blender); the exports she had stay in her folder as intro.glb and cast.glb.
+  fairy: { sequences: { intro: ["wand-intro"], cast: ["wand-point"] } },
+  // Tenzai: he sits down into the lotus, then breathes in it (lotus) while he floats in his Convergence.
   zephyr: {
     // The Runebound Acolyte body (body.glb); every clip was made on his first body, so all of them live in parts/.
     body: "body",
@@ -131,14 +148,14 @@ const MODELS = {
       ouch: ["ouch"],
       limp: ["limp"],
       intro: ["intro"],
-      float: ["meditate@2.8-2.97"],
-      // Sped up: at their own pace the water and wind gestures dragged on for 4–6 s.
+      float: ["lotus-breath"],
       quake: ["quake*1.15"],
-      tide: ["tide*1.45"],
-      flare: ["flare*1.1"],
-      gust: ["gust*1.9"],
-      meditate: ["meditate*0.6"],
-      lotus: ["meditate@2.8-2.97"],
+      // Made in Blender; the exports they replaced (tide, flare, gust, meditate) stay in parts/.
+      tide: ["water-push"],
+      flare: ["fire-strikes"],
+      gust: ["air-spiral"],
+      meditate: ["lotus-sit"],
+      lotus: ["lotus-breath"],
       // From take-off to landing, quick enough to clear the wall at the tile's start within one step; its forward
       // travel is pinned (IN_PLACE_CLIPS), the walk carries him over.
       vault: ["vault@0.25-1.5*1.6"],

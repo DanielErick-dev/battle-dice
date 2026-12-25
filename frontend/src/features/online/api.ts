@@ -1,11 +1,9 @@
 import { session } from "@/features/account/session";
+import type { Emote } from "@/game/application/party";
 import type { MatchRecording } from "@/game/application/replayGameClient";
 import type { Method } from "@/lib/api/http";
 
 // Mirrors the API's schemas (backend/app/modules/{rooms,matches}/schemas.py), so in snake_case.
-/** A gesture a figure can make in the lobby: a clip of its model. */
-export type Emote = "wave" | "laugh" | "victory" | "defeat" | "kiss" | "refuse";
-
 export interface RoomSeat {
   id: string;
   /** Null for a bot. */

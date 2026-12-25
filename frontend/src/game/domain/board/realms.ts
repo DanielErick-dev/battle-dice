@@ -7,13 +7,16 @@ export const BLESSING_ENERGY = 2;
 /** Tiles in a realm track. */
 export const TRACK_LENGTH = 18;
 
+/** The one tile of hell with something good on it, deep enough that nobody walks in and out with it. */
+const HOPE = { from: 5, spread: 6 };
+
 /** Moves are counted in tiles here and become tile ids once the track is laid out. */
 type TrackStep =
   | { kind: "curse"; curse: TrapCurse }
   | { kind: "skipTurn" }
   | { kind: "setback"; tiles: number; curse?: TrapCurse }
   | { kind: "blessing"; blessing: TimedBlessing }
-  /** See DIVINE_CARDS. */
+  /** One of DIVINE_CARDS. */
   | { kind: "card"; cardId: CardId };
 
 const drain: TrackStep = { kind: "curse", curse: "drain" };
@@ -22,7 +25,7 @@ const skip: TrackStep = { kind: "skipTurn" };
 const blessing = (kind: TimedBlessing): TrackStep => ({ kind: "blessing", blessing: kind });
 const relic = (cardId: CardId): TrackStep => ({ kind: "card", cardId });
 
-/** Hell only takes; heaven only gives what can't be had elsewhere, with no tile carrying past the others. */
+/** Hell only takes (but for HOPE); heaven only gives what can't be had elsewhere, with no tile carrying past the others. */
 const TRACK_PATTERNS: Readonly<Record<RealmKind, readonly TrackStep[]>> = {
   infernal: [
     drain,
@@ -52,7 +55,9 @@ const TRACK_PATTERNS: Readonly<Record<RealmKind, readonly TrackStep[]>> = {
 /** The pattern is rotated by the portal's tile; a setback on the first tile becomes a plain curse. */
 export function trackEffects(realm: RealmKind, portal: TileId, tiles: readonly TileId[]): TileEffect[] {
   const pattern = TRACK_PATTERNS[realm];
+  const hope = HOPE.from + (portal % HOPE.spread);
   return tiles.map((_, index) => {
+    if (realm === "infernal" && index === hope) return { kind: "card", cardId: "lastHope" };
     const step = at(pattern, (index + portal) % pattern.length);
     switch (step.kind) {
       case "setback":

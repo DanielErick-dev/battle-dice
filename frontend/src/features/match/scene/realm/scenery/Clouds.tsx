@@ -6,6 +6,7 @@ import { useMemo, useRef } from "react";
 import type { ShaderMaterial } from "three";
 import { useDisposable } from "@/features/characters/shared/disposal";
 import { uniform } from "@/features/shared/three/uniform";
+import { WATER_LEVEL } from "../../environment/island/terrain";
 import { useRealmMix } from "../mix/useRealmMix";
 import { asColour, billboards, type Sprite } from "./billboards";
 
@@ -15,11 +16,13 @@ const SHEET = "/textures/realm/clouds.webp";
 const ASPECT = 320 / 512;
 
 const VERTEX = /* glsl */ `
+  const float SEA_LEVEL = ${WATER_LEVEL.toFixed(2)};
   attribute vec4 aPlace;
   attribute float aSeed;
   uniform float uTime;
   varying vec2 vUv;
   varying float vUp;
+  varying float vAbove;
   void main() {
     float kind = floor(aSeed * 4.0);
     float flip = step(0.5, fract(aSeed * 8.0));
@@ -31,6 +34,7 @@ const VERTEX = /* glsl */ `
     middle.y += sin(uTime * 0.3 + aSeed * 23.0) * 0.1;
     vec4 view = modelViewMatrix * vec4(middle, 1.0);
     view.xy += position.xy * vec2(1.0, ${ASPECT.toFixed(4)}) * aPlace.w;
+    vAbove = (inverse(viewMatrix) * view).y - SEA_LEVEL;
     gl_Position = projectionMatrix * view;
   }
 `;
@@ -40,14 +44,15 @@ const FRAGMENT = /* glsl */ `
   uniform float uOpacity;
   varying vec2 vUv;
   varying float vUp;
+  varying float vAbove;
   void main() {
     vec4 cloud = texture2D(uClouds, vUv);
-    // Thinning out below, into the bank it lies in.
-    float alpha = cloud.a * uOpacity * smoothstep(0.05, 0.4, vUp);
+    // Thinning out below, into the bank it lies in and the sea of clouds it rises from.
+    float alpha = cloud.a * uOpacity * smoothstep(0.05, 0.4, vUp) * smoothstep(0.0, 1.4, vAbove);
     if (alpha < 0.01) discard;
     // Warm where the light falls, blue in the folds; under 1 so a bank of them never blooms.
     float light = smoothstep(0.2, 0.62, dot(cloud.rgb, vec3(0.333)));
-    vec3 color = mix(vec3(0.36, 0.44, 0.66), vec3(0.96, 0.92, 0.85), light);
+    vec3 color = mix(vec3(0.45, 0.52, 0.7), vec3(1.0, 0.94, 0.86), light);
     gl_FragColor = vec4(color, alpha);
   }
 `;

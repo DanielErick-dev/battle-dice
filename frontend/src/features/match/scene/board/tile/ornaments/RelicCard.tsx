@@ -4,8 +4,8 @@ import { RoundedBox } from "@react-three/drei";
 import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { CanvasTexture, SRGBColorSpace, type Group } from "three";
-import type { CardId } from "@/game/domain/cards/catalog";
+import { AdditiveBlending, CanvasTexture, DoubleSide, SRGBColorSpace, type Group } from "three";
+import { CARD_CATALOG, type CardId } from "@/game/domain/cards/catalog";
 import { CARD_PALETTE } from "@/features/match/ui/cards/CardArt";
 import { CARD_TEXT } from "@/features/match/ui/cards/cardText";
 import { TILE_HEIGHT } from "@/features/shared/board/boardLayout";
@@ -14,10 +14,14 @@ import { context2d } from "@/features/shared/three/canvasTexture";
 const CARD_WIDTH = 0.78;
 const CARD_DEPTH = 1.08;
 
-/** One of heaven's divine cards on its tile, face up: whoever stops here takes that very card. */
+/** The shaft of light over hell's one good card: seen from the far end of the track. */
+const HOPE_BEAM = { height: 5.5, top: 0.28, bottom: 0.72 };
+
+/** A realm's own card on its tile, face up: whoever stops here takes that very card. */
 export function RelicCard({ cardId }: { cardId: CardId }) {
   const card = useRef<Group>(null);
   const face = useRelicFace(cardId);
+  const { infernal } = CARD_CATALOG[cardId];
 
   useFrame(({ clock }) => {
     if (!card.current) return;
@@ -41,8 +45,48 @@ export function RelicCard({ cardId }: { cardId: CardId }) {
           <meshBasicMaterial map={face} toneMapped={false} />
         </mesh>
       </group>
+      {infernal && <HopeBeam />}
       <Sparkles count={14} scale={[1.2, 0.8, 1.2]} position-y={0.5} size={2.5} speed={0.4} color="#fef9c3" />
     </group>
+  );
+}
+
+const BEAM_VERTEX = /* glsl */ `
+  varying vec3 vNormalView;
+  varying vec3 vToEye;
+  varying float vUp;
+  void main() {
+    vec4 eye = modelViewMatrix * vec4(position, 1.0);
+    vNormalView = normalize(normalMatrix * normal);
+    vToEye = normalize(-eye.xyz);
+    vUp = uv.y;
+    gl_Position = projectionMatrix * eye;
+  }`;
+
+const BEAM_FRAGMENT = /* glsl */ `
+  varying vec3 vNormalView;
+  varying vec3 vToEye;
+  varying float vUp;
+  void main() {
+    float core = pow(abs(dot(normalize(vNormalView), normalize(vToEye))), 2.2);
+    float fade = pow(1.0 - vUp, 1.6) * smoothstep(0.0, 0.14, vUp);
+    gl_FragColor = vec4(vec3(1.0, 0.78, 0.45) * core * fade * 0.6, 1.0);
+  }`;
+
+/** Light let down through hell's ceiling, fading as it climbs and towards its edges. */
+function HopeBeam() {
+  return (
+    <mesh position-y={TILE_HEIGHT / 2 + HOPE_BEAM.height / 2} renderOrder={2}>
+      <cylinderGeometry args={[HOPE_BEAM.top, HOPE_BEAM.bottom, HOPE_BEAM.height, 32, 1, true]} />
+      <shaderMaterial
+        vertexShader={BEAM_VERTEX}
+        fragmentShader={BEAM_FRAGMENT}
+        transparent
+        blending={AdditiveBlending}
+        depthWrite={false}
+        side={DoubleSide}
+      />
+    </mesh>
   );
 }
 
@@ -99,7 +143,7 @@ function useRelicFace(cardId: CardId): CanvasTexture {
     context.fillText(CARD_TEXT[cardId].name.toUpperCase(), width / 2, height - 56, width - 24);
     context.fillStyle = "#fde68a";
     context.font = "800 18px system-ui, sans-serif";
-    context.fillText("DIVINA", width / 2, height - 22);
+    context.fillText(CARD_CATALOG[cardId].infernal ? "ESPERANÇA" : "DIVINA", width / 2, height - 22);
 
     const result = new CanvasTexture(canvas);
     result.colorSpace = SRGBColorSpace;

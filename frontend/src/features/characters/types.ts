@@ -36,10 +36,15 @@ export type CharacterClip =
   | "dance"
   | "kiss"
   | "refuse"
+  | "signature"
   | "victory"
   | "defeat"
   | "laugh"
-  | "wave";
+  | "wave"
+  | "help"
+  | "leap"
+  | "warm"
+  | "chat";
 
 /** Seconds each clip lasts, for the clips a model has. */
 export type ClipLengths = Partial<Record<CharacterClip, number>>;

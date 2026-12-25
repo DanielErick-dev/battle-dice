@@ -135,3 +135,18 @@ def test_half_a_link_is_a_mistake() -> None:
         organizador_url="http://x", organizador_token="hush", organizador_client_secret="hush" * 8
     )
     assert "hush" not in repr(whole)
+
+
+def test_the_host_level_opens_the_cards_of_bots_and_guests_have_their_own(
+    api: TestClient, owner: FakeOrganizador, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dealt: list[object] = []
+    deal = api.app.state.engine.new_match
+
+    async def spy(board, characters, names, teams, levels, **rest):  # type: ignore[no-untyped-def]
+        dealt.append(levels)
+        return await deal(board, characters, names, teams, levels, **rest)
+
+    monkeypatch.setattr(api.app.state.engine, "new_match", spy)
+    guest(api, "Ana").call("POST", "/parties", SETUP | {"characters": ["witch", "monk"], "bots": [1]})
+    assert dealt == [[5, 5]]

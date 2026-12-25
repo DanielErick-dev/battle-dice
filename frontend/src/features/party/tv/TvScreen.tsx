@@ -67,7 +67,7 @@ export function TvScreen({
       chargedAbilities,
     });
     return new PartyRoom(() => {
-      const host = hostPartyOnChannel(code, state);
+      const host = hostPartyOnChannel(code, state, { now: () => performance.now() });
       for (const index of bots) {
         const player = roster[index];
         if (player) host.setComputer(player.id, true);

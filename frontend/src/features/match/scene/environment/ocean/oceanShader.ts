@@ -88,6 +88,7 @@ export const OCEAN_FRAGMENT = /* glsl */ `
   uniform vec2 uShoreHalf;
   uniform float uShoreCenterZ;
   uniform float uCelestial;
+  uniform sampler2D uClouds;
   uniform vec3 uHorizon;
   uniform float uDaylight;
   uniform float uRain;
@@ -119,14 +120,48 @@ export const OCEAN_FRAGMENT = /* glsl */ `
   const vec3 SUN_GLARE = vec3(1.6, 1.45, 1.2);
   const vec3 LAMP_MIRROR = vec3(2.6, 1.6, 0.7);
 
-  /** A sea of clouds lit by the sun, tinted by the horizon at grazing angles. */
-  vec3 clouds(vec2 p, float fresnel) {
-    float fluff = fbm(p * 0.09 + vec2(uTime * 0.012, uTime * 0.008));
-    float detail = fbm(p * 0.35 - vec2(uTime * 0.02, 0.0));
-    vec3 shade = vec3(0.34, 0.38, 0.62);
-    vec3 lit = vec3(0.86, 0.82, 0.8);
-    vec3 color = mix(shade, lit, smoothstep(0.35, 0.75, fluff * 0.7 + detail * 0.3));
-    return mix(color, uHorizon * 0.8, fresnel * 0.4);
+  // Cumulus from above: two layers of round heads (see cloudRelief.ts) drifting over each other. Height 0 to 1.
+  float billows(vec2 p) {
+    float large = texture2D(uClouds, p * 0.026 + uTime * vec2(0.0022, 0.001)).r;
+    float small = texture2D(uClouds, mat2(0.8, 0.6, -0.6, 0.8) * p * 0.071 + uTime * vec2(-0.0009, 0.0014)).r;
+    // Banks and hollows, so they never lie as an even carpet.
+    float bank = texture2D(uClouds, p * 0.0062 + 0.4).r;
+    return clamp((large * 0.8 + small * 0.3) * (0.3 + bank * 1.0), 0.0, 1.0);
+  }
+
+  /** A sea of clouds, marched as real relief and lit by the sun with the shadows its heads cast. */
+  vec3 clouds(vec3 world) {
+    const float DEEP = 4.2;
+    vec3 ray = normalize(world - cameraPosition);
+    float slant = max(-ray.y, 0.16);
+    vec3 p = world;
+    vec3 stride = ray / slant * (DEEP / 16.0);
+    float under = 0.0;
+    for (int i = 0; i < 16; i++) {
+      float gap = p.y - world.y + DEEP * (1.0 - billows(p.xz));
+      if (gap <= 0.0) {
+        // Back to where it went in, between the last two steps.
+        p -= stride * clamp(-gap / max(under - gap, 0.001), 0.0, 1.0);
+        break;
+      }
+      under = gap;
+      p += stride;
+    }
+    vec3 sun = normalize(uMoonPosition);
+    const float E = 0.22;
+    float here = billows(p.xz);
+    vec3 normal = normalize(vec3(
+      here - billows(p.xz + vec2(E, 0.0)), E / DEEP, here - billows(p.xz + vec2(0.0, E))));
+    vec2 toSun = normalize(sun.xz) * 1.5;
+    float shaded = smoothstep(0.0, 0.32, billows(p.xz + toSun) - here) * 0.6 + smoothstep(0.0, 0.4, billows(p.xz + toSun * 2.2) - here) * 0.4;
+    float light = clamp(dot(normal, sun) * 0.75 + 0.3, 0.0, 1.0) * (1.0 - 0.65 * shaded);
+    // Light soaks through the thin heads; the folds keep the sky's blue.
+    light += pow(here, 3.0) * 0.25;
+    vec3 color = mix(vec3(0.27, 0.36, 0.6), vec3(0.94, 0.82, 0.7), smoothstep(0.1, 0.95, light));
+    color = mix(color, vec3(1.0, 0.95, 0.87), smoothstep(0.85, 1.25, light));
+    color *= 0.55 + 0.45 * smoothstep(0.0, 0.45, here);
+    float away = distance(cameraPosition, world);
+    return mix(color, uHorizon, smoothstep(30.0, 110.0, away) * 0.85);
   }
 
   // Ripples riding the swells (too small for the mesh); returns (height, d/dx, d/dz).
@@ -251,7 +286,7 @@ export const OCEAN_FRAGMENT = /* glsl */ `
     vec3 foamLit = uFoam * mix(0.5, 2.2, day);
     color = mix(color, foamLit, clamp(foam, 0.0, 1.0) * 0.8);
 
-    if (uCelestial > 0.001) color = mix(color, clouds(vWorld.xz, fresnel), uCelestial);
+    if (uCelestial > 0.001) color = mix(color, clouds(vWorld), uCelestial);
 
     // One NaN pixel is smeared over the whole screen by the bloom, blacking it out.
     if (any(isnan(color)) || any(isinf(color))) color = uDeep;

@@ -74,8 +74,8 @@ export const turnSteps: StepHandlers<
           event.dash || end === undefined
             ? null
             : { playerId: event.playerId, tile: end, seconds: timings.arriveMs / 1000 },
-        // Blind Justice walks everyone in turn: the camera goes with whoever is walking.
-        movingPlayerId: view.fx.march ? event.playerId : view.movingPlayerId,
+        // Moved on someone else's turn (a dance, an ally's shove): the camera goes with whoever is walking.
+        movingPlayerId: event.playerId,
       }),
       // The last tile is slowed onto, so what follows waits for the figure to stop.
       durationMs: event.dash ? timings.dashStepMs : index === event.path.length - 1 ? timings.arriveMs : timings.stepMs,
@@ -193,6 +193,7 @@ export const turnSteps: StepHandlers<
             volley: null,
             tide: null,
             drag: null,
+            held: null,
           }),
           lastRoll: null,
           effect: null,

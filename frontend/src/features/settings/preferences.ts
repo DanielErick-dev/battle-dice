@@ -115,6 +115,8 @@ export const preferences = {
   doubleSpeed: booleanPreference("battle-dice:double-speed", false),
   /** Abilities whose animation this browser has already shown are fast-forwarded. */
   skipSeenAbilities: booleanPreference("battle-dice:skip-seen-abilities", false),
+  /** Gestures during a match: making them and seeing the others'. */
+  matchEmotes: booleanPreference("battle-dice:match-emotes", false),
   /** Abilities seen played out in full, comma-separated (see markAbilitySeen). */
   seenAbilities: createPreference(
     "battle-dice:seen-abilities",

@@ -13,6 +13,9 @@ export function hitStopSeconds(strength: number): number {
   return 0.03 + 0.05 * Math.min(1, strength);
 }
 
+/** Time through the frame held before an ability's blow (see heldFrame.ts): all but stopped. */
+export const HELD_RATE = 0.02;
+
 export interface TimeWarp {
   rate: number;
   /** Real seconds of hit-stop still to run. */

@@ -4,6 +4,7 @@ import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { KNOCKED_LANDING_SECONDS, LUNGE_DISTANCE, LUNGE_SECONDS } from "./trample";
 import type { TokenSignals } from "../effects/types";
 import { easeInOut, headingOf } from "./motion";
+import { stepGateDive } from "./gateDive";
 import { sequenceStep } from "./clipSequence";
 import type { Pose, PoseInput, TokenActs } from "./poseModel";
 import {
@@ -44,7 +45,11 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
   const crackling = launching || landElapsed < traits.landImpactSeconds + LAND_CRACKLE_SECONDS;
 
   const sunk = stepDrag(acts, signals.dragged, now, motion.settled);
-  const gone = acts.drag?.stage === "gone";
+  const calling = signals.dragged !== null && signals.dragged.phase !== "over";
+  const gate = stepGateDive(acts.gate, signals.gate, now, motion.settled);
+  acts.gate = gate.dive;
+  const diving = gate.dive?.stage === "diving";
+  const gone = acts.drag?.stage === "gone" || gate.dive?.stage === "gone";
 
   if (signals.abilityCast !== null && signals.abilityCast !== acts.lastCast) {
     acts.lastCast = signals.abilityCast;
@@ -112,6 +117,14 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
     acts.lastOutburst = outburst.id;
     if (lengths[outburst.clip] !== undefined) acts.reaction = { startedAt: now, clips: [outburst.clip] };
   }
+  const emoteId = signals.emote?.id ?? null;
+  // Mid-move, seated or acting something out, the gesture is let go rather than saved up for later.
+  const free = !moving && !signals.isResting && !signals.isDashing && acts.reaction === null && !casting && !reeling;
+  if (signals.emote && acts.lastEmote !== undefined && emoteId !== acts.lastEmote && free) {
+    if (lengths[signals.emote.clip] !== undefined)
+      acts.reaction = { startedAt: now, clips: [signals.emote.clip], idle: true };
+  }
+  acts.lastEmote = emoteId;
   let reactClip: CharacterClip | null = null;
   if (acts.reaction !== null) {
     const step = sequenceStep(acts.reaction.clips, lengths, now - acts.reaction.startedAt);
@@ -121,7 +134,7 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
       heading = headingOf(input.path) ?? heading;
     } else reactClip = step.clip;
   }
-  if (acts.reaction !== null && input.faceToward) {
+  if (acts.reaction !== null && !acts.reaction.idle && input.faceToward) {
     const [tx, , tz] = input.faceToward;
     const [px, , pz] = input.position;
     heading = headingOf([tx - px, 0, tz - pz]) ?? heading;
@@ -162,7 +175,10 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
       : null;
 
   let clip: CharacterClip;
-  if (reeling && lengths.knocked !== undefined) clip = "knocked";
+  if (calling && lengths.help !== undefined) clip = "help";
+  else if (diving) clip = lengths.leap === undefined ? "run" : "leap";
+  else if (gate.dive?.stage === "emerging") clip = "run";
+  else if (reeling && lengths.knocked !== undefined) clip = "knocked";
   else if (vaulting) clip = "vault";
   else if (limping) clip = "limp";
   else if (hopping && !motion.travelling) clip = "hop";
@@ -191,7 +207,9 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
     lunge:
       lengths.shove === undefined && shoveElapsed < LUNGE_SECONDS
         ? Math.sin((Math.PI * shoveElapsed) / LUNGE_SECONDS) * LUNGE_DISTANCE
-        : 0,
+        : gate.lunge,
+    hop: gate.hop,
+    through: gate.through,
     reel:
       reeling && lengths.knocked === undefined && current?.motion === "leap" ? Math.sin(Math.PI * current.progress) : 0,
     seated,

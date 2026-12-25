@@ -1,4 +1,5 @@
 import { LocateFixed, Map as MapIcon, Scan, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { CameraFraming } from "../../scene/camera/CameraRig";
 
@@ -15,10 +16,19 @@ interface CameraControlsProps {
   freeLook: boolean;
   onPickFraming: (framing: CameraFraming) => void;
   onFollow: () => void;
+  /** Other buttons for the same corner. */
+  children?: ReactNode;
 }
 
 /** Bottom left: the framing switch on boards large enough to follow, and the way back from looking around. */
-export function CameraControls({ canFollow, framing, freeLook, onPickFraming, onFollow }: CameraControlsProps) {
+export function CameraControls({
+  canFollow,
+  framing,
+  freeLook,
+  onPickFraming,
+  onFollow,
+  children,
+}: CameraControlsProps) {
   return (
     <div className="absolute bottom-0 left-0 flex flex-wrap items-end gap-2 max-sm:bottom-auto max-sm:-top-14">
       {canFollow && (
@@ -51,6 +61,7 @@ export function CameraControls({ canFollow, framing, freeLook, onPickFraming, on
           Meu personagem
         </button>
       )}
+      {children}
     </div>
   );
 }

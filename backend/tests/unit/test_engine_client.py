@@ -51,13 +51,15 @@ def test_the_catalog_is_asked_once_and_kept() -> None:
 
 def test_a_new_match_sends_the_table_and_reads_the_deal() -> None:
     answer = {"state": {"turn": 1}, "stats": {}, "status": STATUS, "players": [{"id": "p1:witch"}]}
-    dealt, asked = ask(answer, lambda rules: rules.new_match("training", ["witch"], [None], [None], 7, True))
+    table = (["witch"], [None], [None], [3])
+    dealt, asked = ask(answer, lambda rules: rules.new_match("training", *table, seed=7, charged=True))
     assert dealt.players == [{"id": "p1:witch"}] and dealt.status == Status(False, None, (), "p1")
     body = {
         "board": "training",
         "characters": ["witch"],
         "names": [None],
         "teams": [None],
+        "levels": [3],
         "seed": 7,
         "chargedAbilities": True,
     }

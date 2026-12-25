@@ -19,6 +19,7 @@ const RARE_PROPS: Partial<Record<CharacterId, readonly PropId[]>> = {
   archer: ["elvenArrow"],
   bjorn: ["frostCluster", "frostSpire"],
   necromancer: ["skull", "skeletalHand", "skeleton"],
+  seraphiel: ["hellHand"],
   themis: ["greekColumn", "scaleBeam", "scalePan"],
   zarek: ["voidWraith"],
   zephyr: ["tenzaiFlame", "tenzaiBoulder"],

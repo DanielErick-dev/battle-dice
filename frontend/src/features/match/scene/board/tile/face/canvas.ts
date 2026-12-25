@@ -19,6 +19,8 @@ export interface TileFace {
   runeless?: boolean;
   /** On a bare face, the number stays over the rune instead of at the back of a walkway. */
   numberAbove?: boolean;
+  /** Laid on pale marble: its marks go dark instead of glowing. */
+  onPale?: boolean;
   /** How many times wider than a plain face this one is laid out (see UPRIGHT_SPREAD); the marks keep near their size. */
   spread?: number;
   /** Leave the number out (shown on its own plaque, see TileNumber). */

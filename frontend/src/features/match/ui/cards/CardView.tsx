@@ -3,7 +3,7 @@ import { CARD_CATALOG, instanceCost, RARITY_LEVEL, type CardId } from "@/game/do
 import { cn } from "@/lib/utils";
 import { CARD_PALETTE, CardArt } from "./CardArt";
 import { cardBrief } from "./cardBrief";
-import { cardText, EXCLUSIVE_LABEL, FUSED_LABEL, RARITY_LABEL, RELIC_LABEL } from "./cardText";
+import { cardText, EXCLUSIVE_LABEL, FUSED_LABEL, HOPE_LABEL, RARITY_LABEL, RELIC_LABEL } from "./cardText";
 
 /** The most orbs a card's cost is drawn with; a dearer card shows its number instead. */
 const MAX_COST_ORBS = 4;
@@ -35,7 +35,7 @@ export function CardView({
   compact = false,
   className,
 }: CardViewProps) {
-  const { rarity, relic, exclusive } = CARD_CATALOG[cardId];
+  const { rarity, relic, infernal, exclusive } = CARD_CATALOG[cardId];
   const stars = RARITY_LEVEL[rarity];
   const palette = CARD_PALETTE[cardId];
   const text = cardText(cardId, fused);
@@ -45,7 +45,7 @@ export function CardView({
 
   return (
     <div
-      data-rarity={fused ? "fused" : relic ? "divine" : rarity}
+      data-rarity={fused ? "fused" : infernal ? "hope" : relic ? "divine" : rarity}
       onPointerMove={trackPointer}
       onPointerLeave={resetPointer}
       className={cn(
@@ -146,7 +146,9 @@ export function CardView({
             {fused
               ? FUSED_LABEL
               : relic
-                ? RELIC_LABEL
+                ? infernal
+                  ? HOPE_LABEL
+                  : RELIC_LABEL
                 : exclusive
                   ? `${RARITY_LABEL[rarity]} · ${EXCLUSIVE_LABEL}`
                   : RARITY_LABEL[rarity]}

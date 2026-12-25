@@ -1,45 +1,26 @@
-import type { CanvasTexture } from "three";
-import { canvasTexture, createCanvas, useCanvasTexture } from "../shared/canvas";
-import { parkMiller } from "../shared/hash";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { Matrix4, type BufferGeometry } from "three";
+import { seededRandom } from "@/game/domain/core/random";
+import { iceShard } from "../shared/ice";
 
-/** Drifts heaped on the snow, where the trap's spikes stood: where (shares of the tile), how big. */
-export const DRIFTS = [
-  { x: -0.2, z: 0.03, radius: 0.2 },
-  { x: 0.02, z: -0.06, radius: 0.24 },
-  { x: 0.2, z: 0.03, radius: 0.19 },
-  { x: 0.12, z: -0.26, radius: 0.16 },
-  { x: -0.24, z: -0.26, radius: 0.14 },
-  { x: -0.06, z: 0.28, radius: 0.15 },
-];
-/** Ice crystals poking out of the snow: where, how tall, how far turned. */
+/** Clumps of ice standing in the snow: where (shares of the tile), how tall, how far turned. */
 export const CRYSTALS = [
-  { x: -0.32, z: 0.3, height: 0.26, turn: 0.3 },
-  { x: 0.32, z: 0.24, height: 0.2, turn: 1.2 },
+  { x: -0.33, z: 0.27, height: 0.3, turn: 0.3 },
+  { x: 0.34, z: 0.2, height: 0.22, turn: 2.1 },
 ];
 
-/** Fresh snow: white with soft blue hollows and a scatter of glints. */
-function drawSnow(): CanvasTexture {
-  const size = 256;
-  const { canvas, context } = createCanvas(size);
-  context.fillStyle = "#f6fbff";
-  context.fillRect(0, 0, size, size);
-  // Soft hollows where the snow lies thinner.
-  const random = parkMiller(11);
-  for (let hollow = 0; hollow < 40; hollow++) {
-    const [x, y, r] = [random() * size, random() * size, 10 + random() * 34];
-    const shade = context.createRadialGradient(x, y, 0, x, y, r);
-    shade.addColorStop(0, "rgba(160,200,235,0.22)");
-    shade.addColorStop(1, "rgba(160,200,235,0)");
-    context.fillStyle = shade;
-    context.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  for (let glint = 0; glint < 160; glint++) {
-    context.fillStyle = `rgba(255,255,255,${0.5 + random() * 0.5})`;
-    context.fillRect(random() * size, random() * size, 1.5, 1.5);
-  }
-  return canvasTexture(canvas, true);
-}
-
-export function useSnowTexture(): CanvasTexture {
-  return useCanvasTexture(drawSnow);
+/** A clump of shards leaning out of one spot, 1 tall. */
+export function iceClump(): BufferGeometry {
+  const random = seededRandom(47);
+  const shards = [1, 0.62, 0.48, 0.36].map((height, index) => {
+    const lean = index === 0 ? 0.12 : 0.35 + random() * 0.3;
+    const shard = iceShard(random, 0.17, index === 2);
+    return shard
+      .applyMatrix4(new Matrix4().makeScale(height * 0.9, height, height * 0.9))
+      .applyMatrix4(new Matrix4().makeRotationZ(-lean))
+      .applyMatrix4(new Matrix4().makeRotationY(index * 1.9 + random()));
+  });
+  const clump = mergeGeometries(shards);
+  shards.forEach((shard) => shard.dispose());
+  return clump;
 }

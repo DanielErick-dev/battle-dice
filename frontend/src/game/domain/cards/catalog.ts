@@ -19,6 +19,12 @@ export type CardId =
   | "celestialLight"
   | "heavenlyAegis"
   | "ascension"
+  // Hell's only gift, lying on a single tile of it.
+  | "lastHope"
+  // Opened by levels in the Organizador (see unlockLevel).
+  | "shootingStar"
+  | "answeredPrayer"
+  | "goldenHourglass"
   // For teammates: only in team matches.
   | "friendlyShove"
   | "sharedBreath"
@@ -133,8 +139,11 @@ export const MAX_RARITY_LEVEL = RARITY_LEVEL.legendary;
 export interface CardDefinition {
   id: CardId;
   rarity: Rarity;
-  /** Heaven's relics: never in a deck, only found lying on celestial tiles. */
+  /** Never in a deck, only found lying on a tile of heaven, or of hell for an `infernal` one. */
   relic: boolean;
+  infernal?: boolean;
+  /** The player's level from which their deck has a copy; without one everybody has it. */
+  unlockLevel?: number;
   /** Needs an opponent as target; left out of solo decks. */
   targetsOpponent: boolean;
   /** Needs a die value (1–6) chosen when played. */
@@ -212,6 +221,11 @@ export const CARD_CATALOG: Readonly<Record<CardId, CardDefinition>> = {
   celestialLight: card("celestialLight", "legendary", { relic: true, cost: 0 }),
   heavenlyAegis: card("heavenlyAegis", "legendary", { relic: true, cost: 2 }),
   ascension: card("ascension", "legendary", { relic: true, cost: 2 }),
+  lastHope: card("lastHope", "legendary", { relic: true, infernal: true, cost: 0 }),
+  // Nobody has these until their level in the Organizador opens them.
+  shootingStar: card("shootingStar", "epic", { unlockLevel: 7, needsOpponent: true, cost: 4 }),
+  answeredPrayer: card("answeredPrayer", "epic", { unlockLevel: 12, cost: 4 }),
+  goldenHourglass: card("goldenHourglass", "legendary", { unlockLevel: 15, cost: 7 }),
 
   blindJustice: card("blindJustice", "common", { exclusive: "silentVerdict" }),
   confiscation: card("confiscation", "uncommon", { exclusive: "silentVerdict", targetsOpponent: true }),
@@ -380,7 +394,14 @@ export function helpsAllies(definition: CardDefinition): boolean {
   return definition.targetsAlly === true || definition.needsAlly === true;
 }
 
-/** Relics included, characters' own cards and those for teammates left out; opponent-targeting cards only `withOpponents`. */
+/** The cards that `level` has opened; null (no Organizador linked) opens them all. */
+export function unlockedCards(level: number | null): CardId[] {
+  return Object.values(CARD_CATALOG)
+    .filter(({ unlockLevel }) => unlockLevel !== undefined && (level === null || unlockLevel <= level))
+    .map(({ id }) => id);
+}
+
+/** Relics included, those opened by level left out, characters' own cards and those for teammates left out; opponent-targeting cards only `withOpponents`. */
 export function cardsOfLevel(level: number, { withOpponents }: { withOpponents: boolean }): CardId[] {
   return Object.values(CARD_CATALOG)
     .filter(
@@ -388,6 +409,8 @@ export function cardsOfLevel(level: number, { withOpponents }: { withOpponents: 
         RARITY_LEVEL[definition.rarity] === level &&
         !definition.exclusive &&
         !definition.token &&
+        definition.unlockLevel === undefined &&
+        !definition.infernal &&
         !helpsAllies(definition) &&
         (withOpponents || !definition.targetsOpponent),
     )

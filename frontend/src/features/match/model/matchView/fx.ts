@@ -1,3 +1,4 @@
+import type { Emote } from "@/game/application/party";
 import type { CardInstance, Element, PlayerId, TileId } from "@/game/domain/types";
 
 // Every animation below carries an `id` that changes with each one, so the scene and audio replay it once.
@@ -140,6 +141,10 @@ export interface MatchFx {
   smoke: { id: number; playerId: PlayerId; tile: TileId } | null;
   /** The camera darts over to `tile` and watches it (Tenzai's wall going up there). */
   glance: { tile: TileId } | null;
+  /** Time stopped just before an ability's blow (see heldFrame.ts). */
+  held: { id: number } | null;
+  /** The last gesture each player made (see features/characters/emotes): a new id plays it. */
+  emotes: Readonly<Record<PlayerId, { id: number; emote: Emote }>>;
 }
 
 export interface BendingView {
@@ -169,6 +174,8 @@ export const NO_FX: MatchFx = {
   leviathan: null,
   smoke: null,
   glance: null,
+  held: null,
+  emotes: {},
 };
 
 // Generic over the view so this module needn't import view.ts (which imports MatchFx from here).

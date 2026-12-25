@@ -40,6 +40,10 @@ export function closeUpBlur(distance: number, followDistance: number): number {
 export const VICTORY_DISTANCE = 0.55;
 export const TRAUMA_DECAY = 1.4;
 export const SHAKE_AMPLITUDE = 0.45;
+/** How far the lens narrows on the frame held before a blow, and how fast it leans in and lets go, per real second. */
+export const HELD_ZOOM_DEGREES = 8;
+export const HELD_ZOOM_IN = 9;
+export const HELD_ZOOM_OUT = 16;
 export const FOV_KICK_DEGREES = 9;
 export const FOV_KICK_DECAY = 2.2;
 

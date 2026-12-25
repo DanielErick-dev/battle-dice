@@ -152,6 +152,22 @@ def test_a_whole_match_against_a_bot_is_recorded(api: TestClient, db) -> None:
         ]
 
 
+def test_a_gesture_reaches_every_screen_but_not_a_flood_of_them(api: TestClient) -> None:
+    code, (ana, bia) = start_duel(api)
+    with open_screen(api, code, "a") as one, open_screen(api, code, "b") as two:
+        one.join(token=ana.token)
+        two.join(token=bia.token)
+        for emote in ("wave", "laugh"):
+            one.send({"type": "emote", "emote": emote})
+        two.send({"type": "emote", "emote": "signature"})
+        for screen in (one, two):
+            seen = [screen.until("emoted") for _ in range(2)]
+            assert sorted((e["playerId"], e["emote"]) for e in seen) == [
+                ("p1:witch", "wave"),
+                ("p2:archer", "signature"),
+            ]
+
+
 def test_back_to_the_lobby_with_the_same_people(api: TestClient) -> None:
     code, (ana, bia) = start_duel(api)
     assert ana.error("POST", f"/rooms/{code}/lobby") == "MATCH_IN_PROGRESS"

@@ -40,11 +40,13 @@ export function tokenSignals(view: MatchView, player: Player): TokenSignals {
       drag?.targetId === id && (drag.phase !== "over" || effect?.kind === "dragged")
         ? { id: drag.id, phase: drag.phase }
         : null,
+    gate: own?.kind === "teleport" ? { id: effectKey(own), phase: player.position === own.to ? "out" : "in" } : null,
     cast: cast?.playerId === id ? cast : null,
     abilityCast: own?.kind === "abilityUsed" ? effectKey(own) : null,
     fell: own?.kind === "fallen" ? effectKey(own) : null,
     verdict: view.fx.verdict?.judgeId === id ? view.fx.verdict.id : null,
     outburst: outburstOf(view, id, own),
+    emote: emoteOf(view, id),
     weeded: own?.kind === "weeded" ? effectKey(own) : null,
     // Only stepping onto a wall's tile mid-walk crosses it: a wall raised under someone, or a teleport onto it, doesn't.
     overWall: view.walkEnd?.playerId === id && view.elementals.walls.some((wall) => wall.tile === player.position),
@@ -79,6 +81,11 @@ function hitOf(view: MatchView, id: string, own: TileEffectView | null): Hit | n
   return dealt === undefined ? null : { id: effectKey(own), strength: dealt, recoil: false };
 }
 
+function emoteOf(view: MatchView, id: string): TokenSignals["emote"] {
+  const made = view.fx.emotes[id];
+  return made ? { id: made.id, clip: made.emote } : null;
+}
+
 /** Keeps trample hit ids apart from effect keys. */
 const TRAMPLE_HIT = 1_000_000;
 
@@ -103,13 +110,7 @@ function outburstOf(view: MatchView, id: string, own: TileEffectView | null): To
   return null;
 }
 
-const TELEPORTS: ReadonlySet<TileEffectView["kind"]> = new Set([
-  "portal",
-  "hiddenTrap",
-  "teleport",
-  "realmEnter",
-  "trampled",
-]);
+const TELEPORTS: ReadonlySet<TileEffectView["kind"]> = new Set(["portal", "hiddenTrap", "realmEnter", "trampled"]);
 
 function isTeleport(effect: TileEffectView | null): boolean {
   return effect !== null && TELEPORTS.has(effect.kind);

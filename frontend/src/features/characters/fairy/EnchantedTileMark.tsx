@@ -9,16 +9,16 @@ import { SQUARE_SLAB, type SlabOutline } from "@/features/shared/board/slab";
 import { useAge } from "@/features/shared/three/useAge";
 import { SNOW_CENTRE, snowBlanket } from "./snowBlanket";
 import { useDisposable } from "../shared/disposal";
-import { CRYSTALS, DRIFTS, useSnowTexture } from "./snowCover";
+import { CRYSTALS, iceClump } from "./snowCover";
+import { snowMaterial } from "./snowMaterial";
 import { useGlowColor } from "../shared/glowColor";
 
 const TILE_TOP = TILE_HEIGHT / 2;
 
 /** The fairy's fresh white snow, or the violet snow of the Void when Zarek has taken it over. */
 const LOOKS = {
-  // Below pure white and barely self-lit: brighter, the day sun pushes it past the bloom threshold and its texture is lost.
-  fairy: { slab: "#c9d4de", drift: "#d0dae3", shine: "#9fd8ff", crystal: "#e0fbff", dust: "#e0f7ff" },
-  void: { slab: "#c7b2f2", drift: "#cdb9f5", shine: "#6d28d9", crystal: "#d9c8ff", dust: "#b794ff" },
+  fairy: { snow: "#d9e2ea", shade: "#9fd8ff", glow: 0.02, crystal: "#e0fbff", dust: "#e0f7ff" },
+  void: { snow: "#c3aef0", shade: "#6d28d9", glow: 0.22, crystal: "#d9c8ff", dust: "#b794ff" },
 } as const;
 
 /** Buried for good so nothing of what the tile was shows; snows in as it's enchanted. */
@@ -41,65 +41,38 @@ export function EnchantedTileMark({
     useMemo(() => snowBlanket(outline, [position[0], position[2]]), [key, position[0], position[2]]),
   );
   const root = useRef<Group>(null);
-  const snow = useSnowTexture();
+  const tint = LOOKS[look];
+  const material = useDisposable(
+    useMemo(() => snowMaterial({ color: tint.snow, shade: tint.shade, glow: tint.glow }), [tint]),
+  );
+  const clump = useDisposable(useMemo(() => iceClump(), []));
   const glow = useGlowColor(color, 1.4);
   const age = useAge();
-  const tint = LOOKS[look];
 
   useFrame(({ clock }) => {
     const t = age(clock.elapsedTime);
     root.current?.scale.set(1, Math.min(1, 0.05 + t * 1.6), 1);
-    root.current?.children.forEach((child) => {
-      if (child.userData.crystal) child.rotation.y += 0.004;
-    });
   });
 
   return (
     <group ref={root} position={[position[0], position[1] + TILE_TOP, position[2]]}>
-      <mesh geometry={cover} receiveShadow>
-        <meshStandardMaterial
-          color={tint.slab}
-          map={snow}
-          roughness={0.95}
-          emissive={tint.shine}
-          emissiveIntensity={look === "void" ? 0.25 : 0.03}
-        />
-      </mesh>
-      {DRIFTS.map(({ x, z, radius }) => (
-        <mesh
-          key={`${x}:${z}`}
-          position={[x * TILE_SIZE, SNOW_CENTRE - 0.02, z * TILE_SIZE]}
-          scale={[radius * TILE_SIZE, radius * 0.45, radius * TILE_SIZE]}
-          castShadow
-          receiveShadow
-        >
-          <sphereGeometry args={[1, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshStandardMaterial
-            color={tint.drift}
-            map={snow}
-            roughness={0.9}
-            emissive={tint.shine}
-            emissiveIntensity={look === "void" ? 0.2 : 0.03}
-          />
-        </mesh>
-      ))}
+      <mesh geometry={cover} material={material} receiveShadow />
       {CRYSTALS.map(({ x, z, height, turn }) => (
         <mesh
           key={`${x}:${z}`}
-          userData={{ crystal: true }}
-          position={[x * TILE_SIZE, SNOW_CENTRE + height * 0.35, z * TILE_SIZE]}
+          geometry={clump}
+          position={[x * TILE_SIZE, SNOW_CENTRE, z * TILE_SIZE]}
           rotation-y={turn}
-          scale={[0.08, height, 0.08]}
+          scale={height}
+          castShadow
         >
-          <octahedronGeometry args={[1, 0]} />
           <meshStandardMaterial
             color={tint.crystal}
             emissive={glow}
-            emissiveIntensity={0.8}
-            metalness={0.1}
-            roughness={0.15}
+            emissiveIntensity={0.18}
+            roughness={0.12}
             transparent
-            opacity={0.85}
+            opacity={0.82}
           />
         </mesh>
       ))}

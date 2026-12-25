@@ -142,11 +142,16 @@ async function clipChannels(model, name) {
   return (await exists(exportOf(model, name))) ? exportChannels(exportOf(model, name)) : null;
 }
 
-/** An export's animation as plain keyframes: the one named after the file (Blender's may carry others), else the first. */
-async function exportChannels(file) {
-  const animations = (await io.read(file)).getRoot().listAnimations();
+/** The one named after the file (Blender's exports may carry others), else the first. */
+function animationIn(document, file) {
+  const animations = document.getRoot().listAnimations();
   const wanted = path.basename(file, ".glb");
-  const channels = channelsOf(animations.find((animation) => animation.getName() === wanted) ?? animations[0]);
+  return animations.find((animation) => animation.getName() === wanted) ?? animations[0];
+}
+
+/** An export's animation as plain keyframes. */
+async function exportChannels(file) {
+  const channels = channelsOf(animationIn(await io.read(file), file));
   if (Math.max(...channels.map(({ times }) => times.at(-1))) < SHORTEST_CLIP_SECONDS)
     throw new Error(`${file} holds a still pose, not a clip`);
   return channels;
@@ -160,7 +165,7 @@ async function sequenceChannels(model, name) {
   for (const part of model.sequences[name]) {
     const { file, from, to, speed, mode } = parsePart(part);
     const clip = await io.read(path.join(values.source, model.id, "parts", `${file}.glb`));
-    let channels = channelsOf(clip.getRoot().listAnimations()[0]);
+    let channels = channelsOf(animationIn(clip, `${file}.glb`));
     if (mode === "grounded") channels = grounded(channels, clip);
     if (mode === "soft") channels = softened(channels);
     if (mode === "skyward") channels = skyward(channels, clip);

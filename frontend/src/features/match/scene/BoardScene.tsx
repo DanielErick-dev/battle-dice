@@ -181,7 +181,12 @@ export default function BoardScene({
         gl.localClippingEnabled = true;
       }}
     >
-      <SceneClock rate={timeScale} hit={strongestHit(view)} hitStops={!reducedMotion && !sparse} />
+      <SceneClock
+        rate={timeScale}
+        held={view.fx.held !== null}
+        hit={strongestHit(view)}
+        hitStops={!reducedMotion && !sparse}
+      />
       <SceneCurtain covered={covered} />
       <color attach="background" args={[HORIZON_COLOR]} />
       {/* Closer in than a clear night: the far shore and the sea sink into the murk. */}
@@ -255,6 +260,7 @@ export default function BoardScene({
               chase={voidChase(view) ?? fireChase(view)}
               quick={view.fx.glance !== null}
               shakeScale={shakeScale}
+              held={view.fx.held !== null && !reducedMotion}
             />
           </RealmAtmosphere>
         </AmongTreesContext>

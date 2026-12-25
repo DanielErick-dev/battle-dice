@@ -26,7 +26,7 @@ export function trackTheme(tile: Tile, realm: RealmKind): TileTheme {
       kind: "card",
       ...base,
       glowIntensity: 0.8,
-      label: "DIVINA",
+      label: realm === "infernal" ? "ESPERANÇA" : "DIVINA",
       caption: CARD_TEXT[effect.cardId].name.toUpperCase(),
     };
   if (effect.kind === "card") return { kind: "card", ...base, label: "CARTA", caption: "+1 NA MÃO" };

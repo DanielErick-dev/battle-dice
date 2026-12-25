@@ -31,7 +31,7 @@ export const SHOTS: Record<TileEffectKind, Shot> = {
     fovKick: 1,
   },
   blessing: { fovKick: 0.5 },
-  teleport: { closeUp: { distance: 0.62, seconds: 1.5 } },
+  teleport: { closeUp: { distance: 0.8, seconds: 1.9 }, fovKick: 0.6 },
   abilityReady: { fovKick: 0.4 },
   abilityUsed: { fovKick: 0.8 },
   levitated: { fovKick: 0.3 },

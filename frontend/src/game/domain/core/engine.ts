@@ -36,7 +36,11 @@ export function createGame(board: BoardDefinition, players: readonly NewPlayer[]
     seated.map((player) => [
       player.id,
       options.decks?.[player.id] ??
-        characterDeck(player.ability ?? null, { withOpponents: seated.length > 1, withAllies: inTeams }),
+        characterDeck(player.ability ?? null, {
+          withOpponents: seated.length > 1,
+          withAllies: inTeams,
+          level: player.level,
+        }),
     ]),
   );
   const stream = randomStream({ seed: options.seed >>> 0, counter: 0 });

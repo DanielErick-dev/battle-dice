@@ -16,7 +16,7 @@ import { ShadowTraps, WardenSmoke } from "./specters";
 import { Flooding, LeviathanLeap, Whirlpools } from "./auric";
 import { FootDust, FootShadow } from "./footsteps";
 import { HitBurst } from "./impact";
-import { Gate, HiddenTrap } from "./tiles";
+import { Gate, HiddenTrap, MysticGate } from "./tiles";
 import { HandVial, VialThrow } from "./transmutation";
 import { HeldSword, JusticeMark, Verdict } from "./verdict";
 import { Hoe } from "./vinicius";
@@ -119,6 +119,7 @@ export const BOARD_EFFECTS: readonly BoardEffect[] = [
   SnowStream,
   DashBolt,
   HiddenTrap,
+  MysticGate,
 ];
 
 /** Mounted after the figures. */

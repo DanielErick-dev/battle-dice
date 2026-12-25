@@ -3,13 +3,13 @@ import { BufferGeometry, Float32BufferAttribute } from "three";
 const SEGMENTS = 64;
 /** Each circle of the band: its radius and how opaque it is, clear at both rims so the edge never looks jagged. */
 const BAND = [
-  { radius: 0.595, alpha: 0 },
-  { radius: 0.635, alpha: 1 },
-  { radius: 0.735, alpha: 1 },
-  { radius: 0.775, alpha: 0 },
+  { radius: 0.12, alpha: 0 },
+  { radius: 0.34, alpha: 1 },
+  { radius: 0.92, alpha: 1 },
+  { radius: 1.12, alpha: 0 },
 ];
 
-/** The ring at a player's feet, lying in x-y facing +z, its rims fading out through the vertices' alpha. */
+/** The band of ground a player's light falls on (see GroundMark), lying in x-y facing +z, its rims fading out through the vertices' alpha. */
 export function softRing(): BufferGeometry {
   const positions: number[] = [];
   const colors: number[] = [];

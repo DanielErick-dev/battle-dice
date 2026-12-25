@@ -103,6 +103,7 @@ export function OnlineMatch({ code, onEnd }: OnlineMatchProps) {
       onRestart={room.is_host ? store.restart : null}
       giveUp={seat && rivals.length > 0 ? giveUp : null}
       onReady={onReady}
+      onEmote={client.emote}
     >
       {giveUpError && (
         <p

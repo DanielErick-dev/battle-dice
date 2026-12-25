@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { CLEARING, TENTS } from "./grounds";
+import { CLEARING, LOGS, TENTS } from "./grounds";
 import { cameraDistance, campSpots, type CampSeat } from "./layout";
+import { fallenLog, LOG_LIFT } from "./log";
 import { tentCloth } from "./tent";
 
 const seats = (teams: readonly (number | null)[], me = 0): CampSeat[] =>
@@ -53,7 +54,7 @@ describe("campSpots", () => {
 });
 
 it("the camp's props leave every spot free", () => {
-  const placed = [...Object.values(CLEARING).flat(), ...TENTS];
+  const placed = [...Object.values(CLEARING).flat(), ...TENTS, ...LOGS];
   for (const { teams } of PARTIES) {
     for (const spot of campSpots(seats(teams)).values()) {
       for (const { x, z } of placed) expect(Math.hypot(spot.x - x, spot.z - z)).toBeGreaterThan(0.9);
@@ -67,4 +68,19 @@ it("a tent stands on the ground, 1 tall", () => {
   expect(cloth.boundingBox!.min.y).toBeCloseTo(0);
   expect(cloth.boundingBox!.max.y).toBeCloseTo(1);
   expect([...cloth.getAttribute("normal").array].every(Number.isFinite)).toBe(true);
+});
+
+it("a log is 1 long, solid all round and lies on the ground", () => {
+  const log = fallenLog();
+  log.computeBoundingBox();
+  const { min, max } = log.boundingBox!;
+  expect(max.x - min.x).toBeCloseTo(1, 1);
+  expect(min.y + LOG_LIFT).toBeLessThan(0.02);
+  // The bark faces out: its normals point away from the axis.
+  const [at, normal] = [log.getAttribute("position"), log.getAttribute("normal")];
+  let outwards = 0;
+  for (let vertex = 0; vertex < 1000; vertex++) {
+    if (at.getY(vertex) * normal.getY(vertex) + at.getZ(vertex) * normal.getZ(vertex) > 0) outwards++;
+  }
+  expect(outwards).toBeGreaterThan(950);
 });

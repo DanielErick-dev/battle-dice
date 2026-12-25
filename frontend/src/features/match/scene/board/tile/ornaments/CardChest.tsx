@@ -43,7 +43,7 @@ function splitLid(geometry: BufferGeometry, cut: number): { body: BufferGeometry
   return { body: pick(parts.body), lid: pick(parts.lid) };
 }
 
-/** After the card rises the chest sinks away so it doesn't stand in the figure; it returns once they leave. */
+/** After the card rises both sink away so nothing stands in the figure; it returns once they leave. */
 export function CardChest({ color, open, heading }: { color: string; open: boolean; heading: number }) {
   const chest = useFittedProp("cardChest");
   const [, , depth] = chest.size;
@@ -67,7 +67,9 @@ export function CardChest({ color, open, heading }: { color: string; open: boole
     }
     if (hinge.current) hinge.current.rotation.x = OPEN_ANGLE * opening.current;
     if (card.current) {
-      card.current.visible = opening.current > 0.05;
+      // Gone with the chest: left turning up there it would spin inside whoever sits down on the tile.
+      card.current.visible = opening.current > 0.05 && gone.current < 0.98;
+      card.current.scale.setScalar(1 - gone.current);
       card.current.position.y = 0.5 + opening.current * 1.2 + Math.sin(clock.elapsedTime * 2) * 0.04;
       card.current.rotation.y += delta * 1.4;
     }

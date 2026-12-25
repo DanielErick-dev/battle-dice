@@ -1,4 +1,4 @@
-import { CARD_CATALOG, helpsAllies, type CardDefinition, type Rarity } from "./catalog";
+import { CARD_CATALOG, helpsAllies, unlockedCards, type CardDefinition, type Rarity } from "./catalog";
 import { randomId, shuffle, type RandomSource } from "../core/random";
 import type { AbilityId } from "../abilities/ability";
 import type { CardId } from "./catalog";
@@ -21,6 +21,8 @@ interface DeckOptions {
   withOpponents: boolean;
   /** A match in teams: the cards for teammates come in too. */
   withAllies?: boolean;
+  /** Their level in the Organizador: each card it has opened comes in too (null: all of them, left out: none). */
+  level?: number | null;
 }
 
 /** Everyone's deck until collections exist: 20 cards solo, 26 with opponents, 32 in teams. */
@@ -31,6 +33,7 @@ export function standardDeck({ withOpponents, withAllies = false }: DeckOptions)
         !definition.relic &&
         !definition.exclusive &&
         !definition.token &&
+        definition.unlockLevel === undefined &&
         (withAllies || !helpsAllies(definition)) &&
         (withOpponents || !facesOpponent(definition)),
     )
@@ -49,7 +52,12 @@ function exclusiveCards(ability: AbilityId | null, { withOpponents }: DeckOption
 
 /** The deck a player starts with when the match doesn't hand one in. */
 export function characterDeck(ability: AbilityId | null, options: DeckOptions): CardId[] {
-  return [...standardDeck(options), ...exclusiveCards(ability, options)];
+  const opened = unlockedCards(options.level === undefined ? 0 : options.level);
+  return [
+    ...standardDeck(options),
+    ...exclusiveCards(ability, options),
+    ...opened.filter((id) => options.withOpponents || !facesOpponent(CARD_CATALOG[id])),
+  ];
 }
 
 export function buildDeck(cards: readonly CardId[], random: RandomSource): CardInstance[] {
