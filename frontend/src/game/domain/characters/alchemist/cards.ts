@@ -7,6 +7,7 @@ import { GameRuleError, type GameErrorCode } from "../../core/errors";
 import { moveTo, playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { isUntouchable } from "../../core/playerStatus";
 import { resolveLanding } from "../../board/landing";
+import { moveOther } from "../themis/cards";
 import { clipAtWalls } from "../tenzai/elements";
 import type { CardInstance, Player, PlayerId } from "../../core/state";
 import {
@@ -41,6 +42,23 @@ export function alchemyBlocker(table: TileTable, player: Player, cardId: CardId)
   }
 }
 
+/** Why one of her aimed cards can't be thrown at `target` right now. */
+export function alchemyAimBlocker(
+  table: TileTable,
+  player: Player,
+  target: Player,
+  cardId: CardId,
+): GameErrorCode | null {
+  if (cardId === "polarityContamination") return giftAhead(table, target) ? null : "NO_GIFT_TILE_AHEAD";
+  if (cardId !== "strictEquivalence") return null;
+  if (!isNegativeTile(table, player.position)) return "NOT_ON_HARM_TILE";
+  return isNegativeTile(table, target.position) ? "TARGET_ON_HARM_TILE" : null;
+}
+
+function giftAhead(table: TileTable, target: Player) {
+  return tileAhead(table.board, target, ALCHEMY_REACH, (tile) => isPositiveTile(table, tile));
+}
+
 /** Catalytic Step: on to the first harm ahead, which turns into its opposite boon for her. */
 export function catalyticStep(draft: Draft, playerId: PlayerId): void {
   const table = tableOf(draft);
@@ -50,22 +68,18 @@ export function catalyticStep(draft: Draft, playerId: PlayerId): void {
   turnInHerFavour(draft, playerId, found.tile);
 }
 
-/** Polarity Contamination: the target runs on to the nearest gift ahead of them, which turns into its harm. */
+/** Polarity Contamination: the target runs on to the nearest gift ahead of them, which turns into its harm; turned on someone with none, it fizzles. */
 export function contaminate(draft: Draft, playerId: PlayerId, targetId: PlayerId): void {
-  const table = tableOf(draft);
-  const found = tileAhead(table.board, playerIn(draft, targetId), ALCHEMY_REACH, (tile) => isPositiveTile(table, tile));
-  if (!found) throw new GameRuleError("NO_GIFT_TILE_AHEAD");
-  if (!walkTo(draft, targetId, found.path)) return;
-  corruptGift(draft, targetId, found.tile, playerId);
+  const found = giftAhead(tableOf(draft), playerIn(draft, targetId));
+  if (!found || !walkTo(draft, targetId, found.path)) return;
+  moveOther(draft, targetId, () => corruptGift(draft, targetId, found.tile, playerId));
 }
 
-/** Strict Equivalence: she on a harm, the target off one, they trade places; it strikes them and turns for her. */
+/** Strict Equivalence: she on a harm, the target off one, they trade places; it strikes them and turns for her (or it fizzles). */
 export function strictEquivalence(draft: Draft, playerId: PlayerId, targetId: PlayerId): void {
   const self = playerIn(draft, playerId);
   const target = playerIn(draft, targetId);
-  const table = tableOf(draft);
-  if (!isNegativeTile(table, self.position)) throw new GameRuleError("NOT_ON_HARM_TILE");
-  if (isNegativeTile(table, target.position)) throw new GameRuleError("TARGET_ON_HARM_TILE");
+  if (alchemyAimBlocker(tableOf(draft), self, target, "strictEquivalence")) return;
   const harm = self.position;
   draft.events.push(
     { type: "cardTeleported", playerId, from: harm, to: target.position },
@@ -75,7 +89,7 @@ export function strictEquivalence(draft: Draft, playerId: PlayerId, targetId: Pl
   updatePlayer(draft, targetId, () => ({ position: harm, realmEntry: self.realmEntry }));
   // Her boon first, read off the harm while it's still there (a hidden trap moves once it strikes).
   turnInHerFavour(draft, playerId, harm);
-  resolveLanding(draft, targetId, harm);
+  moveOther(draft, targetId, () => resolveLanding(draft, targetId, harm));
 }
 
 /** The Magnum Opus: her hand burnt, each opponent's best card gone, three picks from any graveyard, a long Inversion. */

@@ -1,7 +1,7 @@
 "use client";
 
 import { Lock } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { abilityCycle } from "@/game/domain/abilities/charge";
 import { isPassive, type AbilityId } from "@/game/domain/abilities/ability";
 import { CARD_CATALOG } from "@/game/domain/cards/catalog";
@@ -42,8 +42,11 @@ export function CharactersScreen({ initial }: { initial?: string }) {
   const character: CharacterDefinition = CHARACTERS[selected];
   /** The clip picked on the Animations tab; gone with the character. */
   const [act, setAct] = useState<Act | null>(null);
+  /** Never starts over: the stage tells one ask from another by its id, across characters too. */
+  const asked = useRef(0);
   const [clips, setClips] = useState<ClipLengths>({});
   const onClips = useCallback((lengths: ClipLengths) => setClips(lengths), []);
+  const onActEnd = useCallback((id: number) => setAct((last) => (last?.id === id ? null : last)), []);
   const level = useLevel();
   const opensAt = lockedUntil(selected, level);
   const guide = CHARACTER_GUIDES[selected];
@@ -95,6 +98,8 @@ export function CharactersScreen({ initial }: { initial?: string }) {
           <CharacterStage
             characterId={selected}
             act={act}
+            calm={tab === "clips"}
+            onActEnd={onActEnd}
             onClips={onClips}
             className="h-80 w-72 sm:h-[28rem] sm:w-96 xl:h-[36rem] xl:w-[32rem] 2xl:h-[42rem] 2xl:w-[38rem]"
           />
@@ -201,7 +206,7 @@ export function CharactersScreen({ initial }: { initial?: string }) {
               <AnimationList
                 clips={clips}
                 playing={act?.clip ?? null}
-                onPlay={(clip) => setAct((last) => ({ id: (last?.id ?? 0) + 1, clip }))}
+                onPlay={(clip) => setAct({ id: ++asked.current, clip })}
               />
             )}
 

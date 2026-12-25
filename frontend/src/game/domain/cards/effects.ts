@@ -221,9 +221,9 @@ export function applyCardEffect(
     case "heavenlyAegis": {
       // Fused (Celestial Sanctuary): twice as long, with the Arcane Shield.
       const turns = card.fused ? FUSED_AEGIS_TURNS : AEGIS_TURNS;
-      updatePlayer(draft, playerId, () => ({
-        spectralArmour: turns,
-        divineAegis: turns,
+      updatePlayer(draft, playerId, (player) => ({
+        spectralArmour: Math.max(player.spectralArmour, turns),
+        divineAegis: Math.max(player.divineAegis, turns),
         ...(card.fused && { shielded: true }),
       }));
       draft.events.push({ type: "armourRaised", playerId, turns });

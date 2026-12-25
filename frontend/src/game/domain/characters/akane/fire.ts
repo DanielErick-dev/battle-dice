@@ -86,7 +86,10 @@ export function lightScarlet(
 export function setAblaze(draft: Draft, playerId: PlayerId, by: PlayerId, { tile }: { tile?: TileId } = {}): void {
   const victim = playerIn(draft, playerId);
   if (isAkane(victim)) return;
-  if (tile !== undefined && groundSpellsSpare(victim)) return;
+  if (tile !== undefined && groundSpellsSpare(victim)) {
+    draft.events.push({ type: "levitatedOver", playerId, tile });
+    return;
+  }
   if (tile !== undefined && isUntouchable(victim)) {
     draft.events.push({ type: "armourHeld", playerId, tile });
     return;

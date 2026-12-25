@@ -36,6 +36,11 @@ def test_a_table_can_play_in_teams(api: TestClient) -> None:
     with open_screen(api, code, "tv") as board:
         board.join("spectator")
         assert [player["team"] for player in board.state["players"]] == [0, 1, 0, 1]
+    # Refused, the new table leaves the one on the TV as it was.
+    assert tv.error("POST", "/parties", {**duos, "code": code}) == "UNEVEN_TEAMS"
+    with open_screen(api, code, "tv") as board:
+        board.join("spectator")
+        assert len(board.state["players"]) == 4
 
 
 def test_bots_wait_for_the_tv_to_start(api: TestClient) -> None:

@@ -8,6 +8,7 @@ import { victoryLine } from "@/features/shared/teams";
 import { ConfirmLeave, LEAVE_ACTION } from "@/features/shared/ui/ConfirmLeave";
 import { cn } from "@/lib/utils";
 import { characterFor, playerColor } from "@/features/characters";
+import { teamLook } from "@/features/shared/teams";
 import type { MatchStore } from "@/features/match/model/matchStore";
 import {
   activePlayerOf,
@@ -83,6 +84,7 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
 
   if (!me) return null;
   const chips = statusChips(me);
+  const team = teamLook(me.team);
   return (
     <main
       className={PHONE.screen}
@@ -93,7 +95,14 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
         <header className="flex items-center gap-3">
           <Avatar name={character?.name ?? me.name} color={playerColor(me.id)} className="size-12" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-lg leading-tight font-black">{me.name}</p>
+            <p className="truncate text-lg leading-tight font-black">
+              {me.name}
+              {team && (
+                <span className="ml-2 text-sm font-bold" style={{ color: team.color }}>
+                  {team.name}
+                </span>
+              )}
+            </p>
             <p className="truncate text-xs text-zinc-200">
               {character ? `${character.epithet} · ` : ""}casa {me.position} · sala{" "}
               <span className="font-mono font-bold tracking-widest">{room}</span>

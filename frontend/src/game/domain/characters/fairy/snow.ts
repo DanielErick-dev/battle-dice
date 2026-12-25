@@ -26,13 +26,20 @@ function snowOwner(draft: Draft, tile: TileId): PlayerId | null {
   return winter && isFrozen(winter, draft.state.board.startTile, tile) ? winter.owner : null;
 }
 
-/** True on snow or ice, so nothing else on it happens; the owner is carried, an opponent snowed in. */
-export function stirEnchantment(draft: Draft, playerId: PlayerId, tile: TileId): boolean {
+/**
+ * True on snow or ice, so nothing else on it happens; the owner is carried, an opponent snowed in. `thrown` into it by
+ * a card aimed at them, not even the Witch floats over it.
+ */
+export function stirEnchantment(draft: Draft, playerId: PlayerId, tile: TileId, thrown = false): boolean {
   const owner = snowOwner(draft, tile);
   if (!owner) return false;
   const own = ownSnow(draft, playerId, owner);
   // A teammate stands on it as on plain ground.
-  if (!own && (groundSpellsSpare(playerIn(draft, playerId)) || !isRival(draft.players, owner, playerId))) return true;
+  if (!own && !isRival(draft.players, owner, playerId)) return true;
+  if (!own && !thrown && groundSpellsSpare(playerIn(draft, playerId))) {
+    draft.events.push({ type: "levitatedOver", playerId, tile });
+    return true;
+  }
 
   if (!own && isUntouchable(playerIn(draft, playerId))) {
     draft.events.push({ type: "armourHeld", playerId, tile });

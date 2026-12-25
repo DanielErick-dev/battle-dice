@@ -24,8 +24,12 @@ export function sharedBreath(draft: Draft, playerId: PlayerId, allyId: PlayerId)
   const freed = Math.min(1, skipTurns);
   updatePlayer(draft, allyId, (ally) => ({
     skipTurns: ally.skipTurns - freed,
-    // What held them for those turns goes with the last one.
-    ...(ally.skipTurns - freed <= 0 && { snowbound: null, chained: 0 }),
+    // What held them for that turn lets go of it too.
+    chained: Math.max(0, ally.chained - freed),
+    snowbound:
+      ally.snowbound && ally.snowbound.rounds > freed
+        ? { ...ally.snowbound, rounds: ally.snowbound.rounds - freed }
+        : null,
   }));
   draft.events.push({ type: "breathShared", playerId, targetId: allyId, energy, freed: freed > 0 });
 }

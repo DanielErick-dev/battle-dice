@@ -31,7 +31,7 @@ export function timeWarp(draft: Draft, playerId: PlayerId, power?: AbilityPower,
     bendTime(draft, aim.by, aim.at, power, TIME_ROUNDS * VERDICT_MULTIPLIER);
     return;
   }
-  bendTime(draft, playerId, target.id, power);
+  bendTime(draft, playerId, aim.at, power);
   // The gears only start winding again once the bent rounds have gone by.
   updatePlayer(draft, playerId, () => ({ chargeHeld: TIME_ROUNDS }));
 }

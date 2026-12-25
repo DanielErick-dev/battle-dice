@@ -46,6 +46,20 @@ export const CLIP_PLAYBACK: Readonly<Record<CharacterClip, ClipPlayback>> = {
   wave: { speed: 1, once: true },
 };
 
+/** Clips lent to every body without its own (SHARED_CLIPS in scripts/characters/manifest.mjs). */
+export const SHARED_CLIPS: ReadonlySet<CharacterClip> = new Set([
+  "knocked",
+  "rest",
+  "vault",
+  "punch",
+  "ouch",
+  "limp",
+  "victory",
+  "defeat",
+  "laugh",
+  "wave",
+]);
+
 export const CHARACTER_CLIPS = Object.keys(CLIP_PLAYBACK) as readonly CharacterClip[];
 
 /** Hand over before a one-shot ends so the blend starts mid-motion instead of melting from a frozen last pose. */

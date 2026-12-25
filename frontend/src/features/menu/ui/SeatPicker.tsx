@@ -1,4 +1,5 @@
 import { ArrowLeftRight, Minus, Plus, X } from "lucide-react";
+import type { KeyboardEvent } from "react";
 import { CHARACTERS, MAX_LOCAL_PLAYERS } from "@/features/characters";
 import { teamLook } from "@/features/shared/teams";
 import { seatTeams } from "@/game/domain/core/teams";
@@ -11,19 +12,37 @@ const GROUPS: readonly { size: number; label: string }[] = [
   { size: 2, label: "Duplas" },
   { size: 3, label: "Trios" },
 ];
+/** Arrows walk a radio group's options, picking each one on the way. */
+function walkRadios(event: KeyboardEvent<HTMLElement>) {
+  const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+  const radios = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')];
+  const at = radios.indexOf(event.target as HTMLElement);
+  if (!by || at < 0) return;
+  event.preventDefault();
+  const next = radios[(at + by + radios.length) % radios.length];
+  next?.focus();
+  next?.click();
+}
+
 const ADD =
   "flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold tracking-wide text-zinc-300 uppercase ring-1 ring-white/10 hover:bg-white/[0.08] hover:text-white";
 
 /** Everyone for themselves, or in duos or trios. */
 export function TeamSizePicker({ size, onPick }: { size: number; onPick: (size: number) => void }) {
   return (
-    <div role="radiogroup" aria-label="Times" className="flex w-fit gap-1 rounded-xl bg-white/[0.04] p-1">
+    <div
+      role="radiogroup"
+      aria-label="Times"
+      onKeyDown={walkRadios}
+      className="flex w-fit gap-1 rounded-xl bg-white/[0.04] p-1"
+    >
       {GROUPS.map((group) => (
         <button
           key={group.size}
           type="button"
           role="radio"
           aria-checked={group.size === size}
+          tabIndex={group.size === size ? 0 : -1}
           onClick={() => onPick(group.size)}
           className={cn(
             "rounded-lg px-4 py-2 text-sm font-bold transition",
@@ -56,7 +75,12 @@ export function SeatPicker(props: SeatPickerProps) {
   const { seats, teamSize, onAdd, onTeams } = props;
   if (teamSize === 0) {
     return (
-      <div role="radiogroup" aria-labelledby="players-title" className="flex flex-wrap items-center gap-2">
+      <div
+        role="radiogroup"
+        aria-labelledby="players-title"
+        onKeyDown={walkRadios}
+        className="flex flex-wrap items-center gap-2"
+      >
         {seats.map((seat, index) => (
           <SeatChip key={index} {...props} seat={seat} index={index} />
         ))}
@@ -72,7 +96,12 @@ export function SeatPicker(props: SeatPickerProps) {
   const teamOf = seatTeams(seats.length, teamSize);
   return (
     <div className="flex flex-col gap-3">
-      <div role="radiogroup" aria-labelledby="players-title" className="grid gap-3 sm:grid-cols-2">
+      <div
+        role="radiogroup"
+        aria-labelledby="players-title"
+        onKeyDown={walkRadios}
+        className="grid gap-3 sm:grid-cols-2"
+      >
         {Array.from({ length: teams }, (_, team) => {
           const look = teamLook(team);
           return (
@@ -134,6 +163,7 @@ function SeatChip({
         type="button"
         role="radio"
         aria-checked={selected}
+        tabIndex={selected ? 0 : -1}
         onClick={() => onPick(index)}
         className={cn("flex min-w-0 items-center gap-2 py-2 pr-2 pl-3 text-left", inTeams && "flex-1")}
       >

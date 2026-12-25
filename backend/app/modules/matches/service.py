@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import Integer, Select, cast, func, select
+from sqlalchemy import Integer, Select, String, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer, selectinload
 
@@ -29,7 +29,6 @@ def _finished_by(user_id: uuid.UUID) -> Select[Match]:
 
 
 def _match_out(match: Match, user_id: uuid.UUID) -> MatchOut:
-    winner = next((player for player in match.players if player.player_id == match.winner_id), None)
     return MatchOut(
         id=match.id,
         board=match.board,
@@ -44,8 +43,7 @@ def _match_out(match: Match, user_id: uuid.UUID) -> MatchOut:
                 is_bot=player.is_bot,
                 is_me=player.user_id == user_id,
                 team=player.team,
-                won=winner is not None
-                and (player is winner or (player.team is not None and player.team == winner.team)),
+                won=player.won,
             )
             for player in match.players
         ],
@@ -102,14 +100,15 @@ async def stats(session: AsyncSession, user_id: uuid.UUID) -> StatsOut:
 
 
 async def ranking(session: AsyncSession, me: uuid.UUID | None, limit: int) -> list[RankingEntry]:
-    """Most wins first. Only matches between two or more accounts count: beating bots is practice."""
+    """Most wins first. Only matches with accounts on opposite sides count: beating bots is practice."""
+    side = func.coalesce(cast(MatchPlayer.team, String), MatchPlayer.player_id)
     contested = (
         select(MatchPlayer.match_id)
         .join(Match)
         .join(User)
         .where(Match.status == MatchStatus.finished, is_account())
         .group_by(MatchPlayer.match_id)
-        .having(func.count() >= 2)
+        .having(func.count(func.distinct(side)) >= 2)
     )
     rows = await session.execute(
         select(User.id, User.name, func.count(), _WINS)

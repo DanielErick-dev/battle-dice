@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 
 from fastapi.testclient import TestClient
 
@@ -102,15 +103,21 @@ def test_a_duos_match_starts_even_and_the_whole_team_wins(api: TestClient) -> No
         (team, team == winner) for team in (0, 0, 1, 1)
     ]
     assert ana.call("GET", "/me/stats")["won"] == bia.call("GET", "/me/stats")["won"] == int(winner == 0)
+    # Two friends against the computer is practice too.
+    assert api.get("/ranking").json() == []
 
 
-def test_a_gesture_in_the_lobby_reaches_the_others(api: TestClient) -> None:
+def test_a_gesture_in_the_lobby_reaches_the_others(api: TestClient, monkeypatch) -> None:
     ana, bia = guest(api, "Ana"), guest(api, "Bia")
     code = new_room(ana)
     bia.call("POST", f"/rooms/{code}/join", {"character": "archer"})
     first = bia.call("PATCH", f"/rooms/{code}/me", {"emote": "wave"})["seats"][1]
     seen = ana.call("GET", f"/rooms/{code}")["seats"][1]
     assert (seen["emote"], seen["emote_at"], seen["ready"]) == ("wave", first["emote_at"], False)
+    # Held down, the button isn't a flood of gestures.
+    held = bia.call("PATCH", f"/rooms/{code}/me", {"emote": "laugh"})["seats"][1]
+    assert (held["emote"], held["emote_at"]) == ("wave", first["emote_at"])
+    monkeypatch.setattr("app.modules.rooms.service.EMOTE_EVERY", timedelta(0))
     again = bia.call("PATCH", f"/rooms/{code}/me", {"emote": "wave"})["seats"][1]
     assert again["emote_at"] > first["emote_at"]
     bia.call("PATCH", f"/rooms/{code}/me", {"emote": "backflip"}, status=422)

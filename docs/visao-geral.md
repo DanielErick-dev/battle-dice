@@ -214,7 +214,7 @@ Na tela: as cartas ficam numa mão flutuando ao lado da tela; o 1º clique puxa 
 | ----------------------- | -------- | ----- | ---------- | ------------------------------------------------------------------------------------------ |
 | **Passo do Vento**      | Comum    | 1     | Movimento  | Avance 3 casas (a casa onde parar tem efeito)                                              |
 | **Erva Curativa**       | Comum    | 1     | Cura       | +6 de energia e cancela as vezes perdidas (solta da neve e das correntes)                  |
-| **Amuleto da Sorte**    | Comum    | 1     | Bônus      | +4 na próxima rolagem                                                                      |
+| **Amuleto da Sorte**    | Comum    | 2     | Bônus      | +4 na próxima rolagem                                                                      |
 | **Escudo Arcano**       | Incomum  | 2     | Defesa     | A próxima armadilha não tem efeito (não bloqueia maldições)                                |
 | **Pergaminho Antigo**   | Incomum  | 2     | Compra     | Compre 2 cartas                                                                            |
 | **Olho do Oráculo**     | Incomum  | 2     | Lançamento | Role 2 dados e fique com o maior                                                           |

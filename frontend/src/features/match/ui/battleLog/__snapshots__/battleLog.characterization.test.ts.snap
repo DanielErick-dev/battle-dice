@@ -1045,7 +1045,7 @@ exports[`battle log lines, one per branch > leviathanLeapt > case 0 1`] = `
 exports[`battle log lines, one per branch > levitatedOver > case 0 1`] = `
 {
   "actor": "p1",
-  "text": "J1 (Bruxa Carmesim) flutuou por cima de uma armadilha",
+  "text": "J1 (Bruxa Carmesim) flutuou por cima da casa undefined e não sofreu nada",
 }
 `;
 

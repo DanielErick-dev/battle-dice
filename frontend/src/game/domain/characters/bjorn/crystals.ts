@@ -1,4 +1,5 @@
 import { isRival, rivalsOf } from "../../core/teams";
+import { getTile } from "../../board/board";
 import { walkPath, pushPath } from "../../board/paths";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { isUntouchable } from "../../core/playerStatus";
@@ -14,7 +15,7 @@ export const CRYSTAL_PUSH = 10;
 export function raiseCrystals(draft: Draft, owner: PlayerId): void {
   const { board } = draft.state;
   const tiles = rivalsOf(draft.players, owner)
-    .filter((player) => player.realmEntry === null)
+    .filter((player) => getTile(board, player.position).track === undefined)
     .flatMap((player) => walkPath(board, player.position, CRYSTAL_ROW))
     .filter((tile, index, all) => all.indexOf(tile) === index && tile !== board.finishTile);
   const fresh = tiles.filter((tile) => !draft.crystals.some((crystal) => crystal.tile === tile));

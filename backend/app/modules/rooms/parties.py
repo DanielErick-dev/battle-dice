@@ -20,11 +20,12 @@ class PartyService(RoomBase):
             # The TV reloaded: the match goes on where it was, even if a character has been locked since.
             return await self._out(current, user.id)
         await self._check_setup(user, data.board, data.map, data.characters)
-        if data.code and mine:
-            await self.close(data.code, user)
         teams = len(data.characters) // data.team_size if data.team_size else 0
         if data.team_size and (teams < 2 or len(data.characters) % data.team_size):
             raise AppError(422, "UNEVEN_TEAMS")
+        # Only once the new table is known to be good: a refusal leaves the old one standing.
+        if data.code and mine:
+            await self.close(data.code, user)
         room = Room(
             kind=RoomKind.party,
             host_id=user.id,

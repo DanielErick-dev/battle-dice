@@ -190,7 +190,7 @@ const card = (
 export const CARD_CATALOG: Readonly<Record<CardId, CardDefinition>> = {
   windStep: card("windStep", "common"),
   healingHerb: card("healingHerb", "common"),
-  luckyCharm: card("luckyCharm", "common", { dice: "bonus" }),
+  luckyCharm: card("luckyCharm", "common", { dice: "bonus", cost: 2 }),
   arcaneShield: card("arcaneShield", "uncommon"),
   ancientScroll: card("ancientScroll", "uncommon"),
   oracleEye: card("oracleEye", "uncommon", { dice: "throw" }),

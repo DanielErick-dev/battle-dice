@@ -2,6 +2,7 @@ import { rivalsOf } from "../../core/teams";
 import type { DiceRoller } from "../../core/dice";
 import { handOverCards, looseCards } from "../../cards/hand";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
+import { getTile } from "../../board/board";
 import { pushPath, walkPath } from "../../board/paths";
 import { resolveLanding } from "../../board/landing";
 import { resolveWard } from "../../board/harm";
@@ -12,7 +13,8 @@ import { cutAtCrystal, shatterCrystal } from "../bjorn/crystals";
 import { unpinPassed } from "../archer/arrowRain";
 import { markForJustice } from "./verdict";
 import { clipAtWalls, pullTethered } from "../tenzai/elements";
-import type { Board } from "../../board/types";
+import { receiveGrace } from "../seraphiel/seraph";
+import type { Board, TimedBlessing } from "../../board/types";
 import type { Player, PlayerId } from "../../core/state";
 
 /** Cards Confiscation takes from the target's hand. */
@@ -53,13 +55,30 @@ export function advance(draft: Draft, playerId: PlayerId, tiles: number, push?: 
 
 /** Moves someone outside their own turn: they have none to answer prompts in, nor to take an extra one. */
 export function moveOther(draft: Draft, playerId: PlayerId, move: () => void): void {
+  // Turned back on whoever is playing, it's their turn after all.
+  if (draft.players[draft.state.currentPlayerIndex]?.id === playerId) {
+    move();
+    return;
+  }
   const extraTurn = draft.extraTurn;
   move();
   draft.extraTurn = extraTurn;
   const ward = draft.pendingWard;
   draft.pendingWard = null;
   if (ward) resolveWard(draft, playerId, ward.tile, ward.threat, false);
+  const grace = draft.pendingGrace;
   draft.pendingGrace = null;
+  if (grace) takeTilesOwn(draft, playerId, grace);
+}
+
+/** Seraphiel with no turn to choose in: he gets what the tile gives anyone. */
+function takeTilesOwn(draft: Draft, playerId: PlayerId, { tile, offer }: NonNullable<Draft["pendingGrace"]>): void {
+  const { effect } = getTile(draft.state.board, tile);
+  if (effect.kind === "blessing") {
+    receiveGrace(draft, playerId, tile, offer, { blessing: effect.blessing as TimedBlessing });
+  } else if (effect.kind === "card" && effect.cardId) {
+    receiveGrace(draft, playerId, tile, offer, { cardId: effect.cardId });
+  }
 }
 
 /** Blind Justice: from Themis on, in turn order, everyone walks JUSTICE_MARCH tiles (she JUSTICE_MARCH_OWN) with no roll and no say. */

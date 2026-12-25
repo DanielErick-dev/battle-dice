@@ -5,8 +5,15 @@ import { hiddenCard } from "@/game/domain/core/hidden";
 import type { PlayerId } from "@/game/domain/types";
 import type { MatchView } from "./view";
 
-/** Events about an unseen Warden the table may still read: that he went, or a clone took his place. */
-const ANNOUNCED = new Set(["wardenFaded", "wardenRevealed", "cloneShattered", "faceStolen", "stolenUsed"]);
+/** Events about an unseen Warden the table may still read: that he went, a clone took his place, or he gave up. */
+const ANNOUNCED = new Set([
+  "wardenFaded",
+  "wardenRevealed",
+  "cloneShattered",
+  "faceStolen",
+  "stolenUsed",
+  "playerGaveUp",
+]);
 
 /** Whose secrets this screen shows: its seat, or the lone human against bots; null for spectators. */
 export function secretSeer(
@@ -23,7 +30,15 @@ export function secretSeer(
 
 /** The view as `seer` sees it: secret cards face down, an unseen Warden on his clone or nowhere, his traps hidden. */
 export function maskView(view: MatchView, seer: PlayerId | null): MatchView {
-  return maskSecretCards(maskWarden(view, seer), seer);
+  return maskDraws(maskSecretCards(maskWarden(view, seer), seer), seer);
+}
+
+/** What someone else draws comes up face down, but for a card taken from the seer's own hand. */
+function maskDraws(view: MatchView, seer: PlayerId | null): MatchView {
+  const { drawing } = view.fx;
+  if (!drawing || seer === null || drawing.playerId === seer) return view;
+  if (drawing.takenFrom && drawing.takenFrom === view.players.find(({ id }) => id === seer)?.name) return view;
+  return { ...view, fx: { ...view.fx, drawing: { ...drawing, card: hiddenCard(0) } } };
 }
 
 /** A secret card (the Love Shield, the Bluff) cast by someone else shows face down and stays out of the log. */
@@ -69,7 +84,14 @@ function maskWarden(view: MatchView, seer: PlayerId | null): MatchView {
   };
 }
 
-const ANNOUNCED_EFFECTS = new Set(["wardenFaded", "cloneRaised", "cloneShattered", "faceStolen", "stolenUsed"]);
+const ANNOUNCED_EFFECTS = new Set([
+  "wardenFaded",
+  "cloneRaised",
+  "cloneShattered",
+  "faceStolen",
+  "stolenUsed",
+  "gaveUp",
+]);
 
 /** Players drawn nowhere on `seer`'s board: unseen Wardens without a clone in their place. */
 export function vanished(view: MatchView, seer: PlayerId | null): Set<PlayerId> {

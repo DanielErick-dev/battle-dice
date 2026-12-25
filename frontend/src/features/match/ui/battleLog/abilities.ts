@@ -28,7 +28,7 @@ export const abilitiesLines: LogLines<
       `${who(event.playerId)} usou ${ABILITY_TEXT[event.ability].name} em ${who(event.targetId)}, mas não funcionou: ${AIM_WARDS[event.ward]}`,
     ),
   levitatedOver: (event, { who, line }) =>
-    line(event.playerId, `${who(event.playerId)} flutuou por cima de uma armadilha`),
+    line(event.playerId, `${who(event.playerId)} flutuou por cima da casa ${event.tile} e não sofreu nada`),
   timeBent: (event, { who, line }) =>
     line(
       event.playerId,

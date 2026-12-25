@@ -151,7 +151,7 @@ describe("cards for teammates", () => {
   it("Shared Breath gives the teammate 3 energy and one lost turn back", () => {
     const state = withPlayer(holding("sharedBreath"), "a2", { energy: 1, skipTurns: 2, chained: 2 });
     const after = playerOf(play(state, "a1", "test:sharedBreath", { targetId: "a2" }).state, "a2");
-    expect(after).toMatchObject({ energy: 4, skipTurns: 1, chained: 2 });
+    expect(after).toMatchObject({ energy: 4, skipTurns: 1, chained: 1 });
     const free = withPlayer(holding("sharedBreath"), "a2", { skipTurns: 1, chained: 1 });
     expect(playerOf(play(free, "a1", "test:sharedBreath", { targetId: "a2" }).state, "a2")).toMatchObject({
       skipTurns: 0,

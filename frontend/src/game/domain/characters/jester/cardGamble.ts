@@ -7,7 +7,7 @@ import { throwOnPile } from "../../cards/decks";
 import type { AbilityId } from "../../abilities/ability";
 import { opponentsInReach, opponentsInSpace, sameSpace } from "../../board/reach";
 import type { DiceRoller } from "../../core/dice";
-import { conjureCard, drawCard, giveCard, handOverCards, looseCards } from "../../cards/hand";
+import { conjureCard, discardRandom, drawCard, giveCard, handOverCards, looseCards } from "../../cards/hand";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { gainEnergy, loseEnergy } from "../../core/energy";
 import { GameRuleError } from "../../core/errors";
@@ -83,8 +83,12 @@ export function playCardGamble(
   }
 
   // Bet against someone out of reach: nobody on the other side to win from, and a loss still costs a card.
-  const chosen = targets.find((opponent) => opponent.id === betOn);
-  const shielded = chosen && !reachable.some((opponent) => opponent.id === chosen.id) ? chosen : undefined;
+  // Turned by a Love Shield, the bet is against whoever it struck, the Jester's own partner included.
+  const turned = betOn !== undefined && betOn !== aimedId;
+  const chosen = turned ? playerIn(draft, betOn) : targets.find((opponent) => opponent.id === betOn);
+  const open = (player: Player) =>
+    turned ? aimWard(player) === null : reachable.some((opponent) => opponent.id === player.id);
+  const shielded = chosen && !open(chosen) ? chosen : undefined;
   if (shielded || reachable.length === 0) {
     if (!won) {
       moveEnergy(draft, playerId, playerId, null);
@@ -105,6 +109,11 @@ export function playCardGamble(
       chosen ?? pick(draft, jackpot && withEpics.length > 0 ? withEpics : holding) ?? pick(draft, reachable);
     const answered = chosen || !drawn ? drawn?.id : answerLove(draft, playerId, drawn.id, { ability: "cardGamble" });
     const victim = answered ? playerIn(draft, answered) : undefined;
+    const ward = victim && aimWard(victim);
+    if (victim && ward) {
+      draft.events.push({ type: "abilityBlocked", playerId, targetId: victim.id, ability: "cardGamble", ward });
+      return;
+    }
     const judgeId = victim && judgeAim(draft, playerId, victim.id, { ability: "cardGamble" });
     if (judgeId) {
       moveEnergy(draft, playerId, playerId, judgeId);
@@ -234,17 +243,6 @@ function conjureEpics(draft: Draft, playerId: PlayerId): void {
     };
     conjureCard(draft, playerId, card);
   }
-}
-
-function discardRandom(draft: Draft, playerId: PlayerId): void {
-  const { hand } = playerIn(draft, playerId);
-  const loose = looseCards(hand);
-  if (loose.length === 0) return;
-  const card = randomItem(loose, draft.random);
-  const rest = hand.filter((candidate) => candidate.uid !== card.uid);
-  updatePlayer(draft, playerId, (player) => ({ hand: rest, discard: throwOnPile(player.discard, [card]) }));
-  feedCondenser(draft, 1);
-  draft.events.push({ type: "cardDiscarded", playerId, card, hand: rest });
 }
 
 function pick<T>(draft: Draft, options: readonly T[]): T | undefined {

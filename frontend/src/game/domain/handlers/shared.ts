@@ -68,8 +68,14 @@ export function settle(
   tallyCommand(draft);
   feedTheVoid(draft);
   drainCondenser(draft, state.pendingRaid !== null);
+  // Stuck before rolling (a card or ability left them losing a turn): the turn is over there and then.
+  const acting = currentPlayer(state);
+  const over = endsTurn || playerIn(draft, acting.id).skipTurns > acting.skipTurns;
+  const again = endsTurn ? extraTurn : state.bonusTurn || draft.extraTurn;
+  // What a pause remembers, or a turn lost before it would be forgotten once it's answered.
+  const after = { endsTurn: over, extraTurn: over ? again : extraTurn };
   // The Alchemist's graveyard pick waits like a plunder, across any other pause.
-  const pendingRaid = draft.raid ? { ...draft.raid, endsTurn, extraTurn } : state.pendingRaid;
+  const pendingRaid = draft.raid ? { ...draft.raid, ...after } : state.pendingRaid;
   const paused = (pause: Partial<GameState>): GameTransition => ({
     state: { ...draftState(draft), ...pause, pendingRaid },
     events: draft.events,
@@ -82,24 +88,21 @@ export function settle(
     return crownWinner(draft, winner);
   }
 
-  if (draft.bluff) return paused({ pendingBluff: { ...draft.bluff, endsTurn, extraTurn } });
-  if (draft.pendingGrace) return paused({ pendingGrace: { playerId, ...draft.pendingGrace, endsTurn, extraTurn } });
-  if (draft.pendingWard) return paused({ pendingWard: { playerId, ...draft.pendingWard, endsTurn, extraTurn } });
+  if (draft.bluff) return paused({ pendingBluff: { ...draft.bluff, ...after } });
+  if (draft.pendingGrace) return paused({ pendingGrace: { playerId, ...draft.pendingGrace, ...after } });
+  if (draft.pendingWard) return paused({ pendingWard: { playerId, ...draft.pendingWard, ...after } });
 
   const [overflow, ...queued] = draft.overflow;
   if (overflow) {
-    const pendingDiscard = { playerId: overflow.playerId, drawn: overflow.card, queued, endsTurn, extraTurn };
+    const pendingDiscard = { playerId: overflow.playerId, drawn: overflow.card, queued, ...after };
     return paused({ pendingDiscard });
   }
 
   if (pendingRaid) return paused({});
 
-  // Stuck before rolling (a card or ability left them losing a turn): the turn is over there and then.
-  const acting = currentPlayer(state);
-  const stuck = playerIn(draft, acting.id).skipTurns > acting.skipTurns;
-  if (!endsTurn && !stuck) return { state: draftState(draft), events: draft.events };
+  if (!over) return { state: draftState(draft), events: draft.events };
 
-  const currentPlayerIndex = endTurn(draft, endsTurn ? extraTurn : state.bonusTurn || draft.extraTurn);
+  const currentPlayerIndex = endTurn(draft, again);
   return {
     state: {
       ...draftState(draft),

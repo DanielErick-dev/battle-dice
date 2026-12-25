@@ -45,6 +45,8 @@ export function Presentation({
   gustRef,
   onIntro,
   act = null,
+  calm = false,
+  onActEnd,
   onClips,
 }: {
   characterId: CharacterId;
@@ -55,12 +57,21 @@ export function Presentation({
   onIntro: (at: number | null) => void;
   /** A clip to play over the intro and the showcase. */
   act?: Act | null;
+  /** Between clips it just breathes, instead of its showcase or its hover. */
+  calm?: boolean;
+  /** Told once a clip asked for has played out. */
+  onActEnd?: (id: number) => void;
   /** Told which clips this figure has, and how long each one is. */
   onClips?: (lengths: ClipLengths) => void;
 }) {
   const character: CharacterDefinition = CHARACTERS[characterId];
   const showcase: CharacterClip = character.levitates || character.meditates ? "float" : "showcase";
   const introVoice = character.introVoice;
+  /** Read by timers set long before the viewer asks for calm. */
+  const resting = useRef<CharacterClip>(calm ? "idle" : showcase);
+  useEffect(() => {
+    resting.current = calm ? "idle" : showcase;
+  }, [calm, showcase]);
   const clip = useRef<CharacterClip>("intro");
   const hovering = useRef(false);
   const hover = useRef<Group>(null);
@@ -74,6 +85,8 @@ export function Presentation({
   const [smoke, setSmoke] = useState<number | null>(null);
   const descent = useRef<Group>(null);
   const age = useAge();
+  /** The entrance was cut short: down on the ground at once. */
+  const landed = useRef(false);
   // A winged descent ends in mighty wingbeats whose swing is driven from here (see seraphielEntrance).
   const entrance = character.descends === true && character.wings !== undefined;
   const stroke = useRef<number | null>(null);
@@ -96,7 +109,7 @@ export function Presentation({
     [gustRef, onIntro],
   );
   useFrame((state, delta) => {
-    const since = age(state.clock.elapsedTime);
+    const since = landed.current ? Infinity : age(state.clock.elapsedTime);
     if (character.descends && descent.current) descent.current.position.y = descentHeight(since) * FIGURE_HEIGHT;
     if (entrance) {
       stroke.current = wingStroke(since);
@@ -138,12 +151,17 @@ export function Presentation({
     if (introVoice) sounds.preloadVoice(introVoice.src);
   }, [introVoice, sounds]);
   const clipLengths = useRef<ClipLengths>({});
+  /** The clip asked for as this figure came in: the entrance itself, or the last figure's, which doesn't cut it. */
+  const [cameWith] = useState(act);
+  /** Brought in already calm, with nothing asked for: no entrance at all. */
+  const [quiet] = useState(calm && !act);
   const onClipLengths = useCallback(
     (lengths: ClipLengths) => {
       clipLengths.current = lengths;
       onClips?.(lengths);
       timers.current.forEach((timer) => window.clearTimeout(timer));
       introLine.current?.stop();
+      if (quiet) return;
       onIntro(performance.now() / 1000);
       // Without an intro, straight to the showcase (a levitating one after a beat, to rise).
       const introMs = (lengths.intro ?? 0) * 1000;
@@ -162,9 +180,10 @@ export function Presentation({
           propOut.current = lengths.showcase !== undefined;
         },
         showcase: () => {
-          clip.current = showcase;
-          hovering.current = floats;
-          if (floats) setBurst(performance.now());
+          clip.current = resting.current;
+          hovering.current = resting.current === "float";
+          if (hovering.current) setBurst(performance.now());
+          if (cameWith) onActEnd?.(cameWith.id);
         },
         meditateRise: () => (hovering.current = true),
         frostImpact: sounds.groundBreak,
@@ -192,23 +211,34 @@ export function Presentation({
         window.setTimeout(actions[cue], at),
       );
     },
-    [showcase, character, sounds, introVoice, onIntro, onClips],
+    [showcase, character, sounds, introVoice, onIntro, onClips, onActEnd, cameWith, quiet],
   );
-  // One already asked for as this figure came in was the last one's: the entrance isn't cut by it.
-  const [oldAct] = useState(act?.id);
-  useEffect(() => {
-    if (!act || act.id === oldAct || act.clip === "intro") return;
-    // Whatever was left of the intro is over: its line, its props and the walk in.
+  /** Whatever was left of the intro is over: its line, its props, the walk in and the descent. */
+  const endIntro = useCallback(() => {
     timers.current.forEach((timer) => window.clearTimeout(timer));
     introLine.current?.stop();
     walk.current = { from: 0, seconds: 1 };
+    landed.current = true;
     for (const flag of [inIntro, propOut, swordAway, tipped, pouring]) flag.current = false;
+  }, []);
+  useEffect(() => {
+    if (!act || act.id === cameWith?.id || act.clip === "intro") return;
+    endIntro();
     hovering.current = act.clip === "float";
     return playAct(clip, act.clip, clipLengths.current[act.clip], () => {
-      clip.current = showcase;
-      hovering.current = showcase === "float";
+      clip.current = resting.current;
+      hovering.current = resting.current === "float";
+      onActEnd?.(act.id);
     });
-  }, [act, oldAct, showcase]);
+  }, [act, cameWith, onActEnd, endIntro]);
+  // Asked for calm, whatever is going on settles into breathing; the entrance asked for in the viewer plays whole.
+  useEffect(() => {
+    if (!calm || act) return;
+    endIntro();
+    clip.current = "idle";
+    hovering.current = false;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only as the viewer opens, not as each clip ends
+  }, [calm, endIntro]);
   // The next character's intro must not play over this one's line, even one still loading.
   useEffect(
     () => () => {

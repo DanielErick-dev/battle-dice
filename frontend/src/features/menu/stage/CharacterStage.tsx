@@ -40,6 +40,8 @@ export function CharacterStage({
   className,
   silent = false,
   act = null,
+  calm = false,
+  onActEnd,
   onClips,
 }: {
   characterId: CharacterId;
@@ -48,6 +50,10 @@ export function CharacterStage({
   silent?: boolean;
   /** A clip to play now (see playAct); "intro" plays the whole entrance again. */
   act?: Act | null;
+  /** Between clips just breathes, instead of its showcase. */
+  calm?: boolean;
+  /** Told once a clip asked for has played out (keep it stable). */
+  onActEnd?: (id: number) => void;
   /** Told which clips the character has (keep it stable: a new one replays the entrance). */
   onClips?: (lengths: ClipLengths) => void;
 }) {
@@ -127,6 +133,8 @@ export function CharacterStage({
                 gustRef={gust}
                 onIntro={onIntro}
                 act={act}
+                calm={calm}
+                onActEnd={onActEnd}
                 onClips={onClips}
               />
             </Turntable>

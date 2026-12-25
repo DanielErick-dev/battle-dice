@@ -175,6 +175,20 @@ Uma jornada longa, gerada por um sorteio de semente fixa: **o tabuleiro é igual
 
 Os portais saltam de 8 a 20 casas para a frente. Toda casa de destino (de portal, armadilha ou avanço) é lisa.
 
+### Times: duplas e trios
+
+- De 2 a 4 duplas, ou 2 trios (até 8 jogadores). As vezes **se alternam entre os times**: A, B, A, B.
+- **Vence o time de quem chegar primeiro**: um só na chegada basta.
+- **Não há fogo amigo.** Colega não é oponente: não pode ser mirado por ataques, e os perigos que você deixa no chão (fogo, neve, fendas, selos, aparições) não pegam nele. O Bjorn também não o atropela.
+- **Exceção:** o que um **rival** desvia ou força pode acertar um colega de quem atacou: o Escudo do Amor, a dança da Encantadora e o Espasmo do Escriba.
+- **Desistir** só encerra a partida quando não sobra nenhum colega jogando; aí vence o time do rival mais bem colocado.
+- A Alquimista não pega cartas do cemitério de um colega, e o Zarek não absorve o feitiço dele.
+- No ranking online, partidas em que as contas estão todas no mesmo time (contra bots) são treino e não contam.
+
+Só em partidas de time, 3 cartas a mais entram no baralho comum: **Empurrão Amigo** (um aliado avança 3 casas e a casa onde ele para tem efeito; vez extra se perde), **Fôlego Compartilhado** (+3 de energia e uma vez perdida de volta para um aliado) e **Grito de Guerra** (+3 na próxima rolagem de todo o time).
+
+> no código: `core/teams.ts`, `cards/allies.ts`; no servidor, `modules/rooms/teams.py`
+
 ### Reinos: céu e inferno
 
 Um portal de reino não te teleporta direto. Ele abre um **corredor de 18 casas** fora do caminho principal:
@@ -276,7 +290,7 @@ Para quem quer o detalhe exato, nesta ordem:
 |---|---|---|---|
 | **Passo do Vento** | Comum | 1 | Avance **3** casas. A casa onde parar tem efeito. Sob o tempo invertido do Cronos, você recua 3 casas. |
 | **Erva Curativa** | Comum | 1 | **+6** de energia e cancela todas as vezes perdidas (inclusive neve e correntes). Também apaga o fogo do Akane em quem a joga. |
-| **Amuleto da Sorte** | Comum | 1 | Bônus: **+4** na próxima rolagem. |
+| **Amuleto da Sorte** | Comum | 2 | Bônus: **+4** na próxima rolagem. |
 | **Escudo Arcano** | Incomum | 2 | A próxima armadilha (escondida ou do inferno também) não tem efeito. Não bloqueia maldições. |
 | **Pergaminho Antigo** | Incomum | 2 | Compre **2** cartas. |
 | **Olho do Oráculo** | Incomum | 2 | Lançamento: role 2 dados e fique com o maior. |
@@ -367,7 +381,7 @@ Só as cartas dessa tabela fundem. O baralho tem 3 cópias de Passo do Vento, Er
 
 Detalhes:
 - **Armadura Espectral, Égide, Susanoo, Indomável e Convergência** são as proteções "contra os outros". No jogo, quem está sob uma delas é chamado de **protegido**.
-- A **Bruxa Carmesim** (passiva) também ignora a neve, o gelo e o fogo negro dos outros, mesmo sem levitar.
+- A **Bruxa Carmesim** (passiva) também ignora a neve, o gelo e o fogo negro dos outros, mesmo sem levitar, e a tela avisa "FLUTUANDO!". A exceção é a carta **Pista Escorregadia** mirada nela: essa a joga na neve e prende.
 - Uma armadura que barra um selo ou uma aparição **não os destrói**: eles continuam lá, esperando outra pessoa.
 
 ### A regra do BLOQUEADO
@@ -663,7 +677,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 - **Tinta de Autoflagelo** (incomum, 1): recua 2 casas, +2 gotas e +1 de carga.
 - **Selos de Sangue e Cinza** (rara, 2): 2 selos iguais em casas lisas ao acaso até 12 casas à frente ou atrás. Carne: quem parar volta 5 casas e tem 1 carta envenenada. Cinza: blefe; quem parar (ou a água do Auric que o lavar) dá ao Escriba +2 gotas e +1 de energia.
 - **Cláusula Adulterada** (épica, 3): num oponente sob profecia, +2 cláusulas secretas (até 4) e as cartas na mão do Escriba custam 1 a menos; sem profecia, escreve uma de 2 cláusulas na hora, sem gastar tinta. Não passa por proteções (só escreve).
-- **Espasmo da Mão Maldita** (épica, 3): o oponente joga na hora 1 carta aleatória da mão, de graça, contra um oponente dele ao acaso. Envenenada, vira contra ele; um pergaminho é rasgado de graça; o que não puder funcionar só é descartado. Conta como carta jogada.
+- **Espasmo da Mão Maldita** (épica, 3): o oponente joga na hora 1 carta aleatória da mão, de graça, contra um oponente dele ao acaso. Envenenada, vira contra ele; um pergaminho é rasgado de graça; o que não puder funcionar só é descartado, e o que a carta perguntaria (elemento, bênçãos, cor) sai ao acaso. Conta como carta jogada. Tudo é da vítima: a bênção da casa em que ela cair fica com ela; uma vez extra se perde, porque não é a vez dela.
 - **Juízo Final do Grimório Vivo** (triunfo, 5): 2 cartas de cada oponente envenenam; por carta envenenada ou pergaminho nas mãos deles, +1 de energia e +2 casas (até 8); as gotas enchem (sem gastar) e uma profecia de 3 cláusulas cai no oponente mais à frente.
 
 > no código: `characters/scribe/` (`prophecy.ts`, `contract.ts`, `seals.ts`, `cards.ts`)

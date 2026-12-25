@@ -2,6 +2,7 @@ import { isRival } from "../core/teams";
 import { CARD_CATALOG, instanceCost, type CardId } from "./catalog";
 import { cardsPerTurn } from "../abilities/basic";
 import { GameRuleError } from "../core/errors";
+import { alchemyAimBlocker } from "../characters/alchemist/cards";
 import { aimWard } from "../core/playerStatus";
 import { judgeAim } from "../characters/themis/verdict";
 import { answerLove } from "../characters/enchantress/charm";
@@ -19,7 +20,14 @@ import { poisonBacklash } from "../characters/scribe/contract";
 import type { CardInstance, PlayerId } from "../core/state";
 
 /** Turned back by Themis's Silent Verdict, these do nothing to whoever aimed them. */
-const VERDICT_UNDOES: readonly CardId[] = ["fateSwap", "riftCall", "forcedTailwind", "scarletMirage", "slipperyTrack"];
+const VERDICT_UNDOES: readonly CardId[] = [
+  "fateSwap",
+  "riftCall",
+  "forcedTailwind",
+  "scarletMirage",
+  "slipperyTrack",
+  "enchantedKiss",
+];
 
 /** Movement cards resolve the tile they end on, like a roll would. */
 export function playCard(
@@ -41,6 +49,9 @@ export function playCard(
   const definition = CARD_CATALOG[card.cardId];
   const aims = definition.targetsOpponent || definition.targetsAlly;
   const targetId = aims ? validTarget(draft, playerId, card.cardId, choice.targetId) : null;
+  // Judged on the target picked, before it's paid for: whatever turns it aside later only makes it fizzle.
+  const misaimed = targetId !== null && alchemyAimBlocker(draft.state, player, playerIn(draft, targetId), card.cardId);
+  if (misaimed) throw new GameRuleError(misaimed);
   const value = definition.needsValue ? validValue(choice.value) : null;
   const colour = definition.picksColour ? validColour(choice.colour) : null;
   const portal = card.cardId === "mysticGate" ? nextPortalAhead(draft.state, player.position, player.realmEntry) : null;

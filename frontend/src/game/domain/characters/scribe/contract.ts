@@ -52,11 +52,11 @@ export function signContract(draft: Draft, playerId: PlayerId, targetId: PlayerI
   if (!aim || aim.turned) return;
   const scrolls = [scroll(draft, playerId, true), scroll(draft, playerId, false)];
   // A contract already in hand is replaced, not doubled.
-  updatePlayer(draft, target.id, (player) => ({
+  updatePlayer(draft, aim.at, (player) => ({
     hand: [...player.hand.filter((card) => card.scroll?.owner !== playerId), ...scrolls],
   }));
-  shuffleHand(draft, target.id);
-  draft.events.push({ type: "contractSigned", playerId, targetId: target.id });
+  shuffleHand(draft, aim.at);
+  draft.events.push({ type: "contractSigned", playerId, targetId: aim.at });
 }
 
 /** Their turn starting with someone's scrolls in hand: one more card poisoned per contract. */

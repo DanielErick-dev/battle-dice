@@ -37,4 +37,20 @@ describe("useLoad", () => {
     await pass(1000);
     expect(load).toHaveBeenCalledTimes(2);
   });
+
+  it("ignores an answer overtaken by a later one", async () => {
+    const answers: ((value: string) => void)[] = [];
+    const { result } = renderHook(() => useLoad(stable(answers)));
+    void act(() => void result.current.reload());
+    await act(async () => answers[1]?.("new"));
+    await act(async () => answers[0]?.("old"));
+    expect(result.current.data).toBe("new");
+  });
 });
+
+const loads = new Map<unknown, () => Promise<string>>();
+/** The same loader on every render, handing its answers over to be settled in any order. */
+function stable(answers: ((value: string) => void)[]): () => Promise<string> {
+  if (!loads.has(answers)) loads.set(answers, () => new Promise((resolve) => answers.push(resolve)));
+  return loads.get(answers)!;
+}

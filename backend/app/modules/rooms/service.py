@@ -16,6 +16,8 @@ from app.modules.rooms.schemas import BotPatch, JoinIn, RoomIn, RoomListing, Roo
 MIN_PLAYERS = 2
 # How stale a "seen" mark may get before a poll writes a new one.
 SEEN_EVERY = timedelta(seconds=10)
+# A gesture asked for sooner than this after the last one is dropped.
+EMOTE_EVERY = timedelta(seconds=1)
 
 
 class RoomService(RoomBase):
@@ -134,7 +136,7 @@ class RoomService(RoomBase):
         await self._change(room, seat, data)
         if data.ready is not None:
             seat.ready = data.ready
-        if data.emote is not None:
+        if data.emote is not None and (seat.emote_at is None or now() - seat.emote_at > EMOTE_EVERY):
             seat.emote, seat.emote_at = data.emote, now()
         # The last one to say "ready" starts the match for everyone.
         if data.ready and self._waiting_on_nobody(room, user.id):

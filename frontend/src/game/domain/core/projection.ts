@@ -56,6 +56,7 @@ function projectPlayer(state: GameState, player: Player, viewerId: ViewerId): Pl
     hand: (own || spiesOn(viewer, player) ? player.hand : hideCards(player.hand)).map(veilCard),
     // Not even the owner knows the order of their own deck.
     deck: hideCards(player.deck),
+    discard: own ? player.discard : player.discard.map(hideSecret),
     abilityCharge: !own && player.ability === "silentVerdict" ? 0 : player.abilityCharge,
     // The Love Shield lies face down: only she knows it's there.
     enchantress: own ? player.enchantress : NO_ENCHANTRESS,
@@ -66,6 +67,11 @@ function projectPlayer(state: GameState, player: Player, viewerId: ViewerId): Pl
         ? { ...player.prophecy, clauses: player.prophecy.clauses.map(() => HIDDEN) }
         : player.prophecy,
   };
+}
+
+/** A secret card someone else played lies face down on their pile too, keeping its uid (the graveyard lists it). */
+function hideSecret(card: CardInstance): CardInstance {
+  return CARD_CATALOG[card.cardId].secret ? { ...hiddenCard(0), uid: card.uid } : dropBluffs(card);
 }
 
 function projectPendingDiscard(pending: PendingDiscard, viewerId: ViewerId): PendingDiscard {
@@ -153,6 +159,12 @@ function projectEvent(event: GameEvent, viewerId: ViewerId): GameEvent[] {
       return [
         CARD_CATALOG[event.card.cardId].secret && event.playerId !== viewerId
           ? { ...event, card: hiddenCard(0), targetId: null }
+          : event,
+      ];
+    case "cardBlocked":
+      return [
+        CARD_CATALOG[event.cardId].secret && event.playerId !== viewerId
+          ? { ...event, cardId: hiddenCard(0).cardId }
           : event,
       ];
     case "breezeArmed":

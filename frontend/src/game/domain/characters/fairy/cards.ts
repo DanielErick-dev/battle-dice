@@ -85,7 +85,7 @@ export function slipperyTrack(draft: Draft, playerId: PlayerId, targetId: Player
   if (tile === null) return;
   draft.events.push({ type: "cardTeleported", playerId: targetId, from: target.position, to: tile });
   updatePlayer(draft, targetId, () => ({ position: tile, realmEntry: null }));
-  stirEnchantment(draft, targetId, tile);
+  stirEnchantment(draft, targetId, tile, true);
 }
 
 /** Crystal Wings: her first snow ahead within WINGS_REACH; null when there's none. */

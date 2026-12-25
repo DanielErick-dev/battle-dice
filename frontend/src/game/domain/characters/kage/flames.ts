@@ -64,7 +64,7 @@ export function kindle(draft: Draft, owner: PlayerId, tiles: readonly TileId[]):
 }
 
 export function raiseArmour(draft: Draft, playerId: PlayerId): void {
-  updatePlayer(draft, playerId, () => ({ spectralArmour: ARMOUR_TURNS }));
+  updatePlayer(draft, playerId, ({ spectralArmour }) => ({ spectralArmour: Math.max(spectralArmour, ARMOUR_TURNS) }));
   draft.events.push({ type: "armourRaised", playerId, turns: ARMOUR_TURNS });
 }
 
@@ -73,7 +73,11 @@ export function scorch(draft: Draft, playerId: PlayerId, tile: TileId): void {
   const flame = draft.blackFlames.find(
     (candidate) => candidate.tile === tile && isRival(draft.players, playerId, candidate.owner),
   );
-  if (!flame || groundSpellsSpare(playerIn(draft, playerId))) return;
+  if (!flame) return;
+  if (groundSpellsSpare(playerIn(draft, playerId))) {
+    draft.events.push({ type: "levitatedOver", playerId, tile });
+    return;
+  }
   // Black fire is Kage Rubra's own element: even in Zarek's hands it never burns her.
   if (playerIn(draft, playerId).ability === "ocularAwakening") return;
   // Fire gets inside a Susanoo: it's the one armour it burns through.

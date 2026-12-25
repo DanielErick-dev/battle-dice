@@ -39,7 +39,7 @@ export function CampFigure({ characterId, spot, color, ready, emote, emoteAt }: 
   // A gesture made before this figure came in isn't news.
   const seen = useRef(emoteAt);
   useEffect(() => {
-    if (!emote || emoteAt === seen.current) return;
+    if (!emote || !emoteAt || (seen.current !== null && Date.parse(emoteAt) <= Date.parse(seen.current))) return;
     seen.current = emoteAt;
     return playAct(clip, emote, lengths.current[emote], () => (clip.current = "idle"), true);
   }, [emote, emoteAt]);

@@ -1,6 +1,10 @@
+import { CARD_CATALOG, type CardId } from "@/game/domain/cards/catalog";
 import { cardText } from "../cards/cardText";
 import { AIM_WARDS } from "./abilities";
 import { plural, type LogLines } from "./lines";
+
+/** Someone else's secret card comes face down from the server (see projection.ts). */
+const nameOf = (cardId: CardId) => (cardId in CARD_CATALOG ? cardText(cardId).name : "uma carta secreta");
 
 /** Cards played, turned away or changed. */
 export const cardsLines: LogLines<
@@ -20,7 +24,7 @@ export const cardsLines: LogLines<
   cardBlocked: (event, { who, line }) =>
     line(
       event.playerId,
-      `${who(event.playerId)} jogou ${cardText(event.cardId).name} em ${who(event.targetId)}, mas não funcionou: ${AIM_WARDS[event.ward]}`,
+      `${who(event.playerId)} jogou ${nameOf(event.cardId)} em ${who(event.targetId)}, mas não funcionou: ${AIM_WARDS[event.ward]}`,
     ),
   cardDiscarded: (event, { who, line }) =>
     line(event.playerId, `${who(event.playerId)} descartou ${cardText(event.card.cardId, event.card.fused).name}`),

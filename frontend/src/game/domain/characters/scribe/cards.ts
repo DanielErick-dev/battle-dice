@@ -10,14 +10,20 @@ import { harmTableOf } from "../../cards/exclusive";
 import { gainEnergy } from "../../core/energy";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { pushPath } from "../../board/paths";
-import { randomItem } from "../../core/random";
+import { randomItem, shuffle } from "../../core/random";
 import { DICE_SIDES, type DiceRoller } from "../../core/dice";
 import { mainTileOf } from "../../board/board";
-import { advance } from "../themis/cards";
+import { TIMED_BLESSINGS } from "../../board/blessings";
+import { alchemyAimBlocker } from "../alchemist/cards";
+import { JUDGMENT_PICKS } from "../seraphiel/cards";
+import { exchangeSource } from "../tenzai/cards";
+import { ELEMENTS } from "../tenzai/types";
+import { advance, moveOther } from "../themis/cards";
 import { answerLove } from "../enchantress/charm";
 import { breakScroll, poisonCards } from "./contract";
 import {
   addInk,
+  CLAUSES,
   inkFromCard,
   INK_MAX,
   PROPHECY_CLAUSES,
@@ -100,7 +106,10 @@ export function handSpasm(draft: Draft, playerId: PlayerId, targetId: PlayerId, 
     breakScroll(draft, targetId, card.uid, true);
     return;
   }
+  // A card given back by the forced one (the Coin Flip's heads) isn't the Scribe's to play.
+  const { freeCard } = draft;
   forcePlay(draft, targetId, card, rollDie);
+  draft.freeCard = freeCard;
 }
 
 /** `card` leaves the hand as if played (counted for the ink and prophecies), and goes off if it can. */
@@ -112,7 +121,10 @@ function forcePlay(draft: Draft, playerId: PlayerId, card: CardInstance, rollDie
   }));
   const player = playerIn(draft, playerId);
   const definition = CARD_CATALOG[card.cardId];
-  const targets = cardTargets(harmTableOf(draft), draft.players, playerId, card.cardId);
+  const table = harmTableOf(draft);
+  const targets = cardTargets(table, draft.players, playerId, card.cardId).filter(
+    (candidate) => alchemyAimBlocker(table, player, candidate, card.cardId) === null,
+  );
   const aims = definition.targetsOpponent || definition.targetsAlly;
   const target = aims ? (targets.length > 0 ? randomItem(targets, draft.random) : null) : null;
   draft.events.push({ type: "cardPlayed", playerId, card, targetId: target?.id ?? null, value: null });
@@ -120,15 +132,25 @@ function forcePlay(draft: Draft, playerId: PlayerId, card: CardInstance, rollDie
   tallyCard(draft, playerId);
   // Judged as if still in hand and paid for; what can't go off is only thrown away, though poison still bites.
   const free = { ...player, hand: [...player.hand, card], energy: Number.MAX_SAFE_INTEGER };
-  const stuck =
-    (definition.sacrifices ?? 0) > 0 ||
-    cardBlocker(harmTableOf(draft), free, card.cardId) !== null ||
-    (aims && !target);
+  const stuck = (definition.sacrifices ?? 0) > 0 || cardBlocker(table, free, card.cardId) !== null || (aims && !target);
   if (stuck && !card.poisoned) return;
   const value = definition.needsValue ? 1 + Math.floor(draft.random() * DICE_SIDES) : null;
-  const portal =
-    card.cardId === "mysticGate" ? nextPortalAhead(harmTableOf(draft), player.position, player.realmEntry) : null;
-  deliverCard(draft, playerId, card, { targetId: target?.id ?? null, value, portal, rollDie });
+  const portal = card.cardId === "mysticGate" ? nextPortalAhead(table, player.position, player.realmEntry) : null;
+  const context = { targetId: target?.id ?? null, value, portal, rollDie, ...choicesAtRandom(draft, playerId, card) };
+  moveOther(draft, playerId, () => deliverCard(draft, playerId, card, context));
+}
+
+/** What the card would have asked its player, left to chance. */
+function choicesAtRandom(draft: Draft, playerId: PlayerId, { cardId }: CardInstance) {
+  const { picksColour, clauses } = CARD_CATALOG[cardId];
+  const elements = ELEMENTS.filter((element) => exchangeSource(draft.elementals, playerId, element) !== null);
+  return {
+    element: cardId === "elementalExchange" && elements.length > 0 ? randomItem(elements, draft.random) : null,
+    clauses: clauses ? shuffle(CLAUSES, draft.random).slice(0, clauses) : undefined,
+    blessings:
+      cardId === "seraphJudgment" ? shuffle(TIMED_BLESSINGS, draft.random).slice(0, JUDGMENT_PICKS) : undefined,
+    colour: picksColour ? randomItem(["red", "black"] as const, draft.random) : null,
+  };
 }
 
 /** Final Judgment of the Living Grimoire: poison, a walk on it, full ink and a prophecy on the leader. */

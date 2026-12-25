@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { abilityCycle } from "../../abilities/charge";
+import { cardCost } from "../../cards/catalog";
 import { ARCANE_BLAST_PUSH } from "../../cards/effects";
 import { projectEvents, projectState } from "../../core/projection";
 import type { BoardDefinition } from "../../board/board";
@@ -345,7 +346,7 @@ describe("her cards", () => {
 
   it("the Borrowed Heart takes energy from the richest charmed one and isn't the turn's card", () => {
     const start = withPlayers(holding(trio(), "luckyCharm", "borrowedHeart"), {
-      her: { energy: 1 },
+      her: { energy: cardCost("luckyCharm") },
       rival: { energy: 6, ...charmedFor(2) },
       third: { energy: 2, ...charmedFor(2) },
     });
