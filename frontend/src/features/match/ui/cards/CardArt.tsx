@@ -174,7 +174,6 @@ const CARD_IMAGES: Partial<Record<CardId, string>> = {
   abyssRift: "/cards/abyssRift.webp",
   ashAura: "/cards/ashAura.webp",
   apocalypseFall: "/cards/apocalypseFall.webp",
-  // Until these files arrive, the procedural art shows (see cardImage).
   enchantedKiss: "/cards/enchantedKiss.webp",
   forcedWaltz: "/cards/forcedWaltz.webp",
   borrowedHeart: "/cards/borrowedHeart.webp",
