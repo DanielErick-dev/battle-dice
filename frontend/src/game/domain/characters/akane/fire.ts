@@ -81,7 +81,7 @@ export function lightScarlet(
 
 /**
  * On fire for BURN_ROUNDS of their own turns (one more if it's their turn now, as it ends at once). Akane's own element
- * never burns him; fire on the ground spares the floating Witch and anyone untouchable.
+ * never burns him; fire on the ground spares whoever is levitating and anyone untouchable.
  */
 export function setAblaze(draft: Draft, playerId: PlayerId, by: PlayerId, { tile }: { tile?: TileId } = {}): void {
   const victim = playerIn(draft, playerId);

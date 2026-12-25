@@ -401,7 +401,7 @@ Só as cartas dessa tabela fundem. O baralho tem 3 cópias de Passo do Vento, Er
 
 Detalhes:
 - **Armadura Espectral, Égide, Susanoo, Indomável e Convergência** são as proteções "contra os outros". No jogo, quem está sob uma delas é chamado de **protegido**.
-- A **Bruxa Carmesim** (passiva) também ignora a neve, o gelo e o fogo negro dos outros, mesmo sem levitar, e a tela avisa "FLUTUANDO!". A exceção é a carta **Pista Escorregadia** mirada nela: essa a joga na neve e prende.
+- A **Bruxa Carmesim** só ignora a neve, o gelo, o fogo e a água dos outros **enquanto está levitando**. Fora disso ela sofre como todo mundo. Mesmo levitando, a carta **Pista Escorregadia** mirada nela a joga na neve e prende.
 - Uma armadura que barra um selo ou uma aparição **não os destrói**: eles continuam lá, esperando outra pessoa.
 
 ### A regra do BLOQUEADO
@@ -524,10 +524,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 - Uma armadilha escondida sob você nem se revela nem muda de lugar.
 - O Escudo Arcano continua guardado.
 - A levitação **não** impede o que acontece no caminho nem o que é mirado: aparições atacam, o Bjorn atropela, cartas e empurrões funcionam, e o Susanoo da Kage te joga para trás.
-
-**Passiva: pés que não tocam o chão**
-- Os feitiços de chão dos outros nunca te atingem, mesmo sem levitar: a **neve** e o **gelo do Inverno Eterno** da Fada, e o **fogo negro** da Kage Rubra.
-- Parando numa casa dessas, nada acontece com você (nem o efeito original da casa).
+- Acabada a levitação, os feitiços de chão dos outros (neve, gelo, fogo e água) voltam a te atingir normalmente.
 
 > no código: `abilities/basic.ts` (`levitate`), `board/landing.ts`, `core/playerStatus.ts` (`groundSpellsSpare`)
 
@@ -766,7 +763,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 - Passar pelo fogo não queima: só parar.
 - **Fogo vence neve:** acender sobre a neve da Fada derrete a neve para sempre, e a Fada não consegue nevar sobre o fogo.
 - **Inverno vence fogo:** o gelo do Inverno Eterno apaga o fogo negro onde chega, e não dá para acender fogo no gelo.
-- O fogo negro dos outros e a **armadilha escondida** atravessam o Susanoo. A Armadura comum, o Indomável e a Bruxa Carmesim ignoram o fogo.
+- O fogo negro dos outros e a **armadilha escondida** atravessam o Susanoo. A Armadura comum, o Indomável e a Bruxa Carmesim levitando ignoram o fogo.
 - A água do Auric apaga o fogo.
 
 **Cartas exclusivas**
@@ -803,7 +800,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 - Casa de portal coberta de neve (da fada ou roubada pelo Zarek) não é portal enquanto durar: o Portal Místico passa direto para o próximo.
 - A neve que o Zarek tomou fica **roxa** no tabuleiro, para não confundir com a da fada.
 - Passar por cima da neve não conta: só parar.
-- Protegidos e a Bruxa não ficam presos na neve.
+- Protegidos e a Bruxa levitando não ficam presos na neve.
 - Sozinha, toda neve é sua.
 - A **Erva Curativa** (e a Aurora Divina) solta quem está preso.
 - O fogo negro derrete a neve. A **água do Auric** também lava a neve, e aí a armadilha que estava debaixo **volta a funcionar** (uma escondida encantada, não: ela já tinha sumido). O gelo do Inverno não é lavado.
@@ -813,7 +810,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 - **Pista Escorregadia** (rara, 2): mira um oponente a até 4 casas (à frente ou atrás) de uma neve ou gelo dela. Ele escorrega para cima e para ali, preso como em qualquer neve dela (2 rodadas, +1 de carga para ela). Proteções contra cartas miradas barram; o Veredito da Têmis só desfaz a carta.
 - **Voo das Asas de Cristal** (épica, 3): ela voa até a primeira neve ou gelo dela nas próximas 10 casas e pousa ali, como se tivesse parado com o dado: avança +5, em cadeia, e ganha +1 de carga. Só pode ser jogada se houver neve ou gelo dela nesse alcance.
 - **Colheita Glacial** (épica, 3): de cada oponente preso na neve ou no gelo, rouba 1 carta aleatória; de quem está sem cartas, drena 2 de energia para ela. Protegidos ficam de fora. Só pode ser jogada com alguém preso.
-- **Zero Absoluto** (triunfo, 5): todos os oponentes ficam presos onde estão por 2 rodadas, com o dreno da neve. A Armadura protege, e a Bruxa Carmesim flutua por cima. Depois:
+- **Zero Absoluto** (triunfo, 5): todos os oponentes ficam presos onde estão por 2 rodadas, com o dreno da neve. A Armadura protege, e a Bruxa Carmesim levitando flutua por cima. Depois:
   - **com o Inverno Eterno ativo**, o gelo avança +16 casas a partir da última casa que o inverno já congelou (não de onde ela está);
   - **sem o Inverno**, as 6 armadilhas mais próximas dela e 1 casa comum ao acaso viram neve encantada para sempre.
 

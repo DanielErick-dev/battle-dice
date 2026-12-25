@@ -378,7 +378,7 @@ Todos são jogáveis. Cada um tem: uma **cor** (anel no chão, HUD, menus, cor d
 
 - **Estilo:** bruxa de vermelho que flutua com um cajado; personagem padrão do jogo e a primeira a ser feita.
 - **Habilidade, Levitação Carmesim (carga 5):** flutua por 2 vezes suas. **Nenhuma casa onde ela para tem efeito** (as ruins e também as boas: portais, bênçãos, cartas). Uma armadilha escondida embaixo dela nem se revela.
-- **Passiva, pés que não tocam o chão:** a neve e o gelo da Fada e o fogo negro da Kage nunca a atingem.
+- Fora dessas 2 vezes, a neve, o gelo, o fogo e a água dos outros a atingem normalmente.
 - **Animações:** clipe `float` (levitação), que também é a pose dela no menu. Em jogo: subida lenta com sigilo de runas, coluna e espiral, cajado flutuando junto da palma. Escudo vermelho.
 - **Cenário:** Clareira da Bruxa (floresta escura, raízes retorcidas, cogumelos vermelhos, anel de pedras, **caldeirão** borbulhando sobre o fogo). **Trono:** trono carmesim.
 
@@ -552,7 +552,7 @@ O autor pediu que os poderes "sigam uma lógica". Hoje:
 - **Inverno vence fogo negro:** o gelo apaga o fogo negro onde chega, e a Kage não acende fogo no gelo.
 - **Água vence fogo:** a Maré do Auric apaga o fogo escarlate e tira o "pegando fogo" de quem estiver ali.
 - **A Maré do Auric lava tudo** o que foi lançado (fogo, neve, aparições, selos, flechas, marcas do Vazio), de qualquer dono, mas não o gelo do Inverno.
-- **A Bruxa** não toca o chão: neve, gelo e fogo dos outros não a pegam.
+- **A Bruxa levitando** não toca o chão: neve, gelo, fogo e água dos outros não a pegam.
 - **O Susanoo** barra quase tudo, mas a armadilha escondida e o fogo negro de outro "atacam por dentro".
 - **O Indomável do Bjorn** barra tudo e ainda desfaz o tempo invertido do Cronos.
 - **O Guardião** perde as aparições se alguém passar por ele.

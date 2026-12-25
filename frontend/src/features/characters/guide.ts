@@ -36,7 +36,7 @@ export const CHARACTER_GUIDES: Readonly<Record<CharacterId, CharacterGuide>> = {
     style: "Flutua por cima do tabuleiro: armadilhas, maldições e neve não a tocam enquanto levita.",
     tips: [
       "Ative a Levitação antes de trechos cheios de armadilhas.",
-      "Mesmo sem levitar, a neve, o gelo e o fogo negro dos outros não a prendem.",
+      "A proteção só vale enquanto ela flutua: depois, neve, gelo, fogo e água a atingem como a qualquer um.",
       "Cuidado: flutuando você também ignora bênçãos e portais bons.",
     ],
   },

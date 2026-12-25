@@ -28,7 +28,7 @@ function snowOwner(draft: Draft, tile: TileId): PlayerId | null {
 
 /**
  * True on snow or ice, so nothing else on it happens; the owner is carried, an opponent snowed in. `thrown` into it by
- * a card aimed at them, not even the Witch floats over it.
+ * a card aimed at them, not even someone levitating floats over it.
  */
 export function stirEnchantment(draft: Draft, playerId: PlayerId, tile: TileId, thrown = false): boolean {
   const owner = snowOwner(draft, tile);

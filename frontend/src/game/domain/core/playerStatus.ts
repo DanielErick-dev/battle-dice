@@ -1,8 +1,8 @@
 import type { Player } from "./state";
 
-/** The Crimson Witch's feet never meet the floor: others' frost and black fire spare her. */
+/** Off the floor only while Levitation lasts: others' frost, fire and water spare them. */
 export function groundSpellsSpare(player: Player): boolean {
-  return player.ability === "levitation";
+  return player.levitating > 0;
 }
 
 /** A view matter (shown on a chair, not standing in snow or chains), carried on the events. */

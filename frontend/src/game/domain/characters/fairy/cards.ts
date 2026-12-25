@@ -138,7 +138,7 @@ export function absoluteZero(draft: Draft, playerId: PlayerId): void {
       draft.events.push({ type: "armourHeld", playerId: victim.id, tile: victim.position });
       continue;
     }
-    // The Crimson Witch floats over the frost.
+    // Whoever is levitating floats over the frost.
     if (groundSpellsSpare(victim)) continue;
     updatePlayer(draft, victim.id, (player) => ({
       skipTurns: player.skipTurns + ZERO_FREEZE,

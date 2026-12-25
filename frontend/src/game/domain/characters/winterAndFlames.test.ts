@@ -175,12 +175,17 @@ describe("Ocular Awakening", () => {
     expect(activate(kunoichi(), { power: "flames", flameTiles: [20] }).state.blackFlames).toHaveLength(1);
   });
 
-  it("the Crimson Witch stands in black fire and on the fairy's frost unharmed", () => {
-    const witch = (state: GameState) => withPlayer(state, "rival", { ability: "levitation", energy: 5 });
+  it("the Crimson Witch stands in black fire and on the fairy's frost unharmed only while levitating", () => {
+    const witch = (state: GameState, levitating = 2) =>
+      withPlayer(state, "rival", { ability: "levitation", energy: 5, levitating });
     const lit = activate(kunoichi(), { power: "flames", flameTiles: [24] }).state;
     expect(playerOf(rivalRolls(witch(lit), 22, 2).state, "rival")).toMatchObject({ energy: 5, position: 24 });
     const bloomed = activate(ready(withPlayer(duel("fairyBloom"), "hero", { position: 10 }))).state;
     expect(playerOf(rivalRolls(witch(bloomed), 9, 3).state, "rival")).toMatchObject({ energy: 5, position: 12 });
+
+    expect(hasEvent(rivalRolls(witch(lit, 0), 22, 2).events, "levitatedOver")).toBe(false);
+    expect(playerOf(rivalRolls(witch(lit, 0), 22, 2).state, "rival").energy).toBeLessThan(5);
+    expect(playerOf(rivalRolls(witch(bloomed, 0), 9, 3).state, "rival").snowbound).not.toBeNull();
   });
 
   it(`a fire goes out after scorching ${FLAME_HITS} times`, () => {

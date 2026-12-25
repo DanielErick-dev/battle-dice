@@ -13,9 +13,9 @@ const hero = (patch: Partial<Player> = {}, ability: AbilityId | null = "doubleCa
 const converged = (): Player => ({ ...base(), tenzai: { ...base().tenzai, converged: 1 } });
 
 describe("groundSpellsSpare", () => {
-  it("spares only the Crimson Witch, levitating or not", () => {
-    expect(groundSpellsSpare(hero({ levitating: 0 }, "levitation"))).toBe(true);
-    expect(groundSpellsSpare(hero())).toBe(false);
+  it("spares whoever is levitating, and the Crimson Witch only then", () => {
+    expect(groundSpellsSpare(hero({ levitating: 2 }, "levitation"))).toBe(true);
+    expect(groundSpellsSpare(hero({ levitating: 0 }, "levitation"))).toBe(false);
   });
 });
 

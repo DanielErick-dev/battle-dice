@@ -159,15 +159,17 @@ describe("snow and the Crimson Witch", () => {
     enchantedTiles: [{ tile: 22, owner: "fairy" }],
   });
 
-  it("she floats over it, and the table is told", () => {
-    const start = { ...table(), currentPlayerIndex: 1 };
-    const { state, events } = roll(start, "witch", 2);
-    expect(playerOf(state, "witch")).toMatchObject({ position: 22, skipTurns: 0 });
-    expect(eventsOfType(events, "levitatedOver")).toEqual([{ type: "levitatedOver", playerId: "witch", tile: 22 }]);
+  const landing = (levitating: number) =>
+    roll({ ...withPlayers(table(), { witch: { position: 20, levitating } }), currentPlayerIndex: 1 }, "witch", 2).state;
+
+  it("she floats over it only while levitating", () => {
+    expect(playerOf(landing(1), "witch")).toMatchObject({ position: 22, skipTurns: 0, snowbound: null });
+    expect(playerOf(landing(0), "witch")).toMatchObject({ position: 22, snowbound: { owner: "fairy" } });
   });
 
-  it("but the Slippery Track throws her into it and she freezes", () => {
-    const { state } = play(table(), "fairy", "slide", { targetId: "witch" });
+  it("but the Slippery Track throws her into it and she freezes, even levitating", () => {
+    const floating = withPlayers(table(), { witch: { position: 20, levitating: 2 } });
+    const { state } = play(floating, "fairy", "slide", { targetId: "witch" });
     expect(playerOf(state, "witch")).toMatchObject({ position: 22, snowbound: { owner: "fairy" } });
   });
 });
