@@ -35,6 +35,16 @@ npm run dev -- -p 3001
 
 **Celular na mesma rede:** abra o jogo pelo IP do computador (ex.: `http://192.168.3.6:3001`). O firewall do Windows precisa liberar as portas 3001 e 8000.
 
+### Jogar com alguém de fora da sua rede
+
+`sh frontend/scripts/share.sh` faz o build, serve o jogo e imprime um link público temporário (`https://….trycloudflare.com`) que leva a página e o servidor. Vale enquanto o comando estiver rodando, e muda a cada vez. Precisa de:
+
+- `docker compose up -d` no ar;
+- `cloudflared` instalado (binário único, sem conta: github.com/cloudflare/cloudflared/releases);
+- `BATTLE_DICE_JWT_SECRET=<32+ caracteres aleatórios>` no `.env` da raiz (fora do git), porque o segredo padrão está no repositório.
+
+Não rode `npm run build` com o link no ar: ele usa a mesma pasta `.next`.
+
 ## Verificações
 
 ```bash

@@ -28,7 +28,8 @@ describe("OnlineScreen", () => {
     preferences.players.set("archer,witch");
     server.on("POST /rooms", ROOM);
     const { user } = show(<OnlineScreen />);
-    await user.click(screen.getByRole("switch", { name: /Sala pública/ }));
+    await user.click(screen.getByRole("switch", { name: /Sala privada/ }));
+    expect(screen.getByRole("switch", { name: /Sala pública/ })).toBeDefined();
     await user.click(screen.getByRole("button", { name: "Criar sala" }));
     expect(server.sentTo("POST /rooms")).toEqual([
       {

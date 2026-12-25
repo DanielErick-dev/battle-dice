@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { ANA, logIn, server, show } from "@/testing/screen";
+import { ANA, logIn, router, server, show } from "@/testing/screen";
 import { screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,7 +13,9 @@ const room = vi.hoisted(() => ({
   presence: { seats: [] as unknown[] },
   retryNow: vi.fn(),
   restart: vi.fn(),
+  giveUp: vi.fn(),
 }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("@/features/shared/party/joinRoom", () => ({
   joinRoom: () => ({ subscribePresence: () => () => {}, presence: room.presence }),
 }));
@@ -27,6 +29,7 @@ vi.mock("@/features/match/model/roomConnection", () => ({
       board: {},
       pinnedSeat: "p1:witch",
       restart: room.restart,
+      giveUp: room.giveUp,
     };
   },
 }));
@@ -35,8 +38,17 @@ vi.mock("@/features/match/hooks/useMatchAudio", () => ({ useMatchAudio: () => {}
 vi.mock("@/features/match/ui/screen/usePreloadedRoster", () => ({ usePreloadedRoster: () => {} }));
 vi.mock("@/features/match/ui/hud/LoadingCurtain", () => ({ LoadingCurtain: () => <p>Carregando</p> }));
 vi.mock("@/features/match/ui/screen/MatchTable", () => ({
-  MatchTable: ({ children, onRestart }: { children: ReactNode; onRestart: (() => void) | null }) => (
+  MatchTable: ({
+    children,
+    onRestart,
+    giveUp,
+  }: {
+    children: ReactNode;
+    onRestart: (() => void) | null;
+    giveUp: { run: () => void } | null;
+  }) => (
     <main>
+      {giveUp && <button onClick={giveUp.run}>Desistir</button>}
       {onRestart && <button onClick={onRestart}>De novo</button>}
       {children}
     </main>
@@ -48,7 +60,7 @@ const PLAYERS = [
   { id: "p2:monk", name: "Bia" },
 ];
 
-function play(status: ConnectionStatus, { over = false, host = true, dropped = false } = {}) {
+function play(status: ConnectionStatus, { over = false, host = true, dropped = false, third = false } = {}) {
   room.status = status;
   room.view = { players: PLAYERS, winnerId: over ? "p1:witch" : null, isAnimating: false };
   room.presence.seats = PLAYERS.map(({ id, name }) => ({
@@ -56,6 +68,7 @@ function play(status: ConnectionStatus, { over = false, host = true, dropped = f
     playerName: name,
     controllerName: dropped ? null : name,
   }));
+  if (third) room.presence.seats.push({ playerId: "p3:fairy", playerName: "Caio", controllerName: "Caio" });
   server.on("GET /rooms/ABCD", { board: "training", map: "island", hourglass: true, is_host: host });
   const onEnd = vi.fn();
   return { onEnd, ...show(<OnlineMatch code="ABCD" onEnd={onEnd} />) };
@@ -113,5 +126,21 @@ describe("OnlineMatch", () => {
     play({ kind: "failed", reason: null });
     expect(screen.getByRole("alert").textContent).toContain("Não deu para conectar");
     expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeDefined();
+  });
+
+  it("ends the match for both when one of two gives up", async () => {
+    const { user } = play({ kind: "live" });
+    await user.click(await screen.findByRole("button", { name: "Desistir" }));
+    expect(room.giveUp).toHaveBeenCalledWith("p1:witch");
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("leaves the seat to a bot when others play on", async () => {
+    room.giveUp.mockClear();
+    const { user } = play({ kind: "live" }, { third: true });
+    server.on("POST /rooms/ABCD/leave", undefined);
+    await user.click(await screen.findByRole("button", { name: "Desistir" }));
+    await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith("/online"));
+    expect(room.giveUp).not.toHaveBeenCalled();
   });
 });

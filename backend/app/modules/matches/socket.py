@@ -7,7 +7,14 @@ import logging
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
 
-from app.contracts.game import CommandMessage, ControllerMessage, JoinMessage, LeaveMessage, ResyncMessage
+from app.contracts.game import (
+    CommandMessage,
+    ControllerMessage,
+    JoinMessage,
+    LeaveMessage,
+    ReadyMessage,
+    ResyncMessage,
+)
 from app.core.errors import AppError
 from app.core.security import read_access_token
 from app.db.base import Json
@@ -20,7 +27,7 @@ router = APIRouter()
 
 JOIN_SECONDS = 15
 
-type ControllerBody = JoinMessage | CommandMessage | ResyncMessage | LeaveMessage
+type ControllerBody = JoinMessage | CommandMessage | ResyncMessage | ReadyMessage | LeaveMessage
 
 
 @router.websocket("/ws/salas/{code}")
@@ -78,6 +85,8 @@ async def _handle(live: LiveMatch, connection: Connection, text: str) -> None:
             await live.command(connection, message.request_id, raw["command"])
         case ResyncMessage():
             await live.resync(connection, message.since_seq)
+        case ReadyMessage():
+            live.ready(connection)
         case LeaveMessage():
             raise _Hangup
 

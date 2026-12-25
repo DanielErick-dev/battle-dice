@@ -31,10 +31,12 @@ import {
 } from "../characters/tenzai/elements";
 import { openingState } from "./setup";
 import { feedOnRoll, takeDizziness } from "../characters/enchantress/charm";
-import { assertCanAct, settle } from "./shared";
+import { GameRuleError } from "../core/errors";
+import { standingsOf } from "../stats/standings";
+import { assertCanAct, crownWinner, settle } from "./shared";
 import type { CommandHandlers } from "./types";
 
-export const turnCommands: CommandHandlers<"rollDice" | "forfeitTurn" | "restart"> = {
+export const turnCommands: CommandHandlers<"rollDice" | "forfeitTurn" | "giveUp" | "restart"> = {
   rollDice: (state, { playerId }, deps) => {
     assertCanAct(state, playerId);
     const draft = startDraft(state, deps.random);
@@ -134,6 +136,16 @@ export const turnCommands: CommandHandlers<"rollDice" | "forfeitTurn" | "restart
     const draft = startDraft({ ...state, bonusTurn: false }, deps.random);
     draft.events.push({ type: "turnTimedOut", playerId });
     return settle(draft, playerId, { endsTurn: true, extraTurn: false });
+  },
+
+  giveUp: (state, { playerId }, deps) => {
+    if (state.status === "finished") throw new GameRuleError("GAME_FINISHED");
+    // Ranked behind the one leaving, so the first of the others is the furthest along.
+    const heir = standingsOf(state.board, state.players, playerId)[1];
+    if (!heir || !state.players.some(({ id }) => id === playerId)) throw new GameRuleError("UNKNOWN_PLAYER");
+    const draft = startDraft(state, deps.random);
+    draft.events.push({ type: "playerGaveUp", playerId });
+    return crownWinner(draft, heir.playerId);
   },
 
   restart: (state, _command, deps) => ({

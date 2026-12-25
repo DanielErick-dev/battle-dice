@@ -7,7 +7,7 @@ import { resolveWard } from "../../board/harm";
 import { advance } from "../themis/cards";
 import type { Board, TileId } from "../../board/types";
 import type { Player, PlayerId } from "../../core/state";
-import { charm, charmedBy, CHARM_ROUNDS } from "./charm";
+import { charm, charmedBy } from "./charm";
 import type { CharmCause, DanceStep } from "./types";
 
 /** Tiles each charmed one may be danced by the Crimson Ball, forward or back. */
@@ -33,12 +33,11 @@ export function validDance(
   return charmed.map((player) => ({ targetId: player.id, steps: picked.get(player.id) ?? 0 }));
 }
 
-/** The Crimson Ball: every charmed one walks their steps, then is left dizzy and charmed CHARM_ROUNDS longer. */
+/** The Crimson Ball: every charmed one walks their steps, then is left dizzy; the charm runs on as it was. */
 export function crimsonBall(draft: Draft, playerId: PlayerId, dance: readonly DanceStep[] | undefined): void {
   const steps = validDance(draft, playerId, dance, BALL_REACH);
   danceAll(draft, playerId, steps, false);
   for (const { targetId } of steps) {
-    charm(draft, playerId, targetId, CHARM_ROUNDS, "ball");
     updatePlayer(draft, targetId, (player) => ({ charm: player.charm && { ...player.charm, dizzy: true } }));
   }
 }

@@ -34,7 +34,16 @@ const FADE_TOP = `linear-gradient(to bottom, transparent ${BLEED_FRACTION * 60}%
 const CAMERA_FOV = (2 * Math.atan((1 + 2 * CANVAS_BLEED) * Math.tan((16 * Math.PI) / 180)) * 180) / Math.PI;
 
 /** One canvas for the whole menu page: the picker only swaps the model, so switching never rebuilds the scene. */
-export function CharacterStage({ characterId, className }: { characterId: CharacterId; className?: string }) {
+export function CharacterStage({
+  characterId,
+  className,
+  silent = false,
+}: {
+  characterId: CharacterId;
+  className?: string;
+  /** Beside another stage: only one of them speaks. */
+  silent?: boolean;
+}) {
   const {
     color: accent,
     stage,
@@ -47,7 +56,7 @@ export function CharacterStage({ characterId, className }: { characterId: Charac
   const dim = scenery?.dim ?? false;
   const color = scenery?.light ?? accent;
   const quality = usePreference(preferences.effectsQuality);
-  const sounds = useStageSounds();
+  const sounds = useStageSounds(silent);
   // Replaying with sound works now that the page has had a click.
   const [encore, setEncore] = useState(0);
   const turn = useDragTurn(() => setEncore((count) => count + 1));

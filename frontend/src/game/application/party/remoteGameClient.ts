@@ -35,6 +35,7 @@ const HOST_CODES: readonly string[] = [
   "NOT_SEATED",
   "NOT_YOUR_SEAT",
   "RESTART_NOT_ALLOWED",
+  "GIVE_UP_NOT_ALLOWED",
   "SERVER_ERROR",
 ] satisfies HostErrorCode[];
 
@@ -64,6 +65,7 @@ export class RemoteGameClient implements GameClient {
   private lastSeq = -1;
   private seat: PlayerId | null = null;
   private joined = false;
+  private onScreen = false;
   private latestPresence: Presence | null = null;
   private onClosedByHost: ((reason: "HOST_CLOSED" | "SEAT_RELEASED") => void) | null = null;
   private readonly timeoutMs: number;
@@ -114,6 +116,7 @@ export class RemoteGameClient implements GameClient {
           this.joined = true;
           this.seat = message.localPlayerId;
           this.lastSeq = message.seq;
+          if (this.onScreen) this.sayReady();
           resolve({ seq: message.seq, state: message.state, localPlayerId: message.localPlayerId });
           return;
         }
@@ -168,6 +171,16 @@ export class RemoteGameClient implements GameClient {
   /** Asks for whatever came after the last applied seq (also sent on its own when a seq is skipped). */
   resync(): void {
     this.transport?.send({ type: "resync", clientId: this.request.clientId, sinceSeq: this.lastSeq });
+  }
+
+  /** The board has loaded on this screen: the host may start counting this player's time. */
+  ready = (): void => {
+    this.onScreen = true;
+    if (this.joined) this.sayReady();
+  };
+
+  private sayReady(): void {
+    this.transport?.send({ type: "ready", clientId: this.request.clientId });
   }
 
   close(): void {

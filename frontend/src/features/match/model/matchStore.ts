@@ -264,6 +264,12 @@ export class MatchStore {
     this.dispatch({ type: "forfeitTurn", playerId: this.view.activePlayerId });
   };
 
+  /** Resigns for `playerId`, whoever's turn it is; the board plays out what it still had first. */
+  giveUp = (playerId: PlayerId): void => {
+    if (!this.view || this.view.winnerId !== null) return;
+    this.dispatch({ type: "giveUp", playerId });
+  };
+
   playCard = (cardUid: string, choice: CardChoice = {}): void => {
     if (!this.view || !canPlayCard(this.view)) return;
     this.dispatch({

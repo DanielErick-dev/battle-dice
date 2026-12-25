@@ -108,6 +108,10 @@ function Match({ preset, mapId, roster, chargedAbilities, seat, hourglass, audio
       </main>
     );
   }
+  // More people at this screen play on without whoever leaves, so there the match can't be handed over.
+  const people = roster.filter((_, index) => !bots.includes(index));
+  const mayGiveUp = !replaying && (roster.length === 2 || (roster.length > 2 && people.length === 1));
+  const quitter = people.length === 1 ? people[0]?.id : view.activePlayerId;
   return (
     <MatchTable
       // A fresh scene for the replay and again for the live match: neither carries the other's animations.
@@ -126,6 +130,14 @@ function Match({ preset, mapId, roster, chargedAbilities, seat, hourglass, audio
           : setup
             ? "Ela fica salva neste navegador a cada jogada. Para voltar, use “Continuar partida” no menu."
             : "Esta partida não fica salva."
+      }
+      giveUp={
+        mayGiveUp && quitter
+          ? {
+              note: `${roster.length === 2 ? "A vitória fica com o outro jogador." : "A vitória fica com o bot que estiver mais na frente."} A partida acaba aqui.`,
+              run: () => store.giveUp(quitter),
+            }
+          : null
       }
       onReplay={watchReplay}
       onReady={onSceneReady}

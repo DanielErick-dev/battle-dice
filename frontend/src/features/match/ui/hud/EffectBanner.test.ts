@@ -126,6 +126,7 @@ const CASES: Readonly<Record<TileEffectKind, readonly Details[]>> = {
   decree: [{ count: 3 }, {}],
   judgment: [{ count: 4, judgment: { die: 2, distance: 2 } }, {}],
   timedOut: [{}],
+  gaveUp: [{}],
   scarletLit: [{ count: 3 }, {}],
   ignited: [{ count: 3 }, {}],
   quenched: [{ count: 2 }, { count: 1 }, {}],

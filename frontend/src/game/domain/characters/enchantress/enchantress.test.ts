@@ -294,7 +294,7 @@ describe("the Crimson Ball", () => {
     expectRuleError(() => activate(herTurn(trio()), "her"), "NO_CHARMED");
   });
 
-  it("walks each charmed one their steps, onto the tile's effect, and leaves them dizzy and charmed longer", () => {
+  it("walks each charmed one their steps, onto the tile's effect, and leaves them dizzy without charming them any longer", () => {
     const start = herTurn(withPlayers(trio(), { rival: { position: 22, ...charmedFor(2) }, third: charmedFor(1) }));
     const { state, events } = activate(start, "her", {
       dance: [
@@ -304,10 +304,10 @@ describe("the Crimson Ball", () => {
     });
     expect(playerOf(state, "rival")).toMatchObject({
       position: 10,
-      charm: { by: "her", rounds: 2 + CHARM_ROUNDS, dizzy: true },
+      charm: { by: "her", rounds: 2, dizzy: true },
     });
-    expect(playerOf(state, "third")).toMatchObject({ position: 3, charm: { rounds: 1 + CHARM_ROUNDS, dizzy: true } });
-    expect(eventsOfType(events, "charmed").map((event) => event.cause)).toEqual(["ball", "ball"]);
+    expect(playerOf(state, "third")).toMatchObject({ position: 3, charm: { rounds: 1, dizzy: true } });
+    expect(eventsOfType(events, "charmed")).toEqual([]);
 
     const dizzy = roll(onTurnOf(state, "rival"), "rival", 3).state;
     expect(playerOf(dizzy, "rival").position).toBe(10 + 3 - DIZZY_TILES);

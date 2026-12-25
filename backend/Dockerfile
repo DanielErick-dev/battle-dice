@@ -15,4 +15,5 @@ RUN useradd --system app
 USER app
 EXPOSE 8000
 # One worker: live matches are kept in this process (app/modules/matches/hub.py).
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --ws-max-size 65536"]
+# Kept open longer than any screen polls: at the default 5 s the proxy lost requests to a closing connection.
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --ws-max-size 65536 --timeout-keep-alive 75"]

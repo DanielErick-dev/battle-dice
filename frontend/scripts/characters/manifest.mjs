@@ -90,8 +90,8 @@ const MODELS = {
     sequences: {
       intro: ["handbag-walk", "blown-kiss"],
       kiss: ["blown-kiss"],
-      cast: ["../cast@2.4-6.6*0.55:soft"],
-      dance: ["../dance@0-8.5*0.5:soft"],
+      cast: ["../cast@2.4-6.6*0.8:soft"],
+      dance: ["../dance@0-8.5*0.8:soft"],
     },
   },
   witch: {},

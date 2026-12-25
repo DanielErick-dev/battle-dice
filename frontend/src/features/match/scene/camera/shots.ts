@@ -78,6 +78,7 @@ export const SHOTS: Record<TileEffectKind, Shot> = {
   fuel: {},
   supernova: { closeUp: { distance: 0.62, seconds: 1.6 }, trauma: 0.6, fovKick: 1 },
   timedOut: { trauma: 0.2 },
+  gaveUp: {},
   decree: { fovKick: 0.6, trauma: 0.2 },
   judgment: { closeUp: { distance: 0.62, seconds: 1.6 }, trauma: 0.5, fovKick: 1 },
   elementBent: { closeUp: { distance: 0.75, seconds: 1.1 } },

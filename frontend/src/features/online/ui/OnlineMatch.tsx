@@ -1,6 +1,7 @@
 "use client";
 
 import { WifiOff } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { session } from "@/features/account/session";
 import { useRequest } from "@/features/account/useRequest";
@@ -17,6 +18,7 @@ import { usePreloadedRoster } from "@/features/match/ui/screen/usePreloadedRoste
 import { boardPresetFor } from "@/features/shared/presets/boards";
 import { mapPresetFor } from "@/features/shared/presets/maps";
 import type { SeatPresence } from "@/game/application/party";
+import { cn } from "@/lib/utils";
 import { onlineApi } from "../api";
 import { rosterFromPlayers } from "../model/roster";
 import { useLoad } from "../useLoad";
@@ -49,6 +51,13 @@ export function OnlineMatch({ code, onEnd }: OnlineMatchProps) {
   // Who hosts may change while the match runs (the host walked out).
   const { data: room } = useLoad(loadRoom, 15_000);
   const audio = useGameAudio();
+  const router = useRouter();
+  const { error: giveUpError, run } = useRequest();
+  // The server only starts this player's time once they can see the board.
+  const onReady = useCallback(() => {
+    store.release();
+    client.ready();
+  }, [store, client]);
   useMatchAudio(store, audio.sounds);
 
   const castKey = view?.players.map(({ id }) => id).join(",") ?? "";
@@ -66,6 +75,19 @@ export function OnlineMatch({ code, onEnd }: OnlineMatchProps) {
       </main>
     );
   }
+  const seat = store.pinnedSeat;
+  const rivals = presence?.seats.filter(({ playerId }) => playerId !== seat) ?? [];
+  const endsForAll = rivals.length === 1 || rivals.every(({ computer }) => computer);
+  const giveUp = endsForAll
+    ? { note: "A partida acaba aqui, com a vitória para o outro lado.", run: () => seat && store.giveUp(seat) }
+    : {
+        note: "Um bot joga no seu lugar até o fim, e você não volta mais para esta partida.",
+        run: () =>
+          void run(async () => {
+            await onlineApi.leave(code);
+            router.push("/online");
+          }),
+      };
   return (
     <MatchTable
       store={store}
@@ -79,8 +101,17 @@ export function OnlineMatch({ code, onEnd }: OnlineMatchProps) {
       leaveNote="A partida continua sem você, e suas vezes passam sozinhas depois de um tempo. Seu lugar fica guardado: para voltar, entre em Jogar online."
       audio={audio}
       onRestart={room.is_host ? store.restart : null}
-      onReady={store.release}
+      giveUp={seat && rivals.length > 0 ? giveUp : null}
+      onReady={onReady}
     >
+      {giveUpError && (
+        <p
+          role="alert"
+          className={cn(FORM.error, "absolute inset-x-0 top-16 z-30 mx-auto w-fit bg-black/80 px-4 py-2")}
+        >
+          {giveUpError}
+        </p>
+      )}
       <Dropped seats={presence?.seats ?? []} me={store.pinnedSeat} />
       {view.winnerId !== null && !view.isAnimating && <AfterMatch code={code} isHost={room.is_host} />}
       {status.kind === "reconnecting" && <Reconnecting onRetry={connection.retryNow} />}

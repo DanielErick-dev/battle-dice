@@ -2,6 +2,7 @@ import type { Material } from "three";
 import { glslValueNoise } from "@/features/shared/three/glslNoise";
 import { worldSurface } from "../../environment/shared/lampGlow";
 import { groundPhoto } from "../../environment/island/groundTextures";
+import { RUNNEL } from "./hellLand";
 import { withSurface, WRAPPED_PHOTO } from "./surface";
 
 /** Cooled plates of lava and the cracks between them, shared by the rock and the lake. */
@@ -49,6 +50,8 @@ const ROCK_LUMA = 0.111;
 
 const HEAD = /* glsl */ `
 varying float vFirelight;
+varying float vCalm;
+varying vec3 vWay;
 uniform sampler2D rockPhoto;
 uniform sampler2D rockRelief;
 uniform float crustTime;
@@ -64,13 +67,29 @@ float moltenLight(out float plate) {
   float open = max(stretch, low * 0.9);
   float width = 0.02 + 0.05 * open;
   float breath = 0.8 + 0.2 * sin(crustTime * 0.9 + crustNoise(p * 0.4) * 12.0);
-  return open * breath * (1.0 - smoothstep(0.0, width, crust.x));
+  return open * breath * (1.0 - smoothstep(0.0, width, crust.x)) * (1.0 - vCalm);
+}
+// Lava down both sides of the way and in the splits between its slabs, skinned over in stretches. x: heat; y: char.
+vec2 wayLava() {
+  if (vWay.z < 0.5) return vec2(0.0);
+  vec2 p = vSurfaceWorld.xz;
+  float ragged = crustNoise(p * 1.9) * 0.6 + crustNoise(p * 6.0 + 9.0) * 0.4 - 0.5;
+  float open = smoothstep(0.3, 0.62, crustNoise(p * 0.33 + 23.0) * 0.75 + crustNoise(p * 1.3 + 3.0) * 0.25);
+  float beside = abs(vWay.x - ${RUNNEL.toFixed(2)} - ragged * 0.3);
+  float across = abs(vWay.y + ragged * 0.34) + smoothstep(1.45, 1.8, vWay.x) * 0.4;
+  float melt = max(1.0 - smoothstep(0.02, 0.05 + 0.17 * open, beside), 1.0 - smoothstep(0.0, 0.1 + 0.05 * open, across));
+  // Skin drifting on it, thin enough to glow through.
+  float skin = crustNoise(vec2(vWay.x * 7.0, dot(p, vec2(2.3, 2.9)) - crustTime * 0.22)) * 0.6 + crustNoise(p * 8.0 - crustTime * 0.12) * 0.4;
+  float heat = melt * mix(0.45, 1.0, open) * mix(0.5, 1.0, smoothstep(0.3, 0.62, skin));
+  return vec2(heat, 1.0 - smoothstep(0.05, 0.42, min(beside, across)));
 }
 `;
 
 const COLOUR = /* glsl */ `
 float moltenPlate;
 float moltenHeat = moltenLight(moltenPlate);
+vec2 moltenWay = wayLava();
+moltenHeat = max(moltenHeat, moltenWay.x);
 {
   vec3 up = normalize(vSurfaceNormal);
   float photo = photoLuma(wrappedPhoto(rockPhoto, vSurfaceWorld / 3.4)) / ${ROCK_LUMA.toFixed(3)};
@@ -80,6 +99,8 @@ float moltenHeat = moltenLight(moltenPlate);
   // Ash settles on what faces the sky, in drifts; soot blackens the cracks.
   float ash = smoothstep(0.75, 0.97, up.y) * smoothstep(0.45, 0.75, crustNoise(vSurfaceWorld.xz * 0.8) * 0.7 + crustNoise(vSurfaceWorld.xz * 4.0) * 0.3);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.1, 0.092, 0.088) * (0.6 + fine * 0.4), ash * 0.6);
+  // Charred round what flows through it.
+  diffuseColor.rgb *= 1.0 - 0.65 * moltenWay.y;
 }
 `;
 
@@ -103,6 +124,8 @@ const GLOW = /* glsl */ `
   float lit = near * near * (1.0 - 0.8 * max(normalize(vSurfaceNormal).y, 0.0));
   float flicker = 0.85 + 0.15 * crustNoise(vec2(crustTime * 1.7, vSurfaceWorld.x * 0.4));
   totalEmissiveRadiance += diffuseColor.rgb * vec3(9.0, 1.9, 0.3) * lit * flicker;
+  // The runnels' own light on their banks.
+  totalEmissiveRadiance += diffuseColor.rgb * vec3(6.0, 0.9, 0.09) * moltenWay.y * flicker;
   // The fires' light on the rock round them, never still.
   float dance = 0.7 + 0.5 * crustNoise(vec2(crustTime * 5.0, vSurfaceWorld.x * 0.6 + vSurfaceWorld.z * 0.4));
   totalEmissiveRadiance += diffuseColor.rgb * vec3(5.5, 0.85, 0.08) * vFirelight * vFirelight * dance;
@@ -113,8 +136,11 @@ const GLOW = /* glsl */ `
 export function withMoltenRock<T extends Material>(material: T): T {
   return withSurface(material, {
     key: "molten",
-    // Only the land carries it: pieces without the attribute read 0.
-    vertex: { head: "attribute float aFirelight;\nvarying float vFirelight;", main: "vFirelight = aFirelight;" },
+    // Pieces without one of these attributes read 0.
+    vertex: {
+      head: "attribute float aFirelight;\nattribute float aCalm;\nattribute vec3 aWay;\nvarying float vFirelight;\nvarying float vCalm;\nvarying vec3 vWay;",
+      main: "vFirelight = aFirelight;\nvCalm = aCalm;\nvWay = aWay;",
+    },
     uniforms: {
       rockPhoto: { value: groundPhoto("/textures/ground/rock.webp", true) },
       rockRelief: { value: groundPhoto("/textures/ground/rock-normal.webp", false) },

@@ -15,6 +15,7 @@ export const turnSteps: StepHandlers<
   | "turnSkipped"
   | "turnChanged"
   | "turnTimedOut"
+  | "playerGaveUp"
   | "playerWon"
   | "gameRestarted"
 > = {
@@ -164,6 +165,12 @@ export const turnSteps: StepHandlers<
   turnTimedOut: (event, timings) => [
     {
       apply: (view) => ({ ...view, effect: playerTileEffect(view, event.playerId, "timedOut") }),
+      durationMs: timings.noticeMs,
+    },
+  ],
+  playerGaveUp: (event, timings) => [
+    {
+      apply: (view) => ({ ...view, effect: playerTileEffect(view, event.playerId, "gaveUp") }),
       durationMs: timings.noticeMs,
     },
   ],

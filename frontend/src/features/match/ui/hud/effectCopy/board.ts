@@ -71,6 +71,11 @@ export const boardCopy = {
     tone: "text-red-300",
     subtitle: (_, name) => `A ampulheta acabou: ${name} perdeu a vez`,
   },
+  gaveUp: {
+    title: "DESISTIU!",
+    tone: "text-zinc-200",
+    subtitle: (_, name) => `${name} entregou a partida`,
+  },
   trapBlocked: { title: "BLOQUEADO!", tone: "text-cyan-200", subtitle: blockedSubtitle },
   trapCurse: { title: "MALDIÇÃO!", tone: "text-fuchsia-400", subtitle: curseSubtitle },
   blessing: { title: "BÊNÇÃO!", tone: "text-amber-200", subtitle: blessingSubtitle },

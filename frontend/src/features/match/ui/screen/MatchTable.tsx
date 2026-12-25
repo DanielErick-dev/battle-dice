@@ -30,7 +30,7 @@ import { CameraControls } from "./CameraControls";
 import { EndOfMatch } from "./EndOfMatch";
 import { firstFrameFiles } from "./characterAssets";
 import { HandColumn } from "./HandColumn";
-import { MatchTitleBar } from "./MatchTitleBar";
+import { MatchTitleBar, type GiveUp } from "./MatchTitleBar";
 import { PendingPrompts } from "./PendingPrompts";
 import { useAbilityUse } from "./useAbilityUse";
 import { useCameraChoice } from "./useCameraChoice";
@@ -59,6 +59,8 @@ export interface MatchTableProps {
   onRestart?: (() => void) | null;
   /** What leaving does to the match, asked while it runs; null lets go at once (a replay). */
   leaveNote: string | null;
+  /** Resigning, where this screen's player may. */
+  giveUp?: GiveUp | null;
   /** Online nobody can stop the others' clock. */
   canPause?: boolean;
   /** "Assistir replay" on the end-of-match screen, when this screen can replay the match. */
@@ -83,6 +85,7 @@ export function MatchTable({
   audio,
   onRestart = store.spectator ? null : store.restart,
   leaveNote,
+  giveUp = null,
   canPause = true,
   onReplay,
   onReady: onSceneReady,
@@ -164,6 +167,7 @@ export function MatchTable({
           <MatchTitleBar
             preset={preset}
             leaveNote={view.winnerId === null ? leaveNote : null}
+            giveUp={view.winnerId === null ? giveUp : null}
             audio={audio}
             fullscreen={fullscreen}
             toggleFullscreen={toggleFullscreen}

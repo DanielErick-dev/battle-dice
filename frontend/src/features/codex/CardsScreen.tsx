@@ -1,17 +1,18 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { ArrowUp, ChevronLeft, ChevronRight, Lightbulb, Search, X } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { cardCost, type CardId, type Rarity } from "@/game/domain/cards/catalog";
+import { CARD_CATALOG, cardCost, type CardId, type Rarity } from "@/game/domain/cards/catalog";
 import { CardView } from "@/features/match/ui/cards/CardView";
 import { cardText, RARITY_LABEL } from "@/features/match/ui/cards/cardText";
 import { MenuPage } from "@/features/menu/ui/MenuShell";
 import { cn } from "@/lib/utils";
 import { cardGroups, filterGroups, fuses } from "./cardCollection";
+import { CARD_TIPS } from "./cardTips";
 
 const RARITIES = Object.keys(RARITY_LABEL) as Rarity[];
 
-/** Every card in the game, by whose deck it's in; one opens up large, its fused form beside it. */
+/** Every card in the game, by whose deck it's in; one opens up large, with its details and tips. */
 export function CardsScreen() {
   const groups = useMemo(() => cardGroups(), []);
   const [group, setGroup] = useState<string | null>(null);
@@ -91,7 +92,15 @@ export function CardsScreen() {
         </section>
       ))}
 
-      {openId && <CardCloseUp cardId={openId} order={order.map(({ id }) => id)} onOpen={setOpenId} />}
+      <BackToTop />
+      {openId && (
+        <CardCloseUp
+          cardId={openId}
+          deck={shown.find(({ cards }) => cards.some(({ id }) => id === openId))?.title ?? ""}
+          order={order.map(({ id }) => id)}
+          onOpen={setOpenId}
+        />
+      )}
     </MenuPage>
   );
 }
@@ -125,15 +134,47 @@ function Chip({
   );
 }
 
+/** Shows up once the page has scrolled away from its filters. */
+function BackToTop() {
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const look = () => setAway(window.scrollY > window.innerHeight * 0.8);
+    look();
+    window.addEventListener("scroll", look, { passive: true });
+    return () => window.removeEventListener("scroll", look);
+  }, []);
+  if (!away) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+      }}
+      aria-label="Voltar ao topo"
+      title="Voltar ao topo"
+      className="animate-in fade-in zoom-in-75 fixed right-5 bottom-5 z-40 grid size-12 place-items-center rounded-full bg-amber-400 text-zinc-950 shadow-lg shadow-black/50 transition hover:bg-amber-300 sm:right-8 sm:bottom-8"
+    >
+      <span
+        aria-hidden
+        className="absolute inset-0 animate-ping rounded-full bg-amber-300/40 [animation-duration:2s] motion-reduce:hidden"
+      />
+      <ArrowUp className="relative size-5" strokeWidth={2.75} />
+    </button>
+  );
+}
+
 interface CardCloseUpProps {
   cardId: CardId;
+  /** Whose deck it's in. */
+  deck: string;
   /** The cards on the page as they're filtered: the arrows walk through them. */
   order: readonly CardId[];
   onOpen: (cardId: CardId | null) => void;
 }
 
-/** One card large, over the page; a native dialog, so it traps focus and Esc closes it. */
-function CardCloseUp({ cardId, order, onOpen }: CardCloseUpProps) {
+/** One card large beside its details, over the page; a native dialog, so it traps focus and Esc closes it. */
+function CardCloseUp({ cardId, deck, order, onOpen }: CardCloseUpProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
@@ -143,7 +184,6 @@ function CardCloseUp({ cardId, order, onOpen }: CardCloseUpProps) {
     const next = order[(at + by + order.length) % order.length];
     if (next) onOpen(next);
   };
-  const cost = cardCost(cardId);
   const arrow =
     "grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/20 transition hover:bg-white/20";
 
@@ -165,24 +205,22 @@ function CardCloseUp({ cardId, order, onOpen }: CardCloseUpProps) {
             <ChevronLeft className="size-5" />
           </button>
           {/* Zoomed rather than widened: the card's lettering grows along with it. */}
-          <div key={cardId} className="animate-in zoom-in-95 fade-in w-44 duration-200 [zoom:1.25] sm:[zoom:1.9]">
-            <CardView cardId={cardId} expanded />
-          </div>
-          {fuses(cardId) && (
-            <div className="hidden w-44 [zoom:1.3] lg:block">
-              <p className="mb-2 text-center text-[10px] font-black tracking-widest text-amber-200 uppercase">
-                3 iguais se fundem em
-              </p>
-              <CardView cardId={cardId} fused expanded />
+          <div
+            key={cardId}
+            className="animate-in zoom-in-95 fade-in flex flex-col items-center gap-6 duration-200 lg:flex-row lg:items-start"
+          >
+            <div className="w-44 shrink-0 [zoom:1.25] sm:[zoom:1.8]">
+              <CardView cardId={cardId} expanded />
             </div>
-          )}
+            <CardDetails cardId={cardId} deck={deck} />
+          </div>
           <button type="button" onClick={() => step(1)} aria-label="Próxima carta" className={arrow}>
             <ChevronRight className="size-5" />
           </button>
         </div>
         <div className="flex items-center gap-4">
           <p className="text-sm font-semibold text-zinc-200">
-            {cost === 0 ? "De graça" : `Custa ${cost} de energia`} · {at + 1} de {order.length}
+            {at + 1} de {order.length}
           </p>
           <button
             type="button"
@@ -194,5 +232,52 @@ function CardCloseUp({ cardId, order, onOpen }: CardCloseUpProps) {
         </div>
       </div>
     </dialog>
+  );
+}
+
+/** What the card is, its whole text at reading size and how to play it well. */
+function CardDetails({ cardId, deck }: { cardId: CardId; deck: string }) {
+  const { rarity, relic, exclusive, targetsOpponent } = CARD_CATALOG[cardId];
+  const cost = cardCost(cardId);
+  const facts = [
+    ["Custo", cost === 0 ? "De graça" : `${cost} de energia`],
+    ["Raridade", RARITY_LABEL[rarity]],
+    ["Baralho", deck],
+    ["Alvo", targetsOpponent ? "Um oponente" : "Sem mirar em ninguém"],
+    ["Como conseguir", relic ? "Só nas casas do Céu" : exclusive ? "Só com este personagem" : "Qualquer personagem"],
+  ];
+  const fused = fuses(cardId) ? cardText(cardId, true) : null;
+  return (
+    <section
+      aria-label="Detalhes da carta"
+      className="flex w-[min(22rem,68vw)] flex-col gap-5 rounded-2xl bg-[#100d22] p-5 text-left ring-1 ring-white/15 lg:w-96"
+    >
+      <h2 className="text-xl leading-tight font-black">{cardText(cardId).name}</h2>
+      <p className="text-[15px] leading-relaxed text-zinc-100">{cardText(cardId).description}</p>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+        {facts.map(([label, value]) => (
+          <div key={label} className="contents">
+            <dt className="text-zinc-400">{label}</dt>
+            <dd className="font-semibold text-zinc-100">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {fused && (
+        <div className="rounded-xl bg-amber-300/10 p-3 text-sm ring-1 ring-amber-300/30">
+          <p className="font-bold text-amber-200">3 iguais viram {fused.name}</p>
+          <p className="mt-1 leading-relaxed text-zinc-200">{fused.description}</p>
+        </div>
+      )}
+      <div>
+        <h3 className="flex items-center gap-2 text-sm font-bold text-amber-200">
+          <Lightbulb className="size-4" aria-hidden /> Dicas de uso
+        </h3>
+        <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed text-zinc-200">
+          {CARD_TIPS[cardId].map((tip) => (
+            <li key={tip}>{tip}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }

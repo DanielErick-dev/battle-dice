@@ -22,6 +22,9 @@ describe("apiUrl", () => {
     expect(roomSocketUrl(" abcd ")).toBe("wss://api.example.com/ws/salas/ABCD");
     vi.stubEnv("NEXT_PUBLIC_API_URL", "auto");
     expect(apiUrl()).toBe(`${window.location.protocol}//${window.location.hostname}:8000`);
+    vi.stubGlobal("location", { protocol: "https:", hostname: "link.example.com", origin: "https://link.example.com" });
+    expect(apiUrl()).toBe("https://link.example.com");
+    expect(roomSocketUrl("abcd")).toBe("wss://link.example.com/ws/salas/ABCD");
   });
 });
 

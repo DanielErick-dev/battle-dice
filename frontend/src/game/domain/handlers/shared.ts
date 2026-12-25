@@ -37,6 +37,24 @@ export function pendingAnswer<P>(
   return pending;
 }
 
+/** Ends the match with `winner`, dropping whatever prompt was open. */
+export function crownWinner(draft: Draft, winner: PlayerId): GameTransition {
+  draft.events.push({ type: "playerWon", playerId: winner });
+  return {
+    state: {
+      ...draftState(draft),
+      status: "finished",
+      winnerId: winner,
+      pendingDiscard: null,
+      pendingWard: null,
+      pendingGrace: null,
+      pendingRaid: null,
+      pendingBluff: null,
+    },
+    events: draft.events,
+  };
+}
+
 export const KEEPS_TURN = { endsTurn: false, extraTurn: false };
 
 /** A win ends the game, a prompt pauses it, otherwise the turn ends if the command ends it. */
@@ -61,20 +79,7 @@ export function settle(
   const atFinish = (player: Player) => player.position === state.board.finishTile;
   const winner = atFinish(playerIn(draft, playerId)) ? playerId : draft.players.find(atFinish)?.id;
   if (winner) {
-    draft.events.push({ type: "playerWon", playerId: winner });
-    return {
-      state: {
-        ...draftState(draft),
-        status: "finished",
-        winnerId: winner,
-        pendingDiscard: null,
-        pendingWard: null,
-        pendingGrace: null,
-        pendingRaid: null,
-        pendingBluff: null,
-      },
-      events: draft.events,
-    };
+    return crownWinner(draft, winner);
   }
 
   if (draft.bluff) return paused({ pendingBluff: { ...draft.bluff, endsTurn, extraTurn } });

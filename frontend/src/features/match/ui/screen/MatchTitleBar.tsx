@@ -1,4 +1,4 @@
-import { ArrowLeft, Maximize, Minimize, Music, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, Flag, Maximize, Minimize, Music, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ConfirmLeave, LEAVE_ACTION } from "@/features/shared/ui/ConfirmLeave";
@@ -6,10 +6,18 @@ import { cn } from "@/lib/utils";
 import type { BoardPreset } from "@/features/shared/presets/boards";
 import type { GameAudio } from "../../hooks/useGameAudio";
 
+/** Resigning from this screen: what it does to the match, and the act itself. */
+export interface GiveUp {
+  note: string;
+  run: () => void;
+}
+
 interface MatchTitleBarProps {
   preset: BoardPreset;
   /** Asked before leaving (what happens to the match); null leaves at once. */
   leaveNote: string | null;
+  /** Null where nobody can give up (a replay, the TV, a finished match). */
+  giveUp: GiveUp | null;
   audio: GameAudio;
   fullscreen: boolean;
   toggleFullscreen: () => void;
@@ -22,6 +30,7 @@ interface MatchTitleBarProps {
 export function MatchTitleBar({
   preset,
   leaveNote,
+  giveUp,
   audio,
   fullscreen,
   toggleFullscreen,
@@ -29,6 +38,7 @@ export function MatchTitleBar({
   toggleSpeed,
 }: MatchTitleBarProps) {
   const [leaving, setLeaving] = useState(false);
+  const [resigning, setResigning] = useState(false);
   const { muted, toggleMuted, musicOn, toggleMusic } = audio;
   return (
     <div className="hud-panel pointer-events-auto flex flex-col gap-3 px-4 py-3">
@@ -64,6 +74,31 @@ export function MatchTitleBar({
           </div>
         </div>
         <div className="flex gap-1">
+          {giveUp && (
+            <button
+              type="button"
+              onClick={() => setResigning(true)}
+              aria-label="Desistir da partida"
+              title="Desistir da partida"
+              className="grid size-9 place-items-center rounded-lg text-zinc-300 transition-colors hover:bg-red-500/20 hover:text-red-200"
+            >
+              <Flag className="size-5" />
+            </button>
+          )}
+          {resigning && giveUp && (
+            <ConfirmLeave title="Desistir da partida?" note={giveUp.note} onStay={() => setResigning(false)}>
+              <button
+                type="button"
+                onClick={() => {
+                  setResigning(false);
+                  giveUp.run();
+                }}
+                className={LEAVE_ACTION}
+              >
+                Desistir
+              </button>
+            </ConfirmLeave>
+          )}
           <button
             type="button"
             onClick={toggleSpeed}

@@ -95,7 +95,7 @@ export const ABILITY_TEXT: Readonly<Record<AbilityId, { name: string; descriptio
   },
   crimsonBall: {
     name: "Baile Carmesim",
-    description: `Encanto (passiva): quem para a até ${CHARM_RANGE} casas de você fica encantado por ${CHARM_ROUNDS} rodadas, e quem mira em você também (o ataque passa). O encanto acumula. Encantado, quem mirar em você perde o ataque e você ganha ${LOVE_ENERGY} de energia ("você não pode atacar quem ama"). Cada rolagem de um encantado te dá +${CHARM_FEED} de carga. Proteções impedem o encanto de pegar, mas não quebram um que já pegou; só o Elixir da Vida quebra. Baile (carrega em ${abilityCycle("crimsonBall")} turnos): escolha para cada encantado de 1 a ${BALL_REACH} casas, para frente ou para trás. A casa onde ele parar faz efeito, ele perde ${DIZZY_TILES} casa na próxima rolagem e o encanto ganha +${CHARM_ROUNDS} rodadas. Sem ninguém encantado, fica inativo.`,
+    description: `Encanto (passiva): quem para a até ${CHARM_RANGE} casas de você fica encantado por ${CHARM_ROUNDS} rodadas, e quem mira em você também (o ataque passa). O encanto acumula. Encantado, quem mirar em você perde o ataque e você ganha ${LOVE_ENERGY} de energia ("você não pode atacar quem ama"). Cada rolagem de um encantado te dá +${CHARM_FEED} de carga. Proteções impedem o encanto de pegar, mas não quebram um que já pegou; só o Elixir da Vida quebra. Baile (carrega em ${abilityCycle("crimsonBall")} turnos): escolha para cada encantado de 1 a ${BALL_REACH} casas, para frente ou para trás. A casa onde ele parar faz efeito e ele perde ${DIZZY_TILES} casa na próxima rolagem. O Baile não aumenta o encanto. Sem ninguém encantado, fica inativo.`,
     active: "O baile começou",
   },
   theVoid: {

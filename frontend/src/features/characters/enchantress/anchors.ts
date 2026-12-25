@@ -27,6 +27,13 @@ export function handOf(out: Vector3, figures: FigureAnchors, id: string, fallbac
   return standing(out, figures.positions.get(id), fallback).add(HAND_LIFT);
 }
 
+/** The middle of `id`'s chest, inside the body. */
+export function chestOf(out: Vector3, figures: FigureAnchors, id: string, fallback?: readonly number[]): Vector3 {
+  const heart = figures.joints.get(id)?.heart;
+  if (heart) return heart.getWorldPosition(out);
+  return standing(out, figures.positions.get(id), fallback).add(HEART_LIFT);
+}
+
 /** `id`'s chest on the side facing `from` (so a line to it doesn't go through them). */
 export function heartOf(
   out: Vector3,
@@ -35,9 +42,7 @@ export function heartOf(
   from: Vector3,
   fallback?: readonly number[],
 ): Vector3 {
-  const heart = figures.joints.get(id)?.heart;
-  if (heart) heart.getWorldPosition(out);
-  else standing(out, figures.positions.get(id), fallback).add(HEART_LIFT);
+  chestOf(out, figures, id, fallback);
   facing.subVectors(from, out).setY(0);
   if (facing.lengthSq() > 1e-6) out.addScaledVector(facing.normalize(), CHEST_DEPTH);
   return out;
@@ -56,9 +61,4 @@ export function heartShape(): Shape {
   shape.bezierCurveTo(0.05, 0.5, 0.45, 0.5, 0.5, 0.2);
   shape.bezierCurveTo(0.55, -0.1, 0.15, -0.3, 0, -0.5);
   return shape;
-}
-
-/** Sets a material's opacity in place (setValues would build an object every frame). */
-export function fade(material: { opacity: number }, opacity: number): void {
-  material.opacity = opacity;
 }

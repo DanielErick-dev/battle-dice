@@ -329,6 +329,7 @@ const CASES: Readonly<Record<GameEvent["type"], readonly Fields[]>> = {
     { by: "p2", marks: 2 },
   ],
   turnTimedOut: none,
+  playerGaveUp: none,
   justiceMarched: [{ own: 1, tiles: 2 }],
   justiceMarchEnded: none,
   decreeIssued: [{ rolls: 2, cap: 3 }],

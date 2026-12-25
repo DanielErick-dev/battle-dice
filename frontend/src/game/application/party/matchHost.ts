@@ -153,6 +153,9 @@ export class MatchHost {
         return;
       case "resync":
         return this.resync(message.clientId, message.sinceSeq);
+      case "ready":
+        // Only the server keeps a clock on its players.
+        return;
       case "leave":
         if (this.clients.delete(message.clientId)) this.changed();
         return;

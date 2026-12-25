@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 interface ConfirmLeaveProps {
+  title?: string;
   /** What leaving does to this match. */
   note: string;
   onStay: () => void;
@@ -14,7 +15,7 @@ export const LEAVE_ACTION =
   "grid min-h-12 flex-1 place-items-center rounded-xl bg-white/5 px-4 text-sm font-bold tracking-wider text-zinc-200 uppercase ring-1 ring-white/20 transition hover:bg-white/10 hover:text-white";
 
 /** "Really leave?" over a running match; staying has the focus, and Esc or a click outside also stays. */
-export function ConfirmLeave({ note, onStay, children }: ConfirmLeaveProps) {
+export function ConfirmLeave({ title = "Sair da partida?", note, onStay, children }: ConfirmLeaveProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stay = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -39,7 +40,7 @@ export function ConfirmLeave({ note, onStay, children }: ConfirmLeaveProps) {
       <section className="hud-panel animate-in zoom-in-95 flex flex-col gap-5 p-6 text-center duration-200">
         <div>
           <h2 id="leave-title" className="text-lg font-black tracking-wider uppercase">
-            Sair da partida?
+            {title}
           </h2>
           <p id="leave-note" className="mt-2 text-sm text-zinc-300">
             {note}

@@ -2,6 +2,7 @@ import type { PointerEvent } from "react";
 import { CARD_CATALOG, instanceCost, RARITY_LEVEL, type CardId } from "@/game/domain/cards/catalog";
 import { cn } from "@/lib/utils";
 import { CARD_PALETTE, CardArt } from "./CardArt";
+import { cardBrief } from "./cardBrief";
 import { cardText, EXCLUSIVE_LABEL, FUSED_LABEL, RARITY_LABEL, RELIC_LABEL } from "./cardText";
 
 /** The most orbs a card's cost is drawn with; a dearer card shows its number instead. */
@@ -38,6 +39,8 @@ export function CardView({
   const stars = RARITY_LEVEL[rarity];
   const palette = CARD_PALETTE[cardId];
   const text = cardText(cardId, fused);
+  const rules = expanded ? text.description : cardBrief(cardId, fused);
+  const wordy = !expanded && !compact && rules.length > 90;
   const cost = instanceCost({ cardId, surcharge });
 
   return (
@@ -59,7 +62,7 @@ export function CardView({
       )}
     >
       <div
-        className="relative col-start-1 row-start-1 flex flex-1 flex-col overflow-hidden rounded-[9px] bg-zinc-950"
+        className="@container relative col-start-1 row-start-1 flex flex-1 flex-col overflow-hidden rounded-[9px] bg-zinc-950"
         // The card's own colours glow through its body, so a hand isn't a row of black slabs.
         style={{ backgroundImage: `linear-gradient(170deg, ${palette.from}55, #09090b 70%)` }}
       >
@@ -80,6 +83,13 @@ export function CardView({
                 : text.name.length > 12
                   ? "text-[9px] tracking-normal"
                   : "text-[11px]",
+              // Lettering follows the card's own width, so a larger card reads larger.
+              !compact &&
+                (text.name.length > 17
+                  ? "text-[max(8px,5.8cqw)]"
+                  : text.name.length > 12
+                    ? "text-[max(9px,6.5cqw)]"
+                    : "text-[max(11px,7.6cqw)]"),
             )}
           >
             {text.name}
@@ -106,7 +116,10 @@ export function CardView({
 
         <div
           // Never squeezed by a long rules text: the text shrinks instead.
-          className="card-art-frame relative mx-1.5 mt-1 aspect-[10/7] shrink-0 overflow-hidden rounded-md"
+          className={cn(
+            "card-art-frame relative mx-1.5 mt-1 shrink-0 overflow-hidden rounded-md",
+            wordy ? "aspect-[10/5.6]" : "aspect-[10/7]",
+          )}
           style={{ background: `radial-gradient(circle at 50% 40%, ${palette.from}, ${palette.to})` }}
         >
           <CardArt cardId={cardId} />
@@ -116,20 +129,16 @@ export function CardView({
         <p
           className={cn(
             compact && "hidden",
-            "card-rules mx-1.5 mt-1.5 min-h-0 flex-1 rounded-md px-1.5 py-1 leading-snug font-medium text-zinc-200",
+            "card-rules mx-1.5 mt-1.5 min-h-0 flex-1 rounded-md px-1.5 py-1 font-medium text-zinc-200",
             expanded
-              ? "text-[11px]"
+              ? "text-[max(11px,6cqw)] leading-snug"
               : cn(
-                  "overflow-hidden",
-                  text.description.length > 120
-                    ? "text-[8px]"
-                    : text.description.length > 90
-                      ? "text-[9px]"
-                      : "text-[10px]",
+                  "overflow-hidden leading-tight",
+                  rules.length > 60 ? "text-[max(8px,6.5cqw)]" : "text-[max(10px,7.4cqw)]",
                 ),
           )}
         >
-          {text.description}
+          {rules}
         </p>
         {compact && <div className="flex-1" />}
         <footer className="flex items-center justify-between gap-1 px-2 py-1 text-[8px] font-bold tracking-[0.2em] text-zinc-200 uppercase">

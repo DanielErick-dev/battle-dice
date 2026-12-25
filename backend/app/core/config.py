@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     # Match clock, in seconds (see modules/matches/live.py).
     bot_think_seconds: float = 0.7
     opening_seconds: float = 12
+    # The longest a screen may take to load the board before its player's time starts anyway.
+    loading_seconds: float = 300
     turn_seconds: float = 60
     turn_grace_seconds: float = 20
     reconnect_seconds: float = 45

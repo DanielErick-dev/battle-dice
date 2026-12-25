@@ -81,6 +81,7 @@ class Table:
             self.release(seat)
         connection.seat = seat.player_id if seat else None
         connection.name = seat.name if seat and self.kind is RoomKind.online else name
+        connection.joined_at = loop_time()
         self.connections.add(connection)
 
     def release(self, seat: Seat) -> None:

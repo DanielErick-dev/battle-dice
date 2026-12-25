@@ -6,7 +6,8 @@ import type { PlayerId } from "../../domain/core/ids";
 import type { GameState } from "../../domain/types";
 
 /** Refusals decided by the host before the rules run; never reach the domain. */
-export type HostErrorCode = "NOT_SEATED" | "NOT_YOUR_SEAT" | "RESTART_NOT_ALLOWED" | "SERVER_ERROR";
+export type HostErrorCode =
+  "NOT_SEATED" | "NOT_YOUR_SEAT" | "RESTART_NOT_ALLOWED" | "GIVE_UP_NOT_ALLOWED" | "SERVER_ERROR";
 
 /** The last two only come from the room server: a bad or expired login, and no such room. */
 export type JoinRefusal = "ROOM_FULL" | "SEAT_TAKEN" | "UNKNOWN_SEAT" | "UNAUTHORIZED" | "UNKNOWN_ROOM";
@@ -51,12 +52,18 @@ export interface ResyncMessage {
   sinceSeq: number;
 }
 
+/** The board is on this screen: from here on the player's time counts. Sent again after each join. */
+export interface ReadyMessage {
+  type: "ready";
+  clientId: string;
+}
+
 export interface LeaveMessage {
   type: "leave";
   clientId: string;
 }
 
-export type ControllerMessage = JoinMessage | CommandMessage | ResyncMessage | LeaveMessage;
+export type ControllerMessage = JoinMessage | CommandMessage | ResyncMessage | ReadyMessage | LeaveMessage;
 
 // ---- host → controller. `to` names the receiving clientId (a shared channel delivers to everyone).
 

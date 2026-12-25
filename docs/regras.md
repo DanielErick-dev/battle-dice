@@ -56,8 +56,16 @@ Algumas escolhas pausam o jogo até serem respondidas: descartar com a mão chei
 - Se a areia acaba, o jogador **perde a vez** na hora, como se tivesse parado onde está (perde também um "jogue de novo" já ganho no turno).
 - Cada jogador pode **pausar a partida 3 vezes**. A pausa congela a ampulheta até alguém clicar em "Continuar".
 - A ampulheta pode ser desligada na tela de nova partida (opção "Ampulheta").
+- **Online**, o tempo de cada um só começa quando o tabuleiro apareceu na tela dele. Uma tela que não carrega em 5 minutos perde a vez.
 
-> no código: comando `forfeitTurn` (`handlers/turnCommands.ts`); a contagem e as pausas ficam na tela (`features/match/ui/hud/Hourglass.tsx`)
+### Desistir
+
+- A bandeira no alto da partida serve para desistir, **a qualquer momento**, mesmo na vez do outro.
+- **Só um oponente** (ou só bots contra você): a partida acaba na hora. Vence o oponente que estiver mais na frente.
+- **Online com 3 ou mais pessoas**: a partida segue, com um bot no lugar de quem saiu, e quem saiu não volta mais para ela.
+- Na mesma tela, com 3 ou mais pessoas, não há como desistir: basta sair.
+
+> no código: comandos `forfeitTurn` e `giveUp` (`handlers/turnCommands.ts`); a contagem e as pausas ficam na tela (`features/match/ui/hud/Hourglass.tsx`)
 
 ### O dado
 
@@ -453,7 +461,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 
 **Baile Carmesim (ativa)**
 1. Para cada encantado, ela escolhe de **1 a 4 casas, para frente ou para trás**. Ele anda até lá, um de cada vez, e a casa onde parar faz efeito (armadilha, Inversão da Alquimista e o resto).
-2. Cada encantado **perde 1 casa na próxima rolagem** (tonto) e ganha **+2 rodadas** de encanto.
+2. Cada encantado **perde 1 casa na próxima rolagem** (tonto). O Baile **não aumenta** as rodadas de encanto.
 3. Sem ninguém encantado, a habilidade fica **inativa** (o botão apaga e a carga fica guardada).
 
 **Detalhes e exceções**

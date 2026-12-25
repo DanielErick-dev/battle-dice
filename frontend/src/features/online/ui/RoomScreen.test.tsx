@@ -7,6 +7,9 @@ import type { Room, RoomSeat } from "../api";
 import { RoomScreen } from "./RoomScreen";
 
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
+vi.mock("@/features/menu/stage/LazyCharacterStage", () => ({
+  LazyCharacterStage: ({ characterId }: { characterId: string }) => <p data-testid="stage">{characterId}</p>,
+}));
 // The match is the 3D board: here it only matters that the lobby gives way to it.
 vi.mock("next/dynamic", () => ({ default: () => () => <p>Partida</p> }));
 
@@ -118,7 +121,7 @@ describe("RoomLobby", () => {
     await user.click(await button("Tirar o bot da sala"));
     expect(server.sentTo("DELETE /rooms/ABCD/seats/bot")).toHaveLength(1);
     await user.click(screen.getByRole("switch", { name: /Ampulheta/ }));
-    await user.click(screen.getByRole("switch", { name: /Sala pública/ }));
+    await user.click(screen.getByRole("switch", { name: /Sala privada/ }));
     expect(server.sentTo("PATCH /rooms/ABCD")).toEqual([{ hourglass: false }, { is_public: true }]);
   });
 
@@ -153,6 +156,8 @@ describe("RoomLobby", () => {
   it("copies the link of the room", async () => {
     server.on("GET /rooms/ABCD", room());
     const { user } = show(<RoomScreen code="ABCD" />);
+    await user.click(await button(/ABCD/));
+    expect(await navigator.clipboard.readText()).toBe("ABCD");
     await user.click(await button("Copiar link da sala"));
     expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/sala?codigo=ABCD`);
     expect(await button("Link copiado!")).toBeDefined();

@@ -86,6 +86,8 @@ type TurnEvent =
   | { type: "turnChanged"; playerId: PlayerId }
   /** `playerId` ran out of time to play and lost the rest of the turn. */
   | { type: "turnTimedOut"; playerId: PlayerId }
+  /** `playerId` resigned; playerWon follows. */
+  | { type: "playerGaveUp"; playerId: PlayerId }
   | { type: "gameRestarted" };
 
 /** Charging, using and turning away abilities, and the armour that turns them away. */

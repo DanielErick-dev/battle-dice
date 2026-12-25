@@ -68,12 +68,13 @@ Toda mensagem do controle leva o `clientId` (fixo por tela, guardado no `session
   - `join { role: "player" | "spectator", seat?, name?, character? }`: pede um assento (um específico, o que já era seu ou o primeiro livre) ou entra como espectador;
   - `command { requestId, command }`: um `GameCommand`;
   - `resync { sinceSeq }`: "a última jogada que eu tenho é esta";
+  - `ready`: o tabuleiro já apareceu nesta tela; só a partir daí o servidor conta o tempo dela (vai de novo a cada `join`);
   - `leave`: saiu.
 - Anfitrião → controle (`HostMessage`):
   - `snapshot { seq, state, localPlayerId }`: ao entrar e quando o resync não dá para repetir (`localPlayerId` `null` = espectador);
   - `joinRefused { reason }`: `ROOM_FULL`, `SEAT_TAKEN` ou `UNKNOWN_SEAT`;
   - `update { seq, state, events }`: cada jogada aceita, já projetada para o assento;
-  - `commandResult { requestId, result }`: `{ ok: true }` ou `{ ok: false, code }`. O `code` é uma regra do jogo (`NOT_YOUR_TURN`…) ou do anfitrião (`NOT_SEATED`, `NOT_YOUR_SEAT`, `RESTART_NOT_ALLOWED`);
+  - `commandResult { requestId, result }`: `{ ok: true }` ou `{ ok: false, code }`. O `code` é uma regra do jogo (`NOT_YOUR_TURN`…) ou do anfitrião (`NOT_SEATED`, `NOT_YOUR_SEAT`, `RESTART_NOT_ALLOWED`, `GIVE_UP_NOT_ALLOWED`);
   - `presence { seats, spectators }`: quem está em cada assento, a cada entrada e saída;
   - `closed { reason }`: `HOST_CLOSED` (a partida acabou) ou `SEAT_RELEASED` (o anfitrião liberou o seu assento).
 

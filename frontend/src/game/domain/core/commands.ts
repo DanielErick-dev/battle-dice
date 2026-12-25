@@ -11,6 +11,8 @@ export type GameCommand =
   | { type: "rollDice"; playerId: PlayerId }
   /** The turn's hourglass ran out: the turn is lost, as if they had rolled nothing. */
   | { type: "forfeitTurn"; playerId: PlayerId }
+  /** Resigns, on anyone's turn: the match ends there and the opponent furthest along wins it. */
+  | { type: "giveUp"; playerId: PlayerId }
   /** `targetId` for cards aimed at an opponent, `value` for cards that pick a die face. */
   | {
       type: "playCard";

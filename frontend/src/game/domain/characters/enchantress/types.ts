@@ -20,7 +20,7 @@ export interface EnchantressState {
 export const NO_ENCHANTRESS: EnchantressState = { loveShield: null };
 
 /** How a charm was cast, for the log and the voices. */
-export type CharmCause = "near" | "aimed" | "kiss" | "ball" | "grandBall";
+export type CharmCause = "near" | "aimed" | "kiss" | "grandBall";
 
 /** One charmed opponent's walk in her Ball: negative steps go back. */
 export interface DanceStep {

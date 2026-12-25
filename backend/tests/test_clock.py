@@ -16,6 +16,27 @@ def test_a_frozen_screen_loses_the_turn_to_the_hourglass(api: TestClient, tune) 
     code, (ana, _) = start_duel(api)
     with open_screen(api, code) as screen:
         screen.join(token=ana.token)
+        screen.ready()
+        assert skipped(screen.until("update"))
+
+
+def test_the_first_turn_waits_for_the_board_to_load(api: TestClient, tune) -> None:
+    tune(turn_seconds=0.4, turn_grace_seconds=0)
+    code, (ana, _) = start_duel(api)
+    with open_screen(api, code) as screen:
+        screen.join(token=ana.token)
+        time.sleep(0.8)
+        screen.ready()
+        time.sleep(0.2)
+        assert screen.roll() == {"ok": True}
+        assert screen.seq == 1
+
+
+def test_a_screen_that_never_loads_loses_the_turn_in_the_end(api: TestClient, tune) -> None:
+    tune(turn_seconds=0, turn_grace_seconds=0, loading_seconds=0.3)
+    code, (ana, _) = start_duel(api)
+    with open_screen(api, code) as screen:
+        screen.join(token=ana.token)
         assert skipped(screen.until("update"))
 
 
@@ -50,9 +71,11 @@ def test_reloading_during_your_turn_starts_its_time_over(api: TestClient, tune) 
         two.join(token=bia.token)
         with open_screen(api, code, "a") as one:
             one.join(token=ana.token)
+            one.ready()
             time.sleep(0.4)
         with open_screen(api, code, "a") as one:
             one.join(token=ana.token)
+            one.ready()
             time.sleep(0.4)
             assert one.roll() == {"ok": True}
             assert one.seq == 1

@@ -204,6 +204,54 @@ export function worldPose(animated, parentOf, time) {
   return worldOf;
 }
 
+/** From this far apart (degrees) two rigs' bones count as rolled differently, not just posed differently. */
+const ROLL_THRESHOLD = 60;
+
+/**
+ * Meshy and Mixamo roll the same bones differently about their own length: played as it is, a clip from the other
+ * kind points every bone right but spins the skin round it, and blends into it swing the limbs the long way round.
+ * Turns each bone by the roll its bind pose has in `document` and not in the `lender`.
+ */
+export function rerolled(channels, lender, document) {
+  const theirs = bindRotations(lender);
+  const own = bindRotations(document);
+  const parents = new Map([...parentsOf(document.getRoot().listNodes())].map(([a, b]) => [a.getName(), b.getName()]));
+  const rolls = new Map();
+  for (const [bone, rotation] of own) {
+    const from = theirs.get(bone);
+    if (!from) continue;
+    // Bones run along their own y: only the turn about it is roll.
+    const { y, w } = from.clone().invert().multiply(rotation);
+    rolls.set(bone, new Quaternion(0, y, 0, w).normalize());
+  }
+  const still = new Quaternion();
+  const widest = Math.max(0, ...channels.map(({ bone }) => still.angleTo(rolls.get(bone) ?? still)));
+  if ((widest * 180) / Math.PI < ROLL_THRESHOLD) return channels;
+  return channels.map((channel) => {
+    if (channel.path !== "rotation") return channel;
+    const before = (rolls.get(parents.get(channel.bone)) ?? still).clone().invert();
+    const after = rolls.get(channel.bone) ?? still;
+    const values = [];
+    for (let index = 0; index < channel.values.length; index += 4) {
+      const local = new Quaternion().fromArray(channel.values, index);
+      values.push(...before.clone().multiply(local).multiply(after).toArray());
+    }
+    return { ...channel, values };
+  });
+}
+
+function bindRotations(document) {
+  const nodes = document.getRoot().listNodes();
+  const worldOf = worldPose(new Map(), parentsOf(nodes), 0);
+  return new Map(
+    nodes.map((node) => {
+      const rotation = new Quaternion();
+      worldOf(node).decompose(new Vector3(), rotation, new Vector3());
+      return [node.getName(), rotation];
+    }),
+  );
+}
+
 /** Hips height in the rest pose, in the rig's units. */
 export function restHipsHeight(document) {
   const hips = document

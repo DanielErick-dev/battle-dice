@@ -111,6 +111,10 @@ class Screen:
         self.send({"type": "join", "role": role, **extra})
         return self.read()
 
+    def ready(self) -> None:
+        """The board has loaded: this player's time may run."""
+        self.send({"type": "ready"})
+
     def play(self, command: Json) -> Json:
         self.requests += 1
         self.send({"type": "command", "requestId": self.requests, "command": command})

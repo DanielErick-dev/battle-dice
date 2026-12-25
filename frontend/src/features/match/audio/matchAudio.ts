@@ -100,6 +100,7 @@ const EFFECT_SOUNDS: Record<TileEffectKind, EffectSound> = {
     sounds.powerUp();
   },
   timedOut: (sounds) => sounds.penalty(),
+  gaveUp: (sounds) => sounds.penalty(),
   decree: (sounds) => sounds.penalty(),
   judgment: (sounds) => {
     sounds.thunder(0.7);

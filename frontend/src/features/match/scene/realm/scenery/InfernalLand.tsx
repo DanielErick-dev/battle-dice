@@ -26,7 +26,7 @@ export function InfernalLand({ positions }: { positions: readonly Vec3[] }) {
     return {
       line,
       fires,
-      land: hellLand(line, (x, z) => firelight(fires, x, z)),
+      land: hellLand(line, positions, (x, z) => firelight(fires, x, z)),
       spires: hellSpires(line, positions),
       ribs: hellRibs(line, positions),
       spike: spikeGeometry(),

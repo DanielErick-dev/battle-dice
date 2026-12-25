@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe, Lock, LogIn, Plus, RotateCcw, Users } from "lucide-react";
+import { LogIn, Plus, RotateCcw, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -10,7 +10,6 @@ import type { Account } from "@/features/account/session";
 import { useRequest } from "@/features/account/useRequest";
 import { parseCharacterList } from "@/features/characters";
 import { MenuPage } from "@/features/menu/ui/MenuShell";
-import { Toggle } from "@/features/menu/ui/SetupControls";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { parseRoomCode } from "@/features/shared/party/roomCode";
 import { boardPresetFor } from "@/features/shared/presets/boards";
@@ -19,6 +18,7 @@ import { openSeats, useLevel } from "@/features/unlocks/unlocks";
 import { cn } from "@/lib/utils";
 import { onlineApi } from "../api";
 import { useLoad } from "../useLoad";
+import { PrivacyToggle } from "./PrivacyToggle";
 
 export const roomHref = (code: string) => `/sala?codigo=${encodeURIComponent(code)}`;
 
@@ -113,13 +113,7 @@ function CreateRoom() {
         Criar sala
       </h2>
       <p className="text-sm text-zinc-300">O modo, o mapa, os personagens e os bots são escolhidos dentro da sala.</p>
-      <Toggle
-        on={isPublic}
-        onChange={setPublic}
-        icon={isPublic ? <Globe className="size-3.5 text-amber-300" /> : <Lock className="size-3.5 text-amber-300" />}
-        label="Sala pública"
-        hint={isPublic ? "Aparece na lista para qualquer um entrar." : "Só entra quem tiver o código."}
-      />
+      <PrivacyToggle isPublic={isPublic} onChange={setPublic} />
       {error && (
         <p role="alert" className={FORM.error}>
           {error}

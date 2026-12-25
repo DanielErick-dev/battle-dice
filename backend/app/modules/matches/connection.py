@@ -19,6 +19,9 @@ class Connection:
         self.user_id: uuid.UUID | None = None
         self.seat: str | None = None
         self.name: str | None = None
+        # The board is on screen, so its player can see their turn.
+        self.ready = False
+        self.joined_at = 0.0
         self._outbox: asyncio.Queue[str | None] = asyncio.Queue()
         self._closing = False
 

@@ -58,6 +58,18 @@ describe("AccountForm", () => {
     expect(onDone).toHaveBeenCalledOnce();
   });
 
+  it("leaves a wrong password's error behind on changing tabs", async () => {
+    server.on("POST /auth/login", new Refusal("WRONG_CREDENTIALS", 401));
+    const { user } = show(<AccountForm />);
+    await user.click(await screen.findByRole("tab", { name: "Entrar" }));
+    await user.type(screen.getByLabelText("E-mail"), "ana@example.com");
+    await user.type(screen.getByLabelText("Senha"), "errada");
+    await user.click(screen.getByRole("button", { name: "Entrar" }));
+    expect(await screen.findByRole("alert")).toBeDefined();
+    await user.click(screen.getByRole("tab", { name: "Convidado" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("logs in, explaining a wrong password and letting it be tried again", async () => {
     server.on("POST /auth/login", new Refusal("WRONG_CREDENTIALS", 401));
     const onDone = vi.fn();

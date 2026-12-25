@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, Check, Copy, Crown, Globe, Hourglass, LogOut, Play, Plus, X } from "lucide-react";
+import { Bot, Check, Copy, Crown, Hourglass, LogOut, Play, Plus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FORM } from "@/features/account/ui/formStyles";
@@ -14,6 +14,8 @@ import { boardPresetFor } from "@/features/shared/presets/boards";
 import { mapPresetFor } from "@/features/shared/presets/maps";
 import { cn } from "@/lib/utils";
 import { onlineApi, type Room, type RoomSeat } from "../api";
+import { PrivacyToggle } from "./PrivacyToggle";
+import { SeatStages } from "./SeatStages";
 
 interface RoomLobbyProps {
   room: Room;
@@ -29,6 +31,8 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
   const { code, is_host: isHost, seats } = room;
   /** The seat the character grid fills: your own, or a bot's when you're the host. */
   const [pickedSeat, setPickedSeat] = useState<string | null>(null);
+  /** Whose character stands beside yours. */
+  const [watchedSeat, setWatchedSeat] = useState<string | null>(null);
   const mine = seats.find((seat) => seat.is_me);
   const picking = seats.find((seat) => seat.id === pickedSeat && isHost && seat.is_bot) ?? mine;
   const missing = seats.filter((seat) => !seat.ready).length;
@@ -39,6 +43,8 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
 
   if (!mine || !picking) return null;
   const [character] = parseCharacterList(picking.character);
+  const others = seats.filter((seat) => !seat.is_me);
+  const rival = others.find((seat) => seat.id === watchedSeat) ?? others[0] ?? null;
   return (
     <div className="flex flex-col gap-8">
       <section aria-labelledby="seats-title" className="flex flex-col gap-3">
@@ -46,6 +52,7 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
           <h2 id="seats-title" className={FORM.heading}>
             Jogadores
           </h2>
+          <CopyCode code={code} />
           <CopyLink code={code} />
         </div>
         <ul className="grid gap-2 md:grid-cols-2">
@@ -54,7 +61,11 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
               key={seat.id}
               seat={seat}
               picking={seat.id === picking.id}
-              onPick={seat.is_me || (isHost && seat.is_bot) ? () => setPickedSeat(seat.id) : null}
+              canPick={seat.is_me || (isHost && seat.is_bot)}
+              onOpen={() => {
+                setPickedSeat(seat.id);
+                if (!seat.is_me) setWatchedSeat(seat.id);
+              }}
               onRemove={isHost && !seat.is_me ? () => onChange(() => onlineApi.removeSeat(code, seat.id)) : null}
             />
           ))}
@@ -70,6 +81,8 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
           </button>
         )}
       </section>
+
+      <SeatStages mine={mine} rival={rival} />
 
       {/* Kept in reach while the character list scrolls by. */}
       <section
@@ -151,12 +164,9 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
               label="Ampulheta"
               hint={`${TURN_SECONDS} segundos para pensar a cada vez.`}
             />
-            <Toggle
-              on={room.is_public}
+            <PrivacyToggle
+              isPublic={room.is_public}
               onChange={(is_public) => onChange(() => onlineApi.update(code, { is_public }))}
-              icon={<Globe className="size-3.5 text-amber-300" />}
-              label="Sala pública"
-              hint="Aparece na lista para qualquer um entrar."
             />
           </div>
         </>
@@ -185,12 +195,14 @@ function rememberCharacter(id: string): void {
 interface SeatRowProps {
   seat: RoomSeat;
   picking: boolean;
-  /** Points the character grid at this seat; null when it isn't yours to change. */
-  onPick: (() => void) | null;
+  /** Yours to change: opening it points the character grid here. */
+  canPick: boolean;
+  /** Puts their character on the stage. */
+  onOpen: () => void;
   onRemove: (() => void) | null;
 }
 
-function SeatRow({ seat, picking, onPick, onRemove }: SeatRowProps) {
+function SeatRow({ seat, picking, canPick, onOpen, onRemove }: SeatRowProps) {
   const [id] = parseCharacterList(seat.character);
   const { name, color } = CHARACTERS[id];
   return (
@@ -204,9 +216,8 @@ function SeatRow({ seat, picking, onPick, onRemove }: SeatRowProps) {
       <ColorDot color={color} />
       <button
         type="button"
-        disabled={!onPick}
-        onClick={onPick ?? undefined}
-        title={onPick ? "Trocar o personagem" : undefined}
+        onClick={onOpen}
+        title={canPick ? "Trocar o personagem" : "Ver o personagem"}
         className="min-w-0 flex-1 text-left"
       >
         <span className="flex items-center gap-1.5 truncate text-base font-bold">
@@ -234,23 +245,47 @@ function SeatRow({ seat, picking, onPick, onRemove }: SeatRowProps) {
   );
 }
 
-function CopyLink({ code }: { code: string }) {
+function useCopy(promptTitle: string) {
   const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    const url = new URL(`/sala?codigo=${code}`, window.location.origin).href;
+  const copy = async (text: string) => {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // No clipboard outside https and localhost: show the link to copy by hand.
-      window.prompt("Copie o link da sala:", url);
+      // No clipboard outside https and localhost: show it to copy by hand.
+      window.prompt(promptTitle, text);
     }
   };
+  return { copied, copy };
+}
+
+/** The code to type on "Entrar com código", large enough to read out loud. */
+function CopyCode({ code }: { code: string }) {
+  const { copied, copy } = useCopy("Copie o código da sala:");
   return (
     <button
       type="button"
-      onClick={copy}
+      onClick={() => void copy(code)}
+      title="Copiar o código da sala"
+      className="flex items-center gap-2.5 rounded-lg bg-white/[0.06] px-3 py-1 ring-1 ring-white/20 hover:bg-white/10"
+    >
+      <span className="text-sm text-zinc-300">Código</span>
+      <span className="font-mono text-xl font-black tracking-[0.2em] text-white">{code}</span>
+      <Copy className="size-4 text-zinc-300" aria-hidden />
+      <span role="status" className="text-sm font-bold text-emerald-300 empty:hidden">
+        {copied ? "Copiado!" : ""}
+      </span>
+    </button>
+  );
+}
+
+function CopyLink({ code }: { code: string }) {
+  const { copied, copy } = useCopy("Copie o link da sala:");
+  return (
+    <button
+      type="button"
+      onClick={() => void copy(new URL(`/sala?codigo=${code}`, window.location.origin).href)}
       className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-bold text-amber-200 ring-1 ring-amber-300/40 hover:bg-amber-300/10"
     >
       <Copy className="size-4" /> {copied ? "Link copiado!" : "Copiar link da sala"}

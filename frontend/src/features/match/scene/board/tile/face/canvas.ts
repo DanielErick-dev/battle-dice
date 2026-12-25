@@ -17,6 +17,8 @@ export interface TileFace {
   bare?: boolean;
   /** Leave the rune out (a 3D ornament already says what the tile does): the number alone. */
   runeless?: boolean;
+  /** On a bare face, the number stays over the rune instead of at the back of a walkway. */
+  numberAbove?: boolean;
   /** How many times wider than a plain face this one is laid out (see UPRIGHT_SPREAD); the marks keep near their size. */
   spread?: number;
   /** Leave the number out (shown on its own plaque, see TileNumber). */

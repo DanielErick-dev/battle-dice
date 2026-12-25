@@ -85,3 +85,15 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
 - **Conta para jogar online:** registra a pessoa e guarda o histórico.
 - **Registro das partidas:** log de cada uma. Melhores momentos ficaram de fora por enquanto (Daniel, 19/12/2026).
 - ~~**Tela de campeão:** quem venceu na frente e os outros atrás, cada um com o seu personagem.~~ Feito em 19/12/2026; falta a animação de vitória.
+
+## Times: dupla ou trio (Daniel, 25/12/2026)
+
+- Jogar em **dupla ou trio**, formando times: deixa a partida mais estratégica.
+- **Sem fogo amigo:** o que um faz de ruim não afeta o parceiro. Exceção em aberto: jogadas estratégicas (mover um parceiro encantado, por exemplo); Daniel acha que não vale a pena.
+- **Cartas para aliados**, que só existem quando há times na partida. Exemplo simples: "um amigo avança 3 casas".
+- A definir antes de começar: como o time vence (um chega ou todos chegam), a ordem das vezes e quem conta como oponente em cada habilidade.
+
+## Pódio com emoção e emotes (Daniel, 25/12/2026)
+
+- **Animações no pódio** (feitas no Blender): o primeiro lugar pula de alegria, o segundo fica com cara de tristeza.
+- **Emotes na partida:** alguns por personagem, para provocar os outros. Exemplo: a Encantadora manda alguém para o Inferno e, enquanto a pessoa olha para ela, manda um beijinho.

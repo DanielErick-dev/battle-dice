@@ -5,13 +5,13 @@ Esta pasta desenha a passagem para o reino, o caminho dele ao lado do tabuleiro 
 
 ## Entrada
 
-| Arquivo               | O que faz                                                                                                                                                                                |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `RealmAtmosphere.tsx` | Envolve a cena. Mistura o mundo aos poucos com o reino de quem a câmera segue e repinta o fundo, a névoa e as luzes de preenchimento (são as luzes da cena, não luzes novas)             |
-| `RealmTrackView.tsx`  | O caminho do reino: as casas sobem da lava ou descem do céu, uma a uma a partir do portal, ligadas por uma fita de energia; o cenário cresce junto; tudo afunda quando ninguém está nele |
-| `RealmGate.tsx`       | O portal se abrindo (monte com uma `key` nova a cada entrada): um poço com fogo subindo, ou uma coluna de luz caindo sobre um selo                                                       |
-| `RealmParticles.tsx`  | Brasas subindo, ou poeira de luz e raios de sol, em volta da arena                                                                                                                       |
-| `glsl.ts`             | Pedaços de shader compartilhados: `NOISE_GLSL` (ruído e fbm, usado também pelo céu e pelo oceano) e `UV_VERTEX`                                                                          |
+| Arquivo               | O que faz                                                                                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RealmAtmosphere.tsx` | Envolve a cena. Mistura o mundo aos poucos com o reino de quem a câmera segue e repinta o fundo, a névoa e as luzes de preenchimento (são as luzes da cena, não luzes novas)                      |
+| `RealmTrackView.tsx`  | O caminho do reino: as casas sobem da lava ou descem do céu, uma a uma a partir do portal (no céu, ligadas por uma fita de energia); o cenário cresce junto; tudo afunda quando ninguém está nele |
+| `RealmGate.tsx`       | O portal se abrindo (monte com uma `key` nova a cada entrada): um poço com fogo subindo, ou uma coluna de luz caindo sobre um selo                                                                |
+| `RealmParticles.tsx`  | Brasas subindo, ou poeira de luz e raios de sol, em volta da arena                                                                                                                                |
+| `glsl.ts`             | Pedaços de shader compartilhados: `NOISE_GLSL` (ruído e fbm, usado também pelo céu e pelo oceano) e `UV_VERTEX`                                                                                   |
 
 ## Pastas
 
@@ -42,6 +42,12 @@ As curvas e a altura das casas vêm de `features/shared/board/realmPath.ts`: o i
 As casas têm a mesma ordem e a mesma quantidade de antes; só mudou onde cada uma fica.
 
 As casas dos reinos usam `upright` no `TileMesh`: a laje segue a curva, mas a runa e o número ficam sempre de pé para a câmera (o caminho vem na direção dela, e seguir a curva os viraria de lado).
+
+## O chão do inferno
+
+As casas do inferno não são lajes cortadas: com `crag`, o `TileMesh` troca a laje por uma `CragSlab` (em `board/tile/`), um pedaço de basalto quebrado, com a borda lascada, o topo gasto e o pé abrindo no chão. Cada casa quebra de um jeito (a forma sai do número dela, em `crag.ts`, com teste). A runa e o número são pintados num plano transparente por cima, e o meio da laje fica sem rachadura acesa para eles se lerem bem (`aCalm`).
+
+A lava em volta é do próprio platô: `hellLand.ts` guarda em cada vértice a que distância ele está do meio do caminho e da fresta mais próxima entre duas casas (`aWay`), e `molten.ts` acende ali dois córregos, um de cada lado, e uma fissura em cada fresta. Eles abrem e fecham por trechos, com uma casca que anda por cima, e queimam a rocha em volta.
 
 ## As chamas
 

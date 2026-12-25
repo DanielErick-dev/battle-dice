@@ -104,6 +104,15 @@ class LiveMatch:
         if frozen or (self.status.waiting_for == seat.player_id and self.table.holder(seat) is None):
             self.idle_from = max(self.idle_from, loop_time())
 
+    def ready(self, connection: Connection) -> None:
+        """The board is on their screen: if it's their move, their time starts now."""
+        if connection.ready or connection not in self.table.connections:
+            return
+        connection.ready = True
+        if connection.seat is not None and connection.seat == self.status.waiting_for:
+            self.idle_from = max(self.idle_from, loop_time())
+        self._wake.set()
+
     def leave(self, connection: Connection) -> None:
         """The screen went away; an online seat stays reserved for its player."""
         if connection in self.table.connections:
@@ -149,7 +158,14 @@ class LiveMatch:
                 return "NOT_SEATED"
             elif command["playerId"] != connection.seat:
                 return "NOT_YOUR_SEAT"
+            elif command["type"] == "giveUp" and self._others_play_on(connection.seat):
+                return "GIVE_UP_NOT_ALLOWED"
             return await self._play(command)
+
+    def _others_play_on(self, player_id: str) -> bool:
+        """Giving up ends the match for all, so with others still in it the way out is walk_out."""
+        rivals = [seat for seat in self.table.seats if seat.player_id != player_id]
+        return len(rivals) > 1 and any(not seat.is_bot for seat in rivals)
 
     # ---- the room's host
 
@@ -319,7 +335,8 @@ class LiveMatch:
             return None
         if seat.is_bot:
             return Plan(self.idle_from + self.settings.bot_think_seconds, self._bot_move)
-        if self.table.holder(seat) is None:
+        holder = self.table.holder(seat)
+        if holder is None:
             # The party TV shows who dropped and waits for the phone, as everyone is in the same room.
             if self.table.kind is RoomKind.party:
                 return None
@@ -328,7 +345,8 @@ class LiveMatch:
         if self.table.kind is RoomKind.online and self.hourglass:
             # The screen keeps the real hourglass; this only catches one that froze or was tampered with.
             patience = self.settings.turn_seconds + self.settings.turn_grace_seconds
-            return Plan(self.idle_from + patience, self._skip)
+            loading = 0 if holder.ready else holder.joined_at + self.settings.loading_seconds
+            return Plan(max(self.idle_from + patience, loading), self._skip)
         return None
 
     def _next_host(self) -> Plan | None:

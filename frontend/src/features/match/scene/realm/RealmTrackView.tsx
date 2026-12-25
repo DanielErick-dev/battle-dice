@@ -113,7 +113,8 @@ export function RealmTrackView({
 
   return (
     <group ref={root} visible={false}>
-      <mesh geometry={ribbonGeometry}>
+      {/* Hell's way is lit by the lava round its slabs instead. */}
+      <mesh geometry={ribbonGeometry} visible={track.realm === "celestial"}>
         <shaderMaterial
           ref={ribbon}
           vertexShader={UV_VERTEX}
@@ -144,6 +145,7 @@ export function RealmTrackView({
               position={[0, 0, 0]}
               slab={layout.slab(id)}
               upright
+              crag={track.realm === "infernal"}
               accent={palette.glow}
               arrowAngle={arrowAngle}
               highlighted={highlighted.has(id)}

@@ -191,6 +191,26 @@ def test_walking_out_hands_the_seat_to_the_computer(api: TestClient, db) -> None
     assert db.execute("SELECT status FROM matches").fetchone() == ("abandoned",)
 
 
+def test_giving_up_a_duel_hands_the_win_over_at_once(api: TestClient, db) -> None:
+    code, (ana, bia) = start_duel(api)
+    with open_screen(api, code) as screen:
+        screen.join(token=bia.token)
+        # On Ana's turn: nobody has to wait for theirs to leave.
+        assert screen.play({"type": "giveUp", "playerId": "p2:archer"}) == {"ok": True}
+        assert screen.state["winnerId"] == "p1:witch"
+        room = ana.call("POST", f"/rooms/{code}/lobby")
+        assert len(room["seats"]) == 2
+    assert db.execute("SELECT status, winner_id FROM matches").fetchone() == ("finished", "p1:witch")
+
+
+def test_giving_up_never_ends_the_match_of_those_who_play_on(api: TestClient) -> None:
+    code, players = start_duel(api, people=3)
+    with open_screen(api, code) as screen:
+        screen.join(token=players[0].token)
+        give_up = {"type": "giveUp", "playerId": screen.seat}
+        assert screen.play(give_up) == {"ok": False, "code": "GIVE_UP_NOT_ALLOWED"}
+
+
 def test_forgotten_rooms_are_swept(api: TestClient, db) -> None:
     lobby = new_room(account(api, "Rosa"))
     code, _ = start_duel(api)

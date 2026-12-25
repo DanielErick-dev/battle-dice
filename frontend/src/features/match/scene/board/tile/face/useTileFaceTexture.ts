@@ -20,6 +20,7 @@ export function useTileFaceTexture({
   bare,
   runeless,
   numberless,
+  numberAbove,
   spread,
 }: TileFace): CanvasTexture | null {
   const atlas = useContext(FaceAtlasContext);
@@ -28,7 +29,18 @@ export function useTileFaceTexture({
     // On a board with an atlas, the face is painted into its cell and the tile gets a view of it.
     if (atlas?.slots.has(tileId)) {
       paintCell(atlas, tileId, SIZE, (ctx) =>
-        paintFace(ctx, { tileId, theme, accent, arrowAngle, resolution, bare, runeless, numberless, spread }),
+        paintFace(ctx, {
+          tileId,
+          theme,
+          accent,
+          arrowAngle,
+          resolution,
+          bare,
+          runeless,
+          numberless,
+          numberAbove,
+          spread,
+        }),
       );
       return cellTexture(atlas, tileId);
     }
@@ -38,14 +50,25 @@ export function useTileFaceTexture({
     const ctx = canvas.getContext("2d");
     if (ctx) {
       ctx.scale(resolution / SIZE, resolution / SIZE);
-      paintFace(ctx, { tileId, theme, accent, arrowAngle, resolution, bare, runeless, numberless, spread });
+      paintFace(ctx, {
+        tileId,
+        theme,
+        accent,
+        arrowAngle,
+        resolution,
+        bare,
+        runeless,
+        numberless,
+        numberAbove,
+        spread,
+      });
     }
 
     const result = new CanvasTexture(canvas);
     result.colorSpace = SRGBColorSpace;
     result.anisotropy = 8;
     return result;
-  }, [atlas, tileId, theme, accent, arrowAngle, resolution, bare, runeless, numberless, spread]);
+  }, [atlas, tileId, theme, accent, arrowAngle, resolution, bare, runeless, numberless, numberAbove, spread]);
 
   useEffect(() => () => texture?.dispose(), [texture]);
   return texture;
@@ -69,6 +92,6 @@ function paintFace(ctx: CanvasRenderingContext2D, face: TileFace): void {
     ctx.translate(-CENTER, -CENTER);
   }
   if (!face.runeless) engrave(ctx, glow, theme.kind === "regular" ? 0.55 : 1, () => runePath(ctx, face));
-  if (!face.numberless) paintNumber(ctx, theme.badge ?? String(face.tileId), glow, face.bare);
+  if (!face.numberless) paintNumber(ctx, theme.badge ?? String(face.tileId), glow, face.bare && !face.numberAbove);
   ctx.restore();
 }

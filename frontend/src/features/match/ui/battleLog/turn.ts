@@ -2,7 +2,14 @@ import type { LogLines } from "./lines";
 
 /** Turns and rolls. */
 export const turnLines: LogLines<
-  "diceRolled" | "turnChanged" | "turnSkipped" | "turnTimedOut" | "extraTurnGranted" | "skipTurnGained" | "playerWon"
+  | "diceRolled"
+  | "turnChanged"
+  | "turnSkipped"
+  | "turnTimedOut"
+  | "playerGaveUp"
+  | "extraTurnGranted"
+  | "skipTurnGained"
+  | "playerWon"
 > = {
   diceRolled: (event, { who, line }) => {
     const parts = event.dice.join(event.best ? " ou " : " + ");
@@ -19,6 +26,7 @@ export const turnLines: LogLines<
   turnSkipped: (event, { who, line }) => line(event.playerId, `${who(event.playerId)} perdeu a vez`),
   turnTimedOut: (event, { who, line }) =>
     line(event.playerId, `⌛ ${who(event.playerId)} ficou sem tempo e perdeu a vez`),
+  playerGaveUp: (event, { who, line }) => line(event.playerId, `🏳️ ${who(event.playerId)} desistiu da partida`),
   extraTurnGranted: (event, { who, line }) => line(event.playerId, `${who(event.playerId)} ganhou uma jogada extra`),
   skipTurnGained: (event, { who, line }) =>
     line(

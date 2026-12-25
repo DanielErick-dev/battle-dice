@@ -28,7 +28,7 @@ import {
   REQUIRED_CLIPS,
   SHARED_CLIPS,
 } from "./manifest.mjs";
-import { grounded, handsOnLap, restHipsHeight, skyward } from "./pose.mjs";
+import { grounded, handsOnLap, rerolled, restHipsHeight, skyward } from "./pose.mjs";
 
 /** Plenty for a figure that fills a fraction of the screen; the heaviest export has ~100k. */
 const TARGET_VERTICES = 24_000;
@@ -94,8 +94,9 @@ async function buildCharacter(model, output) {
         console.warn(`  (no ${lender.id}/${name}.glb: shared "${name}" clip left out)`);
         continue;
       }
-      const lenderRest = restHipsHeight(await io.read(await bodyOf(lender)));
-      const own = borrowed(channels, { hipsScale: restHipsHeight(document) / lenderRest });
+      const lenderBody = await io.read(await bodyOf(lender));
+      const hipsScale = restHipsHeight(document) / restHipsHeight(lenderBody);
+      const own = rerolled(borrowed(channels, { hipsScale }), lenderBody, document);
       add(name, name === "rest" ? handsOnLap(stillPose(own), document) : own);
     } else if (await exists(ownExport(name))) add(name, await exportChannels(ownExport(name)));
     else console.warn(`  (no ${folder}/${name}.glb: "${name}" clip left out)`);

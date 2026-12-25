@@ -278,6 +278,7 @@ class HostErrorCode(StrEnum):
     not_seated = 'NOT_SEATED'
     not_your_seat = 'NOT_YOUR_SEAT'
     restart_not_allowed = 'RESTART_NOT_ALLOWED'
+    give_up_not_allowed = 'GIVE_UP_NOT_ALLOWED'
     server_error = 'SERVER_ERROR'
 
 
@@ -323,6 +324,15 @@ class PartyUpdateMessage(BaseModel):
     type: Literal['update']
     to: str
     seq: int
+
+
+class ReadyMessage(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+        populate_by_name=True,
+    )
+    type: Literal['ready']
+    client_id: Annotated[str, Field(alias='clientId')]
 
 
 class ResyncMessage(BaseModel):
@@ -456,6 +466,15 @@ class GameCommandForfeitTurn(BaseModel):
         populate_by_name=True,
     )
     type: Literal['forfeitTurn']
+    player_id: Annotated[str, Field(alias='playerId')]
+
+
+class GameCommandGiveUp(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+        populate_by_name=True,
+    )
+    type: Literal['giveUp']
     player_id: Annotated[str, Field(alias='playerId')]
 
 
@@ -761,6 +780,7 @@ class CommandMessage(BaseModel):
     command: (
         GameCommandRollDice
         | GameCommandForfeitTurn
+        | GameCommandGiveUp
         | GameCommandPlayCard
         | GameCommandDiscardCard
         | GameCommandSacrificeEnergy
@@ -781,8 +801,10 @@ class CommandMessage(BaseModel):
     )
 
 
-class ControllerMessage(RootModel[JoinMessage | CommandMessage | ResyncMessage | LeaveMessage]):
-    root: JoinMessage | CommandMessage | ResyncMessage | LeaveMessage
+class ControllerMessage(
+    RootModel[JoinMessage | CommandMessage | ResyncMessage | ReadyMessage | LeaveMessage]
+):
+    root: JoinMessage | CommandMessage | ResyncMessage | ReadyMessage | LeaveMessage
 
 
 class PartyHostMessage(

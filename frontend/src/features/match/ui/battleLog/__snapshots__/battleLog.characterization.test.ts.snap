@@ -1121,6 +1121,13 @@ exports[`battle log lines, one per branch > pillarRaised > case 0 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > playerGaveUp > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "🏳️ J1 (Bruxa Carmesim) desistiu da partida",
+}
+`;
+
 exports[`battle log lines, one per branch > playerIgnited > case 0 1`] = `
 {
   "actor": "p2",

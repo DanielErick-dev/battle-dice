@@ -255,6 +255,9 @@
           "$ref": "#/definitions/ResyncMessage"
         },
         {
+          "$ref": "#/definitions/ReadyMessage"
+        },
+        {
           "$ref": "#/definitions/LeaveMessage"
         }
       ]
@@ -311,6 +314,23 @@
             "type": {
               "type": "string",
               "const": "forfeitTurn"
+            },
+            "playerId": {
+              "$ref": "#/definitions/PlayerId"
+            }
+          },
+          "required": [
+            "type",
+            "playerId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "giveUp"
             },
             "playerId": {
               "$ref": "#/definitions/PlayerId"
@@ -961,6 +981,7 @@
         "NOT_SEATED",
         "NOT_YOUR_SEAT",
         "RESTART_NOT_ALLOWED",
+        "GIVE_UP_NOT_ALLOWED",
         "SERVER_ERROR"
       ],
       "description": "Refusals decided by the host before the rules run; never reach the domain."
@@ -1183,6 +1204,24 @@
       ],
       "additionalProperties": false,
       "description": "Sent to every client whenever someone joins or leaves."
+    },
+    "ReadyMessage": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "ready"
+        },
+        "clientId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "clientId"
+      ],
+      "additionalProperties": false,
+      "description": "The board is on this screen: from here on the player's time counts. Sent again after each join."
     },
     "ResyncMessage": {
       "type": "object",

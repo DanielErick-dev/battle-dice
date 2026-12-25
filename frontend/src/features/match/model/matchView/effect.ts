@@ -88,6 +88,8 @@ export type TileEffectKind =
   | "judgment"
   /** The hourglass ran out on the player: the turn is lost. */
   | "timedOut"
+  /** The player resigned the match. */
+  | "gaveUp"
   /** Akane's Fire Zone (or Scarlet Fever's tiles) caught; shown over Akane, `count` the tiles. */
   | "scarletLit"
   /** Someone caught Akane's fire; shown over them. */

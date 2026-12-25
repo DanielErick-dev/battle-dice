@@ -65,7 +65,7 @@ function ManualForm({
   const [name, setName] = useState(initialName);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { busy, error, run } = useRequest();
+  const { busy, error, run, clear } = useRequest();
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -87,7 +87,12 @@ function ManualForm({
               type="button"
               role="tab"
               aria-selected={option === mode}
-              onClick={() => setMode(option)}
+              // A refusal still on its way would land on the tab moved to.
+              disabled={busy}
+              onClick={() => {
+                setMode(option);
+                clear();
+              }}
               className={cn(
                 "flex-1 rounded-lg px-2 py-2 text-xs font-bold tracking-wider uppercase transition",
                 option === mode ? "bg-white/15 text-white" : "text-zinc-400 hover:text-white",

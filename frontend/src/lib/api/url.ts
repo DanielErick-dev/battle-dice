@@ -8,6 +8,8 @@ export function apiUrl(): string | null {
   if (configured !== "auto") return configured.replace(/\/$/, "");
   // On the machine the page came from, so a phone that opened the game by IP finds the server too.
   if (typeof window === "undefined") return null;
+  // A public link (scripts/share.sh) carries the page and the server on one https address.
+  if (window.location.protocol === "https:") return window.location.origin;
   return `${window.location.protocol}//${window.location.hostname}:${API_PORT}`;
 }
 
