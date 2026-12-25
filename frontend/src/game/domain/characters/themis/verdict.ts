@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { isAbilityReady } from "../../abilities/charge";
 import { gainEnergy } from "../../core/energy";
 import type { AbilityId } from "../../abilities/ability";
@@ -22,9 +23,9 @@ function verdictArmed(player: Player): boolean {
   return player.ability === "silentVerdict" && isAbilityReady(player);
 }
 
-/** The judge in this match, unless it's the attacker themself (her own attacks are never judged). */
+/** The judge in this match, unless they're on the attacker's side (her own attacks are never judged). */
 function judgeOf(draft: Draft, attackerId: PlayerId): Player | null {
-  return draft.players.find((player) => player.ability === "silentVerdict" && player.id !== attackerId) ?? null;
+  return rivalsOf(draft.players, attackerId).find((player) => player.ability === "silentVerdict") ?? null;
 }
 
 /**

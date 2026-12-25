@@ -1,3 +1,4 @@
+import { alternateTeams, validTeams } from "./teams";
 import { createBoard, type BoardDefinition } from "../board/board";
 import { abilityCycle } from "../abilities/charge";
 import { characterDeck } from "../cards/decks";
@@ -26,14 +27,20 @@ export function createGame(board: BoardDefinition, players: readonly NewPlayer[]
   if (players.length === 0) throw new Error("A game needs at least one player");
   if (!Number.isInteger(options.seed)) throw new Error("A game needs an integer seed");
 
+  if (!validTeams(players.map(({ team }) => team ?? null)))
+    throw new Error("Teams must be two or more of the same size");
+
+  const seated = alternateTeams(players);
+  const inTeams = seated.some(({ team }) => typeof team === "number");
   const decks = Object.fromEntries(
-    players.map((player) => [
+    seated.map((player) => [
       player.id,
-      options.decks?.[player.id] ?? characterDeck(player.ability ?? null, { withOpponents: players.length > 1 }),
+      options.decks?.[player.id] ??
+        characterDeck(player.ability ?? null, { withOpponents: seated.length > 1, withAllies: inTeams }),
     ]),
   );
   const stream = randomStream({ seed: options.seed >>> 0, counter: 0 });
-  const opening = openingState(createBoard(board), players, decks, stream.random);
+  const opening = openingState(createBoard(board), seated, decks, stream.random);
   const dealt = options.chargedAbilities
     ? opening.players.map((player) => ({ ...player, abilityCharge: abilityCycle(player.ability) }))
     : opening.players;

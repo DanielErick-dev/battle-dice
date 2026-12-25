@@ -24,6 +24,7 @@ import {
   FUSED_WIND_STEP_TILES,
 } from "./fusion";
 import { quench } from "../characters/akane/fire";
+import { battleCry, friendlyShove, sharedBreath } from "./allies";
 import { playExclusive } from "./exclusive";
 import type { TileId, TimedBlessing } from "../board/types";
 import type { Element } from "../characters/tenzai/types";
@@ -197,6 +198,15 @@ export function applyCardEffect(
       updatePlayer(draft, targetId, () => ({ position }));
       break;
     }
+    case "friendlyShove":
+      if (targetId !== null) friendlyShove(draft, targetId);
+      break;
+    case "sharedBreath":
+      if (targetId !== null) sharedBreath(draft, playerId, targetId);
+      break;
+    case "battleCry":
+      battleCry(draft, playerId);
+      break;
     case "celestialLight":
       updatePlayer(draft, playerId, () => ({ energy: MAX_ENERGY }));
       // Fused (Divine Dawn): the ability ready too, and free of lost turns and snow.

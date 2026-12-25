@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { announceReady, chargeInDraft } from "../../abilities/charge";
 import { CARD_CATALOG } from "../../cards/catalog";
 import { cardBlocker } from "../../cards/blocker";
@@ -112,7 +113,8 @@ function forcePlay(draft: Draft, playerId: PlayerId, card: CardInstance, rollDie
   const player = playerIn(draft, playerId);
   const definition = CARD_CATALOG[card.cardId];
   const targets = cardTargets(harmTableOf(draft), draft.players, playerId, card.cardId);
-  const target = definition.targetsOpponent ? (targets.length > 0 ? randomItem(targets, draft.random) : null) : null;
+  const aims = definition.targetsOpponent || definition.targetsAlly;
+  const target = aims ? (targets.length > 0 ? randomItem(targets, draft.random) : null) : null;
   draft.events.push({ type: "cardPlayed", playerId, card, targetId: target?.id ?? null, value: null });
   inkFromCard(draft, playerId);
   tallyCard(draft, playerId);
@@ -121,7 +123,7 @@ function forcePlay(draft: Draft, playerId: PlayerId, card: CardInstance, rollDie
   const stuck =
     (definition.sacrifices ?? 0) > 0 ||
     cardBlocker(harmTableOf(draft), free, card.cardId) !== null ||
-    (definition.targetsOpponent && !target);
+    (aims && !target);
   if (stuck && !card.poisoned) return;
   const value = definition.needsValue ? 1 + Math.floor(draft.random() * DICE_SIDES) : null;
   const portal =
@@ -132,10 +134,9 @@ function forcePlay(draft: Draft, playerId: PlayerId, card: CardInstance, rollDie
 /** Final Judgment of the Living Grimoire: poison, a walk on it, full ink and a prophecy on the leader. */
 export function finalGrimoire(draft: Draft, playerId: PlayerId, clauses: readonly Clause[] | undefined): void {
   const picked = validClauses(clauses, JUDGMENT_CLAUSES);
-  const opponents = draft.players.filter((player) => player.id !== playerId);
+  const opponents = rivalsOf(draft.players, playerId);
   for (const opponent of opponents) poisonCards(draft, opponent.id, playerId, JUDGMENT_POISON);
-  const cursed = draft.players
-    .filter((player) => player.id !== playerId)
+  const cursed = rivalsOf(draft.players, playerId)
     .flatMap((player) => player.hand)
     .filter((card) => card.poisoned || card.scroll).length;
   gainEnergy(draft, playerId, cursed);
@@ -146,9 +147,7 @@ export function finalGrimoire(draft: Draft, playerId: PlayerId, clauses: readonl
   draft.events.push({ type: "inkGained", playerId, ink: INK_MAX });
   const { board } = draft.state;
   const progress = (player: Player) => mainTileOf(board, player.position, player.realmEntry);
-  const leader = [...draft.players.filter((player) => player.id !== playerId)].sort(
-    (a, b) => progress(b) - progress(a),
-  )[0];
+  const leader = [...rivalsOf(draft.players, playerId)].sort((a, b) => progress(b) - progress(a))[0];
   const struck = leader ? answerLove(draft, playerId, leader.id, { cardId: "livingGrimoire" }) : null;
   if (struck !== null) prophesy(draft, playerId, struck, picked);
 }

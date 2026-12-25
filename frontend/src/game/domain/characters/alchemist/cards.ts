@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { looseCards } from "../../cards/hand";
 import { cardCost, rarityLevel, type CardId } from "../../cards/catalog";
 import { feedCondenser, openGraveyard } from "./condenser";
@@ -85,7 +86,7 @@ export function magnumOpus(draft: Draft, playerId: PlayerId): void {
     discard: throwOnPile(player.discard, burnt),
   }));
   const taken: { from: PlayerId; card: CardInstance }[] = [];
-  for (const opponent of draft.players.filter((player) => player.id !== playerId && !isUntouchable(player))) {
+  for (const opponent of rivalsOf(draft.players, playerId).filter((player) => !isUntouchable(player))) {
     const best = bestCard(looseCards(opponent.hand));
     if (!best) continue;
     updatePlayer(draft, opponent.id, (player) => ({

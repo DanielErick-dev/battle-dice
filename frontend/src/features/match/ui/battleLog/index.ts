@@ -3,6 +3,7 @@ import type { Player, PlayerId } from "@/game/domain/types";
 import { turnLines } from "./turn";
 import { tilesLines } from "./tiles";
 import { cardsLines } from "./cards";
+import { alliesLines } from "./allies";
 import { abilitiesLines } from "./abilities";
 import { bjornLines } from "./bjorn";
 import { kageLines } from "./kage";
@@ -31,6 +32,7 @@ const LINES: LogLines<GameEvent["type"]> = {
   ...turnLines,
   ...tilesLines,
   ...cardsLines,
+  ...alliesLines,
   ...abilitiesLines,
   ...bjornLines,
   ...kageLines,

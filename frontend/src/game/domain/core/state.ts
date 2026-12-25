@@ -44,6 +44,8 @@ export interface Player {
   /** Stack with each other (card combos) and with diceBoost. */
   diceBonuses: readonly DiceBonus[];
   ability: AbilityId | null;
+  /** Their team in a team match; null when everyone plays for themselves. */
+  team: number | null;
   /** Ready at its abilityCycle; emptied when used. */
   abilityCharge: number;
   /** Own turns left under Levitation, the current one included. */

@@ -29,6 +29,8 @@ interface TvScreenProps {
   chargedAbilities: boolean;
   /** Seats (0-based) the computer starts on, from the setup screen. */
   bots?: readonly number[];
+  /** Players per team (see seatTeams); 0 when everyone plays alone. */
+  teamSize?: number;
   /** This machine's address on the home network, for the phones' QR when the TV is open on localhost. */
   lanOrigin?: string | null;
 }
@@ -50,13 +52,14 @@ export function TvScreen({
   characters,
   chargedAbilities,
   bots = [],
+  teamSize = 0,
   lanOrigin = null,
 }: TvScreenProps) {
   const preset = boardPresetFor(boardId);
-  const [roster] = useState(() => rosterOf(characters));
+  const [roster] = useState(() => rosterOf(characters, teamSize));
   const [room] = useState(() => {
     if (HAS_SERVER) {
-      return new ServerPartyRoom(serverTable({ code, boardId, mapId, characters, bots, chargedAbilities }));
+      return new ServerPartyRoom(serverTable({ code, boardId, mapId, characters, bots, teamSize, chargedAbilities }));
     }
     // Without a server the TV tab hosts the match, so it picks the seed.
     const state = createGame(preset.definition, roster, {

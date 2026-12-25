@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { awardsOf, type AwardId, type MatchStats, type PlayerStats } from "@/game/domain/stats/matchStats";
+import { isRival } from "@/game/domain/core/teams";
+import { victoryLine } from "@/features/shared/teams";
 import type { Player } from "@/game/domain/types";
 import { cn } from "@/lib/utils";
 import { END_BUTTONS } from "./endButtons";
@@ -75,7 +77,7 @@ export function EndGamePanel({
         <header className="text-center">
           <p className="text-xs font-bold tracking-[0.3em] text-zinc-400 uppercase">Fim de partida</p>
           <h2 className="mt-1 text-3xl font-black tracking-wider text-amber-300 uppercase">
-            {nameOf(winnerId)} venceu!
+            {victoryLine(players, winnerId)}
           </h2>
         </header>
 
@@ -118,10 +120,10 @@ export function EndGamePanel({
               {players.map((player) => (
                 <tr
                   key={player.id}
-                  className={cn("border-t border-white/5", player.id === winnerId && "bg-amber-300/5")}
+                  className={cn("border-t border-white/5", !isRival(players, winnerId, player.id) && "bg-amber-300/5")}
                 >
                   <td className="py-1.5 font-bold" style={{ color: colorOf(player.id) }}>
-                    {player.id === winnerId ? "👑 " : ""}
+                    {isRival(players, winnerId, player.id) ? "" : "👑 "}
                     {player.name}
                   </td>
                   {COLUMNS.map((column) => (

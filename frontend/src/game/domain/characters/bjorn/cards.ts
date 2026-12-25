@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { walkPath, pushPath } from "../../board/paths";
 import { gainEnergy } from "../../core/energy";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
@@ -27,7 +28,7 @@ export const HUNT_DEBT = 10;
 export function scentOfBlood(draft: Draft, playerId: PlayerId): void {
   const me = playerIn(draft, playerId);
   const ahead = new Set(walkPath(draft.state.board, me.position, SCENT_RANGE, me.realmEntry));
-  const prey = draft.players.some((player) => player.id !== playerId && ahead.has(player.position));
+  const prey = rivalsOf(draft.players, playerId).some((player) => ahead.has(player.position));
   advance(draft, playerId, SCENT_STEP + (prey ? SCENT_EXTRA : 0));
 }
 
@@ -54,8 +55,8 @@ export function glacialHunt(draft: Draft, playerId: PlayerId): void {
   const { board } = draft.state;
   const stop = playerIn(draft, playerId).position;
   const near = new Set([...walkPath(board, stop, HUNT_BLAST), ...pushPath(board, stop, HUNT_BLAST)]);
-  for (const victim of draft.players) {
-    if (victim.id === playerId || hit.has(victim.id) || !near.has(victim.position) || isUntouchable(victim)) continue;
+  for (const victim of rivalsOf(draft.players, playerId)) {
+    if (hit.has(victim.id) || !near.has(victim.position) || isUntouchable(victim)) continue;
     const path = pushPath(board, victim.position, HUNT_PUSH, victim.realmEntry);
     draft.events.push({ type: "playerPushed", playerId: victim.id, by: playerId, path });
     updatePlayer(draft, victim.id, () => ({ position: path.at(-1) ?? victim.position }));

@@ -1,4 +1,5 @@
-import { CARD_CATALOG, instanceCost, type CardId } from "./catalog";
+import { alliesOf } from "../core/teams";
+import { CARD_CATALOG, helpsAllies, instanceCost, type CardId } from "./catalog";
 import { MAX_ENERGY } from "../core/energy";
 import { isAbilityReady } from "../abilities/charge";
 import type { GameErrorCode } from "../core/errors";
@@ -33,6 +34,7 @@ export function cardBlocker(table: CardTable, player: Player, cardId: CardId, su
   if (cardId === "abyssCall" && !board.tracks.some((track) => track.realm === "infernal")) return "NO_HELL";
   const { sacrifices = 0, stake = 0 } = CARD_CATALOG[cardId];
   if (player.hand.length <= sacrifices + stake) return "NO_SACRIFICE";
+  if (helpsAllies(CARD_CATALOG[cardId]) && alliesOf(table.players, player.id).length === 0) return "NO_ALLY";
   return exclusiveBlocker(table, player, cardId);
 }
 

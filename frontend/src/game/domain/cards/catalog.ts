@@ -19,6 +19,10 @@ export type CardId =
   | "celestialLight"
   | "heavenlyAegis"
   | "ascension"
+  // For teammates: only in team matches.
+  | "friendlyShove"
+  | "sharedBreath"
+  | "battleCry"
   // Themis's own (see characters/themis/cards.ts).
   | "blindJustice"
   | "confiscation"
@@ -147,6 +151,10 @@ export interface CardDefinition {
   stake?: number;
   /** Aimed at an opponent without touching them: no ward, Mark of Justice or verdict comes into it. */
   spares?: boolean;
+  /** Given to a teammate: only dealt in team matches. */
+  targetsAlly?: boolean;
+  /** Helps the whole team at once: only dealt in team matches. */
+  needsAlly?: boolean;
   /** Finds its own opponent (no pick): left out of solo decks like those that target one. */
   needsOpponent?: boolean;
   /** Never dealt, drawn or conjured: only put in a hand by a rule (the Sealed Scroll). */
@@ -196,6 +204,10 @@ export const CARD_CATALOG: Readonly<Record<CardId, CardDefinition>> = {
   abyssCall: card("abyssCall", "epic", { targetsOpponent: true }),
   // Swapping places can win a race outright: it takes a full bar of energy.
   fateSwap: card("fateSwap", "legendary", { targetsOpponent: true, cost: 10 }),
+  // For teammates: only dealt when the match is played in teams.
+  friendlyShove: card("friendlyShove", "uncommon", { targetsAlly: true }),
+  sharedBreath: card("sharedBreath", "uncommon", { targetsAlly: true }),
+  battleCry: card("battleCry", "rare", { needsAlly: true }),
   // Heaven's gifts are cheap to play: the hard part is reaching them.
   celestialLight: card("celestialLight", "legendary", { relic: true, cost: 0 }),
   heavenlyAegis: card("heavenlyAegis", "legendary", { relic: true, cost: 2 }),
@@ -363,7 +375,12 @@ export function instanceCost(card: Pick<CardInstance, "cardId" | "surcharge">): 
   return Math.max(0, cardCost(card.cardId) + (card.surcharge ?? 0));
 }
 
-/** Relics included, characters' own cards left out; opponent-targeting cards only `withOpponents`. */
+/** Only of use with a teammate around. */
+export function helpsAllies(definition: CardDefinition): boolean {
+  return definition.targetsAlly === true || definition.needsAlly === true;
+}
+
+/** Relics included, characters' own cards and those for teammates left out; opponent-targeting cards only `withOpponents`. */
 export function cardsOfLevel(level: number, { withOpponents }: { withOpponents: boolean }): CardId[] {
   return Object.values(CARD_CATALOG)
     .filter(
@@ -371,6 +388,7 @@ export function cardsOfLevel(level: number, { withOpponents }: { withOpponents: 
         RARITY_LEVEL[definition.rarity] === level &&
         !definition.exclusive &&
         !definition.token &&
+        !helpsAllies(definition) &&
         (withOpponents || !definition.targetsOpponent),
     )
     .map((definition) => definition.id);

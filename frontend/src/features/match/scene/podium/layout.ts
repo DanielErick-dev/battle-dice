@@ -28,9 +28,31 @@ const BEHIND: readonly PodiumSpot[] = [
   { x: -3.1, z: -2.3, step: 0.95 },
 ];
 
-/** One spot per player, champion first. */
-export function podiumSpots(players: number): PodiumSpot[] {
-  return [CHAMPION, ...BEHIND].slice(0, players);
+/** A winning team shares the front row; its rivals stand in the gaps between them. */
+const TEAM_ROWS: Readonly<Record<number, readonly PodiumSpot[]>> = {
+  2: [
+    { ...CHAMPION, x: -0.78 },
+    { ...CHAMPION, x: 0.78 },
+    { x: -2.05, z: -0.9, step: 0.36 },
+    { x: 2.05, z: -0.9, step: 0.36 },
+    { x: -3.2, z: -0.7, step: 0.16 },
+    { x: 3.2, z: -0.7, step: 0.16 },
+    { x: -1.5, z: -2.3, step: 0.95 },
+    { x: 1.5, z: -2.3, step: 0.95 },
+  ],
+  3: [
+    CHAMPION,
+    { ...CHAMPION, x: -1.55 },
+    { ...CHAMPION, x: 1.55 },
+    { x: -2.8, z: -0.9, step: 0.36 },
+    { x: 2.8, z: -0.9, step: 0.36 },
+    { x: 0.95, z: -2.3, step: 0.95 },
+  ],
+};
+
+/** One spot per player, the `champions` (one, or a whole team) first. */
+export function podiumSpots(players: number, champions = 1): PodiumSpot[] {
+  return (TEAM_ROWS[champions] ?? [CHAMPION, ...BEHIND]).slice(0, players);
 }
 
 /** Distance from the champion at which every spot fits a screen `aspect` wide for its height. */

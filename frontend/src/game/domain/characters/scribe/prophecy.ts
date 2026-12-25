@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { announceReady, chargeInDraft, isAbilityReady } from "../../abilities/charge";
 import { pushPath, walkPath } from "../../board/paths";
 import { gainEnergy, loseEnergy } from "../../core/energy";
@@ -58,7 +59,7 @@ export function addInk(draft: Draft, scribes: readonly PlayerId[], drops: number
 export function inkFromCard(draft: Draft, playerId: PlayerId): void {
   addInk(
     draft,
-    draft.players.filter((other) => other.id !== playerId).map((other) => other.id),
+    rivalsOf(draft.players, playerId).map((other) => other.id),
     1,
   );
 }
@@ -89,7 +90,7 @@ export function writeProphecy(
   const scribe = playerIn(draft, playerId);
   if (!isScribe(scribe)) throw new GameRuleError("NO_ABILITY");
   if (scribe.scribe.ink < INK_MAX) throw new GameRuleError("INK_NOT_FULL");
-  const target = draft.players.find((player) => player.id === targetId && player.id !== playerId);
+  const target = rivalsOf(draft.players, playerId).find((player) => player.id === targetId);
   if (!target || isOutOfSight(target)) throw new GameRuleError("INVALID_TARGET");
   const picked = validClauses(clauses, PROPHECY_CLAUSES);
   updatePlayer(draft, playerId, () => ({ scribe: { ink: 0 } }));

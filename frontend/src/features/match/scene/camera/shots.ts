@@ -145,6 +145,8 @@ export const SHOTS: Record<TileEffectKind, Shot> = {
   loveShieldStruck: { closeUp: { distance: 0.8, seconds: 1.4 }, trauma: 0.3 },
   crimsonBall: { fovKick: 0.6 },
   waltz: {},
+  breathShared: { closeUp: { distance: 0.75, seconds: 1.2 } },
+  battleCried: { trauma: 0.35 },
   heartBorrowed: { closeUp: { distance: 0.75, seconds: 1.2 } },
   debtPaid: {},
   echoReady: {},

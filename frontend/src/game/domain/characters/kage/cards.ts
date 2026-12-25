@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { chargeAbility } from "../../abilities/charge";
 import { getTile, mainTileOf } from "../../board/board";
 import { pushPath, walkPath } from "../../board/paths";
@@ -106,8 +107,8 @@ export function susanooSword(draft: Draft, playerId: PlayerId): void {
   const { path } = clipAtWalls(draft, playerId, walkPath(board, self.position, SWORD_SUSANOO_STEP, self.realmEntry));
   // Whoever stands where she stops is swept by the Susanoo itself (sweptBySusanoo), not by the sword.
   const passed = new Set(path.slice(0, -1));
-  const struck = draft.players.filter(
-    (other) => other.id !== playerId && passed.has(other.position) && !isUntouchable(other),
+  const struck = rivalsOf(draft.players, playerId).filter(
+    (other) => passed.has(other.position) && !isUntouchable(other),
   );
   advance(draft, playerId, SWORD_SUSANOO_STEP);
   for (const target of struck) {
@@ -122,7 +123,7 @@ export function susanooSword(draft: Draft, playerId: PlayerId): void {
 export function eternalEclipse(draft: Draft, playerId: PlayerId): void {
   raiseSusanoo(draft, playerId, ARMOUR_TURNS);
   const { board } = draft.state;
-  const opponents = draft.players.filter((player) => player.id !== playerId && onMainPath(board, player));
+  const opponents = rivalsOf(draft.players, playerId).filter((player) => onMainPath(board, player));
 
   for (const opponent of opponents) {
     const allowed = new Set(flammableTiles(board, opponent.position, unburnableTiles(draft)));

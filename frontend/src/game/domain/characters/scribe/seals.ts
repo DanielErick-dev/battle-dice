@@ -1,3 +1,4 @@
+import { isRival } from "../../core/teams";
 import { at } from "../../core/invariant";
 import { HIDDEN } from "../../core/hidden";
 import { getTile } from "../../board/board";
@@ -56,10 +57,10 @@ export function writeBloodSeals(draft: Draft, playerId: PlayerId): void {
   draft.events.push({ type: "sealsWritten", playerId, tiles });
 }
 
-/** True when a seal broke, so nothing else on the tile resolves; the writer's own seals never touch him. */
+/** True when a seal broke, so nothing else on the tile resolves; the writer's seals never touch his side. */
 export function breakSeal(draft: Draft, playerId: PlayerId, tile: TileId): boolean {
   const seal = draft.seals.find((candidate) => candidate.tile === tile);
-  if (!seal || seal.owner === playerId) return false;
+  if (!seal || !isRival(draft.players, playerId, seal.owner)) return false;
   // Spectral Armour turns the seal away; it stays, waiting for someone else.
   if (isUntouchable(playerIn(draft, playerId))) {
     draft.events.push({ type: "armourHeld", playerId, tile });

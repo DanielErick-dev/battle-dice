@@ -8,9 +8,10 @@ from app.core.config import get_settings
 from app.core.errors import AppError
 from app.db.base import now
 from app.modules.auth.models import User
+from app.modules.rooms import teams
 from app.modules.rooms.base import DealtSeat, RoomBase, close_room, seat_of
 from app.modules.rooms.models import Room, RoomKind, RoomSeat, RoomStatus
-from app.modules.rooms.schemas import JoinIn, RoomIn, RoomListing, RoomOut, RoomPatch, SeatPatch
+from app.modules.rooms.schemas import BotPatch, JoinIn, RoomIn, RoomListing, RoomOut, RoomPatch, SeatPatch
 
 MIN_PLAYERS = 2
 # How stale a "seen" mark may get before a poll writes a new one.
@@ -66,10 +67,11 @@ class RoomService(RoomBase):
                 map=room.map,
                 host_name=host_name,
                 characters=[seat.character for seat in room.seats],
-                max_players=catalog.max_players,
+                max_players=teams.capacity(room, catalog.max_players),
+                team_size=room.team_size,
             )
             for room, host_name in rooms
-            if room.code and len(room.seats) < catalog.max_players
+            if room.code and len(room.seats) < teams.capacity(room, catalog.max_players)
         ]
 
     # ---- the lobby
@@ -84,7 +86,7 @@ class RoomService(RoomBase):
             map=data.map,
             is_public=data.is_public,
             hourglass=data.hourglass,
-            seats=[RoomSeat(position=0, user_id=user.id, character=data.character, ready=True)],
+            seats=[RoomSeat(position=0, user_id=user.id, character=data.character)],
         )
         await self._store_with_code(room)
         return await self._out(room, user.id)
@@ -96,11 +98,7 @@ class RoomService(RoomBase):
         room = await self._room(code, lock=True)
         if seat_of(room, user.id) is None:
             self._require_lobby(room)
-            if len(room.seats) >= (await self.engine.catalog()).max_players:
-                raise AppError(409, "ROOM_FULL")
-            room.seats.append(
-                RoomSeat(position=_next_position(room), user_id=user.id, character=data.character)
-            )
+            await self._take_seat(room, RoomSeat(user_id=user.id, character=data.character))
             await self._save(room)
             await self._leave_lobbies(user.id, stay_in=room.id)
         return await self._out(room, user.id)
@@ -119,8 +117,10 @@ class RoomService(RoomBase):
         room = await self._hosted(code, user)
         self._require_lobby(room)
         await self._check_setup(user, data.board, data.map, [])
-        for field, value in data.model_dump(exclude_none=True).items():
+        for field, value in data.model_dump(exclude_none=True, exclude={"team_size"}).items():
             setattr(room, field, value)
+        if data.team_size is not None and data.team_size != room.team_size:
+            teams.split(room, data.team_size, (await self.engine.catalog()).max_players)
         await self._save(room)
         return await self._out(room, user.id)
 
@@ -131,9 +131,14 @@ class RoomService(RoomBase):
         seat = seat_of(room, user.id)
         if seat is None:
             raise AppError(403, "NOT_IN_ROOM")
-        _change(seat, data)
-        # The host starts the match, which is saying "ready" already.
-        seat.ready = seat.ready or room.host_id == user.id
+        await self._change(room, seat, data)
+        if data.ready is not None:
+            seat.ready = data.ready
+        if data.emote is not None:
+            seat.emote, seat.emote_at = data.emote, now()
+        # The last one to say "ready" starts the match for everyone.
+        if data.ready and self._waiting_on_nobody(room, user.id):
+            await self._start(room)
         await self._save(room)
         return await self._out(room, user.id)
 
@@ -141,22 +146,18 @@ class RoomService(RoomBase):
         await self._check_setup(user, None, None, [data.character])
         room = await self._hosted(code, user)
         self._require_lobby(room)
-        if len(room.seats) >= (await self.engine.catalog()).max_players:
-            raise AppError(409, "ROOM_FULL")
-        room.seats.append(
-            RoomSeat(position=_next_position(room), user_id=None, character=data.character, ready=True)
-        )
+        await self._take_seat(room, RoomSeat(user_id=None, character=data.character, ready=True))
         await self._save(room)
         return await self._out(room, user.id)
 
-    async def update_bot(self, code: str, user: User, seat_id: uuid.UUID, data: JoinIn) -> RoomOut:
-        await self._check_setup(user, None, None, [data.character])
+    async def update_bot(self, code: str, user: User, seat_id: uuid.UUID, data: BotPatch) -> RoomOut:
+        await self._check_setup(user, None, None, [data.character] if data.character else [])
         room = await self._hosted(code, user)
         self._require_lobby(room)
         seat = next((s for s in room.seats if s.id == seat_id and s.user_id is None), None)
         if seat is None:
             raise AppError(404, "UNKNOWN_SEAT")
-        seat.character = data.character
+        await self._change(room, seat, data)
         await self._save(room)
         return await self._out(room, user.id)
 
@@ -172,23 +173,17 @@ class RoomService(RoomBase):
         return await self._out(room, user.id)
 
     async def start(self, code: str, user: User) -> RoomOut:
+        """The host's push, for when nobody is left to say "ready"; it says so for the host."""
         room = await self._hosted(code, user)
         self._require_lobby(room)
         self._drop_silent(room, user.id)
         if len(room.seats) < MIN_PLAYERS:
             raise AppError(409, "NOT_ENOUGH_PLAYERS")
-        if not all(seat.ready for seat in room.seats):
+        if not all(seat.ready or seat.user_id == user.id for seat in room.seats):
             raise AppError(409, "NOT_READY")
-        names = await self._names(room)
-        await self._deal(
-            room,
-            [
-                DealtSeat(seat.character, names[seat.user_id], seat.user_id)
-                if seat.user_id
-                else DealtSeat(seat.character, is_bot=True)
-                for seat in room.seats
-            ],
-        )
+        if not teams.even(room):
+            raise AppError(409, "UNEVEN_TEAMS")
+        await self._start(room)
         await self._save(room)
         return await self._out(room, user.id)
 
@@ -202,7 +197,7 @@ class RoomService(RoomBase):
         if room.kind is RoomKind.party or (live and not live.status.finished):
             raise AppError(409, "MATCH_IN_PROGRESS")
         for seat in room.seats:
-            seat.ready = seat.user_id is None or seat.user_id == room.host_id
+            seat.ready = seat.user_id is None
             # Nobody polled the lobby during the match.
             seat.last_seen_at = now()
         await self._save(room)
@@ -210,6 +205,38 @@ class RoomService(RoomBase):
             await live.close(RoomStatus.lobby)
             await self.session.refresh(room, ["status"])
         return await self._out(room, user.id)
+
+    async def _start(self, room: Room) -> None:
+        names = await self._names(room)
+        await self._deal(
+            room,
+            [
+                DealtSeat(seat.character, names[seat.user_id], seat.user_id, team=seat.team)
+                if seat.user_id
+                else DealtSeat(seat.character, is_bot=True, team=seat.team)
+                for seat in room.seats
+            ],
+        )
+
+    def _waiting_on_nobody(self, room: Room, asking: uuid.UUID) -> bool:
+        if not all(seat.ready for seat in room.seats):
+            return False
+        self._drop_silent(room, asking)
+        return len(room.seats) >= MIN_PLAYERS and teams.even(room)
+
+    async def _take_seat(self, room: Room, seat: RoomSeat) -> None:
+        max_players = (await self.engine.catalog()).max_players
+        if len(room.seats) >= teams.capacity(room, max_players):
+            raise AppError(409, "ROOM_FULL")
+        seat.position = _next_position(room)
+        teams.seat_down(room, seat, max_players)
+        room.seats.append(seat)
+
+    async def _change(self, room: Room, seat: RoomSeat, data: BotPatch) -> None:
+        if data.character is not None:
+            seat.character = data.character
+        if data.team is not None:
+            teams.move(room, seat, data.team, (await self.engine.catalog()).max_players)
 
     async def _leave_lobbies(self, user_id: uuid.UUID, stay_in: uuid.UUID | None = None) -> None:
         """A player waits in one room at a time."""
@@ -255,7 +282,7 @@ class RoomService(RoomBase):
         if humans and all(seat.user_id != room.host_id for seat in humans):
             heir = humans[0]
             assert heir.user_id is not None  # noqa: S101
-            room.host_id, heir.ready = heir.user_id, True
+            room.host_id = heir.user_id
 
     def _require_lobby(self, room: Room) -> None:
         if room.status is not RoomStatus.lobby:
@@ -268,10 +295,3 @@ def _humans(room: Room) -> list[RoomSeat]:
 
 def _next_position(room: Room) -> int:
     return max((seat.position for seat in room.seats), default=-1) + 1
-
-
-def _change(seat: RoomSeat, data: SeatPatch) -> None:
-    if data.character is not None:
-        seat.character = data.character
-    if data.ready is not None:
-        seat.ready = data.ready

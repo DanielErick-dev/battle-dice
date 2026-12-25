@@ -1,10 +1,10 @@
+import { rivalsOf } from "../../core/teams";
 import { CARD_CATALOG } from "../../cards/catalog";
 import { GameRuleError } from "../../core/errors";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { pushPath, walkPath } from "../../board/paths";
 import { resolveLanding } from "../../board/landing";
-import { resolveWard } from "../../board/harm";
-import { advance } from "../themis/cards";
+import { advance, moveOther } from "../themis/cards";
 import type { Board, TileId } from "../../board/types";
 import type { Player, PlayerId } from "../../core/state";
 import { charm, charmedBy } from "./charm";
@@ -45,26 +45,20 @@ export function crimsonBall(draft: Draft, playerId: PlayerId, dance: readonly Da
 /** The Grand Ball: every opponent charmed GRAND_BALL_ROUNDS (wards keep it off), then danced up to GRAND_BALL_REACH. */
 export function grandBall(draft: Draft, playerId: PlayerId, dance: readonly DanceStep[] | undefined): void {
   const cause: CharmCause = "grandBall";
-  for (const player of draft.players) {
-    if (player.id !== playerId) charm(draft, playerId, player.id, GRAND_BALL_ROUNDS, cause);
-  }
+  for (const rival of rivalsOf(draft.players, playerId)) charm(draft, playerId, rival.id, GRAND_BALL_ROUNDS, cause);
   danceAll(draft, playerId, validDance(draft, playerId, dance, GRAND_BALL_REACH), true);
 }
 
 /** One after another, as Blind Justice walks them: no prompts, no extra turns, and stopping near her charms no more. */
 function danceAll(draft: Draft, playerId: PlayerId, dance: readonly DanceStep[], grand: boolean): void {
   draft.events.push({ type: "crimsonBallDanced", playerId, dance, ...(grand && { grand }) });
-  const extraTurn = draft.extraTurn;
   draft.charmPaused = true;
   for (const { targetId, steps } of dance) {
     if (steps === 0) continue;
-    if (steps > 0) advance(draft, targetId, steps);
-    else stepBack(draft, playerId, targetId, -steps);
-    draft.extraTurn = extraTurn;
-    const ward = draft.pendingWard;
-    draft.pendingWard = null;
-    if (ward) resolveWard(draft, targetId, ward.tile, ward.threat, false);
-    draft.pendingGrace = null;
+    moveOther(draft, targetId, () => {
+      if (steps > 0) advance(draft, targetId, steps);
+      else stepBack(draft, playerId, targetId, -steps);
+    });
   }
   draft.charmPaused = false;
   draft.events.push({ type: "crimsonBallEnded", playerId });

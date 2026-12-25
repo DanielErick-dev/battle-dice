@@ -30,6 +30,8 @@ import {
 } from "./manifest.mjs";
 import { grounded, handsOnLap, rerolled, restHipsHeight, skyward } from "./pose.mjs";
 
+/** A clip shorter than this is a rest pose an export brought along, not the move. */
+const SHORTEST_CLIP_SECONDS = 0.2;
 /** Plenty for a figure that fills a fraction of the screen; the heaviest export has ~100k. */
 const TARGET_VERTICES = 24_000;
 const TEXTURE_SIZE = 1024;
@@ -140,9 +142,14 @@ async function clipChannels(model, name) {
   return (await exists(exportOf(model, name))) ? exportChannels(exportOf(model, name)) : null;
 }
 
-/** A Meshy export's only animation, as plain keyframes. */
+/** An export's animation as plain keyframes: the one named after the file (Blender's may carry others), else the first. */
 async function exportChannels(file) {
-  return channelsOf((await io.read(file)).getRoot().listAnimations()[0]);
+  const animations = (await io.read(file)).getRoot().listAnimations();
+  const wanted = path.basename(file, ".glb");
+  const channels = channelsOf(animations.find((animation) => animation.getName() === wanted) ?? animations[0]);
+  if (Math.max(...channels.map(({ times }) => times.at(-1))) < SHORTEST_CLIP_SECONDS)
+    throw new Error(`${file} holds a still pose, not a clip`);
+  return channels;
 }
 
 /** A clip from parts played back to back, each `file@from-to*speed:mode` (syntax: docs/assets.md). */

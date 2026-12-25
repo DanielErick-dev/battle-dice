@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { aimAbility } from "../../abilities/aim";
 import type { AbilityId } from "../../abilities/ability";
 import { GameRuleError, type GameErrorCode } from "../../core/errors";
@@ -45,7 +46,7 @@ export function reshapesBoard(ability: AbilityId): boolean {
 
 /** Opponents whose ability he could take now; one out of sight is no harder to rob. */
 export function faceTargets(players: readonly Player[], playerId: PlayerId): Player[] {
-  return players.filter((player) => player.id !== playerId && isStealable(player.ability) && !isOutOfSight(player));
+  return rivalsOf(players, playerId).filter((player) => isStealable(player.ability) && !isOutOfSight(player));
 }
 
 /** Face Theft: the target's ability goes into a free slot, charged; a ward spends it for nothing. */

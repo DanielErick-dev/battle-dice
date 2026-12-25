@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { chargeInDraft, announceReady } from "../../abilities/charge";
 import { getTile } from "../../board/board";
 import { loseEnergy, gainEnergy } from "../../core/energy";
@@ -45,7 +46,7 @@ export function facelessEclipse(draft: Draft, playerId: PlayerId): void {
   shatterClone(draft, playerId, playerId);
   fade(draft, playerId, ECLIPSE_ROUNDS);
   const { board } = draft.state;
-  const opponents = draft.players.filter((player) => player.id !== playerId && !isUntouchable(player));
+  const opponents = rivalsOf(draft.players, playerId).filter((player) => !isUntouchable(player));
   draft.events.push({ type: "eclipseFell", playerId, victims: opponents.map((opponent) => opponent.id) });
   for (const opponent of opponents) {
     updatePlayer(draft, opponent.id, () => ({ abilityCharge: 0 }));

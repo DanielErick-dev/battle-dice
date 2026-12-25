@@ -29,6 +29,7 @@ def _finished_by(user_id: uuid.UUID) -> Select[Match]:
 
 
 def _match_out(match: Match, user_id: uuid.UUID) -> MatchOut:
+    winner = next((player for player in match.players if player.player_id == match.winner_id), None)
     return MatchOut(
         id=match.id,
         board=match.board,
@@ -42,7 +43,9 @@ def _match_out(match: Match, user_id: uuid.UUID) -> MatchOut:
                 character=player.character,
                 is_bot=player.is_bot,
                 is_me=player.user_id == user_id,
-                won=player.player_id == match.winner_id,
+                team=player.team,
+                won=winner is not None
+                and (player is winner or (player.team is not None and player.team == winner.team)),
             )
             for player in match.players
         ],

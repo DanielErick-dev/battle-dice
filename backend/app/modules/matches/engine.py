@@ -19,11 +19,13 @@ CATALOG_SECONDS = 60
 class Status:
     finished: bool
     winner_id: str | None
+    # The winner with their team.
+    winner_ids: tuple[str, ...]
     waiting_for: str | None
 
     @classmethod
     def read(cls, raw: Json) -> "Status":
-        return cls(raw["finished"], raw["winnerId"], raw["waitingFor"])
+        return cls(raw["finished"], raw["winnerId"], tuple(raw["winnerIds"]), raw["waitingFor"])
 
 
 @dataclass(frozen=True)
@@ -85,12 +87,19 @@ class RulesEngine:
         return self._catalog
 
     async def new_match(
-        self, board: str, characters: list[str], names: list[str | None], seed: int, charged: bool
+        self,
+        board: str,
+        characters: list[str],
+        names: list[str | None],
+        teams: list[int | None],
+        seed: int,
+        charged: bool,
     ) -> NewMatch:
         body = {
             "board": board,
             "characters": characters,
             "names": names,
+            "teams": teams,
             "seed": seed,
             "chargedAbilities": charged,
         }

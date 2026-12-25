@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { chargeAbility } from "../../abilities/charge";
 import { getTile } from "../../board/board";
 import { pushPath, walkPath } from "../../board/paths";
@@ -105,7 +106,7 @@ export function crystalWings(draft: Draft, playerId: PlayerId): void {
 
 /** Opponents stuck in snow or ice right now that a card can reach (protected ones can't be touched). */
 export function snowboundOpponents(players: readonly Player[], fairyId: PlayerId): Player[] {
-  return players.filter((player) => player.id !== fairyId && player.snowbound !== null && !isUntouchable(player));
+  return rivalsOf(players, fairyId).filter((player) => player.snowbound !== null && !isUntouchable(player));
 }
 
 /** Glacial Harvest: a random card from each one stuck in the snow; from an empty hand, HARVEST_DRAIN energy instead. */
@@ -132,8 +133,7 @@ export function glacialHarvest(draft: Draft, playerId: PlayerId): void {
  */
 export function absoluteZero(draft: Draft, playerId: PlayerId): void {
   const frozen: PlayerId[] = [];
-  for (const victim of draft.players) {
-    if (victim.id === playerId) continue;
+  for (const victim of rivalsOf(draft.players, playerId)) {
     if (isUntouchable(victim)) {
       draft.events.push({ type: "armourHeld", playerId: victim.id, tile: victim.position });
       continue;

@@ -11,6 +11,7 @@ class MatchPlayerOut(BaseModel):
     name: str
     character: str
     is_bot: bool
+    team: int | None
     is_me: bool
     won: bool
 

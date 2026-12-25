@@ -1,3 +1,4 @@
+import { isRival, rivalsOf } from "../../core/teams";
 import { announceReady, chargeInDraft } from "../../abilities/charge";
 import { getTile } from "../../board/board";
 import { relocateHiddenTrap } from "../../board/hiddenTraps";
@@ -44,7 +45,8 @@ export function floodable(board: Board, tile: TileId): boolean {
 
 /** Washes opponents' spells off `tiles` (never the board's traps); returns the tiles and how many went. */
 export function washSpells(draft: Draft, by: PlayerId, tiles: ReadonlySet<TileId>): { tiles: TileId[]; count: number } {
-  const foreign = (spell: { tile: TileId; owner: PlayerId }) => tiles.has(spell.tile) && spell.owner !== by;
+  const foreign = (spell: { tile: TileId; owner: PlayerId }) =>
+    tiles.has(spell.tile) && isRival(draft.players, by, spell.owner);
   const washed = [
     ...draft.blackFlames.filter(foreign),
     ...draft.scarletFlames.filter(foreign),
@@ -114,8 +116,8 @@ function opponentsNear(draft: Draft, owner: PlayerId, tile: TileId, reach: numbe
     const steps = [forward, back].filter((index) => index >= 0).map((index) => index + 1);
     return steps.length > 0 ? Math.min(...steps) : Infinity;
   };
-  return draft.players
-    .filter((player) => player.id !== owner && swept(player) && distance(player) <= reach)
+  return rivalsOf(draft.players, owner)
+    .filter((player) => swept(player) && distance(player) <= reach)
     .sort((a, b) => distance(a) - distance(b));
 }
 
@@ -145,7 +147,7 @@ export function whirlpool(draft: Draft, playerId: PlayerId, tile: TileId, reach:
 export function soak(draft: Draft, playerId: PlayerId, tile: TileId): void {
   if (!draft.floodedTiles.includes(tile)) return;
   const player = playerIn(draft, playerId);
-  const auric = draft.players.find((other) => other.id !== playerId && isAuric(other));
+  const auric = rivalsOf(draft.players, playerId).find((other) => isAuric(other));
   if (!auric || player.soakedBy !== null || !swept(player)) return;
   updatePlayer(draft, playerId, () => ({ soakedBy: auric.id }));
   draft.events.push({ type: "playerSoaked", playerId, owner: auric.id, tile });
@@ -168,7 +170,7 @@ export function payTideToll(draft: Draft, playerId: PlayerId, owner: PlayerId): 
 /** Reverse Current: an opponent rolling from the water walks back while one of their Aurics has it running. */
 export function rollsBackward(draft: Draft, player: Player): boolean {
   if (!draft.floodedTiles.includes(player.position)) return false;
-  return draft.players.some((other) => other.id !== player.id && isAuric(other) && other.auric.reverseRounds > 0);
+  return rivalsOf(draft.players, player.id).some((other) => isAuric(other) && other.auric.reverseRounds > 0);
 }
 
 /** Flooded stretches `path` enters (from dry land, or a gap) after leaving `from`. */
@@ -202,7 +204,7 @@ export function ride(draft: Draft, playerId: PlayerId, tiles: number, from?: Til
   // The current can't carry him through a wall or onto someone's ice crystal: it stops just short.
   const free = clipAtWalls(draft, playerId, walkPath(draft.state.board, start, tiles, player.realmEntry)).path;
   const iced = free.findIndex((tile) =>
-    draft.crystals.some((crystal) => crystal.tile === tile && crystal.owner !== playerId),
+    draft.crystals.some((crystal) => crystal.tile === tile && isRival(draft.players, playerId, crystal.owner)),
   );
   const extra = iced < 0 ? free : free.slice(0, iced);
   if (extra.length === 0) return [];
@@ -247,7 +249,7 @@ export const LEVIATHAN_WAVE = 3;
 export function leviathanLeap(draft: Draft, playerId: PlayerId): void {
   patchAuric(draft, playerId, () => ({ leviathan: LEVIATHAN_ROUNDS }));
   const { board } = draft.state;
-  const opponents = draft.players.filter((player) => player.id !== playerId);
+  const opponents = rivalsOf(draft.players, playerId);
   const victims = opponents.filter((player) => !isUntouchable(player));
   const leader = opponents
     .filter((player) => !getTile(board, player.position).track)

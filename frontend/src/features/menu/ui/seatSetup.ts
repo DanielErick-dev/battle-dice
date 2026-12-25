@@ -1,4 +1,45 @@
+import { CHARACTER_IDS, CHARACTERS, type CharacterId } from "@/features/characters";
 import { matchHref, roomHref } from "@/features/shared/savedMatch";
+import { lockedUntil } from "@/features/unlocks/unlocks";
+import { seatTeams } from "@/game/domain/core/teams";
+
+/** A place in the match being set up, in turn order. */
+export interface SetupSeat {
+  character: CharacterId;
+  bot: boolean;
+}
+
+/** The size the seats really split into: 0 when `size` doesn't fit them. */
+export function fittingTeamSize(seatCount: number, size: number): number {
+  return typeof seatTeams(seatCount, size)[0] === "number" ? size : 0;
+}
+
+/** Playable characters nobody picked yet, then the picked ones again. */
+export function spareCharacters(seats: readonly SetupSeat[], level: number | null): CharacterId[] {
+  const open = CHARACTER_IDS.filter((id) => CHARACTERS[id].playable && lockedUntil(id, level) === null);
+  const taken = new Set(seats.map(({ character }) => character));
+  return [...open.filter((id) => !taken.has(id)), ...open];
+}
+
+/** `teams` teams of `size`, each keeping who it had (of `from` teams); what's missing is filled with bots. */
+export function withTeams(
+  seats: readonly SetupSeat[],
+  { size, teams, from }: { size: number; teams: number; from: number },
+  spares: readonly CharacterId[],
+): SetupSeat[] {
+  let filled = 0;
+  return Array.from({ length: size * teams }, (_, index) => {
+    const team = index % teams;
+    const kept = team < from ? seats[Math.floor(index / teams) * from + team] : undefined;
+    return kept ?? { character: spares[filled++ % spares.length]!, bot: true };
+  });
+}
+
+/** The seat trades places with the one of the next team, so both teams keep their size. */
+export function changeTeam(seats: readonly SetupSeat[], seat: number, teams: number): SetupSeat[] {
+  const other = seat - (seat % teams) + ((seat + 1) % teams);
+  return seats.map((kept, index) => seats[index === seat ? other : index === other ? seat : index] ?? kept);
+}
 
 /** Seats (0-based) the computer takes when everyone plays on one screen: all but the first. */
 export function soloBots(seatCount: number): number[] {
@@ -27,10 +68,21 @@ export interface SetupLink {
   bots: readonly number[];
   hourglass: boolean;
   chargedAbilities: boolean;
+  /** Players per team, 0 when everyone plays alone. */
+  teamSize?: number;
 }
 
 /** Where "Start" goes: the TV room (/mesa) in party mode, otherwise the match. */
-export function setupHref({ party, boardId, mapId, seats, bots, hourglass, chargedAbilities }: SetupLink): string {
-  const setup = { boardId, mapId, characters: seats, bots };
+export function setupHref({
+  party,
+  boardId,
+  mapId,
+  seats,
+  bots,
+  hourglass,
+  chargedAbilities,
+  teamSize = 0,
+}: SetupLink): string {
+  const setup = { boardId, mapId, characters: seats, bots, teamSize };
   return party ? roomHref(setup, chargedAbilities) : matchHref({ ...setup, hourglass }, { chargedAbilities });
 }

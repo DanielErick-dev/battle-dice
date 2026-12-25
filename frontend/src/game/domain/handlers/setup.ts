@@ -25,6 +25,8 @@ export interface NewPlayer {
   id: PlayerId;
   name: string;
   ability?: AbilityId | null;
+  /** Their team; left out when everyone plays for themselves. */
+  team?: number | null;
 }
 
 /** A fresh match on `board`: players dealt in seat order first, then the hidden traps placed. */
@@ -81,7 +83,10 @@ interface Deal {
   playsFirst: boolean;
 }
 
-function dealPlayer({ id, name, ability = null }: NewPlayer, { startTile, cards, random, playsFirst }: Deal): Player {
+function dealPlayer(
+  { id, name, ability = null, team = null }: NewPlayer,
+  { startTile, cards, random, playsFirst }: Deal,
+): Player {
   const deck = buildDeck(cards, random);
   return {
     id,
@@ -98,6 +103,7 @@ function dealPlayer({ id, name, ability = null }: NewPlayer, { startTile, cards,
     diceBoost: null,
     diceBonuses: [],
     ability,
+    team,
     abilityCharge: ability && playsFirst && !isPassive(ability) ? 1 : 0,
     levitating: 0,
     silencedTurns: 0,

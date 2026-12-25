@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { walkPath } from "../../board/paths";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { isUntouchable } from "../../core/playerStatus";
@@ -23,7 +24,7 @@ export interface VoidBound {
  * walk him instead), then it pulls up to APEX_PULLS of his own harms off the board back into it.
  */
 export function voidApex(draft: Draft, playerId: PlayerId): void {
-  const victims = draft.players.filter((player) => player.id !== playerId && !isUntouchable(player));
+  const victims = rivalsOf(draft.players, playerId).filter((player) => !isUntouchable(player));
   for (const victim of victims) {
     updatePlayer(draft, victim.id, () => ({ voidBound: { owner: playerId, turns: APEX_TURNS } }));
   }

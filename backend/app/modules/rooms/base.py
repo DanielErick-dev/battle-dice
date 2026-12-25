@@ -34,6 +34,7 @@ class DealtSeat:
     name: str | None = None
     user_id: uuid.UUID | None = None
     is_bot: bool = False
+    team: int | None = None
 
 
 class RoomBase:
@@ -75,6 +76,7 @@ class RoomBase:
             room.board,
             [seat.character for seat in seats],
             [seat.name for seat in seats],
+            [seat.team for seat in seats],
             seed=secrets.randbelow(2**32),
             charged=charged,
         )
@@ -93,6 +95,7 @@ class RoomBase:
                         name=player["name"],
                         character=player["character"],
                         is_bot=seat.is_bot,
+                        team=seat.team,
                     )
                     for player, seat in zip(dealt.players, seats, strict=True)
                 ],
@@ -170,6 +173,7 @@ class RoomBase:
             map=room.map,
             is_public=room.is_public,
             hourglass=room.hourglass,
+            team_size=room.team_size,
             is_host=room.host_id == user_id,
             is_member=seat_of(room, user_id) is not None,
             seats=[
@@ -181,6 +185,9 @@ class RoomBase:
                     is_host=seat.user_id == room.host_id,
                     is_me=seat.user_id == user_id,
                     ready=seat.ready,
+                    team=seat.team,
+                    emote=seat.emote,
+                    emote_at=seat.emote_at,
                 )
                 for seat in room.seats
             ],

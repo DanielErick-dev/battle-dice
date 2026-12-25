@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import type { Vector3 } from "three";
 import { isUnseen } from "@/game/domain/characters/warden/shadow";
 import type { Board, PlayerId } from "@/game/domain/types";
+import { teamLook } from "@/features/shared/teams";
 import { characterFor, playerColor } from "@/features/characters";
 import type { BoardLayout } from "@/features/shared/board/boardLayout";
 import type { MatchView } from "../../model/matchView";
@@ -54,6 +55,7 @@ export function PlayerTokens({ view, board, layout, seerId, hiddenIds, wandTips,
                   : undefined
               }
               color={playerColor(player.id)}
+              teamColor={teamLook(player.team)?.color}
               target={tokenTarget(player, view, board, layout)}
               chairScale={crowdChairScale(player, view.players)}
               pathDirection={pathDirection(board, layout, player.position)}
@@ -77,6 +79,7 @@ export function PlayerTokens({ view, board, layout, seerId, hiddenIds, wandTips,
               character={characterFor(player.id)}
               nameTag={{ text: "Clone Oco", seat: 0 }}
               color={playerColor(player.id)}
+              teamColor={teamLook(player.team)?.color}
               target={tokenTarget(decoy, view, board, layout)}
               pathDirection={pathDirection(board, layout, decoy.position)}
               signals={tokenSignals(view, decoy)}

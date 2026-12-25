@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { mainTileOf } from "../../board/board";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { GameRuleError } from "../../core/errors";
@@ -47,8 +48,8 @@ export function lashTarget(board: Board, players: readonly Player[], playerId: P
   if (!self) return null;
   const progress = (player: Player) => mainTileOf(board, player.position, player.realmEntry);
   return (
-    players
-      .filter((other) => other.id !== playerId && !isUntouchable(other) && progress(other) > progress(self))
+    rivalsOf(players, playerId)
+      .filter((other) => !isUntouchable(other) && progress(other) > progress(self))
       .sort((a, b) => progress(a) - progress(b))[0] ?? null
   );
 }

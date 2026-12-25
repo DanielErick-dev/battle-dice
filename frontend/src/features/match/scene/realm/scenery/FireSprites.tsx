@@ -59,9 +59,16 @@ const FRAGMENT = /* glsl */ `
   }
 `;
 
-/** Fires out of the cracks beside the track, in one draw. */
+/** Fires out of the cracks beside the track, in with the Inferno. */
 export function HellFires({ fires }: { fires: readonly Sprite[] }) {
   const mix = useRealmMix();
+  return <Fires fires={fires} level={() => mix.current.infernal} />;
+}
+
+const FULL = () => 1;
+
+/** Simulated fires standing in the scene, in one draw; `level` (0 to 1) is read every frame. */
+export function Fires({ fires, level = FULL }: { fires: readonly Sprite[]; level?: () => number }) {
   const material = useRef<ShaderMaterial>(null);
   const flames = useTexture(SHEET, asColour);
   const geometry = useDisposable(useMemo(() => billboards(fires), [fires]));
@@ -72,10 +79,10 @@ export function HellFires({ fires }: { fires: readonly Sprite[] }) {
   useFrame(({ clock }) => {
     if (!material.current) return;
     uniform(material.current, "uTime").value = clock.elapsedTime;
-    uniform(material.current, "uOpacity").value = mix.current.infernal;
+    uniform(material.current, "uOpacity").value = level();
   });
   return (
-    <mesh name="chamas do inferno" geometry={geometry} renderOrder={1}>
+    <mesh name="chamas" geometry={geometry} renderOrder={1}>
       <shaderMaterial
         ref={material}
         vertexShader={VERTEX}

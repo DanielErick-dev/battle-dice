@@ -46,7 +46,7 @@ class Rules:
             return Refused(self.refusal)
         self.played.append(command["type"])
         views = {viewer: {"state": {}, "events": []} for viewer in viewers}
-        return Applied({}, [], {}, Status(False, None, "p1"), 0, views)
+        return Applied({}, [], {}, Status(False, None, (), "p1"), 0, views)
 
     async def project(self, _state: Json, _events: list[Json], _viewer: str | None) -> Json:
         return {"state": {}, "events": []}
@@ -97,7 +97,7 @@ def run(
             started=started,
             state={},
             stats={},
-            status=Status(False, None, "p1"),
+            status=Status(False, None, (), "p1"),
             seq=0,
             table=table(kind),
             store=Store(),
@@ -169,7 +169,7 @@ def test_walking_out_twice_or_after_the_end() -> None:
         await live.walk_out(ANA, BIA)
         assert live.store.wrote == ["seat"]
         assert live.table.seats[0].is_bot and live.table.seats[0].left
-        live.status = Status(True, "p2", None)
+        live.status = Status(True, "p2", ("p2",), None)
         await live.walk_out(BIA, BIA)
         # Stored too, so a restart of the server doesn't seat them in the rematch.
         assert live.store.wrote == ["seat", "seat"]
@@ -225,7 +225,7 @@ def test_the_clock_survives_a_failure_and_tries_again(monkeypatch, caplog) -> No
             return {**ROLL, "playerId": "p3"}
 
         live.settings = Settings(bot_think_seconds=0)
-        live.status = Status(False, None, "p3")
+        live.status = Status(False, None, (), "p3")
         live.engine.bot_command = bot_command
         await live.join(Screen(ANA), "player", None, None)
         moved = asyncio.Event()

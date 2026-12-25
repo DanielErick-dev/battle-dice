@@ -1,20 +1,24 @@
 "use client";
 
-import { Bot, Check, Copy, Crown, Hourglass, LogOut, Play, Plus, X } from "lucide-react";
+import { Check, Hourglass, LogOut, Play } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FORM } from "@/features/account/ui/formStyles";
-import { CHARACTERS, MAX_LOCAL_PLAYERS, parseCharacterList } from "@/features/characters";
+import { parseCharacterList } from "@/features/characters";
 import { BoardAndMapPicker } from "@/features/menu/ui/BoardAndMapPicker";
 import { CharacterGrid } from "@/features/menu/ui/CharacterGrid";
-import { ColorDot, Toggle } from "@/features/menu/ui/SetupControls";
+import { TeamSizePicker } from "@/features/menu/ui/SeatPicker";
+import { Toggle } from "@/features/menu/ui/SetupControls";
 import { preferences } from "@/features/settings/preferences";
 import { TURN_SECONDS } from "@/features/shared/config";
 import { boardPresetFor } from "@/features/shared/presets/boards";
 import { mapPresetFor } from "@/features/shared/presets/maps";
-import { cn } from "@/lib/utils";
-import { onlineApi, type Room, type RoomSeat } from "../api";
+import { onlineApi, type Room } from "../api";
+import { evenTeams } from "../model/lobbyTeams";
+import { EmoteBar } from "./EmoteBar";
 import { PrivacyToggle } from "./PrivacyToggle";
+import { CopyCode, CopyLink } from "./RoomCode";
+import { SeatList } from "./SeatList";
 import { SeatStages } from "./SeatStages";
 
 interface RoomLobbyProps {
@@ -25,17 +29,14 @@ interface RoomLobbyProps {
   onPlaying: () => void;
 }
 
-/** The table before the match: who is in, with which character; the host also picks the board, bots and the start. */
+/** The table before the match: who is in, on which team, with which character. It starts by itself once everyone is ready. */
 export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyProps) {
   const router = useRouter();
   const { code, is_host: isHost, seats } = room;
   /** The seat the character grid fills: your own, or a bot's when you're the host. */
   const [pickedSeat, setPickedSeat] = useState<string | null>(null);
-  /** Whose character stands beside yours. */
-  const [watchedSeat, setWatchedSeat] = useState<string | null>(null);
   const mine = seats.find((seat) => seat.is_me);
   const picking = seats.find((seat) => seat.id === pickedSeat && isHost && seat.is_bot) ?? mine;
-  const missing = seats.filter((seat) => !seat.ready).length;
 
   useEffect(() => {
     if (room.status === "playing") onPlaying();
@@ -43,8 +44,9 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
 
   if (!mine || !picking) return null;
   const [character] = parseCharacterList(picking.character);
-  const others = seats.filter((seat) => !seat.is_me);
-  const rival = others.find((seat) => seat.id === watchedSeat) ?? others[0] ?? null;
+  const [mineCharacter] = parseCharacterList(mine.character);
+  // Everyone said "ready" before the table was complete: someone still has to start it.
+  const stuck = isHost && blockedBy(room) === null && seats.every((seat) => seat.ready);
   return (
     <div className="flex flex-col gap-8">
       <section aria-labelledby="seats-title" className="flex flex-col gap-3">
@@ -55,34 +57,35 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
           <CopyCode code={code} />
           <CopyLink code={code} />
         </div>
-        <ul className="grid gap-2 md:grid-cols-2">
-          {seats.map((seat) => (
-            <SeatRow
-              key={seat.id}
-              seat={seat}
-              picking={seat.id === picking.id}
-              canPick={seat.is_me || (isHost && seat.is_bot)}
-              onOpen={() => {
-                setPickedSeat(seat.id);
-                if (!seat.is_me) setWatchedSeat(seat.id);
-              }}
-              onRemove={isHost && !seat.is_me ? () => onChange(() => onlineApi.removeSeat(code, seat.id)) : null}
-            />
-          ))}
-        </ul>
-        {isHost && seats.length < MAX_LOCAL_PLAYERS && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onChange(() => onlineApi.addBot(code, mine.character))}
-            className={cn(FORM.secondary, "w-fit")}
-          >
-            <Plus className="size-4" /> Bot
-          </button>
+        {isHost && (
+          <TeamSizePicker
+            size={room.team_size}
+            onPick={(team_size) => onChange(() => onlineApi.update(code, { team_size }))}
+          />
         )}
+        <SeatList
+          room={room}
+          busy={busy}
+          picking={picking.id}
+          onOpen={setPickedSeat}
+          onMove={(seat, team) =>
+            onChange(() =>
+              seat.is_me ? onlineApi.updateMe(code, { team }) : onlineApi.updateBot(code, seat.id, { team }),
+            )
+          }
+          onRemove={(seat) => onChange(() => onlineApi.removeSeat(code, seat.id))}
+          onAddBot={() => onChange(() => onlineApi.addBot(code, mine.character))}
+        />
       </section>
 
-      <SeatStages mine={mine} rival={rival} />
+      <section aria-label="Acampamento" className="flex flex-col gap-3">
+        <SeatStages seats={seats} />
+        <EmoteBar
+          characterId={mineCharacter}
+          disabled={busy}
+          onEmote={(emote) => onChange(() => onlineApi.updateMe(code, { emote }))}
+        />
+      </section>
 
       {/* Kept in reach while the character list scrolls by. */}
       <section
@@ -108,11 +111,11 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
           >
             <LogOut className="size-4" /> Sair
           </button>
-          <p className="flex-1 text-sm text-zinc-300">{statusLine(room, missing)}</p>
-          {isHost ? (
+          <p className="flex-1 text-sm text-zinc-300">{statusLine(room)}</p>
+          {stuck ? (
             <button
               type="button"
-              disabled={busy || missing > 0 || seats.length < 2}
+              disabled={busy}
               onClick={() => onChange(() => onlineApi.start(code))}
               className={FORM.primary}
             >
@@ -140,7 +143,7 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
           characterId={character}
           onPick={(id) =>
             onChange(() => {
-              if (!picking.is_me) return onlineApi.updateBot(code, picking.id, id);
+              if (!picking.is_me) return onlineApi.updateBot(code, picking.id, { character: id });
               rememberCharacter(id);
               return onlineApi.updateMe(code, { character: id });
             })
@@ -180,115 +183,24 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
   );
 }
 
-function statusLine({ seats, is_host: isHost }: Room, missing: number): string {
+/** What the table still lacks, whoever is ready. */
+function blockedBy({ seats, team_size: teamSize }: Room): string | null {
   if (seats.length < 2) return "Mande o link para alguém ou adicione um bot.";
-  if (missing > 0) return missing === 1 ? "Falta 1 jogador ficar pronto." : `Faltam ${missing} ficarem prontos.`;
-  return isHost ? "Todos prontos!" : "Todos prontos. Esperando o anfitrião começar.";
+  if (!evenTeams(seats, teamSize)) return `Falta completar os times: ${teamSize} jogadores em cada um.`;
+  return null;
+}
+
+function statusLine(room: Room): string {
+  const blocked = blockedBy(room);
+  if (blocked) return blocked;
+  const missing = room.seats.filter((seat) => !seat.ready).length;
+  if (missing === 0) return room.is_host ? "Todos prontos!" : "Todos prontos. Esperando o anfitrião começar.";
+  const who = missing === 1 ? "Falta 1 jogador ficar pronto." : `Faltam ${missing} jogadores ficarem prontos.`;
+  return `${who} A partida começa sozinha.`;
 }
 
 /** Your pick becomes the first local player too, so the next room opens with it. */
 function rememberCharacter(id: string): void {
   const [, ...others] = parseCharacterList(preferences.players.get());
   preferences.players.set([id, ...others].join(","));
-}
-
-interface SeatRowProps {
-  seat: RoomSeat;
-  picking: boolean;
-  /** Yours to change: opening it points the character grid here. */
-  canPick: boolean;
-  /** Puts their character on the stage. */
-  onOpen: () => void;
-  onRemove: (() => void) | null;
-}
-
-function SeatRow({ seat, picking, canPick, onOpen, onRemove }: SeatRowProps) {
-  const [id] = parseCharacterList(seat.character);
-  const { name, color } = CHARACTERS[id];
-  return (
-    <li
-      className={cn(
-        "flex items-center gap-3 rounded-2xl px-4 py-3 ring-1",
-        seat.ready ? "bg-emerald-500/10 ring-emerald-400/40" : "bg-white/[0.04] ring-white/10",
-        picking && "ring-2 ring-amber-300/80",
-      )}
-    >
-      <ColorDot color={color} />
-      <button
-        type="button"
-        onClick={onOpen}
-        title={canPick ? "Trocar o personagem" : "Ver o personagem"}
-        className="min-w-0 flex-1 text-left"
-      >
-        <span className="flex items-center gap-1.5 truncate text-base font-bold">
-          {seat.is_bot && <Bot className="size-4 text-sky-300" />}
-          {seat.name ?? "Computador"}
-          {seat.is_host && <Crown aria-label="Anfitrião" className="size-4 text-amber-300" />}
-          {seat.is_me && <span className="text-xs font-semibold text-zinc-400">(você)</span>}
-        </span>
-        <span className="block truncate text-xs tracking-wide text-zinc-300 uppercase">{name}</span>
-      </button>
-      <span className={cn("text-xs font-bold", seat.ready ? "text-emerald-300" : "text-zinc-400")}>
-        {seat.ready ? "Pronto" : "Escolhendo…"}
-      </span>
-      {onRemove && (
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={`Tirar ${seat.name ?? "o bot"} da sala`}
-          className="grid size-8 place-items-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white"
-        >
-          <X className="size-4" />
-        </button>
-      )}
-    </li>
-  );
-}
-
-function useCopy(promptTitle: string) {
-  const [copied, setCopied] = useState(false);
-  const copy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // No clipboard outside https and localhost: show it to copy by hand.
-      window.prompt(promptTitle, text);
-    }
-  };
-  return { copied, copy };
-}
-
-/** The code to type on "Entrar com código", large enough to read out loud. */
-function CopyCode({ code }: { code: string }) {
-  const { copied, copy } = useCopy("Copie o código da sala:");
-  return (
-    <button
-      type="button"
-      onClick={() => void copy(code)}
-      title="Copiar o código da sala"
-      className="flex items-center gap-2.5 rounded-lg bg-white/[0.06] px-3 py-1 ring-1 ring-white/20 hover:bg-white/10"
-    >
-      <span className="text-sm text-zinc-300">Código</span>
-      <span className="font-mono text-xl font-black tracking-[0.2em] text-white">{code}</span>
-      <Copy className="size-4 text-zinc-300" aria-hidden />
-      <span role="status" className="text-sm font-bold text-emerald-300 empty:hidden">
-        {copied ? "Copiado!" : ""}
-      </span>
-    </button>
-  );
-}
-
-function CopyLink({ code }: { code: string }) {
-  const { copied, copy } = useCopy("Copie o link da sala:");
-  return (
-    <button
-      type="button"
-      onClick={() => void copy(new URL(`/sala?codigo=${code}`, window.location.origin).href)}
-      className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-bold text-amber-200 ring-1 ring-amber-300/40 hover:bg-amber-300/10"
-    >
-      <Copy className="size-4" /> {copied ? "Link copiado!" : "Copiar link da sala"}
-    </button>
-  );
 }

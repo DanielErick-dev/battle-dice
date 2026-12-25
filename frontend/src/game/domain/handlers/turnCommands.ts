@@ -140,8 +140,8 @@ export const turnCommands: CommandHandlers<"rollDice" | "forfeitTurn" | "giveUp"
 
   giveUp: (state, { playerId }, deps) => {
     if (state.status === "finished") throw new GameRuleError("GAME_FINISHED");
-    // Ranked behind the one leaving, so the first of the others is the furthest along.
-    const heir = standingsOf(state.board, state.players, playerId)[1];
+    // Ranked behind the one leaving and their team, so the first after them is the furthest along.
+    const heir = standingsOf(state.board, state.players, playerId).find(({ place }) => place > 1);
     if (!heir || !state.players.some(({ id }) => id === playerId)) throw new GameRuleError("UNKNOWN_PLAYER");
     const draft = startDraft(state, deps.random);
     draft.events.push({ type: "playerGaveUp", playerId });

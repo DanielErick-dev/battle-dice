@@ -1,5 +1,54 @@
 import { describe, expect, it } from "vitest";
-import { botsWithoutSeat, seatedBots, setupHref, soloBots, toggleBot } from "./seatSetup";
+import {
+  botsWithoutSeat,
+  changeTeam,
+  fittingTeamSize,
+  seatedBots,
+  setupHref,
+  soloBots,
+  spareCharacters,
+  toggleBot,
+  withTeams,
+  type SetupSeat,
+} from "./seatSetup";
+
+const seat = (character: SetupSeat["character"], bot = false): SetupSeat => ({ character, bot });
+const cast = (seats: readonly SetupSeat[]) => seats.map(({ character }) => character);
+
+describe("team setup", () => {
+  it("only splits seats that fill the teams", () => {
+    expect([4, 6, 8, 5, 2, 3].map((seats) => fittingTeamSize(seats, 2))).toEqual([2, 2, 2, 0, 0, 0]);
+    expect([6, 4].map((seats) => fittingTeamSize(seats, 3))).toEqual([3, 0]);
+  });
+
+  it("fills the missing seats with bots nobody else is playing", () => {
+    const seats = [seat("bjorn"), seat("fairy")];
+    const spares = spareCharacters(seats, null);
+    const duos = withTeams(seats, { size: 2, teams: 2, from: 2 }, spares);
+    expect(cast(duos).slice(0, 2)).toEqual(["bjorn", "fairy"]);
+    expect(duos.slice(2).every(({ bot }) => bot)).toBe(true);
+    expect(new Set(cast(duos)).size).toBe(4);
+  });
+
+  it("never offers a locked character", () => {
+    expect(spareCharacters([], 0)).not.toContain("seraphiel");
+    expect(spareCharacters([], null)).toContain("seraphiel");
+  });
+
+  it("keeps each team together when one comes in or leaves", () => {
+    const four = [seat("bjorn"), seat("fairy"), seat("kage"), seat("jester")];
+    const six = withTeams(four, { size: 2, teams: 3, from: 2 }, spareCharacters(four, null));
+    expect([six[0], six[3]].map((kept) => kept?.character)).toEqual(["bjorn", "kage"]);
+    expect([six[1], six[4]].map((kept) => kept?.character)).toEqual(["fairy", "jester"]);
+    expect(withTeams(six, { size: 2, teams: 2, from: 3 }, [])).toEqual(four);
+  });
+
+  it("swaps a player with the next team", () => {
+    const four = [seat("bjorn"), seat("fairy"), seat("kage"), seat("jester", true)];
+    expect(cast(changeTeam(four, 0, 2))).toEqual(["fairy", "bjorn", "kage", "jester"]);
+    expect(changeTeam(four, 3, 2)).toEqual([four[0], four[1], four[3], four[2]]);
+  });
+});
 
 describe("seat setup", () => {
   it("gives the computer every seat but the first when playing alone", () => {
@@ -34,6 +83,12 @@ describe("seat setup", () => {
     expect(setupHref({ ...base, bots: [], hourglass: false, chargedAbilities: true })).toBe(
       "/partida?tabuleiro=classic&mapa=island&jogadores=zephyr%2Cbjorn&carregadas=1&ampulheta=0",
     );
+  });
+
+  it("says the team size only in a team match", () => {
+    expect(setupHref({ ...base, teamSize: 2 })).toContain("&times=2");
+    expect(setupHref({ ...base, party: true, teamSize: 2 })).toContain("&times=2");
+    expect(setupHref({ ...base, teamSize: 0 })).not.toContain("times");
   });
 
   it("links party mode to the TV room, without the hourglass", () => {

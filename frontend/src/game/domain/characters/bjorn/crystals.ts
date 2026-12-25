@@ -1,3 +1,4 @@
+import { isRival, rivalsOf } from "../../core/teams";
 import { walkPath, pushPath } from "../../board/paths";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { isUntouchable } from "../../core/playerStatus";
@@ -12,8 +13,8 @@ export const CRYSTAL_PUSH = 10;
 /** CRYSTAL_ROW crystals just ahead of every opponent on the main path (a tile with one already keeps it). */
 export function raiseCrystals(draft: Draft, owner: PlayerId): void {
   const { board } = draft.state;
-  const tiles = draft.players
-    .filter((player) => player.id !== owner && player.realmEntry === null)
+  const tiles = rivalsOf(draft.players, owner)
+    .filter((player) => player.realmEntry === null)
     .flatMap((player) => walkPath(board, player.position, CRYSTAL_ROW))
     .filter((tile, index, all) => all.indexOf(tile) === index && tile !== board.finishTile);
   const fresh = tiles.filter((tile) => !draft.crystals.some((crystal) => crystal.tile === tile));
@@ -34,7 +35,7 @@ export function cutAtCrystal(
 ): { path: TileId[]; crystal: TileId | null } {
   if (isUntouchable(playerIn(draft, playerId))) return { path: [...path], crystal: null };
   const index = path.findIndex((tile) =>
-    draft.crystals.some((crystal) => crystal.tile === tile && crystal.owner !== playerId),
+    draft.crystals.some((crystal) => crystal.tile === tile && isRival(draft.players, playerId, crystal.owner)),
   );
   if (index < 0) return { path: [...path], crystal: null };
   return { path: path.slice(0, index + 1), crystal: path[index] ?? null };

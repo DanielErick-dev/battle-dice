@@ -4,7 +4,8 @@ import { ContactShadows } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Suspense, useCallback, useRef, useState, type RefObject } from "react";
 import type { AmbientLight, DirectionalLight, SpotLight } from "three";
-import { CHARACTERS, type CharacterDefinition, type CharacterId } from "@/features/characters";
+import { CHARACTERS, type CharacterDefinition, type CharacterId, type ClipLengths } from "@/features/characters";
+import type { Act } from "@/features/characters/core/playAct";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { cn } from "@/lib/utils";
 import { useStageSounds } from "../audio/useStageSounds";
@@ -38,11 +39,17 @@ export function CharacterStage({
   characterId,
   className,
   silent = false,
+  act = null,
+  onClips,
 }: {
   characterId: CharacterId;
   className?: string;
   /** Beside another stage: only one of them speaks. */
   silent?: boolean;
+  /** A clip to play now (see playAct); "intro" plays the whole entrance again. */
+  act?: Act | null;
+  /** Told which clips the character has (keep it stable: a new one replays the entrance). */
+  onClips?: (lengths: ClipLengths) => void;
 }) {
   const {
     color: accent,
@@ -60,7 +67,9 @@ export function CharacterStage({
   // Replaying with sound works now that the page has had a click.
   const [encore, setEncore] = useState(0);
   const turn = useDragTurn(() => setEncore((count) => count + 1));
-  const introKey = `${characterId}:${encore}`;
+  const [introAct, setIntroAct] = useState(0);
+  if (act?.clip === "intro" && act.id !== introAct) setIntroAct(act.id);
+  const introKey = `${characterId}:${encore}:${introAct}`;
   /** How hard the wind blows through the stage (0 to 1): Seraphiel's wingbeats. */
   const gust = useRef(0);
   /** Share of the light that's on, for scenery that switches it (see SceneryProps.lights). */
@@ -111,7 +120,15 @@ export function CharacterStage({
           <StageLights dim={dim} color={color} level={lights} />
           <Suspense fallback={null}>
             <Turntable angleRef={turn.angle} draggingRef={turn.dragging}>
-              <Presentation key={introKey} characterId={characterId} sounds={sounds} gustRef={gust} onIntro={onIntro} />
+              <Presentation
+                key={introKey}
+                characterId={characterId}
+                sounds={sounds}
+                gustRef={gust}
+                onIntro={onIntro}
+                act={act}
+                onClips={onClips}
+              />
             </Turntable>
           </Suspense>
           {scenery ? (

@@ -8,6 +8,8 @@ export interface MatchSetup {
   /** Seats (0-based) the computer plays. */
   bots: readonly number[];
   hourglass: boolean;
+  /** Players per team (see seatTeams); left out when everyone plays alone. */
+  teamSize?: number;
 }
 
 export interface SavedMatch {
@@ -54,6 +56,7 @@ export function sameSetup(a: MatchSetup, b: MatchSetup): boolean {
     a.boardId === b.boardId &&
     a.mapId === b.mapId &&
     a.hourglass === b.hourglass &&
+    (a.teamSize ?? 0) === (b.teamSize ?? 0) &&
     a.characters.join(",") === b.characters.join(",") &&
     [...a.bots].sort().join(",") === [...b.bots].sort().join(",")
   );
@@ -72,6 +75,7 @@ function setupQuery(setup: Omit<MatchSetup, "hourglass">, chargedAbilities = fal
     `tabuleiro=${encodeURIComponent(setup.boardId)}`,
     `mapa=${encodeURIComponent(setup.mapId)}`,
     `jogadores=${encodeURIComponent(setup.characters.join(","))}`,
+    ...(setup.teamSize ? [`times=${setup.teamSize}`] : []),
     ...(chargedAbilities ? ["carregadas=1"] : []),
   ];
 }

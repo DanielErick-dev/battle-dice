@@ -11,6 +11,7 @@ import {
   type ClipLengths,
 } from "@/features/characters";
 import { CharacterModel } from "@/features/characters/core/CharacterModel";
+import { playAct, type Act } from "@/features/characters/core/playAct";
 import { PourStream } from "@/features/characters/alchemist/PourStream";
 import { SmokeCloud } from "@/features/characters/alchemist/SmokeCloud";
 import { ChairIntro } from "@/features/characters/akane/ChairIntro";
@@ -43,6 +44,8 @@ export function Presentation({
   sounds,
   gustRef,
   onIntro,
+  act = null,
+  onClips,
 }: {
   characterId: CharacterId;
   sounds: StageSounds;
@@ -50,6 +53,10 @@ export function Presentation({
   gustRef: RefObject<number>;
   /** Told when the intro starts (performance.now() in seconds) and null once gone, for scenery acting on it. */
   onIntro: (at: number | null) => void;
+  /** A clip to play over the intro and the showcase. */
+  act?: Act | null;
+  /** Told which clips this figure has, and how long each one is. */
+  onClips?: (lengths: ClipLengths) => void;
 }) {
   const character: CharacterDefinition = CHARACTERS[characterId];
   const showcase: CharacterClip = character.levitates || character.meditates ? "float" : "showcase";
@@ -130,8 +137,11 @@ export function Presentation({
   useEffect(() => {
     if (introVoice) sounds.preloadVoice(introVoice.src);
   }, [introVoice, sounds]);
+  const clipLengths = useRef<ClipLengths>({});
   const onClipLengths = useCallback(
     (lengths: ClipLengths) => {
+      clipLengths.current = lengths;
+      onClips?.(lengths);
       timers.current.forEach((timer) => window.clearTimeout(timer));
       introLine.current?.stop();
       onIntro(performance.now() / 1000);
@@ -182,8 +192,23 @@ export function Presentation({
         window.setTimeout(actions[cue], at),
       );
     },
-    [showcase, character, sounds, introVoice, onIntro],
+    [showcase, character, sounds, introVoice, onIntro, onClips],
   );
+  // One already asked for as this figure came in was the last one's: the entrance isn't cut by it.
+  const [oldAct] = useState(act?.id);
+  useEffect(() => {
+    if (!act || act.id === oldAct || act.clip === "intro") return;
+    // Whatever was left of the intro is over: its line, its props and the walk in.
+    timers.current.forEach((timer) => window.clearTimeout(timer));
+    introLine.current?.stop();
+    walk.current = { from: 0, seconds: 1 };
+    for (const flag of [inIntro, propOut, swordAway, tipped, pouring]) flag.current = false;
+    hovering.current = act.clip === "float";
+    return playAct(clip, act.clip, clipLengths.current[act.clip], () => {
+      clip.current = showcase;
+      hovering.current = showcase === "float";
+    });
+  }, [act, oldAct, showcase]);
   // The next character's intro must not play over this one's line, even one still loading.
   useEffect(
     () => () => {

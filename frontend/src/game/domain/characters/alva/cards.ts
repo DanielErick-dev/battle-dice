@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { pushPath } from "../../board/paths";
 import type { GameErrorCode } from "../../core/errors";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
@@ -19,7 +20,7 @@ export const HARVEST_PER_CARD = 2;
 
 export function alvaBlocker(players: readonly Player[], player: Player, cardId: CardId): GameErrorCode | null {
   if (cardId !== "overloadThruster") return null;
-  return players.some((other) => other.id !== player.id && isOverloaded(other)) ? null : "NO_OVERLOADED_OPPONENT";
+  return rivalsOf(players, player.id).some((other) => isOverloaded(other)) ? null : "NO_OVERLOADED_OPPONENT";
 }
 
 export function malwareInjection(draft: Draft, playerId: PlayerId, targetId: PlayerId): void {
@@ -27,7 +28,7 @@ export function malwareInjection(draft: Draft, playerId: PlayerId, targetId: Pla
 }
 
 export function overloadThruster(draft: Draft, playerId: PlayerId): void {
-  const overloaded = draft.players.filter((player) => player.id !== playerId && isOverloaded(player)).length;
+  const overloaded = rivalsOf(draft.players, playerId).filter((player) => isOverloaded(player)).length;
   thrust(draft, playerId, overloaded * THRUST_PER_OVERLOADED);
 }
 
@@ -50,7 +51,7 @@ export function dataCollapse(draft: Draft, playerId: PlayerId, targetId: PlayerI
 /** Apocalypse Protocol: spyware in every hand, the Overload set off at once, and a flight on what it burnt. */
 export function apocalypseProtocol(draft: Draft, playerId: PlayerId): void {
   draft.events.push({ type: "apocalypseProtocol", playerId });
-  for (const opponent of draft.players.filter((player) => player.id !== playerId && !isUntouchable(player))) {
+  for (const opponent of rivalsOf(draft.players, playerId).filter((player) => !isUntouchable(player))) {
     injectCorrupted(draft, playerId, opponent.id, MALWARE_CARDS);
   }
   thrust(draft, playerId, memoryOverload(draft, playerId) * HARVEST_PER_CARD);

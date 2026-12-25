@@ -17,6 +17,7 @@ import { applyCommand, createGame, currentPlayer } from "@/game/domain/core/engi
 import { GameRuleError, type GameErrorCode } from "@/game/domain/core/errors";
 import type { GameEvent } from "@/game/domain/core/events";
 import type { PlayerId } from "@/game/domain/core/ids";
+import { sideOf, validTeams } from "@/game/domain/core/teams";
 import { projectEvents, projectState, type ViewerId } from "@/game/domain/core/projection";
 import { emptyStats, tallyStats, type MatchStats } from "@/game/domain/stats/matchStats";
 import type { GameState } from "@/game/domain/types";
@@ -28,6 +29,8 @@ export class BadRequest extends Error {}
 export interface Status {
   finished: boolean;
   winnerId: PlayerId | null;
+  /** The winner, with their team when they have one. */
+  winnerIds: PlayerId[];
   /** Who the match is waiting on: whoever owes an answer to a prompt, else whoever's turn it is. */
   waitingFor: PlayerId | null;
 }
@@ -62,7 +65,12 @@ export function statusOf(state: GameState): Status {
     state.pendingGrace?.playerId ??
     state.pendingBluff?.playerId ??
     state.pendingRaid?.owner;
-  return { finished, winnerId: state.winnerId, waitingFor: finished ? null : (prompted ?? currentPlayer(state).id) };
+  return {
+    finished,
+    winnerId: state.winnerId,
+    winnerIds: state.winnerId === null ? [] : sideOf(state.players, state.winnerId).map(({ id }) => id),
+    waitingFor: finished ? null : (prompted ?? currentPlayer(state).id),
+  };
 }
 
 export interface NewMatch {
@@ -70,17 +78,25 @@ export interface NewMatch {
   characters: readonly string[];
   /** Shown at the table instead of the character's name; null keeps it. */
   names?: readonly (string | null)[];
+  /** Each player's team, or null for someone playing alone. */
+  teams?: readonly (number | null)[];
   seed: number;
   chargedAbilities?: boolean;
 }
 
-export function newMatch({ board, characters, names = [], seed, chargedAbilities = false }: NewMatch) {
+export function newMatch({ board, characters, names = [], teams = [], seed, chargedAbilities = false }: NewMatch) {
   const preset = BOARD_PRESETS.find(({ id }) => id === board);
   if (!preset) throw new BadRequest(`Unknown board ${board}`);
   const playable = characters.filter((id): id is CharacterId => isCharacterId(id) && CHARACTERS[id].playable);
   if (playable.length !== characters.length) throw new BadRequest("Unknown character");
   if (characters.length === 0 || characters.length > MAX_LOCAL_PLAYERS) throw new BadRequest("Wrong player count");
-  const roster = rosterOf(playable).map((entry, index) => ({ ...entry, name: names[index] ?? entry.name }));
+  const sides = playable.map((_, index) => teams[index] ?? null);
+  if (!validTeams(sides)) throw new BadRequest("Uneven teams");
+  const roster = rosterOf(playable).map((entry, index) => ({
+    ...entry,
+    name: names[index] ?? entry.name,
+    team: sides[index],
+  }));
   const state = createGame(preset.definition, roster, { seed, chargedAbilities });
   return {
     state,

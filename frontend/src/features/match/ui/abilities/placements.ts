@@ -1,3 +1,4 @@
+import { rivalsOf } from "@/game/domain/core/teams";
 import { freezableTiles, frozenTiles } from "@/game/domain/characters/fairy/winter";
 import { flammableTiles } from "@/game/domain/characters/kage/flames";
 import { floodable } from "@/game/domain/characters/auric/tide";
@@ -151,7 +152,7 @@ function danceOf(
 ): PlacementSpec {
   const reach = card ? (CARD_CATALOG.grandBall.danceReach ?? BALL_REACH) : BALL_REACH;
   const dancers = card
-    ? view.players.filter((other) => other.id !== player.id && (!aimWard(other) || other.charm?.by === player.id))
+    ? rivalsOf(view.players, player.id).filter((other) => !aimWard(other) || other.charm?.by === player.id)
     : charmedBy(view.players, player.id);
   const reachOf = (index: number) => {
     const dancer = dancers[index];

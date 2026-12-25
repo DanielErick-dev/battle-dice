@@ -101,9 +101,11 @@ export function CardAction({
             ))}
           </div>
         </>
-      ) : definition.targetsOpponent ? (
+      ) : definition.targetsOpponent || definition.targetsAlly ? (
         <>
-          <p className="text-[11px] font-bold tracking-wider text-zinc-300 uppercase">Escolha o alvo</p>
+          <p className="text-[11px] font-bold tracking-wider text-zinc-300 uppercase">
+            {definition.targetsAlly ? "Escolha o aliado" : "Escolha o alvo"}
+          </p>
           {opponents.map((opponent) => (
             <button
               key={opponent.id}

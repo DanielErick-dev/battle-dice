@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { feedCondenser } from "../alchemist/condenser";
 import { randomId, randomItem } from "../../core/random";
 import type { AbilityPower } from "../../abilities/ability";
@@ -149,7 +150,7 @@ export function moveEnergy(
 /** Opponents in the same place, armoured or not; with none to win from, every opponent. */
 export function gambleTargets(board: Board, players: readonly Player[], playerId: PlayerId): Player[] {
   if (opponentsInReach(board, players, playerId).length > 0) return opponentsInSpace(board, players, playerId);
-  return players.filter((player) => player.id !== playerId);
+  return rivalsOf(players, playerId);
 }
 
 function moveCards(draft: Draft, from: PlayerId, to: PlayerId, count: number, epicsFirst = false): void {

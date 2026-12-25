@@ -92,6 +92,13 @@ export const preferences = {
     (stored) => stored,
     (value) => value,
   ),
+  /** Players per team in the local match, 0 when everyone plays alone. */
+  teamSize: createPreference<number>(
+    "battle-dice:team-size",
+    0,
+    (stored) => (/^[023]$/.test(stored) ? Number(stored) : undefined),
+    (value) => String(value),
+  ),
   /** The last level heard from the server (see features/unlocks); null when nothing is locked. */
   level: createPreference<number | null>(
     "battle-dice:level",

@@ -9,16 +9,16 @@ from app.core.errors import AppError
 from app.db.base import now
 from app.modules.matches.models import MatchPlayer
 from app.modules.matches.store import build_match
+from app.modules.rooms import teams
 from app.modules.rooms.base import close_room, seat_of
 from app.modules.rooms.models import Room, RoomKind, RoomSeat, RoomStatus
-from app.modules.rooms.schemas import SeatPatch
-from app.modules.rooms.service import RoomService, _change, _humans, _next_position
+from app.modules.rooms.service import RoomService, _humans, _next_position
 
 ANA, BIA = uuid.uuid4(), uuid.uuid4()
 
 
 def room(*seats: RoomSeat, status: RoomStatus = RoomStatus.lobby) -> Room:
-    return Room(code="ABCD", kind=RoomKind.online, status=status, host_id=ANA, seats=list(seats))
+    return Room(code="ABCD", kind=RoomKind.online, status=status, host_id=ANA, team_size=0, seats=list(seats))
 
 
 def seat(
@@ -41,12 +41,53 @@ def test_seats_by_person_and_by_place() -> None:
     assert _next_position(table) == 5 and _next_position(room()) == 0
 
 
-def test_a_change_touches_only_what_it_names() -> None:
-    mine = seat(0, ANA)
-    _change(mine, SeatPatch(ready=True))
-    assert (mine.character, mine.ready) == ("witch", True)
-    _change(mine, SeatPatch(character="monk"))
-    assert (mine.character, mine.ready) == ("monk", True)
+def team_room(size: int, *in_teams: int | None) -> Room:
+    table = room(*(seat(position) for position in range(len(in_teams))))
+    table.team_size = size
+    for taken, team in zip(table.seats, in_teams, strict=True):
+        taken.team = team
+    return table
+
+
+def test_new_seats_fill_two_teams_before_a_third() -> None:
+    table = room()
+    table.team_size = 2
+    for position in range(8):
+        newcomer = seat(position)
+        teams.seat_down(table, newcomer, 8)
+        table.seats.append(newcomer)
+    assert [s.team for s in table.seats] == [0, 1, 0, 1, 2, 2, 3, 3]
+    assert teams.even(table)
+
+
+def test_a_team_match_needs_two_full_teams() -> None:
+    assert teams.even(team_room(2, 0, 1, 0, 1)) and teams.even(team_room(0, None, None, None))
+    assert teams.even(team_room(2, 0, 3, 0, 3))
+    for uneven in [(0, 0), (0, 1), (0, 0, 1), (0, 0, 1, 2)]:
+        assert not teams.even(team_room(2, *uneven))
+
+
+def test_changing_sides_only_fits_where_there_is_room() -> None:
+    table = team_room(2, 0, 0, 1)
+    teams.move(table, table.seats[0], 1, 8)
+    assert [s.team for s in table.seats] == [1, 0, 1]
+    with pytest.raises(AppError, match="TEAM_FULL"):
+        teams.move(table, table.seats[1], 1, 8)
+    with pytest.raises(AppError, match="UNKNOWN_TEAM"):
+        teams.move(table, table.seats[1], 4, 8)
+    with pytest.raises(AppError, match="UNKNOWN_TEAM"):
+        teams.move(room(seat(0)), seat(1), 0, 8)
+
+
+def test_a_new_team_size_sorts_everyone_again() -> None:
+    table = team_room(2, 1, 1, 0, 0)
+    teams.split(table, 3, 8)
+    assert [s.team for s in table.seats] == [0, 1, 0, 1]
+    teams.split(table, 0, 8)
+    assert [s.team for s in table.seats] == [None] * 4
+    # Two trios are all that fits in eight seats.
+    with pytest.raises(AppError, match="ROOM_FULL"):
+        teams.split(team_room(0, *[None] * 7), 3, 8)
 
 
 def test_a_closed_room_gives_its_code_back() -> None:
@@ -58,7 +99,7 @@ def test_a_closed_room_gives_its_code_back() -> None:
 def test_the_host_leaving_hands_the_room_to_the_next_person(lobby: RoomService) -> None:
     table = room(seat(0, ANA), seat(1), seat(2, BIA))
     lobby._take_out(table, table.seats[0])
-    assert table.host_id == BIA and seat_of(table, BIA).ready
+    assert table.host_id == BIA
     lobby._take_out(table, seat_of(table, BIA))
     assert table.status is RoomStatus.closed
 

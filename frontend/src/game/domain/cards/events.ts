@@ -46,4 +46,8 @@ export type CardEvent =
       from: PlayerId;
       cards: readonly CardInstance[];
       discarded: readonly CardInstance[];
-    };
+    }
+  /** Shared Breath: energy to a teammate, and a lost turn back when they had one (`freed`). */
+  | { type: "breathShared"; playerId: PlayerId; targetId: PlayerId; energy: number; freed: boolean }
+  /** Battle Cry: the whole team's next roll goes further (`targetIds` includes who shouted). */
+  | { type: "battleCried"; playerId: PlayerId; targetIds: readonly PlayerId[]; bonus: number };

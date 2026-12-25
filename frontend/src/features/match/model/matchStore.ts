@@ -86,6 +86,7 @@ const ERROR_MESSAGES: Record<GameErrorCode, string> = {
   IN_THE_VOID: "Dentro do Vazio nenhuma carta funciona.",
   INVALID_WALL: "A muralha só sobe numa casa livre perto de alguém.",
   NO_TARGET_AHEAD: "Não há oponente à frente para prender.",
+  NO_ALLY: "Você não tem aliados nesta partida.",
   NO_CREATION: "Você precisa de uma muralha, laço ou brisa em jogo.",
   STOLEN_SLOTS_FULL: "Você já guarda o máximo de habilidades roubadas: use uma antes.",
   NO_STOLEN_ABILITY: "Você não guarda nenhuma habilidade roubada.",

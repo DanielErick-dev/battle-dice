@@ -36,7 +36,7 @@ export function PhoneCardSheet({
   onBreakScroll,
   onClose,
 }: PhoneCardSheetProps) {
-  const { needsValue, targetsOpponent } = CARD_CATALOG[card.cardId];
+  const { needsValue, targetsOpponent, targetsAlly } = CARD_CATALOG[card.cardId];
   return (
     <div
       role="dialog"
@@ -105,9 +105,9 @@ export function PhoneCardSheet({
               ))}
             </div>
           </>
-        ) : targetsOpponent ? (
+        ) : targetsOpponent || targetsAlly ? (
           <>
-            <p className={cn(PHONE.label, "text-center")}>Escolha o alvo</p>
+            <p className={cn(PHONE.label, "text-center")}>{targetsAlly ? "Escolha o aliado" : "Escolha o alvo"}</p>
             <ul className="flex flex-col gap-2">
               {targets.map((target) => (
                 <li key={target.id}>

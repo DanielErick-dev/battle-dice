@@ -39,6 +39,9 @@ class CardId(StrEnum):
     celestial_light = 'celestialLight'
     heavenly_aegis = 'heavenlyAegis'
     ascension = 'ascension'
+    friendly_shove = 'friendlyShove'
+    shared_breath = 'sharedBreath'
+    battle_cry = 'battleCry'
     blind_justice = 'blindJustice'
     confiscation = 'confiscation'
     justice_mark = 'justiceMark'
@@ -272,6 +275,7 @@ class GameErrorCode(StrEnum):
     no_one_here = 'NO_ONE_HERE'
     bluff_pending = 'BLUFF_PENDING'
     no_bluff_pending = 'NO_BLUFF_PENDING'
+    no_ally = 'NO_ALLY'
 
 
 class HostErrorCode(StrEnum):

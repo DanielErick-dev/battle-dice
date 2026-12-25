@@ -1,5 +1,6 @@
 import uuid
-from typing import Annotated
+from datetime import datetime
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
 
@@ -11,6 +12,10 @@ RoomCode = Annotated[
         strip_whitespace=True, to_upper=True, pattern=r"^[A-HJ-KMNPR-TW-Za-hj-kmnpr-tw-z]{4,5}$"
     ),
 ]
+
+# Players per team (frontend: game/domain/core/teams.ts); 0 when everyone plays alone.
+TeamSize = Literal[0, 2, 3]
+Emote = Literal["wave", "laugh", "victory", "defeat", "kiss", "refuse"]
 
 
 class RoomIn(BaseModel):
@@ -26,15 +31,21 @@ class RoomPatch(BaseModel):
     map: Id | None = None
     is_public: bool | None = None
     hourglass: bool | None = None
+    team_size: TeamSize | None = None
 
 
 class JoinIn(BaseModel):
     character: Id
 
 
-class SeatPatch(BaseModel):
+class BotPatch(BaseModel):
     character: Id | None = None
+    team: Annotated[int, Field(ge=0)] | None = None
+
+
+class SeatPatch(BotPatch):
     ready: bool | None = None
+    emote: Emote | None = None
 
 
 class PartyIn(BaseModel):
@@ -46,6 +57,7 @@ class PartyIn(BaseModel):
     # Seats the computer starts on, counted from 0.
     bots: list[int] = []
     charged_abilities: bool = False
+    team_size: TeamSize = 0
 
 
 class PartySeatIn(BaseModel):
@@ -60,6 +72,9 @@ class SeatOut(BaseModel):
     is_host: bool
     is_me: bool
     ready: bool
+    team: int | None
+    emote: str | None
+    emote_at: datetime | None
 
 
 class RoomOut(BaseModel):
@@ -70,6 +85,7 @@ class RoomOut(BaseModel):
     map: str
     is_public: bool
     hourglass: bool
+    team_size: int
     is_host: bool
     # False for someone looking in from the room list or a shared link.
     is_member: bool
@@ -83,3 +99,4 @@ class RoomListing(BaseModel):
     host_name: str
     characters: list[str]
     max_players: int
+    team_size: int

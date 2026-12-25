@@ -1,3 +1,4 @@
+import { isRival } from "../../core/teams";
 import { GameRuleError } from "../../core/errors";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { VOID_CAPACITY, VOID_SCAR_BACK } from "./void";
@@ -20,7 +21,7 @@ export function seize(draft: Draft, playerId: PlayerId, tile: TileId | undefined
 
 function absorbSpell(draft: Draft, owner: PlayerId, tile: TileId): VoidItem | null {
   const take = <T extends { tile: TileId; owner: PlayerId }>(list: readonly T[]) => {
-    const found = list.find((entry) => entry.tile === tile && entry.owner !== owner);
+    const found = list.find((entry) => entry.tile === tile && isRival(draft.players, owner, entry.owner));
     return { found, list: list.filter((entry) => entry !== found) };
   };
   const flame = take(draft.blackFlames);
@@ -34,7 +35,7 @@ function absorbSpell(draft: Draft, owner: PlayerId, tile: TileId): VoidItem | nu
     return { kind: "snow" };
   }
   // The fairy's ice leaves her winter and goes into the Void as snow.
-  if (draft.winter && draft.winter.owner !== owner && draft.winter.iced.includes(tile)) {
+  if (draft.winter && isRival(draft.players, owner, draft.winter.owner) && draft.winter.iced.includes(tile)) {
     draft.winter = { ...draft.winter, iced: draft.winter.iced.filter((iced) => iced !== tile) };
     return { kind: "snow" };
   }

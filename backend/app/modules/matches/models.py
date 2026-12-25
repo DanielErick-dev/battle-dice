@@ -61,6 +61,8 @@ class MatchPlayer(Base):
     name: Mapped[str] = mapped_column(String(60))
     character: Mapped[str] = mapped_column(String(40))
     is_bot: Mapped[bool] = mapped_column(default=False)
+    # Null when everyone played alone.
+    team: Mapped[int | None]
     # Walked out: the computer finished for them, so a win isn't theirs.
     left: Mapped[bool] = mapped_column(default=False)
     won: Mapped[bool] = mapped_column(default=False)

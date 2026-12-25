@@ -1,3 +1,4 @@
+import { rivalsOf } from "../core/teams";
 import { getTile } from "./board";
 import { isUntouchable } from "../core/playerStatus";
 import type { Board, TileId } from "./types";
@@ -17,5 +18,5 @@ export function opponentsInReach(board: Board, players: readonly Player[], playe
 export function opponentsInSpace(board: Board, players: readonly Player[], playerId: PlayerId): Player[] {
   const here = players.find((player) => player.id === playerId)?.position;
   if (here === undefined) return [];
-  return players.filter((player) => player.id !== playerId && sameSpace(board, player.position, here));
+  return rivalsOf(players, playerId).filter((player) => sameSpace(board, player.position, here));
 }

@@ -32,6 +32,11 @@ const CASES: Readonly<Record<GameEvent["type"], readonly Fields[]>> = {
     { value: 2, dice: [4], halved: true },
     { value: 4, dice: [4], reversed: true },
   ],
+  breathShared: [
+    { targetId: "p2", energy: 3, freed: true },
+    { targetId: "p2", energy: 0, freed: false },
+  ],
+  battleCried: [{ targetIds: ["p1", "p2"], bonus: 3 }],
   portalEntered: none,
   realmEntered: [{ realm: "celestial" }, { realm: "infernal" }],
   blessingReceived: ["energy", "charge", "shield", "wings", "halo", "inspiration", "spring"].map((blessing) => ({

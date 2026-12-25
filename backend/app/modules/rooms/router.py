@@ -7,6 +7,7 @@ from app.db.session import Session
 from app.modules.auth.dependencies import CurrentUser
 from app.modules.rooms.parties import PartyService
 from app.modules.rooms.schemas import (
+    BotPatch,
     JoinIn,
     PartyIn,
     PartySeatIn,
@@ -93,7 +94,7 @@ async def add_bot(code: Code, data: JoinIn, user: CurrentUser, rooms: Rooms) -> 
 
 @router.patch("/rooms/{code}/bots/{seat_id}")
 async def update_bot(
-    code: Code, seat_id: uuid.UUID, data: JoinIn, user: CurrentUser, rooms: Rooms
+    code: Code, seat_id: uuid.UUID, data: BotPatch, user: CurrentUser, rooms: Rooms
 ) -> RoomOut:
     return await rooms.update_bot(code, user, seat_id, data)
 

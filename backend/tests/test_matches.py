@@ -160,7 +160,7 @@ def test_back_to_the_lobby_with_the_same_people(api: TestClient) -> None:
         play_out(one)
         assert bia.error("POST", f"/rooms/{code}/lobby") == "NOT_HOST"
         room = ana.call("POST", f"/rooms/{code}/lobby")
-        assert (room["status"], [s["ready"] for s in room["seats"]]) == ("lobby", [True, False])
+        assert (room["status"], [s["ready"] for s in room["seats"]]) == ("lobby", [False, False])
         assert one.until("closed")["reason"] == "HOST_CLOSED"
     bia.call("PATCH", f"/rooms/{code}/me", {"character": "monk", "ready": True})
     ana.call("POST", f"/rooms/{code}/start")

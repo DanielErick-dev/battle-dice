@@ -1,3 +1,4 @@
+import { isRival, rivalsOf } from "../../core/teams";
 import { announceReady, chargeInDraft } from "../../abilities/charge";
 import { getTile, mainTileOf } from "../../board/board";
 import { grantBlessing, TIMED_BLESSINGS } from "../../board/blessings";
@@ -138,8 +139,8 @@ export function seraphJudgment(draft: Draft, playerId: PlayerId, picks: readonly
   }
   draft.events.push({ type: "judgmentBlessed", playerId, blessings: [...chosen] });
   const { board } = draft.state;
-  const inHeaven = draft.players.filter(
-    (player) => player.id !== playerId && getTile(board, player.position).track?.realm === "celestial",
+  const inHeaven = rivalsOf(draft.players, playerId).filter(
+    (player) => getTile(board, player.position).track?.realm === "celestial",
   ).length;
   if (inHeaven > 0) advance(draft, playerId, inHeaven * JUDGMENT_STEP);
 }
@@ -169,8 +170,8 @@ export function ashAura(draft: Draft, playerId: PlayerId): void {
     ...pushPath(board, me.position, ASH_AURA_REACH, me.realmEntry),
     me.position,
   ]);
-  const victims = draft.players.filter(
-    (player) => player.id !== playerId && near.has(player.position) && !isUntouchable(player),
+  const victims = rivalsOf(draft.players, playerId).filter(
+    (player) => near.has(player.position) && !isUntouchable(player),
   );
   draft.events.push({ type: "ashAura", playerId, victims: victims.map((victim) => victim.id) });
   for (const victim of victims) {
@@ -205,7 +206,9 @@ export function openHellGate(draft: Draft, playerId: PlayerId): void {
 
 /** Stopping on someone else's hell gate: down into hell, and the gate closes. True when it took them. */
 export function fallThroughGate(draft: Draft, playerId: PlayerId, tile: TileId): boolean {
-  const gate = draft.hellGates.find((candidate) => candidate.tile === tile && candidate.owner !== playerId);
+  const gate = draft.hellGates.find(
+    (candidate) => candidate.tile === tile && isRival(draft.players, playerId, candidate.owner),
+  );
   if (!gate || isUntouchable(playerIn(draft, playerId))) return false;
   draft.hellGates = draft.hellGates.filter((candidate) => candidate !== gate);
   if (!draft.state.board.tracks.some((track) => track.realm === "infernal")) return false;

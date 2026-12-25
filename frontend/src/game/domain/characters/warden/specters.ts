@@ -1,3 +1,4 @@
+import { isRival } from "../../core/teams";
 import { chargeInDraft, announceReady } from "../../abilities/charge";
 import { gainEnergy, loseEnergy } from "../../core/energy";
 import { walkPath } from "../../board/paths";
@@ -45,10 +46,12 @@ export function ghostTrap(draft: Draft, playerId: PlayerId, hidden: boolean): vo
   plantSpecters(draft, playerId, "shadow", shuffle(free, draft.random).slice(0, GHOST_TRAPS));
 }
 
-/** Every trap someone else's walk passes or ends on goes off; their own never touch their owner. */
+/** Every trap someone else's walk passes or ends on goes off; their own never touch their owner's side. */
 export function crossSpecters(draft: Draft, playerId: PlayerId, path: readonly TileId[]): void {
   for (const tile of path) {
-    const specter = draft.specters.find((candidate) => candidate.tile === tile && candidate.owner !== playerId);
+    const specter = draft.specters.find(
+      (candidate) => candidate.tile === tile && isRival(draft.players, playerId, candidate.owner),
+    );
     if (!specter) continue;
     // Spectral Armour turns the trap away; it stays.
     if (isUntouchable(playerIn(draft, playerId))) {

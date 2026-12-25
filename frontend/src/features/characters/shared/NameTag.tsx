@@ -26,6 +26,7 @@ const worldScale = new Vector3();
 export function NameTag({
   text,
   color,
+  team,
   active = true,
   y,
   size = 1,
@@ -34,6 +35,8 @@ export function NameTag({
 }: {
   text: string;
   color: string;
+  /** Their team's colour, in a dot before the name. */
+  team?: string;
   active?: boolean;
   y: number;
   /** Multiplies the tag's size, to make up for a parent's scale (the token's effects are scaled up). */
@@ -44,7 +47,7 @@ export function NameTag({
   group?: string;
 }) {
   const sprite = useRef<Sprite>(null);
-  const { texture, aspect } = useMemo(() => drawTag(text, color), [text, color]);
+  const { texture, aspect } = useMemo(() => drawTag(text, color, team), [text, color, team]);
   const material = useMemo(
     () =>
       new SpriteMaterial({
@@ -99,12 +102,13 @@ export function NameTag({
   );
 }
 
-function drawTag(text: string, color: string) {
+function drawTag(text: string, color: string, team?: string) {
   const font = `900 ${Math.round(CANVAS_HEIGHT * 0.46)}px system-ui, sans-serif`;
   const measure = context2d(document.createElement("canvas"));
   measure.font = font;
   const label = text.toUpperCase();
-  const width = Math.ceil(measure.measureText(label).width + CANVAS_HEIGHT * 0.9);
+  const dot = team ? CANVAS_HEIGHT * 0.55 : 0;
+  const width = Math.ceil(measure.measureText(label).width + CANVAS_HEIGHT * 0.9 + dot);
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = CANVAS_HEIGHT;
@@ -117,11 +121,17 @@ function drawTag(text: string, color: string) {
   context.lineWidth = 3;
   context.strokeStyle = color;
   context.stroke();
+  if (team) {
+    context.beginPath();
+    context.arc(CANVAS_HEIGHT * 0.52, CANVAS_HEIGHT / 2, CANVAS_HEIGHT * 0.2, 0, Math.PI * 2);
+    context.fillStyle = team;
+    context.fill();
+  }
   context.font = font;
   context.fillStyle = "white";
   context.textAlign = "center";
   context.textBaseline = "middle";
-  context.fillText(label, width / 2, CANVAS_HEIGHT / 2 + 1);
+  context.fillText(label, (width + dot) / 2, CANVAS_HEIGHT / 2 + 1);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   return { texture, aspect: width / CANVAS_HEIGHT };

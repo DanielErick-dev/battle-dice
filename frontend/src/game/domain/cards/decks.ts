@@ -1,4 +1,4 @@
-import { CARD_CATALOG, type CardDefinition, type Rarity } from "./catalog";
+import { CARD_CATALOG, helpsAllies, type CardDefinition, type Rarity } from "./catalog";
 import { randomId, shuffle, type RandomSource } from "../core/random";
 import type { AbilityId } from "../abilities/ability";
 import type { CardId } from "./catalog";
@@ -17,21 +17,28 @@ function facesOpponent(definition: CardDefinition): boolean {
   return definition.targetsOpponent || definition.needsOpponent === true;
 }
 
-/** Everyone's deck until collections exist: 20 cards solo, 26 with opponents. */
-export function standardDeck({ withOpponents }: { withOpponents: boolean }): CardId[] {
+interface DeckOptions {
+  withOpponents: boolean;
+  /** A match in teams: the cards for teammates come in too. */
+  withAllies?: boolean;
+}
+
+/** Everyone's deck until collections exist: 20 cards solo, 26 with opponents, 32 in teams. */
+export function standardDeck({ withOpponents, withAllies = false }: DeckOptions): CardId[] {
   return Object.values(CARD_CATALOG)
     .filter(
       (definition) =>
         !definition.relic &&
         !definition.exclusive &&
         !definition.token &&
+        (withAllies || !helpsAllies(definition)) &&
         (withOpponents || !facesOpponent(definition)),
     )
     .flatMap((definition) => Array<CardId>(COPIES_BY_RARITY[definition.rarity]).fill(definition.id));
 }
 
 /** A character's own cards, one copy each, shuffled into the standard deck of whoever has `ability`. */
-function exclusiveCards(ability: AbilityId | null, { withOpponents }: { withOpponents: boolean }): CardId[] {
+function exclusiveCards(ability: AbilityId | null, { withOpponents }: DeckOptions): CardId[] {
   return Object.values(CARD_CATALOG)
     .filter(
       (definition) =>
@@ -41,7 +48,7 @@ function exclusiveCards(ability: AbilityId | null, { withOpponents }: { withOppo
 }
 
 /** The deck a player starts with when the match doesn't hand one in. */
-export function characterDeck(ability: AbilityId | null, options: { withOpponents: boolean }): CardId[] {
+export function characterDeck(ability: AbilityId | null, options: DeckOptions): CardId[] {
   return [...standardDeck(options), ...exclusiveCards(ability, options)];
 }
 

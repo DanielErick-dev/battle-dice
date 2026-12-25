@@ -70,7 +70,7 @@ class MatchStore:
                     update(MatchPlayer)
                     .where(
                         MatchPlayer.match_id == self._match_id,
-                        MatchPlayer.player_id == result.status.winner_id,
+                        MatchPlayer.player_id.in_(result.status.winner_ids),
                         MatchPlayer.left.is_(False),
                     )
                     .values(won=True)

@@ -1,3 +1,4 @@
+import { isRival } from "../core/teams";
 import { CARD_CATALOG, instanceCost, type CardId } from "./catalog";
 import { cardsPerTurn } from "../abilities/basic";
 import { GameRuleError } from "../core/errors";
@@ -38,7 +39,8 @@ export function playCard(
   if (blocker) throw new GameRuleError(blocker);
 
   const definition = CARD_CATALOG[card.cardId];
-  const targetId = definition.targetsOpponent ? validTarget(draft, playerId, card.cardId, choice.targetId) : null;
+  const aims = definition.targetsOpponent || definition.targetsAlly;
+  const targetId = aims ? validTarget(draft, playerId, card.cardId, choice.targetId) : null;
   const value = definition.needsValue ? validValue(choice.value) : null;
   const colour = definition.picksColour ? validColour(choice.colour) : null;
   const portal = card.cardId === "mysticGate" ? nextPortalAhead(draft.state, player.position, player.realmEntry) : null;
@@ -76,19 +78,19 @@ export function playCard(
 export function deliverCard(draft: Draft, playerId: PlayerId, card: CardInstance, context: CardEffectContext): void {
   const { targetId, value, portal, rollDie } = context;
   const definition = CARD_CATALOG[card.cardId];
-  if (card.bluffedBy !== undefined && card.bluffedBy !== playerId) {
+  if (card.bluffedBy !== undefined && isRival(draft.players, playerId, card.bluffedBy)) {
     springBluff(draft, playerId, card, card.bluffedBy);
     return;
   }
   // At a Warden's decoy, the card is spent on the decoy.
-  if (aimedAtClone(draft, playerId, targetId)) return;
+  if (!definition.targetsAlly && aimedAtClone(draft, playerId, targetId)) return;
   // A poisoned card turns on whoever plays it: aimed ones are aimed at them.
   if (card.poisoned) {
     if (poisonBacklash(draft, playerId, card) === "self")
       applyCardEffect(draft, playerId, card, { targetId: playerId, value, portal, rollDie });
     return;
   }
-  const aimed = targetId === null || definition.spares ? null : playerIn(draft, targetId);
+  const aimed = targetId === null || definition.spares || definition.targetsAlly ? null : playerIn(draft, targetId);
   // A marked attacker's next attack goes before Themis instead, and comes back on them twice as hard.
   const judgeId = aimed && judgeAim(draft, playerId, aimed.id, { cardId: card.cardId });
   if (judgeId) {

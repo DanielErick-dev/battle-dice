@@ -29,6 +29,8 @@ interface MatchScreenProps {
   seat: string | null;
   /** Seats (0-based) the computer plays. */
   bots?: readonly number[];
+  /** Players per team (see seatTeams); 0 when everyone plays alone. */
+  teamSize?: number;
   /** Picks up the saved match with this same setup, if there is one. */
   resume?: boolean;
 }
@@ -42,14 +44,15 @@ export function MatchScreen({
   hourglass,
   seat,
   bots = [],
+  teamSize = 0,
   resume = false,
 }: MatchScreenProps) {
   const preset = boardPresetFor(boardId);
   const [{ setup, saved }] = useState(() =>
-    chooseMatch({ boardId, mapId, characters: asked, bots, hourglass }, resume, preferences.level.get()),
+    chooseMatch({ boardId, mapId, characters: asked, bots, hourglass, teamSize }, resume, preferences.level.get()),
   );
   const [roster] = useState(() =>
-    rosterOf(setup.characters).map((entry, index) =>
+    rosterOf(setup.characters, teamSize).map((entry, index) =>
       bots.includes(index) ? { ...entry, name: `${entry.name} · bot` } : entry,
     ),
   );

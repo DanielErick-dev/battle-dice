@@ -1,3 +1,4 @@
+import { isRival, rivalsOf } from "../../core/teams";
 import { abilityCycle } from "../../abilities/charge";
 import { aimAbility } from "../../abilities/aim";
 import { getTile } from "../../board/board";
@@ -74,7 +75,7 @@ export function clipAtWalls(
   path: readonly TileId[],
 ): { path: TileId[]; wall: StoneWall | null } {
   const index = path.findIndex((tile) =>
-    draft.elementals.walls.some((wall) => wall.tile === tile && wall.owner !== walkerId),
+    draft.elementals.walls.some((wall) => wall.tile === tile && isRival(draft.players, walkerId, wall.owner)),
   );
   if (index === -1) return { path: [...path], wall: null };
   const wall = draft.elementals.walls.find((candidate) => candidate.tile === path[index]) ?? null;
@@ -198,12 +199,8 @@ export function detonate(draft: Draft, playerId: PlayerId, push: number): void {
     ...walkPath(board, position, COMBUSTION_RADIUS),
     ...pushPath(board, position, COMBUSTION_RADIUS),
   ]);
-  const targets = draft.players.filter(
-    (other) =>
-      other.id !== playerId &&
-      near.has(other.position) &&
-      sameSpace(board, other.position, position) &&
-      !isUntouchable(other),
+  const targets = rivalsOf(draft.players, playerId).filter(
+    (other) => near.has(other.position) && sameSpace(board, other.position, position) && !isUntouchable(other),
   );
   draft.events.push({
     type: "combustionExploded",
@@ -225,7 +222,7 @@ export function detonate(draft: Draft, playerId: PlayerId, push: number): void {
  */
 export function stealRoll(draft: Draft, rollerId: PlayerId, value: number): boolean {
   if (value < BREEZE_THRESHOLD) return false;
-  const breeze = draft.elementals.breezes.find((candidate) => candidate.owner !== rollerId);
+  const breeze = draft.elementals.breezes.find(({ owner }) => isRival(draft.players, rollerId, owner));
   if (!breeze) return false;
   if (isUntouchable(playerIn(draft, rollerId))) {
     draft.events.push({ type: "breezeResisted", playerId: breeze.owner, victimId: rollerId });

@@ -1,3 +1,4 @@
+import { isRival } from "../../core/teams";
 import { chargeAbility } from "../../abilities/charge";
 import { MAX_ENERGY } from "../../core/energy";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
@@ -30,7 +31,8 @@ export function stirEnchantment(draft: Draft, playerId: PlayerId, tile: TileId):
   const owner = snowOwner(draft, tile);
   if (!owner) return false;
   const own = ownSnow(draft, playerId, owner);
-  if (!own && groundSpellsSpare(playerIn(draft, playerId))) return true;
+  // A teammate stands on it as on plain ground.
+  if (!own && (groundSpellsSpare(playerIn(draft, playerId)) || !isRival(draft.players, owner, playerId))) return true;
 
   if (!own && isUntouchable(playerIn(draft, playerId))) {
     draft.events.push({ type: "armourHeld", playerId, tile });

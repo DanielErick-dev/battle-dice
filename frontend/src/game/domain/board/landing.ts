@@ -1,3 +1,4 @@
+import { isRival } from "../core/teams";
 import { applyTileEffect } from "./tileEffects";
 import { breakSeal } from "../characters/scribe/seals";
 import { canSwallow, offerSwallow } from "../characters/zarek/void";
@@ -70,8 +71,8 @@ function resolveTile(draft: Draft, playerId: PlayerId, landed: TileId): void {
   const threat = threatAt(draft, landed);
   const skipping = effect.kind === "skipTurn" && !draft.destroyedTraps.includes(landed);
   const harm: Threat | null = threat ?? (skipping ? "skipTurn" : null);
-  // A rift never harms the one who opened it; with the Void ready he may swallow it back.
-  if (rift?.owner === playerId) {
+  // A rift never harms the side that opened it; with the Void ready Zarek may swallow it back.
+  if (rift && !isRival(draft.players, playerId, rift.owner)) {
     if (harm && canSwallow(playerIn(draft, playerId))) offerSwallow(draft, playerId, landed, harm);
     return;
   }

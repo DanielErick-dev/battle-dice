@@ -15,7 +15,10 @@ type CommonCard =
   | "oracleEye"
   | "ancestralAwakening"
   | "fateSwap"
-  | "abyssCall";
+  | "abyssCall"
+  | "friendlyShove"
+  | "sharedBreath"
+  | "battleCry";
 
 /** The shared deck. */
 export const commonArt: Record<CommonCard, ReactNode> = {
@@ -202,6 +205,27 @@ export const commonArt: Record<CommonCard, ReactNode> = {
       <text x="80" y="64" textAnchor="middle" fontSize="14" fontWeight="900" fill="#fef9c3">
         +2
       </text>
+    </g>
+  ),
+  friendlyShove: (
+    <g fill="none" strokeLinecap="round" strokeWidth="4">
+      <circle cx="30" cy="22" r="8" stroke="#fde68a" />
+      <path d="M30 32 V52 M30 38 L54 36" stroke="#fde68a" />
+      <circle cx="66" cy="22" r="8" stroke="#7dd3fc" />
+      <path d="M64 32 L70 52 M80 30 l10 8 -10 8" stroke="#7dd3fc" />
+    </g>
+  ),
+  sharedBreath: (
+    <g fill="none" strokeLinecap="round" strokeWidth="4">
+      <circle cx="24" cy="36" r="10" stroke="#a7f3d0" />
+      <circle cx="76" cy="36" r="10" stroke="#fde68a" />
+      <path d="M36 28 Q50 14 64 28 M36 44 Q50 58 64 44" stroke="#6ee7b7" />
+    </g>
+  ),
+  battleCry: (
+    <g fill="none" stroke="#fde68a" strokeLinecap="round" strokeWidth="4">
+      <path d="M22 28 L46 18 V54 L22 44 Z" fill="#b45309" />
+      <path d="M58 26 Q66 36 58 46 M68 20 Q82 36 68 52 M80 14 Q98 36 80 58" />
     </g>
   ),
   oracleEye: (

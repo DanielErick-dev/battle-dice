@@ -1,5 +1,6 @@
 import { LUCKY_CHARM_BONUS } from "@/game/domain/cards/effects";
 import { AEGIS_TURNS, ARCANE_BLAST_PUSH, HEALING_HERB_ENERGY } from "@/game/domain/cards/effects";
+import { BREATH_ENERGY, CRY_BONUS, SHOVE_TILES } from "@/game/domain/cards/allies";
 import type { CardId } from "@/game/domain/cards/catalog";
 
 /** The copy of the cards anyone can draw, relics included (see cardText.ts). */
@@ -16,6 +17,18 @@ export const BASIC_CARD_TEXT = {
   ancientScroll: {
     name: "Pergaminho Antigo",
     description: "Compre 2 cartas do seu baralho.",
+  },
+  friendlyShove: {
+    name: "Empurrão Amigo",
+    description: `Um aliado avança ${SHOVE_TILES} casas. A casa onde ele parar tem efeito.`,
+  },
+  sharedBreath: {
+    name: "Fôlego Compartilhado",
+    description: `Um aliado ganha ${BREATH_ENERGY} de energia e recupera uma vez perdida.`,
+  },
+  battleCry: {
+    name: "Grito de Guerra",
+    description: `Você e todo o seu time somam +${CRY_BONUS} na próxima rolagem.`,
   },
   luckyCharm: {
     name: "Amuleto da Sorte",

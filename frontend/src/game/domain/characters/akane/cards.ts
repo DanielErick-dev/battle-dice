@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { mainTileOf } from "../../board/board";
 import { pushPath, walkPath } from "../../board/paths";
 import { opponentsInSpace } from "../../board/reach";
@@ -64,9 +65,10 @@ export function slideOnEmbers(draft: Draft, playerId: PlayerId): void {
 export function leadingOpponent(draft: Draft, playerId: PlayerId): Player | null {
   const { board } = draft.state;
   const progress = (player: Player) => mainTileOf(board, player.position, player.realmEntry);
-  return draft.players
-    .filter((player) => player.id !== playerId)
-    .reduce<Player | null>((best, player) => (best && progress(best) >= progress(player) ? best : player), null);
+  return rivalsOf(draft.players, playerId).reduce<Player | null>(
+    (best, player) => (best && progress(best) >= progress(player) ? best : player),
+    null,
+  );
 }
 
 /**
@@ -108,7 +110,7 @@ export function supernovaFuel(
 ): { fires: number; burning: number } {
   return {
     fires: state.scarletFlames.length,
-    burning: state.players.filter((player) => player.id !== playerId && isBurning(player)).length,
+    burning: rivalsOf(state.players, playerId).filter((player) => isBurning(player)).length,
   };
 }
 
@@ -123,7 +125,7 @@ export function scarletSupernova(draft: Draft, playerId: PlayerId): void {
   quench(
     draft,
     playerId,
-    draft.players.filter((player) => player.id !== playerId).map((player) => player.id),
+    rivalsOf(draft.players, playerId).map((player) => player.id),
   );
   if (tiles > 0) advance(draft, playerId, tiles);
 }

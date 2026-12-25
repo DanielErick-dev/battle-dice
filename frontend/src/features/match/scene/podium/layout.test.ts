@@ -23,6 +23,21 @@ describe("podium", () => {
     }
   });
 
+  it.each([
+    [2, 8],
+    [3, 6],
+  ])("puts a winning team of %i in front and keeps all %i on screen", (champions, players) => {
+    const spots = podiumSpots(players, champions);
+    expect(spots).toHaveLength(players);
+    const front = spots.slice(0, champions);
+    expect(spots.slice(champions).every(({ z }) => z < front[0]!.z)).toBe(true);
+    expect(new Set(front.map(({ z }) => z)).size).toBe(1);
+    for (const aspect of [16 / 9, 9 / 16]) {
+      const camera = front[0]!.z + cameraDistance(spots, aspect);
+      for (const { x, z } of spots) expect(Math.abs(x) + 0.5).toBeLessThan((camera - z) * half * aspect);
+    }
+  });
+
   it("leaves the top fifth of the screen to the title over the champion", () => {
     const spots = podiumSpots(MAX_LOCAL_PLAYERS);
     const head = spots[0]!.step + FIGURE_HEIGHT - LOOK_AT_Y;

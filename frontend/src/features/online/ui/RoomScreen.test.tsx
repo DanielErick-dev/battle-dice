@@ -7,9 +7,7 @@ import type { Room, RoomSeat } from "../api";
 import { RoomScreen } from "./RoomScreen";
 
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
-vi.mock("@/features/menu/stage/LazyCharacterStage", () => ({
-  LazyCharacterStage: ({ characterId }: { characterId: string }) => <p data-testid="stage">{characterId}</p>,
-}));
+vi.mock("../camp/LazyCamp", () => ({ LazyCamp: () => null }));
 // The match is the 3D board: here it only matters that the lobby gives way to it.
 vi.mock("next/dynamic", () => ({ default: () => () => <p>Partida</p> }));
 
@@ -21,6 +19,9 @@ const seat = (id: string, change: Partial<RoomSeat> = {}): RoomSeat => ({
   is_host: false,
   is_me: false,
   ready: true,
+  team: null,
+  emote: null,
+  emote_at: null,
   ...change,
 });
 const ME = seat("Ana", { is_me: true, is_host: true });
@@ -34,6 +35,7 @@ const room = (change: Partial<Room> = {}): Room => ({
   map: "island",
   is_public: false,
   hourglass: true,
+  team_size: 0,
   is_host: true,
   is_member: true,
   seats: [ME, BOT],
@@ -65,7 +67,7 @@ describe("RoomScreen", () => {
     server.on("GET /rooms/ABCD", room());
     await user.click(await button("Entrar na sala"));
     expect(server.sentTo("POST /rooms/ABCD/join")).toEqual([{ character: "archer" }]);
-    expect(await button("Começar")).toBeDefined();
+    expect(await button("Acenar")).toBeDefined();
   });
 
   it("a visitor can't join a match under way", async () => {
@@ -85,21 +87,48 @@ describe("RoomScreen", () => {
 describe("RoomLobby", () => {
   beforeEach(() => logIn(ANA));
 
-  it("the host starts only with two seats, all ready", async () => {
+  it("says what is missing, and starts by itself once everyone is ready", async () => {
     server.on("GET /rooms/ABCD", room({ seats: [ME] }));
     const { unmount } = show(<RoomScreen code="ABCD" />);
-    expect((await button("Começar")).disabled).toBe(true);
-    expect(screen.getByText(/adicione um bot/)).toBeDefined();
+    expect(await screen.findByText(/adicione um bot/)).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Começar" })).toBeNull();
     unmount();
     server.on("GET /rooms/ABCD", room({ seats: [ME, seat("Bia", { ready: false })] }));
-    const waiting = show(<RoomScreen code="ABCD" />);
-    expect((await button("Começar")).disabled).toBe(true);
-    expect(screen.getByText("Falta 1 jogador ficar pronto.")).toBeDefined();
-    waiting.unmount();
+    show(<RoomScreen code="ABCD" />);
+    expect(await screen.findByText("Falta 1 jogador ficar pronto. A partida começa sozinha.")).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Começar" })).toBeNull();
+  });
+
+  it("the host starts a table completed after everyone was ready", async () => {
     server.on("GET /rooms/ABCD", room()).on("POST /rooms/ABCD/start", room({ status: "playing" }));
     const { user } = show(<RoomScreen code="ABCD" />);
     await user.click(await button("Começar"));
     expect(server.sentTo("POST /rooms/ABCD/start")).toHaveLength(1);
+  });
+
+  it("in duos, waits for full teams and lets people change sides", async () => {
+    const seats = [seat("Ana", { is_me: true, is_host: true, team: 0 }), { ...BOT, team: 1 }];
+    server.on("GET /rooms/ABCD", room({ team_size: 2, seats }));
+    for (const route of ["PATCH /rooms/ABCD", "PATCH /rooms/ABCD/me", "PATCH /rooms/ABCD/bots/bot"]) {
+      server.on(route, room());
+    }
+    const { user } = show(<RoomScreen code="ABCD" />);
+    expect(await screen.findByText(/completar os times: 2/)).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Começar" })).toBeNull();
+    await user.click(screen.getAllByRole("button", { name: "Entrar neste time" })[0]!);
+    expect(server.sentTo("PATCH /rooms/ABCD/me")).toEqual([{ team: 1 }]);
+    await user.click(await button("Passar o bot para outro time"));
+    expect(server.sentTo("PATCH /rooms/ABCD/bots/bot")).toEqual([{ team: 2 }]);
+    await user.click(screen.getByRole("radio", { name: "Trios" }));
+    expect(server.sentTo("PATCH /rooms/ABCD")).toEqual([{ team_size: 3 }]);
+  });
+
+  it("makes gestures, the Enchantress her own too", async () => {
+    server.on("GET /rooms/ABCD", room({ seats: [{ ...ME, character: "enchantress" }, BOT] }));
+    server.on("PATCH /rooms/ABCD/me", room());
+    const { user } = show(<RoomScreen code="ABCD" />);
+    await user.click(await button("Mandar beijo"));
+    expect(server.sentTo("PATCH /rooms/ABCD/me")).toEqual([{ emote: "kiss" }]);
   });
 
   it("the host manages bots, players, board, map and the switches", async () => {

@@ -1,3 +1,4 @@
+import { isRival, rivalsOf } from "../../core/teams";
 import { chargeAbility } from "../../abilities/charge";
 import { GameRuleError } from "../../core/errors";
 import { getTile } from "../../board/board";
@@ -69,7 +70,9 @@ export function raiseArmour(draft: Draft, playerId: PlayerId): void {
 
 /** Only stopping on fire burns, never walking through it; the owner's own fire spares them. */
 export function scorch(draft: Draft, playerId: PlayerId, tile: TileId): void {
-  const flame = draft.blackFlames.find((candidate) => candidate.owner !== playerId && candidate.tile === tile);
+  const flame = draft.blackFlames.find(
+    (candidate) => candidate.tile === tile && isRival(draft.players, playerId, candidate.owner),
+  );
   if (!flame || groundSpellsSpare(playerIn(draft, playerId))) return;
   // Black fire is Kage Rubra's own element: even in Zarek's hands it never burns her.
   if (playerIn(draft, playerId).ability === "ocularAwakening") return;
@@ -120,9 +123,7 @@ export function burnDown(draft: Draft, owner: PlayerId): void {
 
 /** Nothing on the tile they're thrown to happens to them; false when there's nowhere behind. */
 export function repelledBySusanoo(draft: Draft, playerId: PlayerId, landed: TileId): boolean {
-  const guardian = draft.players.find(
-    (player) => player.id !== playerId && player.position === landed && inSusanoo(player),
-  );
+  const guardian = rivalsOf(draft.players, playerId).find((player) => player.position === landed && inSusanoo(player));
   if (!guardian) return false;
   const path = pushPath(draft.state.board, landed, SUSANOO_PUSH, playerIn(draft, playerId).realmEntry);
   const to = path.at(-1);
@@ -136,8 +137,8 @@ export function repelledBySusanoo(draft: Draft, playerId: PlayerId, landed: Tile
 export function sweptBySusanoo(draft: Draft, playerId: PlayerId, landed: TileId): void {
   if (!inSusanoo(playerIn(draft, playerId))) return;
   const { board } = draft.state;
-  for (const other of draft.players) {
-    if (other.id === playerId || other.position !== landed || isUntouchable(other)) continue;
+  for (const other of rivalsOf(draft.players, playerId)) {
+    if (other.position !== landed || isUntouchable(other)) continue;
     const to = walkPath(board, landed, SUSANOO_PUSH, other.realmEntry).at(-1);
     if (to === undefined || getTile(board, to).role === "finish") continue;
     draft.events.push({ type: "susanooRepelled", playerId: other.id, by: playerId, tile: landed, to, ahead: true });

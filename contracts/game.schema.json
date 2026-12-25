@@ -32,6 +32,9 @@
         "celestialLight",
         "heavenlyAegis",
         "ascension",
+        "friendlyShove",
+        "sharedBreath",
+        "battleCry",
         "blindJustice",
         "confiscation",
         "justiceMark",
@@ -949,7 +952,8 @@
         "INVALID_COLOUR",
         "NO_ONE_HERE",
         "BLUFF_PENDING",
-        "NO_BLUFF_PENDING"
+        "NO_BLUFF_PENDING",
+        "NO_ALLY"
       ]
     },
     "GameUpdateMessage": {

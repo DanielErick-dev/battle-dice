@@ -74,7 +74,10 @@ class MatchHub:
             seq=match.seq,
             table=Table(
                 room.kind,
-                [Seat(p.player_id, p.name, p.character, p.user_id, p.is_bot, p.left) for p in match.players],
+                [
+                    Seat(p.player_id, p.name, p.character, p.user_id, p.is_bot, p.left, p.team)
+                    for p in match.players
+                ],
             ),
             store=MatchStore(self.sessions, room.id, match.id),
             engine=self.engine,

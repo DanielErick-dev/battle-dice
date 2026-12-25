@@ -1,3 +1,4 @@
+import { isRival } from "../core/teams";
 import { getTile } from "./board";
 import { HIDDEN_TRAP_PUSH, relocateHiddenTrap } from "./hiddenTraps";
 import { loseEnergy } from "../core/energy";
@@ -69,9 +70,9 @@ export function strike(draft: Draft, playerId: PlayerId, tile: TileId, threat: T
   if (effect.curse) for (let curse = 0; curse < curses; curse++) applyCurse(draft, playerId, effect.curse);
 }
 
-/** A tile the Void marked purple: its harm strikes all but Zarek, doubled if he paid for it; the Arcane Shield stops a trap. */
+/** A tile the Void marked purple: its harm strikes all but Zarek's side, doubled if he paid for it; the Arcane Shield stops a trap. */
 export function strikeScar(draft: Draft, playerId: PlayerId, scar: VoidScar): void {
-  if (scar.owner === playerId) return;
+  if (!isRival(draft.players, playerId, scar.owner)) return;
   const times = scar.doubled ? 2 : 1;
   const { harm, tile } = scar;
   if (harm.kind === "skipTurn") {

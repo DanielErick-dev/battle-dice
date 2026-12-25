@@ -3,6 +3,9 @@ import type { MatchRecording } from "@/game/application/replayGameClient";
 import type { Method } from "@/lib/api/http";
 
 // Mirrors the API's schemas (backend/app/modules/{rooms,matches}/schemas.py), so in snake_case.
+/** A gesture a figure can make in the lobby: a clip of its model. */
+export type Emote = "wave" | "laugh" | "victory" | "defeat" | "kiss" | "refuse";
+
 export interface RoomSeat {
   id: string;
   /** Null for a bot. */
@@ -12,6 +15,10 @@ export interface RoomSeat {
   is_host: boolean;
   is_me: boolean;
   ready: boolean;
+  /** Null when everyone plays alone. */
+  team: number | null;
+  emote: Emote | null;
+  emote_at: string | null;
 }
 
 export interface Room {
@@ -22,6 +29,8 @@ export interface Room {
   map: string;
   is_public: boolean;
   hourglass: boolean;
+  /** Players per team: 0 (alone), 2 or 3. */
+  team_size: number;
   is_host: boolean;
   is_member: boolean;
   seats: RoomSeat[];
@@ -34,6 +43,7 @@ export interface RoomListing {
   host_name: string;
   characters: string[];
   max_players: number;
+  team_size: number;
 }
 
 export interface NewRoom {
@@ -43,7 +53,7 @@ export interface NewRoom {
   is_public: boolean;
 }
 
-export type RoomPatch = Partial<Pick<Room, "board" | "map" | "is_public" | "hourglass">>;
+export type RoomPatch = Partial<Pick<Room, "board" | "map" | "is_public" | "hourglass" | "team_size">>;
 
 export interface PlayedMatch {
   id: string;
@@ -51,7 +61,15 @@ export interface PlayedMatch {
   map: string;
   finished_at: string;
   winner_id: string | null;
-  players: { player_id: string; name: string; character: string; is_bot: boolean; is_me: boolean; won: boolean }[];
+  players: {
+    player_id: string;
+    name: string;
+    character: string;
+    team: number | null;
+    is_bot: boolean;
+    is_me: boolean;
+    won: boolean;
+  }[];
 }
 
 export interface Record {
@@ -79,11 +97,11 @@ export const onlineApi = {
   join: (code: string, character: string) => call<Room>("POST", `${at(code)}/join`, { character }),
   leave: (code: string) => call<void>("POST", `${at(code)}/leave`),
   update: (code: string, patch: RoomPatch) => call<Room>("PATCH", at(code), patch),
-  updateMe: (code: string, patch: { character?: string; ready?: boolean }) =>
+  updateMe: (code: string, patch: { character?: string; team?: number; ready?: boolean; emote?: Emote }) =>
     call<Room>("PATCH", `${at(code)}/me`, patch),
   addBot: (code: string, character: string) => call<Room>("POST", `${at(code)}/bots`, { character }),
-  updateBot: (code: string, seat: string, character: string) =>
-    call<Room>("PATCH", `${at(code)}/bots/${seat}`, { character }),
+  updateBot: (code: string, seat: string, patch: { character?: string; team?: number }) =>
+    call<Room>("PATCH", `${at(code)}/bots/${seat}`, patch),
   removeSeat: (code: string, seat: string) => call<Room>("DELETE", `${at(code)}/seats/${seat}`),
   start: (code: string) => call<Room>("POST", `${at(code)}/start`),
   backToLobby: (code: string) => call<Room>("POST", `${at(code)}/lobby`),

@@ -22,12 +22,22 @@ class PartyService(RoomBase):
         await self._check_setup(user, data.board, data.map, data.characters)
         if data.code and mine:
             await self.close(data.code, user)
-        room = Room(kind=RoomKind.party, host_id=user.id, board=data.board, map=data.map, seats=[])
+        teams = len(data.characters) // data.team_size if data.team_size else 0
+        if data.team_size and (teams < 2 or len(data.characters) % data.team_size):
+            raise AppError(422, "UNEVEN_TEAMS")
+        room = Room(
+            kind=RoomKind.party,
+            host_id=user.id,
+            board=data.board,
+            map=data.map,
+            team_size=data.team_size,
+            seats=[],
+        )
         await self._store_with_code(room, data.code)
         await self._deal(
             room,
             [
-                DealtSeat(character, is_bot=index in data.bots)
+                DealtSeat(character, is_bot=index in data.bots, team=index % teams if teams else None)
                 for index, character in enumerate(data.characters)
             ],
             started=False,
@@ -65,4 +75,9 @@ class PartyService(RoomBase):
             )
             .order_by(MatchPlayer.position)
         )
-        return (room.board, room.map, list(characters)) == (data.board, data.map, data.characters)
+        return (room.board, room.map, room.team_size, list(characters)) == (
+            data.board,
+            data.map,
+            data.team_size,
+            data.characters,
+        )

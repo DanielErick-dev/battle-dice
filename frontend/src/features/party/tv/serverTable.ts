@@ -8,11 +8,20 @@ export interface TableSetup {
   mapId: string;
   characters: readonly string[];
   bots: readonly number[];
+  teamSize: number;
   chargedAbilities: boolean;
 }
 
 /** A table on the FastAPI server, hosted by whoever is logged in on the TV (a guest, if nobody is). */
-export function serverTable({ code, boardId, mapId, characters, bots, chargedAbilities }: TableSetup): ServerTable {
+export function serverTable({
+  code,
+  boardId,
+  mapId,
+  characters,
+  bots,
+  teamSize,
+  chargedAbilities,
+}: TableSetup): ServerTable {
   const { api } = session;
   return {
     open: async () => {
@@ -24,6 +33,7 @@ export function serverTable({ code, boardId, mapId, characters, bots, chargedAbi
         map: mapId,
         characters,
         bots,
+        team_size: teamSize,
         charged_abilities: chargedAbilities,
       });
       return room.code;

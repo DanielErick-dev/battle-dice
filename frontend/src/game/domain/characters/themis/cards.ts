@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import type { DiceRoller } from "../../core/dice";
 import { handOverCards, looseCards } from "../../cards/hand";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
@@ -50,6 +51,17 @@ export function advance(draft: Draft, playerId: PlayerId, tiles: number, push?: 
   return thrown;
 }
 
+/** Moves someone outside their own turn: they have none to answer prompts in, nor to take an extra one. */
+export function moveOther(draft: Draft, playerId: PlayerId, move: () => void): void {
+  const extraTurn = draft.extraTurn;
+  move();
+  draft.extraTurn = extraTurn;
+  const ward = draft.pendingWard;
+  draft.pendingWard = null;
+  if (ward) resolveWard(draft, playerId, ward.tile, ward.threat, false);
+  draft.pendingGrace = null;
+}
+
 /** Blind Justice: from Themis on, in turn order, everyone walks JUSTICE_MARCH tiles (she JUSTICE_MARCH_OWN) with no roll and no say. */
 export function blindJustice(draft: Draft, playerId: PlayerId): void {
   const ids = draft.players.map((player) => player.id);
@@ -61,14 +73,7 @@ export function blindJustice(draft: Draft, playerId: PlayerId): void {
       advance(draft, id, JUSTICE_MARCH_OWN);
       continue;
     }
-    // Walked by her card, the others have no turn to answer prompts in or to take an extra one.
-    const extraTurn = draft.extraTurn;
-    advance(draft, id, JUSTICE_MARCH);
-    draft.extraTurn = extraTurn;
-    const ward = draft.pendingWard;
-    draft.pendingWard = null;
-    if (ward) resolveWard(draft, id, ward.tile, ward.threat, false);
-    draft.pendingGrace = null;
+    moveOther(draft, id, () => advance(draft, id, JUSTICE_MARCH));
   }
   // Back to her once everyone has walked (the camera followed each in turn).
   draft.events.push({ type: "justiceMarchEnded", playerId });
@@ -86,12 +91,12 @@ export function confiscate(draft: Draft, playerId: PlayerId, targetId: PlayerId)
 
 /** The Mark of Justice card: every opponent one mark further. */
 export function markEveryone(draft: Draft, playerId: PlayerId): void {
-  for (const player of draft.players) if (player.id !== playerId) markForJustice(draft, playerId, player.id);
+  for (const rival of rivalsOf(draft.players, playerId)) markForJustice(draft, playerId, rival.id);
 }
 
 /** The Containment Decree: on every opponent, longer if one was already running. */
 export function issueDecree(draft: Draft, playerId: PlayerId): void {
-  const targetIds = draft.players.filter((player) => player.id !== playerId).map((player) => player.id);
+  const targetIds = rivalsOf(draft.players, playerId).map((player) => player.id);
   for (const id of targetIds) {
     updatePlayer(draft, id, (player) => ({ containedRolls: Math.max(player.containedRolls, DECREE_ROLLS) }));
   }

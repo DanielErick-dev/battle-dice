@@ -30,7 +30,7 @@ const STONE = "#262a38";
 const CHAMPION_RADIUS = 0.72;
 const STAND_RADIUS = 0.52;
 
-/** The champion in front and everyone else behind, by place. `players` come in finishing order. */
+/** The champion (or the whole winning team) in front and everyone else behind, by place. `players` come in finishing order. */
 export default function PodiumScene({
   players,
   quality,
@@ -41,7 +41,8 @@ export default function PodiumScene({
   const [ready, setReady] = useState(false);
   const tags = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
-  const spots = podiumSpots(players.length);
+  const champions = players.filter(({ place }) => place === 1).length;
+  const spots = podiumSpots(players.length, champions);
   const color = players[0]?.color ?? GOLD;
   return (
     <div className={cn("relative h-full w-full transition-opacity duration-700", ready ? "opacity-100" : "opacity-0")}>
@@ -53,7 +54,7 @@ export default function PodiumScene({
       >
         <Ktx2Support />
         <PodiumCamera spots={spots} still={reducedMotion} />
-        <TagPlacer spots={spots} tags={tags} />
+        <TagPlacer spots={spots} champions={champions} tags={tags} />
         <ambientLight intensity={0.35} />
         <directionalLight
           position={[2.5, 6, 6]}
@@ -89,15 +90,17 @@ export default function PodiumScene({
             const spot = spots[index];
             return spot && <Stand key={player.id} player={player} spot={spot} seat={index} />;
           })}
-          <ChampionBeam color={color} spot={spots[0]} />
+          {spots.slice(0, champions).map((spot, index) => (
+            <ChampionBeam key={index} color={players[index]?.color ?? color} spot={spot} />
+          ))}
           {!reducedMotion && <Confetti color={color} count={quality === "high" ? 170 : 60} />}
           <Shown onShown={() => setReady(true)} />
         </Suspense>
       </Canvas>
       {/* Plain DOM: drei's Html unmounts a React root of its own in the middle of a render. */}
       <div ref={tags} className="pointer-events-none absolute inset-0 overflow-hidden">
-        {/* The champion's name is the screen's title. */}
-        {players.slice(1, spots.length).map((player) => (
+        {/* The champions' names are the screen's title. */}
+        {players.slice(champions, spots.length).map((player) => (
           <p
             key={player.id}
             className="absolute top-0 left-0 flex max-w-32 items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-1 text-xs font-bold whitespace-nowrap text-white ring-1 ring-white/15"
@@ -114,7 +117,7 @@ export default function PodiumScene({
 }
 
 function Stand({ player, spot, seat }: { player: PodiumPlayer; spot: PodiumSpot; seat: number }) {
-  const champion = seat === 0;
+  const champion = player.place === 1;
   const radius = champion ? CHAMPION_RADIUS : STAND_RADIUS;
   return (
     <group position={[spot.x, 0, spot.z]}>
@@ -152,9 +155,8 @@ const championRays = () =>
   });
 
 /** A soft column of light rising round the champion. */
-function ChampionBeam({ color, spot }: { color: string; spot: PodiumSpot | undefined }) {
+function ChampionBeam({ color, spot }: { color: string; spot: PodiumSpot }) {
   const rays = useCanvasTexture(championRays);
-  if (!spot) return null;
   return (
     <mesh position={[spot.x, spot.step + 1.6, spot.z]}>
       <cylinderGeometry args={[0.95, 0.7, 3.2, 48, 1, true]} />
@@ -184,10 +186,18 @@ function PodiumCamera({ spots, still }: { spots: readonly PodiumSpot[]; still: b
 const anchor = new Vector3();
 
 /** Keeps each name tag on the front of its block; mounted after the camera, so it reads this frame's view. */
-function TagPlacer({ spots, tags }: { spots: readonly PodiumSpot[]; tags: RefObject<HTMLDivElement | null> }) {
+function TagPlacer({
+  spots,
+  champions,
+  tags,
+}: {
+  spots: readonly PodiumSpot[];
+  champions: number;
+  tags: RefObject<HTMLDivElement | null>;
+}) {
   useFrame(({ camera, size }) => {
     camera.updateMatrixWorld();
-    spots.slice(1).forEach((spot, index) => {
+    spots.slice(champions).forEach((spot, index) => {
       const tag = tags.current?.children[index];
       if (!(tag instanceof HTMLElement)) return;
       anchor.set(spot.x, spot.step * 0.5, spot.z + STAND_RADIUS).project(camera);

@@ -10,12 +10,13 @@ interface TurnPanelProps {
   myMove: boolean;
   canRoll: boolean;
   waitingName: string | null;
-  winnerName: string | null;
+  /** Who won, in words, once somebody has. */
+  victory: string | null;
   onRoll: () => void;
 }
 
 /** The big button: roll on your turn, a calm note on someone else's, the winner at the end. */
-export function TurnPanel({ view, myMove, canRoll, waitingName, winnerName, onRoll }: TurnPanelProps) {
+export function TurnPanel({ view, myMove, canRoll, waitingName, victory, onRoll }: TurnPanelProps) {
   const roll = view.lastRoll;
   return (
     <section aria-label="Dado" className={cn(PHONE_PANEL, "flex items-center gap-4 p-4")}>
@@ -28,8 +29,8 @@ export function TurnPanel({ view, myMove, canRoll, waitingName, winnerName, onRo
         <DiceFace value={roll?.total ?? null} rolling={view.isRolling} />
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        {winnerName !== null ? (
-          <p className="text-center text-lg font-black text-amber-200">🏆 {winnerName} venceu!</p>
+        {victory !== null ? (
+          <p className="text-center text-lg font-black text-amber-200">🏆 {victory}</p>
         ) : myMove ? (
           <>
             <p className="text-xs font-black tracking-widest text-orange-300 uppercase">Sua vez!</p>

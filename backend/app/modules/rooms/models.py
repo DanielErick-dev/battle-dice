@@ -35,6 +35,8 @@ class Room(WithId, Base):
     map: Mapped[str] = mapped_column(String(40))
     is_public: Mapped[bool] = mapped_column(default=False)
     hourglass: Mapped[bool] = mapped_column(default=True)
+    # Players per team; 0 when everyone plays alone.
+    team_size: Mapped[int] = mapped_column(default=0)
     created_at: Mapped[datetime] = mapped_column(default=now)
     updated_at: Mapped[datetime] = mapped_column(default=now)
 
@@ -54,4 +56,8 @@ class RoomSeat(WithId, Base):
     user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     character: Mapped[str] = mapped_column(String(40))
     ready: Mapped[bool] = mapped_column(default=False)
+    team: Mapped[int | None]
+    # The last gesture this player made in the lobby, for the others' next poll.
+    emote: Mapped[str | None] = mapped_column(String(20))
+    emote_at: Mapped[datetime | None]
     last_seen_at: Mapped[datetime] = mapped_column(default=now)

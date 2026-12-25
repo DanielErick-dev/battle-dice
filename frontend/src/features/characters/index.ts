@@ -1,3 +1,4 @@
+import { seatTeams } from "@/game/domain/core/teams";
 import type { AbilityId } from "@/game/domain/abilities/ability";
 import type { PlayerId } from "@/game/domain/types";
 import type { CharacterDefinition } from "./types";
@@ -84,14 +85,23 @@ export interface RosterEntry {
   name: string;
   ability: AbilityId;
   character: CharacterId;
+  /** Their team; left out when everyone plays for themselves. */
+  team?: number | null;
 }
 
 /** The player id is seat and character (`p2:witch`), so the same character can be played more than once. */
-export function rosterOf(characters: readonly CharacterId[]): RosterEntry[] {
+export function rosterOf(characters: readonly CharacterId[], teamSize = 0): RosterEntry[] {
+  const teams = seatTeams(characters.length, teamSize);
   return characters.map((character, index) => {
     const { name, ability } = CHARACTERS[character];
     const repeated = characters.filter((other) => other === character).length > 1;
-    return { id: `p${index + 1}:${character}`, name: repeated ? `${name} ${index + 1}` : name, ability, character };
+    return {
+      id: `p${index + 1}:${character}`,
+      name: repeated ? `${name} ${index + 1}` : name,
+      ability,
+      character,
+      team: teams[index],
+    };
   });
 }
 

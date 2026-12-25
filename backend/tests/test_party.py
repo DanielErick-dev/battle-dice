@@ -28,6 +28,16 @@ def test_phones_sit_down_by_touch_and_the_tv_only_watches(api: TestClient) -> No
             assert bia.join(seat="p1:witch")["localPlayerId"] == "p1:witch"
 
 
+def test_a_table_can_play_in_teams(api: TestClient) -> None:
+    tv = guest(api, "TV")
+    duos = {**SETUP, "team_size": 2}
+    assert tv.error("POST", "/parties", duos) == "UNEVEN_TEAMS"
+    code = tv.call("POST", "/parties", {**duos, "characters": ["witch", "archer", "monk", "jester"]})["code"]
+    with open_screen(api, code, "tv") as board:
+        board.join("spectator")
+        assert [player["team"] for player in board.state["players"]] == [0, 1, 0, 1]
+
+
 def test_bots_wait_for_the_tv_to_start(api: TestClient) -> None:
     tv = guest(api, "TV")
     code = tv.call("POST", "/parties", {**SETUP, "bots": [0]})["code"]

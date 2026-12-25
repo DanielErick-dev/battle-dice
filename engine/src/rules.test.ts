@@ -10,6 +10,23 @@ describe("engine service", () => {
     expect(open(undefined, 8).state).not.toEqual(open().state);
   });
 
+  it("deals a team match and tells the whole winning team", () => {
+    const teams = [1, 1, 0, 0];
+    const { state, players } = newMatch({
+      board: "training",
+      characters: ["witch", "archer", "monk", "bjorn"],
+      teams,
+      seed: 7,
+    });
+    expect(players.map(({ character }) => character)).toEqual(["witch", "archer", "monk", "bjorn"]);
+    expect(state.players.map(({ team }) => team)).toEqual([1, 0, 1, 0]);
+    const over: GameState = { ...state, status: "finished", winnerId: "p2:archer" };
+    expect(statusOf(over).winnerIds.sort()).toEqual(["p1:witch", "p2:archer"]);
+    expect(() => newMatch({ board: "training", characters: ["witch", "monk"], teams: [0, 0], seed: 7 })).toThrow(
+      BadRequest,
+    );
+  });
+
   it("tells which level opens the locked characters", () => {
     expect(catalog().unlockLevels).toEqual({ alva: 5, seraphiel: 10 });
   });

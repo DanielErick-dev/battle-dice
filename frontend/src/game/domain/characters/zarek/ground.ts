@@ -1,12 +1,14 @@
+import { isRival } from "../../core/teams";
 import { getTile } from "../../board/board";
 import { inHellTrack, isSpellGround } from "../../board/tileGround";
 import { frozenTiles } from "../fairy/winter";
 import type { Draft } from "../../core/draft";
 import type { Board, TileId } from "../../board/types";
-import type { GameState, PlayerId } from "../../core/state";
+import type { GameState, Player, PlayerId } from "../../core/state";
 
 /** The board and the spells on it, as the state or the screen holds them. */
 export type SpellBoard = Pick<GameState, "board" | "blackFlames" | "enchantedTiles" | "winter" | "voidScars"> & {
+  players: readonly Pick<Player, "id" | "team">[];
   seals: readonly { tile: TileId; owner: PlayerId }[];
   specters: readonly { tile: TileId; owner: PlayerId }[];
 };
@@ -15,6 +17,7 @@ export type SpellBoard = Pick<GameState, "board" | "blackFlames" | "enchantedTil
 export function draftView(draft: Draft): SpellBoard {
   return {
     board: draft.state.board,
+    players: draft.players,
     blackFlames: draft.blackFlames,
     enchantedTiles: draft.enchantedTiles,
     winter: draft.winter,
@@ -48,11 +51,11 @@ export function spellGround(state: SpellBoard): TileId[] {
     .map(({ id }) => id);
 }
 
-/** Another's spell, on the main path or in hell, that the ready Void may absorb (heaven keeps none). */
+/** A rival's spell, on the main path or in hell, that the ready Void may absorb (heaven keeps none). */
 export function seizableTiles(state: SpellBoard, owner: PlayerId): TileId[] {
   const others = <T extends { tile: TileId; owner: PlayerId }>(list: readonly T[]) =>
-    list.filter((entry) => entry.owner !== owner).map(({ tile }) => tile);
-  const iced = state.winter && state.winter.owner !== owner ? state.winter.iced : [];
+    list.filter((entry) => isRival(state.players, owner, entry.owner)).map(({ tile }) => tile);
+  const iced = state.winter && isRival(state.players, owner, state.winter.owner) ? state.winter.iced : [];
   const spells = [
     ...others(state.blackFlames),
     ...others(state.enchantedTiles),

@@ -4,6 +4,7 @@ import { ChevronDown, LogOut } from "lucide-react";
 import { inHeaven } from "@/game/domain/board/blessings";
 import { withRifts } from "@/game/domain/characters/zarek/rifts";
 import type { Board } from "@/game/domain/types";
+import { victoryLine } from "@/features/shared/teams";
 import { ConfirmLeave, LEAVE_ACTION } from "@/features/shared/ui/ConfirmLeave";
 import { cn } from "@/lib/utils";
 import { characterFor, playerColor } from "@/features/characters";
@@ -169,7 +170,7 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
           myMove={myMove}
           canRoll={controls.canRoll}
           waitingName={nameOf(controls.waitingFor)}
-          winnerName={nameOf(view.winnerId)}
+          victory={view.winnerId && victoryLine(view.players, view.winnerId)}
           onRoll={store.rollDice}
         />
 

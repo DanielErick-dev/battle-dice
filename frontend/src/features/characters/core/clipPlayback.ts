@@ -41,6 +41,9 @@ export const CLIP_PLAYBACK: Readonly<Record<CharacterClip, ClipPlayback>> = {
   kiss: { speed: 1, once: true },
   refuse: { speed: 1, once: true },
   victory: { speed: 1, once: false },
+  defeat: { speed: 1, once: false },
+  laugh: { speed: 1, once: true },
+  wave: { speed: 1, once: true },
 };
 
 export const CHARACTER_CLIPS = Object.keys(CLIP_PLAYBACK) as readonly CharacterClip[];
@@ -97,6 +100,6 @@ export function clipToPlay(
 ): CharacterClip {
   if (has(wanted)) return wanted;
   if (wanted === "victory" && has("showcase")) return "showcase";
-  if (wanted === "victory" || wanted === "showcase" || wanted === "float") return "idle";
+  if (wanted === "victory" || wanted === "defeat" || wanted === "showcase" || wanted === "float") return "idle";
   return playing ?? "idle";
 }

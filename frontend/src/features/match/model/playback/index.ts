@@ -8,6 +8,7 @@ import { sealViews, specterViews, withPlayerAt, type MatchView } from "../matchV
 import { turnSteps } from "./turn";
 import { tilesSteps } from "./tiles";
 import { cardsSteps } from "./cards";
+import { alliesSteps } from "./allies";
 import { abilitiesSteps } from "./abilities";
 import { bjornSteps } from "./bjorn";
 import { kageSteps } from "./kage";
@@ -35,6 +36,7 @@ const HANDLERS: StepHandlers<GameEvent["type"]> = {
   ...turnSteps,
   ...tilesSteps,
   ...cardsSteps,
+  ...alliesSteps,
   ...abilitiesSteps,
   ...bjornSteps,
   ...kageSteps,

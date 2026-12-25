@@ -33,6 +33,8 @@ interface PlayerTokenProps {
   character: CharacterDefinition | null;
   /** Ring and placeholder colour. */
   color: string;
+  /** Their team's colour, in a wider ring around their own. */
+  teamColor?: string;
   target: Vec3;
   /** Below 1 when a long row of seats shares the tile (see crowdChairScale). */
   chairScale?: number;
@@ -57,6 +59,7 @@ const LEVITATE_BOB = 0.12;
 const CHEST_HEIGHT = FIGURE_HEIGHT * 0.55;
 const projected = new Vector3();
 const RING = softRing();
+const TEAM_RING_SCALE = 1.28;
 
 /** A player's figure: follows its target tile by tile as one run, picks its clip and mounts TOKEN_EFFECTS around it. */
 
@@ -64,6 +67,7 @@ export function PlayerToken({
   player,
   character,
   color,
+  teamColor,
   target,
   chairScale = 1,
   pathDirection,
@@ -279,6 +283,7 @@ export function PlayerToken({
           <NameTag
             text={nameTag.text}
             color={color}
+            team={teamColor}
             active={isActive}
             y={TAG_HEIGHT}
             stack={nameTag.seat}
@@ -297,6 +302,19 @@ export function PlayerToken({
           depthWrite={false}
           toneMapped={false}
         />
+        {/* A child, so it pulses and hides with the player's own ring. */}
+        {teamColor && (
+          <mesh geometry={RING} scale={TEAM_RING_SCALE}>
+            <meshBasicMaterial
+              color={teamColor}
+              vertexColors
+              transparent
+              opacity={isActive ? 0.95 : 0.6}
+              depthWrite={false}
+              toneMapped={false}
+            />
+          </mesh>
+        )}
       </mesh>
 
       <group ref={body}>

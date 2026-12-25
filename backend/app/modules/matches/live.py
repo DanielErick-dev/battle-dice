@@ -294,6 +294,7 @@ class LiveMatch:
                         character=seat.character,
                         is_bot=seat.is_bot,
                         left=seat.left,
+                        team=seat.team,
                     )
                     for seat in self.table.seats
                 ],

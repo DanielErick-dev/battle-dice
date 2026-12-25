@@ -15,7 +15,7 @@ def test_create_join_and_look(api: TestClient) -> None:
     assert len(code) == 4
     assert not bia.call("GET", f"/rooms/{code}")["is_member"]
     room = bia.call("POST", f"/rooms/{code.lower()}/join", {"character": "archer"})
-    assert seats(room) == [("Ana", "witch", True), ("Bia", "archer", False)]
+    assert seats(room) == [("Ana", "witch", False), ("Bia", "archer", False)]
     assert room["is_member"] and not room["is_host"]
     # Joining twice (a double click, another tab) doesn't take a second seat.
     assert len(bia.call("POST", f"/rooms/{code}/join", {"character": "archer"})["seats"]) == 2
@@ -61,6 +61,59 @@ def test_starting_needs_company_and_everyone_ready(api: TestClient) -> None:
     assert (
         guest(api, "Caio").error("POST", f"/rooms/{code}/join", {"character": "monk"}) == "MATCH_IN_PROGRESS"
     )
+
+
+def test_the_last_one_ready_starts_the_match(api: TestClient) -> None:
+    ana, bia = guest(api, "Ana"), guest(api, "Bia")
+    code = new_room(ana)
+    # Alone, being ready only waits for company.
+    assert ana.call("PATCH", f"/rooms/{code}/me", {"ready": True})["status"] == "lobby"
+    bia.call("POST", f"/rooms/{code}/join", {"character": "archer"})
+    assert bia.call("PATCH", f"/rooms/{code}/me", {"character": "monk"})["status"] == "lobby"
+    ana.call("PATCH", f"/rooms/{code}/me", {"ready": False})
+    assert bia.call("PATCH", f"/rooms/{code}/me", {"ready": True})["status"] == "lobby"
+    assert ana.call("PATCH", f"/rooms/{code}/me", {"ready": True})["status"] == "playing"
+
+
+def test_a_duos_match_starts_even_and_the_whole_team_wins(api: TestClient) -> None:
+    ana, bia = account(api, "Ana"), account(api, "Bia")
+    code = new_room(ana)
+    bia.call("POST", f"/rooms/{code}/join", {"character": "archer"})
+    room = ana.call("PATCH", f"/rooms/{code}", {"team_size": 2})
+    assert [seat["team"] for seat in room["seats"]] == [0, 1]
+    room = bia.call("PATCH", f"/rooms/{code}/me", {"team": 0, "ready": True})
+    assert [seat["team"] for seat in room["seats"]] == [0, 0]
+    assert ana.error("POST", f"/rooms/{code}/start") == "UNEVEN_TEAMS"
+    assert ana.call("PATCH", f"/rooms/{code}/me", {"ready": True})["status"] == "lobby"
+    for character in ("monk", "jester"):
+        room = ana.call("POST", f"/rooms/{code}/bots", {"character": character})
+    assert [seat["team"] for seat in room["seats"]] == [0, 0, 1, 1]
+    assert ana.error("PATCH", f"/rooms/{code}/bots/{room['seats'][2]['id']}", {"team": 0}) == "TEAM_FULL"
+    ana.call("POST", f"/rooms/{code}/start")
+    with open_screen(api, code) as screen:
+        screen.join(token=ana.token)
+        assert [player["team"] for player in screen.state["players"]] == [0, 1, 0, 1]
+        # With a teammate still in it, nobody gives the match up for both.
+        assert not screen.play({"type": "giveUp", "playerId": screen.seat})["ok"]
+        play_out(screen)
+        winner = next(p["team"] for p in screen.state["players"] if p["id"] == screen.state["winnerId"])
+    [played] = ana.call("GET", "/me/matches")
+    assert [(p["team"], p["won"]) for p in played["players"]] == [
+        (team, team == winner) for team in (0, 0, 1, 1)
+    ]
+    assert ana.call("GET", "/me/stats")["won"] == bia.call("GET", "/me/stats")["won"] == int(winner == 0)
+
+
+def test_a_gesture_in_the_lobby_reaches_the_others(api: TestClient) -> None:
+    ana, bia = guest(api, "Ana"), guest(api, "Bia")
+    code = new_room(ana)
+    bia.call("POST", f"/rooms/{code}/join", {"character": "archer"})
+    first = bia.call("PATCH", f"/rooms/{code}/me", {"emote": "wave"})["seats"][1]
+    seen = ana.call("GET", f"/rooms/{code}")["seats"][1]
+    assert (seen["emote"], seen["emote_at"], seen["ready"]) == ("wave", first["emote_at"], False)
+    again = bia.call("PATCH", f"/rooms/{code}/me", {"emote": "wave"})["seats"][1]
+    assert again["emote_at"] > first["emote_at"]
+    bia.call("PATCH", f"/rooms/{code}/me", {"emote": "backflip"}, status=422)
 
 
 def test_bots_and_kicking(api: TestClient) -> None:
@@ -126,7 +179,7 @@ def test_closed_tabs_lose_their_seat(api: TestClient, db) -> None:
     bia.call("POST", f"/rooms/{code}/join", {"character": "archer"})
     db.execute("UPDATE room_seats SET last_seen_at = now() - interval '5 minutes'")
     room = bia.call("GET", f"/rooms/{code}")
-    assert seats(room) == [("Bia", "archer", True)] and room["is_host"]
+    assert seats(room) == [("Bia", "archer", False)] and room["is_host"]
 
 
 def test_the_host_closes_the_lobby(api: TestClient) -> None:
@@ -145,11 +198,11 @@ def test_outsiders_have_no_seat_to_change_or_leave(api: TestClient) -> None:
     assert len(ana.call("GET", f"/rooms/{code}")["seats"]) == 1
 
 
-def test_the_host_is_always_ready_and_bots_are_found_by_their_seat(api: TestClient) -> None:
+def test_bots_are_found_by_their_seat(api: TestClient) -> None:
     ana = guest(api, "Ana")
     code = new_room(ana)
     room = ana.call("PATCH", f"/rooms/{code}/me", {"ready": False, "character": "monk"})
-    assert seats(room) == [("Ana", "monk", True)]
+    assert seats(room) == [("Ana", "monk", False)]
     own = room["seats"][0]["id"]
     assert ana.error("PATCH", f"/rooms/{code}/bots/{own}", {"character": "witch"}) == "UNKNOWN_SEAT"
 
@@ -230,7 +283,7 @@ def test_going_back_to_the_lobby_twice_keeps_what_was_picked_since(api: TestClie
         ana.call("POST", f"/rooms/{code}/lobby")
     bia.call("PATCH", f"/rooms/{code}/me", {"ready": True})
     room = ana.call("POST", f"/rooms/{code}/lobby")
-    assert room["status"] == "lobby" and all(seat["ready"] for seat in room["seats"])
+    assert room["status"] == "lobby" and [seat["ready"] for seat in room["seats"]] == [False, True]
 
 
 def test_leaving_with_the_rules_down_does_all_or_nothing(api: TestClient, engine_down) -> None:

@@ -86,7 +86,8 @@ export type GameErrorCode =
   | "INVALID_COLOUR"
   | "NO_ONE_HERE"
   | "BLUFF_PENDING"
-  | "NO_BLUFF_PENDING";
+  | "NO_BLUFF_PENDING"
+  | "NO_ALLY";
 
 export class GameRuleError extends Error {
   constructor(readonly code: GameErrorCode) {

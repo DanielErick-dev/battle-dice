@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { characterFor, playerColor } from "@/features/characters";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { isFallen } from "@/game/domain/characters/seraphiel/seraph";
+import { teamLook, winnerNames } from "@/features/shared/teams";
 import { standingsOf } from "@/game/domain/stats/standings";
 import type { Board, Player } from "@/game/domain/types";
 import { END_BUTTONS } from "./endButtons";
@@ -56,6 +57,7 @@ export function ChampionScreen({
     [final, winnerId],
   );
   const champion = podium[0];
+  const team = teamLook(final.players.find(({ id }) => id === winnerId)?.team);
   if (!champion) return null;
 
   return (
@@ -74,13 +76,14 @@ export function ChampionScreen({
         <PodiumScene players={podium} quality={quality} />
       </div>
       <header className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-black/70 to-transparent px-4 pt-14 pb-10 text-center">
-        <p className="text-sm font-black tracking-[0.5em] text-amber-200 uppercase">Campeão</p>
+        <p className="text-sm font-black tracking-[0.5em] text-amber-200 uppercase">{team ? "Campeões" : "Campeão"}</p>
         <h2
           className="mt-1 text-4xl font-black tracking-wider text-balance uppercase drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)] sm:text-6xl"
-          style={{ color: champion.color }}
+          style={{ color: team?.color ?? champion.color }}
         >
-          {champion.name}
+          {team?.name ?? champion.name}
         </h2>
+        {team && <p className="mt-2 text-lg font-bold text-white">{winnerNames(final.players, winnerId)}</p>}
       </header>
       {/* Clear of the online room's own button at the very bottom. */}
       <footer className="absolute inset-x-0 bottom-0 flex flex-wrap justify-center gap-2 bg-gradient-to-t from-black/80 to-transparent px-4 pt-10 pb-20">

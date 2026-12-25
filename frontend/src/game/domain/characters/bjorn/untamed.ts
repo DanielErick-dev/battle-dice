@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { gainEnergy, loseEnergy } from "../../core/energy";
 import { pushPath } from "../../board/paths";
@@ -57,8 +58,8 @@ export function walkTrampling(
 
   let walked = 0;
   path.forEach((tile, index) => {
-    const victims = draft.players.filter(
-      (player) => player.id !== playerId && player.position === tile && !isUntouchable(player),
+    const victims = rivalsOf(draft.players, playerId).filter(
+      (player) => player.position === tile && !isUntouchable(player),
     );
     if (victims.length === 0) return;
     moved(path.slice(walked, index + 1));

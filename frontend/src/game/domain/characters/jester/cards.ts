@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { pushPath } from "../../board/paths";
 import { opponentsInReach, opponentsInSpace } from "../../board/reach";
 import { rarityLevel } from "../../cards/catalog";
@@ -134,7 +135,7 @@ export function goAllIn(draft: Draft, playerId: PlayerId, rollDie: DiceRoller): 
     ...(rigged !== undefined && { rigged }),
   });
   if (!won) {
-    const takers = draft.players.filter((player) => player.id !== playerId);
+    const takers = rivalsOf(draft.players, playerId);
     for (const taker of shuffle(takers, draft.random)) {
       handOverCards(draft, playerId, taker.id, pickCards(draft, playerId, 1, false));
     }

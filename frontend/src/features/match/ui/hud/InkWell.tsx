@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { INK_MAX, PROPHECY_CLAUSES } from "@/game/domain/characters/scribe/prophecy";
 import type { Clause } from "@/game/domain/characters/scribe/types";
+import { rivalsOf } from "@/game/domain/core/teams";
 import type { Player, PlayerId } from "@/game/domain/types";
 import { cn } from "@/lib/utils";
 import { ClausePicker } from "../cards/ClausePicker";
@@ -23,7 +24,7 @@ export function InkWell({ player, players, canAct, onWrite }: InkWellProps) {
   if (player.ability !== "poisonedContract") return null;
   const { ink } = player.scribe;
   const full = ink >= INK_MAX;
-  const opponents = players.filter((other) => other.id !== player.id);
+  const opponents = rivalsOf(players, player.id);
   const button = "rounded-md px-1.5 py-0.5 text-[9px] font-bold text-white transition disabled:opacity-40";
   return (
     <div className="flex flex-col gap-1 rounded-lg bg-rose-950/40 px-2 py-1 ring-1 ring-rose-400/25">

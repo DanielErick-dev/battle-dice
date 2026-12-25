@@ -1,7 +1,7 @@
 "use client";
 
 import { Lock } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { abilityCycle } from "@/game/domain/abilities/charge";
 import { isPassive, type AbilityId } from "@/game/domain/abilities/ability";
 import { CARD_CATALOG } from "@/game/domain/cards/catalog";
@@ -11,7 +11,9 @@ import {
   isCharacterId,
   type CharacterDefinition,
   type CharacterId,
+  type ClipLengths,
 } from "@/features/characters";
+import type { Act } from "@/features/characters/core/playAct";
 import { CHARACTER_GUIDES } from "@/features/characters/guide";
 import { CardView } from "@/features/match/ui/cards/CardView";
 import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
@@ -19,14 +21,16 @@ import { lockedUntil, useLevel } from "@/features/unlocks/unlocks";
 import { cn } from "@/lib/utils";
 import { LazyCharacterStage as CharacterStage } from "@/features/menu/stage/LazyCharacterStage";
 import { MenuPage } from "@/features/menu/ui/MenuShell";
+import { AnimationList } from "./AnimationList";
 
-type Tab = "style" | "ability" | "cards" | "tips";
+type Tab = "style" | "ability" | "cards" | "tips" | "clips";
 
 const TABS: readonly { id: Tab; label: string }[] = [
   { id: "style", label: "Estilo" },
   { id: "ability", label: "Habilidade" },
   { id: "cards", label: "Cartas" },
   { id: "tips", label: "Dicas" },
+  { id: "clips", label: "Animações" },
 ];
 
 /** Every character up close: their stage, how they play, their ability, their own cards and tips. */
@@ -36,6 +40,10 @@ export function CharactersScreen({ initial }: { initial?: string }) {
   /** Seraphiel's second form, the Fallen Angel: its own ability and deck. */
   const [fallenForm, setFallenForm] = useState(false);
   const character: CharacterDefinition = CHARACTERS[selected];
+  /** The clip picked on the Animations tab; gone with the character. */
+  const [act, setAct] = useState<Act | null>(null);
+  const [clips, setClips] = useState<ClipLengths>({});
+  const onClips = useCallback((lengths: ClipLengths) => setClips(lengths), []);
   const level = useLevel();
   const opensAt = lockedUntil(selected, level);
   const guide = CHARACTER_GUIDES[selected];
@@ -57,6 +65,8 @@ export function CharactersScreen({ initial }: { initial?: string }) {
                 type="button"
                 onClick={() => {
                   setSelected(id);
+                  setAct(null);
+                  setClips({});
                   setFallenForm(false);
                 }}
                 aria-pressed={id === selected}
@@ -84,6 +94,8 @@ export function CharactersScreen({ initial }: { initial?: string }) {
         <div className="flex flex-col items-center">
           <CharacterStage
             characterId={selected}
+            act={act}
+            onClips={onClips}
             className="h-80 w-72 sm:h-[28rem] sm:w-96 xl:h-[36rem] xl:w-[32rem] 2xl:h-[42rem] 2xl:w-[38rem]"
           />
           <p className="relative z-10 mt-20 text-2xl font-black tracking-[0.2em] uppercase xl:mt-28 2xl:mt-36">
@@ -106,7 +118,7 @@ export function CharactersScreen({ initial }: { initial?: string }) {
         </div>
 
         <section aria-label={`Sobre ${character.name}`} className="hud-panel flex flex-col gap-4 self-start p-5">
-          <div role="tablist" className="grid grid-cols-4 gap-1 rounded-xl bg-black/30 p-1">
+          <div role="tablist" className="flex flex-wrap gap-1 rounded-xl bg-black/30 p-1">
             {TABS.map(({ id, label }) => (
               <button
                 key={id}
@@ -117,7 +129,7 @@ export function CharactersScreen({ initial }: { initial?: string }) {
                 aria-selected={tab === id}
                 onClick={() => setTab(id)}
                 className={cn(
-                  "rounded-lg py-1.5 text-[11px] font-black tracking-wider uppercase transition",
+                  "flex-1 rounded-lg px-2 py-1.5 text-[11px] font-black tracking-wider uppercase transition",
                   tab === id ? "bg-white/15 text-white" : "text-zinc-400 hover:text-zinc-200",
                 )}
               >
@@ -184,6 +196,14 @@ export function CharactersScreen({ initial }: { initial?: string }) {
                   ))}
                 </ul>
               ))}
+
+            {tab === "clips" && (
+              <AnimationList
+                clips={clips}
+                playing={act?.clip ?? null}
+                onPlay={(clip) => setAct((last) => ({ id: (last?.id ?? 0) + 1, clip }))}
+              />
+            )}
 
             {tab === "tips" && (
               <ul className="flex list-disc flex-col gap-2 pl-5 text-sm leading-relaxed text-zinc-200">

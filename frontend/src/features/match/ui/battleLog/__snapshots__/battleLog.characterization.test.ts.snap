@@ -149,6 +149,13 @@ exports[`battle log lines, one per branch > ashAura > case 0 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > battleCried > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) animou o time: +3 na próxima rolagem de 2 jogadores",
+}
+`;
+
 exports[`battle log lines, one per branch > blessingReceived > case 0 1`] = `
 {
   "actor": "p1",
@@ -220,6 +227,20 @@ exports[`battle log lines, one per branch > bluffCalled > case 2 1`] = `
 `;
 
 exports[`battle log lines, one per branch > bluffPlanted > case 0 1`] = `null`;
+
+exports[`battle log lines, one per branch > breathShared > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) deu 3 de energia e uma vez perdida de volta a J2 (Bjorn)",
+}
+`;
+
+exports[`battle log lines, one per branch > breathShared > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) deu 0 de energia a J2 (Bjorn)",
+}
+`;
 
 exports[`battle log lines, one per branch > breezeArmed > case 0 1`] = `null`;
 

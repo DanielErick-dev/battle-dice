@@ -9,7 +9,7 @@ import pytest
 from app.core.errors import AppError
 from app.modules.matches.engine import Applied, Refused, RulesEngine, Status
 
-STATUS = {"finished": False, "winnerId": None, "waitingFor": "p1"}
+STATUS = {"finished": False, "winnerId": None, "winnerIds": [], "waitingFor": "p1"}
 CATALOG = {
     "boards": ["training"],
     "maps": ["island"],
@@ -51,12 +51,13 @@ def test_the_catalog_is_asked_once_and_kept() -> None:
 
 def test_a_new_match_sends_the_table_and_reads_the_deal() -> None:
     answer = {"state": {"turn": 1}, "stats": {}, "status": STATUS, "players": [{"id": "p1:witch"}]}
-    dealt, asked = ask(answer, lambda rules: rules.new_match("training", ["witch"], [None], 7, True))
-    assert dealt.players == [{"id": "p1:witch"}] and dealt.status == Status(False, None, "p1")
+    dealt, asked = ask(answer, lambda rules: rules.new_match("training", ["witch"], [None], [None], 7, True))
+    assert dealt.players == [{"id": "p1:witch"}] and dealt.status == Status(False, None, (), "p1")
     body = {
         "board": "training",
         "characters": ["witch"],
         "names": [None],
+        "teams": [None],
         "seed": 7,
         "chargedAbilities": True,
     }

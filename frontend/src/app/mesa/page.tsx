@@ -7,6 +7,7 @@ import { newRoomCode, parseRoomCode } from "@/features/shared/party/roomCode";
 import { boardPresetFor } from "@/features/shared/presets/boards";
 import { mapPresetFor } from "@/features/shared/presets/maps";
 import { parseBotSeats } from "../botSeats";
+import { parseTeamSize } from "../teamSize";
 import { lanOrigin } from "./lanOrigin";
 
 export const metadata: Metadata = { title: "Modo festa · Battle Dice" };
@@ -19,13 +20,15 @@ interface TvPageProps {
     jogadores?: string;
     carregadas?: string;
     bots?: string;
+    times?: string;
   }>;
 }
 
 // Without a valid room code a fresh one is drawn into the URL, so a reload keeps the same room.
 export default async function TvPage({ searchParams }: TvPageProps) {
   const params = await searchParams;
-  const { sala, tabuleiro = "", mapa = "", jogadores = "", carregadas, bots = "" } = params;
+  const { sala, tabuleiro = "", mapa = "", jogadores = "", carregadas, bots = "", times } = params;
+  const teamSize = parseTeamSize(times);
   const code = parseRoomCode(sala);
   if (!code) {
     const query = new URLSearchParams({ ...params, sala: newRoomCode() });
@@ -41,13 +44,14 @@ export default async function TvPage({ searchParams }: TvPageProps) {
 
   return (
     <ClientTvScreen
-      key={`${code}:${boardId}:${mapId}:${characters.join(",")}:${chargedAbilities}:${botSeats.join(",")}`}
+      key={`${code}:${boardId}:${mapId}:${characters.join(",")}:${chargedAbilities}:${botSeats.join(",")}:${teamSize}`}
       code={code}
       boardId={boardId}
       mapId={mapId}
       characters={characters}
       chargedAbilities={chargedAbilities}
       bots={botSeats}
+      teamSize={teamSize}
       lanOrigin={lanOrigin((await headers()).get("host"))}
     />
   );

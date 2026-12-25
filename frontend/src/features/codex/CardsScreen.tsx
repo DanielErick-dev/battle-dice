@@ -237,14 +237,26 @@ function CardCloseUp({ cardId, deck, order, onOpen }: CardCloseUpProps) {
 
 /** What the card is, its whole text at reading size and how to play it well. */
 function CardDetails({ cardId, deck }: { cardId: CardId; deck: string }) {
-  const { rarity, relic, exclusive, targetsOpponent } = CARD_CATALOG[cardId];
+  const { rarity, relic, exclusive, targetsOpponent, targetsAlly, needsAlly } = CARD_CATALOG[cardId];
   const cost = cardCost(cardId);
   const facts = [
     ["Custo", cost === 0 ? "De graça" : `${cost} de energia`],
     ["Raridade", RARITY_LABEL[rarity]],
     ["Baralho", deck],
-    ["Alvo", targetsOpponent ? "Um oponente" : "Sem mirar em ninguém"],
-    ["Como conseguir", relic ? "Só nas casas do Céu" : exclusive ? "Só com este personagem" : "Qualquer personagem"],
+    [
+      "Alvo",
+      targetsOpponent ? "Um oponente" : targetsAlly ? "Um aliado" : needsAlly ? "O time todo" : "Sem mirar em ninguém",
+    ],
+    [
+      "Como conseguir",
+      relic
+        ? "Só nas casas do Céu"
+        : exclusive
+          ? "Só com este personagem"
+          : targetsAlly || needsAlly
+            ? "Só em partidas de time"
+            : "Qualquer personagem",
+    ],
   ];
   const fused = fuses(cardId) ? cardText(cardId, true) : null;
   return (

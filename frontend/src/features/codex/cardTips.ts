@@ -12,6 +12,12 @@ export const CARD_TIPS: Readonly<Record<CardId, readonly string[]>> = {
   ],
   arcaneShield: ["Jogue antes de um trecho cheio de armadilhas, não depois de cair na primeira."],
   ancientScroll: ["Melhor com a mão vazia: com a mão cheia, você acaba descartando."],
+  friendlyShove: [
+    "Olhe onde o aliado vai parar: um baú ou um portal vale mais do que as 3 casas.",
+    "Também tira o parceiro da frente de quem ataca de perto.",
+  ],
+  sharedBreath: ["Guarde para quando o parceiro for perder a vez: ele volta a jogar já com energia."],
+  battleCry: ["Jogue logo antes da vez dos parceiros: quanto maior o time, mais ela rende."],
   luckyCharm: [
     "Combina com cartas de dois dados: o bônus soma por cima.",
     "Use quando poucas casas separam você de um portal ou da chegada.",

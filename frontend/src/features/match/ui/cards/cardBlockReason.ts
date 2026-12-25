@@ -73,6 +73,8 @@ export function cardBlockReason(context: CardPlayContext, card: CardInstance): s
       return "Você já tem uma Carta Marcada esperando o dado da sorte";
     case "NO_ONE_HERE":
       return "Nenhum oponente no mesmo lugar que você";
+    case "NO_ALLY":
+      return "Só em partidas de time: precisa de um aliado";
     case "NO_CREATION":
       return "Precisa de uma muralha, laço ou brisa sua em jogo";
   }

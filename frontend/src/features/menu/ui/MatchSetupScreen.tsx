@@ -1,19 +1,30 @@
 "use client";
 
-import { Hourglass, Play, Plus, Tv, X, Zap } from "lucide-react";
+import { Hourglass, Play, Tv, Zap } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { CHARACTERS, MAX_LOCAL_PLAYERS, parseCharacterList } from "@/features/characters";
+import { CHARACTERS, parseCharacterList } from "@/features/characters";
 import { PAUSES_PER_PLAYER, TURN_SECONDS } from "@/features/shared/config";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { openSeats, useLevel } from "@/features/unlocks/unlocks";
-import { cn } from "@/lib/utils";
 import { LazyCharacterStage as CharacterStage } from "../stage/LazyCharacterStage";
 import { BoardAndMapPicker } from "./BoardAndMapPicker";
 import { CharacterGrid } from "./CharacterGrid";
 import { MenuPage } from "./MenuShell";
-import { botsWithoutSeat, seatedBots, setupHref, soloBots, toggleBot } from "./seatSetup";
-import { ColorDot, Toggle } from "./SetupControls";
+import { SeatPicker, TeamSizePicker } from "./SeatPicker";
+import {
+  botsWithoutSeat,
+  changeTeam,
+  fittingTeamSize,
+  seatedBots,
+  setupHref,
+  soloBots,
+  spareCharacters,
+  toggleBot,
+  withTeams,
+  type SetupSeat,
+} from "./seatSetup";
+import { Toggle } from "./SetupControls";
 
 /** The test switches (abilities charged from the start) only show while developing. */
 const TEST_MODE = process.env.NODE_ENV !== "production";
@@ -22,7 +33,8 @@ const TEST_MODE = process.env.NODE_ENV !== "production";
 export function MatchSetupScreen() {
   const boardId = usePreference(preferences.board);
   const mapId = usePreference(preferences.map);
-  const seats = openSeats(parseCharacterList(usePreference(preferences.players)), useLevel());
+  const level = useLevel();
+  const seats = openSeats(parseCharacterList(usePreference(preferences.players)), level);
   const chargedAbilities = usePreference(preferences.chargedAbilities);
   const hourglass = usePreference(preferences.hourglass);
   const fastPace = usePreference(preferences.fastPace);
@@ -43,6 +55,24 @@ export function MatchSetupScreen() {
     setBots(next ? [] : null);
   };
   const botSeats = seatedBots(bots, seats.length);
+  const table: SetupSeat[] = seats.map((character, index) => ({ character, bot: botSeats.includes(index) }));
+  const setTable = (next: readonly SetupSeat[]) => {
+    setSeats(next.map(({ character }) => character));
+    setBots(next.flatMap(({ bot }, index) => (bot ? [index] : [])));
+  };
+  const teamSize = fittingTeamSize(seats.length, usePreference(preferences.teamSize));
+  const setTeams = (size: number, teams: number) => {
+    const from = teamSize > 0 ? seats.length / teamSize : teams;
+    const next = withTeams(table, { size, teams, from }, spareCharacters(table, level));
+    // In party mode every new seat is a phone until said otherwise.
+    setTable(party ? next.map((kept, index) => (index < seats.length ? kept : { ...kept, bot: false })) : next);
+    setPicking(Math.min(seat, next.length - 1));
+  };
+  const pickTeamSize = (size: number) => {
+    preferences.teamSize.set(size);
+    if (size > 0 && size !== teamSize)
+      setTeams(size, size === 2 && seats.length > 4 ? Math.floor(seats.length / 2) : 2);
+  };
   const startHref = setupHref({
     party,
     boardId,
@@ -51,6 +81,7 @@ export function MatchSetupScreen() {
     bots: botSeats,
     hourglass,
     chargedAbilities: TEST_MODE && chargedAbilities,
+    teamSize,
   });
 
   return (
@@ -73,79 +104,29 @@ export function MatchSetupScreen() {
               ? "A TV mostra o tabuleiro e cada jogador usa o celular como controle. Escolha um jogador e depois o personagem dele."
               : "Todos jogam nesta tela, um de cada vez. Escolha um jogador e depois o personagem dele."}
           </p>
-          <div role="radiogroup" aria-labelledby="players-title" className="flex flex-wrap items-center gap-2">
-            {seats.map((id, index) => {
-              const character = CHARACTERS[id];
-              const selected = index === seat;
-              return (
-                <div
-                  key={index}
-                  className={cn(
-                    "flex items-center rounded-xl ring-1 transition",
-                    selected ? "bg-white/10 ring-2 ring-amber-300/80" : "bg-white/[0.04] ring-white/10",
-                  )}
-                >
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() => setPicking(index)}
-                    className="flex items-center gap-2 py-2 pr-2 pl-3 text-left"
-                  >
-                    <ColorDot color={character.color} />
-                    <span className="text-xs font-black tracking-widest text-zinc-400">J{index + 1}</span>
-                    <span className="text-sm font-bold tracking-wide uppercase">{character.name}</span>
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={botSeats.includes(index)}
-                    title={
-                      botSeats.includes(index)
-                        ? "O computador joga: clique para um humano"
-                        : "Deixar o computador jogar"
-                    }
-                    onClick={() => setBots(toggleBot(botSeats, index))}
-                    className={cn(
-                      "mr-1 grid h-7 place-items-center rounded-lg px-2 text-[10px] font-black tracking-wider uppercase",
-                      botSeats.includes(index)
-                        ? "bg-sky-500/30 text-sky-200"
-                        : "text-zinc-500 hover:bg-white/10 hover:text-white",
-                    )}
-                  >
-                    Bot
-                  </button>
-                  {seats.length > 1 && (
-                    <button
-                      type="button"
-                      aria-label={`Remover jogador ${index + 1}`}
-                      title="Remover jogador"
-                      onClick={() => {
-                        setSeats(seats.filter((_, other) => other !== index));
-                        setBots(botsWithoutSeat(botSeats, index));
-                        if (index <= seat) setPicking(Math.max(0, seat - 1));
-                      }}
-                      className="mr-1 grid size-7 place-items-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white"
-                    >
-                      <X className="size-4" />
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-            {seats.length < MAX_LOCAL_PLAYERS && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSeats([...seats, characterId]);
-                  if (!party) setBots([...botSeats, seats.length]);
-                  setPicking(seats.length);
-                }}
-                className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold tracking-wide text-zinc-300 uppercase ring-1 ring-white/10 hover:bg-white/[0.08] hover:text-white"
-              >
-                <Plus className="size-4" /> Jogador
-              </button>
-            )}
-          </div>
+          <TeamSizePicker size={teamSize} onPick={pickTeamSize} />
+          <SeatPicker
+            seats={table}
+            teamSize={teamSize}
+            picked={seat}
+            onPick={setPicking}
+            onToggleBot={(index) => setBots(toggleBot(botSeats, index))}
+            onRemove={(index) => {
+              setSeats(seats.filter((_, other) => other !== index));
+              setBots(botsWithoutSeat(botSeats, index));
+              if (index <= seat) setPicking(Math.max(0, seat - 1));
+            }}
+            onAdd={() => {
+              setSeats([...seats, characterId]);
+              if (!party) setBots([...botSeats, seats.length]);
+              setPicking(seats.length);
+            }}
+            onTeams={(teams) => setTeams(teamSize, teams)}
+            onChangeTeam={(index) => {
+              setTable(changeTeam(table, index, seats.length / teamSize));
+              setPicking(index);
+            }}
+          />
           {TEST_MODE && (
             <Toggle
               on={chargedAbilities}

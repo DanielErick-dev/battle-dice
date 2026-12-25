@@ -24,6 +24,7 @@ class Seat:
     user_id: uuid.UUID | None
     is_bot: bool
     left: bool
+    team: int | None = None
     # A match just loaded has everyone out.
     dropped_at: float = field(default_factory=loop_time)
 

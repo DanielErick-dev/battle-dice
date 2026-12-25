@@ -1,3 +1,4 @@
+import { isRival, rivalsOf } from "../../core/teams";
 import { announceReady, chargeInDraft } from "../../abilities/charge";
 import type { AbilityId } from "../../abilities/ability";
 import type { CardId } from "../../cards/catalog";
@@ -30,7 +31,7 @@ export function isEnchantress(player: Player): boolean {
 
 /** Opponents under `playerId`'s charm, in turn order. */
 export function charmedBy(players: readonly Player[], playerId: PlayerId): Player[] {
-  return players.filter((player) => player.id !== playerId && player.charm?.by === playerId);
+  return rivalsOf(players, playerId).filter((player) => player.charm?.by === playerId);
 }
 
 /** How far along the race, for picking the leader among her charmed. */
@@ -44,7 +45,7 @@ export function progressOf(board: Board, player: Player): number {
  */
 export function charm(draft: Draft, by: PlayerId, targetId: PlayerId, rounds: number, cause: CharmCause): boolean {
   const target = playerIn(draft, targetId);
-  if (targetId === by || aimWard(target)) return false;
+  if (!isRival(draft.players, by, targetId) || aimWard(target)) return false;
   const current = target.charm?.by === by ? target.charm : null;
   const ownTurn = draft.players[draft.state.currentPlayerIndex]?.id === targetId;
   const gained = rounds + (current === null && ownTurn ? 1 : 0);
@@ -69,15 +70,15 @@ export function charmOnLanding(draft: Draft, playerId: PlayerId): void {
     return (distance > 0 || a.position === b.position) && distance <= CHARM_RANGE;
   };
   if (isEnchantress(landed)) {
-    for (const rival of draft.players) {
-      if (rival.id !== playerId && !isEnchantress(rival) && near(landed, rival)) {
+    for (const rival of rivalsOf(draft.players, playerId)) {
+      if (!isEnchantress(rival) && near(landed, rival)) {
         charm(draft, playerId, rival.id, CHARM_ROUNDS, "near");
       }
     }
     return;
   }
-  for (const her of draft.players) {
-    if (her.id !== playerId && isEnchantress(her) && near(her, landed)) {
+  for (const her of rivalsOf(draft.players, playerId)) {
+    if (isEnchantress(her) && near(her, landed)) {
       charm(draft, her.id, playerId, CHARM_ROUNDS, "near");
     }
   }

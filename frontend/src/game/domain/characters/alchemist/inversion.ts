@@ -1,3 +1,4 @@
+import { isRival } from "../../core/teams";
 import { at } from "../../core/invariant";
 import { getTile } from "../../board/board";
 import { pushPath, walkPath } from "../../board/paths";
@@ -105,7 +106,8 @@ export function invertedLanding(draft: Draft, playerId: PlayerId, tile: TileId):
   if (!inversion) return false;
   if (inversion.owner === playerId)
     return isNegativeTile(tableOf(draft), tile) && turnInHerFavour(draft, playerId, tile);
-  if (!isPositiveTile(tableOf(draft), tile)) return false;
+  // Her teammates walk the board as it was.
+  if (!isRival(draft.players, inversion.owner, playerId) || !isPositiveTile(tableOf(draft), tile)) return false;
   corruptGift(draft, playerId, tile, inversion.owner);
   return true;
 }

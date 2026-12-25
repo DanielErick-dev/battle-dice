@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { aimAbility } from "../../abilities/aim";
 import { CARD_CATALOG } from "../../cards/catalog";
 import { pushPath } from "../../board/paths";
@@ -44,7 +45,7 @@ function shuffleHand(draft: Draft, playerId: PlayerId): void {
 
 /** Poisoned Contract: two identical Sealed Scrolls into the target's hand (past its limit if need be), shuffled in. */
 export function signContract(draft: Draft, playerId: PlayerId, targetId: PlayerId | undefined): void {
-  const target = draft.players.find((player) => player.id === targetId && player.id !== playerId);
+  const target = rivalsOf(draft.players, playerId).find((player) => player.id === targetId);
   if (!target) throw new GameRuleError("INVALID_TARGET");
   const aim = aimAbility(draft, playerId, target, "poisonedContract");
   // Turned by Themis, a contract has no one to bind: it only fails.

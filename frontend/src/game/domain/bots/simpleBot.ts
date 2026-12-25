@@ -1,3 +1,4 @@
+import { alliesOf, rivalsOf } from "../core/teams";
 import { raidPiles } from "../characters/alchemist/condenser";
 import { isAbilityReady } from "../abilities/charge";
 import { isOverloaded } from "../characters/alva/systems";
@@ -135,20 +136,22 @@ function purge(state: GameState, me: Player): GameCommand | null {
 
 function playCard(state: GameState, me: Player): GameCommand | null {
   const leader = leadingOpponent(state, me.id);
+  const ally = furthest(alliesOf(state.players, me.id));
   const byRarity = [...me.hand].sort((a, b) => rarityLevel(b.cardId) - rarityLevel(a.cardId));
   for (const card of byRarity) {
     const sacrifices = CARD_CATALOG[card.cardId].sacrifices ?? 0;
+    const target = CARD_CATALOG[card.cardId].targetsAlly ? ally : leader;
     const command: GameCommand = {
       type: "playCard",
       playerId: me.id,
       cardUid: card.uid,
-      ...(leader && { targetId: leader.id }),
+      ...(target && { targetId: target.id }),
       value: 6,
       element: "earth",
       colour: betterColour(state, me),
       clauses: BOT_CLAUSES.slice(0, CARD_CATALOG[card.cardId].clauses ?? 0),
       blessings: TIMED_BLESSINGS.slice(0, CARD_CATALOG[card.cardId].blessingPicks ?? 0),
-      dance: botDance(state, me, CARD_CATALOG[card.cardId].danceReach ?? 0, rivalsOf(state, me)),
+      dance: botDance(state, me, CARD_CATALOG[card.cardId].danceReach ?? 0, dancersOf(state, me)),
       ...(sacrifices > 0 && {
         sacrificeUids: me.hand
           .filter((other) => other.uid !== card.uid)
@@ -264,7 +267,7 @@ function placeHeld(state: GameState, me: Player): GameCommand | null {
 /** Tile picks for the abilities that place things: just ahead of the opponents, where they'll walk. */
 function placements(state: GameState, me: Player): Choice[] {
   const { board } = state;
-  const opponents = state.players.filter((player) => player.id !== me.id).map((player) => player.position);
+  const opponents = rivalsOf(state.players, me.id).map((player) => player.position);
   const ahead = (tiles: readonly TileId[], count: number) => {
     const rear = Math.min(...opponents);
     const preferred = tiles.filter((tile) => tile > rear);
@@ -309,17 +312,22 @@ function botDance(state: GameState, me: Player, reach: number, dancers: readonly
   });
 }
 
-/** Everyone else not warded, plus those already under my charm: who a Grand Ball dances. */
-function rivalsOf(state: GameState, me: Player): Player[] {
-  return state.players.filter((player) => player.id !== me.id && (!aimWard(player) || player.charm?.by === me.id));
+/** Every rival not warded, plus those already under my charm: who a Grand Ball dances. */
+function dancersOf(state: GameState, me: Player): Player[] {
+  return rivalsOf(state.players, me.id).filter((player) => !aimWard(player) || player.charm?.by === me.id);
 }
 
 /** The opponent furthest ahead, but never the Enchantress I'm charmed by (an attack on her is lost). */
 function leadingOpponent(state: GameState, playerId: PlayerId): Player | null {
   const charmer = playerOf(state, playerId).charm?.by;
-  return state.players
-    .filter((player) => player.id !== playerId && player.id !== charmer)
-    .reduce<Player | null>((best, player) => (best && best.position >= player.position ? best : player), null);
+  return furthest(rivalsOf(state.players, playerId).filter((player) => player.id !== charmer));
+}
+
+function furthest(players: readonly Player[]): Player | null {
+  return players.reduce<Player | null>(
+    (best, player) => (best && best.position >= player.position ? best : player),
+    null,
+  );
 }
 
 function playerOf(state: GameState, playerId: PlayerId): Player {

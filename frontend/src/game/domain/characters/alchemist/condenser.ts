@@ -1,3 +1,4 @@
+import { isRival } from "../../core/teams";
 import { giveCard } from "../../cards/hand";
 import { GameRuleError } from "../../core/errors";
 import { updatePlayer, type Draft } from "../../core/draft";
@@ -11,7 +12,12 @@ export const CONDENSER_CARDS = 4;
 /** Graveyard picks her Condenser gives her per match; once spent, it stops filling. */
 export const CONDENSER_RECOVERIES = 3;
 
-type GraveyardOwner = { id: PlayerId; discard: readonly CardInstance[]; graveyard: readonly string[] };
+type GraveyardOwner = {
+  id: PlayerId;
+  team: number | null;
+  discard: readonly CardInstance[];
+  graveyard: readonly string[];
+};
 
 /** Cards that open a graveyard never come back through one: Graveyard Raider would fetch itself forever. */
 const NEVER_RAIDED: readonly CardId[] = ["graveyardRaider", "magnumOpus"];
@@ -65,10 +71,10 @@ export function drainCondenser(draft: Draft, waiting: boolean): void {
   openGraveyard(draft, full.id, 1, true);
 }
 
-/** The played cards she may pick, each with whose graveyard it's in, and how many she must take (all, when fewer). */
+/** The played cards she may pick, never a teammate's, each with whose graveyard it's in, and how many she must take (all, when fewer). */
 export function raidPiles(players: readonly GraveyardOwner[], raid: PendingRaid) {
   const offered = players
-    .filter((player) => !raid.own || player.id === raid.owner)
+    .filter(({ id }) => id === raid.owner || (!raid.own && isRival(players, raid.owner, id)))
     .flatMap((player) => graveyardOf(player).map((card) => ({ from: player.id, card })));
   return { offered, picks: Math.min(raid.picks, offered.length) };
 }

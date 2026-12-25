@@ -1,3 +1,4 @@
+import { rivalsOf } from "../../core/teams";
 import { announceReady, chargeInDraft } from "../../abilities/charge";
 import { getTile } from "../../board/board";
 import { resolveLanding } from "../../board/landing";
@@ -83,7 +84,7 @@ export function deluge(draft: Draft, playerId: PlayerId): void {
       .slice(0, DELUGE_FLOODS),
   );
 
-  for (const opponent of draft.players.filter((player) => player.id !== playerId)) {
+  for (const opponent of rivalsOf(draft.players, playerId)) {
     const water = nearestWater(draft, opponent);
     if (water === null || water === opponent.position) continue;
     if (swept(opponent)) pullInto(draft, playerId, water, [opponent.id]);

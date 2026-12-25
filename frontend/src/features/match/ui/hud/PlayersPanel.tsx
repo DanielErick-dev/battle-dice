@@ -8,6 +8,7 @@ import { MAX_ENERGY } from "@/game/domain/core/energy";
 import type { Board, Player, PlayerId } from "@/game/domain/types";
 import { cn } from "@/lib/utils";
 import { playerColor } from "@/features/characters";
+import { teamLook } from "@/features/shared/teams";
 import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
 import { cardText } from "../cards/cardText";
 import { EnergyOrbs, useShownEnergy } from "../cards/EnergyMeter";
@@ -44,6 +45,7 @@ export function PlayersPanel({ players, activePlayerId, viewerId, board, inversi
           const ready = isAbilityReady(player);
           // The Silent Verdict's charge is hers to know: a pinned seat gets 0 for it, so only her screen shows it.
           const secret = player.ability === "silentVerdict" && player.id !== viewerId;
+          const team = teamLook(player.team);
           const badges = playerBadges(player, inversion, activePlayerId);
 
           return (
@@ -52,7 +54,10 @@ export function PlayersPanel({ players, activePlayerId, viewerId, board, inversi
               className={cn(
                 "rounded-lg px-2 py-1.5 transition-colors",
                 isActive ? "bg-white/10 ring-1 ring-white/15" : "bg-transparent",
+                team && "border-l-4",
               )}
+              style={team ? { borderColor: team.color } : undefined}
+              title={team?.name}
             >
               <div className="flex items-center gap-1.5">
                 <span

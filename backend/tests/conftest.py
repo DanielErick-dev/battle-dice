@@ -16,7 +16,8 @@ from fastapi.testclient import TestClient
 
 ENGINE = Path(__file__).parents[2] / "engine" / "dist" / "server.mjs"
 SERVER = os.environ.get("TEST_POSTGRES", "postgresql://battledice:battledice@localhost:5433")
-DATABASE = "battledice_test"
+# A suffix of its own lets parts of the suite run side by side.
+DATABASE = "battledice_test" + os.environ.get("TEST_DATABASE_SUFFIX", "")
 
 
 def _free_port() -> int:

@@ -6,6 +6,7 @@ import type { RosterEntry } from "@/features/characters";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { useFullscreen } from "@/lib/useFullscreen";
 import { cn } from "@/lib/utils";
+import { winnerNames } from "@/features/shared/teams";
 import { isLargeBoard, type BoardPreset } from "@/features/shared/presets/boards";
 import type { MapId } from "@/features/shared/presets/maps";
 import type { Board } from "@/game/domain/types";
@@ -209,7 +210,11 @@ export function MatchTable({
         {/* Pinned a third of the way down, clear of the dice panel: in the flow, the tall players panel pushed it to the bottom. */}
         <div className="absolute inset-x-0 top-[30%] z-30 flex justify-center px-4">
           <PlaybackRate rate={rate}>
-            <EffectBanner effect={shown.effect} winnerName={nameOf(view.winnerId)} nameOf={nameOf} />
+            <EffectBanner
+              effect={shown.effect}
+              winnerName={view.winnerId && winnerNames(view.players, view.winnerId)}
+              nameOf={nameOf}
+            />
           </PlaybackRate>
         </div>
 

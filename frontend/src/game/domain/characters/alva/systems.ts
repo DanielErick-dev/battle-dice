@@ -1,3 +1,4 @@
+import { rivalsOf, sameSide } from "../../core/teams";
 import { looseCards } from "../../cards/hand";
 import { throwOnPile } from "../../cards/decks";
 import { feedCondenser } from "../alchemist/condenser";
@@ -47,7 +48,7 @@ export function sapMovement(draft: Draft, playerId: PlayerId, amount: number): n
 
 /** The EMP: every opponent in reach of it (not protected) loses cards and abilities, and her charge waits it out. */
 export function empPulse(draft: Draft, playerId: PlayerId): void {
-  const victims = draft.players.filter((player) => player.id !== playerId && !isUntouchable(player));
+  const victims = rivalsOf(draft.players, playerId).filter((player) => !isUntouchable(player));
   // Counted down as their turns start, so the next BLACKOUT_TURNS of theirs are dark whoever plays next.
   const emp = BLACKOUT_TURNS + BROWNOUT_TURNS + 1;
   for (const victim of victims) updatePlayer(draft, victim.id, (player) => ({ emp: Math.max(player.emp, emp) }));
@@ -69,8 +70,8 @@ export function tickOverload(draft: Draft, playerId: PlayerId): void {
 /** Burns OVERLOAD_BURN real cards from each overloaded opponent (never a Corrupted one); returns how many burnt. */
 export function memoryOverload(draft: Draft, playerId: PlayerId): number {
   const burnt: { playerId: PlayerId; cards: CardInstance[] }[] = [];
-  for (const victim of draft.players) {
-    if (victim.id === playerId || isUntouchable(victim) || !isOverloaded(victim)) continue;
+  for (const victim of rivalsOf(draft.players, playerId)) {
+    if (isUntouchable(victim) || !isOverloaded(victim)) continue;
     const cards = shuffle(looseCards(victim.hand), draft.random).slice(0, OVERLOAD_BURN);
     if (cards.length === 0) continue;
     const gone = new Set(cards.map((card) => card.uid));
@@ -111,5 +112,5 @@ export function purgeCorrupted(draft: Draft, playerId: PlayerId, cardUid: string
 
 /** An Alva sees the hand of anyone carrying her spyware. */
 export function spiesOn(viewer: Player | undefined, player: Player): boolean {
-  return viewer !== undefined && isAlva(viewer) && viewer.id !== player.id && player.corrupted > 0;
+  return viewer !== undefined && isAlva(viewer) && !sameSide(viewer, player) && player.corrupted > 0;
 }

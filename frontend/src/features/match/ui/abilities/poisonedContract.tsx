@@ -1,8 +1,9 @@
+import { rivalsOf } from "@/game/domain/core/teams";
 import { TargetPicker } from "../hud/TargetPicker";
 import { seated } from "./seated";
 import type { AbilityFlow, AbilityScene } from "./types";
 
-const signable = ({ view, player }: AbilityScene) => view.players.filter((other) => other.id !== player.id);
+const signable = ({ view, player }: AbilityScene) => rivalsOf(view.players, player.id);
 
 /** Contrato Envenenado: whose hand the two Sealed Scrolls slip into. */
 export const poisonedContract: AbilityFlow = {

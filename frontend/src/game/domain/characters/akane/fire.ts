@@ -1,3 +1,4 @@
+import { isRival, rivalsOf } from "../../core/teams";
 import { getTile } from "../../board/board";
 import { walkPath } from "../../board/paths";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
@@ -72,8 +73,8 @@ export function lightScarlet(
     melted: [...new Set([...melted, ...thawed])],
   } as const;
   draft.events.push(zone ? { ...event, zone } : event);
-  for (const player of draft.players) {
-    if (player.id === owner || spare.includes(player.id) || !lit.includes(player.position)) continue;
+  for (const player of rivalsOf(draft.players, owner)) {
+    if (spare.includes(player.id) || !lit.includes(player.position)) continue;
     setAblaze(draft, player.id, owner, { tile: player.position });
   }
 }
@@ -100,7 +101,7 @@ export function setAblaze(draft: Draft, playerId: PlayerId, by: PlayerId, { tile
 export function landOnScarlet(draft: Draft, playerId: PlayerId, tile: TileId): boolean {
   const flame = draft.scarletFlames.find((candidate) => candidate.tile === tile);
   if (!flame) return false;
-  if (flame.owner !== playerId) setAblaze(draft, playerId, flame.owner, { tile });
+  if (isRival(draft.players, playerId, flame.owner)) setAblaze(draft, playerId, flame.owner, { tile });
   return true;
 }
 
@@ -151,7 +152,7 @@ export function prepareRoll(draft: Draft, playerId: PlayerId): { bonus: number; 
   const { diceBoost, akane } = playerIn(draft, playerId);
   const { fuelRolls, impetusRolls } = akane;
   const fuelled =
-    fuelRolls > 0 && diceBoost === null && draft.players.some((other) => other.id !== playerId && isBurning(other));
+    fuelRolls > 0 && diceBoost === null && rivalsOf(draft.players, playerId).some((other) => isBurning(other));
   if (fuelRolls > 0) updatePlayer(draft, playerId, (p) => ({ akane: { ...p.akane, fuelRolls: fuelRolls - 1 } }));
   return { bonus: impetusRolls > 0 ? IMPETUS_BONUS : 0, boost: fuelled ? { kind: "double" } : diceBoost };
 }
