@@ -58,7 +58,7 @@ import { FORCED_TAILWIND_BONUS, FORTIFY_NEW_HP, LASH_TETHER_TURNS } from "@/game
 export const EXCLUSIVE_CARD_TEXT_A = {
   blindJustice: {
     name: "Justiça Cega",
-    description: `Você anda ${JUSTICE_MARCH_OWN} casas e cada oponente ${JUSTICE_MARCH}, um depois do outro, sem dado. A casa onde cada um parar tem efeito.`,
+    description: `Você anda ${JUSTICE_MARCH_OWN} casas e todos os outros ${JUSTICE_MARCH}, um depois do outro, sem dado. A casa onde cada um parar tem efeito.`,
   },
   confiscation: {
     name: "Confisco de Bens",

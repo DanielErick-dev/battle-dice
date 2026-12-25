@@ -29,6 +29,8 @@ export type CardEvent =
       card: CardInstance;
       targetId: PlayerId | null;
       value: number | null;
+      /** Forced out of their hand by the Cursed Hand Spasm: it cost them nothing. */
+      free?: boolean;
     }
   /** Played and spent for nothing. */
   | {

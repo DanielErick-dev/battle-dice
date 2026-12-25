@@ -72,7 +72,7 @@ export function drainCondenser(draft: Draft, waiting: boolean): void {
 }
 
 /** The played cards she may pick, never a teammate's, each with whose graveyard it's in, and how many she must take (all, when fewer). */
-export function raidPiles(players: readonly GraveyardOwner[], raid: PendingRaid) {
+export function raidPiles(players: readonly GraveyardOwner[], raid: Pick<PendingRaid, "owner" | "picks" | "own">) {
   const offered = players
     .filter(({ id }) => id === raid.owner || (!raid.own && isRival(players, raid.owner, id)))
     .flatMap((player) => graveyardOf(player).map((card) => ({ from: player.id, card })));

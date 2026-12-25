@@ -46,13 +46,21 @@ export function cardTargets(
   const inSpace = opponentsInSpace(board, players, playerId).filter((player) => !isOutOfSight(player));
   // Only those close enough to her snow or ice can slide onto it.
   if (cardId === "slipperyTrack") return inSpace.filter((player) => slideTile(table, playerId, player) !== null);
-  // Only those close enough to one of her black fires can be lured onto it.
+  // Only those close enough to one of her black fires, feet on the ground, can be lured onto it.
   if (cardId === "scarletMirage")
-    return inSpace.filter((player) => mirageFire(board, blackFlames, playerId, player) !== null);
+    return inSpace.filter(
+      (player) => player.levitating === 0 && mirageFire(board, blackFlames, playerId, player) !== null,
+    );
   // Only those with one of the player's rifts somewhere behind them can be called back to it.
   if (cardId === "riftCall") return inSpace.filter((player) => riftBehind(board, player, playerId) !== null);
-  // Nothing to bluff in an empty hand.
-  if (cardId === "bluff") return inSpace.filter((player) => looseCards(player.hand).length > 0);
+  // Nothing to bluff in an empty hand, or one bluffed through.
+  if (cardId === "bluff")
+    return inSpace.filter((player) => looseCards(player.hand).some((card) => card.bluffedBy === undefined));
+  // On her own tile there is no distance to judge.
+  if (cardId === "finalJudgment") {
+    const here = players.find((player) => player.id === playerId)?.position;
+    return inSpace.filter((player) => (player.warden.clone ?? player.position) !== here);
+  }
   if (cardId !== "abyssCall" && cardId !== "abyssRift") return inSpace;
   const draggable = new Set(dragTargets(board, players, playerId).map((player) => player.id));
   return inSpace.filter((player) => draggable.has(player.id));

@@ -30,9 +30,9 @@ export function canActivateAbility(view: MatchView): boolean {
   return canRoll(view) && player !== undefined && abilityBlocker(player) === null;
 }
 
-/** Energy and card choice are checked per card. */
+/** Energy, choices and the cards left this turn are checked per card: a free one is never counted. */
 export function canPlayCard(view: MatchView): boolean {
-  return canRoll(view) && cardsLeftThisTurn(view) > 0;
+  return canRoll(view);
 }
 
 /** What the hand's card blockers read from the view; `board` comes in already resolved by the caller. */

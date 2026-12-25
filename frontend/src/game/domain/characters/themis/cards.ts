@@ -47,7 +47,8 @@ export function advance(draft: Draft, playerId: PlayerId, tiles: number, push?: 
     unpinPassed(draft, path);
     return thrown;
   }
-  resolveLanding(draft, playerId, path.at(-1) ?? position);
+  // Stopped dead by a wall: the tile they already stood on has had its say.
+  if (path.length > 0) resolveLanding(draft, playerId, path.at(-1) ?? position);
   unpinPassed(draft, path);
   pullTethered(draft, playerId, path.length);
   return thrown;

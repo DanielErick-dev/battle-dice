@@ -1,3 +1,4 @@
+import { isCovered, type CoverTable } from "../../cards/blocker";
 import { isRival, rivalsOf } from "../../core/teams";
 import { announceReady, chargeInDraft } from "../../abilities/charge";
 import { getTile, mainTileOf } from "../../board/board";
@@ -15,7 +16,7 @@ import { randomId, randomItem, shuffle } from "../../core/random";
 import { isUntouchable } from "../../core/playerStatus";
 import { advance } from "../themis/cards";
 import { dragIntoHell, dragTargets, isFallen, isSeraph } from "./seraph";
-import type { Board, TileId, TimedBlessing } from "../../board/types";
+import type { TileId, TimedBlessing } from "../../board/types";
 import type { CardInstance, Player, PlayerId } from "../../core/state";
 import type { SeraphState } from "./types";
 
@@ -87,11 +88,17 @@ export function graceFlight(draft: Draft, playerId: PlayerId): void {
   if (cards.length > 0) advance(draft, playerId, cards.length * GRACE_FLIGHT_STEP);
 }
 
-/** The nearest celestial portal ahead of him on the main path; null when there is none. */
-export function firmamentPortal(board: Board, player: Player): TileId | null {
+/** The nearest celestial portal ahead of him on the main path, passing by the covered ones; null when there is none. */
+export function firmamentPortal(table: CoverTable, player: Player): TileId | null {
+  const { board } = table;
   const from = mainTileOf(board, player.position, player.realmEntry);
   const portal = board.tiles.find(
-    (tile) => tile.id > from && !tile.track && tile.effect.kind === "portal" && tile.effect.realm === "celestial",
+    (tile) =>
+      tile.id > from &&
+      !tile.track &&
+      tile.effect.kind === "portal" &&
+      tile.effect.realm === "celestial" &&
+      !isCovered(table, tile.id),
   );
   return portal?.id ?? null;
 }
@@ -99,7 +106,7 @@ export function firmamentPortal(board: Board, player: Player): TileId | null {
 /** Firmament Portal: straight onto the nearest heaven portal ahead, which takes him up as stopping on it would. */
 export function toFirmament(draft: Draft, playerId: PlayerId): void {
   const player = playerIn(draft, playerId);
-  const portal = firmamentPortal(draft.state.board, player);
+  const portal = firmamentPortal({ ...draft, board: draft.state.board }, player);
   if (portal === null) return;
   draft.events.push({ type: "cardTeleported", playerId, from: player.position, to: portal });
   updatePlayer(draft, playerId, () => ({ realmEntry: null }));

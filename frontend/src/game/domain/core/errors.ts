@@ -89,7 +89,9 @@ export type GameErrorCode =
   | "NO_BLUFF_PENDING"
   | "NO_ALLY"
   | "NOT_IN_HELL"
-  | "NO_STAR_TARGET";
+  | "NO_STAR_TARGET"
+  | "EXTRA_TURN_WON"
+  | "NO_HEAVEN_CARDS";
 
 export class GameRuleError extends Error {
   constructor(readonly code: GameErrorCode) {

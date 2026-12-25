@@ -284,6 +284,9 @@ Para quem quer o detalhe exato, nesta ordem:
 - **Ascensão** com a habilidade já pronta (ou sem habilidade).
 - **Chamado do Abismo** num tabuleiro sem inferno.
 - **Última Esperança** fora do inferno.
+- **Ampulheta Dourada** com uma vez extra já ganha (ela não soma).
+- **Oração Veloz**, **Rito Sombrio** e **Fome do Vazio** com a habilidade já pronta.
+- **Julgamento Final** em quem está na mesma casa que ela.
 - **Estrela Cadente** sem oponente à frente ao alcance (no caminho principal).
 - Uma **carta exclusiva** de outro personagem (roubada): só o dono a joga.
 - **Fome do Vazio** com a habilidade já pronta; **Fenda Faminta** com o Vazio cheio ou sem armadilha à vista; **Eco do Vazio** com o Vazio vazio ou cheio.
@@ -330,7 +333,7 @@ A meta é **5 cartas próprias** por personagem. A lista do que já está no jog
 
 | Carta | Dono | Raridade | Custo | Efeito |
 |---|---|---|---|---|
-| **Justiça Cega** | Têmis | Comum | 1 | Ela anda **8** casas e cada oponente **4**, um depois do outro (começando por ela, na ordem dos turnos), sem dado e sem ninguém poder jogar carta. A casa onde cada um parar tem efeito (os outros não ganham jogar de novo nem prompt; se alguém cruzar a chegada assim, vence). |
+| **Justiça Cega** | Têmis | Comum | 1 | Ela anda **8** casas e todos os outros **4** (colegas de time também), um depois do outro (começando por ela, na ordem dos turnos), sem dado e sem ninguém poder jogar carta. A casa onde cada um parar tem efeito (os outros não ganham jogar de novo nem prompt; se alguém cruzar a chegada assim, vence). |
 | **Confisco de Bens** | Têmis | Incomum | 2 | Mira: pega **2** cartas aleatórias da mão do oponente para a dela. |
 | **Marca da Justiça** | Têmis | Incomum | 2 | Todos os oponentes recebem **1** Marca da Justiça. |
 | **Decreto de Contenção** | Têmis | Rara | 3 | Nas próximas **3** rolagens de cada oponente, o dado não passa de **3** (4–6 viram 1–3; a Runa do Destino vale no máximo 3). Bônus somam normalmente. |
@@ -571,7 +574,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 2. Você cruza o caminho como um raio.
 
 **Detalhes e exceções**
-- O triplo vem **depois** de todos os bônus: cartas de lançamento, Amuleto, Despertar Ancestral, Asas, coroa. Por exemplo, Fúria Selvagem (2 dados) + Amuleto (+2) com um 4 e um 5 dá (4 + 5 + 2) × 3 = **33** casas.
+- O triplo vem **depois** de todos os bônus: cartas de lançamento, Amuleto, Despertar Ancestral, Asas, coroa. Por exemplo, Fúria Selvagem (2 dados) + Amuleto (+4) com um 4 e um 5 dá (4 + 5 + 4) × 3 = **39** casas.
 - Vale só para a vez em que foi usada.
 - Aparições e flechas no caminho agem normalmente.
 
@@ -1082,7 +1085,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 | Injeção de Malware | Comum · 1 | Mira: 2 Cartas Corrompidas na mão do oponente. |
 | Propulsor de Sobrecarga | Comum · 2 | Avança 5 casas por oponente com mais de 5 cartas. Sem nenhum, não pode jogar. |
 | Trava de Firewall | Rara · 2 | Mira: o oponente fica silenciado (sem cartas) por 2 rodadas dele. |
-| Colapso Gravitacional de Dados | Épica · 4 | Mira: o oponente recua 2 casas por carta na mão, Corrompidas incluídas. |
+| Colapso Gravitacional de Dados | Épica · 3 | Mira: o oponente recua 2 casas por carta na mão, Corrompidas incluídas. |
 | Protocolo Apocalipse | Épica · 5 | 2 Corrompidas em todos os oponentes, a Sobrecarga explode na hora (não zera o ciclo) e você avança 2 casas por carta destruída. |
 
 > no código: `characters/alva/systems.ts`, `characters/alva/cards.ts`

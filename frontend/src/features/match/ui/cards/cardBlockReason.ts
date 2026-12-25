@@ -1,3 +1,4 @@
+import { ERROR_MESSAGES } from "../../model/matchStore";
 import { cardBlocker, type CardTable } from "@/game/domain/cards/blocker";
 import { cardTargets } from "@/game/domain/cards/choice";
 import { CARD_CATALOG, instanceCost } from "@/game/domain/cards/catalog";
@@ -28,9 +29,10 @@ export function exchangeElements({ table, player }: CardPlayContext): Element[] 
 /** Why a card can't be played right now, in words; null when it can. */
 export function cardBlockReason(context: CardPlayContext, card: CardInstance): string | null {
   const { table, player, canPlay, cardsLeft } = context;
-  if (cardsLeft === 0) return "Você já usou as cartas deste turno";
+  if (cardsLeft === 0 && !CARD_CATALOG[card.cardId].free) return "Você já usou as cartas deste turno";
   if (!canPlay) return "Aguarde sua vez";
-  switch (cardBlocker(table, player, card.cardId, card.surcharge)) {
+  const blocker = cardBlocker(table, player, card.cardId, card.surcharge);
+  switch (blocker) {
     case "SEALED_SCROLL":
       return "Pergaminho selado: não dá para jogar, só rasgar";
     case "SILENCED":
@@ -81,10 +83,15 @@ export function cardBlockReason(context: CardPlayContext, card: CardInstance): s
       return "Nenhum oponente à frente ao alcance da estrela";
     case "NO_CREATION":
       return "Precisa de uma muralha, laço ou brisa sua em jogo";
+    case null:
+      break;
+    default:
+      return ERROR_MESSAGES[blocker];
   }
   if (CARD_CATALOG[card.cardId].targetsOpponent && cardTargetsFor(context, card).length === 0) {
     if (card.cardId === "abyssCall") return "Ninguém fora do céu ou do inferno ao seu alcance";
-    if (card.cardId === "bluff") return "Nenhum oponente com carta na mão";
+    if (card.cardId === "bluff") return "Nenhum oponente com carta para blefar";
+    if (card.cardId === "finalJudgment") return "Todos ao alcance estão na sua casa";
     if (card.cardId === "scarletMirage") return "Nenhum oponente a até 6 casas de um fogo negro seu";
     if (card.cardId === "slipperyTrack") return "Nenhum oponente a até 4 casas de uma neve ou gelo seu";
     return card.cardId === "riftCall" ? "Nenhum oponente com uma fenda sua atrás dele" : "Sem oponentes";

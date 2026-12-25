@@ -1,3 +1,4 @@
+import { advance } from "../characters/themis/cards";
 import { breakCharm } from "../characters/enchantress/charm";
 import type { DanceStep } from "../characters/enchantress/types";
 import type { RouletteColour } from "../characters/jester/types";
@@ -8,12 +9,11 @@ import { unpinPassed } from "../characters/archer/arrowRain";
 import { VERDICT_MULTIPLIER } from "../characters/themis/verdict";
 import { drawCard } from "./hand";
 import { playerIn, updatePlayer, type Draft } from "../core/draft";
-import { pushPath, walkPath } from "../board/paths";
+import { pushPath } from "../board/paths";
 import type { DiceRoller } from "../core/dice";
 import { resolveLanding } from "../board/landing";
 import { crossSpecters } from "../characters/warden/specters";
 import { dragIntoHell } from "../characters/seraphiel/seraph";
-import { walkTrampling } from "../characters/bjorn/untamed";
 import {
   FUSED_AEGIS_TURNS,
   FUSED_BLAST_PUSH,
@@ -30,7 +30,6 @@ import { playExclusive } from "./exclusive";
 import type { TileId, TimedBlessing } from "../board/types";
 import type { Element } from "../characters/tenzai/types";
 import type { Clause } from "../characters/scribe/types";
-import { clipAtWalls, pullTethered } from "../characters/tenzai/elements";
 import type { CardInstance, PlayerId } from "../core/state";
 
 export const ARCANE_BLAST_PUSH = 7;
@@ -89,16 +88,15 @@ export function applyCardEffect(
       // Under Cronos's reversed time the wind blows them back the way they came, like their rolls.
       const { reversedRolls, realmEntry } = playerIn(draft, playerId);
       const windTiles = sapMovement(draft, playerId, card.fused ? FUSED_WIND_STEP_TILES : WIND_STEP_TILES);
-      const reversed = reversedRolls > 0;
-      const path = reversed
-        ? pushPath(board, position, windTiles, realmEntry)
-        : clipAtWalls(draft, playerId, walkPath(board, position, windTiles, realmEntry)).path;
-      if (reversed) draft.events.push({ type: "playerMoved", playerId, path });
-      else walkTrampling(draft, playerId, path);
+      if (reversedRolls === 0) {
+        advance(draft, playerId, windTiles);
+        break;
+      }
+      const path = pushPath(board, position, windTiles, realmEntry);
+      draft.events.push({ type: "playerMoved", playerId, path });
       crossSpecters(draft, playerId, path);
       resolveLanding(draft, playerId, path.at(-1) ?? position);
       unpinPassed(draft, path);
-      if (!reversed) pullTethered(draft, playerId, path.length);
       break;
     }
     case "abyssCall":

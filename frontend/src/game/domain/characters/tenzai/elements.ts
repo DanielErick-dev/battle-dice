@@ -8,7 +8,7 @@ import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { GameRuleError } from "../../core/errors";
 import { isUntouchable } from "../../core/playerStatus";
 import type { Board, TileId } from "../../board/types";
-import type { Player, PlayerId } from "../../core/state";
+import type { GameState, Player, PlayerId } from "../../core/state";
 import { ELEMENTS, type Element, type Elementals, type StoneWall } from "./types";
 
 /** Tectonic Wall: its hp, how many of his can stand at once, and how far ahead of anyone it may rise. */
@@ -56,11 +56,12 @@ export function wallableTiles(board: Board, players: readonly Player[], elementa
 }
 
 /** The first wallable tile ahead of `target`, where his cards raise a wall on their own. */
-export function wallTileAhead(draft: Draft, target: Player): TileId | null {
-  const free = new Set(wallableTiles(draft.state.board, draft.players, draft.elementals));
-  return (
-    walkPath(draft.state.board, target.position, WALL_REACH, target.realmEntry).find((tile) => free.has(tile)) ?? null
-  );
+export function wallTileAhead(
+  { board, players, elementals }: Pick<GameState, "board" | "players" | "elementals">,
+  target: Player,
+): TileId | null {
+  const free = new Set(wallableTiles(board, players, elementals));
+  return walkPath(board, target.position, WALL_REACH, target.realmEntry).find((tile) => free.has(tile)) ?? null;
 }
 
 /** Opponents a bond can reach: the same place, protected ones included (they turn it away). */

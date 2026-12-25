@@ -14,7 +14,7 @@ import { canActivateAbility, canPlayCard, canRoll, createInitialView, withFx, ty
 import { updateSteps, type PlaybackStep } from "./playback";
 import { tallyStats } from "@/game/domain/stats/matchStats";
 
-const ERROR_MESSAGES: Record<GameErrorCode, string> = {
+export const ERROR_MESSAGES: Record<GameErrorCode, string> = {
   NOT_YOUR_TURN: "Não é a sua vez.",
   GAME_FINISHED: "A partida já terminou.",
   UNKNOWN_PLAYER: "Jogador desconhecido.",
@@ -90,6 +90,8 @@ const ERROR_MESSAGES: Record<GameErrorCode, string> = {
   NO_ALLY: "Você não tem aliados nesta partida.",
   NOT_IN_HELL: "Esta carta só funciona dentro do Inferno.",
   NO_STAR_TARGET: "Nenhum oponente à frente ao alcance da estrela.",
+  EXTRA_TURN_WON: "Você já vai jogar de novo: outra vez extra não soma.",
+  NO_HEAVEN_CARDS: "Ninguém tem carta do Céu na mão.",
   NO_CREATION: "Você precisa de uma muralha, laço ou brisa em jogo.",
   STOLEN_SLOTS_FULL: "Você já guarda o máximo de habilidades roubadas: use uma antes.",
   NO_STOLEN_ABILITY: "Você não guarda nenhuma habilidade roubada.",

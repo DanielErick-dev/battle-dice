@@ -1,3 +1,4 @@
+import { feedCondenser } from "../alchemist/condenser";
 import { rivalsOf } from "../../core/teams";
 import { announceReady, chargeInDraft } from "../../abilities/charge";
 import { CARD_CATALOG } from "../../cards/catalog";
@@ -127,7 +128,8 @@ function forcePlay(draft: Draft, playerId: PlayerId, card: CardInstance, rollDie
   );
   const aims = definition.targetsOpponent || definition.targetsAlly;
   const target = aims ? (targets.length > 0 ? randomItem(targets, draft.random) : null) : null;
-  draft.events.push({ type: "cardPlayed", playerId, card, targetId: target?.id ?? null, value: null });
+  draft.events.push({ type: "cardPlayed", playerId, card, targetId: target?.id ?? null, value: null, free: true });
+  feedCondenser(draft, 1);
   inkFromCard(draft, playerId);
   tallyCard(draft, playerId);
   // Judged as if still in hand and paid for; what can't go off is only thrown away, though poison still bites.

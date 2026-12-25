@@ -1,5 +1,7 @@
 import { rivalsOf } from "../../core/teams";
 import { mainTileOf } from "../../board/board";
+import { sameSpace } from "../../board/reach";
+import { isOutOfSight } from "../warden/shadow";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { GameRuleError } from "../../core/errors";
 import { aimWard, isUntouchable } from "../../core/playerStatus";
@@ -7,8 +9,8 @@ import { leadingOpponent } from "../akane/cards";
 import { answerLove } from "../enchantress/charm";
 import { judgeAim } from "../themis/verdict";
 import type { CardId } from "../../cards/catalog";
-import type { Board } from "../../board/types";
-import type { Player, PlayerId } from "../../core/state";
+import type { Board, TileId } from "../../board/types";
+import type { GameState, Player, PlayerId } from "../../core/state";
 import {
   armBreeze,
   attune,
@@ -30,6 +32,8 @@ export const FORTIFY_NEW_HP = 6;
 export const LASH_TETHER_TURNS = 1;
 /** Forced Tailwind: added to the target's next roll. */
 export const FORCED_TAILWIND_BONUS = 3;
+type WallTable = Pick<GameState, "board" | "players" | "elementals">;
+
 /** The Elemental Exchange doubles what it turns into. */
 export const EXCHANGE_FACTOR = 2;
 
@@ -49,7 +53,13 @@ export function lashTarget(board: Board, players: readonly Player[], playerId: P
   const progress = (player: Player) => mainTileOf(board, player.position, player.realmEntry);
   return (
     rivalsOf(players, playerId)
-      .filter((other) => !isUntouchable(other) && progress(other) > progress(self))
+      .filter(
+        (other) =>
+          !isUntouchable(other) &&
+          !isOutOfSight(other) &&
+          sameSpace(board, other.position, self.position) &&
+          progress(other) > progress(self),
+      )
       .sort((a, b) => progress(a) - progress(b))[0] ?? null
   );
 }
@@ -146,7 +156,7 @@ function conjure(draft: Draft, playerId: PlayerId, element: Element, factor: num
       raiseAheadOfLeader(draft, playerId, WALL_HP * factor);
       return;
     case "water": {
-      const leader = leadingOpponent(draft, playerId);
+      const leader = leadingOpponent({ board: draft.state.board, players: draft.players }, playerId);
       const struck = leader && aimCard(draft, playerId, leader, "elementalConvergence");
       if (struck) bindTether(draft, playerId, struck.id, TETHER_TURNS * factor);
       return;
@@ -160,10 +170,19 @@ function conjure(draft: Draft, playerId: PlayerId, element: Element, factor: num
   }
 }
 
+/** Whether the Tectonic Fortification has a wall of his to double, or somewhere to raise one. */
+export function canFortify(table: WallTable, playerId: PlayerId): boolean {
+  return table.elementals.walls.some((wall) => wall.owner === playerId) || tileForWall(table, playerId) !== null;
+}
+
+function tileForWall(table: WallTable, playerId: PlayerId): TileId | null {
+  const leader = leadingOpponent(table, playerId);
+  return leader && wallTileAhead(table, leader);
+}
+
 function raiseAheadOfLeader(draft: Draft, playerId: PlayerId, hp: number): void {
-  const leader = leadingOpponent(draft, playerId);
-  const tile = leader && wallTileAhead(draft, leader);
-  if (tile !== null && tile !== undefined) raiseWall(draft, playerId, tile, hp);
+  const tile = tileForWall({ ...draft, board: draft.state.board }, playerId);
+  if (tile !== null) raiseWall(draft, playerId, tile, hp);
 }
 
 /** Who a card of his that finds its own target strikes: Themis undoes it, love loses or turns it, a ward stops it. */

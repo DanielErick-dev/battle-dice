@@ -24,10 +24,16 @@ export function climbOutOfHell(draft: Draft, playerId: PlayerId): void {
   if (exit === null) return;
   draft.events.push({ type: "cardTeleported", playerId, from: position, to: exit });
   moveTo(draft, playerId, exit);
-  updatePlayer(draft, playerId, () => ({ energy: MAX_ENERGY, shielded: true, skipTurns: 0, chained: 0 }));
+  updatePlayer(draft, playerId, () => ({
+    energy: MAX_ENERGY,
+    shielded: true,
+    skipTurns: 0,
+    snowbound: null,
+    chained: 0,
+  }));
 }
 
-/** The tile of the first rival ahead on the main path, within reach and in sight; null with nobody there. */
+/** The tile of the first rival ahead on the main path, within reach and in sight (a decoy for its Warden); null with none. */
 export function starTarget(
   { board, players }: { board: Board; players: readonly Player[] },
   me: Player,
@@ -35,9 +41,9 @@ export function starTarget(
   const onPath = (tile: TileId) => getTile(board, tile).role !== "track" && tile <= board.finishTile;
   if (!onPath(me.position)) return null;
   const ahead = rivalsOf(players, me.id)
-    .filter((rival) => onPath(rival.position) && !isOutOfSight(rival))
-    .map((rival) => rival.position)
-    .filter((tile) => tile > me.position && tile <= me.position + STAR_REACH);
+    .filter((rival) => !isOutOfSight(rival))
+    .map((rival) => rival.warden.clone ?? rival.position)
+    .filter((tile) => onPath(tile) && tile > me.position && tile <= me.position + STAR_REACH);
   return ahead.length === 0 ? null : Math.min(...ahead);
 }
 

@@ -302,6 +302,8 @@ class GameErrorCode(StrEnum):
     no_ally = 'NO_ALLY'
     not_in_hell = 'NOT_IN_HELL'
     no_star_target = 'NO_STAR_TARGET'
+    extra_turn_won = 'EXTRA_TURN_WON'
+    no_heaven_cards = 'NO_HEAVEN_CARDS'
 
 
 class HostErrorCode(StrEnum):

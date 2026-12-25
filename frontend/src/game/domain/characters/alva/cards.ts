@@ -38,12 +38,12 @@ export function firewallLock(draft: Draft, playerId: PlayerId, targetId: PlayerI
   draft.events.push({ type: "firewallLocked", playerId, targetId, turns: FIREWALL_TURNS });
 }
 
-export function dataCollapse(draft: Draft, playerId: PlayerId, targetId: PlayerId): void {
+export function dataCollapse(draft: Draft, playerId: PlayerId, targetId: PlayerId, times: number): void {
   const target = playerIn(draft, targetId);
   const weight = handWeight(target);
   draft.events.push({ type: "dataCollapsed", playerId, targetId, weight });
   if (weight === 0) return;
-  const path = pushPath(draft.state.board, target.position, weight * COLLAPSE_PER_CARD, target.realmEntry);
+  const path = pushPath(draft.state.board, target.position, weight * COLLAPSE_PER_CARD * times, target.realmEntry);
   draft.events.push({ type: "playerPushed", playerId: targetId, by: playerId, path });
   updatePlayer(draft, targetId, () => ({ position: path.at(-1) ?? target.position }));
 }

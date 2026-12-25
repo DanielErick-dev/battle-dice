@@ -1,5 +1,5 @@
 /** Drawing, playing, discarding and fusing cards. */
-import { cardCost } from "@/game/domain/cards/catalog";
+import { instanceCost } from "@/game/domain/cards/catalog";
 import { throwOnPile } from "@/game/domain/cards/decks";
 import type { CardInstance, Player, PlayerId } from "@/game/domain/types";
 import type { PlaybackTimings } from "@/features/shared/config";
@@ -161,7 +161,7 @@ export const cardsSteps: StepHandlers<
               hand: player.hand.filter((card) => card.uid !== event.card.uid),
               discard: throwOnPile(player.discard, [event.card]),
               graveyard: [...player.graveyard, event.card.uid],
-              energy: player.energy - cardCost(event.card.cardId),
+              energy: player.energy - (event.free ? 0 : instanceCost(event.card)),
             })),
             { cast: { id: nextFxId(view.fx.cast), ...event } },
           ),

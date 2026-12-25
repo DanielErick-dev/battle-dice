@@ -1,7 +1,9 @@
+import { cutAtCrystal, shatterCrystal } from "../bjorn/crystals";
+import { crossSpecters } from "../warden/specters";
 import { rivalsOf } from "../../core/teams";
 import { looseCards } from "../../cards/hand";
 import { cardCost, rarityLevel, type CardId } from "../../cards/catalog";
-import { feedCondenser, openGraveyard } from "./condenser";
+import { feedCondenser, openGraveyard, raidPiles } from "./condenser";
 import { throwOnPile } from "../../cards/decks";
 import { GameRuleError, type GameErrorCode } from "../../core/errors";
 import { moveTo, playerIn, updatePlayer, type Draft } from "../../core/draft";
@@ -29,7 +31,11 @@ export const RAIDER_PICKS = 2;
 export const OPUS_PICKS = 3;
 
 /** Why one of her cards can't be played right now (the board, not the target: see strictEquivalence). */
-export function alchemyBlocker(table: TileTable, player: Player, cardId: CardId): GameErrorCode | null {
+export function alchemyBlocker(
+  table: TileTable & { players: readonly Player[] },
+  player: Player,
+  cardId: CardId,
+): GameErrorCode | null {
   switch (cardId) {
     case "catalyticStep":
       return tileAhead(table.board, player, ALCHEMY_REACH, (tile) => isNegativeTile(table, tile))
@@ -37,6 +43,10 @@ export function alchemyBlocker(table: TileTable, player: Player, cardId: CardId)
         : "NO_HARM_TILE_AHEAD";
     case "strictEquivalence":
       return isNegativeTile(table, player.position) ? null : "NOT_ON_HARM_TILE";
+    case "graveyardRaider":
+      return raidPiles(table.players, { owner: player.id, picks: RAIDER_PICKS, own: false }).picks > 0
+        ? null
+        : "GRAVEYARDS_EMPTY";
     default:
       return null;
   }
@@ -125,12 +135,17 @@ function bestCard(hand: readonly CardInstance[]): CardInstance | null {
   return [...hand].sort((a, b) => score(b) - score(a))[0] ?? null;
 }
 
-/** Walks `path` (Tenzai's walls still stop it); true when it reached its end. */
+/** Walks `path`, stopped by Tenzai's walls and Bjorn's crystals, through shadow traps; true when it reached its end. */
 function walkTo(draft: Draft, playerId: PlayerId, path: readonly number[]): boolean {
-  const { path: walked } = clipAtWalls(draft, playerId, path);
+  const { path: walked, crystal } = cutAtCrystal(draft, playerId, clipAtWalls(draft, playerId, path).path);
   if (walked.length > 0) {
     draft.events.push({ type: "playerMoved", playerId, path: walked });
     moveTo(draft, playerId, walked.at(-1) ?? playerIn(draft, playerId).position);
+    crossSpecters(draft, playerId, walked);
+  }
+  if (crystal !== null) {
+    shatterCrystal(draft, playerId, crystal);
+    return false;
   }
   return walked.length === path.length;
 }

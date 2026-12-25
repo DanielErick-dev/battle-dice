@@ -8,6 +8,7 @@ import { advance, distanceBetween } from "../themis/cards";
 import { answerLove } from "../enchantress/charm";
 import { judgeAim } from "../themis/verdict";
 import { isBurning, lightScarlet, quench, setAblaze } from "./fire";
+import type { Board } from "../../board/types";
 import type { Player, PlayerId } from "../../core/state";
 
 /** Hot Blood: opponents this close (ahead or behind) are thrown back HOT_BLOOD_PUSH per Inner Flame. */
@@ -62,10 +63,12 @@ export function slideOnEmbers(draft: Draft, playerId: PlayerId): void {
 }
 
 /** The opponent furthest along (ties: the first in seat order), wherever they are. */
-export function leadingOpponent(draft: Draft, playerId: PlayerId): Player | null {
-  const { board } = draft.state;
+export function leadingOpponent(
+  { board, players }: { board: Board; players: readonly Player[] },
+  playerId: PlayerId,
+): Player | null {
   const progress = (player: Player) => mainTileOf(board, player.position, player.realmEntry);
-  return rivalsOf(draft.players, playerId).reduce<Player | null>(
+  return rivalsOf(players, playerId).reduce<Player | null>(
     (best, player) => (best && progress(best) >= progress(player) ? best : player),
     null,
   );
@@ -76,7 +79,7 @@ export function leadingOpponent(draft: Draft, playerId: PlayerId): Player | null
  * Turned by Themis's verdict it's only undone (his fire can't burn him); the Enchantress answers it; a ward turns it away.
  */
 export function scarletFever(draft: Draft, playerId: PlayerId): void {
-  const leader = leadingOpponent(draft, playerId);
+  const leader = leadingOpponent({ board: draft.state.board, players: draft.players }, playerId);
   if (!leader) return;
   if (judgeAim(draft, playerId, leader.id, { cardId: "scarletFever" })) return;
   const struck = answerLove(draft, playerId, leader.id, { cardId: "scarletFever" });

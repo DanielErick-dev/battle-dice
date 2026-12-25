@@ -18,10 +18,10 @@ import { SCROLL_BREAK_ENERGY } from "../characters/scribe/contract";
 import { FLAME_TILES, flammableTiles } from "../characters/kage/flames";
 import { frozenTiles } from "../characters/fairy/winter";
 import { wallableTiles } from "../characters/tenzai/elements";
-import type { TileId } from "../board/types";
+import type { Board, TileId } from "../board/types";
 import { RESURRECTION_CARDS } from "../characters/necromancer/resurrection";
 import { HAND_LIMIT, looseCards } from "../cards/hand";
-import { ELEMENTS } from "../characters/tenzai/types";
+import { ELEMENTS, type Element } from "../characters/tenzai/types";
 import { isHarm } from "../characters/zarek/void";
 import { harmGround, spellGround } from "../characters/zarek/ground";
 
@@ -29,7 +29,8 @@ import { BALL_REACH } from "../characters/enchantress/ball";
 import { rouletteVictims } from "../characters/jester/cards";
 import { charmedBy } from "../characters/enchantress/charm";
 import type { DanceStep } from "../characters/enchantress/types";
-import { getTile } from "../board/board";
+import { getTile, mainTileOf } from "../board/board";
+import { sameSpace } from "../board/reach";
 import { pushPath, walkPath } from "../board/paths";
 import { aimWard } from "../core/playerStatus";
 
@@ -135,21 +136,25 @@ function purge(state: GameState, me: Player): GameCommand | null {
 }
 
 function playCard(state: GameState, me: Player): GameCommand | null {
-  const leader = leadingOpponent(state, me.id);
-  const ally = furthest(alliesOf(state.players, me.id));
+  const rivals = opponentsByLead(state, me.id);
+  const ally = furthest(state.board, alliesOf(state.players, me.id));
   const byRarity = [...me.hand].sort((a, b) => rarityLevel(b.cardId) - rarityLevel(a.cardId));
   for (const card of byRarity) {
     const sacrifices = CARD_CATALOG[card.cardId].sacrifices ?? 0;
-    const target = CARD_CATALOG[card.cardId].targetsAlly ? ally : leader;
-    const command: GameCommand = {
+    const { targetsAlly, targetsOpponent, clauses = 0 } = CARD_CATALOG[card.cardId];
+    const targets = targetsAlly ? [ally] : targetsOpponent ? rivals : [null];
+    // Most cards ask for no element: one pass is enough.
+    const elements = card.cardId === "elementalExchange" ? ELEMENTS : ELEMENTS.slice(0, 1);
+    const command = (target: Player | null, element: Element): GameCommand => ({
       type: "playCard",
       playerId: me.id,
       cardUid: card.uid,
       ...(target && { targetId: target.id }),
       value: 6,
-      element: "earth",
+      element,
       colour: betterColour(state, me),
-      clauses: BOT_CLAUSES.slice(0, CARD_CATALOG[card.cardId].clauses ?? 0),
+      // More clauses on a prophecy of its own: those it hasn't got yet.
+      clauses: BOT_CLAUSES.filter((clause) => !target?.prophecy?.clauses.includes(clause)).slice(0, clauses),
       blessings: TIMED_BLESSINGS.slice(0, CARD_CATALOG[card.cardId].blessingPicks ?? 0),
       dance: botDance(state, me, CARD_CATALOG[card.cardId].danceReach ?? 0, dancersOf(state, me)),
       ...(sacrifices > 0 && {
@@ -158,8 +163,13 @@ function playCard(state: GameState, me: Player): GameCommand | null {
           .slice(0, sacrifices)
           .map((other) => other.uid),
       }),
-    };
-    if (accepted(state, command)) return command;
+    });
+    for (const target of targets) {
+      for (const element of elements) {
+        const move = command(target, element);
+        if (accepted(state, move)) return move;
+      }
+    }
   }
   return null;
 }
@@ -319,15 +329,25 @@ function dancersOf(state: GameState, me: Player): Player[] {
 
 /** The opponent furthest ahead, but never the Enchantress I'm charmed by (an attack on her is lost). */
 function leadingOpponent(state: GameState, playerId: PlayerId): Player | null {
-  const charmer = playerOf(state, playerId).charm?.by;
-  return furthest(rivalsOf(state.players, playerId).filter((player) => player.id !== charmer));
+  return opponentsByLead(state, playerId)[0] ?? null;
 }
 
-function furthest(players: readonly Player[]): Player | null {
-  return players.reduce<Player | null>(
-    (best, player) => (best && best.position >= player.position ? best : player),
-    null,
-  );
+/** Who it can aim at, the furthest along first; those in another realm, out of reach, last. */
+function opponentsByLead(state: GameState, playerId: PlayerId): Player[] {
+  const { board } = state;
+  const me = playerOf(state, playerId);
+  const away = (player: Player) => (sameSpace(board, player.position, me.position) ? 0 : 1);
+  return rivalsOf(state.players, playerId)
+    .filter((player) => player.id !== me.charm?.by)
+    .sort((a, b) => away(a) - away(b) || progress(board, b) - progress(board, a));
+}
+
+function progress(board: Board, { position, realmEntry }: Player): TileId {
+  return mainTileOf(board, position, realmEntry);
+}
+
+function furthest(board: Board, players: readonly Player[]): Player | null {
+  return [...players].sort((a, b) => progress(board, b) - progress(board, a))[0] ?? null;
 }
 
 function playerOf(state: GameState, playerId: PlayerId): Player {

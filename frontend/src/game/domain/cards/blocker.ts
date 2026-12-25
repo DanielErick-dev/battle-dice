@@ -35,6 +35,7 @@ export function cardBlocker(table: CardTable, player: Player, cardId: CardId, su
   if (cardId === "ascension" && (player.ability === null || isAbilityReady(player))) return "ABILITY_ALREADY_READY";
   if (cardId === "abyssCall" && !board.tracks.some((track) => track.realm === "infernal")) return "NO_HELL";
   if (cardId === "lastHope" && !inHell(board, player.position)) return "NOT_IN_HELL";
+  if (cardId === "goldenHourglass" && table.bonusTurn) return "EXTRA_TURN_WON";
   if (cardId === "shootingStar" && starTarget(table, player) === null) return "NO_STAR_TARGET";
   const { sacrifices = 0, stake = 0 } = CARD_CATALOG[cardId];
   if (player.hand.length <= sacrifices + stake) return "NO_SACRIFICE";
@@ -42,29 +43,26 @@ export function cardBlocker(table: CardTable, player: Player, cardId: CardId, su
   return exclusiveBlocker(table, player, cardId);
 }
 
-/**
- * First main-path portal strictly ahead (from a track: ahead of the portal of `entry`). One under
- * black fire, snow or ice isn't a portal while it lasts, so it's passed by.
- */
-export function nextPortalAhead(
-  {
-    board,
-    blackFlames,
-    scarletFlames,
-    winter,
-    enchantedTiles,
-  }: Pick<CardTable, "board" | "blackFlames" | "scarletFlames" | "winter" | "enchantedTiles">,
-  position: TileId,
-  entry?: RealmEntry | null,
-): TileId | null {
+/** What can lie over a tile and take its place while it lasts. */
+export type CoverTable = Pick<CardTable, "board" | "blackFlames" | "scarletFlames" | "winter" | "enchantedTiles">;
+
+/** Under fire, snow or ice the tile's own effect is gone for now. */
+export function isCovered(table: CoverTable, tile: TileId): boolean {
+  return (
+    table.blackFlames.some((flame) => flame.tile === tile) ||
+    table.scarletFlames.some((flame) => flame.tile === tile) ||
+    table.enchantedTiles.some((enchanted) => enchanted.tile === tile) ||
+    isFrozen(table.winter, table.board.startTile, tile)
+  );
+}
+
+/** First main-path portal strictly ahead (from a track: ahead of the portal of `entry`), passing by the covered ones. */
+export function nextPortalAhead(table: CoverTable, position: TileId, entry?: RealmEntry | null): TileId | null {
+  const { board } = table;
   const from = mainTileOf(board, position, entry);
-  const gone = (tile: TileId) =>
-    blackFlames.some((flame) => flame.tile === tile) ||
-    scarletFlames.some((flame) => flame.tile === tile) ||
-    enchantedTiles.some((enchanted) => enchanted.tile === tile) ||
-    isFrozen(winter, board.startTile, tile);
   const portal = board.tiles.find(
-    (tile) => tile.id > from && tile.id <= board.finishTile && tile.effect.kind === "portal" && !gone(tile.id),
+    (tile) =>
+      tile.id > from && tile.id <= board.finishTile && tile.effect.kind === "portal" && !isCovered(table, tile.id),
   );
   return portal?.id ?? null;
 }

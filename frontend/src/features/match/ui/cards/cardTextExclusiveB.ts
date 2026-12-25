@@ -210,7 +210,7 @@ export const EXCLUSIVE_CARD_TEXT_B = {
   },
   enchantedKiss: {
     name: "Beijo Encantado",
-    description: `Escolha um rival em qualquer lugar: ele fica encantado por ${KISS_ROUNDS} rodadas (soma ao que já tinha).`,
+    description: `Escolha um rival a qualquer distância: ele fica encantado por ${KISS_ROUNDS} rodadas (soma ao que já tinha).`,
   },
   forcedWaltz: {
     name: "Valsa Forçada",

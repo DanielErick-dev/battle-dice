@@ -3,7 +3,9 @@ import { VOID_CAPACITY, devour } from "../characters/zarek/void";
 import { voidApex } from "../characters/zarek/apex";
 import { getTile } from "../board/board";
 import type { DiceRoller } from "../core/dice";
-import { CARD_CATALOG, type CardId } from "./catalog";
+import { CARD_CATALOG, DIVINE_CARDS, type CardId } from "./catalog";
+import { isHiddenCard } from "../core/hidden";
+import { rivalsOf } from "../core/teams";
 import type { GameErrorCode } from "../core/errors";
 import { playerIn, updatePlayer, type Draft } from "../core/draft";
 import { pushPath, walkPath } from "../board/paths";
@@ -20,6 +22,7 @@ import {
 } from "../characters/akane/cards";
 import type { Board, Threat, TileId } from "../board/types";
 import {
+  canFortify,
   convergeAll,
   exchangeElement,
   exchangeSource,
@@ -110,7 +113,9 @@ export type HarmTable = Pick<
   | "players"
   | "elementals"
   | "floodedTiles"
->;
+> &
+  // Not on the screen's copy of the match: there the rules have the last word.
+  Partial<Pick<GameState, "bonusTurn">>;
 
 /** A character's own card in someone else's hand (stolen) is dead; some need something more. */
 export function exclusiveBlocker(table: HarmTable, player: Player, cardId: CardId): GameErrorCode | null {
@@ -130,6 +135,8 @@ export function exclusiveBlocker(table: HarmTable, player: Player, cardId: CardI
       return fires + burning > 0 ? null : "NO_FIRE";
     }
     case "voidHunger":
+    case "swiftPrayer":
+    case "darkRite":
       return isAbilityReady(player) ? "ABILITY_ALREADY_READY" : null;
     case "hungryRift":
       if (player.zarek.hold.length >= VOID_CAPACITY) return "VOID_FULL";
@@ -137,6 +144,19 @@ export function exclusiveBlocker(table: HarmTable, player: Player, cardId: CardI
     case "voidEcho":
       if (player.zarek.hold.length === 0) return "VOID_EMPTY";
       return player.zarek.hold.length >= VOID_CAPACITY ? "VOID_FULL" : null;
+    case "glacialPunch":
+      return rivalsOf(table.players, player.id).some((rival) => !getTile(table.board, rival.position).track)
+        ? null
+        : "NO_ONE_HERE";
+    case "graceFlight":
+      // Hands seen face down may hold one.
+      return table.players.some(({ hand }) =>
+        hand.some((held) => isHiddenCard(held) || DIVINE_CARDS.includes(held.cardId)),
+      )
+        ? null
+        : "NO_HEAVEN_CARDS";
+    case "tectonicFortification":
+      return canFortify(table, player.id) ? null : "INVALID_WALL";
     case "riptideLash":
       return table.elementals.tethers.some((tether) => tether.owner === player.id) ||
         lashTarget(table.board, table.players, player.id)
@@ -146,6 +166,7 @@ export function exclusiveBlocker(table: HarmTable, player: Player, cardId: CardI
       return exchangeSource(table.elementals, player.id, null) ? null : "NO_CREATION";
     case "catalyticStep":
     case "strictEquivalence":
+    case "graveyardRaider":
       return alchemyBlocker(table, player, cardId);
     case "overloadThruster":
       return alvaBlocker(table.players, player, cardId);
@@ -162,7 +183,7 @@ export function exclusiveBlocker(table: HarmTable, player: Player, cardId: CardI
     case "currentTunnel":
       return tunnelExit(table, player) !== null ? null : "NO_WATER_AHEAD";
     case "firmamentPortal":
-      return firmamentPortal(table.board, player) !== null ? null : "NO_HEAVEN_AHEAD";
+      return firmamentPortal(table, player) !== null ? null : "NO_HEAVEN_AHEAD";
     case "abyssRift":
       return table.board.tracks.some((track) => track.realm === "infernal") ? null : "NO_HELL";
     case "forcedWaltz":
@@ -340,7 +361,7 @@ export function playExclusive(
       if (targetId !== null) firewallLock(draft, playerId, targetId);
       return;
     case "dataCollapse":
-      if (targetId !== null) dataCollapse(draft, playerId, targetId);
+      if (targetId !== null) dataCollapse(draft, playerId, targetId, doubled ? VERDICT_MULTIPLIER : 1);
       return;
     case "apocalypseProtocol":
       apocalypseProtocol(draft, playerId);
@@ -491,6 +512,7 @@ export function harmTableOf(draft: Draft): HarmTable {
     players: draft.players,
     elementals: draft.elementals,
     floodedTiles: draft.floodedTiles,
+    bonusTurn: draft.state.bonusTurn,
   };
 }
 
