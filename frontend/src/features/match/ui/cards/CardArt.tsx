@@ -213,6 +213,14 @@ const CARD_IMAGES: Partial<Record<CardId, string>> = {
   borrowedHeart: "/cards/borrowedHeart.webp",
   loveShield: "/cards/loveShield.webp",
   grandBall: "/cards/grandBall.webp",
+  friendlyShove: "/cards/friendlyShove.webp",
+  sharedBreath: "/cards/sharedBreath.webp",
+  battleCry: "/cards/battleCry.webp",
+  sealedScroll: "/cards/sealedScroll.webp",
+  lastHope: "/cards/lastHope.webp",
+  shootingStar: "/cards/shootingStar.webp",
+  answeredPrayer: "/cards/answeredPrayer.webp",
+  goldenHourglass: "/cards/goldenHourglass.webp",
 };
 
 /** The painted image to show, or null to draw the card (no image, or this one already failed to load). */
