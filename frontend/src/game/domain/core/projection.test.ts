@@ -195,6 +195,22 @@ describe("projectState", () => {
   });
 });
 
+describe("a team's secrets", () => {
+  it("are open to the partner and closed to the rivals, hands aside", () => {
+    const base = secretive();
+    const teams: Record<PlayerId, number> = { scribe: 0, zarek: 0, themis: 1, warden: 1 };
+    const state = { ...base, players: base.players.map((player) => ({ ...player, team: teams[player.id] ?? null })) };
+    const mate = projectState(state, "zarek");
+    expect(mate.seals).toEqual(state.seals);
+    expect(playerOf(mate, "scribe").hand.every(isHiddenCard)).toBe(true);
+    expect(projectState(state, "warden").seals.every(({ kind }) => kind === HIDDEN)).toBe(true);
+    expect(playerOf(projectState(state, "warden"), "themis").abilityCharge).toBe(3);
+    const set: GameEvent = { type: "loveShieldSet", playerId: "scribe" };
+    expect(projectEvents([set], "zarek", state)).toEqual([set]);
+    expect(projectEvents([set], "themis", state)).toEqual([]);
+  });
+});
+
 describe("projectEvents", () => {
   it("shows a drawn card only to whoever drew it", () => {
     const state = withPlayer(secretive(), "scribe", { energy: 5 });

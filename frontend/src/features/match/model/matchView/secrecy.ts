@@ -3,6 +3,7 @@ import { placesHidden } from "@/game/domain/core/projection";
 import { CARD_CATALOG, type CardId } from "@/game/domain/cards/catalog";
 import { hiddenCard } from "@/game/domain/core/hidden";
 import type { PlayerId } from "@/game/domain/types";
+import { sharesSecrets } from "@/game/domain/core/teams";
 import type { MatchView } from "./view";
 
 /** Events about an unseen Warden the table may still read: that he went, a clone took his place, or he gave up. */
@@ -44,7 +45,7 @@ function maskDraws(view: MatchView, seer: PlayerId | null): MatchView {
 /** A secret card (the Love Shield, the Bluff) cast by someone else shows face down and stays out of the log. */
 function maskSecretCards(view: MatchView, seer: PlayerId | null): MatchView {
   const secret = (event: { playerId: PlayerId; card: { cardId: string } }) =>
-    event.playerId !== seer && CARD_CATALOG[event.card.cardId as CardId]?.secret === true;
+    !sharesSecrets(view.players, seer, event.playerId) && CARD_CATALOG[event.card.cardId as CardId]?.secret === true;
   const { cast } = view.fx;
   const castHidden = cast !== null && secret(cast);
   const logged = view.log.filter(({ event }) => !(event.type === "cardPlayed" && secret(event)));
@@ -57,14 +58,14 @@ function maskSecretCards(view: MatchView, seer: PlayerId | null): MatchView {
 }
 
 function maskWarden(view: MatchView, seer: PlayerId | null): MatchView {
-  const hidden = view.players.filter((player) => player.id !== seer && isUnseen(player));
-  const ownTraps = view.specters.filter((specter) => specter.owner === seer);
+  const hidden = view.players.filter((player) => isUnseen(player) && !sharesSecrets(view.players, seer, player.id));
+  const ownTraps = view.specters.filter((specter) => sharesSecrets(view.players, seer, specter.owner));
   if (hidden.length === 0 && ownTraps.length === view.specters.length) return view;
   const ids = new Set(hidden.map((player) => player.id));
   const vanishedIds = vanished(view, seer);
   return {
     ...view,
-    // To everyone else the clone is the Warden: he walks where it walks.
+    // To his rivals the clone is the Warden: he walks where it walks.
     players: view.players.map((player) =>
       ids.has(player.id) && player.warden.clone !== null
         ? { ...player, position: player.warden.clone, warden: { ...player.warden, clone: null, shadow: 0 } }
@@ -97,7 +98,9 @@ const ANNOUNCED_EFFECTS = new Set([
 export function vanished(view: MatchView, seer: PlayerId | null): Set<PlayerId> {
   return new Set(
     view.players
-      .filter((player) => player.id !== seer && isUnseen(player) && player.warden.clone === null)
+      .filter(
+        (player) => isUnseen(player) && !sharesSecrets(view.players, seer, player.id) && player.warden.clone === null,
+      )
       .map((player) => player.id),
   );
 }

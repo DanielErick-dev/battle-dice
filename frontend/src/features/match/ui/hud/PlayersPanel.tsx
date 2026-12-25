@@ -1,3 +1,4 @@
+import { sharesSecrets } from "@/game/domain/core/teams";
 import { Layers, Sparkles } from "lucide-react";
 import { abilityCycle, isAbilityReady } from "@/game/domain/abilities/charge";
 import { inHeaven } from "@/game/domain/board/blessings";
@@ -44,7 +45,7 @@ export function PlayersPanel({ players, activePlayerId, viewerId, board, inversi
           const color = playerColor(player.id);
           const ready = isAbilityReady(player);
           // The Silent Verdict's charge is hers to know: a pinned seat gets 0 for it, so only her screen shows it.
-          const secret = player.ability === "silentVerdict" && player.id !== viewerId;
+          const secret = player.ability === "silentVerdict" && !sharesSecrets(players, viewerId, player.id);
           const team = teamLook(player.team);
           const badges = playerBadges(player, inversion, activePlayerId);
 

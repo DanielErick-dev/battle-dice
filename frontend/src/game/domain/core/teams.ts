@@ -33,6 +33,11 @@ export function sideOf<P extends Member>(players: readonly P[], playerId: Player
   return players.filter((player) => !isRival(players, playerId, player.id));
 }
 
+/** Whether `viewerId` is let in on what `ownerId` keeps from the rivals: traps, seals, disguises; never the hand. */
+export function sharesSecrets(players: readonly Member[], viewerId: PlayerId | null, ownerId: PlayerId): boolean {
+  return viewerId !== null && !isRival(players, ownerId, viewerId);
+}
+
 /** Two or more teams of the same size (see TEAM_SIZES), or nobody in any. */
 export function validTeams(teams: readonly (number | null)[]): boolean {
   if (teams.every((team) => team === null)) return true;

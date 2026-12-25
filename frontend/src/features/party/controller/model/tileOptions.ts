@@ -1,3 +1,4 @@
+import { sharesSecrets } from "@/game/domain/core/teams";
 import { getTile } from "@/game/domain/board/board";
 import { isFrozen } from "@/game/domain/characters/fairy/winter";
 import { HIDDEN } from "@/game/domain/core/hidden";
@@ -57,7 +58,7 @@ function coverNotes(view: MatchView, board: Board, tile: TileId, viewerId: Playe
   }
   for (const specter of view.specters.filter((specter) => specter.tile === tile)) {
     notes.push(
-      specter.owner === viewerId
+      sharesSecrets(view.players, viewerId, specter.owner)
         ? SPECTER_TEXT[specter.kind].name
         : `Armadilha das Sombras de ${nameOf(specter.owner)}`,
     );

@@ -1,4 +1,5 @@
 /** Tenzai: his walls, bonds and hidden breeze on the board, his orbit and Convergence on him, and each bending's burst. */
+import { sharesSecrets } from "@/game/domain/core/teams";
 import {
   BendingBurst,
   BreezeCoil,
@@ -43,10 +44,10 @@ export function Tethers({ fx: { view, layout } }: { fx: BoardFx }) {
   ));
 }
 
-/** Only the one who set it sees his breeze (a projected party view never even carries another's). */
+/** Only the side of the one who set it sees his breeze (a projected party view never even carries another's). */
 export function HiddenBreeze({ fx: { view, layout, viewerId } }: { fx: BoardFx }) {
   return view.elementals.breezes
-    .filter((breeze) => breeze.owner === viewerId)
+    .filter((breeze) => sharesSecrets(view.players, viewerId, breeze.owner))
     .map((breeze) => (
       <group key={`breeze${breeze.owner}`} position={tokenPosition(view, layout, breeze.owner)}>
         <BreezeCoil />

@@ -4,6 +4,7 @@ import { spiesOn } from "../characters/alva/systems";
 import { CARD_CATALOG } from "../cards/catalog";
 import { NO_ENCHANTRESS } from "../characters/enchantress/types";
 import { isUnseen } from "../characters/warden/shadow";
+import { sharesSecrets } from "./teams";
 import type { GameEvent } from "./events";
 import type { CardInstance, GameState, PendingDiscard, Player, PlayerId } from "./state";
 
@@ -18,6 +19,7 @@ const SEALED_RNG = { seed: 0, counter: 0 } as const;
  * for HIDDEN or face-down cards. Only for sending; the rules must keep running on the full state.
  */
 export function projectState(state: GameState, viewerId: ViewerId): GameState {
+  const shared = (owner: PlayerId) => sharesSecrets(state.players, viewerId, owner);
   return {
     ...state,
     players: state.players.map((player) => projectPlayer(state, veiled(state, player, viewerId), viewerId)),
@@ -25,21 +27,21 @@ export function projectState(state: GameState, viewerId: ViewerId): GameState {
     pendingDiscard: state.pendingDiscard && projectPendingDiscard(state.pendingDiscard, viewerId),
     // Arrow Rain's pins reveal the hidden traps under them (see characters/archer/).
     hiddenTraps: state.hiddenTraps.filter((tile) => state.pinnedTraps.includes(tile)),
-    seals: state.seals.map((seal) => (seal.owner === viewerId ? seal : { ...seal, kind: HIDDEN })),
-    // The Warden's shadow traps are his alone to see until they strike.
-    specters: state.specters.filter((specter) => specter.owner === viewerId),
-    // Tenzai's Breeze Heist is a trap only he knows is armed.
+    seals: state.seals.map((seal) => (shared(seal.owner) ? seal : { ...seal, kind: HIDDEN })),
+    // The Warden's shadow traps are his side's alone to see until they strike.
+    specters: state.specters.filter((specter) => shared(specter.owner)),
+    // Tenzai's Breeze Heist is a trap only his side knows is armed.
     elementals: {
       ...state.elementals,
-      breezes: state.elementals.breezes.filter((breeze) => breeze.owner === viewerId),
+      breezes: state.elementals.breezes.filter((breeze) => shared(breeze.owner)),
     },
     rng: SEALED_RNG,
   };
 }
 
-/** An unseen Warden is, to everyone else, where his decoy stands, or at the start and drawn nowhere (see maskView). */
+/** An unseen Warden is, to his rivals, where his decoy stands, or at the start and drawn nowhere (see maskView). */
 function veiled(state: GameState, player: Player, viewerId: ViewerId): Player {
-  if (player.id === viewerId || !isUnseen(player)) return player;
+  if (!isUnseen(player) || sharesSecrets(state.players, viewerId, player.id)) return player;
   const { clone } = player.warden;
   // Behind a decoy he's targetable through it, so the decoy shows as a plain Warden (no shadow) to keep the aim legal.
   if (clone !== null) return { ...player, position: clone, warden: { ...player.warden, clone: null, shadow: 0 } };
@@ -48,6 +50,7 @@ function veiled(state: GameState, player: Player, viewerId: ViewerId): Player {
 
 function projectPlayer(state: GameState, player: Player, viewerId: ViewerId): Player {
   const own = player.id === viewerId;
+  const shared = sharesSecrets(state.players, viewerId, player.id);
   const viewer = state.players.find((candidate) => candidate.id === viewerId);
   return {
     ...player,
@@ -57,13 +60,13 @@ function projectPlayer(state: GameState, player: Player, viewerId: ViewerId): Pl
     // Not even the owner knows the order of their own deck.
     deck: hideCards(player.deck),
     discard: own ? player.discard : player.discard.map(hideSecret),
-    abilityCharge: !own && player.ability === "silentVerdict" ? 0 : player.abilityCharge,
-    // The Love Shield lies face down: only she knows it's there.
-    enchantress: own ? player.enchantress : NO_ENCHANTRESS,
-    zarek: own ? player.zarek : { ...player.zarek, hold: player.zarek.hold.map(hideSeal) },
-    // The target knows a prophecy hangs over them; only its writer knows the clauses.
+    abilityCharge: !shared && player.ability === "silentVerdict" ? 0 : player.abilityCharge,
+    // The Love Shield lies face down: only her side knows it's there.
+    enchantress: shared ? player.enchantress : NO_ENCHANTRESS,
+    zarek: shared ? player.zarek : { ...player.zarek, hold: player.zarek.hold.map(hideSeal) },
+    // The target knows a prophecy hangs over them; only its writer's side knows the clauses.
     prophecy:
-      player.prophecy && player.prophecy.owner !== viewerId
+      player.prophecy && !sharesSecrets(state.players, viewerId, player.prophecy.owner)
         ? { ...player.prophecy, clauses: player.prophecy.clauses.map(() => HIDDEN) }
         : player.prophecy,
   };
@@ -132,15 +135,17 @@ export function placesHidden(event: GameEvent, hidden: ReadonlySet<PlayerId>): b
 
 /** One command's events as `viewerId` sees them, minus secrets and whatever places a still-unseen Warden (`state`). */
 export function projectEvents(events: readonly GameEvent[], viewerId: ViewerId, state?: GameState): GameEvent[] {
+  const shared = (owner: PlayerId) => owner === viewerId || sharesSecrets(state?.players ?? [], viewerId, owner);
   const unseen = new Set(
-    (state?.players ?? []).filter((player) => player.id !== viewerId && isUnseen(player)).map((player) => player.id),
+    (state?.players ?? []).filter((player) => isUnseen(player) && !shared(player.id)).map((player) => player.id),
   );
   return events
     .filter((event) => !placesHidden(event, unseen))
-    .flatMap((event) => projectEvent(dropBluffs(event), viewerId));
+    .flatMap((event) => projectEvent(dropBluffs(event), viewerId, shared));
 }
 
-function projectEvent(event: GameEvent, viewerId: ViewerId): GameEvent[] {
+/** `shared` says whose secrets the viewer is in on: their own and their team's. */
+function projectEvent(event: GameEvent, viewerId: ViewerId, shared: (owner: PlayerId) => boolean): GameEvent[] {
   switch (event.type) {
     case "cardDrawn":
     case "discardRequired":
@@ -157,13 +162,13 @@ function projectEvent(event: GameEvent, viewerId: ViewerId): GameEvent[] {
     case "cardPlayed":
       // A secret card (the Love Shield, the Bluff) shows only as a card played face down.
       return [
-        CARD_CATALOG[event.card.cardId].secret && event.playerId !== viewerId
+        CARD_CATALOG[event.card.cardId].secret && !shared(event.playerId)
           ? { ...event, card: hiddenCard(0), targetId: null }
           : event,
       ];
     case "cardBlocked":
       return [
-        CARD_CATALOG[event.cardId].secret && event.playerId !== viewerId
+        CARD_CATALOG[event.cardId].secret && !shared(event.playerId)
           ? { ...event, cardId: hiddenCard(0).cardId }
           : event,
       ];
@@ -172,20 +177,20 @@ function projectEvent(event: GameEvent, viewerId: ViewerId): GameEvent[] {
     case "spectersSummoned":
     case "loveShieldSet":
     case "bluffPlanted":
-      return event.playerId === viewerId ? [event] : [];
+      return shared(event.playerId) ? [event] : [];
     case "prophecyJudged":
       return [
-        event.owner === viewerId
+        shared(event.owner)
           ? event
           : { ...event, clauses: event.clauses.map(() => HIDDEN), met: event.met.map(() => HIDDEN) },
       ];
     case "abilityReady":
-      return event.ability === "silentVerdict" && event.playerId !== viewerId ? [] : [event];
+      return event.ability === "silentVerdict" && !shared(event.playerId) ? [] : [event];
     case "voidSwallowed":
     case "voidCast":
     case "voidSeized":
     case "voidEchoed":
-      return [event.playerId === viewerId ? event : { ...event, item: hideSeal(event.item) }];
+      return [shared(event.playerId) ? event : { ...event, item: hideSeal(event.item) }];
     default:
       return [event];
   }

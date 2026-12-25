@@ -181,6 +181,7 @@ Os portais saltam de 8 a 20 casas para a frente. Toda casa de destino (de portal
 - **Vence o time de quem chegar primeiro**: um só na chegada basta.
 - **Não há fogo amigo.** Colega não é oponente: não pode ser mirado por ataques, e os perigos que você deixa no chão (fogo, neve, fendas, selos, aparições) não pegam nele. O Bjorn também não o atropela.
 - **Exceção:** o que um **rival** desvia ou força pode acertar um colega de quem atacou: o Escudo do Amor, a dança da Encantadora e o Espasmo do Escriba.
+- **Segredos são do time:** colegas veem os selos, as armadilhas das sombras, a brisa e os disfarces um do outro. A mão continua só de cada um.
 - **Desistir** só encerra a partida quando não sobra nenhum colega jogando; aí vence o time do rival mais bem colocado.
 - A Alquimista não pega cartas do cemitério de um colega, e o Zarek não absorve o feitiço dele.
 - No ranking online, partidas em que as contas estão todas no mesmo time (contra bots) são treino e não contam.

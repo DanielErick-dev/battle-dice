@@ -1,5 +1,6 @@
 "use client";
 
+import { sharesSecrets } from "@/game/domain/core/teams";
 import { Suspense } from "react";
 import type { Vector3 } from "three";
 import { isUnseen } from "@/game/domain/characters/warden/shadow";
@@ -47,7 +48,7 @@ export function PlayerTokens({ view, board, layout, seerId, hiddenIds, wandTips,
                         seat,
                         player.name,
                         fireStatus(player),
-                        player.id === seerId && isUnseen(player),
+                        isUnseen(player) && sharesSecrets(view.players, seerId, player.id),
                       ),
                       seat: tileSeat(view.players, seat),
                       group: `tile:${player.position}`,
@@ -68,7 +69,7 @@ export function PlayerTokens({ view, board, layout, seerId, hiddenIds, wandTips,
           </group>
         </Suspense>
       ))}
-      {/* The Warden's own screen shows his Hollow Clone apart; elsewhere it stands as him (see maskView). */}
+      {/* The Warden's own side sees his Hollow Clone apart; to the rest it stands as him (see maskView). */}
       {view.players.map((player) => {
         if (player.warden.clone === null) return null;
         const decoy = { ...player, id: `${player.id}:clone`, position: player.warden.clone, skipTurns: 0 };
