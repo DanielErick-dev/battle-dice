@@ -21,18 +21,27 @@ export function spareCharacters(seats: readonly SetupSeat[], level: number | nul
   return [...open.filter((id) => !taken.has(id)), ...open];
 }
 
-/** `teams` teams of `size`, each keeping who it had (of `from` teams); what's missing is filled with bots. */
+/** `teams` teams of `size`, each keeping who it had (of `from` teams); what's missing is filled from `fill`, in order. */
 export function withTeams(
   seats: readonly SetupSeat[],
   { size, teams, from }: { size: number; teams: number; from: number },
-  spares: readonly CharacterId[],
+  fill: readonly SetupSeat[],
 ): SetupSeat[] {
   let filled = 0;
   return Array.from({ length: size * teams }, (_, index) => {
     const team = index % teams;
     const kept = team < from ? seats[Math.floor(index / teams) * from + team] : undefined;
-    return kept ?? { character: spares[filled++ % spares.length]!, bot: true };
+    return kept ?? fill[filled++ % fill.length]!;
   });
+}
+
+/** The table for `count` players: everyone who fits, in turn order, then `fill`; `benched` are those left out. */
+export function resized(
+  seats: readonly SetupSeat[],
+  count: number,
+  fill: readonly SetupSeat[],
+): { seats: SetupSeat[]; benched: SetupSeat[] } {
+  return { seats: [...seats, ...fill].slice(0, count), benched: seats.slice(count) };
 }
 
 /** The seat trades places with the one of the next team, so both teams keep their size. */

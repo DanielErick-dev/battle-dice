@@ -136,6 +136,17 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
+  /* The hand over everything that can be clicked (browsers and Tailwind leave buttons with the arrow). */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  label:has(input:not(:disabled)),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  label:has(input[type="text"], input[type="email"], input[type="password"], input[type="search"]) {
+    cursor: text;
+  }
   /* Every press answers at once, even while the game is still working on it (buttons that style their own press win). */
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {

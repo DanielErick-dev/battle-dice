@@ -47,6 +47,12 @@ const plain = (text: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 
+/** The decks whose owner has a word starting with what was typed, in the page's order; all of them for nothing typed. */
+export function decksNamed(groups: readonly CardGroup[], typed: string): CardGroup[] {
+  const wanted = plain(typed.trim());
+  return groups.filter(({ title }) => plain(` ${title}`).includes(` ${wanted}`));
+}
+
 /** The groups with only the cards that match; the ones left empty are gone. */
 export function filterGroups(groups: readonly CardGroup[], { search, rarity, group }: CardFilter): CardGroup[] {
   const wanted = plain(search.trim());
@@ -56,7 +62,9 @@ export function filterGroups(groups: readonly CardGroup[], { search, rarity, gro
       ...shown,
       cards: shown.cards.filter((card) => {
         const { name, description } = cardText(card.id);
-        return (rarity === null || card.rarity === rarity) && plain(`${name} ${description}`).includes(wanted);
+        return (
+          (rarity === null || card.rarity === rarity) && plain(`${name} ${description} ${shown.title}`).includes(wanted)
+        );
       }),
     }))
     .filter(({ cards }) => cards.length > 0);

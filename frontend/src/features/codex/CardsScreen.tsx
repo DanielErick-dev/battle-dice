@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, ChevronLeft, ChevronRight, Lightbulb, Search, X } from "lucide-react";
+import { ArrowUp, ChevronLeft, ChevronRight, Lightbulb, X } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CARD_CATALOG, cardCost, type CardId, type Rarity } from "@/game/domain/cards/catalog";
 import { CardView } from "@/features/match/ui/cards/CardView";
@@ -9,6 +9,7 @@ import { MenuPage } from "@/features/menu/ui/MenuShell";
 import { cn } from "@/lib/utils";
 import { cardGroups, filterGroups, fuses } from "./cardCollection";
 import { CARD_TIPS } from "./cardTips";
+import { CardSearch } from "./CardSearch";
 
 const RARITIES = Object.keys(RARITY_LABEL) as Rarity[];
 
@@ -28,34 +29,17 @@ export function CardsScreen() {
     <MenuPage title="Cartas" subtitle={`${order.length} de ${total} cartas do jogo.`} wide>
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex h-11 w-full items-center gap-2 rounded-xl bg-white/[0.06] px-3 ring-1 ring-white/15 focus-within:ring-amber-300/70 sm:w-72">
-            <Search className="size-4 shrink-0 text-zinc-300" aria-hidden />
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Buscar por nome ou efeito"
-              aria-label="Buscar cartas"
-              className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-zinc-400"
-            />
-          </label>
+          <CardSearch groups={groups} search={search} onSearch={setSearch} deck={group} onDeck={setGroup} />
           <div role="group" aria-label="Raridade" className="flex flex-wrap gap-1.5">
+            <Chip active={rarity === null} onClick={() => setRarity(null)}>
+              Todas
+            </Chip>
             {RARITIES.map((id) => (
-              <Chip key={id} active={rarity === id} onClick={() => setRarity(rarity === id ? null : id)}>
+              <Chip key={id} active={rarity === id} onClick={() => setRarity(id)}>
                 {RARITY_LABEL[id]}
               </Chip>
             ))}
           </div>
-        </div>
-        <div role="group" aria-label="Baralho" className="hud-scroll flex gap-1.5 overflow-x-auto p-1">
-          <Chip active={group === null} onClick={() => setGroup(null)}>
-            Todas
-          </Chip>
-          {groups.map(({ id, title, color }) => (
-            <Chip key={id} active={group === id} color={color} onClick={() => setGroup(group === id ? null : id)}>
-              {title}
-            </Chip>
-          ))}
         </div>
       </div>
 
@@ -105,17 +89,7 @@ export function CardsScreen() {
   );
 }
 
-function Chip({
-  active,
-  color,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  color?: string;
-  onClick: () => void;
-  children: ReactNode;
-}) {
+function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
@@ -128,7 +102,6 @@ function Chip({
           : "bg-white/[0.04] text-zinc-300 ring-white/10 hover:bg-white/10",
       )}
     >
-      {color && <span aria-hidden className="size-2 rounded-full" style={{ background: color }} />}
       {children}
     </button>
   );
@@ -185,7 +158,7 @@ function CardCloseUp({ cardId, deck, order, onOpen }: CardCloseUpProps) {
     if (next) onOpen(next);
   };
   const arrow =
-    "grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/20 transition hover:bg-white/20";
+    "grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/20 transition duration-150 hover:scale-110 hover:bg-amber-300 hover:text-zinc-950 hover:ring-amber-200 focus-visible:outline-2 focus-visible:outline-amber-300";
 
   return (
     <dialog
@@ -207,7 +180,7 @@ function CardCloseUp({ cardId, deck, order, onOpen }: CardCloseUpProps) {
           {/* Zoomed rather than widened: the card's lettering grows along with it. */}
           <div
             key={cardId}
-            className="animate-in zoom-in-95 fade-in flex flex-col items-center gap-6 duration-200 lg:flex-row lg:items-start"
+            className="animate-in zoom-in-95 fade-in flex flex-col items-center gap-6 duration-200 lg:flex-row lg:items-stretch"
           >
             <div className="w-44 shrink-0 [zoom:1.25] sm:[zoom:1.8]">
               <CardView cardId={cardId} expanded />
@@ -262,7 +235,7 @@ function CardDetails({ cardId, deck }: { cardId: CardId; deck: string }) {
   return (
     <section
       aria-label="Detalhes da carta"
-      className="flex w-[min(22rem,68vw)] flex-col gap-5 rounded-2xl bg-[#100d22] p-5 text-left ring-1 ring-white/15 lg:w-96"
+      className="flex w-[min(22rem,68vw)] flex-col gap-5 rounded-2xl bg-[#100d22] p-6 text-left ring-1 ring-white/15 lg:w-96"
     >
       <h2 className="text-xl leading-tight font-black">{cardText(cardId).name}</h2>
       <p className="text-[15px] leading-relaxed text-zinc-100">{cardText(cardId).description}</p>

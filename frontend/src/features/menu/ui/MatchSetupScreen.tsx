@@ -2,8 +2,8 @@
 
 import { Hourglass, Play, Tv, Zap } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import { CHARACTERS, parseCharacterList } from "@/features/characters";
+import { useRef, useState } from "react";
+import { CHARACTERS, MAX_LOCAL_PLAYERS, parseCharacterList } from "@/features/characters";
 import { PAUSES_PER_PLAYER, TURN_SECONDS } from "@/features/shared/config";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { openSeats, useLevel } from "@/features/unlocks/unlocks";
@@ -16,6 +16,7 @@ import {
   botsWithoutSeat,
   changeTeam,
   fittingTeamSize,
+  resized,
   seatedBots,
   setupHref,
   soloBots,
@@ -60,18 +61,35 @@ export function MatchSetupScreen() {
     setSeats(next.map(({ character }) => character));
     setBots(next.flatMap(({ bot }, index) => (bot ? [index] : [])));
   };
+  /** Players each team size had when last left, and whoever didn't fit since. */
+  const counts = useRef<Partial<Record<number, number>>>({});
+  const benched = useRef<readonly SetupSeat[]>([]);
   const teamSize = fittingTeamSize(seats.length, usePreference(preferences.teamSize));
+  /** Whoever a smaller table left out comes back first; in party mode a new seat is a phone until said otherwise. */
+  const newcomers = (): SetupSeat[] => [
+    ...benched.current,
+    ...spareCharacters([...table, ...benched.current], level).map((character) => ({ character, bot: !party })),
+  ];
   const setTeams = (size: number, teams: number) => {
     const from = teamSize > 0 ? seats.length / teamSize : teams;
-    const next = withTeams(table, { size, teams, from }, spareCharacters(table, level));
-    // In party mode every new seat is a phone until said otherwise.
-    setTable(party ? next.map((kept, index) => (index < seats.length ? kept : { ...kept, bot: false })) : next);
+    const next = withTeams(table, { size, teams, from }, newcomers());
+    benched.current = benched.current.slice(Math.max(0, next.length - seats.length));
+    setTable(next);
     setPicking(Math.min(seat, next.length - 1));
   };
   const pickTeamSize = (size: number) => {
+    if (size === teamSize) return;
+    counts.current[teamSize] = seats.length;
     preferences.teamSize.set(size);
-    if (size > 0 && size !== teamSize)
-      setTeams(size, size === 2 && seats.length > 4 ? Math.floor(seats.length / 2) : 2);
+    // Back to a size already set up: as many players as it had. Otherwise everyone, in whole teams.
+    const whole =
+      size === 0 ? seats.length : Math.min(Math.ceil(seats.length / size), Math.floor(MAX_LOCAL_PLAYERS / size));
+    const count = counts.current[size] ?? (size === 0 ? whole : Math.max(2, whole) * size);
+    const next = resized(table, count, newcomers());
+    // Those already out go after the ones leaving now, so coming back undoes it in order.
+    benched.current = [...next.benched, ...benched.current.slice(Math.max(0, count - seats.length))];
+    setTable(next.seats);
+    setPicking(Math.min(seat, count - 1));
   };
   const startHref = setupHref({
     party,

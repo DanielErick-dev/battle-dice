@@ -8,6 +8,7 @@ import {
   soloBots,
   spareCharacters,
   toggleBot,
+  resized,
   withTeams,
   type SetupSeat,
 } from "./seatSetup";
@@ -21,13 +22,21 @@ describe("team setup", () => {
     expect([6, 4].map((seats) => fittingTeamSize(seats, 3))).toEqual([3, 0]);
   });
 
-  it("fills the missing seats with bots nobody else is playing", () => {
+  const bots = (seats: readonly SetupSeat[]) => spareCharacters(seats, null).map((character) => seat(character, true));
+
+  it("fills the missing seats with characters nobody else is playing", () => {
     const seats = [seat("bjorn"), seat("fairy")];
-    const spares = spareCharacters(seats, null);
-    const duos = withTeams(seats, { size: 2, teams: 2, from: 2 }, spares);
+    const duos = resized(seats, 4, bots(seats)).seats;
     expect(cast(duos).slice(0, 2)).toEqual(["bjorn", "fairy"]);
     expect(duos.slice(2).every(({ bot }) => bot)).toBe(true);
     expect(new Set(cast(duos)).size).toBe(4);
+  });
+
+  it("going from four duos to trios and back loses nobody", () => {
+    const eight = bots([]).slice(0, 8);
+    const trios = resized(eight, 6, []);
+    expect(trios.seats).toEqual(eight.slice(0, 6));
+    expect(resized(trios.seats, 8, trios.benched).seats).toEqual(eight);
   });
 
   it("never offers a locked character", () => {
@@ -37,7 +46,7 @@ describe("team setup", () => {
 
   it("keeps each team together when one comes in or leaves", () => {
     const four = [seat("bjorn"), seat("fairy"), seat("kage"), seat("jester")];
-    const six = withTeams(four, { size: 2, teams: 3, from: 2 }, spareCharacters(four, null));
+    const six = withTeams(four, { size: 2, teams: 3, from: 2 }, bots(four));
     expect([six[0], six[3]].map((kept) => kept?.character)).toEqual(["bjorn", "kage"]);
     expect([six[1], six[4]].map((kept) => kept?.character)).toEqual(["fairy", "jester"]);
     expect(withTeams(six, { size: 2, teams: 2, from: 3 }, [])).toEqual(four);

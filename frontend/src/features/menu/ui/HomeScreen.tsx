@@ -16,7 +16,7 @@ import { loadSavedMatch, matchHref } from "@/features/shared/savedMatch";
 const COMING_SOON: readonly { label: string; icon: LucideIcon }[] = [{ label: "Loja", icon: ShoppingBag }];
 
 const SECONDARY_LINK =
-  "flex h-12 items-center justify-center gap-3 rounded-2xl bg-white/5 text-sm font-bold tracking-wider text-zinc-200 uppercase ring-1 ring-white/10 transition hover:bg-white/10 hover:text-white";
+  "grid h-12 grid-cols-[5.5rem_1fr_5.5rem] items-center rounded-2xl bg-white/5 text-sm font-bold tracking-wider text-zinc-200 uppercase ring-1 ring-white/10 transition hover:bg-white/10 hover:text-white";
 
 /** Main menu: start a match, open the settings, and a peek at the chosen character. */
 export function HomeScreen() {
@@ -49,50 +49,50 @@ export function HomeScreen() {
           <nav aria-label="Menu principal" className="flex w-full max-w-sm flex-col gap-3">
             <Link
               href="/jogar"
-              className="group flex h-14 items-center justify-center gap-3 rounded-2xl bg-orange-700 text-lg font-black tracking-wider uppercase shadow-[0_10px_40px_rgba(234,88,12,0.45)] transition hover:bg-orange-600 active:scale-[0.98]"
+              className="group grid h-14 grid-cols-[5.5rem_1fr_5.5rem] items-center rounded-2xl bg-orange-700 text-lg font-black tracking-wider uppercase shadow-[0_10px_40px_rgba(234,88,12,0.45)] transition hover:bg-orange-600 active:scale-[0.98]"
             >
-              <Play className="size-5 fill-current transition-transform group-hover:scale-110" />
-              Jogar
+              <Play className="size-5 justify-self-end fill-current transition-transform group-hover:scale-110" />
+              <span className="text-center">Jogar</span>
             </Link>
             {resumeHref && (
               <Link
                 href={resumeHref}
-                className="flex h-12 items-center justify-center gap-3 rounded-2xl bg-white/10 text-sm font-bold tracking-wider text-white uppercase ring-1 ring-orange-400/40 transition hover:bg-white/15"
+                className="grid h-12 grid-cols-[5.5rem_1fr_5.5rem] items-center rounded-2xl bg-white/10 text-sm font-bold tracking-wider text-white uppercase ring-1 ring-orange-400/40 transition hover:bg-white/15"
               >
-                <History className="size-4" />
-                Continuar partida
+                <History className="size-5 justify-self-end" />
+                <span className="text-center">Continuar partida</span>
               </Link>
             )}
             {HAS_SERVER && (
               <Link href="/online" className={SECONDARY_LINK}>
-                <Globe className="size-4" />
-                Jogar online
+                <Globe className="size-5 justify-self-end" />
+                <span className="text-center">Jogar online</span>
               </Link>
             )}
             <Link href="/configuracoes" className={SECONDARY_LINK}>
-              <Settings className="size-4" />
-              Configurações
+              <Settings className="size-5 justify-self-end" />
+              <span className="text-center">Configurações</span>
             </Link>
             <Link href="/personagens" className={SECONDARY_LINK}>
-              <Users className="size-4" />
-              Personagens
+              <Users className="size-5 justify-self-end" />
+              <span className="text-center">Personagens</span>
             </Link>
             <Link href="/cartas" className={SECONDARY_LINK}>
-              <Layers className="size-4" />
-              Cartas
+              <Layers className="size-5 justify-self-end" />
+              <span className="text-center">Cartas</span>
             </Link>
 
-            <ul className="mt-2 grid gap-2">
+            <ul className="grid gap-3">
               {COMING_SOON.map(({ label, icon: Icon }) => (
                 <li
                   key={label}
                   title="Em breve"
-                  className="flex flex-col items-center gap-1.5 rounded-xl bg-white/[0.03] px-2 py-3 text-zinc-500 ring-1 ring-white/5"
+                  className="grid h-12 grid-cols-[5.5rem_1fr_5.5rem] items-center rounded-2xl bg-white/[0.03] text-sm font-bold tracking-wider text-zinc-400 uppercase ring-1 ring-white/5"
                 >
-                  <Icon className="size-4" />
-                  <span className="text-[11px] font-bold tracking-wider uppercase">{label}</span>
-                  <span className="flex items-center gap-1 text-[9px] font-semibold tracking-widest uppercase">
-                    <Lock className="size-2.5" /> Em breve
+                  <Icon className="size-5 justify-self-end" />
+                  <span className="text-center">{label}</span>
+                  <span className="flex items-center gap-1 text-xs font-semibold tracking-normal normal-case">
+                    <Lock className="size-3" /> Em breve
                   </span>
                 </li>
               ))}
