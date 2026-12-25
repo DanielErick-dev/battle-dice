@@ -4,7 +4,9 @@ import { useState, type FormEvent } from "react";
 import { cn } from "@/lib/utils";
 import { session } from "../session";
 import { useRequest } from "../useRequest";
+import { useWaysIn } from "../waysIn";
 import { FORM } from "./formStyles";
+import { OrganizadorButton } from "./OrganizadorButton";
 
 type Mode = "guest" | "login" | "register";
 
@@ -12,9 +14,9 @@ const MODES: Readonly<Record<Mode, { tab: string; submit: string; hint: string }
   guest: {
     tab: "Convidado",
     submit: "Jogar agora",
-    hint: "Só um nome e pronto. O histórico fica neste navegador; dá para criar a conta depois sem perder nada.",
+    hint: "Só um nome e pronto. O acesso fica neste navegador; dá para criar a conta depois sem perder nada.",
   },
-  login: { tab: "Entrar", submit: "Entrar", hint: "Com a conta que você já tem." },
+  login: { tab: "Entrar", submit: "Entrar", hint: "Com o e-mail da conta que você já tem no jogo." },
   register: {
     tab: "Criar conta",
     submit: "Criar conta",
@@ -29,8 +31,36 @@ interface AccountFormProps {
   onDone?: () => void;
 }
 
-/** Guest, login and sign-up in one card; the session store moves every screen on when it works. */
-export function AccountForm({ modes = ["guest", "login", "register"], initialName = "", onDone }: AccountFormProps) {
+/** Every way in, in one card: with the Organizador when the server has it, and by hand. */
+export function AccountForm({ modes = ["guest", "login", "register"], ...props }: AccountFormProps) {
+  const ways = useWaysIn();
+  if (!ways) return <p className="text-sm text-zinc-400">Conectando…</p>;
+  if (!ways.organizador) return <ManualForm modes={modes} {...props} />;
+  const [first, ...rest] = modes.filter((mode) => mode !== "register");
+  return (
+    <div className="flex w-full max-w-md flex-col gap-4">
+      <section aria-label="Organizador" className={cn(FORM.card, "flex flex-col gap-4")}>
+        <p className="text-sm text-zinc-300">
+          Guarda suas partidas em qualquer aparelho, coloca você no ranking, e o seu nível lá abre personagens aqui.
+        </p>
+        <OrganizadorButton />
+      </section>
+      {first && (
+        <>
+          <p className="text-center text-xs font-bold tracking-widest text-zinc-400 uppercase">ou</p>
+          <ManualForm modes={[first, ...rest]} {...props} />
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Guest, login and sign-up; the session store moves every screen on when it works. */
+function ManualForm({
+  modes,
+  initialName = "",
+  onDone,
+}: AccountFormProps & { modes: NonNullable<AccountFormProps["modes"]> }) {
   const [mode, setMode] = useState<Mode>(modes[0]);
   const [name, setName] = useState(initialName);
   const [email, setEmail] = useState("");

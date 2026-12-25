@@ -138,7 +138,10 @@ class RoomBase:
                 continue
         raise AppError(503, "NO_FREE_CODE")
 
-    async def _check_setup(self, board: str | None, map_id: str | None, characters: list[str]) -> None:
+    async def _check_setup(
+        self, user: User, board: str | None, map_id: str | None, characters: list[str]
+    ) -> None:
+        """`user` is who picked the characters: their level opens them, bots included."""
         catalog = await self.engine.catalog()
         if board is not None and board not in catalog.boards:
             raise AppError(422, "UNKNOWN_BOARD")
@@ -148,7 +151,7 @@ class RoomBase:
             raise AppError(422, "UNKNOWN_CHARACTER")
         needed = max((catalog.unlock_levels.get(character, 0) for character in characters), default=0)
         if needed:
-            level = await self.organizador.level()
+            level = await self.organizador.level(user.organizador_id)
             if level is not None and needed > level:
                 raise AppError(403, "CHARACTER_LOCKED")
 

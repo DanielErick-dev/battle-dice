@@ -34,7 +34,7 @@ export class FakeServer {
   reset(): void {
     this.asked.length = 0;
     this.answers.clear();
-    this.on("GET /progress", { level: null });
+    this.on("GET /progress", { level: null }).on("GET /auth/ways", { organizador: false });
   }
 
   readonly fetch = async (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
@@ -43,7 +43,7 @@ export class FakeServer {
     this.asked.push({ request, body });
     if (!this.answers.has(request)) throw new TypeError(`No answer for ${request}`);
     const answer = this.answers.get(request);
-    const result: unknown = typeof answer === "function" ? answer(body) : answer;
+    const result: unknown = typeof answer === "function" ? await answer(body) : answer;
     if (result instanceof Refusal) return Response.json({ code: result.code }, { status: result.status });
     return result === undefined ? new Response(null, { status: 204 }) : Response.json(result);
   };
@@ -52,8 +52,14 @@ export class FakeServer {
 export const server = new FakeServer();
 export const router = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
 
-export const ANA: Account = { id: "ana", name: "Ana", email: "ana@example.com", is_guest: false };
-export const GUEST: Account = { id: "guest", name: "Visita", email: null, is_guest: true };
+export const ANA: Account = {
+  id: "ana",
+  name: "Ana",
+  email: "ana@example.com",
+  is_guest: false,
+  has_organizador: false,
+};
+export const GUEST: Account = { id: "guest", name: "Visita", email: null, is_guest: true, has_organizador: false };
 
 /** The session store is one per page: logs this account in for the screen about to be drawn. */
 export async function logIn(user: Account): Promise<void> {

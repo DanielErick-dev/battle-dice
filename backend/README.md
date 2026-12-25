@@ -14,10 +14,10 @@ navegador ──HTTP──► FastAPI ──SQL──► Postgres
 | `app/main.py` | Monta o app: CORS, rotas, o que liga e desliga com o servidor |
 | `app/core/` | Configuração (`BATTLE_DICE_*`), senha e tokens, erros com `code`, limite de tentativas |
 | `app/db/` | Conexão e a base das tabelas |
-| `app/modules/auth/` | Conta, convidado, login, sessão |
+| `app/modules/auth/` | Conta, convidado, login (também pelo Organizador), sessão |
 | `app/modules/rooms/` | Salas: lobby online e a mesa do modo festa |
 | `app/modules/matches/` | A partida ao vivo, histórico, replay, estatísticas e ranking |
-| `app/modules/progress/` | O nível do Organizador, que abre os personagens bloqueados |
+| `app/modules/progress/` | A conversa com o Organizador: quem entrou e o nível, que abre os personagens bloqueados |
 | `app/contracts/game.py` | **Gerado** do contrato (`./generate-contracts.sh`); não edite |
 | `alembic/` | Migrações do banco |
 
@@ -52,16 +52,27 @@ Em `rooms/` a lógica são três arquivos: `service.py` (o lobby online), `parti
 
 ## Níveis do Organizador
 
-O nível do **dono do jogo** no Organizador abre os personagens bloqueados **para todo mundo**. Por isso a ligação é uma só, do servidor, e os amigos não precisam de conta lá.
+O nível no Organizador abre os personagens bloqueados. São três modos, conforme o que estiver no `.env` ao lado do `docker-compose.yml` (fora do git):
 
-1. No Organizador: Perfil → "Conectar ao Battle Dice", e copie o token.
-2. Num arquivo `.env` ao lado do `docker-compose.yml` (fora do git): `BATTLE_DICE_ORGANIZADOR_URL` e `BATTLE_DICE_ORGANIZADOR_TOKEN`.
-3. `docker compose up -d --build`.
+| O que está configurado | Como a pessoa entra | De quem é o nível |
+|---|---|---|
+| Nada | Convidado ou e-mail e senha | Nada fica bloqueado |
+| `BATTLE_DICE_ORGANIZADOR_URL` + `BATTLE_DICE_ORGANIZADOR_TOKEN` | Convidado ou e-mail e senha | Do dono do token, para todo mundo |
+| `BATTLE_DICE_ORGANIZADOR_URL` + `BATTLE_DICE_ORGANIZADOR_CLIENT_SECRET` | Convidado ou **Organizador** | De cada um; convidado fica só com os livres |
 
-- Sem os dois, nada fica bloqueado. Com só um deles, a API não liga.
-- O servidor lê `GET /api/integrations/progress` no Organizador, no máximo uma vez por minuto, e só repassa o número do nível (`GET /progress`).
-- Se o Organizador cair, vale o último nível conhecido. Se a API reiniciar com ele fora do ar, os bloqueados ficam fechados até ele responder.
-- O nível de cada personagem fica na ficha dele, no frontend (`unlockLevel`), e chega aqui pelo catálogo do engine.
+O segredo tem 32 caracteres ou mais (`openssl rand -hex 32`) e é o mesmo dos dois lados: lá ele se chama `BATTLE_DICE_CLIENT_SECRET`. O Organizador também precisa da lista exata de endereços de volta em `BATTLE_DICE_REDIRECT_URIS`, por exemplo `http://localhost:3001/entrar`. Com o segredo e o token, vale o segredo.
+
+**O login** (`modules/auth/organizador.py`) é o OAuth2 de código de autorização com PKCE:
+
+1. `POST /auth/organizador` guarda a tentativa num cookie `httpOnly` de 10 min e devolve o endereço `/conectar/battle-dice` do Organizador.
+2. A pessoa autoriza lá e volta para `/entrar` no jogo, com um código de uso único.
+3. `POST /auth/organizador/finish` confere se é o mesmo navegador e troca o código por quem a pessoa é.
+
+- Quem já jogava aqui (convidado ou conta com e-mail) **continua com a mesma conta e as mesmas partidas**, agora ligada. Se aquela pessoa do Organizador já tinha uma conta no jogo, entra nela.
+- Com esse login ligado não se cria mais conta por e-mail, mas as antigas ainda entram e podem ser ligadas no perfil.
+- Bots e a mesa do modo festa seguem o nível de quem monta a mesa.
+
+**O nível** é lido no máximo uma vez por minuto por pessoa, e `GET /progress` só repassa o número. Se o Organizador cair, vale o último conhecido; se a API reiniciar com ele fora do ar, os bloqueados ficam fechados até ele responder. Quem desliga o jogo no perfil de lá volta ao nível 0. O nível de cada personagem fica na ficha dele, no frontend (`unlockLevel`), e chega aqui pelo catálogo do engine.
 
 ## Segurança
 

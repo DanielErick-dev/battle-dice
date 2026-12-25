@@ -17,6 +17,7 @@ def test_register_then_me(api: TestClient) -> None:
         "name": "Ana",
         "email": "ana@example.com",
         "is_guest": False,
+        "has_organizador": False,
     }
     assert Player(api, "Ana", body["access_token"]).call("GET", "/me")["name"] == "Ana"
 

@@ -73,9 +73,30 @@ describe("ProfileScreen", () => {
     await logIn(GUEST);
     server.on("GET /ranking", []).on("GET /me/matches", []);
     show(<ProfileScreen />);
-    expect(screen.getByRole("button", { name: "Criar conta" })).toBeDefined();
+    expect(await screen.findByRole("button", { name: "Criar conta" })).toBeDefined();
     expect(screen.queryByRole("button", { name: "Sair da conta" })).toBeNull();
     expect(await screen.findByText("Nenhuma partida online terminada ainda.")).toBeDefined();
     expect(screen.queryByRole("region", { name: "Ranking" })).toBeNull();
+  });
+
+  it("offers an old account the link to the Organizador, until it's linked", async () => {
+    server.on("GET /auth/ways", { organizador: true });
+    const { unmount } = show(<ProfileScreen />);
+    expect(await screen.findByRole("button", { name: "Ligar ao Organizador" })).toBeDefined();
+    unmount();
+    await logIn({ ...ANA, email: null, has_organizador: true });
+    show(<ProfileScreen />);
+    expect(await screen.findByText(/ligado ao Organizador/)).toBeDefined();
+    expect(await screen.findByText("1 vitória em 2 partidas")).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Ligar ao Organizador" })).toBeNull();
+  });
+
+  it("shows a guest the Organizador instead of a record", async () => {
+    await logIn(GUEST);
+    server.on("GET /auth/ways", { organizador: true }).on("GET /ranking", []);
+    show(<ProfileScreen />);
+    expect(await screen.findByRole("button", { name: "Entrar com o Organizador" })).toBeDefined();
+    expect(screen.queryByRole("region", { name: "Últimas partidas" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Criar conta" })).toBeNull();
   });
 });

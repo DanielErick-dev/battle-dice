@@ -26,7 +26,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     database, app.state.sessions = connect(settings.database_url)
     app.state.engine = RulesEngine(settings.engine_url)
     app.state.organizador = Organizador(
-        settings.organizador_url, settings.organizador_token.get_secret_value()
+        settings.organizador_url,
+        token=settings.organizador_token.get_secret_value(),
+        client_secret=settings.organizador_client_secret.get_secret_value(),
     )
     app.state.hub = MatchHub(app.state.sessions, app.state.engine, settings)
     sweeper = asyncio.create_task(app.state.hub.sweep_forever())

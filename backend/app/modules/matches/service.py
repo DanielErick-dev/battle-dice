@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer, selectinload
 
 from app.core.errors import AppError
-from app.modules.auth.models import User
+from app.modules.auth.models import User, is_account
 from app.modules.matches.models import Match, MatchCommand, MatchPlayer, MatchStatus
 from app.modules.matches.schemas import (
     CharacterRecord,
@@ -104,14 +104,14 @@ async def ranking(session: AsyncSession, me: uuid.UUID | None, limit: int) -> li
         select(MatchPlayer.match_id)
         .join(Match)
         .join(User)
-        .where(Match.status == MatchStatus.finished, User.email.is_not(None))
+        .where(Match.status == MatchStatus.finished, is_account())
         .group_by(MatchPlayer.match_id)
         .having(func.count() >= 2)
     )
     rows = await session.execute(
         select(User.id, User.name, func.count(), _WINS)
         .join(MatchPlayer)
-        .where(MatchPlayer.match_id.in_(contested), User.email.is_not(None))
+        .where(MatchPlayer.match_id.in_(contested), is_account())
         .group_by(User.id)
         .order_by(_WINS.desc(), func.count(), User.name)
         .limit(limit)

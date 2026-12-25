@@ -24,8 +24,11 @@ class Settings(BaseSettings):
     access_token_minutes: int = 15
     session_days: int = 30
 
-    # Both or neither: the level there opens the locked characters (see modules/progress/).
+    # The to-do app whose level opens the locked characters (see modules/progress/).
     organizador_url: str = ""
+    # Everyone logs in there and has their own level.
+    organizador_client_secret: SecretStr = SecretStr("")
+    # Without the login above: the owner's level, for everyone.
     organizador_token: SecretStr = SecretStr("")
 
     # Match clock, in seconds (see modules/matches/live.py).
@@ -50,8 +53,13 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def require_whole_link(self) -> Self:
-        if bool(self.organizador_url) != bool(self.organizador_token.get_secret_value()):
-            raise ValueError("Set both BATTLE_DICE_ORGANIZADOR_URL and BATTLE_DICE_ORGANIZADOR_TOKEN")
+        secret = self.organizador_client_secret.get_secret_value()
+        if bool(self.organizador_url) != bool(secret or self.organizador_token.get_secret_value()):
+            raise ValueError(
+                "Set both BATTLE_DICE_ORGANIZADOR_URL and BATTLE_DICE_ORGANIZADOR_CLIENT_SECRET (or _TOKEN)"
+            )
+        if secret and len(secret) < 32:
+            raise ValueError("BATTLE_DICE_ORGANIZADOR_CLIENT_SECRET must have 32+ characters")
         return self
 
     @model_validator(mode="after")

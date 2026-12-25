@@ -22,12 +22,12 @@ frontend/src/
 │   ├── menu/                ← seleção de personagem com as intros
 │   ├── party/tv/            ← modo festa: a TV (`/mesa`) hospeda a sala e mostra a partida como espectadora
 │   ├── party/controller/    ← modo festa: o celular (`/controle`) como controle, sem 3D
-│   ├── account/             ← quem está logado neste navegador (convidado, login, cadastro)
+│   ├── account/             ← quem está logado neste navegador (convidado, login, cadastro, Organizador)
 │   ├── online/              ← salas, partida online, perfil e replay (`/online`, `/sala`, `/perfil`, `/replay`)
 │   ├── unlocks/             ← personagens bloqueados pelo nível do Organizador
 │   ├── codex/               ← tela Personagens (`/personagens`): estilo, habilidade, cartas e dicas de cada um
 │   └── settings/            ← configurações
-├── app/                     ← rotas do Next.js (/, /jogar, /partida, /mesa, /controle, /online, /sala, /perfil, /replay, /configuracoes, /personagens)
+├── app/                     ← rotas do Next.js (/, /jogar, /partida, /mesa, /controle, /online, /sala, /entrar, /perfil, /replay, /configuracoes, /personagens)
 ├── components/ui/           ← peças visuais genéricas (button) no estilo shadcn/ui
 └── lib/                     ← utilitários
 ```

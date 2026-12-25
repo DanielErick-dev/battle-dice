@@ -38,6 +38,7 @@ os.environ |= {
     # A developer's .env may hold the real link.
     "BATTLE_DICE_ORGANIZADOR_URL": "",
     "BATTLE_DICE_ORGANIZADOR_TOKEN": "",
+    "BATTLE_DICE_ORGANIZADOR_CLIENT_SECRET": "",
 }
 
 
@@ -75,10 +76,11 @@ def database() -> None:
 @pytest.fixture
 def api() -> Iterator[TestClient]:
     from app.main import create_app
-    from app.modules.auth.router import failed_logins, new_accounts
+    from app.modules.auth.router import failed_logins, new_accounts, organizador_logins
 
     failed_logins.clear()
     new_accounts.clear()
+    organizador_logins.clear()
     with psycopg.connect(f"{SERVER}/{DATABASE}", autocommit=True) as connection:
         connection.execute("TRUNCATE users CASCADE")
     with TestClient(create_app()) as client:

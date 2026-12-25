@@ -35,6 +35,24 @@ class UserOut(BaseModel):
     name: str
     email: str | None
     is_guest: bool
+    has_organizador: bool
+
+
+class WaysIn(BaseModel):
+    """`organizador`: accounts are made there, and e-mail and password only let the old ones back in."""
+
+    organizador: bool
+
+
+class ConsentOut(BaseModel):
+    """Where the browser goes to log in."""
+
+    url: str
+
+
+class OrganizadorIn(BaseModel):
+    code: Annotated[str, StringConstraints(min_length=1, max_length=512)]
+    state: Annotated[str, StringConstraints(min_length=1, max_length=512)]
 
 
 class TokenOut(BaseModel):

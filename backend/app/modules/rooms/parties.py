@@ -19,7 +19,7 @@ class PartyService(RoomBase):
         if current and mine and await self._same_party(current, data):
             # The TV reloaded: the match goes on where it was, even if a character has been locked since.
             return await self._out(current, user.id)
-        await self._check_setup(data.board, data.map, data.characters)
+        await self._check_setup(user, data.board, data.map, data.characters)
         if data.code and mine:
             await self.close(data.code, user)
         room = Room(kind=RoomKind.party, host_id=user.id, board=data.board, map=data.map, seats=[])

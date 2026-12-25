@@ -4,7 +4,7 @@
 >
 > **O que saiu diferente:** login próprio do Battle Dice (com convidado) em vez do token do Organizador; `fetch` simples em vez de axios + TanStack Query; e sessão em cookie `httpOnly` desde o começo.
 >
-> **Continua em aberto:** juntar a conta com o Organizador, moedas, coleção de cartas, decks, login pelo Google e o deploy na AWS.
+> **Continua em aberto:** ligar o login pelo Organizador (o lado do jogo está pronto), moedas, coleção de cartas, decks, login pelo Google e o deploy na AWS.
 
 Roteiro para estudar e construir o backend. **O Daniel escreve o código**; o Claude explica cada passo e revisa.
 Cada marco termina com algo funcionando e testado.
@@ -209,7 +209,7 @@ O Battle Dice serve de projeto prático para tudo isso.
 
 ## Integração com o Organizador
 
-> **Decidido em 24/12/2026:** quando o login pelo Organizador existir, cada pessoa desbloqueia com o próprio nível. Até lá vale o que segue.
+> **Lado do jogo feito em 24/12/2026:** login pelo Organizador, com cada pessoa desbloqueando pelo próprio nível ([como funciona](../backend/README.md#níveis-do-organizador)). Só liga quando o Organizador tiver a parte dele e o segredo estiver configurado; até lá vale o que segue.
 >
 > **Decidido em 19/12/2026:** por enquanto as contas continuam separadas. O Battle Dice só lê o nível do Daniel, com um token de leitura, e ele vale para todos os jogadores ([como funciona](../backend/README.md#níveis-do-organizador)). O resto desta seção é a ideia original.
 

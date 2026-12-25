@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { session } from "@/features/account/session";
+import { session, useSession } from "@/features/account/session";
 import { CHARACTERS, DEFAULT_CHARACTER_ID, type CharacterDefinition, type CharacterId } from "@/features/characters";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { HAS_SERVER } from "@/lib/api/url";
 
-/** The owner's level in the Organizador, the same for every player; null when nothing is locked. */
+/** The player's level in the Organizador, or its owner's for everyone (the server decides); null locks nothing. */
 type Level = number | null;
 
 /** The level that opens this character, or null when they're open already. */
@@ -25,29 +25,36 @@ export function openSeats(
   return [open(first), ...rest.map(open)];
 }
 
-let asking: Promise<void> | null = null;
+/** Whose level is being asked for: an answer about whoever was logged in before is dropped. */
+let asking: string | null = null;
 
 /** Out of reach, the last level this browser heard of stays. */
-function refreshLevel(): void {
-  asking ??= session.api
+function refreshLevel(player: string): void {
+  if (asking === player) return;
+  asking = player;
+  session.api
     .request<{ level: Level }>("GET", "/progress")
-    .then(({ level }) => preferences.level.set(level))
+    .then(({ level }) => {
+      if (asking === player) preferences.level.set(level);
+    })
     .catch(() => {})
     .finally(() => {
-      asking = null;
+      if (asking === player) asking = null;
     });
 }
 
-/** The level, asked again whenever the player comes back to this tab (maybe from finishing a task). */
+/** The level, asked again when someone else logs in and on coming back to this tab (maybe from finishing a task). */
 export function useLevel(): Level {
+  const state = useSession();
+  const player = state.kind === "in" ? `${state.user.id} ${state.user.has_organizador}` : state.kind;
   useEffect(() => {
-    if (!HAS_SERVER) return;
+    if (!HAS_SERVER || player === "loading") return;
     const refresh = () => {
-      if (document.visibilityState === "visible") refreshLevel();
+      if (document.visibilityState === "visible") refreshLevel(player);
     };
     refresh();
     document.addEventListener("visibilitychange", refresh);
     return () => document.removeEventListener("visibilitychange", refresh);
-  }, []);
+  }, [player]);
   return usePreference(preferences.level);
 }

@@ -56,6 +56,24 @@ describe("AccountSession", () => {
     expect(listener).toHaveBeenCalledTimes(4);
   });
 
+  it("comes back from the Organizador as whoever was playing before leaving", async () => {
+    const linked = { ...GUEST, is_guest: false, has_organizador: true };
+    server
+      .on("POST /auth/organizador", { url: "http://there/" })
+      .on("POST /auth/refresh", { access_token: "guest", user: GUEST })
+      .on("POST /auth/organizador/finish", { access_token: "linked", user: linked });
+    expect(await new AccountSession().askOrganizador()).toBe("http://there/");
+    // Another page load: only the cookie knows who they are.
+    const session = new AccountSession();
+    await session.finishOrganizador({ code: "c", state: "s" });
+    expect(session.getState()).toEqual({ kind: "in", user: linked });
+    expect(server.asked.map(({ request }) => request)).toEqual([
+      "POST /auth/organizador",
+      "POST /auth/refresh",
+      "POST /auth/organizador/finish",
+    ]);
+  });
+
   it("falls out when a renewal in the middle of a request is refused", async () => {
     server.on("POST /auth/login", LOGIN).on("GET /me", new Refusal("UNAUTHORIZED", 401));
     server.on("POST /auth/refresh", new Refusal("SESSION_EXPIRED", 401));

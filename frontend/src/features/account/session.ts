@@ -8,8 +8,10 @@ export interface Account {
   id: string;
   name: string;
   email: string | null;
-  /** Playing without an e-mail: only this browser's cookie leads back to them. */
+  /** Playing without an account: only this browser's cookie leads back to them. */
   is_guest: boolean;
+  /** Linked to the Organizador, whose level opens their characters. */
+  has_organizador: boolean;
 }
 
 interface Login {
@@ -62,6 +64,17 @@ export class AccountSession {
   /** A guest who registers keeps their matches: the server turns the same user into an account. */
   register = async (data: Credentials & { name: string }): Promise<void> =>
     this.enter(await this.api.request<Login>("POST", "/auth/register", data));
+
+  /** The Organizador's address to log in at; the server keeps this browser's half of the answer in a cookie. */
+  askOrganizador = async (): Promise<string> =>
+    (await this.api.request<{ url: string }>("POST", "/auth/organizador")).url;
+
+  /** Whoever was playing here (a guest, an old account) keeps their matches, now linked to the Organizador. */
+  finishOrganizador = async (answer: { code: string; state: string }): Promise<void> => {
+    // The page has just loaded: without the login from the cookie, the server would take them for someone new.
+    await this.restore();
+    this.enter(await this.api.request<Login>("POST", "/auth/organizador/finish", answer));
+  };
 
   playAsGuest = async (name: string): Promise<void> =>
     this.enter(await this.api.request<Login>("POST", "/auth/guest", { name }));

@@ -75,7 +75,7 @@ class RoomService(RoomBase):
     # ---- the lobby
 
     async def create(self, user: User, data: RoomIn) -> RoomOut:
-        await self._check_setup(data.board, data.map, [data.character])
+        await self._check_setup(user, data.board, data.map, [data.character])
         await self._leave_lobbies(user.id)
         room = Room(
             kind=RoomKind.online,
@@ -92,7 +92,7 @@ class RoomService(RoomBase):
     async def join(self, code: str, user: User, data: JoinIn) -> RoomOut:
         # Outside the lock, as it may have to ask the Organizador.
         if seat_of(await self._room(code), user.id) is None:
-            await self._check_setup(None, None, [data.character])
+            await self._check_setup(user, None, None, [data.character])
         room = await self._room(code, lock=True)
         if seat_of(room, user.id) is None:
             self._require_lobby(room)
@@ -118,14 +118,14 @@ class RoomService(RoomBase):
     async def update(self, code: str, user: User, data: RoomPatch) -> RoomOut:
         room = await self._hosted(code, user)
         self._require_lobby(room)
-        await self._check_setup(data.board, data.map, [])
+        await self._check_setup(user, data.board, data.map, [])
         for field, value in data.model_dump(exclude_none=True).items():
             setattr(room, field, value)
         await self._save(room)
         return await self._out(room, user.id)
 
     async def update_my_seat(self, code: str, user: User, data: SeatPatch) -> RoomOut:
-        await self._check_setup(None, None, [data.character] if data.character else [])
+        await self._check_setup(user, None, None, [data.character] if data.character else [])
         room = await self._room(code, lock=True)
         self._require_lobby(room)
         seat = seat_of(room, user.id)
@@ -138,7 +138,7 @@ class RoomService(RoomBase):
         return await self._out(room, user.id)
 
     async def add_bot(self, code: str, user: User, data: JoinIn) -> RoomOut:
-        await self._check_setup(None, None, [data.character])
+        await self._check_setup(user, None, None, [data.character])
         room = await self._hosted(code, user)
         self._require_lobby(room)
         if len(room.seats) >= (await self.engine.catalog()).max_players:
@@ -150,7 +150,7 @@ class RoomService(RoomBase):
         return await self._out(room, user.id)
 
     async def update_bot(self, code: str, user: User, seat_id: uuid.UUID, data: JoinIn) -> RoomOut:
-        await self._check_setup(None, None, [data.character])
+        await self._check_setup(user, None, None, [data.character])
         room = await self._hosted(code, user)
         self._require_lobby(room)
         seat = next((s for s in room.seats if s.id == seat_id and s.user_id is None), None)

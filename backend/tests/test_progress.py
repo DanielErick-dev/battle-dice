@@ -1,4 +1,4 @@
-"""Characters that only open when the owner levels up in the Organizador."""
+"""Locked characters with only the owner's token set: their level in the Organizador counts for everyone."""
 
 from collections.abc import Callable, Iterator
 
@@ -11,6 +11,10 @@ from app.modules.progress.organizador import Organizador
 from tests.helpers import guest, new_room
 
 SETUP = {"board": "training", "map": "island"}
+
+
+def linked_to(fake: "FakeOrganizador") -> Organizador:
+    return Organizador("http://organizador", token="secret", transport=httpx.MockTransport(fake))
 
 
 class FakeOrganizador:
@@ -29,14 +33,14 @@ class FakeOrganizador:
 @pytest.fixture
 def owner(api: TestClient) -> Iterator[FakeOrganizador]:
     fake = FakeOrganizador()
-    api.app.state.organizador = Organizador("http://organizador", "secret", httpx.MockTransport(fake))
+    api.app.state.organizador = linked_to(fake)
     yield fake
 
 
 @pytest.fixture
 def a_minute_later(api: TestClient) -> Callable[[], None]:
     def forget() -> None:
-        api.app.state.organizador._good_until = 0
+        api.app.state.organizador._known[None].good_until = 0
 
     return forget
 
@@ -78,7 +82,7 @@ def test_a_lock_never_takes_away_what_was_already_open(api: TestClient, owner: F
     bia.call("POST", f"/rooms/{code}/join", {"character": "seraphiel"})
     # The server came back while the Organizador was down: no level is known.
     owner.status = 503
-    api.app.state.organizador = Organizador("http://organizador", "secret", httpx.MockTransport(owner))
+    api.app.state.organizador = linked_to(owner)
     assert ana.call("POST", "/parties", party)["code"] == "TWTW"
     assert bia.call("POST", f"/rooms/{code}/join", {"character": "seraphiel"})["code"] == code
     # A different table is a new one, and the one being played survives the refusal.
@@ -117,7 +121,17 @@ def test_never_having_answered_opens_nothing(api: TestClient, owner: FakeOrganiz
 
 
 def test_half_a_link_is_a_mistake() -> None:
-    for half in ({"organizador_url": "http://x"}, {"organizador_token": "x"}):
+    halves = (
+        {"organizador_url": "http://x"},
+        {"organizador_token": "x"},
+        {"organizador_client_secret": "x" * 32},
+    )
+    for half in halves:
         with pytest.raises(ValueError, match="Set both"):
             Settings(**half)
-    assert "hush" not in repr(Settings(organizador_url="http://x", organizador_token="hush"))
+    with pytest.raises(ValueError, match="32"):
+        Settings(organizador_url="http://x", organizador_client_secret="short")
+    whole = Settings(
+        organizador_url="http://x", organizador_token="hush", organizador_client_secret="hush" * 8
+    )
+    assert "hush" not in repr(whole)

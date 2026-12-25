@@ -7,7 +7,9 @@ import { session, type Account } from "@/features/account/session";
 import { AccountForm } from "@/features/account/ui/AccountForm";
 import { AccountGate } from "@/features/account/ui/AccountGate";
 import { FORM } from "@/features/account/ui/formStyles";
+import { OrganizadorButton } from "@/features/account/ui/OrganizadorButton";
 import { useRequest } from "@/features/account/useRequest";
+import { useWaysIn } from "@/features/account/waysIn";
 import { CHARACTERS, parseCharacterList } from "@/features/characters";
 import { MenuPage } from "@/features/menu/ui/MenuShell";
 import { ColorDot } from "@/features/menu/ui/SetupControls";
@@ -26,20 +28,33 @@ export function ProfileScreen() {
 }
 
 function Profile({ user }: { user: Account }) {
+  const organizador = useWaysIn()?.organizador ?? false;
   return (
     <div className="flex flex-col gap-8">
       <NameForm user={user} />
       {user.is_guest && (
         <section aria-label="Criar conta" className="flex flex-col gap-3">
           <p className="text-sm text-zinc-300">
-            Você está jogando como convidado: se limpar os dados do navegador, perde o acesso. Crie a conta e continue
-            com o mesmo histórico.
+            Você está jogando como convidado: se limpar os dados do navegador, perde o acesso. Entre numa conta e as
+            partidas que você já jogou vêm junto.
           </p>
           <AccountForm modes={["register", "login"]} initialName={user.name} />
         </section>
       )}
-      <MyRecord />
-      <History />
+      {organizador && !user.is_guest && !user.has_organizador && (
+        <section aria-label="Ligar ao Organizador" className={cn(FORM.card, "flex flex-col gap-3")}>
+          <p className="text-sm text-zinc-300">
+            Ligue esta conta ao Organizador: o histórico continua o mesmo, e o seu nível lá abre personagens aqui.
+          </p>
+          <OrganizadorButton label="Ligar ao Organizador" />
+        </section>
+      )}
+      {!(organizador && user.is_guest) && (
+        <>
+          <MyRecord />
+          <History />
+        </>
+      )}
       <Ranking />
     </div>
   );
@@ -55,7 +70,10 @@ function NameForm({ user }: { user: Account }) {
   return (
     <form onSubmit={submit} className={cn(FORM.card, "flex flex-wrap items-end gap-3")}>
       <label className="flex min-w-48 flex-1 flex-col gap-1.5">
-        <span className={FORM.label}>Nome na mesa{user.email && ` · ${user.email}`}</span>
+        <span className={FORM.label}>
+          Nome na mesa{user.email && ` · ${user.email}`}
+          {user.has_organizador && " · ligado ao Organizador"}
+        </span>
         <input
           value={name}
           onChange={(event) => setName(event.target.value)}
