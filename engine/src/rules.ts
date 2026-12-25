@@ -60,6 +60,7 @@ export function statusOf(state: GameState): Status {
     state.pendingDiscard?.playerId ??
     state.pendingWard?.playerId ??
     state.pendingGrace?.playerId ??
+    state.pendingBluff?.playerId ??
     state.pendingRaid?.owner;
   return { finished, winnerId: state.winnerId, waitingFor: finished ? null : (prompted ?? currentPlayer(state).id) };
 }
@@ -147,6 +148,7 @@ export function botCommand(state: GameState): GameCommand | null {
 export function timeoutCommand(state: GameState): GameCommand | null {
   const { waitingFor } = statusOf(state);
   if (waitingFor === null) return null;
-  const prompted = state.pendingDiscard ?? state.pendingWard ?? state.pendingGrace ?? state.pendingRaid;
+  const prompted =
+    state.pendingDiscard ?? state.pendingWard ?? state.pendingGrace ?? state.pendingBluff ?? state.pendingRaid;
   return prompted ? botMove(state, waitingFor) : { type: "forfeitTurn", playerId: waitingFor };
 }

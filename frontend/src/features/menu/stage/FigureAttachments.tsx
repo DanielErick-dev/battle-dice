@@ -7,6 +7,7 @@ import type { CharacterDefinition } from "@/features/characters";
 import { ConvergenceEyes } from "@/features/characters/tenzai/ElementalVfx";
 import { HeldVial } from "@/features/characters/alchemist/HeldVial";
 import { Handbag } from "@/features/characters/enchantress/Handbag";
+import { ScreenKiss } from "@/features/characters/enchantress/ScreenKiss";
 import { Wings } from "@/features/characters/accessories/Wings";
 import { HeadCrown } from "@/features/characters/accessories/HeadCrown";
 import { FrostWand } from "@/features/characters/fairy/FrostWand";
@@ -41,6 +42,7 @@ export function FigureAttachments({
   propOut,
   tilt,
   mouth,
+  kissedAt,
 }: {
   figure: Object3D;
   character: CharacterDefinition;
@@ -55,6 +57,7 @@ export function FigureAttachments({
   propOut: RefObject<boolean>;
   tilt: RefObject<number>;
   mouth: RefObject<Vector3>;
+  kissedAt: RefObject<number | null>;
 }) {
   return (
     <>
@@ -124,6 +127,7 @@ export function FigureAttachments({
         <ThemisIntro figure={figure} size={FIGURE_HEIGHT} beats={character.introSword} speed={character.introSpeed} />
       )}
       {character.introBag && <Handbag figure={figure} active={strolling} />}
+      {character.introKiss && <ScreenKiss figure={figure} kissedAt={kissedAt} />}
       {character.handProp === "vial" && (
         <HeldVial figure={figure} color={character.color} active={propOut} tilt={tilt} mouth={mouth} />
       )}

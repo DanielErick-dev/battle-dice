@@ -198,6 +198,29 @@ exports[`battle log lines, one per branch > blessingReceived > case 6 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > bluffCalled > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "Passo do Vento de J1 (Bruxa Carmesim) era um blefe de J2 (Bjorn): deve uma carta",
+}
+`;
+
+exports[`battle log lines, one per branch > bluffCalled > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "Passo do Vento de J1 (Bruxa Carmesim) era um blefe de J2 (Bjorn): perde 2 de energia",
+}
+`;
+
+exports[`battle log lines, one per branch > bluffCalled > case 2 1`] = `
+{
+  "actor": "p1",
+  "text": "Passo do Vento de J1 (Bruxa Carmesim) era um blefe de J2 (Bjorn): recua 3 casas",
+}
+`;
+
+exports[`battle log lines, one per branch > bluffPlanted > case 0 1`] = `null`;
+
 exports[`battle log lines, one per branch > breezeArmed > case 0 1`] = `null`;
 
 exports[`battle log lines, one per branch > breezeFaded > case 0 1`] = `null`;
@@ -368,6 +391,20 @@ exports[`battle log lines, one per branch > cloneShattered > case 1 1`] = `
 `;
 
 exports[`battle log lines, one per branch > cloneWalked > case 0 1`] = `null`;
+
+exports[`battle log lines, one per branch > coinTossed > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) tirou cara: +3 de energia e pode jogar outra carta",
+}
+`;
+
+exports[`battle log lines, one per branch > coinTossed > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) tirou coroa e recua 3 casas",
+}
+`;
 
 exports[`battle log lines, one per branch > combustionExploded > case 0 1`] = `
 {
@@ -1014,6 +1051,13 @@ exports[`battle log lines, one per branch > loveShieldStruck > case 0 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > luckRigged > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) marcou o próximo dado da sorte: ele não perde",
+}
+`;
+
 exports[`battle log lines, one per branch > magnumOpus > case 0 1`] = `
 {
   "actor": "p1",
@@ -1188,6 +1232,20 @@ exports[`battle log lines, one per branch > riftOpened > case 0 1`] = `
 {
   "actor": "p1",
   "text": "J1 (Bruxa Carmesim) abriu uma fenda do Vazio no caminho",
+}
+`;
+
+exports[`battle log lines, one per branch > rouletteSpun > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) apostou no vermelho (casas pares) e acertou",
+}
+`;
+
+exports[`battle log lines, one per branch > rouletteSpun > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) apostou no preto (casas ímpares) e errou",
 }
 `;
 

@@ -13,7 +13,7 @@ export interface ViewerControls {
   canPlayCard: boolean;
   canActivateAbility: boolean;
   /** Each pending prompt, true when it's waiting and the viewer is the one to answer it. */
-  answers: { discard: boolean; ward: boolean; grace: boolean; raid: boolean };
+  answers: { discard: boolean; ward: boolean; grace: boolean; raid: boolean; bluff: boolean };
   /** Someone else the screen waits on (their prompt first, then their turn); null when it's up to the viewer. */
   waitingFor: PlayerId | null;
 }
@@ -24,6 +24,7 @@ function promptOwner(view: MatchView): PlayerId | null {
     view.pendingDiscard?.playerId ??
     view.pendingWard?.playerId ??
     view.pendingGrace?.playerId ??
+    view.pendingBluff?.playerId ??
     view.pendingRaid?.owner ??
     null
   );
@@ -56,6 +57,7 @@ export function viewerControls(
       ward: speaksFor(view.pendingWard?.playerId),
       grace: speaksFor(view.pendingGrace?.playerId),
       raid: speaksFor(view.pendingRaid?.owner),
+      bluff: speaksFor(view.pendingBluff?.playerId),
     },
     waitingFor: view.winnerId === null && !speaksFor(waitingOn) ? waitingOn : null,
   };

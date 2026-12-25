@@ -14,6 +14,10 @@ export interface PlaybackTimings {
   realmGateMs: number;
   /** How long a notice without movement (extra turn, lost turn) stays up. */
   noticeMs: number;
+  /** The Jester's coin spinning before it lands (the coin-heads and coin-tails keyframes). */
+  coinTossMs: number;
+  /** The Jester's roulette spinning before the ball settles (the roulette-spin keyframes). */
+  rouletteSpinMs: number;
   /** A card flying into the arena before its effect plays out. */
   castMs: number;
   /** A drawn card leaving the deck and flipping face up in the middle of the screen. */
@@ -101,6 +105,8 @@ export const DEFAULT_TIMINGS: PlaybackTimings = {
   hiddenTrapRevealMs: 900,
   realmGateMs: 1500,
   noticeMs: 1300,
+  coinTossMs: 1200,
+  rouletteSpinMs: 2200,
   castMs: 1100,
   drawRevealMs: 1500,
   fusionMs: 2600,

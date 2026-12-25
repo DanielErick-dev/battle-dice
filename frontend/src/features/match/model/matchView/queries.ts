@@ -11,7 +11,8 @@ export function canRoll(view: MatchView): boolean {
     view.pendingDiscard === null &&
     view.pendingWard === null &&
     view.pendingGrace === null &&
-    view.pendingRaid === null
+    view.pendingRaid === null &&
+    view.pendingBluff === null
   );
 }
 

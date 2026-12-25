@@ -27,6 +27,18 @@ describe("crossing a stone wall", () => {
   });
 });
 
+describe("the Enchantress's refusal", () => {
+  it("wags her finger, on her and nobody else", () => {
+    const refused = (playerId: string): MatchView => ({
+      ...base,
+      effect: { kind: "loveRefused", playerId, from: 3, to: 3 },
+    });
+    const outburst = (view: MatchView) => tokenSignals(view, view.players[0]!).outburst;
+    expect(outburst(refused("p1"))?.clip).toBe("refuse");
+    expect(outburst(refused("p2"))).toBeNull();
+  });
+});
+
 describe("hits", () => {
   const withEffect = (kind: "trap" | "supernova" | "portal"): MatchView => ({
     ...base,

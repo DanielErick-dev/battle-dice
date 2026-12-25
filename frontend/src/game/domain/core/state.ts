@@ -113,6 +113,17 @@ export interface Player {
   charm: Charm | null;
   /** The Crimson Enchantress's face-down Love Shield; NO_ENCHANTRESS for everyone else. */
   enchantress: EnchantressState;
+  /** The Jester's Marked Card waiting for the next die of fortune. */
+  luckRigged: boolean;
+}
+
+/** `playerId` played a card `by` had bluffed, and picks one from their hand to give them. */
+export interface PendingBluff {
+  playerId: PlayerId;
+  by: PlayerId;
+  /** What was under way when it came up, resumed once it's answered. */
+  endsTurn: boolean;
+  extraTurn: boolean;
 }
 
 /** One physical copy of a card; `uid` tells copies of the same card apart. */
@@ -129,6 +140,8 @@ export interface CardInstance {
   scroll?: { owner: PlayerId; genuine: boolean };
   /** Stars added to its cost by a prophecy (taken off, below zero). */
   surcharge?: number;
+  /** The Jester's Bluff: played by anyone but them, it fails (see springBluff). No screen is ever told. */
+  bluffedBy?: PlayerId;
 }
 
 export type DiceBoost =
@@ -226,6 +239,7 @@ export interface GameState {
   inversion: Inversion | null;
   /** The Alchemist picking cards from a graveyard (her Condenser or her cards). */
   pendingRaid: PendingRaid | null;
+  pendingBluff: PendingBluff | null;
   /** Every die and shuffle draws from here, so a stateless server can resolve any command. */
   rng: RngState;
 }

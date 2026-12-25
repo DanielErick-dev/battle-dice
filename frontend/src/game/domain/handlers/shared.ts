@@ -20,6 +20,7 @@ export function assertCanAct(state: GameState, playerId: PlayerId): void {
   if (state.pendingDiscard) throw new GameRuleError("DISCARD_PENDING");
   if (state.pendingWard) throw new GameRuleError("WARD_PENDING");
   if (state.pendingGrace) throw new GameRuleError("GRACE_PENDING");
+  if (state.pendingBluff) throw new GameRuleError("BLUFF_PENDING");
   if (state.pendingRaid) throw new GameRuleError("RAID_PENDING");
 }
 
@@ -70,11 +71,13 @@ export function settle(
         pendingWard: null,
         pendingGrace: null,
         pendingRaid: null,
+        pendingBluff: null,
       },
       events: draft.events,
     };
   }
 
+  if (draft.bluff) return paused({ pendingBluff: { ...draft.bluff, endsTurn, extraTurn } });
   if (draft.pendingGrace) return paused({ pendingGrace: { playerId, ...draft.pendingGrace, endsTurn, extraTurn } });
   if (draft.pendingWard) return paused({ pendingWard: { playerId, ...draft.pendingWard, endsTurn, extraTurn } });
 

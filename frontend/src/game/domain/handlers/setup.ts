@@ -69,6 +69,7 @@ export function openingState(
     elementals: NO_ELEMENTALS,
     inversion: null,
     pendingRaid: null,
+    pendingBluff: null,
   };
 }
 
@@ -133,5 +134,6 @@ function dealPlayer({ id, name, ability = null }: NewPlayer, { startTile, cards,
     seraph: NO_SERAPH,
     charm: null,
     enchantress: NO_ENCHANTRESS,
+    luckRigged: false,
   };
 }

@@ -8,6 +8,7 @@ import type { CardInstance, GameState, Player, PlayerId } from "../../core/state
 import type { GameEvent } from "../../core/events";
 import type { Clause, Prophecy, Tally } from "./types";
 import { HIDDEN, type Hidden } from "../../core/hidden";
+import { answerLove } from "../enchantress/charm";
 import { aimedAtClone, isOutOfSight } from "../warden/shadow";
 import { isPlainTile } from "./seals";
 
@@ -94,7 +95,8 @@ export function writeProphecy(
   updatePlayer(draft, playerId, () => ({ scribe: { ink: 0 } }));
   // Written on a Warden's decoy, the ink is spent on smoke.
   if (aimedAtClone(draft, playerId, targetId)) return;
-  prophesy(draft, playerId, targetId, picked);
+  const struck = answerLove(draft, playerId, targetId, {});
+  if (struck !== null) prophesy(draft, playerId, struck, picked);
 }
 
 /** A turn starting: a prophecy waiting on this player starts counting, from a clean tally. */

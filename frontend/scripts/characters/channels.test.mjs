@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { joinParts, parsePart, pinHorizontally, sampleChannel, speedUp, trimEnd, trimStart } from "./channels.mjs";
+import {
+  joinParts,
+  parsePart,
+  pinHorizontally,
+  sampleChannel,
+  softened,
+  speedUp,
+  trimEnd,
+  trimStart,
+} from "./channels.mjs";
 
 const hips = (times, values) => ({
   bone: "mixamorig:Hips",
@@ -93,5 +102,26 @@ describe("sampling and pinning", () => {
     const positions = new Float32Array([0, 1, 0, 10, 1, 20]);
     pinHorizontally(positions, 0.4);
     expect(Array.from(positions)).toEqual([0, 1, 0, 4, 1, 8]);
+  });
+});
+
+describe("softened", () => {
+  const times = Array.from({ length: 41 }, (_, index) => index / 20);
+  const turn = (angle) => [0, Math.sin(angle / 2), 0, Math.cos(angle / 2)];
+  const arm = (values) => ({ ...spin(times, values), bone: "mixamorig:LeftArm", size: 4 });
+
+  it("eases a sudden swing, and keeps every rotation a rotation", () => {
+    const [channel] = softened([arm(times.flatMap((time) => turn(time < 1 ? 0 : 1)))]);
+    const steps = times.slice(1).map((_, index) => channel.values[(index + 1) * 4 + 1] - channel.values[index * 4 + 1]);
+    expect(Math.max(...steps)).toBeLessThan(0.1);
+    for (let frame = 0; frame < times.length; frame++) {
+      expect(Math.hypot(...channel.values.slice(frame * 4, frame * 4 + 4))).toBeCloseTo(1);
+    }
+  });
+
+  it("holds a still pose, even with its quaternion's sign flipping", () => {
+    const [channel] = softened([arm(times.flatMap((_, index) => turn(0.8).map((v) => (index % 2 ? -v : v))))]);
+    expect(Math.abs(channel.values[1])).toBeCloseTo(Math.sin(0.4));
+    expect(Math.abs(channel.values[21 * 4 + 3])).toBeCloseTo(Math.cos(0.4));
   });
 });

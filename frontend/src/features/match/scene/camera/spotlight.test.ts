@@ -40,6 +40,10 @@ describe("the camera's spotlight", () => {
     expect(spotlightOf(viewWith({ effect: { ...effect("timeBent", "p3"), time: "halt" } }))?.playerId).toBe("p3");
   });
 
+  it("films the Enchantress as she refuses a charmed one's attack", () => {
+    expect(spotlightOf(viewWith({ effect: effect("loveRefused", "her") }))?.playerId).toBe("her");
+  });
+
   it("leaves the camera alone for moves that aren't a figure's own", () => {
     expect(spotlightOf(viewWith({ effect: effect("trap", "p1") }))).toBeNull();
   });

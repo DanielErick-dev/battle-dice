@@ -4,6 +4,7 @@ import { opponentsInSpace } from "../../board/reach";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { aimWard, isUntouchable } from "../../core/playerStatus";
 import { advance, distanceBetween } from "../themis/cards";
+import { answerLove } from "../enchantress/charm";
 import { judgeAim } from "../themis/verdict";
 import { isBurning, lightScarlet, quench, setAblaze } from "./fire";
 import type { Player, PlayerId } from "../../core/state";
@@ -70,26 +71,29 @@ export function leadingOpponent(draft: Draft, playerId: PlayerId): Player | null
 
 /**
  * Scarlet Fever: aimed at the leading opponent, who catches fire with FEVER_SPREAD tiles alight on each side.
- * Turned by Themis's verdict it's only undone (his fire can't burn him); a ward turns it away.
+ * Turned by Themis's verdict it's only undone (his fire can't burn him); the Enchantress answers it; a ward turns it away.
  */
 export function scarletFever(draft: Draft, playerId: PlayerId): void {
   const leader = leadingOpponent(draft, playerId);
   if (!leader) return;
   if (judgeAim(draft, playerId, leader.id, { cardId: "scarletFever" })) return;
-  const ward = aimWard(leader);
+  const struck = answerLove(draft, playerId, leader.id, { cardId: "scarletFever" });
+  if (struck === null) return;
+  const victim = playerIn(draft, struck);
+  const ward = aimWard(victim);
   if (ward) {
-    draft.events.push({ type: "cardBlocked", playerId, targetId: leader.id, cardId: "scarletFever", ward });
+    draft.events.push({ type: "cardBlocked", playerId, targetId: victim.id, cardId: "scarletFever", ward });
     return;
   }
-  setAblaze(draft, leader.id, playerId);
+  setAblaze(draft, victim.id, playerId);
   const { board } = draft.state;
-  const { position, realmEntry } = leader;
+  const { position, realmEntry } = victim;
   const tiles = [
     ...pushPath(board, position, FEVER_SPREAD, realmEntry).reverse(),
     position,
     ...walkPath(board, position, FEVER_SPREAD, realmEntry),
   ];
-  lightScarlet(draft, playerId, tiles, [leader.id]);
+  lightScarlet(draft, playerId, tiles, [victim.id]);
 }
 
 export function pureFuel(draft: Draft, playerId: PlayerId): void {

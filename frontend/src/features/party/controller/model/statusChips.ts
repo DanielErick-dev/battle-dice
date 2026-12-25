@@ -21,6 +21,7 @@ export function statusChips(player: Player): StatusChip[] {
   if (player.untamed > 0) chips.push({ label: `Indomável · ${turns(player.untamed)}`, tone: "good" });
   if (player.levitating > 0) chips.push({ label: `Flutuando · ${turns(player.levitating)}`, tone: "good" });
   if (player.diceBoost !== null || player.diceBonuses.length > 0) chips.push({ label: "Dado turbinado", tone: "good" });
+  if (player.luckRigged) chips.push({ label: "Carta Marcada: dado da sorte garantido", tone: "good" });
   if (player.crown !== null) chips.push({ label: "Coroa", tone: "good" });
   if (player.skipTurns > 0)
     chips.push({ label: `Perde a vez${player.skipTurns > 1 ? ` ×${player.skipTurns}` : ""}`, tone: "bad" });

@@ -288,7 +288,7 @@ Cartas de **mira** escolhem um oponente no mesmo lugar (caminho principal ou o m
 
 ### Cartas exclusivas
 
-A meta é **5 cartas próprias** por personagem. Hoje só três têm cartas no jogo: Têmis e Akane (5 cada) e Zarek (4). Elas são embaralhadas só no baralho de quem escolheu o personagem (1 cópia de cada). Só o dono as joga: roubadas, ficam mortas na mão de quem pegou. Não saem da Transmutação nem do jackpot da Aposta, e não se fundem. A lista completa (e as propostas dos outros personagens) está em [cartas-exclusivas.md](cartas-exclusivas.md).
+A meta é **5 cartas próprias** por personagem. A lista do que já está no jogo fica em `cartas-exclusivas.md`. Elas são embaralhadas só no baralho de quem escolheu o personagem (1 cópia de cada). Só o dono as joga: roubadas, ficam mortas na mão de quem pegou. Não saem da Transmutação nem do jackpot da Aposta, e não se fundem. A lista completa (e as propostas dos outros personagens) está em [cartas-exclusivas.md](cartas-exclusivas.md).
 
 | Carta | Dono | Raridade | Custo | Efeito |
 |---|---|---|---|---|
@@ -447,8 +447,8 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 
 **Encanto (passiva)**
 1. Quem **termina o movimento a até 2 casas dela** (para frente ou para trás) fica **encantado por 2 rodadas**. Só passar perto não conta.
-2. Quem **mira nela** com carta ou habilidade, sem estar encantado: o ataque passa normalmente, e quem atacou fica encantado por 2 rodadas.
-3. **"Você não pode atacar quem ama":** um encantado pode mirar nela, mas o ataque se perde e ela ganha **+2 de energia**.
+2. Quem **mira nela** com carta ou habilidade, sem estar encantado: o ataque passa normalmente, e quem atacou fica encantado por 2 rodadas. Vale também para o que **escolhe o alvo sozinho** e cai nela (Febre Escarlate, Chicote da Correnteza, Convergência dos Quatro, Eclipse Eterno, a profecia do Grimório Vivo).
+3. **"Você não pode atacar quem ama":** um encantado pode mirar nela, mas o ataque se perde, ela balança o dedo dizendo "não" e ganha **+2 de energia**.
 4. Cada vez que um encantado rola o dado, ela ganha **+1 de carga**.
 
 **Baile Carmesim (ativa)**
@@ -460,7 +460,9 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 - O encanto **acumula**: cada novo encanto soma as rodadas dele às que faltam. As rodadas contam no fim de cada vez do encantado (inclusive a vez perdida).
 - **Proteções** (Indomável, Convergência, Susanoo, armadura, Égide) impedem o encanto de pegar, mas não quebram um que já pegou.
 - A Erva Curativa não quebra o encanto. **Só o Elixir da Vida** (3 Ervas fundidas) quebra.
-- A Têmis julga antes: um ataque que cai no Veredito não chega à Encantadora.
+- A Têmis julga antes: um ataque que cai no Veredito não chega à Encantadora. Só na Aposta é ao contrário: a Encantadora responde antes do dado, e a Têmis só julga a aposta ganha.
+- **Exceções:** o **All-in** e a **Roleta** do Coringa acertam a Encantadora mesmo vindo de um encantado, e não encantam ninguém.
+- Efeitos de **área ou de todos os oponentes** (Chuva de Flechas, Pulso Eletromagnético, Sangue Quente, redemoinhos, Queda do Apocalipse, atropelo do Bjorn) não são ataques mirados: acertam ela sempre e não encantam.
 - No Baile, parar perto dela não dá encanto a mais. As escolhas de proteção e de bênção que aparecerem no caminho são resolvidas sozinhas, como na Justiça Cega.
 
 > no código: `characters/enchantress/` (`charm.ts`, `ball.ts`, `cards.ts`)
@@ -588,7 +590,18 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 - Ganhar contra uma mão vazia traz só a energia. O que não cabe na mão entra na fila de descarte.
 - **Apostar contra um protegido** (ou alguém em outro lugar) é permitido. Ganhando, aparece **BLOQUEADO** e nada acontece. Perdendo, **1 carta sua vai para o descarte** e você perde **2 de energia** (nada vai para ele).
 - **Sem ninguém para roubar no mesmo lugar** (todos protegidos ou em outro reino), a lista mostra **todos** os oponentes. Nesse caso também existe o **Lance da Sorte**: você não aposta e só rola o dado, comprando **tantas cartas quanto ele mostrar** (1 a 6).
+- **Contra a Encantadora:** a aposta encanta o Coringa por 2 rodadas, ganhando ou perdendo. Já encantado, ela recusa antes do dado: ele perde só a carga. O Escudo de Amor dela também vale.
 - Sozinho, a Aposta segue a coluna "Sozinho" acima, e o jackpot nunca cria carta que mira oponente.
+
+**Cartas exclusivas**
+
+| Carta | Raridade · custo | Efeito |
+|---|---|---|
+| Cara ou Coroa | Incomum · 0 | Cara: +3 de energia e não gasta a carta do turno. Coroa: recua 3 casas. |
+| Carta Marcada | Rara · 4 | O próximo **dado da sorte** que cair em 1 ou 2 vira 6. É gasta nesse dado mesmo que ele já caia bem. |
+| Blefe | Rara · 2 | Marca em segredo uma carta de um oponente. Quando ele tentar jogá-la, ela falha, a energia se perde e ele paga: 1 carta à escolha dele; sem cartas, até 3 de energia; sem nada, recua 3. |
+| Roleta | Rara · 2 | Vermelho (casas pares) ou Preto (ímpares), 50/50. Acertou: os oponentes nessas casas recuam 5, e você ganha +2 de energia por cada um. Errou: você recua 3. |
+| All-in | Épica · 5 + queimar 1 carta | Precisa sobrar pelo menos 1 carta na mão. Dado da sorte contra todos. 1–2: perde 1 carta para cada um. 3–5: rouba 1 de cada. 6: rouba as 2 melhores de cada e enche a energia. |
 
 > no código: `characters/jester/cardGamble.ts`
 

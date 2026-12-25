@@ -39,6 +39,14 @@ const ACCENTS = {
     idle: "bg-sky-800/70",
     button: "bg-sky-500 hover:bg-sky-400",
   },
+  rose: {
+    title: "text-rose-300",
+    ring: "ring-rose-300",
+    focus: "focus-visible:outline-rose-400",
+    chosen: "bg-rose-600",
+    idle: "bg-rose-800/70",
+    button: "bg-rose-600 hover:bg-rose-500",
+  },
 } as const;
 
 interface CardChoicePickerProps {

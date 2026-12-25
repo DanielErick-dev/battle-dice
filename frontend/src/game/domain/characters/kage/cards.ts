@@ -4,6 +4,7 @@ import { pushPath, walkPath } from "../../board/paths";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { groundSpellsSpare, inSusanoo, isUntouchable } from "../../core/playerStatus";
 import { advance } from "../themis/cards";
+import { answerLove } from "../enchantress/charm";
 import { clipAtWalls } from "../tenzai/elements";
 import { ARMOUR_TURNS, flammableTiles, kindle, scorch, unburnableTiles } from "./flames";
 import type { Board, TileId } from "../../board/types";
@@ -135,7 +136,9 @@ export function eternalEclipse(draft: Draft, playerId: PlayerId): void {
   const progress = (player: Player) => mainTileOf(board, player.position, player.realmEntry);
   const leaders = [...opponents].sort((a, b) => progress(b) - progress(a)).slice(0, ECLIPSE_HYPNOSIS);
   for (const leader of leaders) {
-    const victim = playerIn(draft, leader.id);
+    const struck = answerLove(draft, playerId, leader.id, { cardId: "eternalEclipse" });
+    if (struck === null) continue;
+    const victim = playerIn(draft, struck);
     const ahead = walkPath(board, victim.position, board.tiles.length);
     const fire = ahead.find((tile) => draft.blackFlames.some((f) => f.owner === playerId && f.tile === tile));
     if (fire === undefined) continue;

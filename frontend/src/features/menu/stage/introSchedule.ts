@@ -15,6 +15,7 @@ export type IntroCue =
   | "meditateRise"
   | "frostImpact"
   | "voice"
+  | "kiss"
   | "swordPlant"
   | "swordCatch"
   | "tip"
@@ -29,7 +30,7 @@ export interface IntroBeat {
 
 type IntroBeats = Pick<
   CharacterDefinition,
-  "introFrost" | "introPourSeconds" | "introSword" | "introVoice" | "introSpeed" | "meditates"
+  "introFrost" | "introKiss" | "introPourSeconds" | "introSword" | "introVoice" | "introSpeed" | "meditates"
 >;
 
 /** When each intro beat fires (ms after the clips load), in the order they're scheduled: same-time beats keep it. */
@@ -46,6 +47,7 @@ export function introSchedule(character: IntroBeats, introSeconds: number, float
   if (character.meditates) beats.push({ at: introMs * MEDITATE_RISE_AT, cue: "meditateRise" });
   if (character.introFrost) beats.push({ at: character.introFrost.impactSeconds * 1000, cue: "frostImpact" });
   if (character.introVoice) beats.push({ at: (character.introVoice.seconds / speed) * 1000, cue: "voice" });
+  if (character.introKiss) beats.push({ at: (character.introKiss.seconds / speed) * 1000, cue: "kiss" });
   if (character.introSword) {
     beats.push(
       { at: (character.introSword.plantSeconds / speed) * 1000, cue: "swordPlant" },

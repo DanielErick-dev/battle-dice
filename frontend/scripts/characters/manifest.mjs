@@ -34,6 +34,8 @@ export const OPTIONAL_CLIPS = [
   "dance",
   // Her blown kiss, made in Blender (scripts/blender/blown-kiss.py).
   "kiss",
+  // Her finger wagged "no" at a charmed attacker, also from Blender (refusal.py).
+  "refuse",
   // The champion on the podium, in a loop.
   "victory",
 ];
@@ -71,6 +73,7 @@ export const IN_PLACE_CLIPS = [
   "vault",
   "dance",
   "kiss",
+  "refuse",
   "victory",
 ];
 /** Share of travel an in-place clip keeps: a dash lunges forward a little yet stays on its tile. */
@@ -81,8 +84,16 @@ const MODELS = {
   zarek: {
     sequences: { knocked: ["fall@0-1.3:grounded", "stand-up@1.5-6.4*1.4:grounded"] },
   },
-  // Enchantress: her intro walks on with her handbag and ends on Meshy's blown kiss; in game she blows the Blender one.
-  enchantress: { sequences: { intro: ["handbag-walk", "intro-kiss"], kiss: ["kiss"] } },
+  // Enchantress: her intro walks on with her handbag and ends on the blown kiss made in Blender, the same as in game.
+  // Meshy's dances are sharp pop routines: softened and slowed down.
+  enchantress: {
+    sequences: {
+      intro: ["handbag-walk", "blown-kiss"],
+      kiss: ["blown-kiss"],
+      cast: ["../cast@2.4-6.6*0.55:soft"],
+      dance: ["../dance@0-8.5*0.5:soft"],
+    },
+  },
   witch: {},
   alchemist: {},
   monk: {

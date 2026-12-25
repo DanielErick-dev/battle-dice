@@ -1,4 +1,6 @@
 import type { TileEffectView } from "../../model/matchView";
+import { CoinToss } from "./CoinToss";
+import { RouletteWheel } from "./RouletteWheel";
 import { effectCopyOf } from "./effectCopy";
 import { KISS_LANDS_MS } from "@/features/characters/enchantress/kissTiming";
 
@@ -17,7 +19,7 @@ export function EffectBanner({ effect, winnerName, nameOf }: EffectBannerProps) 
   if (!effect) return null;
 
   const copy = effectCopyOf(effect);
-  return (
+  const banner = (
     <Banner
       key={`${effect.kind}:${effect.from}:${effect.to}:${effect.playerId}`}
       title={copy.title}
@@ -26,6 +28,14 @@ export function EffectBanner({ effect, winnerName, nameOf }: EffectBannerProps) 
       // A blown kiss is told once the heart lands, not over her gesture and its flight.
       delayMs={effect.love?.kisserId ? KISS_LANDS_MS : 0}
     />
+  );
+  if (!effect.coin && !effect.roulette) return banner;
+  return (
+    <div className="flex flex-col items-center">
+      {effect.coin && <CoinToss heads={effect.coin.heads} landed={effect.kind === "coinLanded"} />}
+      {effect.roulette && <RouletteWheel {...effect.roulette} landed={effect.kind === "rouletteLanded"} />}
+      {banner}
+    </div>
   );
 }
 

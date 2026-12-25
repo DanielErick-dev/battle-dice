@@ -13,6 +13,7 @@ import { randomItem } from "../../core/random";
 import { DICE_SIDES, type DiceRoller } from "../../core/dice";
 import { mainTileOf } from "../../board/board";
 import { advance } from "../themis/cards";
+import { answerLove } from "../enchantress/charm";
 import { breakScroll, poisonCards } from "./contract";
 import {
   addInk,
@@ -40,14 +41,18 @@ export const JUDGMENT_STEP = 2;
 export const JUDGMENT_MAX_WALK = 8;
 export const JUDGMENT_CLAUSES = 3;
 
+/** Tiles lost to a card, their own price or `by`'s doing: the one they end on has no effect. */
+export function stepBack(draft: Draft, playerId: PlayerId, tiles: number, by: PlayerId = playerId): void {
+  const player = playerIn(draft, playerId);
+  const path = pushPath(draft.state.board, player.position, tiles, player.realmEntry);
+  if (path.length === 0) return;
+  draft.events.push({ type: "playerPushed", playerId, by, path });
+  updatePlayer(draft, playerId, () => ({ position: path.at(-1) ?? player.position }));
+}
+
 /** Self-Flagellation Ink: two tiles back, +2 Ink and +1 on the Poisoned Contract. */
 export function selfFlagellation(draft: Draft, playerId: PlayerId): void {
-  const player = playerIn(draft, playerId);
-  const path = pushPath(draft.state.board, player.position, FLAGELLATION_BACK, player.realmEntry);
-  if (path.length > 0) {
-    draft.events.push({ type: "playerPushed", playerId, by: playerId, path });
-    updatePlayer(draft, playerId, () => ({ position: path.at(-1) ?? player.position }));
-  }
+  stepBack(draft, playerId, FLAGELLATION_BACK);
   addInk(draft, [playerId], FLAGELLATION_INK);
   const { becameReady } = chargeInDraft(draft, playerId, FLAGELLATION_CHARGE);
   if (becameReady) announceReady(draft, playerId);
@@ -57,9 +62,11 @@ export function selfFlagellation(draft: Draft, playerId: PlayerId): void {
 export function tamperedClause(
   draft: Draft,
   playerId: PlayerId,
-  targetId: PlayerId,
+  aimedId: PlayerId,
   clauses: readonly Clause[] | undefined,
 ): void {
+  const targetId = answerLove(draft, playerId, aimedId, { cardId: "tamperedClause" });
+  if (targetId === null) return;
   const target = playerIn(draft, targetId);
   const current = target.prophecy;
   if (current) {
@@ -142,5 +149,6 @@ export function finalGrimoire(draft: Draft, playerId: PlayerId, clauses: readonl
   const leader = [...draft.players.filter((player) => player.id !== playerId)].sort(
     (a, b) => progress(b) - progress(a),
   )[0];
-  if (leader) prophesy(draft, playerId, leader.id, picked);
+  const struck = leader ? answerLove(draft, playerId, leader.id, { cardId: "livingGrimoire" }) : null;
+  if (struck !== null) prophesy(draft, playerId, struck, picked);
 }

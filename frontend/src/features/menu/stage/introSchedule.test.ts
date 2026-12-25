@@ -28,6 +28,7 @@ describe("the menu intro's schedule", () => {
       {
         introSpeed: 2,
         introVoice: { src: "v", seconds: 1 },
+        introKiss: { seconds: 2 },
         introSword: { plantSeconds: 3, trembleSeconds: 3.5, riseSeconds: 3.8, catchSeconds: 4 },
       },
       5,
@@ -35,6 +36,7 @@ describe("the menu intro's schedule", () => {
     );
     expect(beats.filter(({ cue }) => cue !== "introEnd" && cue !== "showcase")).toEqual([
       { at: 500, cue: "voice" },
+      { at: 1000, cue: "kiss" },
       { at: 1500, cue: "swordPlant" },
       { at: 2000, cue: "swordCatch" },
     ]);

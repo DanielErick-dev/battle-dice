@@ -11,6 +11,7 @@ import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { gainEnergy, loseEnergy } from "../../core/energy";
 import { GameRuleError } from "../../core/errors";
 import { aimWard } from "../../core/playerStatus";
+import { answerLove } from "../enchantress/charm";
 import { VERDICT_MULTIPLIER, judgeAim } from "../themis/verdict";
 import type { Board } from "../../board/types";
 import type { CardInstance, Player, PlayerId } from "../../core/state";
@@ -33,7 +34,10 @@ export function hasStake(player: Player): boolean {
   return looseCards(player.hand).length > 0 && player.energy >= CARD_GAMBLE_ENERGY;
 }
 
-/** Cards always move at random; a win against someone out of reach is blocked, but a loss still costs a card. */
+/**
+ * Cards always move at random; a win against someone out of reach is blocked, but a loss still costs a card. Bet
+ * against, the Enchantress answers before the die: refused, only the charge is spent.
+ */
 export function playCardGamble(
   draft: Draft,
   playerId: PlayerId,
@@ -49,16 +53,24 @@ export function playCardGamble(
     throw new GameRuleError("INVALID_TARGET");
   }
 
-  const value = rollDie();
+  // With one opponent there's nobody else the bet could be against, picked or not.
+  const aimedId = targetId ?? (power !== "fortune" && reachable.length === 1 ? reachable[0]?.id : undefined);
+  const inSight = opponentsInSpace(board, draft.players, playerId).some((opponent) => opponent.id === aimedId);
+  const betOn =
+    aimedId !== undefined && inSight ? answerLove(draft, playerId, aimedId, { ability: "cardGamble" }) : aimedId;
+  if (betOn === null) return;
+
+  const { value, rigged } = throwLuckyDie(draft, playerId, rollDie);
+  const flipped = rigged === undefined ? {} : { rigged };
   if (power === "fortune") {
-    draft.events.push({ type: "gambleRolled", playerId, value, won: true, fortune: true });
+    draft.events.push({ type: "gambleRolled", playerId, value, won: true, fortune: true, ...flipped });
     for (let draw = 0; draw < value; draw++) drawCard(draft, playerId);
     return;
   }
   const won = value > CARD_GAMBLE_LOSES_UP_TO;
   const jackpot = value >= CARD_GAMBLE_JACKPOT;
   const prize = jackpot ? CARD_GAMBLE_JACKPOT_ENERGY : CARD_GAMBLE_ENERGY;
-  draft.events.push({ type: "gambleRolled", playerId, value, won });
+  draft.events.push({ type: "gambleRolled", playerId, value, won, ...flipped });
 
   if (draft.players.length === 1) {
     if (won) moveEnergy(draft, playerId, null, playerId, prize);
@@ -70,7 +82,7 @@ export function playCardGamble(
   }
 
   // Bet against someone out of reach: nobody on the other side to win from, and a loss still costs a card.
-  const chosen = targets.find((opponent) => opponent.id === targetId);
+  const chosen = targets.find((opponent) => opponent.id === betOn);
   const shielded = chosen && !reachable.some((opponent) => opponent.id === chosen.id) ? chosen : undefined;
   if (shielded || reachable.length === 0) {
     if (!won) {
@@ -88,8 +100,10 @@ export function playCardGamble(
   if (won) {
     const holding = reachable.filter((opponent) => opponent.hand.length > 0);
     const withEpics = holding.filter((opponent) => opponent.hand.some(isEpic));
-    const victim =
+    const drawn =
       chosen ?? pick(draft, jackpot && withEpics.length > 0 ? withEpics : holding) ?? pick(draft, reachable);
+    const answered = chosen || !drawn ? drawn?.id : answerLove(draft, playerId, drawn.id, { ability: "cardGamble" });
+    const victim = answered ? playerIn(draft, answered) : undefined;
     const judgeId = victim && judgeAim(draft, playerId, victim.id, { ability: "cardGamble" });
     if (judgeId) {
       moveEnergy(draft, playerId, playerId, judgeId);
@@ -107,8 +121,20 @@ export function playCardGamble(
   }
 }
 
+/** The die of fortune; under a Marked Card a losing roll comes up a jackpot (`rigged` is what it had shown). */
+export function throwLuckyDie(
+  draft: Draft,
+  playerId: PlayerId,
+  rollDie: DiceRoller,
+): { value: number; rigged?: number } {
+  const rolled = rollDie();
+  if (!playerIn(draft, playerId).luckRigged) return { value: rolled };
+  updatePlayer(draft, playerId, () => ({ luckRigged: false }));
+  return rolled > CARD_GAMBLE_LOSES_UP_TO ? { value: rolled } : { value: CARD_GAMBLE_JACKPOT, rigged: rolled };
+}
+
 /** From nobody (won alone) or to nobody (a loss with no one to collect it); a loser hands over what they have. */
-function moveEnergy(
+export function moveEnergy(
   draft: Draft,
   playerId: PlayerId,
   from: PlayerId | null,
@@ -130,19 +156,29 @@ function moveCards(draft: Draft, from: PlayerId, to: PlayerId, count: number, ep
   handOverCards(draft, from, to, pickCards(draft, from, count, epicsFirst));
 }
 
-/** The gambler's own win: another character's card would be dead in their hand, so it's forged instead. */
 function stealCards(draft: Draft, from: PlayerId, to: PlayerId, count: number, epicsFirst: boolean): void {
+  seizeCards(draft, to, [{ from, cards: pickCards(draft, from, count, epicsFirst) }]);
+}
+
+/** The gambler's own win: another character's card would be dead in their hand, so it's forged instead. */
+export function seizeCards(
+  draft: Draft,
+  to: PlayerId,
+  takes: readonly { from: PlayerId; cards: readonly CardInstance[] }[],
+): void {
   const { ability } = playerIn(draft, to);
-  const picked = pickCards(draft, from, count, epicsFirst);
-  const foreign = picked.filter((card) => isForeign(card, ability));
   // Every discard before any card arrives: the screen drops an open discard prompt when a card is thrown away.
-  const forgeries = foreign.map((card) => forgeCard(draft, from, to, card));
-  handOverCards(
-    draft,
-    from,
-    to,
-    picked.filter((card) => !foreign.includes(card)),
+  const forgeries = takes.flatMap(({ from, cards }) =>
+    cards.filter((card) => isForeign(card, ability)).map((card) => forgeCard(draft, from, to, card)),
   );
+  for (const { from, cards } of takes) {
+    handOverCards(
+      draft,
+      from,
+      to,
+      cards.filter((card) => !isForeign(card, ability)),
+    );
+  }
   for (const forgery of forgeries) giveCard(draft, to, forgery);
 }
 
@@ -167,7 +203,7 @@ function forgeCard(draft: Draft, from: PlayerId, to: PlayerId, original: CardIns
 }
 
 /** Fewer if the hand is smaller; `epicsFirst` takes epics while there are any. */
-function pickCards(draft: Draft, from: PlayerId, count: number, epicsFirst: boolean): CardInstance[] {
+export function pickCards(draft: Draft, from: PlayerId, count: number, epicsFirst: boolean): CardInstance[] {
   const hand = looseCards(playerIn(draft, from).hand);
   const piles = epicsFirst ? [hand.filter(isEpic), hand.filter((card) => !isEpic(card))] : [[...hand]];
   const cards: CardInstance[] = [];

@@ -67,6 +67,21 @@ const CASES: Readonly<Record<GameEvent["type"], readonly Fields[]>> = {
     { cards: [card, card], from: "p2" },
     { cards: [], from: "p2" },
   ],
+  luckRigged: [{}],
+  bluffPlanted: [{ targetId: "p2" }],
+  bluffCalled: [
+    { by: "p2", cardId: "windStep", penalty: "card", lost: 0 },
+    { by: "p2", cardId: "windStep", penalty: "energy", lost: 2 },
+    { by: "p2", cardId: "windStep", penalty: "tiles", lost: 0 },
+  ],
+  rouletteSpun: [
+    { colour: "red", won: true },
+    { colour: "black", won: false },
+  ],
+  coinTossed: [
+    { heads: true, gained: 3 },
+    { heads: false, gained: 0 },
+  ],
   gambleEnergy: [
     { from: "p2", to: "p1", lost: 2, gained: 1 },
     { from: "p1", to: null, lost: 2, gained: 0 },

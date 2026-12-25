@@ -57,10 +57,11 @@ export function throwOnPile(pile: readonly CardInstance[], cards: readonly CardI
   return [...pile, ...cards.filter((card) => !card.risen && !card.scroll).map((card) => cleanCopy(card))];
 }
 
-/** A card back on the pile loses what a hand put on it: the poison and a prophecy's stars. */
+/** A card back on the pile loses what a hand put on it: the poison, a prophecy's stars and a bluff. */
 function cleanCopy(card: CardInstance): CardInstance {
   const copy = { ...card };
   delete copy.poisoned;
   delete copy.surcharge;
+  delete copy.bluffedBy;
   return copy;
 }

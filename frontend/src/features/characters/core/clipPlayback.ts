@@ -39,6 +39,7 @@ export const CLIP_PLAYBACK: Readonly<Record<CharacterClip, ClipPlayback>> = {
   limp: { speed: 1, once: false },
   dance: { speed: 1, once: true },
   kiss: { speed: 1, once: true },
+  refuse: { speed: 1, once: true },
   victory: { speed: 1, once: false },
 };
 

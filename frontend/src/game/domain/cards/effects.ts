@@ -1,5 +1,6 @@
 import { breakCharm } from "../characters/enchantress/charm";
 import type { DanceStep } from "../characters/enchantress/types";
+import type { RouletteColour } from "../characters/jester/types";
 import { sapMovement } from "../characters/alva/systems";
 import { MAX_ENERGY } from "../core/energy";
 import { announceReady, chargeInDraft, fillAbility } from "../abilities/charge";
@@ -54,6 +55,8 @@ export interface CardEffectContext {
   blessings?: readonly TimedBlessing[];
   /** The Grand Ball's steps. */
   dance?: readonly DanceStep[];
+  /** The Roulette's pick. */
+  colour?: RouletteColour | null;
 }
 
 /** What the card does once paid for and past every ward; exclusive cards go on to playExclusive. */
@@ -61,7 +64,18 @@ export function applyCardEffect(
   draft: Draft,
   playerId: PlayerId,
   card: CardInstance,
-  { targetId, value, portal, rollDie, doubled = false, element = null, clauses, blessings, dance }: CardEffectContext,
+  {
+    targetId,
+    value,
+    portal,
+    rollDie,
+    doubled = false,
+    element = null,
+    clauses,
+    blessings,
+    dance,
+    colour,
+  }: CardEffectContext,
 ): void {
   // Turned by Themis's verdict, the attack comes back twice as hard.
   const times = doubled ? VERDICT_MULTIPLIER : 1;
@@ -224,6 +238,6 @@ export function applyCardEffect(
       }));
       break;
     default:
-      playExclusive(draft, playerId, card, targetId, rollDie, { element, clauses, blessings, dance });
+      playExclusive(draft, playerId, card, targetId, rollDie, { element, clauses, blessings, dance, colour, doubled });
   }
 }

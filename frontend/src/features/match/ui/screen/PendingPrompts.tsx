@@ -1,5 +1,6 @@
 import { BLESSING_TURNS } from "@/game/domain/board/blessings";
 import { DIVINE_CARDS } from "@/game/domain/cards/catalog";
+import { looseCards } from "@/game/domain/cards/hand";
 import { raidPiles } from "@/game/domain/characters/alchemist/condenser";
 import type { MatchStore } from "../../model/matchStore";
 import type { MatchView, ViewerControls } from "../../model/matchView";
@@ -39,6 +40,18 @@ export function PendingPrompts({ store, view, controls, nameOf }: PendingPrompts
             const relic = DIVINE_CARDS.find((candidate) => candidate === cardId);
             if (relic) store.chooseGrace({ cardId: relic });
           }}
+        />
+      )}
+      {view.pendingBluff && controls.answers.bluff && !view.isAnimating && (
+        <CardChoicePicker
+          title="Era blefe!"
+          subtitle={`${nameOf(view.pendingBluff.playerId)}: escolha a carta que vai para ${nameOf(view.pendingBluff.by)}.`}
+          accent="rose"
+          cards={looseCards(view.players.find((player) => player.id === view.pendingBluff?.playerId)?.hand ?? [])}
+          max={1}
+          required
+          confirmLabel="Entregar"
+          onPick={([cardUid]) => cardUid && store.payBluff(cardUid)}
         />
       )}
       {view.pendingRaid && controls.answers.raid && !view.isAnimating && (

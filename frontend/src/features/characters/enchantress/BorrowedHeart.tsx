@@ -35,7 +35,7 @@ export function BorrowedHeart({ borrowing, figures }: { borrowing: Borrowing | n
     useMemo(
       () =>
         new MeshBasicMaterial({
-          color: new Color("#fda4af").multiplyScalar(2.2),
+          color: new Color("#e11d48").multiplyScalar(2.2),
           transparent: true,
           depthWrite: false,
           blending: AdditiveBlending,

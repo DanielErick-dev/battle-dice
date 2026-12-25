@@ -2,40 +2,31 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import {
-  AdditiveBlending,
-  Color,
-  DoubleSide,
-  MeshBasicMaterial,
-  Object3D as Dummy,
-  Vector3,
-  type InstancedMesh,
-} from "three";
+import { DoubleSide, MeshStandardMaterial, Object3D as Dummy, Vector3, type InstancedMesh } from "three";
 import { useDisposable } from "../shared/disposal";
-import { heartGeometry, heartOf, type FigureAnchors } from "./anchors";
+import { petalGeometry } from "../shared/petal";
+import { heartOf, type FigureAnchors } from "./anchors";
 
-/** Hearts per charmed one at a time, and how many charmed are drawn. */
+/** Petals per charmed one at a time, and how many charmed are drawn. */
 const DRIFTERS = 3;
 const MAX_CHARMED = 8;
 const RISE = 1.4;
 
-/** Small hearts drifting up off each charmed one's chest now and then, all of them drawn together. */
+/** Dark petals drifting up off each charmed one's chest now and then, all of them drawn together. */
 export function CharmedHearts({ charmed, figures }: { charmed: readonly string[]; figures: FigureAnchors }) {
   const mesh = useRef<InstancedMesh>(null);
   const dummy = useMemo(() => new Dummy(), []);
   const chest = useMemo(() => new Vector3(), []);
-  const geometry = useDisposable(useMemo(() => heartGeometry(), []));
+  const geometry = useDisposable(useMemo(() => petalGeometry(), []));
   const material = useDisposable(
     useMemo(
       () =>
-        new MeshBasicMaterial({
-          color: new Color("#fb7185").multiplyScalar(2),
+        new MeshStandardMaterial({
+          color: "#7f0d26",
+          emissive: "#9f1239",
+          emissiveIntensity: 0.45,
+          roughness: 0.55,
           side: DoubleSide,
-          transparent: true,
-          opacity: 0.85,
-          depthWrite: false,
-          blending: AdditiveBlending,
-          toneMapped: false,
         }),
       [],
     ),
@@ -57,7 +48,7 @@ export function CharmedHearts({ charmed, figures }: { charmed: readonly string[]
           chest.y + t * RISE,
           chest.z + Math.cos(time * 1.3 + slot) * 0.25,
         );
-        dummy.quaternion.copy(camera.quaternion);
+        dummy.rotation.set(time * 1.2 + slot, slot * 2.4, time * 0.8 + slot);
         dummy.scale.setScalar(0.11 * Math.sin(Math.PI * t));
         dummy.updateMatrix();
         instances.setMatrixAt(slot, dummy.matrix);

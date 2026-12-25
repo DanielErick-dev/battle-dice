@@ -1,4 +1,6 @@
-# codex: a tela Personagens
+# codex: as telas Personagens e Cartas
+
+## Personagens
 
 Rota `/personagens`, aberta pelo botão **Personagens** do menu principal.
 
@@ -10,3 +12,10 @@ Rota `/personagens`, aberta pelo botão **Personagens** do menu principal.
 - O texto de estilo e as dicas ficam em `features/characters/guide.ts` (um por personagem; o tipo obriga a ter todos).
 
 `codex` importa `menu` (o palco) e `match` (as cartas); ninguém importa `codex`.
+
+## Cartas
+
+Rota `/cartas`, pelo botão **Cartas** do menu.
+
+- `CardsScreen.tsx`: todas as cartas, separadas por baralho (comum, relíquias do Céu, cada personagem), com busca e filtro por raridade e baralho. Clicar numa carta abre ela grande, com a forma fundida ao lado; as setas passam para a próxima.
+- `cardCollection.ts`: monta os grupos a partir do `CARD_CATALOG` e filtra. Carta nova no catálogo aparece sozinha.

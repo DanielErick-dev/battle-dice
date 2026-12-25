@@ -15,6 +15,7 @@ import { PourStream } from "@/features/characters/alchemist/PourStream";
 import { SmokeCloud } from "@/features/characters/alchemist/SmokeCloud";
 import { ChairIntro } from "@/features/characters/akane/ChairIntro";
 import { PlantedHoe } from "@/features/characters/vinicius/HeldHoe";
+import { SCREEN_KISS_LANDS } from "@/features/characters/enchantress/kissToScreen";
 import { DESCENT_SECONDS, HeavenDescent, descentHeight } from "@/features/characters/seraphiel/HeavenDescent";
 import { ConvergenceAura } from "@/features/characters/tenzai/ElementalVfx";
 import { levitationLift, stepLevitation } from "@/features/characters/witch/levitation";
@@ -122,6 +123,8 @@ export function Presentation({
   const swordAway = useRef(false);
   /** A hand prop is out through the intro and the showcase, not the plain idle. */
   const propOut = useRef(false);
+  /** When she blew her kiss at the screen (performance.now() in seconds), null until then. */
+  const kissedAt = useRef<number | null>(null);
   const timers = useRef<number[]>([]);
   const introLine = useRef<SamplePlayback | null>(null);
   useEffect(() => {
@@ -142,6 +145,7 @@ export function Presentation({
       inIntro.current = introMs > 0;
       propOut.current = introMs > 0;
       swordAway.current = false;
+      kissedAt.current = null;
       const actions: Record<IntroCue, () => void> = {
         introEnd: () => {
           inIntro.current = false;
@@ -156,6 +160,10 @@ export function Presentation({
         frostImpact: sounds.groundBreak,
         voice: () => {
           if (introVoice) introLine.current = sounds.voice(introVoice.src);
+        },
+        kiss: () => {
+          kissedAt.current = performance.now() / 1000;
+          sounds.blownKiss(SCREEN_KISS_LANDS);
         },
         swordPlant: () => {
           swordAway.current = true;
@@ -231,6 +239,7 @@ export function Presentation({
                   propOut={propOut}
                   tilt={tilt}
                   mouth={mouth}
+                  kissedAt={kissedAt}
                 />
               )}
             </CharacterModel>

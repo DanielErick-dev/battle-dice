@@ -46,6 +46,23 @@ Item do MVP: cada personagem soma **5 cartas próprias** ao baralho, no estilo d
 | **Combustível Puro** | Rara · 3 | Nas próximas **2** rolagens dele, 2 dados somados sempre que algum oponente estiver pegando fogo. | Só sem outra carta de lançamento. |
 | **Supernova Escarlate** (Triunfo) | Épica · 5 + queimar 1 carta | Absorve todo o fogo escarlate e o fogo de quem queima: anda **2** casas por casa em chamas e por oponente queimando. | Sem teto. Sem fogo nenhum, não dá para jogar. |
 
+### Coringa Carmesim (Aposta): kit fechado pelo Daniel · implementadas 24/12
+Regras em `characters/jester/cards.ts`.
+
+| Carta | Raridade · custo | Efeito |
+|---|---|---|
+| Cara ou Coroa | Incomum · 0 | Moeda (50/50). Cara: +3 de energia (máx. 10) e não gasta a carta do turno. Coroa: recua 3 casas. |
+| Carta Marcada | Rara · 4 | Fica guardada até o próximo **dado da sorte** (Aposta do Coringa ou All-in; nunca o dado de movimento): se cair 1 ou 2, vira 6 (Jackpot). Dá para usar no mesmo turno da Aposta ou guardar para o All-in do seguinte. |
+| Blefe | Rara · 2 | Escolha 1 oponente: uma carta aleatória da mão dele ganha uma marca oculta (ele não vê, e o registro não avisa). Ao tentar jogá-la, ela falha, a energia se perde e vem a punição, na ordem: (1) com carta na mão, entrega 1 à escolha dele (bot: a de menor raridade; vale Falsificação); (2) sem cartas e com energia, perde até 3; (3) sem nada, recua 3 casas. |
+| Roleta | Rara · 2 | Escolha Vermelho (casas pares) ou Preto (ímpares), 50/50. Acertou: todo oponente em casa daquela paridade recua 5, e o Coringa ganha +2 de energia por oponente que recuou de fato (máx. 10). Errou: o Coringa recua 3. |
+| All-in | Épica · 5 + queimar 1 carta (triunfo) | Dado da sorte contra todos. 1–2: perde 1 carta aleatória para cada oponente, até zerar a mão. 3–5: rouba 1 carta aleatória de cada. 6: rouba as 2 melhores de cada (maior raridade primeiro) e enche a energia (10). Vale Falsificação, proteções e o reflexo da Têmis. |
+
+Detalhes decididos na implementação:
+- **Carta Marcada:** é gasta no próximo dado da sorte mesmo que ele já caia bem. Vale também no Lance da Sorte. Não dá para guardar duas.
+- **Blefe:** é jogado virado para baixo (os outros não veem a carta nem o alvo). A marca acompanha a carta se ela trocar de mão, não faz nada com o próprio Coringa e some no descarte ou na fusão.
+- **Roleta e All-in:** só alcançam oponentes no mesmo lugar que o Coringa e sem proteção.
+- **All-in:** precisa de mais 2 cartas na mão além dela, uma para queimar e uma para apostar (Daniel, 24/12: sem isso a derrota não custava nada). Passa pela Têmis uma vez só; julgado, ela leva em dobro. Na derrota, os oponentes recebem em ordem aleatória até a mão do Coringa acabar.
+
 ## Propostas (aguardando aprovação)
 
 Ideias para discutir e cortar. Os números são ponto de partida.
@@ -79,14 +96,6 @@ As 5 cartas estão em `docs/regras.md` §4 e em `characters/alchemist/cards.ts`:
 | Flecha Certeira | Incomum · 2 | Mira: empurra 5 casas, ou 8 se o oponente estiver 10+ casas à frente. |
 | Olho de Águia | Rara · 2 | Lançamento: role 3 dados e fique com o maior. |
 | Flecha Envenenada | Épica · 3 | Mira: o oponente perde 3 de energia. |
-
-### Coringa Carmesim (Aposta)
-| Carta | Raridade · custo | Efeito |
-|---|---|---|
-| Carta Marcada | Comum · 1 | Olhe as 3 primeiras do baralho e fique com 1. |
-| Cara ou Coroa | Incomum · 2 | Role um dado: 4+ compre 2 cartas; 1 a 3 descarte 1. |
-| Roleta | Rara · 2 | Mira: troque uma carta aleatória sua por uma aleatória do oponente. |
-| All-in | Épica · 3 | Role um dado: 4+ a sua energia dobra (máx. 10); 1 a 3 ela zera. |
 
 ### Necromante (Ressurreição)
 | Carta | Raridade · custo | Efeito |

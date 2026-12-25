@@ -4,6 +4,7 @@ import { SCROLL_BREAK_ENERGY } from "@/game/domain/characters/scribe/contract";
 import { DICE_SIDES } from "@/game/domain/core/dice";
 import type { CardInstance, Element, Player } from "@/game/domain/types";
 import { cn } from "@/lib/utils";
+import type { RouletteBet } from "./rouletteBets";
 import { ELEMENT_NAME } from "../hud/effectCopy/tenzai";
 
 interface CardActionProps {
@@ -12,6 +13,8 @@ interface CardActionProps {
   opponents: readonly Player[];
   /** The Elemental Exchange: what it may turn into. */
   elements: readonly Element[];
+  /** The Roulette's two colours. */
+  bets: readonly RouletteBet[];
   onPlay: (choice: CardChoice) => void;
   /** A Sealed Scroll: tears it up; null when it isn't the player's moment. */
   onBreakScroll: (() => void) | null;
@@ -25,6 +28,7 @@ export function CardAction({
   reason,
   opponents,
   elements,
+  bets,
   onPlay,
   onBreakScroll,
   energy,
@@ -66,6 +70,23 @@ export function CardAction({
           {elements.map((element) => (
             <button key={element} type="button" onClick={() => onPlay({ element })} className={button}>
               {ELEMENT_NAME[element]} dobrado
+            </button>
+          ))}
+        </>
+      ) : bets.length > 0 ? (
+        <>
+          <p className="text-[11px] font-bold tracking-wider text-zinc-300 uppercase">Aposte numa cor</p>
+          {bets.map(({ colour, label, hits, tone }) => (
+            <button
+              key={colour}
+              type="button"
+              onClick={() => onPlay({ colour })}
+              className={cn(button, "ring-1 ring-amber-300/60", tone)}
+            >
+              {label}
+              <span className="mt-0.5 block text-[10px] font-semibold tracking-normal text-zinc-200 normal-case">
+                {hits}
+              </span>
             </button>
           ))}
         </>

@@ -1,3 +1,14 @@
+import {
+  ALL_IN_JACKPOT_STOLEN,
+  ALL_IN_STOLEN,
+  BLUFF_BACK,
+  BLUFF_ENERGY,
+  COIN_BACK,
+  COIN_ENERGY,
+  ROULETTE_BACK,
+  ROULETTE_ENERGY,
+  ROULETTE_PUSH,
+} from "@/game/domain/characters/jester/cards";
 import { BORROWED_ENERGY, KISS_ROUNDS } from "@/game/domain/characters/enchantress/cards";
 import { GRAND_BALL_REACH, GRAND_BALL_ROUNDS } from "@/game/domain/characters/enchantress/ball";
 import {
@@ -213,6 +224,27 @@ export const EXCLUSIVE_CARD_TEXT_B = {
     name: "Escudo de Amor",
     description:
       "Secreta: os rivais só veem que você jogou uma carta. O próximo ataque mirado em você acerta um encantado no seu lugar.",
+  },
+  coinToss: {
+    name: "Cara ou Coroa",
+    description: `Jogue uma moeda. Cara: ganhe +${COIN_ENERGY} de energia e jogue outra carta neste turno. Coroa: recue ${COIN_BACK} casas.`,
+  },
+  markedCard: {
+    name: "Carta Marcada",
+    description:
+      "Guarda um truque para o seu próximo dado da sorte (Aposta do Coringa ou All-in): se cair 1 ou 2, vira 6.",
+  },
+  bluff: {
+    name: "Blefe",
+    description: `Marca em segredo 1 carta da mão de um oponente. Ao ser jogada, ela falha e ele te entrega 1 carta à escolha dele. Sem cartas, perde até ${BLUFF_ENERGY} de energia; sem energia, recua ${BLUFF_BACK} casas.`,
+  },
+  roulette: {
+    name: "Roleta",
+    description: `Aposte no vermelho (casas pares) ou no preto (ímpares). Acertou: os oponentes nessas casas recuam ${ROULETTE_PUSH} e você ganha +${ROULETTE_ENERGY} de energia por cada um. Errou: você recua ${ROULETTE_BACK}.`,
+  },
+  allIn: {
+    name: "All-in",
+    description: `Queime 1 carta, com pelo menos mais 1 sobrando na mão, e jogue o dado da sorte contra todos. 1–2: perde 1 carta para cada oponente. 3–5: rouba ${ALL_IN_STOLEN} de cada. 6: rouba as ${ALL_IN_JACKPOT_STOLEN} melhores de cada e enche a energia.`,
   },
   grandBall: {
     name: "Grande Baile",

@@ -115,6 +115,11 @@ class CardId(StrEnum):
     borrowed_heart = 'borrowedHeart'
     love_shield = 'loveShield'
     grand_ball = 'grandBall'
+    coin_toss = 'coinToss'
+    marked_card = 'markedCard'
+    bluff = 'bluff'
+    roulette = 'roulette'
+    all_in = 'allIn'
 
 
 class Clause(StrEnum):
@@ -202,6 +207,7 @@ class GameErrorCode(StrEnum):
     energy_full = 'ENERGY_FULL'
     ability_already_ready = 'ABILITY_ALREADY_READY'
     empty_discard = 'EMPTY_DISCARD'
+    no_stake = 'NO_STAKE'
     hand_full = 'HAND_FULL'
     no_cards_left = 'NO_CARDS_LEFT'
     too_many_cards = 'TOO_MANY_CARDS'
@@ -261,6 +267,11 @@ class GameErrorCode(StrEnum):
     no_charmed_energy = 'NO_CHARMED_ENERGY'
     love_shield_up = 'LOVE_SHIELD_UP'
     invalid_dance = 'INVALID_DANCE'
+    luck_already_rigged = 'LUCK_ALREADY_RIGGED'
+    invalid_colour = 'INVALID_COLOUR'
+    no_one_here = 'NO_ONE_HERE'
+    bluff_pending = 'BLUFF_PENDING'
+    no_bluff_pending = 'NO_BLUFF_PENDING'
 
 
 class HostErrorCode(StrEnum):
@@ -328,6 +339,11 @@ class ResyncMessage(BaseModel):
             description='The last seq this controller applied; the host replays what follows or sends a fresh snapshot.',
         ),
     ]
+
+
+class RouletteColour(StrEnum):
+    red = 'red'
+    black = 'black'
 
 
 class SeatPresence(BaseModel):
@@ -473,6 +489,7 @@ class GameCommandPlayCard(BaseModel):
     dance: Annotated[
         list[DanceStep] | None, Field(description="The Grand Ball: each charmed opponent's steps.")
     ] = None
+    colour: RouletteColour | None = None
 
 
 class GameCommandDiscardCard(BaseModel):
@@ -634,6 +651,16 @@ class GameCommandPurgeCorrupted(BaseModel):
     card_uid: Annotated[str, Field(alias='cardUid')]
 
 
+class GameCommandPayBluff(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+        populate_by_name=True,
+    )
+    type: Literal['payBluff']
+    player_id: Annotated[str, Field(alias='playerId')]
+    card_uid: Annotated[str, Field(alias='cardUid')]
+
+
 class GameCommandAnswerWard(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -747,6 +774,7 @@ class CommandMessage(BaseModel):
         | GameCommandPlaceVoid
         | GameCommandRaidGraveyard
         | GameCommandPurgeCorrupted
+        | GameCommandPayBluff
         | GameCommandAnswerWard
         | GameCommandChooseGrace
         | GameCommandRestart

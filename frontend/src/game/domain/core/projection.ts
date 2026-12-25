@@ -53,7 +53,7 @@ function projectPlayer(state: GameState, player: Player, viewerId: ViewerId): Pl
     ...player,
     // Unidade Alva's spyware streams the hand it sits in.
     // Nobody, not even its holder, knows which Sealed Scroll is the true one.
-    hand: (own || spiesOn(viewer, player) ? player.hand : hideCards(player.hand)).map(veilScroll),
+    hand: (own || spiesOn(viewer, player) ? player.hand : hideCards(player.hand)).map(veilCard),
     // Not even the owner knows the order of their own deck.
     deck: hideCards(player.deck),
     abilityCharge: !own && player.ability === "silentVerdict" ? 0 : player.abilityCharge,
@@ -71,16 +71,37 @@ function projectPlayer(state: GameState, player: Player, viewerId: ViewerId): Pl
 function projectPendingDiscard(pending: PendingDiscard, viewerId: ViewerId): PendingDiscard {
   return {
     ...pending,
-    drawn: pending.playerId === viewerId ? pending.drawn : hiddenCard(0),
+    drawn: pending.playerId === viewerId ? veilCard(pending.drawn) : hiddenCard(0),
     queued: pending.queued.map((entry, index) =>
-      entry.playerId === viewerId ? entry : { ...entry, card: hiddenCard(index + 1) },
+      entry.playerId === viewerId ? dropBluffs(entry) : { ...entry, card: hiddenCard(index + 1) },
     ),
   };
 }
 
 /** A scroll's truth is the Scribe's secret even from the hand holding it: both are shown as genuine. */
-function veilScroll(card: CardInstance): CardInstance {
-  return card.scroll ? { ...card, scroll: { owner: card.scroll.owner, genuine: true } } : card;
+function veilCard(card: CardInstance): CardInstance {
+  const seen = dropBluffs(card);
+  return seen.scroll ? { ...seen, scroll: { owner: seen.scroll.owner, genuine: true } } : seen;
+}
+
+/** Nobody is told which cards the Jester bluffed, least of all whoever holds them; untouched when there are none. */
+function dropBluffs<T>(value: T): T {
+  return carriesBluff(value) ? withoutBluffs(value) : value;
+}
+
+function withoutBluffs<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(withoutBluffs) as T;
+  if (typeof value !== "object" || value === null) return value;
+  const copy: Record<string, unknown> = {};
+  for (const [key, held] of Object.entries(value)) if (key !== "bluffedBy") copy[key] = withoutBluffs(held);
+  return copy as T;
+}
+
+function carriesBluff(value: unknown): boolean {
+  if (typeof value !== "object" || value === null) return false;
+  if ("bluffedBy" in value) return true;
+  for (const key in value) if (carriesBluff((value as Record<string, unknown>)[key])) return true;
+  return false;
 }
 
 function hideSeal(item: VoidItem): VoidItem {
@@ -108,7 +129,9 @@ export function projectEvents(events: readonly GameEvent[], viewerId: ViewerId, 
   const unseen = new Set(
     (state?.players ?? []).filter((player) => player.id !== viewerId && isUnseen(player)).map((player) => player.id),
   );
-  return events.filter((event) => !placesHidden(event, unseen)).flatMap((event) => projectEvent(event, viewerId));
+  return events
+    .filter((event) => !placesHidden(event, unseen))
+    .flatMap((event) => projectEvent(dropBluffs(event), viewerId));
 }
 
 function projectEvent(event: GameEvent, viewerId: ViewerId): GameEvent[] {
@@ -118,24 +141,25 @@ function projectEvent(event: GameEvent, viewerId: ViewerId): GameEvent[] {
       return [event.playerId === viewerId ? event : { ...event, card: hiddenCard(0) }];
     case "cardDiscarded":
       // The discarded card lands face up on the pile; the hand left behind doesn't, and its scrolls stay veiled.
-      return [{ ...event, hand: event.playerId === viewerId ? event.hand.map(veilScroll) : hideCards(event.hand) }];
+      return [{ ...event, hand: event.playerId === viewerId ? event.hand.map(veilCard) : hideCards(event.hand) }];
     case "cardsStolen":
       return [
         viewerId === event.playerId || viewerId === event.from
-          ? { ...event, cards: event.cards.map(veilScroll), discarded: event.discarded.map(veilScroll) }
+          ? { ...event, cards: event.cards.map(veilCard), discarded: event.discarded.map(veilCard) }
           : { ...event, cards: hideCards(event.cards), discarded: hideCards(event.discarded) },
       ];
     case "cardPlayed":
-      // A secret card (the Love Shield) shows only as a card played face down.
+      // A secret card (the Love Shield, the Bluff) shows only as a card played face down.
       return [
         CARD_CATALOG[event.card.cardId].secret && event.playerId !== viewerId
-          ? { ...event, card: hiddenCard(0) }
+          ? { ...event, card: hiddenCard(0), targetId: null }
           : event,
       ];
     case "breezeArmed":
     case "breezeFaded":
     case "spectersSummoned":
     case "loveShieldSet":
+    case "bluffPlanted":
       return event.playerId === viewerId ? [event] : [];
     case "prophecyJudged":
       return [

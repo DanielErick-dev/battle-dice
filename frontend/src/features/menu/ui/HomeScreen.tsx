@@ -13,10 +13,7 @@ import { MenuBackdrop } from "./MenuShell";
 import { loadSavedMatch, matchHref } from "@/features/shared/savedMatch";
 
 /** Shown so the menu hints at where the game is going. */
-const COMING_SOON: readonly { label: string; icon: LucideIcon }[] = [
-  { label: "Cartas", icon: Layers },
-  { label: "Loja", icon: ShoppingBag },
-];
+const COMING_SOON: readonly { label: string; icon: LucideIcon }[] = [{ label: "Loja", icon: ShoppingBag }];
 
 const SECONDARY_LINK =
   "flex h-12 items-center justify-center gap-3 rounded-2xl bg-white/5 text-sm font-bold tracking-wider text-zinc-200 uppercase ring-1 ring-white/10 transition hover:bg-white/10 hover:text-white";
@@ -80,8 +77,12 @@ export function HomeScreen() {
               <Users className="size-4" />
               Personagens
             </Link>
+            <Link href="/cartas" className={SECONDARY_LINK}>
+              <Layers className="size-4" />
+              Cartas
+            </Link>
 
-            <ul className="mt-2 grid grid-cols-2 gap-2">
+            <ul className="mt-2 grid gap-2">
               {COMING_SOON.map(({ label, icon: Icon }) => (
                 <li
                   key={label}

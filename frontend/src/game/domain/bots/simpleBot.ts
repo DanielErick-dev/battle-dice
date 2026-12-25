@@ -8,6 +8,7 @@ import type { AbilityChoice, GameCommand } from "../core/commands";
 import type { GameState, Player, PlayerId } from "../core/state";
 import { TIMED_BLESSINGS } from "../board/blessings";
 import { INK_MAX, PROPHECY_CLAUSES } from "../characters/scribe/prophecy";
+import type { RouletteColour } from "../characters/jester/types";
 import type { Clause } from "../characters/scribe/types";
 
 /** Clauses that can all come true together: a quick die, a card played, walking near someone. */
@@ -18,12 +19,13 @@ import { frozenTiles } from "../characters/fairy/winter";
 import { wallableTiles } from "../characters/tenzai/elements";
 import type { TileId } from "../board/types";
 import { RESURRECTION_CARDS } from "../characters/necromancer/resurrection";
-import { HAND_LIMIT } from "../cards/hand";
+import { HAND_LIMIT, looseCards } from "../cards/hand";
 import { ELEMENTS } from "../characters/tenzai/types";
 import { isHarm } from "../characters/zarek/void";
 import { harmGround, spellGround } from "../characters/zarek/ground";
 
 import { BALL_REACH } from "../characters/enchantress/ball";
+import { rouletteVictims } from "../characters/jester/cards";
 import { charmedBy } from "../characters/enchantress/charm";
 import type { DanceStep } from "../characters/enchantress/types";
 import { getTile } from "../board/board";
@@ -37,7 +39,7 @@ export function botMove(state: GameState, playerId: PlayerId): GameCommand | nul
   if (state.status === "finished") return null;
   const prompt = answerPrompt(state, playerId);
   if (prompt !== undefined) return prompt;
-  if (state.pendingDiscard || state.pendingWard || state.pendingGrace || state.pendingRaid) {
+  if (state.pendingDiscard || state.pendingWard || state.pendingGrace || state.pendingRaid || state.pendingBluff) {
     return null;
   }
   const me = state.players[state.currentPlayerIndex];
@@ -57,7 +59,7 @@ export function botMove(state: GameState, playerId: PlayerId): GameCommand | nul
 
 /** The bot's answer to a prompt waiting on it; undefined when none is (null: one waits on someone else). */
 function answerPrompt(state: GameState, playerId: PlayerId): GameCommand | null | undefined {
-  const { pendingDiscard, pendingWard, pendingGrace, pendingRaid } = state;
+  const { pendingDiscard, pendingWard, pendingGrace, pendingRaid, pendingBluff } = state;
   if (pendingDiscard?.playerId === playerId) {
     const me = playerOf(state, playerId);
     // A Sealed Scroll can't be thrown away.
@@ -65,6 +67,12 @@ function answerPrompt(state: GameState, playerId: PlayerId): GameCommand | null 
       .filter((card) => !card.scroll)
       .sort((a, b) => rarityLevel(a.cardId) - rarityLevel(b.cardId))[0];
     return cheapest ? { type: "discardCard", playerId, cardUid: cheapest.uid } : null;
+  }
+  if (pendingBluff?.playerId === playerId) {
+    const [cheapest] = looseCards(playerOf(state, playerId).hand).sort(
+      (a, b) => rarityLevel(a.cardId) - rarityLevel(b.cardId),
+    );
+    return cheapest ? { type: "payBluff", playerId, cardUid: cheapest.uid } : null;
   }
   if (pendingWard?.playerId === playerId) return { type: "answerWard", playerId, use: true };
   if (pendingGrace?.playerId === playerId) {
@@ -137,6 +145,7 @@ function playCard(state: GameState, me: Player): GameCommand | null {
       ...(leader && { targetId: leader.id }),
       value: 6,
       element: "earth",
+      colour: betterColour(state, me),
       clauses: BOT_CLAUSES.slice(0, CARD_CATALOG[card.cardId].clauses ?? 0),
       blessings: TIMED_BLESSINGS.slice(0, CARD_CATALOG[card.cardId].blessingPicks ?? 0),
       dance: botDance(state, me, CARD_CATALOG[card.cardId].danceReach ?? 0, rivalsOf(state, me)),
@@ -150,6 +159,12 @@ function playCard(state: GameState, me: Player): GameCommand | null {
     if (accepted(state, command)) return command;
   }
   return null;
+}
+
+/** Half the time either colour comes up: the one with more opponents standing on it. */
+function betterColour({ board, players }: GameState, me: Player): RouletteColour {
+  const hit = (colour: RouletteColour) => rouletteVictims(board, players, me.id, colour).length;
+  return hit("black") > hit("red") ? "black" : "red";
 }
 
 function activateIfReady(state: GameState, me: Player): GameCommand | null {
@@ -192,7 +207,8 @@ function choices(state: GameState, me: Player): Choice[] {
   const target: Choice = leader ? { targetId: leader.id } : {};
   return [
     ...preferredChoices(state, me),
-    {},
+    // Under her charm, a bet left to chance could still fall on her.
+    ...(me.ability === "cardGamble" && me.charm ? [] : [{}]),
     target,
     { power: "armour" },
     { volley: "opponents" },

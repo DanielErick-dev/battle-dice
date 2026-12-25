@@ -58,7 +58,9 @@ export function cardBlockReason(context: CardPlayContext, card: CardInstance): s
     case "NO_HARM_AHEAD":
       return "Nenhuma armadilha à vista à frente";
     case "NO_SACRIFICE":
-      return "Precisa de outra carta na mão para queimar";
+      return CARD_CATALOG[card.cardId].stake
+        ? "Precisa de mais 2 cartas na mão: uma para queimar e uma para apostar"
+        : "Precisa de outra carta na mão para queimar";
     case "NO_TARGET_AHEAD":
       return "Nenhum oponente desprotegido à sua frente";
     case "NO_SNOW_AHEAD":
@@ -67,11 +69,16 @@ export function cardBlockReason(context: CardPlayContext, card: CardInstance): s
       return "Nenhum oponente preso na neve ou no gelo";
     case "NO_BLACK_FIRE":
       return "Não há fogo negro no tabuleiro";
+    case "LUCK_ALREADY_RIGGED":
+      return "Você já tem uma Carta Marcada esperando o dado da sorte";
+    case "NO_ONE_HERE":
+      return "Nenhum oponente no mesmo lugar que você";
     case "NO_CREATION":
       return "Precisa de uma muralha, laço ou brisa sua em jogo";
   }
   if (CARD_CATALOG[card.cardId].targetsOpponent && cardTargetsFor(context, card).length === 0) {
     if (card.cardId === "abyssCall") return "Ninguém fora do céu ou do inferno ao seu alcance";
+    if (card.cardId === "bluff") return "Nenhum oponente com carta na mão";
     if (card.cardId === "scarletMirage") return "Nenhum oponente a até 6 casas de um fogo negro seu";
     if (card.cardId === "slipperyTrack") return "Nenhum oponente a até 4 casas de uma neve ou gelo seu";
     return card.cardId === "riftCall" ? "Nenhum oponente com uma fenda sua atrás dele" : "Sem oponentes";

@@ -1,34 +1,38 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import {
-  AdditiveBlending,
   Color,
   DoubleSide,
-  MeshBasicMaterial,
-  NormalBlending,
+  MeshStandardMaterial,
   Object3D as Dummy,
-  RingGeometry,
+  PlaneGeometry,
   Vector3,
   type InstancedMesh,
   type Mesh,
 } from "three";
+import { uniform } from "@/features/shared/three/uniform";
 import { useDisposable, useDisposables } from "../shared/disposal";
-import { fade, handOf, heartGeometry, heartOf, type FigureAnchors } from "./anchors";
+import { petalGeometry } from "../shared/petal";
+import { handOf, heartOf, type FigureAnchors } from "./anchors";
+import { cursedHeartMaterial } from "./cursedHeart";
 import { KISS } from "./kissTiming";
+import { ritualCircleMaterial } from "./ritualCircle";
+import { lipsOf, solidHeart } from "./solidHeart";
 
-const HEARTS = 18;
-/** Sparks the flying heart leaves behind, each a step further back along its arc. */
-const TRAIL = 10;
-const TRAIL_STEP = 0.035;
-/** The ring that swells off their chest as it lands. */
-const SHOCK_SECONDS = 0.55;
+const HEART_SIZE = 0.34;
+/** Dark petals trailing the heart, then climbing slowly round whoever it caught. */
+const PETALS = 12;
+const TRAIL_STEP = 0.05;
+/** The heart breaking against their chest. */
+const SHATTER_SECONDS = 0.7;
+/** The rune circle closing on them as the charm takes. */
+const SEAL_SECONDS = 1.3;
 /** How high the heart's arc rises over the straight line. */
 const ARC = 0.6;
-/** Over 1 so the bloom catches them. */
-const HDR = 2.4;
-const TINTS = ["#ff4d8d", "#e11d48", "#ffd1dc"].map((tint) => new Color(tint).multiplyScalar(HDR));
+/** Over 1 so the bloom catches the runes. */
+const CIRCLE = new Color("#e11d48").multiplyScalar(1.6);
 
 /** A kiss to play: who blows it at whom; `key` changes for each new one. */
 export interface Kiss {
@@ -37,44 +41,33 @@ export interface Kiss {
   to: string;
 }
 
-/** Her gesture first, then a glowing heart flies off her hand to their chest and bursts into rising hearts. */
+/** Her gesture first, then a heart of blood crystal flies off her lips, shatters on their chest and seals them in runes. */
 export function BlownKiss({ kiss, figures }: { kiss: Kiss | null; figures: FigureAnchors }) {
-  const flight = useRef<Mesh>(null);
-  const halo = useRef<Mesh>(null);
-  const trail = useRef<InstancedMesh>(null);
-  const shock = useRef<Mesh>(null);
-  const burst = useRef<InstancedMesh>(null);
+  const heart = useRef<Mesh>(null);
+  const circle = useRef<Mesh>(null);
+  const petals = useRef<InstancedMesh>(null);
   const started = useRef<{ key: number; at: number | null } | null>(null);
   const scratch = useMemo(() => ({ from: new Vector3(), to: new Vector3(), dummy: new Dummy() }), []);
-  const geometry = useDisposable(useMemo(() => heartGeometry(), []));
-  const ring = useDisposable(useMemo(() => new RingGeometry(0.8, 1, 40), []));
-  const materials = useMemo(
-    () => ({
-      core: glowing("#ff4d8d", 1, false),
-      glow: glowing("#ff7aa8", 0.35, true),
-      shock: glowing("#ff9cc0", 0, true),
-      burst: new MeshBasicMaterial({ side: DoubleSide, transparent: true, depthWrite: false, toneMapped: false }),
-    }),
+  const geometries = useMemo(
+    () => ({ heart: solidHeart(), plane: new PlaneGeometry(2, 2), petal: petalGeometry() }),
     [],
   );
+  useDisposables(geometries);
+  const materials = useMemo(() => ({ heart: cursedHeartMaterial(), circle: ritualCircleMaterial(CIRCLE) }), []);
   useDisposables(materials);
-  const seeds = useMemo(
-    () =>
-      Array.from({ length: HEARTS }, (_, index) => ({
-        angle: index * 2.399,
-        spread: 0.15 + ((index * 37) % 10) / 22,
-        rise: 0.8 + ((index * 53) % 10) / 9,
-        delay: ((index * 29) % 10) / 22,
-      })),
-    [],
+  const petalMaterial = useDisposable(
+    useMemo(
+      () =>
+        new MeshStandardMaterial({
+          color: "#7f0d26",
+          emissive: "#9f1239",
+          emissiveIntensity: 0.45,
+          roughness: 0.55,
+          side: DoubleSide,
+        }),
+      [],
+    ),
   );
-  // The burst's tints never change: set once.
-  useLayoutEffect(() => {
-    const instances = burst.current;
-    if (!instances) return;
-    for (let index = 0; index < HEARTS; index++) instances.setColorAt(index, TINTS[index % TINTS.length] ?? TINTS[0]!);
-    if (instances.instanceColor) instances.instanceColor.needsUpdate = true;
-  }, []);
 
   useFrame(({ clock, camera }) => {
     const now = clock.elapsedTime;
@@ -84,81 +77,77 @@ export function BlownKiss({ kiss, figures }: { kiss: Kiss | null; figures: Figur
     const age = run?.at != null ? now - run.at : Infinity;
     const { from, to, dummy } = scratch;
     const flying = (age - KISS.release) / KISS.flight;
-    // The heart leaves from her hand as she lets go (it moves with her arm until then).
-    if (kiss && flying <= 0) handOf(from, figures, kiss.from);
+    const landed = age - KISS.release - KISS.flight;
+    // The heart leaves from her lips as her hand comes off them (it moves with her head until then).
+    const lips = kiss ? figures.joints.get(kiss.from)?.lips : null;
+    if (kiss && flying <= 0) {
+      if (lips) lipsOf(from, lips.head, lips.figure);
+      else handOf(from, figures, kiss.from);
+    }
     if (kiss) heartOf(to, figures, kiss.to, from);
 
-    const airborne = flying > 0 && flying < 1;
-    if (flight.current && halo.current) {
-      flight.current.visible = airborne;
-      halo.current.visible = airborne;
-      if (airborne) {
-        alongArc(flight.current.position, from, to, flying);
-        flight.current.quaternion.copy(camera.quaternion);
-        flight.current.scale.setScalar(0.24 + Math.sin(now * 18) * 0.035);
-        halo.current.position.copy(flight.current.position);
-        halo.current.quaternion.copy(camera.quaternion);
-        halo.current.scale.setScalar(0.62 + Math.sin(now * 9) * 0.06);
-      }
-    }
-    const sparks = trail.current;
-    if (sparks) {
-      sparks.visible = flying > 0 && flying < 1 + TRAIL * TRAIL_STEP;
-      if (sparks.visible) {
-        for (let index = 0; index < TRAIL; index++) {
-          const t = flying - (index + 1) * TRAIL_STEP;
-          const shown = t > 0 && t < 1;
-          if (shown) alongArc(dummy.position, from, to, t);
-          dummy.position.setY(dummy.position.y + (shown ? Math.sin(now * 7 + index) * 0.03 : 0));
-          dummy.quaternion.copy(camera.quaternion);
-          dummy.scale.setScalar(shown ? 0.1 * (1 - index / TRAIL) : 0);
-          dummy.updateMatrix();
-          sparks.setMatrixAt(index, dummy.matrix);
-        }
-        sparks.instanceMatrix.needsUpdate = true;
+    if (heart.current) {
+      heart.current.visible = flying > 0 && landed < SHATTER_SECONDS;
+      if (heart.current.visible) {
+        const along = Math.min(1, flying);
+        alongArc(heart.current.position, from, to, along);
+        heart.current.quaternion.copy(camera.quaternion);
+        heart.current.rotateY(along * Math.PI * 2);
+        heart.current.scale.setScalar(HEART_SIZE * Math.min(1, flying * 6));
+        uniform(materials.heart, "uBeat").value = 0.5 + 0.5 * Math.sin(now * 9);
+        uniform(materials.heart, "uCracks").value = along ** 2;
+        uniform(materials.heart, "uBurst").value = Math.max(0, landed / SHATTER_SECONDS);
       }
     }
 
-    // Landed: a ring swells off their chest, then the hearts rise off them, swaying, swelling and fading.
-    const landed = age - KISS.release - KISS.flight;
-    if (shock.current) {
-      const t = landed / SHOCK_SECONDS;
-      shock.current.visible = t > 0 && t < 1;
-      if (shock.current.visible) {
-        shock.current.position.copy(to);
-        shock.current.quaternion.copy(camera.quaternion);
-        shock.current.scale.setScalar(0.2 + t * 1.1);
-        fade(materials.shock, (1 - t) * 0.8);
+    // Round the heart as it flies, then closing on their chest until it's gone inside them.
+    if (circle.current) {
+      const sealing = Math.max(0, landed / SEAL_SECONDS);
+      circle.current.visible = flying > 0 && sealing < 1;
+      if (circle.current.visible) {
+        alongArc(circle.current.position, from, to, Math.min(1, flying));
+        circle.current.quaternion.copy(camera.quaternion);
+        circle.current.scale.setScalar(sealing > 0 ? 1.1 * (1 - sealing ** 2) : HEART_SIZE * 1.2);
+        uniform(materials.circle, "uTime").value = now * 2.5;
+        uniform(materials.circle, "uStrength").value = sealing > 0 ? 1 - sealing ** 3 : 0.7 * Math.min(1, flying * 6);
       }
     }
-    const rising = landed / KISS.burst;
-    const instances = burst.current;
+
+    const instances = petals.current;
     if (!instances) return;
-    instances.visible = rising > 0 && rising < 1;
+    const rising = landed / KISS.burst;
+    instances.visible = flying > 0 && rising < 1;
     if (!instances.visible) return;
-    seeds.forEach((seed, index) => {
-      const t = Math.max(0, Math.min(1, (rising - seed.delay * 0.3) / 0.75));
-      const sway = Math.sin(now * 3 + index) * 0.12;
-      dummy.position.set(
-        to.x + Math.cos(seed.angle) * seed.spread * (0.4 + t) + sway,
-        to.y - 0.4 + t * seed.rise * 1.6,
-        to.z + Math.sin(seed.angle) * seed.spread * (0.4 + t),
-      );
-      dummy.quaternion.copy(camera.quaternion);
-      dummy.scale.setScalar(t > 0 && t < 1 ? 0.12 * Math.sin(Math.PI * Math.min(1, t * 1.6)) + 0.04 * (1 - t) : 0);
+    for (let index = 0; index < PETALS; index++) {
+      const angle = index * 2.399 + now * 1.1;
+      const behind = flying - (index + 1) * TRAIL_STEP;
+      if (behind < 1) {
+        alongArc(dummy.position, from, to, Math.max(0, behind));
+        dummy.position.setX(dummy.position.x + Math.cos(angle) * 0.09);
+        dummy.position.setY(dummy.position.y + Math.sin(angle) * 0.09);
+        dummy.scale.setScalar(behind > 0 ? 0.1 : 0);
+      } else {
+        const climb = (rising * 1.1 + index / PETALS) % 1;
+        dummy.position.set(to.x + Math.cos(angle) * 0.55, to.y - 0.7 + climb * 1.5, to.z + Math.sin(angle) * 0.55);
+        dummy.scale.setScalar(0.11 * Math.sin(Math.PI * climb) * (1 - rising ** 3));
+      }
+      dummy.rotation.set(now * 1.6 + index, angle, now + index * 0.7);
       dummy.updateMatrix();
       instances.setMatrixAt(index, dummy.matrix);
-    });
+    }
     instances.instanceMatrix.needsUpdate = true;
   });
 
   return (
     <>
-      <mesh ref={halo} geometry={geometry} material={materials.glow} visible={false} />
-      <mesh ref={flight} geometry={geometry} material={materials.core} visible={false} />
-      <instancedMesh ref={trail} args={[geometry, materials.glow, TRAIL]} visible={false} frustumCulled={false} />
-      <mesh ref={shock} geometry={ring} material={materials.shock} visible={false} />
-      <instancedMesh ref={burst} args={[geometry, materials.burst, HEARTS]} visible={false} frustumCulled={false} />
+      <mesh ref={circle} geometry={geometries.plane} material={materials.circle} visible={false} />
+      <mesh ref={heart} geometry={geometries.heart} material={materials.heart} visible={false} frustumCulled={false} />
+      <instancedMesh
+        ref={petals}
+        args={[geometries.petal, petalMaterial, PETALS]}
+        visible={false}
+        frustumCulled={false}
+      />
     </>
   );
 }
@@ -166,16 +155,4 @@ export function BlownKiss({ kiss, figures }: { kiss: Kiss | null; figures: Figur
 /** A point `t` of the way along the heart's arc from `from` to `to`. */
 function alongArc(out: Vector3, from: Vector3, to: Vector3, t: number): void {
   out.lerpVectors(from, to, t).setY(out.y + Math.sin(Math.PI * t) * ARC);
-}
-
-function glowing(color: string, opacity: number, additive: boolean): MeshBasicMaterial {
-  return new MeshBasicMaterial({
-    color: new Color(color).multiplyScalar(HDR),
-    side: DoubleSide,
-    transparent: true,
-    opacity,
-    depthWrite: false,
-    blending: additive ? AdditiveBlending : NormalBlending,
-    toneMapped: false,
-  });
 }

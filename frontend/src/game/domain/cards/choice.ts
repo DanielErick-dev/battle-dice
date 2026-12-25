@@ -1,4 +1,5 @@
 import { CARD_CATALOG, type CardId } from "./catalog";
+import { looseCards } from "./hand";
 import { GameRuleError } from "../core/errors";
 import { opponentsInSpace } from "../board/reach";
 import type { Draft } from "../core/draft";
@@ -10,6 +11,7 @@ import { slideTile } from "../characters/fairy/cards";
 import type { Element } from "../characters/tenzai/types";
 import type { Clause } from "../characters/scribe/types";
 import type { DanceStep } from "../characters/enchantress/types";
+import type { RouletteColour } from "../characters/jester/types";
 import type { TimedBlessing } from "../board/types";
 import { isOutOfSight } from "../characters/warden/shadow";
 import type { CardInstance, Player, PlayerId } from "../core/state";
@@ -25,6 +27,8 @@ export interface CardChoice {
   blessings?: readonly TimedBlessing[];
   /** The Grand Ball's steps for each charmed opponent. */
   dance?: readonly DanceStep[];
+  /** The Roulette: the tiles bet on. */
+  colour?: RouletteColour;
 }
 
 /** Anyone in the same place, protected or not; the Call of the Abyss only reaches the main path (see dragTargets). */
@@ -44,6 +48,8 @@ export function cardTargets(
     return inSpace.filter((player) => mirageFire(board, blackFlames, playerId, player) !== null);
   // Only those with one of the player's rifts somewhere behind them can be called back to it.
   if (cardId === "riftCall") return inSpace.filter((player) => riftBehind(board, player, playerId) !== null);
+  // Nothing to bluff in an empty hand.
+  if (cardId === "bluff") return inSpace.filter((player) => looseCards(player.hand).length > 0);
   if (cardId !== "abyssCall" && cardId !== "abyssRift") return inSpace;
   const draggable = new Set(dragTargets(board, players, playerId).map((player) => player.id));
   return inSpace.filter((player) => draggable.has(player.id));
@@ -88,4 +94,9 @@ export function validValue(value: number | undefined): number {
     throw new GameRuleError("INVALID_VALUE");
   }
   return value;
+}
+
+export function validColour(colour: RouletteColour | undefined): RouletteColour {
+  if (colour !== "red" && colour !== "black") throw new GameRuleError("INVALID_COLOUR");
+  return colour;
 }

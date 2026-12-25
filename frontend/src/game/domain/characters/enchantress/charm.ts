@@ -21,7 +21,8 @@ export const LOVE_ENERGY = 2;
 /** Charge each roll of a charmed one feeds her ability. */
 export const CHARM_FEED = 1;
 
-type LoveAim = { cardId: CardId } | { ability: AbilityId };
+/** What was aimed at her; neither for the Scribe's prophecy, which is no card nor ability. */
+type LoveAim = { cardId?: CardId; ability?: AbilityId };
 
 export function isEnchantress(player: Player): boolean {
   return player.ability === "crimsonBall";

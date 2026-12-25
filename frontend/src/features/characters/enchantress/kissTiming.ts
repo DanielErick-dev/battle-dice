@@ -12,3 +12,6 @@ export const KISS = {
 
 /** When the heart reaches them, in milliseconds. */
 export const KISS_LANDS_MS = (KISS.release + KISS.flight) * 1000;
+
+/** Her finger wagged "no" at a charmed attacker (the refuse clip). */
+export const REFUSAL_SECONDS = 2.7;

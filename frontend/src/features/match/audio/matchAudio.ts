@@ -105,6 +105,12 @@ const EFFECT_SOUNDS: Record<TileEffectKind, EffectSound> = {
     sounds.thunder(0.7);
     sounds.powerUp();
   },
+  luckRigged: (sounds) => sounds.powerUp(),
+  rouletteSpin: () => {},
+  rouletteLanded: (sounds, effect) => (effect.roulette?.won ? sounds.bonus() : sounds.penalty()),
+  bluffCalled: (sounds) => sounds.trap(),
+  coinToss: () => {},
+  coinLanded: (sounds, effect) => (effect.coin?.heads ? sounds.bonus() : sounds.penalty()),
   gambleEnergy: (sounds, effect) => (effect.gambleEnergy?.won ? sounds.bonus() : sounds.penalty()),
   forged: (sounds) => sounds.bonus(),
   gamble: (sounds, effect) => (effect.gamble?.won ? sounds.bonus() : sounds.penalty()),

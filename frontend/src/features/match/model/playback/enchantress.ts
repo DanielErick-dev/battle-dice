@@ -1,4 +1,4 @@
-import { KISS } from "@/features/characters/enchantress/kissTiming";
+import { KISS, REFUSAL_SECONDS } from "@/features/characters/enchantress/kissTiming";
 import type { PlayerId } from "@/game/domain/types";
 import { withFx, withPlayer, type MatchView } from "../matchView";
 import { nameIn, playerTileEffect } from "./helpers";
@@ -62,20 +62,24 @@ export const enchantressSteps: StepHandlers<
       durationMs: 0,
     },
   ],
-  // She answers the attack with a blown kiss.
-  loveRefused: (event) =>
-    kissSteps(
-      (view) => ({
-        ...withPlayer(view, event.targetId, (her) => ({ energy: her.energy + event.energyGained })),
+  // Filmed from the front as she wags her finger (see spotlightOf).
+  loveRefused: (event) => [
+    {
+      apply: (view) => ({
+        ...withFx(
+          withPlayer(view, event.targetId, (her) => ({ energy: her.energy + event.energyGained })),
+          { glance: { tile: view.players.find((player) => player.id === event.targetId)?.position ?? 0 } },
+        ),
         effect: {
-          ...playerTileEffect(view, event.playerId, "loveRefused"),
+          ...playerTileEffect(view, event.targetId, "loveRefused"),
           count: event.energyGained,
-          love: { cardId: event.cardId, ability: event.ability, kisserId: event.targetId },
+          love: { cardId: event.cardId, ability: event.ability, otherName: nameIn(view, event.playerId) },
         },
       }),
-      event.targetId,
-      event.playerId,
-    ),
+      durationMs: REFUSAL_SECONDS * 1000,
+    },
+    { apply: (view) => withFx(view, { glance: null }), durationMs: 0 },
+  ],
   // Face down: the view learns it from the sync (only she is shown it).
   loveShieldSet: () => [],
   loveShieldStruck: (event, timings) => [

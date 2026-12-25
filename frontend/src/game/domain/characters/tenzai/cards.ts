@@ -3,6 +3,7 @@ import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { GameRuleError } from "../../core/errors";
 import { aimWard, isUntouchable } from "../../core/playerStatus";
 import { leadingOpponent } from "../akane/cards";
+import { answerLove } from "../enchantress/charm";
 import { judgeAim } from "../themis/verdict";
 import type { CardId } from "../../cards/catalog";
 import type { Board } from "../../board/types";
@@ -73,8 +74,8 @@ export function riptideLash(draft: Draft, playerId: PlayerId): void {
   const tether = draft.elementals.tethers.find((candidate) => candidate.owner === playerId);
   draft.events.push({ type: "elementBent", playerId, element: "water" });
   if (tether) {
-    const target = playerIn(draft, tether.target);
-    if (aimedAway(draft, playerId, target, "riptideLash")) return attune(draft, playerId, ["water"]);
+    const target = aimCard(draft, playerId, playerIn(draft, tether.target), "riptideLash");
+    if (!target) return attune(draft, playerId, ["water"]);
     const self = playerIn(draft, playerId);
     updatePlayer(draft, playerId, () => ({ position: target.position, realmEntry: target.realmEntry }));
     updatePlayer(draft, target.id, () => ({ position: self.position, realmEntry: self.realmEntry }));
@@ -88,7 +89,8 @@ export function riptideLash(draft: Draft, playerId: PlayerId): void {
   } else {
     const target = lashTarget(draft.state.board, draft.players, playerId);
     if (!target) throw new GameRuleError("NO_TARGET_AHEAD");
-    if (!aimedAway(draft, playerId, target, "riptideLash")) bindTether(draft, playerId, target.id, LASH_TETHER_TURNS);
+    const struck = aimCard(draft, playerId, target, "riptideLash");
+    if (struck) bindTether(draft, playerId, struck.id, LASH_TETHER_TURNS);
   }
   attune(draft, playerId, ["water"]);
 }
@@ -144,8 +146,8 @@ function conjure(draft: Draft, playerId: PlayerId, element: Element, factor: num
       return;
     case "water": {
       const leader = leadingOpponent(draft, playerId);
-      if (leader && !aimedAway(draft, playerId, leader, "elementalConvergence"))
-        bindTether(draft, playerId, leader.id, TETHER_TURNS * factor);
+      const struck = leader && aimCard(draft, playerId, leader, "elementalConvergence");
+      if (struck) bindTether(draft, playerId, struck.id, TETHER_TURNS * factor);
       return;
     }
     case "fire":
@@ -163,11 +165,14 @@ function raiseAheadOfLeader(draft: Draft, playerId: PlayerId, hp: number): void 
   if (tile !== null && tile !== undefined) raiseWall(draft, playerId, tile, hp);
 }
 
-/** A card of his that finds its own target: Themis's verdict undoes it, a ward turns it away. */
-function aimedAway(draft: Draft, playerId: PlayerId, target: Player, cardId: CardId): boolean {
-  if (judgeAim(draft, playerId, target.id, { cardId })) return true;
-  const ward = aimWard(target);
-  if (!ward) return false;
-  draft.events.push({ type: "cardBlocked", playerId, targetId: target.id, cardId, ward });
-  return true;
+/** Who a card of his that finds its own target strikes: Themis undoes it, love loses or turns it, a ward stops it. */
+function aimCard(draft: Draft, playerId: PlayerId, target: Player, cardId: CardId): Player | null {
+  if (judgeAim(draft, playerId, target.id, { cardId })) return null;
+  const struck = answerLove(draft, playerId, target.id, { cardId });
+  if (struck === null) return null;
+  const victim = playerIn(draft, struck);
+  const ward = aimWard(victim);
+  if (!ward) return victim;
+  draft.events.push({ type: "cardBlocked", playerId, targetId: victim.id, cardId, ward });
+  return null;
 }

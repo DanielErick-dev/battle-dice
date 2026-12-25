@@ -81,7 +81,12 @@ export type GameErrorCode =
   | "NOT_ENOUGH_CHARMED"
   | "NO_CHARMED_ENERGY"
   | "LOVE_SHIELD_UP"
-  | "INVALID_DANCE";
+  | "INVALID_DANCE"
+  | "LUCK_ALREADY_RIGGED"
+  | "INVALID_COLOUR"
+  | "NO_ONE_HERE"
+  | "BLUFF_PENDING"
+  | "NO_BLUFF_PENDING";
 
 export class GameRuleError extends Error {
   constructor(readonly code: GameErrorCode) {

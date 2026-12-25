@@ -1,3 +1,4 @@
+import type { RouletteColour } from "@/game/domain/characters/jester/types";
 import type { InvertedOutcome } from "@/game/domain/characters/alchemist/types";
 import type { AbilityId } from "@/game/domain/abilities/ability";
 import type { AimWard } from "@/game/domain/core/playerStatus";
@@ -44,6 +45,14 @@ export type TileEffectKind =
   | "gamble"
   /** The bet's energy changing hands. */
   | "gambleEnergy"
+  /** The Jester's coin in the air, then landed. */
+  | "coinToss"
+  | "coinLanded"
+  /** The Marked Card kept, or (with `rigged`) turning a losing die. */
+  | "luckRigged"
+  | "rouletteSpin"
+  | "rouletteLanded"
+  | "bluffCalled"
   /** Shown over the Jester. */
   | "forged"
   | "seal"
@@ -212,12 +221,17 @@ export interface TileEffectView {
   from: TileId;
   to: TileId;
   curse?: { kind: TrapCurse; card: CardInstance | null; energyLost: number };
+  coin?: { heads: boolean; gained: number };
+  /** What the die had shown before the Marked Card turned it. */
+  rigged?: number;
+  roulette?: { colour: RouletteColour; won: boolean };
+  bluff?: { penalty: "card" | "energy" | "tiles"; lost: number };
   /** `won`: the Jester's side gained it. */
   gambleEnergy?: { amount: number; won: boolean };
   /** The opponent's own card the Jester copied. */
   forged?: CardId;
   /** `fortune`: thrown for cards. */
-  gamble?: { value: number; won: boolean; fortune?: boolean };
+  gamble?: { value: number; won: boolean; fortune?: boolean; allIn?: boolean };
   /** The ability or card turned away, by what, and the opponent it was aimed at. */
   blocked?: {
     ability?: AbilityId;
@@ -271,7 +285,7 @@ export interface TileEffectView {
     otherName?: string;
     broken?: boolean;
     grand?: boolean;
-    /** The Enchantress blowing a kiss at this tile's player (her Enchanted Kiss, or a refused attack). */
+    /** The Enchantress blowing a kiss at this tile's player (her Enchanted Kiss). */
     kisserId?: PlayerId;
     /** The charmed one whose energy her Borrowed Heart took. */
     donorId?: PlayerId;

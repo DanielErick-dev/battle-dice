@@ -152,6 +152,10 @@
 @theme {
   --animate-dice-tumble: dice-tumble 0.35s ease-in-out infinite;
   --animate-banner: banner 1.9s ease-out forwards;
+  --animate-coin-heads: coin-heads 1.2s ease-out both;
+  --animate-coin-tails: coin-tails 1.2s ease-out both;
+  --animate-roulette-wheel: roulette-wheel 2.2s cubic-bezier(0.15, 0.6, 0.2, 1) both;
+  --animate-roulette-ball: roulette-ball 2.2s cubic-bezier(0.2, 0.5, 0.25, 1) both;
   --animate-toast: toast 3.2s ease-out forwards;
 
   @keyframes dice-tumble {
@@ -189,6 +193,45 @@
     }
   }
 
+  @keyframes coin-heads {
+    from {
+      transform: translateY(60px) scale(0.5) rotateY(0deg);
+    }
+    45% {
+      transform: translateY(-70px) scale(1.15) rotateY(1080deg);
+    }
+    to {
+      transform: translateY(0) scale(1) rotateY(1800deg);
+    }
+  }
+  @keyframes coin-tails {
+    from {
+      transform: translateY(60px) scale(0.5) rotateY(0deg);
+    }
+    45% {
+      transform: translateY(-70px) scale(1.15) rotateY(1080deg);
+    }
+    to {
+      transform: translateY(0) scale(1) rotateY(1980deg);
+    }
+  }
+  @keyframes roulette-wheel {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(1080deg);
+    }
+  }
+  /* Rolls against the wheel, then drops off the rim into its pocket. */
+  @keyframes roulette-ball {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(calc(-1440deg + var(--pocket)));
+    }
+  }
   @keyframes banner {
     0% {
       opacity: 0;

@@ -77,6 +77,37 @@ export function sampleChannel(channel, time) {
   });
 }
 
+/** How far around each moment `softened` averages a joint (seconds): less from the hips down, or the feet slide. */
+const SOFTENING = { body: 0.3, legs: 0.15 };
+const FROM_THE_HIPS_DOWN = /(Hips|UpLeg|Leg|Foot|ToeBase)$/;
+
+/** The same moves with their snap taken out: every keyframe becomes a bell-weighted average of its surroundings. */
+export function softened(channels) {
+  return channels.map((channel) => {
+    const { bone, times, values, size, path } = channel;
+    const spread = FROM_THE_HIPS_DOWN.test(bone) ? SOFTENING.legs : SOFTENING.body;
+    const soft = [];
+    let first = 0;
+    times.forEach((time, frame) => {
+      while (times[first] < time - spread * 3) first += 1;
+      const sum = new Array(size).fill(0);
+      let total = 0;
+      for (let index = first; index < times.length && times[index] <= time + spread * 3; index++) {
+        const weight = Math.exp(-(((times[index] - time) / spread) ** 2) / 2);
+        // A quaternion and its negative are the same turn: averaged on the same side.
+        let dot = 0;
+        for (let axis = 0; axis < size; axis++) dot += values[frame * size + axis] * values[index * size + axis];
+        const signed = path === "rotation" && dot < 0 ? -weight : weight;
+        for (let axis = 0; axis < size; axis++) sum[axis] += values[index * size + axis] * signed;
+        total += weight;
+      }
+      const length = path === "rotation" ? Math.hypot(...sum) : total;
+      soft.push(...sum.map((value) => value / length));
+    });
+    return { ...channel, values: soft };
+  });
+}
+
 /** From `from` seconds on, shifted to 0; hips moved back over the start spot so it doesn't begin steps away. */
 export function trimStart(channels, from) {
   return channels.map((channel) => {

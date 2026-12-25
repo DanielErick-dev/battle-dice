@@ -107,7 +107,12 @@
         "forcedWaltz",
         "borrowedHeart",
         "loveShield",
-        "grandBall"
+        "grandBall",
+        "coinToss",
+        "markedCard",
+        "bluff",
+        "roulette",
+        "allIn"
       ]
     },
     "Clause": {
@@ -367,6 +372,10 @@
                 "$ref": "#/definitions/DanceStep"
               },
               "description": "The Grand Ball: each charmed opponent's steps."
+            },
+            "colour": {
+              "$ref": "#/definitions/RouletteColour",
+              "description": "The Jester's Roulette."
             }
           },
           "required": [
@@ -755,6 +764,27 @@
           "properties": {
             "type": {
               "type": "string",
+              "const": "payBluff"
+            },
+            "playerId": {
+              "$ref": "#/definitions/PlayerId"
+            },
+            "cardUid": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "playerId",
+            "cardUid"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
               "const": "answerWard"
             },
             "playerId": {
@@ -835,6 +865,7 @@
         "ENERGY_FULL",
         "ABILITY_ALREADY_READY",
         "EMPTY_DISCARD",
+        "NO_STAKE",
         "HAND_FULL",
         "NO_CARDS_LEFT",
         "TOO_MANY_CARDS",
@@ -893,7 +924,12 @@
         "NOT_ENOUGH_CHARMED",
         "NO_CHARMED_ENERGY",
         "LOVE_SHIELD_UP",
-        "INVALID_DANCE"
+        "INVALID_DANCE",
+        "LUCK_ALREADY_RIGGED",
+        "INVALID_COLOUR",
+        "NO_ONE_HERE",
+        "BLUFF_PENDING",
+        "NO_BLUFF_PENDING"
       ]
     },
     "GameUpdateMessage": {
@@ -1169,6 +1205,14 @@
         "sinceSeq"
       ],
       "additionalProperties": false
+    },
+    "RouletteColour": {
+      "type": "string",
+      "enum": [
+        "red",
+        "black"
+      ],
+      "description": "Roulette: red is the even tiles, black the odd ones."
     },
     "SeatPresence": {
       "type": "object",

@@ -31,7 +31,8 @@ export function cardBlocker(table: CardTable, player: Player, cardId: CardId, su
   if (cardId === "celestialLight" && player.energy >= MAX_ENERGY) return "ENERGY_FULL";
   if (cardId === "ascension" && (player.ability === null || isAbilityReady(player))) return "ABILITY_ALREADY_READY";
   if (cardId === "abyssCall" && !board.tracks.some((track) => track.realm === "infernal")) return "NO_HELL";
-  if (player.hand.length <= (CARD_CATALOG[cardId].sacrifices ?? 0)) return "NO_SACRIFICE";
+  const { sacrifices = 0, stake = 0 } = CARD_CATALOG[cardId];
+  if (player.hand.length <= sacrifices + stake) return "NO_SACRIFICE";
   return exclusiveBlocker(table, player, cardId);
 }
 

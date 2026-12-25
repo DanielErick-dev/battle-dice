@@ -9,10 +9,11 @@ import { throwOnPile } from "./decks";
 import { feedCondenser } from "../characters/alchemist/condenser";
 import type { DiceRoller } from "../core/dice";
 import { cardBlocker, nextPortalAhead } from "./blocker";
-import { validSacrifices, validTarget, validValue, type CardChoice } from "./choice";
+import { validSacrifices, validColour, validTarget, validValue, type CardChoice } from "./choice";
 import { applyCardEffect, type CardEffectContext } from "./effects";
 import { aimedAtClone } from "../characters/warden/shadow";
 import { inkFromCard, tallyCard, validClauses } from "../characters/scribe/prophecy";
+import { springBluff } from "../characters/jester/cards";
 import { poisonBacklash } from "../characters/scribe/contract";
 import type { CardInstance, PlayerId } from "../core/state";
 
@@ -39,6 +40,7 @@ export function playCard(
   const definition = CARD_CATALOG[card.cardId];
   const targetId = definition.targetsOpponent ? validTarget(draft, playerId, card.cardId, choice.targetId) : null;
   const value = definition.needsValue ? validValue(choice.value) : null;
+  const colour = definition.picksColour ? validColour(choice.colour) : null;
   const portal = card.cardId === "mysticGate" ? nextPortalAhead(draft.state, player.position, player.realmEntry) : null;
   const sacrificed = validSacrifices(player.hand, card, choice.sacrificeUids);
   const clauses = definition.clauses ? validClauses(choice.clauses, definition.clauses) : undefined;
@@ -66,6 +68,7 @@ export function playCard(
     clauses,
     blessings: choice.blessings,
     dance: choice.dance,
+    colour,
   });
 }
 
@@ -73,6 +76,10 @@ export function playCard(
 export function deliverCard(draft: Draft, playerId: PlayerId, card: CardInstance, context: CardEffectContext): void {
   const { targetId, value, portal, rollDie } = context;
   const definition = CARD_CATALOG[card.cardId];
+  if (card.bluffedBy !== undefined && card.bluffedBy !== playerId) {
+    springBluff(draft, playerId, card, card.bluffedBy);
+    return;
+  }
   // At a Warden's decoy, the card is spent on the decoy.
   if (aimedAtClone(draft, playerId, targetId)) return;
   // A poisoned card turns on whoever plays it: aimed ones are aimed at them.

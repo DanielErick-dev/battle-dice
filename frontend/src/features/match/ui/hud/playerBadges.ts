@@ -50,6 +50,12 @@ export function playerBadges(player: Player, inversion: Inversion | null, active
     title: "Marca da Justiça: o próximo ataque dele pode ir para o Veredito da Têmis",
     tone: "bg-amber-400/20 text-amber-200",
   });
+  add(player.luckRigged, {
+    id: "rigged",
+    label: "🃏 Carta Marcada",
+    title: "O próximo dado da sorte não perde: 1 ou 2 vira 6",
+    tone: "bg-fuchsia-500/20 text-fuchsia-200",
+  });
   add(player.charm, {
     id: "charm",
     label: `🌹 Encantado ×${player.charm?.rounds ?? 0}${player.charm?.dizzy ? " · tonto" : ""}`,

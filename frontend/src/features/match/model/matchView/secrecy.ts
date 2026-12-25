@@ -26,7 +26,7 @@ export function maskView(view: MatchView, seer: PlayerId | null): MatchView {
   return maskSecretCards(maskWarden(view, seer), seer);
 }
 
-/** A secret card (the Love Shield) cast by someone else shows face down and stays out of the log. */
+/** A secret card (the Love Shield, the Bluff) cast by someone else shows face down and stays out of the log. */
 function maskSecretCards(view: MatchView, seer: PlayerId | null): MatchView {
   const secret = (event: { playerId: PlayerId; card: { cardId: string } }) =>
     event.playerId !== seer && CARD_CATALOG[event.card.cardId as CardId]?.secret === true;
@@ -36,7 +36,7 @@ function maskSecretCards(view: MatchView, seer: PlayerId | null): MatchView {
   if (!castHidden && logged.length === view.log.length) return view;
   return {
     ...view,
-    fx: castHidden ? { ...view.fx, cast: { ...cast, card: hiddenCard(0) } } : view.fx,
+    fx: castHidden ? { ...view.fx, cast: { ...cast, card: hiddenCard(0), targetId: null } } : view.fx,
     log: logged,
   };
 }

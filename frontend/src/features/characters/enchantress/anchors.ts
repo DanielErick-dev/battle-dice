@@ -1,9 +1,15 @@
-import { Shape, ShapeGeometry, Vector3, type Object3D } from "three";
+import { Shape, Vector3, type Object3D } from "three";
+
+/** The head joint her kiss leaves from, and the figure it belongs to. */
+export interface Lips {
+  head: Object3D;
+  figure: Object3D;
+}
 
 /** The live figures her spells tie to: where each stands, and its hand and heart joints while it's mounted. */
 export interface FigureAnchors {
   positions: ReadonlyMap<string, Vector3>;
-  joints: ReadonlyMap<string, { hand: Object3D | null; heart: Object3D | null }>;
+  joints: ReadonlyMap<string, { hand: Object3D | null; heart: Object3D | null; lips?: Lips | null }>;
 }
 
 /** Heights on a standing figure for when its joints aren't known: her hand, and their heart. */
@@ -41,15 +47,15 @@ function standing(out: Vector3, live: Vector3 | undefined, fallback: readonly nu
   return live ? out.copy(live) : out.set(fallback[0] ?? 0, fallback[1] ?? 0, fallback[2] ?? 0);
 }
 
-/** A flat heart one unit across, its middle on the origin. */
-export function heartGeometry(): ShapeGeometry {
+/** A heart's outline one unit across, its middle on the origin. */
+export function heartShape(): Shape {
   const shape = new Shape();
   shape.moveTo(0, -0.5);
   shape.bezierCurveTo(-0.15, -0.3, -0.55, -0.1, -0.5, 0.2);
   shape.bezierCurveTo(-0.45, 0.5, -0.05, 0.5, 0, 0.25);
   shape.bezierCurveTo(0.05, 0.5, 0.45, 0.5, 0.5, 0.2);
   shape.bezierCurveTo(0.55, -0.1, 0.15, -0.3, 0, -0.5);
-  return new ShapeGeometry(shape, 10);
+  return shape;
 }
 
 /** Sets a material's opacity in place (setValues would build an object every frame). */

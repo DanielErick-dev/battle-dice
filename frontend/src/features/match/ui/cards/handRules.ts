@@ -16,10 +16,10 @@ export function missingPick(cardId: CardId, choice: CardChoice): HandPick | null
   return null;
 }
 
-/** The card asks for a value, a target or an element in its side panel, so a second click can't play it. */
+/** The card asks for a value, a target, a colour or an element in its side panel, so a second click can't play it. */
 export function needsChoiceToPlay(cardId: CardId): boolean {
-  const { needsValue, targetsOpponent } = CARD_CATALOG[cardId];
-  return Boolean(needsValue || targetsOpponent) || cardId === "elementalExchange";
+  const { needsValue, targetsOpponent, picksColour } = CARD_CATALOG[cardId];
+  return Boolean(needsValue || targetsOpponent || picksColour) || cardId === "elementalExchange";
 }
 
 /** The player can trade SACRIFICE_ENERGY for a card off the deck right now. */

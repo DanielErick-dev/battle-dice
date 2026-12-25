@@ -15,15 +15,23 @@ import {
   playerOf,
   readyAbility,
   roll,
+  send,
   withPlayer,
   withPlayers,
 } from "../../testing";
+import { INK_MAX } from "../scribe/prophecy";
 import { BALL_REACH, GRAND_BALL_REACH, GRAND_BALL_ROUNDS } from "./ball";
 import { BORROWED_ENERGY, KISS_ROUNDS } from "./cards";
 import { CHARM_FEED, CHARM_ROUNDS, DIZZY_TILES, LOVE_ENERGY } from "./charm";
 
 /** A trap at 26 that throws back to 10; everything else plain. */
 const BOARD: BoardDefinition = { size: 60, effects: { 26: { kind: "trap", to: 10 } } };
+
+/** The same with a way into hell, for the Fallen Angel's drag. */
+const HELL_BOARD: BoardDefinition = {
+  size: 60,
+  effects: { ...BOARD.effects, 50: { kind: "portal", to: 55, realm: "infernal" } },
+};
 
 /** The Enchantress at 20, a rival far ahead at 40 and a third far behind at 5; the rival's turn. */
 const trio = (): GameState =>
@@ -171,6 +179,110 @@ describe("love: aiming at her", () => {
     expect(playerOf(state, "her").discard.some((pile) => pile.uid === "shield")).toBe(true);
     expect(playerOf(state, "rival").charm?.by).toBe("her");
     expect(eventsOfType(events, "loveShieldStruck")[0]?.redirectedTo).toBeNull();
+  });
+});
+
+describe("every kit's strike on her", () => {
+  type Kit = Parameters<typeof newGame>[1][string];
+  /** The attacker on 30 with her leading on 40 and a third far behind; everyone can pay. */
+  const against = (ability: Kit, patch: Parameters<typeof withPlayer>[2] = {}) =>
+    withPlayers(newGame(HELL_BOARD, { foe: ability, her: "crimsonBall", third: "doubleCast" }), {
+      foe: { position: 30, energy: 10, ...patch },
+      her: { position: 40, energy: 3, hand: [card("windStep", "h1"), card("windStep", "h2"), card("windStep", "h3")] },
+      third: { position: 5, energy: 5 },
+    });
+  const holds = (id: Parameters<typeof card>[0]) => ({ hand: [card(id, "strike"), card("windStep", "spare")] });
+  const useOn = (choice: Parameters<typeof activate>[2]) => (state: GameState) =>
+    activate(readyAbility(state, "foe"), "foe", { targetId: "her", ...choice }, [5]);
+  const playIt =
+    (choice: Parameters<typeof play>[3] = {}) =>
+    (state: GameState) =>
+      play(state, "foe", "strike", choice);
+
+  const strikes: [string, GameState, (state: GameState) => ReturnType<typeof play>][] = [
+    ["Cronos halting time", against("timeWarp"), useOn({ power: "halt" })],
+    ["Cronos reversing time", against("timeWarp"), useOn({ power: "reverse" })],
+    ["Hell's Drag", against("hellsDrag"), useOn({})],
+    ["the Poisoned Contract", against("poisonedContract"), useOn({})],
+    ["Tenzai's bond", against("fourElements"), useOn({ element: "water" })],
+    ["the Jester's bet", against("cardGamble", { hand: [card("windStep", "s1")] }), useOn({})],
+    ["the Rift of the Abyss", against("hellsDrag", holds("abyssRift")), playIt({ targetId: "her" })],
+    ["Scarlet Fever", against("fireZone", holds("scarletFever")), playIt()],
+    ["Tenzai's lash", against("fourElements", holds("riptideLash")), playIt()],
+    ["Tenzai's Convergence", against("fourElements", holds("elementalConvergence")), playIt()],
+    [
+      "a tampered clause",
+      against("poisonedContract", holds("tamperedClause")),
+      playIt({ targetId: "her", clauses: ["hasty", "restless"] }),
+    ],
+    [
+      "the Blood Prophecy",
+      against("poisonedContract", { scribe: { ink: INK_MAX } }),
+      (state) =>
+        send(state, { type: "writeProphecy", playerId: "foe", targetId: "her", clauses: ["hasty", "restless"] }),
+    ],
+  ];
+
+  it.each(strikes)("%s: goes through and charms them for 2 rounds", (_, start, strike) => {
+    const { state, events } = strike(start);
+    expect(eventsOfType(events, "charmed")).toMatchObject([{ playerId: "foe", by: "her", gained: CHARM_ROUNDS }]);
+    expect(eventsOfType(events, "loveRefused")).toEqual([]);
+    const bound = state.elementals.tethers.some((tether) => tether.target === "her");
+    if (!bound) expect(playerOf(state, "her")).not.toEqual(playerOf(start, "her"));
+  });
+
+  it.each(strikes)("%s: from a charmed one it's lost, leaving her only the energy", (_, start, strike) => {
+    const { state, events } = strike(withPlayer(start, "foe", charmedFor(3)));
+    expect(eventsOfType(events, "loveRefused")).toMatchObject([{ playerId: "foe", targetId: "her" }]);
+    const { position, hand, skipTurns, reversedRolls, burning, prophecy, energy } = playerOf(state, "her");
+    const before = playerOf(start, "her");
+    expect({ position, hand, skipTurns, reversedRolls, burning, prophecy }).toEqual({
+      position: before.position,
+      hand: before.hand,
+      skipTurns: before.skipTurns,
+      reversedRolls: before.reversedRolls,
+      burning: before.burning,
+      prophecy: before.prophecy,
+    });
+    expect(energy).toBe(before.energy + LOVE_ENERGY);
+    expect(state.elementals.tethers).toEqual([]);
+  });
+
+  it("a refused bet is lost before the die: only the charge is spent", () => {
+    const start = withPlayer(against("cardGamble", { hand: [card("windStep", "s1")] }), "foe", charmedFor(3));
+    const { state, events } = useOn({})(start);
+    expect(eventsOfType(events, "gambleRolled")).toEqual([]);
+    expect(playerOf(state, "foe")).toMatchObject({ energy: 10, hand: playerOf(start, "foe").hand, abilityCharge: 0 });
+  });
+
+  it("her Love Shield turns a bet onto her charmed leader", () => {
+    const shielded = withPlayers(against("cardGamble", { hand: [card("windStep", "s1")] }), {
+      her: { enchantress: { loveShield: card("loveShield", "shield") } },
+      third: { ...charmedFor(3), hand: [card("windStep", "t1"), card("windStep", "t2")] },
+    });
+    const { state } = useOn({})(shielded);
+    expect(playerOf(state, "her").hand).toHaveLength(3);
+    expect(playerOf(state, "third").hand).toHaveLength(0);
+  });
+
+  it("the Eternal Eclipse hypnotises whoever else leads, but not her", () => {
+    const start = withPlayers(against("ocularAwakening", { ...holds("eternalEclipse"), ...charmedFor(3) }), {
+      third: { position: 35 },
+    });
+    const { state } = playIt()(start);
+    expect(playerOf(state, "her").position).toBe(40);
+    expect(playerOf(state, "third").position).not.toBe(35);
+  });
+
+  it("the All-in is the exception: it takes from her all the same", () => {
+    const hand = [card("allIn", "strike"), card("windStep", "s1"), card("windStep", "s2")];
+    const start = against("cardGamble", { hand, ...charmedFor(3) });
+    const { events } = send(
+      start,
+      { type: "playCard", playerId: "foe", cardUid: "strike", sacrificeUids: ["s1"] },
+      [6],
+    );
+    expect(eventsOfType(events, "loveRefused")).toEqual([]);
   });
 });
 

@@ -9,6 +9,7 @@ import { fuseCards } from "../cards/fusion";
 import { purgeCorrupted } from "../characters/alva/systems";
 import { breakScroll } from "../characters/scribe/contract";
 import { writeProphecy } from "../characters/scribe/prophecy";
+import { payBluff } from "../characters/jester/cards";
 import { echoBlessing } from "../characters/seraphiel/cards";
 import { assertCanAct, currentPlayer, KEEPS_TURN, pendingAnswer, settle } from "./shared";
 import type { CommandHandlers } from "./types";
@@ -22,6 +23,7 @@ export const cardCommands: CommandHandlers<
   | "breakScroll"
   | "writeProphecy"
   | "echoBlessing"
+  | "payBluff"
 > = {
   echoBlessing: (state, { playerId, cardUid, blessing }, deps) => {
     assertCanAct(state, playerId);
@@ -54,8 +56,8 @@ export const cardCommands: CommandHandlers<
     const settled = settle(draft, playerId, KEEPS_TURN);
     if (settled.state.turn !== state.turn) return settled;
     const bonusTurn = state.bonusTurn || draft.extraTurn;
-    // The Borrowed Heart pays for the turn's card instead of being it.
-    const free = played !== undefined && CARD_CATALOG[played.cardId].free === true;
+    // The Borrowed Heart pays for the turn's card instead of being it; the Jester's heads gives it back.
+    const free = draft.freeCard === true || (played !== undefined && CARD_CATALOG[played.cardId].free === true);
     const cardsPlayedThisTurn = state.cardsPlayedThisTurn + (free ? 0 : 1);
     return { ...settled, state: { ...settled.state, cardsPlayedThisTurn, bonusTurn } };
   },
@@ -81,6 +83,18 @@ export const cardCommands: CommandHandlers<
     draft.events.push({ type: "cardDiscarded", playerId, card, hand });
     // The next card waiting on a full hand comes in, asking for another discard if it still doesn't fit.
     for (const next of pending.queued) giveCard(draft, next.playerId, next.card);
+    return settle(draft, currentPlayer(state).id, { endsTurn: pending.endsTurn, extraTurn: pending.extraTurn });
+  },
+
+  payBluff: (state, { playerId, cardUid }, deps) => {
+    const pending = pendingAnswer(
+      state,
+      state.pendingBluff,
+      "NO_BLUFF_PENDING",
+      (bluff) => bluff.playerId === playerId,
+    );
+    const draft = startDraft({ ...state, pendingBluff: null }, deps.random);
+    payBluff(draft, pending, cardUid);
     return settle(draft, currentPlayer(state).id, { endsTurn: pending.endsTurn, extraTurn: pending.extraTurn });
   },
 

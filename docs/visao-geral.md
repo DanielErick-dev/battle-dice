@@ -412,6 +412,7 @@ Todos são jogáveis. Cada um tem: uma **cor** (anel no chão, HUD, menus, cor d
 - **Habilidade, Aposta do Coringa (carga 3):** escolhe um oponente e rola o **dado da sorte**: 1–2, ele leva 1 carta sua; 3–5, você rouba 2 cartas aleatórias dele; **6 (JACKPOT)**, você rouba 2 cartas, épicas primeiro. Se ninguém puder ser roubado, existe o **Lance da Sorte**: só rola e compra tantas cartas quanto o dado mostrar. Sozinho: perder descarta 1, ganhar compra 2, jackpot cria 2 épicas.
 - **Energia na mesma rolagem:** no 1–2 ele perde 2 de energia; no 3–5 rouba até 2; no 6, até 3. Trava de cacife: precisa de 1 carta na mão e 2 de energia.
 - **Animações:** intro: agacha, faz uma **pirueta** e uma pose com a mão erguida; um anel de **cartas** gira em volta, sobe em espiral e se junta na mão dela.
+- **Cartas exclusivas:** Cara ou Coroa, Carta Marcada, Blefe, Roleta e All-in (ver `cartas-exclusivas.md`).
 - **Planejado:** mais tipos de aposta e um seletor de 3 apostas aleatórias.
 - **Cenário:** Mesa de Cartas (piso arlequim carmesim e preto, cartas espalhadas e flutuando, fichas, dados, lâmpadas de circo). **Trono:** trono do coringa.
 
@@ -562,6 +563,7 @@ O autor pediu que os poderes "sigam uma lógica". Hoje:
 
 - **Menu principal** (`/`): botões e o personagem escolhido no palco 3D com o cenário dele. Arrastar gira o personagem; clicar repete a intro.
 - **Nova partida** (`/jogar`): modo (Treino ou Torneio do Poder), **mapa**, jogadores J1 a J8 (escolhe o assento e depois o personagem) e o modo teste "Habilidades carregadas". O palco do personagem fica grande ao lado.
+- **Cartas** (`/cartas`): todas as cartas do jogo com arte, custo e texto, com busca e filtro por raridade.
 - **Partida** (`/partida`): tela de carregamento que espera todos os modelos; HUD com lista de jogadores à esquerda (energia, cartas, carga), mão de cartas à direita, painel do dado, banners dos efeitos ("JACKPOT!", "BLOQUEADO!", "AZAR!"…), nomes flutuando sobre os bonecos ("J2 Coringa"), botão de tela cheia.
 - **Escolher casas no tabuleiro** (selos, aparições, chamas, gelo): clicando direto nas casas, com cursor de mão encantada, marca na casa escolhida, Desfazer/Cancelar e confirmação.
 - **Câmera:** três enquadramentos (Perto, Médio, Tabuleiro); arrastar move pelo tabuleiro, botão direito gira, roda dá zoom; "Meu personagem" volta a seguir. A câmera acompanha o jogador da vez, as flechas, a onda etc.

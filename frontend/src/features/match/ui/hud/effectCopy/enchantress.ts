@@ -26,7 +26,7 @@ export const enchantressCopy = {
         : love?.ability
           ? ABILITY_TEXT[love.ability].name
           : "O ataque";
-      return `${thrown} se perdeu · ${name} ganha ${count} de energia`;
+      return `${thrown}${love?.otherName ? ` de ${love.otherName}` : ""} se perdeu · ${name} ganha ${count} de energia`;
     },
   },
   loveShieldStruck: {

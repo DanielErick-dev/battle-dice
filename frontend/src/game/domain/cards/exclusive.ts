@@ -84,6 +84,10 @@ import {
   forcedWaltz,
   setLoveShield,
 } from "../characters/enchantress/cards";
+import { goAllIn, plantBluff, rigLuck, spinRoulette, tossCoin } from "../characters/jester/cards";
+import type { RouletteColour } from "../characters/jester/types";
+import { VERDICT_MULTIPLIER } from "../characters/themis/verdict";
+import { opponentsInSpace } from "../board/reach";
 import { grandBall } from "../characters/enchantress/ball";
 import type { DanceStep } from "../characters/enchantress/types";
 import type { CardInstance, GameState, Player, PlayerId } from "../core/state";
@@ -114,6 +118,11 @@ export function exclusiveBlocker(table: HarmTable, player: Player, cardId: CardI
   if (!exclusive) return null;
   if (player.ability !== exclusive) return "NOT_YOUR_CARD";
   switch (cardId) {
+    case "markedCard":
+      return player.luckRigged ? "LUCK_ALREADY_RIGGED" : null;
+    case "roulette":
+    case "allIn":
+      return opponentsInSpace(table.board, table.players, player.id).length > 0 ? null : "NO_ONE_HERE";
     case "hotBlood":
       return player.akane.innerFlame > 0 ? null : "NO_INNER_FLAME";
     case "scarletSupernova": {
@@ -199,6 +208,9 @@ interface ExclusiveChoice {
   clauses?: readonly Clause[];
   blessings?: readonly TimedBlessing[];
   dance?: readonly DanceStep[];
+  colour?: RouletteColour | null;
+  /** Turned by the Silent Verdict (see VERDICT_MULTIPLIER). */
+  doubled?: boolean;
 }
 
 /** The characters' own cards, after cardPlay has paid for them and handled wards and the Silent Verdict. */
@@ -208,7 +220,7 @@ export function playExclusive(
   card: CardInstance,
   targetId: PlayerId | null,
   rollDie: DiceRoller,
-  { element = null, clauses, blessings, dance }: ExclusiveChoice = {},
+  { element = null, clauses, blessings, dance, colour = null, doubled = false }: ExclusiveChoice = {},
 ): void {
   const player = playerIn(draft, playerId);
 
@@ -227,6 +239,21 @@ export function playExclusive(
       return;
     case "grandBall":
       grandBall(draft, playerId, dance);
+      return;
+    case "coinToss":
+      tossCoin(draft, playerId);
+      return;
+    case "markedCard":
+      rigLuck(draft, playerId);
+      return;
+    case "bluff":
+      if (targetId !== null) plantBluff(draft, playerId, targetId, doubled ? VERDICT_MULTIPLIER : 1);
+      return;
+    case "roulette":
+      spinRoulette(draft, playerId, colour);
+      return;
+    case "allIn":
+      goAllIn(draft, playerId, rollDie);
       return;
     case "blindJustice":
       blindJustice(draft, playerId);

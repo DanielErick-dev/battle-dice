@@ -46,6 +46,10 @@ export interface Draft {
   random: RandomSource;
   /** Set while the Enchantress's Ball moves her charmed: stopping near her charms no more. */
   charmPaused?: boolean;
+  /** The card just played gave the turn's card back (the Jester's heads). */
+  freeCard?: boolean;
+  /** Someone played a bluffed card and owes one; settle turns it into a PendingBluff. */
+  bluff?: { playerId: PlayerId; by: PlayerId };
 }
 
 interface OverflowCard {

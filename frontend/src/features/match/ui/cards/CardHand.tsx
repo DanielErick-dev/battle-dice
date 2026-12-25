@@ -14,6 +14,7 @@ import { CardMarks } from "./CardMarks";
 import { CardView } from "./CardView";
 import { CorruptedCard } from "./CorruptedCard";
 import { cardText } from "./cardText";
+import { rouletteBets } from "./rouletteBets";
 import { HandOffers } from "./HandOffers";
 import { HandPickers, type PendingCard } from "./HandPickers";
 import { HandStatus } from "./HandStatus";
@@ -221,6 +222,7 @@ export function CardHand({
                   reason={reason}
                   opponents={targetsFor(card)}
                   elements={card.cardId === "elementalExchange" ? exchangeElements(playContext) : []}
+                  bets={card.cardId === "roulette" ? rouletteBets(playContext) : []}
                   onPlay={(choice) => play(card, choice)}
                   onBreakScroll={
                     card.scroll && onBreakScroll

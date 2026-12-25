@@ -5,6 +5,7 @@ import type { TileId, TimedBlessing } from "../board/types";
 import type { Element } from "../characters/tenzai/types";
 import type { Clause } from "../characters/scribe/types";
 import type { DanceStep } from "../characters/enchantress/types";
+import type { RouletteColour } from "../characters/jester/types";
 
 export type GameCommand =
   | { type: "rollDice"; playerId: PlayerId }
@@ -27,6 +28,8 @@ export type GameCommand =
       blessings?: readonly TimedBlessing[];
       /** The Grand Ball: each charmed opponent's steps. */
       dance?: readonly DanceStep[];
+      /** The Jester's Roulette. */
+      colour?: RouletteColour;
     }
   | { type: "discardCard"; playerId: PlayerId; cardUid: string }
   /** SACRIFICE_ENERGY for a card off the top of the deck, any time in the player's turn. */
@@ -51,6 +54,8 @@ export type GameCommand =
   | { type: "raidGraveyard"; playerId: PlayerId; cardUids: readonly string[] }
   /** Deletes one of Unidade Alva's Corrupted Cards, sacrificing `cardUid` with it. */
   | { type: "purgeCorrupted"; playerId: PlayerId; cardUid: string }
+  /** Handing over a card after playing one the Jester had bluffed. */
+  | { type: "payBluff"; playerId: PlayerId; cardUid: string }
   | { type: "answerWard"; playerId: PlayerId; use: boolean }
   /** A `blessing` on a blessing tile, a divine `cardId` on a relic. */
   | {

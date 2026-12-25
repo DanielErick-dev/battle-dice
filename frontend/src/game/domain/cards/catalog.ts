@@ -107,7 +107,13 @@ export type CardId =
   | "forcedWaltz"
   | "borrowedHeart"
   | "loveShield"
-  | "grandBall";
+  | "grandBall"
+  // The Crimson Jester's own (see characters/jester/cards.ts).
+  | "coinToss"
+  | "markedCard"
+  | "bluff"
+  | "roulette"
+  | "allIn";
 
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
 
@@ -137,6 +143,8 @@ export interface CardDefinition {
   exclusive?: AbilityId;
   /** Other hand cards burnt on top of the energy to play it. */
   sacrifices?: number;
+  /** Cards that must still be in hand once it is paid for: a stake to lose. */
+  stake?: number;
   /** Aimed at an opponent without touching them: no ward, Mark of Justice or verdict comes into it. */
   spares?: boolean;
   /** Finds its own opponent (no pick): left out of solo decks like those that target one. */
@@ -151,7 +159,9 @@ export interface CardDefinition {
   free?: boolean;
   /** Asks where each charmed opponent dances to, up to this many tiles (the Grand Ball). */
   danceReach?: number;
-  /** Played face down: the others only see that a card was played (the Love Shield). */
+  /** Asks for red or black (the Roulette). */
+  picksColour?: boolean;
+  /** Played face down: the others only see that a card was played (the Love Shield, the Bluff). */
   secret?: boolean;
 }
 
@@ -296,6 +306,12 @@ export const CARD_CATALOG: Readonly<Record<CardId, CardDefinition>> = {
     sacrifices: 1,
     danceReach: 10,
   }),
+
+  coinToss: card("coinToss", "uncommon", { exclusive: "cardGamble", cost: 0 }),
+  markedCard: card("markedCard", "rare", { exclusive: "cardGamble", cost: 4 }),
+  bluff: card("bluff", "rare", { exclusive: "cardGamble", targetsOpponent: true, secret: true }),
+  roulette: card("roulette", "rare", { exclusive: "cardGamble", needsOpponent: true, picksColour: true }),
+  allIn: card("allIn", "epic", { exclusive: "cardGamble", cost: 5, sacrifices: 1, stake: 1, needsOpponent: true }),
 
   tectonicFortification: card("tectonicFortification", "common", { exclusive: "fourElements" }),
   riptideLash: card("riptideLash", "common", { exclusive: "fourElements", cost: 2, needsOpponent: true }),

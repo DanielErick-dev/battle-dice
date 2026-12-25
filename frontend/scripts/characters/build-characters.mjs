@@ -14,6 +14,7 @@ import {
   joinParts,
   parsePart,
   pinHorizontally,
+  softened,
   speedUp,
   stillPose,
   trimEnd,
@@ -153,6 +154,7 @@ async function sequenceChannels(model, name) {
     const clip = await io.read(path.join(values.source, model.id, "parts", `${file}.glb`));
     let channels = channelsOf(clip.getRoot().listAnimations()[0]);
     if (mode === "grounded") channels = grounded(channels, clip);
+    if (mode === "soft") channels = softened(channels);
     if (mode === "skyward") channels = skyward(channels, clip);
     if (bodyHips) channels = borrowed(channels, { hipsScale: bodyHips / restHipsHeight(clip) });
     if (to) channels = trimEnd(channels, to);

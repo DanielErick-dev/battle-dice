@@ -53,7 +53,7 @@ const ERROR_MESSAGES: Record<GameErrorCode, string> = {
   VOID_EMPTY: "O Vazio está vazio.",
   NO_HARM_AHEAD: "Nenhuma armadilha à vista à frente.",
   NOT_YOUR_CARD: "Essa carta é de outro personagem.",
-  NO_SACRIFICE: "Você precisa de outra carta na mão para queimar.",
+  NO_SACRIFICE: "Faltam cartas na mão para jogar esta.",
   INVALID_SACRIFICE: "Escolha a carta que vai ser queimada.",
   NO_INNER_FLAME: "Você não tem nenhuma Chama Interna para liberar.",
   NO_FIRE: "Não há fogo no tabuleiro nem oponente queimando.",
@@ -70,6 +70,11 @@ const ERROR_MESSAGES: Record<GameErrorCode, string> = {
   TARGET_ON_HARM_TILE: "Esse oponente também está numa casa ruim.",
   GRAVEYARDS_EMPTY: "Os cemitérios estão vazios.",
   BLACKED_OUT: "Apagão do PEM: sem cartas e sem habilidade.",
+  LUCK_ALREADY_RIGGED: "Você já tem uma Carta Marcada esperando o dado da sorte.",
+  INVALID_COLOUR: "Escolha vermelho ou preto.",
+  NO_ONE_HERE: "Nenhum oponente no mesmo lugar que você.",
+  BLUFF_PENDING: "Esperando a carta que o blefe cobrou.",
+  NO_BLUFF_PENDING: "Nenhum blefe para pagar.",
   NO_CHARMED: "Ninguém encantado para dançar.",
   NOT_ENOUGH_CHARMED: "A valsa precisa de dois encantados.",
   NO_CHARMED_ENERGY: "Nenhum encantado tem energia para emprestar.",
@@ -346,6 +351,12 @@ export class MatchStore {
     const pending = this.view?.pendingRaid;
     if (!pending) return;
     this.dispatch({ type: "raidGraveyard", playerId: pending.owner, cardUids });
+  };
+
+  payBluff = (cardUid: string): void => {
+    const pending = this.view?.pendingBluff;
+    if (!pending || this.view?.isAnimating) return;
+    this.dispatch({ type: "payBluff", playerId: pending.playerId, cardUid });
   };
 
   chooseGrace = (pick: { blessing?: TimedBlessing; cardId?: CardId }): void => {

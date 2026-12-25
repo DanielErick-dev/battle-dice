@@ -37,6 +37,7 @@ export function createInitialView(state: GameState): MatchView {
     crystals: state.crystals,
     hellGates: state.hellGates,
     pendingRaid: state.pendingRaid,
+    pendingBluff: state.pendingBluff,
     inversion: state.inversion,
     elementals: state.elementals,
     walkEnd: null,

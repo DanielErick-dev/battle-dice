@@ -97,6 +97,7 @@ function outburstOf(view: MatchView, id: string, own: TileEffectView | null): To
   if (own?.kind === "wallHit") return { id: 2000 + effectKey(own), clip: "punch" };
   // Her blown kiss, turned to whoever she sends it to (see facingCue).
   if (view.effect && kissTarget(view, id) !== null) return { id: 4000 + effectKey(view.effect), clip: "kiss" };
+  if (own?.kind === "loveRefused") return { id: 5000 + effectKey(own), clip: "refuse" };
   // The Grand Ball: she dances it out while the rivals are sent round the board.
   if (own?.kind === "crimsonBall" && own.love?.grand) return { id: 3000 + effectKey(own), clip: "dance" };
   return null;

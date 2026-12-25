@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { playerColor } from "@/features/characters";
 import { CardView } from "@/features/match/ui/cards/CardView";
 import { cardText } from "@/features/match/ui/cards/cardText";
+import type { RouletteBet } from "@/features/match/ui/cards/rouletteBets";
 import { ELEMENT_NAME } from "@/features/match/ui/hud/effectCopy/tenzai";
 import { Avatar } from "./Avatar";
 import { PHONE } from "./phoneStyles";
@@ -17,6 +18,8 @@ interface PhoneCardSheetProps {
   targets: readonly Player[];
   /** The Elemental Exchange: what it may turn into. */
   elements: readonly Element[];
+  /** The Roulette's two colours. */
+  bets: readonly RouletteBet[];
   onPlay: (choice: CardChoice) => void;
   onBreakScroll: (() => void) | null;
   onClose: () => void;
@@ -28,6 +31,7 @@ export function PhoneCardSheet({
   reason,
   targets,
   elements,
+  bets,
   onPlay,
   onBreakScroll,
   onClose,
@@ -64,6 +68,23 @@ export function PhoneCardSheet({
               {elements.map((element) => (
                 <button key={element} type="button" onClick={() => onPlay({ element })} className={PHONE.primary}>
                   {ELEMENT_NAME[element]} dobrado
+                </button>
+              ))}
+            </div>
+          </>
+        ) : bets.length > 0 ? (
+          <>
+            <p className={cn(PHONE.label, "text-center")}>Aposte numa cor</p>
+            <div className="grid grid-cols-2 gap-2">
+              {bets.map(({ colour, label, hits, tone }) => (
+                <button
+                  key={colour}
+                  type="button"
+                  onClick={() => onPlay({ colour })}
+                  className={cn("rounded-2xl px-3 py-3 text-sm font-black text-white ring-1 ring-amber-300/60", tone)}
+                >
+                  {label}
+                  <span className="mt-1 block text-xs font-semibold text-zinc-200">{hits}</span>
                 </button>
               ))}
             </div>

@@ -35,6 +35,7 @@ export type CharacterClip =
   | "limp"
   | "dance"
   | "kiss"
+  | "refuse"
   | "victory";
 
 /** Seconds each clip lasts, for the clips a model has. */
@@ -73,6 +74,8 @@ export interface CharacterDefinition {
   handProp?: "vial";
   /** Carries a handbag on her arm through the menu intro (see Handbag); not a hand prop in the match. */
   introBag?: boolean;
+  /** Blows a kiss at the screen `seconds` into the intro: a heart flies there off her lips (see ScreenKiss). */
+  introKiss?: { seconds: number };
   /** Walks onto the menu stage over the intro's first `seconds`, from `distance` figure heights back (an in-place walk). */
   introWalk?: { distance: number; seconds: number };
   /** Carries her bow slung on her back, drawn for her ability (see BackBow). */

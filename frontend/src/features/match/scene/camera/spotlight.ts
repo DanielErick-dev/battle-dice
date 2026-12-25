@@ -1,4 +1,5 @@
 /** Who the camera swings round to film from the front: a figure playing one of its own moves. */
+import { REFUSAL_SECONDS } from "@/features/characters/enchantress/kissTiming";
 import type { MatchView } from "../../model/matchView";
 import { effectKey } from "../vfx/effectKey";
 
@@ -13,7 +14,7 @@ interface SpotlightShot {
   elevation?: number;
 }
 
-/** Ability casts, Themis turning an attack away, Bjorn's shove, a lost turn and the Fall. */
+/** Ability casts, Themis turning an attack away, Bjorn's shove, the Enchantress's refusal, a lost turn and the Fall. */
 export function spotlightOf(view: MatchView): SpotlightShot | null {
   const { effect } = view;
   const { trample, verdict } = view.fx;
@@ -27,6 +28,9 @@ export function spotlightOf(view: MatchView): SpotlightShot | null {
   // A lost turn (a tile, a card, Cronos halting time): seen from the front as they sit down to wait.
   if (effect?.kind === "skipTurn" || (effect?.kind === "timeBent" && effect.time === "halt"))
     return { key: `benched${effectKey(effect)}`, playerId: effect.playerId, distance: 0.7, seconds: 2.6 };
+  // The Enchantress wagging her finger at whoever can't attack the one they love: close enough to read her hand.
+  if (effect?.kind === "loveRefused")
+    return { key: `refused${effectKey(effect)}`, playerId: effect.playerId, distance: 0.5, seconds: REFUSAL_SECONDS };
   if (effect?.kind === "fallen")
     return { key: `fall${effectKey(effect)}`, playerId: effect.playerId, distance: 0.65, seconds: 2.4 };
   return null;

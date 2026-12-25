@@ -18,7 +18,7 @@ export interface SavedMatch {
 }
 
 /** Bumped whenever the rules change in a way an old recording would replay differently. */
-const VERSION = 2;
+const VERSION = 3;
 const KEY = "battle-dice:partida-salva";
 
 type Storage = Pick<globalThis.Storage, "getItem" | "setItem" | "removeItem">;

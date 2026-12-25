@@ -17,6 +17,7 @@ import { ClausePicker } from "@/features/match/ui/cards/ClausePicker";
 import { BlessingPicker } from "@/features/match/ui/cards/BlessingPicker";
 import { canSacrificeEnergy, missingPick } from "@/features/match/ui/cards/handRules";
 import { CardView } from "@/features/match/ui/cards/CardView";
+import { rouletteBets } from "@/features/match/ui/cards/rouletteBets";
 import { CARD_TEXT, cardText } from "@/features/match/ui/cards/cardText";
 import { PhoneCardSheet } from "./PhoneCardSheet";
 import { PHONE } from "./phoneStyles";
@@ -159,6 +160,7 @@ export function PhoneHand({
           reason={cardBlockReason(context, open)}
           targets={cardTargetsFor(context, open)}
           elements={open.cardId === "elementalExchange" ? exchangeElements(context) : []}
+          bets={open.cardId === "roulette" ? rouletteBets(context) : []}
           onPlay={(choice) => play(open, choice)}
           onBreakScroll={
             open.scroll && onBreakScroll

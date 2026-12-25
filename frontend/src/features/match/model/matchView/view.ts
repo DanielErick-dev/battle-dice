@@ -1,3 +1,4 @@
+import type { PendingBluff } from "@/game/domain/core/state";
 import type { Inversion, PendingRaid } from "@/game/domain/characters/alchemist/types";
 import type { AbilityId } from "@/game/domain/abilities/ability";
 import type { GameEvent } from "@/game/domain/core/events";
@@ -109,6 +110,7 @@ export interface MatchView {
   hellGates: readonly HellGate[];
   /** The Alchemist's graveyard pick, once the playback reaches it. */
   pendingRaid: PendingRaid | null;
+  pendingBluff: PendingBluff | null;
   /** The Alchemist's Great Inversion while it lasts (shown from its cast on). */
   inversion: Inversion | null;
   /** The tile a walk ends on: the figure slows to a stop on its way there, over `seconds` (the match's pace). */
