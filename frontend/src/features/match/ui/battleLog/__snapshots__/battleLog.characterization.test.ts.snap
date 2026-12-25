@@ -766,6 +766,27 @@ exports[`battle log lines, one per branch > fuelPoured > case 0 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > gambleEnergy > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) levou 2 de energia de J2 (Bjorn) na aposta",
+}
+`;
+
+exports[`battle log lines, one per branch > gambleEnergy > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) perdeu 2 de energia na aposta",
+}
+`;
+
+exports[`battle log lines, one per branch > gambleEnergy > case 2 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) ganhou 3 de energia na aposta",
+}
+`;
+
 exports[`battle log lines, one per branch > gambleRolled > case 0 1`] = `
 {
   "actor": "p1",

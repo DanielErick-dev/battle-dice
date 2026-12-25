@@ -24,6 +24,20 @@ function gambleCopy({ gamble }: TileEffectView): Copy {
 /** The Jester's Card Gamble. */
 export const jesterCopy = {
   gamble: gambleCopy,
+  gambleEnergy: ({ gambleEnergy }) => {
+    const { amount, won } = gambleEnergy ?? { amount: 0, won: false };
+    return won
+      ? {
+          title: "ENERGIA APOSTADA!",
+          tone: "text-amber-300",
+          subtitle: (_, name) => `${name} ganhou ${amount} de energia`,
+        }
+      : {
+          title: "ENERGIA PERDIDA!",
+          tone: "text-rose-400",
+          subtitle: (_, name) => `${name} perdeu ${amount} de energia`,
+        };
+  },
   forged: ({ forged }) => ({
     title: "FALSIFICAÇÃO!",
     tone: "text-fuchsia-300",

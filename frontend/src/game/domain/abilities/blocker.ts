@@ -3,6 +3,7 @@ import type { GameErrorCode } from "../core/errors";
 import type { Player } from "../core/state";
 import type { Board } from "../board/types";
 import { dragTargets } from "../characters/seraphiel/seraph";
+import { hasStake } from "../characters/jester/cardGamble";
 import { charmedBy } from "../characters/enchantress/charm";
 import { isPassive, needsDiscardChoice } from "./ability";
 import { isAbilityReady } from "./charge";
@@ -24,6 +25,7 @@ export function abilityBlocker(player: Player, reach?: AbilityReach): GameErrorC
   if (!isAbilityReady(player)) return "ABILITY_NOT_READY";
   if (needsDiscardChoice(player.ability) && player.discard.length === 0) return "EMPTY_DISCARD";
   if (needsDiscardChoice(player.ability) && player.hand.length >= HAND_LIMIT) return "HAND_FULL";
+  if (player.ability === "cardGamble" && !hasStake(player)) return "NO_STAKE";
   if (player.ability === "faceTheft" && player.warden.stolen.length >= STOLEN_SLOTS) return "STOLEN_SLOTS_FULL";
   if (player.ability === "crimsonBall" && reach && charmedBy(reach.players, player.id).length === 0) {
     return "NO_CHARMED";

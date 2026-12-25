@@ -104,6 +104,12 @@ export const CARD_PALETTE: Readonly<Record<CardId, { from: string; to: string }>
 
 /** Painted illustrations (public/cards/); the drawn artwork stays as the fallback if one fails to load. */
 const CARD_IMAGES: Partial<Record<CardId, string>> = {
+  windStep: "/cards/windStep.webp",
+  healingHerb: "/cards/healingHerb.webp",
+  arcaneShield: "/cards/arcaneShield.webp",
+  ancientScroll: "/cards/ancientScroll.webp",
+  berserkFury: "/cards/berserkFury.webp",
+  oracleEye: "/cards/oracleEye.webp",
   voidHunger: "/cards/voidHunger.webp",
   hungryRift: "/cards/hungryRift.webp",
   voidEcho: "/cards/voidEcho.webp",

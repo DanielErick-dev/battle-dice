@@ -84,10 +84,10 @@ describe("movement cards", () => {
 });
 
 describe("dice cards", () => {
-  it("Lucky Charm adds 2 to the next roll only", () => {
+  it("Lucky Charm adds 4 to the next roll only", () => {
     const { state, events } = roll(playHeld(holding("luckyCharm"), "luckyCharm").state, "p1", 3);
-    expect(events[0]).toEqual({ type: "diceRolled", playerId: "p1", value: 5, dice: [3], bonus: 2 });
-    expect(aria(state)).toMatchObject({ position: 6, diceBonuses: [] });
+    expect(events[0]).toEqual({ type: "diceRolled", playerId: "p1", value: 7, dice: [3], bonus: 4 });
+    expect(aria(state)).toMatchObject({ position: 8, diceBonuses: [] });
   });
 
   it("Oracle Eye throws two dice and keeps the higher one", () => {
@@ -128,14 +128,14 @@ describe("dice cards", () => {
       "test:luckyCharm",
     );
     const { state, events } = roll(charmed.state, "p1", 1);
-    expect(events[0]).toMatchObject({ value: 6, bonus: 5 });
+    expect(events[0]).toMatchObject({ value: 8, bonus: 7 });
     expect(aria(state).diceBonuses).toEqual([]);
   });
 
   it("stacked bonuses each count down their own rolls", () => {
     const stacked = withPlayer(holding("luckyCharm"), "p1", { diceBonuses: [{ amount: 3, rolls: 2 }] });
     const { state, events } = roll(playHeld(stacked, "luckyCharm").state, "p1", 1);
-    expect(events[0]).toMatchObject({ value: 6, bonus: 5 });
+    expect(events[0]).toMatchObject({ value: 8, bonus: 7 });
     expect(aria(state).diceBonuses).toEqual([{ amount: 3, rolls: 1 }]);
   });
 

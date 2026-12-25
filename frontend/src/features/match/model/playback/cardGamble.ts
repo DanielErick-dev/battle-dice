@@ -3,7 +3,7 @@ import { throwOnPile } from "@/game/domain/cards/decks";
 import { nextFxId, withFx, withPlayer, type MatchView } from "../matchView";
 import type { StepHandlers } from "./types";
 
-export const cardGambleSteps: StepHandlers<"gambleRolled" | "cardsStolen" | "cardForged"> = {
+export const cardGambleSteps: StepHandlers<"gambleRolled" | "gambleEnergy" | "cardsStolen" | "cardForged"> = {
   gambleRolled: (event, timings) => {
     // The die of fortune is thrown like a move's, then the verdict shows over the player.
     return [
@@ -34,6 +34,27 @@ export const cardGambleSteps: StepHandlers<"gambleRolled" | "cardsStolen" | "car
       },
     ];
   },
+  gambleEnergy: (event, timings) => [
+    {
+      apply: (view) => {
+        const tile = view.players.find((player) => player.id === event.playerId)?.position ?? 0;
+        const { playerId, from, to, lost, gained } = event;
+        const paid = from ? withPlayer(view, from, (player) => ({ energy: player.energy - lost })) : view;
+        const won = to === playerId;
+        return {
+          ...(to ? withPlayer(paid, to, (player) => ({ energy: player.energy + gained })) : paid),
+          effect: {
+            kind: "gambleEnergy",
+            playerId,
+            from: tile,
+            to: tile,
+            gambleEnergy: { amount: from ? lost : gained, won },
+          },
+        };
+      },
+      durationMs: timings.noticeMs,
+    },
+  ],
   cardForged: (event, timings) => [
     {
       apply: (view) => {

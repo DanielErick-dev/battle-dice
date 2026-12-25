@@ -214,7 +214,7 @@ Na tela: as cartas ficam numa mão flutuando ao lado da tela; o 1º clique puxa 
 | ----------------------- | -------- | ----- | ---------- | ------------------------------------------------------------------------------------------ |
 | **Passo do Vento**      | Comum    | 1     | Movimento  | Avance 3 casas (a casa onde parar tem efeito)                                              |
 | **Erva Curativa**       | Comum    | 1     | Cura       | +6 de energia e cancela as vezes perdidas (solta da neve e das correntes)                  |
-| **Amuleto da Sorte**    | Comum    | 1     | Bônus      | +2 na próxima rolagem                                                                      |
+| **Amuleto da Sorte**    | Comum    | 1     | Bônus      | +4 na próxima rolagem                                                                      |
 | **Escudo Arcano**       | Incomum  | 2     | Defesa     | A próxima armadilha não tem efeito (não bloqueia maldições)                                |
 | **Pergaminho Antigo**   | Incomum  | 2     | Compra     | Compre 2 cartas                                                                            |
 | **Olho do Oráculo**     | Incomum  | 2     | Lançamento | Role 2 dados e fique com o maior                                                           |
@@ -410,6 +410,7 @@ Todos são jogáveis. Cada um tem: uma **cor** (anel no chão, HUD, menus, cor d
 
 - **Estilo:** coringa (feminina) de cartas, carmesim e preto, circense.
 - **Habilidade, Aposta do Coringa (carga 3):** escolhe um oponente e rola o **dado da sorte**: 1–2, ele leva 1 carta sua; 3–5, você rouba 2 cartas aleatórias dele; **6 (JACKPOT)**, você rouba 2 cartas, épicas primeiro. Se ninguém puder ser roubado, existe o **Lance da Sorte**: só rola e compra tantas cartas quanto o dado mostrar. Sozinho: perder descarta 1, ganhar compra 2, jackpot cria 2 épicas.
+- **Energia na mesma rolagem:** no 1–2 ele perde 2 de energia; no 3–5 rouba até 2; no 6, até 3. Trava de cacife: precisa de 1 carta na mão e 2 de energia.
 - **Animações:** intro: agacha, faz uma **pirueta** e uma pose com a mão erguida; um anel de **cartas** gira em volta, sobe em espiral e se junta na mão dela.
 - **Planejado:** mais tipos de aposta e um seletor de 3 apostas aleatórias.
 - **Cenário:** Mesa de Cartas (piso arlequim carmesim e preto, cartas espalhadas e flutuando, fichas, dados, lâmpadas de circo). **Trono:** trono do coringa.

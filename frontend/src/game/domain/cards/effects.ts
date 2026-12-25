@@ -33,7 +33,7 @@ import type { CardInstance, PlayerId } from "../core/state";
 export const ARCANE_BLAST_PUSH = 7;
 export const HEALING_HERB_ENERGY = 6;
 const ANCIENT_SCROLL_DRAWS = 2;
-const LUCKY_CHARM_BONUS = 2;
+export const LUCKY_CHARM_BONUS = 4;
 /** Own turns, counting the one it's played in. */
 export const AEGIS_TURNS = 3;
 export const AWAKENING_BONUS = 3;

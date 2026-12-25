@@ -2,6 +2,7 @@ import { aimAbility } from "../../abilities/aim";
 import type { AbilityId } from "../../abilities/ability";
 import { GameRuleError, type GameErrorCode } from "../../core/errors";
 import { playerIn, type Draft } from "../../core/draft";
+import { hasStake } from "../jester/cardGamble";
 import { isBlackedOut } from "../alva/systems";
 import type { Player, PlayerId } from "../../core/state";
 import { isOutOfSight, isWarden, patchWarden } from "./shadow";
@@ -68,6 +69,7 @@ export function stolenBlocker(player: Player, slot: number, fuse: boolean): Game
   if (isBlackedOut(player)) return "BLACKED_OUT";
   if (stoleThisTurn && !mirrored) return "STOLEN_ALREADY_USED";
   if (fuse && stolen.filter((held) => held === ability).length < 2) return "CANNOT_FUSE";
+  if (ability === "cardGamble" && !hasStake(player)) return "NO_STAKE";
   return null;
 }
 

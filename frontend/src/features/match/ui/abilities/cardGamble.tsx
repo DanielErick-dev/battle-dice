@@ -1,4 +1,4 @@
-import { Layers } from "lucide-react";
+import { Layers, Zap } from "lucide-react";
 import { opponentsInReach } from "@/game/domain/board/reach";
 import { gambleTargets } from "@/game/domain/characters/jester/cardGamble";
 import { TargetPicker } from "../hud/TargetPicker";
@@ -21,8 +21,8 @@ export const cardGamble: AbilityFlow = {
         tone="text-rose-300"
         subtitle={
           fortune
-            ? "Nenhum oponente ao seu alcance: aposte mesmo assim (perdendo, uma carta sua vai fora) ou tente o Lance da Sorte."
-            : "Contra quem você aposta? Ganhando, rouba cartas dele; perdendo, ele leva uma sua."
+            ? "Nenhum oponente ao seu alcance: aposte mesmo assim (perdendo, 1 carta e 2 de energia suas vão fora) ou tente o Lance da Sorte."
+            : "Contra quem você aposta? Ganhando, rouba cartas e energia dele; perdendo, ele leva as suas."
         }
         alternatives={
           fortune
@@ -40,6 +40,8 @@ export const cardGamble: AbilityFlow = {
           <>
             <Layers className="size-3.5" />
             {player.hand.length}
+            <Zap className="size-3.5" />
+            {player.energy}
           </>
         )}
         onPick={(targetId) => ctx.use({ targetId })}

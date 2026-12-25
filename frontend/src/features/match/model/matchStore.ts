@@ -1,3 +1,4 @@
+import { CARD_GAMBLE_ENERGY } from "@/game/domain/characters/jester/cardGamble";
 import type { CardChoice } from "@/game/domain/cards/choice";
 import type { GameClient, GameUpdate } from "@/game/application/gameClient";
 import type { CardId } from "@/game/domain/cards/catalog";
@@ -35,6 +36,7 @@ const ERROR_MESSAGES: Record<GameErrorCode, string> = {
   ENERGY_FULL: "Sua energia já está no máximo.",
   ABILITY_ALREADY_READY: "Sua habilidade já está pronta.",
   EMPTY_DISCARD: "Nenhuma carta foi jogada ainda.",
+  NO_STAKE: `Você precisa de 1 carta e ${CARD_GAMBLE_ENERGY} de energia para apostar.`,
   HAND_FULL: "Sua mão está cheia.",
   NO_CARDS_LEFT: "Não há mais cartas no seu baralho nem no descarte.",
   TOO_MANY_CARDS: "Escolha menos cartas.",

@@ -36,6 +36,7 @@ export const SHOTS: Record<TileEffectKind, Shot> = {
   abilityUsed: { fovKick: 0.8 },
   levitated: { fovKick: 0.3 },
   gamble: { fovKick: 0.7 },
+  gambleEnergy: {},
   forged: {},
   seal: { closeUp: { distance: 0.62, seconds: 1.2 }, trauma: 0.5 },
   specter: { closeUp: { distance: 0.62, seconds: 1.2 }, trauma: 0.35 },

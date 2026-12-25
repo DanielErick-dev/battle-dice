@@ -1,8 +1,9 @@
-/** Card effects on the figures and the board: auras, orbs, the shield and the one-shot casts. */
+/** Card effects on the figures and the board: auras, swirls, the shield and the one-shot casts. */
 import { AWAKENING_BONUS } from "@/game/domain/cards/effects";
 import type { DiceBonus, DiceBoost } from "@/game/domain/types";
-import { ArcaneBeam, BoostOrb, HealBurst, ShieldBubble, WindCloud, type OrbPalette } from "../vfx/CardEffects";
+import { ArcaneBeam, HealBurst, ShieldBubble } from "../vfx/CardEffects";
 import { EnergyAura } from "../vfx/EnergyAura";
+import { EnergySwirl, type SwirlPalette } from "../vfx/EnergySwirl";
 import { tokenPosition } from "../token/tokenPlacement";
 import type { BoardFx, TokenFx } from "./types";
 
@@ -20,9 +21,10 @@ export function RedAura({ token }: { token: TokenFx }) {
   );
 }
 
-export function DiceOrb({ token }: { token: TokenFx }) {
-  const palette = orbFor(token.player.diceBoost, token.player.diceBonuses);
-  return palette && <BoostOrb palette={palette} />;
+/** The dice card waiting for the next roll: energy round the body, never an icon over the head. */
+export function DiceSwirl({ token }: { token: TokenFx }) {
+  const palette = swirlFor(token.player.diceBoost, token.player.diceBonuses);
+  return palette && <EnergySwirl key={palette} palette={palette} />;
 }
 
 export function ShieldFx({ token }: { token: TokenFx }) {
@@ -37,8 +39,14 @@ export function ShieldFx({ token }: { token: TokenFx }) {
   );
 }
 
+const WIND_SECONDS = 3;
+
 export function WindStepFx({ token }: { token: TokenFx }) {
-  return token.cast?.card.cardId === "windStep" && <WindCloud key={`wind${token.cast.id}`} />;
+  return (
+    token.cast?.card.cardId === "windStep" && (
+      <EnergySwirl key={`wind${token.cast.id}`} palette="wind" seconds={WIND_SECONDS} />
+    )
+  );
 }
 
 export function HealingHerbFx({ token }: { token: TokenFx }) {
@@ -64,8 +72,8 @@ function isAwakened(bonuses: readonly DiceBonus[]): boolean {
   return bonuses.some(({ amount }) => amount === AWAKENING_BONUS);
 }
 
-/** The orb of the throw waiting for the roll, or Lucky Charm's. */
-function orbFor(boost: DiceBoost | null, bonuses: readonly DiceBonus[]): OrbPalette | null {
+/** The swirl of the throw waiting for the roll, or Lucky Charm's. */
+function swirlFor(boost: DiceBoost | null, bonuses: readonly DiceBonus[]): SwirlPalette | null {
   if (boost?.kind === "fixed") return "fate";
   if (boost?.kind === "best") return "oracle";
   if (bonuses.some(({ amount }) => amount !== AWAKENING_BONUS)) return "luck";

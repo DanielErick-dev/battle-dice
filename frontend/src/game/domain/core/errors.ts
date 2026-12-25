@@ -22,6 +22,7 @@ export type GameErrorCode =
   | "ENERGY_FULL"
   | "ABILITY_ALREADY_READY"
   | "EMPTY_DISCARD"
+  | "NO_STAKE"
   | "HAND_FULL"
   | "NO_CARDS_LEFT"
   | "TOO_MANY_CARDS"

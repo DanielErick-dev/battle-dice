@@ -69,10 +69,10 @@ export const CHARACTER_GUIDES: Readonly<Record<CharacterId, CharacterGuide>> = {
   },
   jester: {
     role: "Sorte · roubo",
-    style: "Aposta com o dado da sorte para roubar as cartas dos outros.",
+    style: "Aposta com o dado da sorte para roubar as cartas e a energia dos outros.",
     tips: [
       "Mire em quem está com a mão cheia: o prêmio é maior.",
-      "O risco existe: num número baixo você é quem entrega uma carta.",
+      "O risco existe: num número baixo você é quem entrega uma carta e energia.",
     ],
   },
   necromancer: {

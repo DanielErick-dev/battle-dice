@@ -1,3 +1,4 @@
+import { CARD_GAMBLE_ENERGY } from "../characters/jester/cardGamble";
 import { describe, expect, it } from "vitest";
 import { at } from "../core/invariant";
 import { ARROW_RAIN_PUSH } from "../characters/archer/arrowRain";
@@ -167,7 +168,7 @@ describe("a realm track is cut off from the board", () => {
   const inside = at(at(board.tracks, 0).tiles, 3);
   const duel = (archerAt: number, rivalAt: number, ability: "arrowRain" | "cardGamble" = "arrowRain") =>
     withPlayers(newGame(BOARD, { p1: ability, p2: null }), {
-      p1: { position: archerAt, abilityCharge: 5 },
+      p1: { position: archerAt, abilityCharge: 5, energy: 5 },
       p2: { position: rivalAt, hand: [card("windStep", "r")] },
     });
 
@@ -198,6 +199,8 @@ describe("a realm track is cut off from the board", () => {
     const lost = bet([1]);
     const hand = at(duel(20, inside, "cardGamble").players, 0).hand.length;
     expect(at(lost.state.players, 0).hand).toHaveLength(hand - 1);
+    expect(at(lost.state.players, 0).energy).toBe(5 - CARD_GAMBLE_ENERGY);
+    expect(at(lost.state.players, 1).energy).toBe(at(won.state.players, 1).energy);
     expect(at(lost.state.players, 1).hand).toHaveLength(1);
   });
 

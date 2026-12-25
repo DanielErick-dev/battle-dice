@@ -20,8 +20,10 @@ import {
 import { FALSE_SCROLL_POISON, SCROLL_BREAK_ENERGY } from "@/game/domain/characters/scribe/contract";
 import {
   CARD_GAMBLE_DRAWS,
+  CARD_GAMBLE_ENERGY,
   CARD_GAMBLE_EPICS,
   CARD_GAMBLE_JACKPOT,
+  CARD_GAMBLE_JACKPOT_ENERGY,
   CARD_GAMBLE_LOSES_UP_TO,
   CARD_GAMBLE_LOST,
   CARD_GAMBLE_STOLEN,
@@ -171,7 +173,7 @@ export const ABILITY_TEXT: Readonly<Record<AbilityId, { name: string; descriptio
   },
   cardGamble: {
     name: "Aposta do Coringa",
-    description: `Carrega em ${abilityCycle("cardGamble")} turnos. Ao usar, escolha o oponente e role o dado da sorte: de 1 a ${CARD_GAMBLE_LOSES_UP_TO} ele leva ${CARD_GAMBLE_LOST} carta aleatória sua; de ${CARD_GAMBLE_LOSES_UP_TO + 1} a ${CARD_GAMBLE_JACKPOT - 1} você rouba ${CARD_GAMBLE_STOLEN} cartas aleatórias dele (sozinho, compra ${CARD_GAMBLE_DRAWS}); no ${CARD_GAMBLE_JACKPOT}, rouba ${CARD_GAMBLE_STOLEN} cartas épicas (se faltar épica, completa com outras; sozinho, ganha ${CARD_GAMBLE_EPICS} épicas). Se a carta roubada for exclusiva de outro personagem, você a falsifica: ela vai para o descarte do dono e você ganha uma carta do baralho comum da mesma raridade. Sozinho, o azar descarta 1 carta. Dá para apostar contra quem está protegido ou fora de alcance: ganhando, é bloqueado; perdendo, 1 carta sua vai fora. Sem nenhum oponente ao alcance, você também pode tentar o Lance da Sorte: compra tantas cartas quanto o dado mostrar.`,
+    description: `Carrega em ${abilityCycle("cardGamble")} turnos e pede pelo menos 1 carta na mão e ${CARD_GAMBLE_ENERGY} de energia. Ao usar, escolha o oponente e role o dado da sorte, que decide cartas e energia de uma vez. De 1 a ${CARD_GAMBLE_LOSES_UP_TO}: ele leva ${CARD_GAMBLE_LOST} carta aleatória e ${CARD_GAMBLE_ENERGY} de energia suas. De ${CARD_GAMBLE_LOSES_UP_TO + 1} a ${CARD_GAMBLE_JACKPOT - 1}: você rouba ${CARD_GAMBLE_STOLEN} cartas aleatórias e até ${CARD_GAMBLE_ENERGY} de energia. No ${CARD_GAMBLE_JACKPOT}: rouba ${CARD_GAMBLE_STOLEN} cartas, épicas primeiro, e até ${CARD_GAMBLE_JACKPOT_ENERGY} de energia. Sozinho: o azar descarta 1 carta e tira ${CARD_GAMBLE_ENERGY} de energia; a sorte compra ${CARD_GAMBLE_DRAWS} cartas e dá +${CARD_GAMBLE_ENERGY}; o ${CARD_GAMBLE_JACKPOT} dá ${CARD_GAMBLE_EPICS} épicas e +${CARD_GAMBLE_JACKPOT_ENERGY}. Se a carta roubada for exclusiva de outro personagem, você a falsifica: ela vai para o descarte do dono e você ganha uma carta do baralho comum da mesma raridade. Dá para apostar contra quem está protegido ou fora de alcance: ganhando, é bloqueado; perdendo, 1 carta e ${CARD_GAMBLE_ENERGY} de energia suas vão fora. Sem nenhum oponente ao alcance, você também pode tentar o Lance da Sorte: compra tantas cartas quanto o dado mostrar.`,
     active: "Os dados da sorte rolaram",
   },
   resurrection: {

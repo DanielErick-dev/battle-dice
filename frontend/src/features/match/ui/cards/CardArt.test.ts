@@ -19,7 +19,7 @@ describe("cardImage", () => {
   });
 
   it("draws cards without a painted image", () => {
-    expect(cardImage("windStep", null)).toBeNull();
+    expect(cardImage("abyssCall", null)).toBeNull();
   });
 
   it("has drawn art for every card, so the fallback is never empty", () => {

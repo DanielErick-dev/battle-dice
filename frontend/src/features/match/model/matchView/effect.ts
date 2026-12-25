@@ -42,6 +42,8 @@ export type TileEffectKind =
   | "abilityUsed"
   | "levitated"
   | "gamble"
+  /** The bet's energy changing hands. */
+  | "gambleEnergy"
   /** Shown over the Jester. */
   | "forged"
   | "seal"
@@ -210,6 +212,8 @@ export interface TileEffectView {
   from: TileId;
   to: TileId;
   curse?: { kind: TrapCurse; card: CardInstance | null; energyLost: number };
+  /** `won`: the Jester's side gained it. */
+  gambleEnergy?: { amount: number; won: boolean };
   /** The opponent's own card the Jester copied. */
   forged?: CardId;
   /** `fortune`: thrown for cards. */

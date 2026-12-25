@@ -67,6 +67,11 @@ const CASES: Readonly<Record<GameEvent["type"], readonly Fields[]>> = {
     { cards: [card, card], from: "p2" },
     { cards: [], from: "p2" },
   ],
+  gambleEnergy: [
+    { from: "p2", to: "p1", lost: 2, gained: 1 },
+    { from: "p1", to: null, lost: 2, gained: 0 },
+    { from: null, to: "p1", lost: 0, gained: 3 },
+  ],
   cardForged: [{ from: "p2", original: "blindJustice" }],
   spectersSummoned: [
     { kind: "shadow", tiles: [1] },

@@ -8,6 +8,7 @@ import { opponentsInReach, opponentsInSpace, sameSpace } from "../../board/reach
 import type { DiceRoller } from "../../core/dice";
 import { conjureCard, drawCard, giveCard, handOverCards, looseCards } from "../../cards/hand";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
+import { gainEnergy, loseEnergy } from "../../core/energy";
 import { GameRuleError } from "../../core/errors";
 import { aimWard } from "../../core/playerStatus";
 import { VERDICT_MULTIPLIER, judgeAim } from "../themis/verdict";
@@ -18,11 +19,19 @@ import type { CardInstance, Player, PlayerId } from "../../core/state";
 export const CARD_GAMBLE_LOSES_UP_TO = 2;
 export const CARD_GAMBLE_STOLEN = 2;
 export const CARD_GAMBLE_LOST = 1;
+/** What a bet puts at stake: the Jester must hold it to play, and loses it on a bad roll. */
+export const CARD_GAMBLE_ENERGY = 2;
+export const CARD_GAMBLE_JACKPOT_ENERGY = 3;
 /** Alone on the board, a won Card Gamble draws instead. */
 export const CARD_GAMBLE_DRAWS = 2;
 /** This roll steals epics first; alone, it conjures CARD_GAMBLE_EPICS epics instead of drawing. */
 export const CARD_GAMBLE_JACKPOT = 6;
 export const CARD_GAMBLE_EPICS = 2;
+
+/** The buy-in: a card and the energy a bad roll costs. */
+export function hasStake(player: Player): boolean {
+  return looseCards(player.hand).length > 0 && player.energy >= CARD_GAMBLE_ENERGY;
+}
 
 /** Cards always move at random; a win against someone out of reach is blocked, but a loss still costs a card. */
 export function playCardGamble(
@@ -48,9 +57,12 @@ export function playCardGamble(
   }
   const won = value > CARD_GAMBLE_LOSES_UP_TO;
   const jackpot = value >= CARD_GAMBLE_JACKPOT;
+  const prize = jackpot ? CARD_GAMBLE_JACKPOT_ENERGY : CARD_GAMBLE_ENERGY;
   draft.events.push({ type: "gambleRolled", playerId, value, won });
 
   if (draft.players.length === 1) {
+    if (won) moveEnergy(draft, playerId, null, playerId, prize);
+    else moveEnergy(draft, playerId, playerId, null);
     if (jackpot) conjureEpics(draft, playerId);
     else if (won) for (let draw = 0; draw < CARD_GAMBLE_DRAWS; draw++) drawCard(draft, playerId);
     else discardRandom(draft, playerId);
@@ -61,8 +73,10 @@ export function playCardGamble(
   const chosen = targets.find((opponent) => opponent.id === targetId);
   const shielded = chosen && !reachable.some((opponent) => opponent.id === chosen.id) ? chosen : undefined;
   if (shielded || reachable.length === 0) {
-    if (!won) discardRandom(draft, playerId);
-    else if (shielded) {
+    if (!won) {
+      moveEnergy(draft, playerId, playerId, null);
+      discardRandom(draft, playerId);
+    } else if (shielded) {
       const ward = sameSpace(board, shielded.position, playerIn(draft, playerId).position)
         ? (aimWard(shielded) ?? "away")
         : "away";
@@ -74,14 +88,36 @@ export function playCardGamble(
   if (won) {
     const holding = reachable.filter((opponent) => opponent.hand.length > 0);
     const withEpics = holding.filter((opponent) => opponent.hand.some(isEpic));
-    const victim = chosen ?? pick(draft, jackpot && withEpics.length > 0 ? withEpics : holding);
+    const victim =
+      chosen ?? pick(draft, jackpot && withEpics.length > 0 ? withEpics : holding) ?? pick(draft, reachable);
     const judgeId = victim && judgeAim(draft, playerId, victim.id, { ability: "cardGamble" });
-    if (judgeId) moveCards(draft, playerId, judgeId, CARD_GAMBLE_STOLEN * VERDICT_MULTIPLIER, jackpot);
-    else if (victim) stealCards(draft, victim.id, playerId, CARD_GAMBLE_STOLEN, jackpot);
+    if (judgeId) {
+      moveEnergy(draft, playerId, playerId, judgeId);
+      moveCards(draft, playerId, judgeId, CARD_GAMBLE_STOLEN * VERDICT_MULTIPLIER, jackpot);
+    } else if (victim) {
+      moveEnergy(draft, playerId, victim.id, playerId, prize);
+      stealCards(draft, victim.id, playerId, CARD_GAMBLE_STOLEN, jackpot);
+    }
     return;
   }
   const taker = chosen ?? pick(draft, reachable);
-  if (taker) moveCards(draft, playerId, taker.id, CARD_GAMBLE_LOST);
+  if (taker) {
+    moveEnergy(draft, playerId, playerId, taker.id);
+    moveCards(draft, playerId, taker.id, CARD_GAMBLE_LOST);
+  }
+}
+
+/** From nobody (won alone) or to nobody (a loss with no one to collect it); a loser hands over what they have. */
+function moveEnergy(
+  draft: Draft,
+  playerId: PlayerId,
+  from: PlayerId | null,
+  to: PlayerId | null,
+  amount: number = CARD_GAMBLE_ENERGY,
+): void {
+  const lost = from === null ? 0 : loseEnergy(draft, from, amount);
+  const gained = to === null ? 0 : gainEnergy(draft, to, from === null ? amount : lost);
+  if (lost > 0 || gained > 0) draft.events.push({ type: "gambleEnergy", playerId, from, to, lost, gained });
 }
 
 /** Opponents in the same place, armoured or not; with none to win from, every opponent. */

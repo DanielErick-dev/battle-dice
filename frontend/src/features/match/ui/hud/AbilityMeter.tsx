@@ -2,6 +2,7 @@ import { Sparkles } from "lucide-react";
 import { isPassive, isReactive } from "@/game/domain/abilities/ability";
 import { abilityBlocker, type AbilityReach } from "@/game/domain/abilities/blocker";
 import { abilityCycle, isAbilityReady } from "@/game/domain/abilities/charge";
+import { CARD_GAMBLE_ENERGY } from "@/game/domain/characters/jester/cardGamble";
 import type { Player } from "@/game/domain/types";
 import { cn } from "@/lib/utils";
 import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
@@ -22,6 +23,7 @@ interface AbilityMeterProps {
 const WAIT_REASONS: Partial<Record<string, string>> = {
   ENERGY_FULL: "Sua energia já está no máximo",
   EMPTY_DISCARD: "Nenhuma carta foi jogada ainda",
+  NO_STAKE: `Você precisa de 1 carta e ${CARD_GAMBLE_ENERGY} de energia para apostar`,
   HAND_FULL: "Sua mão está cheia",
   NO_CHARMED: "Ninguém encantado",
   NO_DRAG_TARGET: "Ninguém ao alcance para arrastar",

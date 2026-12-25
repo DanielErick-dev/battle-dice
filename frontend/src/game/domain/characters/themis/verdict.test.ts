@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { abilityCycle, VERDICT_CYCLE } from "../../abilities/charge";
-import { CARD_GAMBLE_STOLEN } from "../jester/cardGamble";
+import { CARD_GAMBLE_ENERGY, CARD_GAMBLE_STOLEN } from "../jester/cardGamble";
 import { TIME_ROUNDS } from "../cronos/timeWarp";
 import type { BoardDefinition } from "../../board/board";
 import { ARCANE_BLAST_PUSH } from "../../cards/effects";
@@ -175,12 +175,17 @@ describe("Silent Verdict", () => {
 
   it("makes a winning Jester hand over the cards instead", () => {
     const start = withPlayers(readyAbility(armed(duel("cardGamble")), "hero"), {
-      hero: { hand: cards("luckyCharm", "oracleEye", "windStep", "healingHerb", "fateRune", "arcaneShield") },
-      judge: { hand: [] },
+      hero: {
+        hand: cards("luckyCharm", "oracleEye", "windStep", "healingHerb", "fateRune", "arcaneShield"),
+        energy: 5,
+      },
+      judge: { hand: [], energy: 0 },
     });
     const { state, events } = activate(start, "hero", { targetId: "judge" }, [4]);
     expect(playerOf(state, "hero").hand).toHaveLength(6 - CARD_GAMBLE_STOLEN * VERDICT_MULTIPLIER);
     expect(playerOf(state, "judge").hand).toHaveLength(CARD_GAMBLE_STOLEN * VERDICT_MULTIPLIER);
+    expect(playerOf(state, "hero").energy).toBe(5 - CARD_GAMBLE_ENERGY);
+    expect(playerOf(state, "judge").energy).toBe(VERDICT_ENERGY + CARD_GAMBLE_ENERGY);
     expect(eventsOfType(events, "verdictPassed")).toEqual([
       {
         type: "verdictPassed",

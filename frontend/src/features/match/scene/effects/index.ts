@@ -3,7 +3,7 @@ import { AbilityFlash } from "./abilities";
 import { Blaze, Burning, EmberFeet, FuelFire, HandFlame, InnerFlame, PitchFire, ScarletFlames } from "./akane";
 import { PinnedTraps, SlungBow, Volley } from "./arrowRain";
 import { KnockedBurst, ShoveImpact, UntamedAura, IceCrystals } from "./bjorn";
-import { ArcaneBlastFx, DiceOrb, HealingHerbFx, PoweredAura, RedAura, ShieldFx, WindStepFx } from "./cards";
+import { ArcaneBlastFx, DiceSwirl, HealingHerbFx, PoweredAura, RedAura, ShieldFx, WindStepFx } from "./cards";
 import { Tide } from "./cleansingTide";
 import { DashBolt, DashLanding, FuryField, LimbBolts } from "./dormantFury";
 import { EnchantedTiles, EternalWinter, FrostWandProp, Snowbound, SnowHop, SnowStream } from "./fairy";
@@ -46,7 +46,7 @@ export const TOKEN_EFFECTS: {
     HeavenChains,
     ShoveImpact,
     KnockedBurst,
-    DiceOrb,
+    DiceSwirl,
     ShieldFx,
     ArmourShell,
     WindStepFx,

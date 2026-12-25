@@ -268,7 +268,7 @@ Para quem quer o detalhe exato, nesta ordem:
 |---|---|---|---|
 | **Passo do Vento** | Comum | 1 | Avance **3** casas. A casa onde parar tem efeito. Sob o tempo invertido do Cronos, você recua 3 casas. |
 | **Erva Curativa** | Comum | 1 | **+6** de energia e cancela todas as vezes perdidas (inclusive neve e correntes). Também apaga o fogo do Akane em quem a joga. |
-| **Amuleto da Sorte** | Comum | 1 | Bônus: **+2** na próxima rolagem. |
+| **Amuleto da Sorte** | Comum | 1 | Bônus: **+4** na próxima rolagem. |
 | **Escudo Arcano** | Incomum | 2 | A próxima armadilha (escondida ou do inferno também) não tem efeito. Não bloqueia maldições. |
 | **Pergaminho Antigo** | Incomum | 2 | Compre **2** cartas. |
 | **Olho do Oráculo** | Incomum | 2 | Lançamento: role 2 dados e fique com o maior. |
@@ -573,15 +573,20 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 
 | Dado | Resultado com oponente | Sozinho |
 |---|---|---|
-| **1–2** | Ele leva **1** carta aleatória sua | 1 carta aleatória sua é descartada |
-| **3–5** | Você rouba **2** cartas aleatórias dele | Você compra **2** cartas |
-| **6** (jackpot) | Você rouba **2** cartas, **épicas primeiro** (lendárias contam). Faltando épicas, completa com outras. | Você ganha **2** cartas épicas novas (que ficam no baralho) |
+| **1–2** (azar) | Ele leva **1** carta aleatória e **2** de energia suas | Você descarta 1 carta e perde 2 de energia |
+| **3–5** | Você rouba **2** cartas aleatórias e até **2** de energia dele | Você compra **2** cartas e ganha **+2** de energia |
+| **6** (jackpot) | Você rouba **2** cartas, **épicas primeiro** (lendárias contam; faltando, completa com outras), e até **3** de energia | Você ganha **2** cartas épicas novas (que ficam no baralho) e **+3** de energia |
+
+**Trava de cacife:** só dá para usar com pelo menos **1 carta na mão** e **2 de energia**, até no Lance da Sorte. Sem isso o botão fica inativo e a carga continua guardada.
 
 **Detalhes e exceções**
+- **A trava vale só para o Coringa:** se o alvo tiver menos energia que o prêmio, ele leva o que houver. O que passa do máximo de energia se perde.
+- **Têmis:** se ela refletir a aposta que ele ganharia, ele entrega a ela o dobro de cartas e 2 de energia.
+- O Guardião que rouba a Aposta segue as mesmas regras, com a mesma trava.
 - Ninguém escolhe as cartas: elas saem ao acaso.
 - **Falsificação:** se a carta roubada for exclusiva de outro personagem, ela vai para o descarte do dono e o Coringa ganha uma carta aleatória do baralho comum, da **mesma raridade**, que fica no baralho dele. Só vale quando é o Coringa quem rouba: se a Têmis reflete a aposta ou se ele perde, as cartas passam como estão.
-- Ganhar contra uma mão vazia não traz nada. O que não cabe na mão entra na fila de descarte.
-- **Apostar contra um protegido** (ou alguém em outro lugar) é permitido. Ganhando, aparece **BLOQUEADO** e nada acontece. Perdendo, **1 carta sua vai para o descarte** (não para ele).
+- Ganhar contra uma mão vazia traz só a energia. O que não cabe na mão entra na fila de descarte.
+- **Apostar contra um protegido** (ou alguém em outro lugar) é permitido. Ganhando, aparece **BLOQUEADO** e nada acontece. Perdendo, **1 carta sua vai para o descarte** e você perde **2 de energia** (nada vai para ele).
 - **Sem ninguém para roubar no mesmo lugar** (todos protegidos ou em outro reino), a lista mostra **todos** os oponentes. Nesse caso também existe o **Lance da Sorte**: você não aposta e só rola o dado, comprando **tantas cartas quanto ele mostrar** (1 a 6).
 - Sozinho, a Aposta segue a coluna "Sozinho" acima, e o jackpot nunca cria carta que mira oponente.
 
@@ -802,7 +807,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
    - **Rajada Arcana:** quem jogou é que recua o **dobro** de casas (uma Rajada de 7 vira 14).
    - **Clarão Ofuscante** e **Engrenagem do Tempo:** quem mirou é que perde **2** vezes (ou anda de ré o dobro de rodadas). Como acontece antes de rolar, a vez dele acaba na hora.
    - **Chamado do Abismo** e **Arrastar ao Inferno:** quem mirou é que desce ao inferno (não tem como dobrar).
-   - **Aposta do Coringa** (quando ganha): o Coringa é que entrega o **dobro** de cartas para ela.
+   - **Aposta do Coringa** (quando ganha): o Coringa é que entrega o **dobro** de cartas e **2 de energia** para ela.
    - **Troca de Destinos** e **Chamado da Fenda:** só são anulados.
 3. Contra outro jogador, o 1º ataque **passa**, mesmo com o veredito armado: só dá a marca. O 2º já é julgado. O número de marcas necessário fica em `MARKS_TO_JUDGE` (hoje 1).
 4. Cada julgamento **paga a Têmis**: **+2 de energia** e a carga recomeça em **1** (em vez de zero).

@@ -2,12 +2,21 @@ import { cardText } from "../cards/cardText";
 import { plural, type LogLines } from "./lines";
 
 /** The Jester. */
-export const cardGambleLines: LogLines<"gambleRolled" | "cardsStolen" | "cardForged"> = {
+export const cardGambleLines: LogLines<"gambleRolled" | "gambleEnergy" | "cardsStolen" | "cardForged"> = {
   gambleRolled: (event, { who, line }) =>
     line(
       event.playerId,
       `${who(event.playerId)} apostou ${event.fortune ? "na sorte" : "contra um oponente"}, tirou ${event.value} e ${event.won ? "ganhou" : "perdeu"}`,
     ),
+  gambleEnergy: ({ playerId, from, to, lost, gained }, { who, line }) => {
+    if (from && to) return line(to, `${who(to)} levou ${lost} de energia de ${who(from)} na aposta`);
+    return line(
+      playerId,
+      from
+        ? `${who(playerId)} perdeu ${lost} de energia na aposta`
+        : `${who(playerId)} ganhou ${gained} de energia na aposta`,
+    );
+  },
   cardForged: (event, { who, line }) =>
     line(
       event.playerId,

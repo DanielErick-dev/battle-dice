@@ -1,3 +1,4 @@
+import { LUCKY_CHARM_BONUS } from "@/game/domain/cards/effects";
 import { AEGIS_TURNS, ARCANE_BLAST_PUSH, HEALING_HERB_ENERGY } from "@/game/domain/cards/effects";
 import type { CardId } from "@/game/domain/cards/catalog";
 
@@ -18,7 +19,7 @@ export const BASIC_CARD_TEXT = {
   },
   luckyCharm: {
     name: "Amuleto da Sorte",
-    description: "Some +2 à sua próxima rolagem.",
+    description: `Some +${LUCKY_CHARM_BONUS} à sua próxima rolagem.`,
   },
   berserkFury: {
     name: "Fúria Selvagem",
