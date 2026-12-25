@@ -9,6 +9,7 @@ import { turnSteps } from "./turn";
 import { tilesSteps } from "./tiles";
 import { cardsSteps } from "./cards";
 import { alliesSteps } from "./allies";
+import { hellDebtSteps } from "./hellDebt";
 import { abilitiesSteps } from "./abilities";
 import { bjornSteps } from "./bjorn";
 import { kageSteps } from "./kage";
@@ -38,6 +39,7 @@ const HANDLERS: StepHandlers<GameEvent["type"]> = {
   ...tilesSteps,
   ...cardsSteps,
   ...alliesSteps,
+  ...hellDebtSteps,
   ...abilitiesSteps,
   ...bjornSteps,
   ...kageSteps,

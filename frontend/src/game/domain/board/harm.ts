@@ -6,6 +6,7 @@ import { moveTo, playerIn, updatePlayer, type Draft } from "../core/draft";
 import { pushPath } from "./paths";
 import { swallow } from "../characters/zarek/void";
 import { takeRandomCard } from "../cards/hand";
+import { tallyWound } from "../cards/hellDebt";
 import { kindle } from "../characters/akane/fire";
 import type { Threat, TileId, TrapCurse } from "./types";
 import type { VoidScar } from "../characters/zarek/types";
@@ -35,6 +36,7 @@ export function loseTurns(draft: Draft, playerId: PlayerId, tile: TileId): void 
   const turns = getTile(draft.state.board, tile).rift?.doubled ? 2 : 1;
   draft.events.push({ type: "skipTurnGained", playerId, tile, ...(turns > 1 && { turns }) });
   updatePlayer(draft, playerId, (player) => ({ skipTurns: player.skipTurns + turns }));
+  tallyWound(draft, playerId, tile, "turn");
 }
 
 /** The Arcane Shield blocks traps but not curses; a found hidden trap moves, blocked or not. */
@@ -44,7 +46,7 @@ export function strike(draft: Draft, playerId: PlayerId, tile: TileId, threat: T
 
   const curses = getTile(board, tile).rift?.doubled ? 2 : 1;
   if (threat === "curse") {
-    if (effect.kind === "curse") for (let curse = 0; curse < curses; curse++) applyCurse(draft, playerId, effect.curse);
+    if (effect.kind === "curse") tileCurse(draft, playerId, tile, effect.curse, curses);
     return;
   }
 
@@ -67,7 +69,13 @@ export function strike(draft: Draft, playerId: PlayerId, tile: TileId, threat: T
   moveTo(draft, playerId, effect.to);
   // A trap only stokes Akane's Inner Flame.
   kindle(draft, playerId);
-  if (effect.curse) for (let curse = 0; curse < curses; curse++) applyCurse(draft, playerId, effect.curse);
+  if (effect.curse) tileCurse(draft, playerId, tile, effect.curse, curses);
+}
+
+/** The tile's own curse, which hell also writes on its victim's tally. */
+function tileCurse(draft: Draft, playerId: PlayerId, tile: TileId, curse: TrapCurse, times: number): void {
+  for (let count = 0; count < times; count++) applyCurse(draft, playerId, curse);
+  tallyWound(draft, playerId, tile, curse === "discard" ? "card" : "energy");
 }
 
 /** A tile the Void marked purple: its harm strikes all but Zarek's side, doubled if he paid for it; the Arcane Shield stops a trap. */

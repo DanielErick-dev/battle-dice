@@ -20,7 +20,7 @@ export type CardId =
   | "heavenlyAegis"
   | "ascension"
   // Hell's only gift, lying on a single tile of it.
-  | "lastHope"
+  | "hellDebt"
   // Opened by levels in the Organizador (see unlockLevel).
   | "shootingStar"
   | "answeredPrayer"
@@ -221,7 +221,7 @@ export const CARD_CATALOG: Readonly<Record<CardId, CardDefinition>> = {
   celestialLight: card("celestialLight", "legendary", { relic: true, cost: 0 }),
   heavenlyAegis: card("heavenlyAegis", "legendary", { relic: true, cost: 2 }),
   ascension: card("ascension", "legendary", { relic: true, cost: 2 }),
-  lastHope: card("lastHope", "legendary", { relic: true, infernal: true, cost: 0 }),
+  hellDebt: card("hellDebt", "legendary", { relic: true, infernal: true, targetsOpponent: true, cost: 3 }),
   // Nobody has these until their level in the Organizador opens them.
   shootingStar: card("shootingStar", "epic", { unlockLevel: 7, needsOpponent: true, cost: 4 }),
   answeredPrayer: card("answeredPrayer", "epic", { unlockLevel: 12, cost: 4 }),

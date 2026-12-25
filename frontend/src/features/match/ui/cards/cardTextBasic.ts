@@ -1,3 +1,4 @@
+import { DEBT_PUSH } from "@/game/domain/cards/hellDebt";
 import { STAR_REACH } from "@/game/domain/cards/rewards";
 import { LUCKY_CHARM_BONUS } from "@/game/domain/cards/effects";
 import { AEGIS_TURNS, ARCANE_BLAST_PUSH, HEALING_HERB_ENERGY } from "@/game/domain/cards/effects";
@@ -80,10 +81,9 @@ export const BASIC_CARD_TEXT = {
     description: `Nada que os oponentes lancem em você funciona por ${AEGIS_TURNS} rodadas, nem o tempo do Cronos.`,
   },
   ascension: { name: "Ascensão", description: "Sua habilidade fica pronta na hora." },
-  lastHope: {
-    name: "Última Esperança",
-    description:
-      "Só dentro do Inferno: você sai dele na hora, com a energia cheia, um Escudo Arcano e sem nenhuma vez perdida.",
+  hellDebt: {
+    name: "Dívida do Inferno",
+    description: `Fora do Inferno: marque a alma de um oponente. A cada turno ele paga um dos castigos que você sofreu lá; sem ter o que pagar, recua ${DEBT_PUSH} casas.`,
   },
   shootingStar: {
     name: "Estrela Cadente",

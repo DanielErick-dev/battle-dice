@@ -204,7 +204,18 @@ Um portal de reino não te teleporta direto. Ele abre um **corredor de 18 casas*
 
 17 das 18 casas fazem mal: maldições (descarte ou dreno de **2**), **perde a vez** e armadilhas que recuam de **2 a 4** casas dentro do corredor (algumas também amaldiçoadas). O padrão gira conforme o número do portal, então o inferno de cada tabuleiro é um pouco diferente. O Escudo Arcano bloqueia as armadilhas do inferno, mas não as maldições.
 
-A casa que sobra, entre a 6ª e a 11ª (depende do número do portal), dá a carta **Última Esperança**, uma cópia nova a cada vez.
+A casa que sobra, entre a 6ª e a 11ª (depende do número do portal), dá a carta **Dívida do Inferno**, uma cópia nova a cada vez (jogando sozinho, sem ninguém para mirar, dá uma compra comum).
+
+##### A Dívida do Inferno
+
+1. O jogo anota, em ordem, cada casa do inferno que te fez **perder uma carta**, **perder energia** (2) ou **perder a vez**. Vale mesmo que você não tivesse nada para perder ali. Recuar numa armadilha não entra na conta, só a maldição dela. O que uma proteção barrou também não entra.
+2. Depois de sair, jogue a carta num oponente (3 de energia). A conta inteira passa para a alma dele, e a sua zera. Enquanto a carta não é jogada, a conta continua somando a cada ida ao inferno.
+3. No **fim de cada turno dele**, ele paga **um** castigo, na mesma ordem em que você sofreu. As vezes que ele passa sem jogar não contam.
+4. Sem carta ou sem energia para pagar, ele **recua 2 casas**, e a casa onde para não tem efeito. Aquele castigo conta como pago.
+
+- **Ao mirar**, valem as proteções de sempre: Armadura, Susanoo, Égide, Indomável e Convergência barram, e quem está encantado não atinge a Encantadora. A carta é gasta. O Veredito da Têmis marca quem jogou, com a conta em dobro.
+- **Depois de marcada, nada protege:** a marca está na alma. Escudo, Susanoo ou Erva Curativa usados depois não param a cobrança.
+- Marcar quem já está marcado soma os novos castigos no fim da fila.
 
 #### O céu: só dá
 
@@ -283,7 +294,7 @@ Para quem quer o detalhe exato, nesta ordem:
 - **Luz Celestial** com a energia cheia.
 - **Ascensão** com a habilidade já pronta (ou sem habilidade).
 - **Chamado do Abismo** num tabuleiro sem inferno.
-- **Última Esperança** fora do inferno.
+- **Dívida do Inferno** dentro do inferno, ou sem nada anotado para cobrar.
 - **Ampulheta Dourada** com uma vez extra já ganha (ela não soma).
 - **Oração Veloz**, **Rito Sombrio** e **Fome do Vazio** com a habilidade já pronta.
 - **Julgamento Final** em quem está na mesma casa que ela.
@@ -313,7 +324,7 @@ Para quem quer o detalhe exato, nesta ordem:
 | **Luz Celestial** | Relíquia | **0** | A energia enche até o máximo. |
 | **Égide Celestial** | Relíquia | **2** | Por **3** rodadas (contando esta), nada que os oponentes mirarem em você funciona (inclui o tempo do Cronos). |
 | **Ascensão** | Relíquia | **2** | A habilidade fica pronta na hora. |
-| **Última Esperança** | Só no inferno | **0** | Só dentro do inferno: você sai na hora, na casa onde sairia andando (ela não age), com a energia cheia, um Escudo Arcano e nenhuma vez perdida. Dá para guardar para a próxima queda. Não é relíquia do céu: Seraphiel não a escolhe nem a duplica. |
+| **Dívida do Inferno** | Só no inferno | **3** | Mira, e só fora do inferno: passa para a alma de um oponente tudo o que o inferno tirou de você (ver [Dívida do Inferno](#a-dívida-do-inferno)). Não é relíquia do céu: Seraphiel não a escolhe nem a duplica. |
 
 Cartas de **mira** escolhem um oponente no mesmo lugar (caminho principal ou o mesmo reino). Mirar num oponente protegido gasta a carta: ver [BLOQUEADO](#a-regra-do-bloqueado).
 

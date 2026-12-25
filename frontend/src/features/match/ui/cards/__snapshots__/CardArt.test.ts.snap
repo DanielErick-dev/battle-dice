@@ -120,6 +120,8 @@ exports[`CardArt > healingHerb 1`] = `"<link rel="preload" as="image" href="/car
 
 exports[`CardArt > heavenlyAegis 1`] = `"<link rel="preload" as="image" href="/cards/heavenlyAegis.webp"/><img src="/cards/heavenlyAegis.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
+exports[`CardArt > hellDebt 1`] = `"<link rel="preload" as="image" href="/cards/hellDebt.webp"/><img src="/cards/hellDebt.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
 exports[`CardArt > hollowClone 1`] = `"<link rel="preload" as="image" href="/cards/hollowClone.webp"/><img src="/cards/hollowClone.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > hollowMirror 1`] = `"<link rel="preload" as="image" href="/cards/hollowMirror.webp"/><img src="/cards/hollowMirror.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
@@ -131,8 +133,6 @@ exports[`CardArt > hotBlood 1`] = `"<link rel="preload" as="image" href="/cards/
 exports[`CardArt > hungryRift 1`] = `"<link rel="preload" as="image" href="/cards/hungryRift.webp"/><img src="/cards/hungryRift.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > justiceMark 1`] = `"<link rel="preload" as="image" href="/cards/justiceMark.webp"/><img src="/cards/justiceMark.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
-
-exports[`CardArt > lastHope 1`] = `"<link rel="preload" as="image" href="/cards/lastHope.webp"/><img src="/cards/lastHope.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > livingGrimoire 1`] = `"<link rel="preload" as="image" href="/cards/livingGrimoire.webp"/><img src="/cards/livingGrimoire.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 

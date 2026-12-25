@@ -143,5 +143,7 @@ function dealPlayer(
     charm: null,
     enchantress: NO_ENCHANTRESS,
     luckRigged: false,
+    hellWounds: [],
+    soulMark: null,
   };
 }

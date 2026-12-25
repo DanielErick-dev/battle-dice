@@ -49,7 +49,7 @@ As casas do inferno não são lajes cortadas: com `hewn="basalt"`, o `TileMesh` 
 
 A lava em volta é do próprio platô: `hellLand.ts` guarda em cada vértice a que distância ele está do meio do caminho e da fresta mais próxima entre duas casas (`aWay`), e `molten.ts` acende ali dois córregos, um de cada lado, e uma fissura em cada fresta. Eles abrem e fecham por trechos, com uma casca que anda por cima, e queimam a rocha em volta.
 
-A única casa boa (a carta Última Esperança) fica sob um feixe de luz que desce do teto (`HopeBeam`, em `board/tile/ornaments/RelicCard.tsx`). As armadilhas são ferros forjados cravados no basalto (`spikeBed.ts`, com teste).
+A única casa boa (a carta Dívida do Inferno) fica sob um feixe de luz que desce do teto (`DebtBeam`, em `board/tile/ornaments/RelicCard.tsx`). As armadilhas são ferros forjados cravados no basalto (`spikeBed.ts`, com teste).
 
 ## O chão do céu
 

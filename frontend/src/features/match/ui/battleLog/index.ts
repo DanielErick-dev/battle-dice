@@ -4,6 +4,7 @@ import { turnLines } from "./turn";
 import { tilesLines } from "./tiles";
 import { cardsLines } from "./cards";
 import { alliesLines } from "./allies";
+import { hellDebtLines } from "./hellDebt";
 import { abilitiesLines } from "./abilities";
 import { bjornLines } from "./bjorn";
 import { kageLines } from "./kage";
@@ -33,6 +34,7 @@ const LINES: LogLines<GameEvent["type"]> = {
   ...tilesLines,
   ...cardsLines,
   ...alliesLines,
+  ...hellDebtLines,
   ...abilitiesLines,
   ...bjornLines,
   ...kageLines,

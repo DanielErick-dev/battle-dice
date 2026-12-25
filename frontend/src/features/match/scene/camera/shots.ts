@@ -157,6 +157,8 @@ export const SHOTS: Record<TileEffectKind, Shot> = {
   ashAura: { trauma: 0.6 },
   apocalypseFall: { trauma: 1, fovKick: 1 },
   hellGate: { closeUp: { distance: 0.75, seconds: 1.2 } },
+  soulMarked: { closeUp: { distance: 0.75, seconds: 1.6 }, trauma: 0.5 },
+  soulPaid: { trauma: 0.4 },
 };
 
 /** Cards whose cast is filmed too (the rest are covered by the effects they cause). */

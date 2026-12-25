@@ -1,3 +1,4 @@
+import type { HellWound } from "@/game/domain/cards/hellDebt";
 import type { RouletteColour } from "@/game/domain/characters/jester/types";
 import type { InvertedOutcome } from "@/game/domain/characters/alchemist/types";
 import type { AbilityId } from "@/game/domain/abilities/ability";
@@ -217,7 +218,10 @@ export type TileEffectKind =
   | "heartBorrowed"
   /** Cards for a teammate: `count` the energy given (over whoever got it) or the roll bonus. */
   | "breathShared"
-  | "battleCried";
+  | "battleCried"
+  /** Hell's Debt: `count` wounds marked, then `debt` as each is paid. */
+  | "soulMarked"
+  | "soulPaid";
 
 /** A tile effect or turn notice; without travel, `from` and `to` are the same tile. */
 export interface TileEffectView {
@@ -283,6 +287,8 @@ export interface TileEffectView {
   verdict?: { judgeName: string; defendedName?: string; cardId?: CardId; ability?: AbilityId };
   /** The Final Judgment: the Die of Justice and the distance it was multiplied by. */
   judgment?: { die: number; distance: number };
+  /** A wound of Hell's Debt paid, `spared` with nothing to pay it with; `left` still to come. */
+  debt?: { wound: HellWound; energyLost: number; spared: boolean; left: number };
   /** Shared Breath: who gave it, and whether it won a lost turn back. */
   ally?: { from: string; freed: boolean };
   /** The Enchantress's: what was aimed at her, by or onto whom (`otherName`), and whether the Elixir broke a charm. */

@@ -192,6 +192,16 @@ const CASES: Readonly<Record<GameEvent["type"], readonly Fields[]>> = {
   cardsResurrected: [{ cards: [card] }, { cards: [card, card] }],
   hiddenTrapSprung: none,
   levitatedOver: none,
+  soulMarked: [
+    { by: "p2", wounds: ["card"] },
+    { by: "p2", wounds: ["card", "turn"] },
+  ],
+  soulPaid: [
+    { wound: "card", energyLost: 0, spared: false, left: 2 },
+    { wound: "energy", energyLost: 2, spared: false, left: 1 },
+    { wound: "turn", energyLost: 0, spared: false, left: 0 },
+    { wound: "energy", energyLost: 0, spared: true, left: 1 },
+  ],
   abilityReady: [{ ability: "silentVerdict" }, { ability: "levitation" }],
   abilityUsed: [{ ability: "levitation" }],
   abilityBlocked: ["untamed", "susanoo", "armour", "aegis", "away"].map((ward) => ({

@@ -42,6 +42,7 @@ const BRIEFS: Readonly<Partial<Record<CardId, string>>> = {
   loveShield: "Secreta. O próximo ataque mirado em você acerta um encantado no seu lugar.",
   malwareInjection: "Injeta 2 Cartas Corrompidas na mão de um oponente e deixa você ver as cartas dele.",
   riptideLash: "Água. Troca de lugar com quem está no seu laço. Sem laço, prende o oponente mais perto.",
+  hellDebt: "Fora do Inferno: um oponente paga, um por turno, cada castigo que você sofreu lá.",
   elementalConvergence: "Os quatro elementos de uma vez no líder e em você: desperta a Convergência.",
 };
 

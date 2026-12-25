@@ -68,6 +68,12 @@ export function playerBadges(player: Player, inversion: Inversion | null, active
     title: "Sob uma Profecia Sanguínea: cláusulas secretas valem para o próximo turno",
     tone: "bg-rose-500/25 text-rose-200",
   });
+  add(player.soulMark, {
+    id: "soul",
+    label: `🔥 Alma marcada ×${player.soulMark?.wounds.length ?? 0}`,
+    title: "Dívida do Inferno: no fim de cada turno paga um castigo, e nenhuma proteção segura",
+    tone: "bg-orange-600/25 text-orange-300",
+  });
   add(player.moveDebt > 0, {
     id: "debt",
     label: `Gelo −${player.moveDebt}`,

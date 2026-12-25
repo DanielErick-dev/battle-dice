@@ -24,7 +24,8 @@ import {
   FUSED_WIND_STEP_TILES,
 } from "./fusion";
 import { quench } from "../characters/akane/fire";
-import { answerPrayer, climbOutOfHell, rideStar } from "./rewards";
+import { markSoul } from "./hellDebt";
+import { answerPrayer, rideStar } from "./rewards";
 import { battleCry, friendlyShove, sharedBreath } from "./allies";
 import { playExclusive } from "./exclusive";
 import type { TileId, TimedBlessing } from "../board/types";
@@ -233,8 +234,9 @@ export function applyCardEffect(
       // Fused (Apotheosis): another turn once this one is over.
       if (card.fused) draft.extraTurn = true;
       break;
-    case "lastHope":
-      climbOutOfHell(draft, playerId);
+    case "hellDebt":
+      // Turned by Themis, whoever played it is marked with their own debt.
+      if (targetId !== null) markSoul(draft, doubled ? targetId : playerId, playerId, targetId, times);
       break;
     case "shootingStar":
       rideStar(draft, playerId);

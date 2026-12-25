@@ -196,7 +196,7 @@ export function CharactersScreen({ initial }: { initial?: string }) {
                 <ul className="grid grid-cols-2 gap-4">
                   {ownCards.map((card) => (
                     <li key={card.id} className="flex flex-col gap-1.5">
-                      <CardView cardId={card.id} expanded />
+                      <CardView cardId={card.id} expanded inRow className="flex-1" />
                     </li>
                   ))}
                 </ul>

@@ -374,7 +374,7 @@ const CARD_SIGNATURES: Partial<Record<CardId, (synth: Synth, at: number) => void
       synth.tone(at + i * 0.12, 0.8, frequency, frequency, "triangle", 0.12);
     });
   },
-  lastHope: (synth, at) => {
+  hellDebt: (synth, at) => {
     synth.tone(at, 0.9, 82, 164, "sine", 0.2, { attack: 0.3 });
     [392, 523.25, 659.25, 783.99, 1046.5].forEach((frequency, i) => {
       synth.tone(at + 0.35 + i * 0.09, 0.9, frequency, frequency, "sine", 0.1, { attack: 0.05 });

@@ -1,6 +1,7 @@
 import type { AbilityId } from "../abilities/ability";
 import type { ActiveBlessing, Board, RealmEntry, Threat, TileId } from "../board/types";
 import type { CardId } from "../cards/catalog";
+import type { HellWound, SoulMark } from "../cards/hellDebt";
 import type { PlayerId } from "./ids";
 import type { RngState } from "./random";
 import type { AkaneState, ScarletFlame } from "../characters/akane/types";
@@ -117,6 +118,10 @@ export interface Player {
   enchantress: EnchantressState;
   /** The Jester's Marked Card waiting for the next die of fortune. */
   luckRigged: boolean;
+  /** What hell took from them since their last Hell's Debt: what the card passes on. */
+  hellWounds: readonly HellWound[];
+  /** Under someone's Hell's Debt. */
+  soulMark: SoulMark | null;
 }
 
 /** `playerId` played a card `by` had bluffed, and picks one from their hand to give them. */

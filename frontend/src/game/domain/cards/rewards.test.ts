@@ -4,7 +4,7 @@ import { openRift } from "../characters/zarek/rifts";
 import { MAX_ENERGY } from "../core/energy";
 import { at } from "../core/invariant";
 import type { CardId } from "./catalog";
-import { cardsOfLevel, DIVINE_CARDS, unlockedCards } from "./catalog";
+import { DIVINE_CARDS, unlockedCards } from "./catalog";
 import { characterDeck } from "./decks";
 import { createGame } from "../core/engine";
 import { STAR_REACH } from "./rewards";
@@ -32,37 +32,6 @@ const holding = (cardId: CardId, me: Partial<Player> = {}, rival: Partial<Player
   });
 const use = (state: GameState) => play(state, "me", "it");
 const mine = (state: GameState) => at(state.players, 0);
-
-describe("Last Hope", () => {
-  it("lies on one tile of hell, past its first ones", () => {
-    const board = createBoard(BOARD);
-    const good = hell.tiles.filter((tile) => {
-      const { effect } = at(board.tiles, tile - 1);
-      return effect.kind === "card" && effect.cardId === "lastHope";
-    });
-    expect(good).toHaveLength(1);
-    expect(hell.tiles.indexOf(at(good, 0))).toBeGreaterThan(3);
-  });
-
-  it("leaves hell by the way in's own exit, full of energy, shielded and owing no turn", () => {
-    const state = holding("lastHope", {
-      position: at(hell.tiles, 7),
-      realmEntry: { portal: 35, exit: 45 },
-      energy: 0,
-      skipTurns: 2,
-    });
-    expect(mine(use(state).state)).toMatchObject({ position: 45, energy: MAX_ENERGY, shielded: true, skipTurns: 0 });
-  });
-
-  it("does nothing outside hell", () => {
-    expectRuleError(() => use(holding("lastHope", { position: 30 })), "NOT_IN_HELL");
-  });
-
-  it("is no relic of heaven, nor a card that comes up by lot", () => {
-    expect(DIVINE_CARDS).not.toContain("lastHope");
-    for (const level of [1, 2, 3, 4, 5]) expect(cardsOfLevel(level, { withOpponents: true })).not.toContain("lastHope");
-  });
-});
 
 describe("Shooting Star", () => {
   it("falls on the tile of the rival ahead, which acts", () => {

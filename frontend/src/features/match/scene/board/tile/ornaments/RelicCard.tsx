@@ -15,7 +15,7 @@ const CARD_WIDTH = 0.78;
 const CARD_DEPTH = 1.08;
 
 /** The shaft of light over hell's one good card: seen from the far end of the track. */
-const HOPE_BEAM = { height: 5.5, top: 0.28, bottom: 0.72 };
+const DEBT_BEAM = { height: 5.5, top: 0.28, bottom: 0.72 };
 
 /** A realm's own card on its tile, face up: whoever stops here takes that very card. */
 export function RelicCard({ cardId }: { cardId: CardId }) {
@@ -45,7 +45,7 @@ export function RelicCard({ cardId }: { cardId: CardId }) {
           <meshBasicMaterial map={face} toneMapped={false} />
         </mesh>
       </group>
-      {infernal && <HopeBeam />}
+      {infernal && <DebtBeam />}
       <Sparkles count={14} scale={[1.2, 0.8, 1.2]} position-y={0.5} size={2.5} speed={0.4} color="#fef9c3" />
     </group>
   );
@@ -74,10 +74,10 @@ const BEAM_FRAGMENT = /* glsl */ `
   }`;
 
 /** Light let down through hell's ceiling, fading as it climbs and towards its edges. */
-function HopeBeam() {
+function DebtBeam() {
   return (
-    <mesh position-y={TILE_HEIGHT / 2 + HOPE_BEAM.height / 2} renderOrder={2}>
-      <cylinderGeometry args={[HOPE_BEAM.top, HOPE_BEAM.bottom, HOPE_BEAM.height, 32, 1, true]} />
+    <mesh position-y={TILE_HEIGHT / 2 + DEBT_BEAM.height / 2} renderOrder={2}>
+      <cylinderGeometry args={[DEBT_BEAM.top, DEBT_BEAM.bottom, DEBT_BEAM.height, 32, 1, true]} />
       <shaderMaterial
         vertexShader={BEAM_VERTEX}
         fragmentShader={BEAM_FRAGMENT}
@@ -143,7 +143,7 @@ function useRelicFace(cardId: CardId): CanvasTexture {
     context.fillText(CARD_TEXT[cardId].name.toUpperCase(), width / 2, height - 56, width - 24);
     context.fillStyle = "#fde68a";
     context.font = "800 18px system-ui, sans-serif";
-    context.fillText(CARD_CATALOG[cardId].infernal ? "ESPERANÇA" : "DIVINA", width / 2, height - 22);
+    context.fillText(CARD_CATALOG[cardId].infernal ? "VINGANÇA" : "DIVINA", width / 2, height - 22);
 
     const result = new CanvasTexture(canvas);
     result.colorSpace = SRGBColorSpace;

@@ -216,7 +216,10 @@ def bake(shape, last):
         for side, x in SIDES.items():
             out_, behind, up = now["feet"][side]
             goal = FOOT[side] + Vector((out_ * x, -behind, up))
-            seat, knee, sole = now.get("seat", 0.0), Vector((0.25 * x, -1, 0)), Quaternion()
+            seat, knee = now.get("seat", 0.0), Vector((0.25 * x, -1, 0))
+            # A dancer's feet each turn out and rise on their own (`soles`: yaw, pitch), over the toes of both.
+            yaw, tip = now.get("soles", {}).get(side, (0.0, now["toes"]))
+            sole = Quaternion((0, 0, 1), yaw)
             if seat > 0:
                 # Cross-legged: each ankle tucked under the other knee, the knees out to the sides and down.
                 front = side == "Right"
@@ -227,7 +230,7 @@ def bake(shape, last):
             bends.append(reach(f"{side}UpLeg", f"{side}Leg", f"{side}Foot", goal, knee, BACK))
             # The foot stays flat on the floor, or points down in the air, whatever the shin does.
             foot, rest = pose[b(f"{side}Foot")], bones[b(f"{side}Foot")].matrix_local
-            foot.matrix = Matrix.LocRotScale(foot.matrix.to_translation(), sole.to_matrix() @ Matrix.Rotation(now["toes"], 3, "X") @ rest.to_3x3(), None)
+            foot.matrix = Matrix.LocRotScale(foot.matrix.to_translation(), sole.to_matrix() @ Matrix.Rotation(tip, 3, "X") @ rest.to_3x3(), None)
             bpy.context.view_layer.update()
             turn(f"{side}Shoulder", roll=-now["shoulder"] * x)
             out_, ahead, up = now["wrist"][side]
@@ -238,6 +241,11 @@ def bake(shape, last):
                 point(side, now["hand"][side][:3], now["hand"][side][3:])
             fingers = dict.fromkeys(("Index", "Middle", "Ring", "Pinky"), now["fist"])
             curl(side, now.get("fingers", {}).get(side, fingers))
+        # The whole body turned and carried over the floor, the feet planned to match (ball.py).
+        across, along, heading = now.get("root", (0.0, 0.0, 0.0))
+        if now.get("root"):
+            carried = Matrix.Translation((across, along, 0)) @ Matrix.Rotation(heading, 4, "Z")
+            pose[b("Hips")].matrix = carried @ pose[b("Hips")].matrix
         bpy.context.view_layer.update()
         report.append((frame, bends))
         for joint in pose:

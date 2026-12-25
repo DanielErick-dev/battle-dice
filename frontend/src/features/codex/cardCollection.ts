@@ -39,7 +39,7 @@ export function cardGroups(): CardGroup[] {
       color: "#fde68a",
       cards: shared.filter((card) => card.relic && !card.infernal),
     },
-    { id: "hope", title: "Esperança do Inferno", color: "#fb923c", cards: shared.filter((card) => card.infernal) },
+    { id: "hell", title: "Vingança do Inferno", color: "#fb923c", cards: shared.filter((card) => card.infernal) },
     ...own,
   ]
     .filter((group) => group.cards.length > 0)

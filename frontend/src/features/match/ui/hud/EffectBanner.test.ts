@@ -122,6 +122,14 @@ const CASES: Readonly<Record<TileEffectKind, readonly Details[]>> = {
   crimsonBall: [{ count: 2 }, { count: 1, love: { grand: true } }],
   waltz: [{ love: { otherName: "Bjorn" } }, {}],
   heartBorrowed: [{ count: 3, love: { otherName: "Bjorn" } }, {}],
+  soulMarked: [{ count: 1 }, { count: 4 }],
+  soulPaid: [
+    { debt: { wound: "card", energyLost: 0, spared: false, left: 2 } },
+    { debt: { wound: "energy", energyLost: 2, spared: false, left: 1 } },
+    { debt: { wound: "turn", energyLost: 0, spared: false, left: 0 } },
+    { debt: { wound: "card", energyLost: 0, spared: true, left: 1 } },
+    {},
+  ],
   breathShared: [
     { count: 3, ally: { from: "Bjorn", freed: true } },
     { count: 0, ally: { from: "Bjorn", freed: true } },

@@ -34,7 +34,8 @@ export function cardBlocker(table: CardTable, player: Player, cardId: CardId, su
   if (cardId === "celestialLight" && player.energy >= MAX_ENERGY) return "ENERGY_FULL";
   if (cardId === "ascension" && (player.ability === null || isAbilityReady(player))) return "ABILITY_ALREADY_READY";
   if (cardId === "abyssCall" && !board.tracks.some((track) => track.realm === "infernal")) return "NO_HELL";
-  if (cardId === "lastHope" && !inHell(board, player.position)) return "NOT_IN_HELL";
+  if (cardId === "hellDebt" && inHell(board, player.position)) return "STILL_IN_HELL";
+  if (cardId === "hellDebt" && player.hellWounds.length === 0) return "NO_HELL_WOUNDS";
   if (cardId === "goldenHourglass" && table.bonusTurn) return "EXTRA_TURN_WON";
   if (cardId === "shootingStar" && starTarget(table, player) === null) return "NO_STAR_TARGET";
   const { sacrifices = 0, stake = 0 } = CARD_CATALOG[cardId];

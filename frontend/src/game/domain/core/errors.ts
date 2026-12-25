@@ -88,7 +88,8 @@ export type GameErrorCode =
   | "BLUFF_PENDING"
   | "NO_BLUFF_PENDING"
   | "NO_ALLY"
-  | "NOT_IN_HELL"
+  | "STILL_IN_HELL"
+  | "NO_HELL_WOUNDS"
   | "NO_STAR_TARGET"
   | "EXTRA_TURN_WON"
   | "NO_HEAVEN_CARDS";

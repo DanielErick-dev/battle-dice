@@ -69,7 +69,7 @@ export const SHARED_CLIPS = {
   chat: "zarek",
 };
 
-/** Clips played on one spot (menu stage, ability), so the figure never wanders off it. */
+/** Clips played on one spot (menu stage, ability), so the figure never wanders off it. A `dance` steps round and back. */
 export const IN_PLACE_CLIPS = [
   "intro",
   "showcase",
@@ -89,7 +89,6 @@ export const IN_PLACE_CLIPS = [
   "fume",
   // The token's own walk carries the figure over the wall: the export's run-up would fly it ahead, then snap back.
   "vault",
-  "dance",
   "kiss",
   "refuse",
   "signature",
@@ -111,13 +110,13 @@ const MODELS = {
     sequences: { knocked: ["fall@0-1.3:grounded", "stand-up@1.5-6.4*1.4:grounded"] },
   },
   // Enchantress: her intro walks on with her handbag and ends on the blown kiss made in Blender, the same as in game.
-  // Meshy's dances are sharp pop routines: softened and slowed down.
+  // Both dances are made in Blender (ball.py), in place of Meshy's pop routines (cast.glb and dance.glb, kept).
   enchantress: {
     sequences: {
       intro: ["handbag-walk", "blown-kiss"],
       kiss: ["blown-kiss"],
-      cast: ["../cast@2.4-6.6*0.8:soft"],
-      dance: ["../dance@0-8.5*0.8:soft"],
+      cast: ["ball-cast"],
+      dance: ["ball-dance"],
     },
   },
   witch: {},

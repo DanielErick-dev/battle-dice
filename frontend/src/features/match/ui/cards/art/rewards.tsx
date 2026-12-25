@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
 /** Hell's gift and the cards opened by level. */
-export const rewardArt: Record<"lastHope" | "shootingStar" | "answeredPrayer" | "goldenHourglass", ReactNode> = {
+export const rewardArt: Record<"hellDebt" | "shootingStar" | "answeredPrayer" | "goldenHourglass", ReactNode> = {
   // An open hand reaching up out of the flames for a mote of light.
-  lastHope: (
+  hellDebt: (
     <g>
       <path d="M40 0 L60 0 L68 40 L32 40 Z" fill="#fffbeb" opacity="0.35" />
       <circle cx="50" cy="16" r="10" fill="#fde68a" opacity="0.5" />

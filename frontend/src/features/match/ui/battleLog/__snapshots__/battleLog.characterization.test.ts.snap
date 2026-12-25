@@ -1377,6 +1377,48 @@ exports[`battle log lines, one per branch > snowDrained > case 0 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > soulMarked > case 0 1`] = `
+{
+  "actor": "p2",
+  "text": "J2 (Bjorn) marcou a alma de J1 (Bruxa Carmesim): 1 castigo do Inferno a pagar",
+}
+`;
+
+exports[`battle log lines, one per branch > soulMarked > case 1 1`] = `
+{
+  "actor": "p2",
+  "text": "J2 (Bjorn) marcou a alma de J1 (Bruxa Carmesim): 2 castigos do Inferno a pagar",
+}
+`;
+
+exports[`battle log lines, one per branch > soulPaid > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "Dívida do Inferno: J1 (Bruxa Carmesim) perdeu 1 carta (faltam 2)",
+}
+`;
+
+exports[`battle log lines, one per branch > soulPaid > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "Dívida do Inferno: J1 (Bruxa Carmesim) perdeu 2 de energia (faltam 1)",
+}
+`;
+
+exports[`battle log lines, one per branch > soulPaid > case 2 1`] = `
+{
+  "actor": "p1",
+  "text": "Dívida do Inferno: J1 (Bruxa Carmesim) perdeu a próxima vez (dívida quitada)",
+}
+`;
+
+exports[`battle log lines, one per branch > soulPaid > case 3 1`] = `
+{
+  "actor": "p1",
+  "text": "Dívida do Inferno: J1 (Bruxa Carmesim) não tinha o que pagar e recuou 2 casas (faltam 1)",
+}
+`;
+
 exports[`battle log lines, one per branch > specterStruck > case 0 1`] = `
 {
   "actor": "p1",

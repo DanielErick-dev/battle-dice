@@ -12,7 +12,6 @@ import { updateSteps } from "./index";
 const LEFT_TO_SYNC: readonly CardId[] = [
   "healingHerb",
   "celestialLight",
-  "lastHope",
   "facelessEclipse",
   "livingGrimoire",
   "avalanche",

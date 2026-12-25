@@ -6,6 +6,7 @@ import { crossSpecters } from "../characters/warden/specters";
 import { DIVINE_CHAINS_ROUNDS, isFallen, isSeraph, offerGrace } from "../characters/seraphiel/seraph";
 import { CARD_CATALOG } from "../cards/catalog";
 import { drawCard, giveCard } from "../cards/hand";
+import { rivalsOf } from "../core/teams";
 import { gainEnergy } from "../core/energy";
 import { grantBlessing } from "./blessings";
 import { loseTurns } from "./harm";
@@ -82,17 +83,19 @@ export function applyTileEffect(
     case "skipTurn":
       if (skipping) loseTurns(draft, playerId, landed);
       break;
-    case "card":
-      // A relic of heaven is that very card, a fresh copy each time; any other card tile draws.
-      if (effect.cardId && !CARD_CATALOG[effect.cardId].infernal && isSeraph(playerIn(draft, playerId)))
+    case "card": {
+      const infernal = effect.cardId !== undefined && CARD_CATALOG[effect.cardId].infernal;
+      // A relic is that very card, a fresh copy each time; any other card tile draws, as hell's does with no one to aim it at.
+      if (effect.cardId && !infernal && isSeraph(playerIn(draft, playerId)))
         offerGrace(draft, playerId, landed, "relic");
-      else if (effect.cardId)
+      else if (effect.cardId && !(infernal && rivalsOf(draft.players, playerId).length === 0))
         giveCard(draft, playerId, {
           uid: randomId(draft.random),
           cardId: effect.cardId,
         });
       else drawCard(draft, playerId);
       break;
+    }
     case "trap":
     case "curse":
     case "none":

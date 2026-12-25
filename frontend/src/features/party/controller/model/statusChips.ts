@@ -39,6 +39,7 @@ export function statusChips(player: Player): StatusChip[] {
       tone: "bad",
     });
   if (player.bjorn.doubleImpact > 0) chips.push({ label: "Impacto Duplo", tone: "good" });
+  if (player.soulMark) chips.push({ label: `Alma marcada ×${player.soulMark.wounds.length}`, tone: "bad" });
   if (player.moveDebt > 0) chips.push({ label: `Peso Glacial −${player.moveDebt}`, tone: "bad" });
   if (player.prophecy) chips.push({ label: "Sob profecia", tone: "bad" });
   if (player.charm)

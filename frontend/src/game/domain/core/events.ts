@@ -2,6 +2,7 @@ import type { AbilityId } from "../abilities/ability";
 import type { BoardEvent } from "../board/events";
 import type { TileId } from "../board/types";
 import type { CardEvent } from "../cards/events";
+import type { HellDebtEvent } from "../cards/hellDebt";
 import type { AkaneEvent } from "../characters/akane/types";
 import type { AlchemistEvent } from "../characters/alchemist/types";
 import type { AlvaEvent } from "../characters/alva/types";
@@ -29,6 +30,7 @@ export type GameEvent =
   | AbilityEvent
   | BoardEvent
   | CardEvent
+  | HellDebtEvent
   | AkaneEvent
   | AlchemistEvent
   | AlvaEvent

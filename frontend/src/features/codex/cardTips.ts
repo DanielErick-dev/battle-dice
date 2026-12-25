@@ -45,9 +45,10 @@ export const CARD_TIPS: Readonly<Record<CardId, readonly string[]>> = {
     "Protege do que é lançado contra você, não de um caminho mal escolhido.",
   ],
   ascension: ["Use a habilidade antes e jogue esta em seguida: são dois usos quase seguidos."],
-  lastHope: [
-    "Fica numa única casa do Inferno: se cair perto dela, conte as casas do dado.",
-    "Não precisa usar na hora: guardada na mão, ela salva a sua próxima queda.",
+  hellDebt: [
+    "Quanto mais o Inferno tirou de você, mais longa é a dívida de quem recebe a marca.",
+    "Mire em quem está sem proteção: depois de marcada a alma, nenhum escudo segura a cobrança.",
+    "Fica numa única casa do Inferno. Guardada na mão, ela soma também a sua próxima queda.",
   ],
   shootingStar: [
     "Quanto mais longe está quem vai logo à sua frente, mais ela rende.",

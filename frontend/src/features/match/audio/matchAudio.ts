@@ -220,6 +220,8 @@ const EFFECT_SOUNDS: Record<TileEffectKind, EffectSound> = {
   ashAura: (sounds) => sounds.realmGate("infernal"),
   apocalypseFall: (sounds) => sounds.hellGrasp(),
   hellGate: (sounds) => sounds.realmGate("infernal"),
+  soulMarked: (sounds) => sounds.realmGate("infernal"),
+  soulPaid: (sounds) => sounds.penalty(),
 };
 
 function abilityOf(view: MatchView, playerId: string | undefined): AbilityId | null {

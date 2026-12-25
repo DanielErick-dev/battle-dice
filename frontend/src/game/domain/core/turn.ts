@@ -18,6 +18,7 @@ import { spreadPoison } from "../characters/scribe/contract";
 import { wearImpact } from "../characters/bjorn/cards";
 import { meltCrystals } from "../characters/bjorn/crystals";
 import { wearCharm } from "../characters/enchantress/charm";
+import { payHellDebt } from "../cards/hellDebt";
 
 /** Returns the next player's index. Timed effects wear off as their owner's turn ends; charge and energy come as one starts. */
 export function endTurn(draft: Draft, earnedExtraTurn: boolean): number {
@@ -51,6 +52,7 @@ export function endTurn(draft: Draft, earnedExtraTurn: boolean): number {
   judgeProphecy(draft, ending.id);
   wearImpact(draft, ending.id);
   wearCharm(draft, ending.id);
+  payHellDebt(draft, ending.id);
 
   // Stuck by this very turn, the extra turn still owed is spent as the first lost one.
   const passes = !extraTurn || ending.skipTurns > 0;

@@ -3,7 +3,7 @@ import { CARD_CATALOG, instanceCost, RARITY_LEVEL, type CardId } from "@/game/do
 import { cn } from "@/lib/utils";
 import { CARD_PALETTE, CardArt } from "./CardArt";
 import { cardBrief } from "./cardBrief";
-import { cardText, EXCLUSIVE_LABEL, FUSED_LABEL, HOPE_LABEL, RARITY_LABEL, RELIC_LABEL } from "./cardText";
+import { cardText, EXCLUSIVE_LABEL, FUSED_LABEL, HELL_LABEL, RARITY_LABEL, RELIC_LABEL } from "./cardText";
 
 /** The most orbs a card's cost is drawn with; a dearer card shows its number instead. */
 const MAX_COST_ORBS = 4;
@@ -21,6 +21,8 @@ interface CardViewProps {
   expanded?: boolean;
   /** Small tile (phone hand): name, cost and art only; the rules text lives in the opened card. */
   compact?: boolean;
+  /** Beside other expanded cards: room for a two-line name, so every picture and text starts on the same line. */
+  inRow?: boolean;
   className?: string;
 }
 
@@ -33,6 +35,7 @@ export function CardView({
   selected = false,
   expanded = false,
   compact = false,
+  inRow = false,
   className,
 }: CardViewProps) {
   const { rarity, relic, infernal, exclusive } = CARD_CATALOG[cardId];
@@ -45,7 +48,7 @@ export function CardView({
 
   return (
     <div
-      data-rarity={fused ? "fused" : infernal ? "hope" : relic ? "divine" : rarity}
+      data-rarity={fused ? "fused" : infernal ? "infernal" : relic ? "divine" : rarity}
       onPointerMove={trackPointer}
       onPointerLeave={resetPointer}
       className={cn(
@@ -70,6 +73,7 @@ export function CardView({
           className={cn(
             "flex gap-1 px-2 pt-1.5",
             compact ? "flex-col-reverse items-start" : "items-start justify-between",
+            inRow && "min-h-[calc(16.5cqw+6px)]",
           )}
         >
           <span
@@ -147,7 +151,7 @@ export function CardView({
               ? FUSED_LABEL
               : relic
                 ? infernal
-                  ? HOPE_LABEL
+                  ? HELL_LABEL
                   : RELIC_LABEL
                 : exclusive
                   ? `${RARITY_LABEL[rarity]} · ${EXCLUSIVE_LABEL}`

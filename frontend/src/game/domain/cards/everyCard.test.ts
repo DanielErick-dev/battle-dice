@@ -224,22 +224,25 @@ const CASES: Readonly<Record<CardId, CardCase>> = {
     ],
     refused: [[{ me: { abilityCharge: 3 } }, "ABILITY_ALREADY_READY"]],
   },
-  lastHope: {
-    cost: 0,
+  hellDebt: {
+    cost: 3,
     plays: [
       {
-        me: { position: HELL + 4, realmEntry: HELL_ENTRY, energy: 0 },
-        after: { me: { position: 52, energy: 10, shielded: true, skipTurns: 0 } },
+        me: { hellWounds: ["energy", "card"] },
+        choice: AIMED,
+        after: { me: { hellWounds: [] }, foe: { soulMark: { by: "me", wounds: ["energy", "card"] } } },
       },
       {
-        as: "dragged there: out where they were taken from",
-        me: { position: HELL, realmEntry: { portal: 20, exit: 20 } },
-        after: { me: { position: 20, skipTurns: 0 } },
+        as: "on a soul already marked",
+        me: { hellWounds: ["turn"] },
+        foe: { soulMark: { by: "other", wounds: ["card"] } },
+        choice: AIMED,
+        after: { foe: { soulMark: { by: "me", wounds: ["card", "turn"] } } },
       },
     ],
     refused: [
-      [{ me: { position: 5 } }, "NOT_IN_HELL"],
-      [{ me: { position: HEAVEN } }, "NOT_IN_HELL"],
+      [{ me: { position: HELL + 4, realmEntry: HELL_ENTRY } }, "STILL_IN_HELL"],
+      [{ me: { hellWounds: [] } }, "NO_HELL_WOUNDS"],
     ],
   },
   shootingStar: {
@@ -1300,11 +1303,6 @@ const DEFECTS: Readonly<Record<string, () => void>> = {
     refuses("bluff", { foe: { hand: [{ ...card("windStep"), bluffedBy: "me" }] } }, AIMED),
   "finalJudgment is refused on someone on her own tile": () =>
     refuses("finalJudgment", { foe: { position: 5 } }, AIMED),
-  "lastHope forced on someone snowed in hell frees them of the snow": () => {
-    const held = { position: HELL + 4, realmEntry: HELL_ENTRY, ...snowed, hand: [card("lastHope")] };
-    const { state } = plays("cursedHandSpasm", { me: { position: HELL + 2 }, foe: held }, AIMED);
-    expect(foe(state).snowbound).toBeNull();
-  },
   "cursedHandSpasm's forced card feeds the condenser too": () => {
     const { state } = plays("cursedHandSpasm", {}, AIMED, { other: { ability: "grandInversion" } });
     expect(playerOf(state, "other").alchemist.condensed).toBe(2);
