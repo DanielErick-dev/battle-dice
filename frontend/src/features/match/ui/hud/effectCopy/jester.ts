@@ -1,4 +1,5 @@
 import { CARD_GAMBLE_JACKPOT } from "@/game/domain/characters/jester/cardGamble";
+import { cardText } from "../../cards/cardText";
 import type { TileEffectView } from "../../../model/matchView";
 import type { Copy, CopyEntries } from "./types";
 
@@ -23,4 +24,9 @@ function gambleCopy({ gamble }: TileEffectView): Copy {
 /** The Jester's Card Gamble. */
 export const jesterCopy = {
   gamble: gambleCopy,
+  forged: ({ forged }) => ({
+    title: "FALSIFICAÇÃO!",
+    tone: "text-fuchsia-300",
+    subtitle: () => (forged ? `${cardText(forged).name} virou uma carta da mesma raridade` : ""),
+  }),
 } satisfies CopyEntries;

@@ -246,6 +246,13 @@ exports[`battle log lines, one per branch > cardDiscarded > case 1 1`] = `
 
 exports[`battle log lines, one per branch > cardDrawn > case 0 1`] = `null`;
 
+exports[`battle log lines, one per branch > cardForged > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Bruxa Carmesim) falsificou Justiça Cega, de J2 (Bjorn): ganhou outra carta da mesma raridade",
+}
+`;
+
 exports[`battle log lines, one per branch > cardPlayed > case 0 1`] = `
 {
   "actor": "p1",

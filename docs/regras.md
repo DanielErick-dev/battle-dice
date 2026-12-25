@@ -579,6 +579,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 
 **Detalhes e exceções**
 - Ninguém escolhe as cartas: elas saem ao acaso.
+- **Falsificação:** se a carta roubada for exclusiva de outro personagem, ela vai para o descarte do dono e o Coringa ganha uma carta aleatória do baralho comum, da **mesma raridade**, que fica no baralho dele. Só vale quando é o Coringa quem rouba: se a Têmis reflete a aposta ou se ele perde, as cartas passam como estão.
 - Ganhar contra uma mão vazia não traz nada. O que não cabe na mão entra na fila de descarte.
 - **Apostar contra um protegido** (ou alguém em outro lugar) é permitido. Ganhando, aparece **BLOQUEADO** e nada acontece. Perdendo, **1 carta sua vai para o descarte** (não para ele).
 - **Sem ninguém para roubar no mesmo lugar** (todos protegidos ou em outro reino), a lista mostra **todos** os oponentes. Nesse caso também existe o **Lance da Sorte**: você não aposta e só rola o dado, comprando **tantas cartas quanto ele mostrar** (1 a 6).

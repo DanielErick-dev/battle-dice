@@ -67,6 +67,7 @@ const CASES: Readonly<Record<GameEvent["type"], readonly Fields[]>> = {
     { cards: [card, card], from: "p2" },
     { cards: [], from: "p2" },
   ],
+  cardForged: [{ from: "p2", original: "blindJustice" }],
   spectersSummoned: [
     { kind: "shadow", tiles: [1] },
     { kind: "eclipse", tiles: [1, 2] },

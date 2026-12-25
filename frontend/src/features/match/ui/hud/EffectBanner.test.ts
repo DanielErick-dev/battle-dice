@@ -68,6 +68,7 @@ const CASES: Readonly<Record<TileEffectKind, readonly Details[]>> = {
     { gamble: { value: 1, won: false } },
     {},
   ],
+  forged: [{ forged: "blindJustice" }, {}],
   seal: [{ seal: { kind: "flesh", ...owner, owner: "p2" } }, { seal: { kind: "ash", ...owner, owner: "p2" } }],
   enchanted: [{ enchanted: { owner: "p1", frozen: 0 } }, { enchanted: { owner: "p2", frozen: 2 } }, {}],
   flames: [{ flames: { energyLost: 2 } }, {}],

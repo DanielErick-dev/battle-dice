@@ -42,6 +42,8 @@ export type TileEffectKind =
   | "abilityUsed"
   | "levitated"
   | "gamble"
+  /** Shown over the Jester. */
+  | "forged"
   | "seal"
   | "enchanted"
   | "flames"
@@ -208,6 +210,8 @@ export interface TileEffectView {
   from: TileId;
   to: TileId;
   curse?: { kind: TrapCurse; card: CardInstance | null; energyLost: number };
+  /** The opponent's own card the Jester copied. */
+  forged?: CardId;
   /** `fortune`: thrown for cards. */
   gamble?: { value: number; won: boolean; fortune?: boolean };
   /** The ability or card turned away, by what, and the opponent it was aimed at. */

@@ -7,7 +7,7 @@ Item do MVP: cada personagem soma **5 cartas próprias** ao baralho, no estilo d
 
 - **Baralho:** o baralho comum continua igual (26 cartas com oponentes, 20 sozinho). As 5 exclusivas entram **1 cópia de cada**, embaralhadas junto, só no baralho de quem escolheu o personagem (31 cartas no total).
 - **Jogando sozinho**, as exclusivas que miram oponentes ficam de fora, como as comuns.
-- **Dono:** só quem tem a habilidade do personagem joga a carta. Se outro jogador pegar uma exclusiva (por exemplo, roubada pela Aposta do Coringa), ela fica **morta** na mão dele ("Carta de outro personagem"). Ainda serve como ingrediente da Transmutação ou para descartar.
+- **Dono:** só quem tem a habilidade do personagem joga a carta. Se outro jogador pegar uma exclusiva (por exemplo, pelo Confisco de Bens), ela fica **morta** na mão dele ("Carta de outro personagem"). A exceção é a Aposta do Coringa: ele **falsifica** a exclusiva, que vai para o descarte do dono, e ganha uma carta comum da mesma raridade. Ainda serve como ingrediente da Transmutação ou para descartar.
 - **Fora dos sorteios:** a Transmutação e o jackpot da Aposta nunca criam uma carta exclusiva.
 - **Fusão:** como só existe 1 cópia de cada, as exclusivas não se fundem.
 - **Custo e raridade:** seguem a tabela comum (Comum 1, Incomum 2, Rara 2, Épica 3, Lendária 4), salvo quando a carta define outro custo. Um Triunfo pode pedir também **cartas queimadas** da mão. O rodapé da carta mostra "Rara · Exclusiva".

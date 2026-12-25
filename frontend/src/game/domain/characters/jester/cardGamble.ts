@@ -1,11 +1,12 @@
 import { feedCondenser } from "../alchemist/condenser";
 import { randomId, randomItem } from "../../core/random";
 import type { AbilityPower } from "../../abilities/ability";
-import { CARD_CATALOG, RARITY_LEVEL, rarityLevel } from "../../cards/catalog";
+import { CARD_CATALOG, RARITY_LEVEL, cardsOfLevel, rarityLevel } from "../../cards/catalog";
 import { throwOnPile } from "../../cards/decks";
+import type { AbilityId } from "../../abilities/ability";
 import { opponentsInReach, opponentsInSpace, sameSpace } from "../../board/reach";
 import type { DiceRoller } from "../../core/dice";
-import { conjureCard, drawCard, handOverCards, looseCards } from "../../cards/hand";
+import { conjureCard, drawCard, giveCard, handOverCards, looseCards } from "../../cards/hand";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { GameRuleError } from "../../core/errors";
 import { aimWard } from "../../core/playerStatus";
@@ -76,7 +77,7 @@ export function playCardGamble(
     const victim = chosen ?? pick(draft, jackpot && withEpics.length > 0 ? withEpics : holding);
     const judgeId = victim && judgeAim(draft, playerId, victim.id, { ability: "cardGamble" });
     if (judgeId) moveCards(draft, playerId, judgeId, CARD_GAMBLE_STOLEN * VERDICT_MULTIPLIER, jackpot);
-    else if (victim) moveCards(draft, victim.id, playerId, CARD_GAMBLE_STOLEN, jackpot);
+    else if (victim) stealCards(draft, victim.id, playerId, CARD_GAMBLE_STOLEN, jackpot);
     return;
   }
   const taker = chosen ?? pick(draft, reachable);
@@ -89,8 +90,48 @@ export function gambleTargets(board: Board, players: readonly Player[], playerId
   return players.filter((player) => player.id !== playerId);
 }
 
-/** Fewer if the hand is smaller; `epicsFirst` takes epics while there are any. */
 function moveCards(draft: Draft, from: PlayerId, to: PlayerId, count: number, epicsFirst = false): void {
+  handOverCards(draft, from, to, pickCards(draft, from, count, epicsFirst));
+}
+
+/** The gambler's own win: another character's card would be dead in their hand, so it's forged instead. */
+function stealCards(draft: Draft, from: PlayerId, to: PlayerId, count: number, epicsFirst: boolean): void {
+  const { ability } = playerIn(draft, to);
+  const picked = pickCards(draft, from, count, epicsFirst);
+  const foreign = picked.filter((card) => isForeign(card, ability));
+  // Every discard before any card arrives: the screen drops an open discard prompt when a card is thrown away.
+  const forgeries = foreign.map((card) => forgeCard(draft, from, to, card));
+  handOverCards(
+    draft,
+    from,
+    to,
+    picked.filter((card) => !foreign.includes(card)),
+  );
+  for (const forgery of forgeries) giveCard(draft, to, forgery);
+}
+
+function isForeign(card: CardInstance, ability: AbilityId | null): boolean {
+  const { exclusive } = CARD_CATALOG[card.cardId];
+  return Boolean(exclusive) && exclusive !== ability;
+}
+
+/** The original goes onto its owner's discard pile; the copy is a shared-deck card of the same rarity. */
+function forgeCard(draft: Draft, from: PlayerId, to: PlayerId, original: CardInstance): CardInstance {
+  updatePlayer(draft, from, (player) => ({
+    hand: player.hand.filter((held) => held.uid !== original.uid),
+    discard: throwOnPile(player.discard, [original]),
+  }));
+  feedCondenser(draft, 1);
+  draft.events.push({ type: "cardDiscarded", playerId: from, card: original, hand: playerIn(draft, from).hand });
+  draft.events.push({ type: "cardForged", playerId: to, from, original: original.cardId });
+  const pool = cardsOfLevel(rarityLevel(original.cardId), { withOpponents: true }).filter(
+    (cardId) => !CARD_CATALOG[cardId].relic,
+  );
+  return { uid: randomId(draft.random), cardId: randomItem(pool, draft.random) };
+}
+
+/** Fewer if the hand is smaller; `epicsFirst` takes epics while there are any. */
+function pickCards(draft: Draft, from: PlayerId, count: number, epicsFirst: boolean): CardInstance[] {
   const hand = looseCards(playerIn(draft, from).hand);
   const piles = epicsFirst ? [hand.filter(isEpic), hand.filter((card) => !isEpic(card))] : [[...hand]];
   const cards: CardInstance[] = [];
@@ -99,7 +140,7 @@ function moveCards(draft: Draft, from: PlayerId, to: PlayerId, count: number, ep
       cards.push(...pile.splice(Math.floor(draft.random() * pile.length), 1));
     }
   }
-  handOverCards(draft, from, to, cards);
+  return cards;
 }
 
 /** Epic or better: what the jackpot goes after. */

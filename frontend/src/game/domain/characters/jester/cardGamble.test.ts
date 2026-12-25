@@ -127,6 +127,46 @@ describe("Card Gamble", () => {
       expect(handSizes(state)).toEqual([CARD_GAMBLE_STOLEN, 1, 0]);
     });
 
+    describe("winning another character's own card", () => {
+      const own = (uid: string) => ({ uid, cardId: "blindJustice" as const });
+      const start = (mine: number, hand: CardInstance[]) => table([theirs("p1", mine), hand, []]);
+
+      it("forges it: the original is discarded and a shared card of its rarity takes its place", () => {
+        const { state, events } = gamble(start(1, [own("x1"), own("x2")]), 5);
+        expect(playerOf(state, "p2").hand).toEqual([]);
+        expect(playerOf(state, "p2").discard.map(({ uid }) => uid)).toEqual(expect.arrayContaining(["x1", "x2"]));
+        const forged = aria(state).hand.slice(1);
+        expect(forged).toHaveLength(CARD_GAMBLE_STOLEN);
+        for (const { cardId } of forged) {
+          const { rarity, exclusive, relic } = CARD_CATALOG[cardId];
+          expect({ rarity, exclusive: Boolean(exclusive), relic }).toEqual({
+            rarity: CARD_CATALOG.blindJustice.rarity,
+            exclusive: false,
+            relic: false,
+          });
+        }
+        expect(events.filter(({ type }) => type === "cardForged")).toHaveLength(2);
+      });
+
+      it("still takes an ordinary card along with it", () => {
+        const { state } = gamble(start(0, [own("x1"), ...theirs("p2", 1)]), 5);
+        expect(aria(state).hand).toHaveLength(2);
+        expect(aria(state).hand).toContainEqual(at(theirs("p2", 1), 0));
+      });
+
+      it("with a full hand, both forgeries wait, and no discard is told after the prompt opens", () => {
+        const { state, events } = gamble(start(HAND_LIMIT, [own("x1"), own("x2")]), 5);
+        expect(state.pendingDiscard).toMatchObject({ playerId: "p1", queued: [{ playerId: "p1" }] });
+        const types = events.map(({ type }) => type);
+        expect(types.lastIndexOf("cardDiscarded")).toBeLessThan(types.indexOf("discardRequired"));
+      });
+
+      it("a loss still hands the card over as it is", () => {
+        const { state } = gamble(table([theirs("p1", 1), [own("x1")], []]), 1);
+        expect(playerOf(state, "p2").hand).toContainEqual(own("x1"));
+      });
+    });
+
     it("never throws a won card away: what doesn't fit a full hand waits for the player's discards", () => {
       const { state } = gamble(table([theirs("p1", HAND_LIMIT), theirs("p2", 3), []]), 5);
       expect(aria(state).hand).toHaveLength(HAND_LIMIT);

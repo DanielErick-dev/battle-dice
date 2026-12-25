@@ -69,6 +69,10 @@ export function tallyStats(stats: MatchStats, events: readonly GameEvent[]): Mat
         add(event.playerId, (s) => ({ cardsStolen: s.cardsStolen + event.cards.length }));
         add(event.from, (s) => ({ cardsLost: s.cardsLost + event.cards.length + event.discarded.length }));
         break;
+      case "cardForged":
+        add(event.playerId, (s) => ({ cardsStolen: s.cardsStolen + 1 }));
+        add(event.from, (s) => ({ cardsLost: s.cardsLost + 1 }));
+        break;
       case "abilityUsed":
         add(event.playerId, (s) => ({ abilitiesUsed: s.abilitiesUsed + 1 }));
         break;
