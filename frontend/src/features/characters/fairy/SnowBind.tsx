@@ -111,7 +111,7 @@ export function SnowBind({ rounds }: { rounds: number }) {
   const shell = useDisposable(useMemo(() => emptyShell(), []));
   const materials = useMemo(
     () => ({
-      snow: snowMaterial({ color: "#e4ebf1", shade: "#9cc7ee", glow: 0.05 }),
+      snow: snowMaterial({ color: "#b4bfc9", shade: "#9cc7ee", glow: 0.01 }),
       ice: new MeshStandardMaterial({
         color: "#d6ecfa",
         emissive: "#2a6fb5",

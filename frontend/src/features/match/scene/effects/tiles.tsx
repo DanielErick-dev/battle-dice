@@ -8,6 +8,7 @@ import { DEFAULT_TIMINGS } from "@/features/shared/config";
 import { MysticPortal } from "../vfx/MysticPortal";
 import { GATE_AHEAD, GATE_DIVE_SECONDS, GATE_OPEN_SECONDS } from "../token/gateDive";
 import { figurePositions } from "../token/figureTrack";
+import { GATES } from "../token/tokenSignals";
 import { pathDirection } from "../token/tokenPlacement";
 import type { BoardFx } from "./types";
 
@@ -44,9 +45,9 @@ export function HiddenTrap({ fx: { view, board, layout } }: { fx: BoardFx }) {
   );
 }
 
-/** The Mystic Gate card: a portal opens ahead of the figure, and another behind where it comes out. */
+/** The Mystic Gate card or a shortcut tile: a portal opens ahead of the figure, and another behind where it comes out. */
 export function MysticGate({ fx: { view, board, layout } }: { fx: BoardFx }) {
-  const effect = view.effect?.kind === "teleport" ? view.effect : null;
+  const effect = view.effect && GATES.has(view.effect.kind) ? view.effect : null;
   const player = view.players.find((one) => one.id === effect?.playerId);
   if (!effect || !player) return null;
   const portal = (tile: number, side: 1 | -1, feet: Vec3) => {

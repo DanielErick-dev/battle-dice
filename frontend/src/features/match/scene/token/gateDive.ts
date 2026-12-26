@@ -1,4 +1,4 @@
-/** The Mystic Gate card: the figure dives into a portal opened before it, then bursts out of another at the far end. */
+/** The Mystic Gate card or a shortcut tile: the figure dives into a portal opened before it, then bursts out of another at the far end. */
 import { DEFAULT_TIMINGS } from "@/features/shared/config";
 import { easeInOut } from "./motion";
 

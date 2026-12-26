@@ -3,7 +3,7 @@ import type { Color } from "three";
 /** Silhouette glow spliced into MeshStandardMaterial; it also raises opacity so a see-through spirit keeps its outline. */
 const RIM_GLSL = /* glsl */ `
   #include <emissivemap_fragment>
-  float rimFacing = 1.0 - abs(dot(normalize(vViewPosition), normal));
+  float rimFacing = max(1.0 - abs(dot(normalize(vViewPosition), normal)), 0.0);
   float rimGlow = pow(rimFacing, 2.2) * uRimStrength;
   totalEmissiveRadiance += uRimColor * rimGlow;
   diffuseColor.a = min(1.0, diffuseColor.a + rimGlow * 0.5);

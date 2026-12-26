@@ -9,6 +9,7 @@ import { CharacterModel } from "@/features/characters/core/CharacterModel";
 import { jitter } from "@/features/characters/shared/hash";
 import { PlantedHoe } from "@/features/characters/vinicius/HeldHoe";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import { shownSeconds } from "@/features/characters/core/clipPlayback";
 import { FIGURE_HEIGHT } from "./layout";
 import { cheer } from "./podiumMotion";
 
@@ -35,15 +36,22 @@ export function PodiumFigure({ character, fallen, champion, seat }: PodiumFigure
   const body = useRef<Group>(null);
   const reducedMotion = useReducedMotion();
   const actsVictory = useRef(false);
+  /** Seconds the jump takes, and the scene's time it started at. */
+  const jump = useRef({ seconds: 0, since: null as number | null });
   const onClipLengths = useCallback(
     (lengths: ClipLengths) => {
       actsVictory.current = lengths.victory !== undefined || lengths.showcase !== undefined;
+      jump.current.seconds = lengths.victory === undefined ? 0 : shownSeconds("victory", lengths.victory);
       if (body.current && !champion && lengths.defeat === undefined) body.current.rotation.x = SLUMP;
     },
     [champion],
   );
   useFrame(({ clock }) => {
     if (!champion || !body.current) return;
+    if (jump.current.seconds > 0) {
+      jump.current.since ??= clock.elapsedTime;
+      if (clock.elapsedTime - jump.current.since >= jump.current.seconds / pace.current) clip.current = "triumph";
+    }
     const still = reducedMotion || actsVictory.current;
     const { lift, stretch, turn } = cheer(still ? -1 : clock.elapsedTime - CHEER_AFTER_SECONDS);
     body.current.position.y = lift;

@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { cheer, CHEER_SECONDS, SPIN_EVERY, STANDING } from "./podiumMotion";
+import { cheer, CHEER_SECONDS, STANDING } from "./podiumMotion";
 
 const FRAME = 1 / 120;
-const frames = Array.from({ length: Math.ceil((CHEER_SECONDS * SPIN_EVERY) / FRAME) }, (_, frame) =>
-  cheer(frame * FRAME),
-);
+const frames = Array.from({ length: Math.ceil((CHEER_SECONDS * 3) / FRAME) }, (_, frame) => cheer(frame * FRAME));
 
 describe("the champion's cheer", () => {
   it("stands still before it starts", () => {
@@ -26,8 +24,9 @@ describe("the champion's cheer", () => {
     });
   });
 
-  it("spins on one jump in every few", () => {
-    const spun = (jump: number) => cheer((jump + 0.28) * CHEER_SECONDS).turn > 1;
-    expect(Array.from({ length: SPIN_EVERY }, (_, jump) => spun(jump)).filter(Boolean)).toHaveLength(1);
+  it("jumps only once", () => {
+    const takeOffs = frames.filter(({ lift }, index) => lift > 0 && (frames[index - 1]?.lift ?? 0) === 0);
+    expect(takeOffs).toHaveLength(1);
+    expect(cheer(CHEER_SECONDS * 1.3)).toEqual(STANDING);
   });
 });

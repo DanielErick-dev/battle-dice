@@ -39,6 +39,20 @@ describe("the Enchantress's refusal", () => {
   });
 });
 
+describe("a portal", () => {
+  it("is dived into and come out of, from the card or a shortcut tile alike", () => {
+    for (const kind of ["teleport", "portal"] as const) {
+      const crossing = (tile: number) => {
+        const view: MatchView = { ...onTile(tile, null), effect: { kind, playerId: "p1", from: 5, to: 10 } };
+        return tokenSignals(view, view.players[0]!);
+      };
+      expect(crossing(5).gate?.phase).toBe("in");
+      expect(crossing(10).gate?.phase).toBe("out");
+      expect(crossing(5).isTeleporting).toBe(false);
+    }
+  });
+});
+
 describe("hits", () => {
   const withEffect = (kind: "trap" | "supernova" | "portal"): MatchView => ({
     ...base,

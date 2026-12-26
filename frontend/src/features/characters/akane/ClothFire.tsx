@@ -75,7 +75,7 @@ void main() {
   vec3 p = vBody * uScale;
   float rising = fbm(vec3(p.x * 1.2, p.y * 0.55 - uTime * 1.6, p.z * 1.2 + uTime * 0.2));
   float detail = fbm(p * 2.3 + vec3(0.0, -uTime * 2.6, 0.0));
-  float rim = pow(1.0 - abs(dot(normalize(vNormalView), normalize(vView))), 2.0);
+  float rim = pow(max(1.0 - abs(dot(normalize(vNormalView), normalize(vView))), 0.0), 2.0);
   float heat = rising * 0.85 + detail * 0.35 + rim * 0.45;
   // Spreads up from his feet as it lights; never over his face or hair.
   float lit = 1.0 - smoothstep(uLit - 0.1, uLit, vHeight);

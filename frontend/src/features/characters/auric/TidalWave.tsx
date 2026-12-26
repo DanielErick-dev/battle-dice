@@ -98,7 +98,7 @@ const FRAGMENT = /* glsl */ `
     vec3 n = normalize(vNormalW);
     if (!gl_FrontFacing) n = -n;
     vec3 v = normalize(vViewW);
-    float fres = pow(1.0 - abs(dot(n, v)), 3.0);
+    float fres = pow(max(1.0 - abs(dot(n, v)), 0.0), 3.0);
 
     float thin = smoothstep(0.4, 0.88, s);
     vec3 color = mix(uDeep, uShallow, thin * 0.85);

@@ -90,7 +90,7 @@ export function snowMaterial({ color, shade, glow = 0 }: { color: string; shade:
         vec3 toEye = normalize(cameraPosition - vSnowWorld);
         float turn = fract(snowHash(cell) * 7.0 + dot(toEye, vec3(9.0, 13.0, 11.0)));
         float near = 1.0 - smoothstep(0.006, 0.02, length(fwidth(vSnowWorld)));
-        totalEmissiveRadiance += vec3(0.75, 0.88, 1.0) * step(0.985, turn) * step(0.8, snowHash(cell + 3.0)) * near * 0.7;
+        totalEmissiveRadiance += vec3(0.75, 0.88, 1.0) * step(0.985, turn) * step(0.8, snowHash(cell + 3.0)) * near * 0.25;
       }`,
     );
   };

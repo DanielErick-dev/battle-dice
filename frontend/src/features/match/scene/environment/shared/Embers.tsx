@@ -48,7 +48,7 @@ const FRAGMENT = /* glsl */ `
     // White-orange as it leaves the fire, deep red as it cools; it flickers and dies out on the way up.
     vec3 hot = mix(vec3(3.2, 1.5, 0.45), vec3(1.1, 0.18, 0.04), vLife);
     float flicker = 0.6 + 0.4 * sin(uTime * 14.0 + vSeed * 60.0);
-    float alive = smoothstep(0.0, 0.06, vLife) * pow(1.0 - vLife, 1.4);
+    float alive = smoothstep(0.0, 0.06, vLife) * pow(max(1.0 - vLife, 0.0), 1.4);
     gl_FragColor = vec4(hot * core * core, core * alive * flicker);
   }
 `;

@@ -31,7 +31,16 @@ export function secretSeer(
 
 /** The view as `seer` sees it: secret cards face down, an unseen Warden on his clone or nowhere, his traps hidden. */
 export function maskView(view: MatchView, seer: PlayerId | null): MatchView {
-  return maskDraws(maskSecretCards(maskWarden(view, seer), seer), seer);
+  return maskDraws(maskReady(maskSecretCards(maskWarden(view, seer), seer), seer), seer);
+}
+
+/** An ability coming ready is news to its own side only. */
+function maskReady(view: MatchView, seer: PlayerId | null): MatchView {
+  const theirs = (playerId: PlayerId) => !sharesSecrets(view.players, seer, playerId);
+  const effect = view.effect?.kind === "abilityReady" && theirs(view.effect.playerId) ? null : view.effect;
+  const log = view.log.filter(({ event }) => event.type !== "abilityReady" || !theirs(event.playerId));
+  if (effect === view.effect && log.length === view.log.length) return view;
+  return { ...view, effect, log };
 }
 
 /** What someone else draws comes up face down, but for a card taken from the seer's own hand. */

@@ -38,6 +38,7 @@ export type CharacterClip =
   | "refuse"
   | "signature"
   | "victory"
+  | "triumph"
   | "defeat"
   | "laugh"
   | "wave"

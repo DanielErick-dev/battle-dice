@@ -26,7 +26,7 @@ O "Bot" da tela `/jogar` também vale no modo festa (vai para `/mesa?bots=2`, e 
 
 O snapshot de espectador vem com `localPlayerId` `null`, igual ao hot-seat. Por isso o `MatchStore` recebe `{ spectator: true }`: `viewerControls(view, seat, true)` não fala por ninguém (`viewerId` `null`, nenhum botão, nenhuma pergunta, sem ampulheta nem pausa) e o `dispatch` não envia nada. O tabuleiro, os bonecos, a câmera, os banners, o histórico e o painel de jogadores continuam, com o que a projeção de espectador mostra (nenhum segredo). O hot-seat no PC (`/partida`) não muda.
 
-- **Reinício**: só pela TV. O "Jogar novamente" do `MatchTable` chama `host.restart()` direto.
+- **Reinício**: só pela TV. O "Jogar de novo" do `MatchTable` chama `host.restart()` direto.
 - **Queda**: quando um celular sai (`leave`), o assento fica livre e a TV mostra "<nome> desconectou"; ao voltar com o mesmo `clientId`, o aviso some. O BroadcastChannel não percebe uma aba fechada sozinho: o celular precisa mandar o `leave` (o `close()` do `RemoteGameClient`) ao sair da página.
 - **Tela grande**: `html.party-tv` aumenta o `font-size` da raiz (`--tv-scale`, em `globals.css`), então tudo que é medido em `rem` cresce. Só vale enquanto a `/mesa` está aberta.
 

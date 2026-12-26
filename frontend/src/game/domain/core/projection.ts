@@ -193,7 +193,7 @@ function projectEvent(event: GameEvent, viewerId: ViewerId, shared: (owner: Play
           : { ...event, clauses: event.clauses.map(() => HIDDEN), met: event.met.map(() => HIDDEN) },
       ];
     case "abilityReady":
-      return event.ability === "silentVerdict" && !shared(event.playerId) ? [] : [event];
+      return shared(event.playerId) ? [event] : [];
     case "voidSwallowed":
     case "voidCast":
     case "voidSeized":

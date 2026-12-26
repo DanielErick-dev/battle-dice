@@ -1,3 +1,4 @@
+import type { GameEvent } from "@/game/domain/core/events";
 import { CARD_GAMBLE_ENERGY } from "@/game/domain/characters/jester/cardGamble";
 import type { CardChoice } from "@/game/domain/cards/choice";
 import type { GameClient, GameUpdate } from "@/game/application/gameClient";
@@ -417,6 +418,10 @@ export class MatchStore {
     this.setView({ ...this.view, isAnimating: false, error: { id: (this.view.error?.id ?? 0) + 1, message } });
   }
 
+  /** A computer's ability coming ready is no news for the table: playing it would only be a silent wait. */
+  private announced = (event: GameEvent): boolean =>
+    event.type !== "abilityReady" || !this.computerSeats.includes(event.playerId);
+
   private enqueue = ({ seq, state, events }: GameUpdate): void => {
     // A repeat or an update the snapshot already covers; a gap is fine, the last step syncs to the full state.
     if (seq <= this.seq) return;
@@ -428,7 +433,7 @@ export class MatchStore {
       else this.pace.onWatched(ability);
     }
     const steps = [
-      ...updateSteps(events, state, this.timings),
+      ...updateSteps(events.filter(this.announced), state, this.timings),
       { apply: (view: MatchView) => ({ ...view, stats: tallyStats(view.stats, events) }), durationMs: 0 },
     ];
     this.queue.push(...steps.map((step) => ({ step, update, ability })));

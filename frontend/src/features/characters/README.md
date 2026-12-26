@@ -26,7 +26,8 @@ Os clipes (`CharacterClip` em `types.ts`) saem do `scripts/characters/build-char
 | `rest` / `sit`    | `rest` em loop, sentado na cadeira, enquanto perde turnos; `sit` ao se sentar antes (compartilhados igual) |
 | `brake`           | ao parar depois de correr, desacelerando até andar                                                         |
 | `hop`             | quando a Fada para na própria neve, antes dela a levar adiante                                             |
-| `victory`         | em loop no pódio, para quem venceu (sem ele, `showcase` ou `idle`); compartilhado como o `knocked`         |
+| `victory`         | o pulo de quem venceu, uma vez só, no pódio; também é um gesto (compartilhado como o `knocked`)            |
+| `triumph`         | em loop no pódio, depois do pulo, com os pés no chão (sem ele, `showcase` ou `idle`); compartilhado        |
 | `defeat`          | em loop no pódio, para quem perdeu; também é um gesto (compartilhado)                                      |
 | `laugh` / `wave`  | gestos de todo mundo, no acampamento e na partida (compartilhados)                                         |
 | `signature`       | o gesto só daquele personagem, feito no corpo dele (`emotes.ts` tem os nomes)                              |

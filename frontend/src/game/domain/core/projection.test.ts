@@ -255,13 +255,14 @@ describe("projectEvents", () => {
     expectNoneIn(json(projectEvents(events, null)), ["stolen-1"]);
   });
 
-  it("leaves out the Silent Verdict arming for everyone but Themis", () => {
+  it("tells only its owner that an ability is ready", () => {
     const events: GameEvent[] = [
       { type: "abilityReady", playerId: "themis", ability: "silentVerdict" },
       { type: "abilityReady", playerId: "scribe", ability: "poisonedContract" },
     ];
-    expect(projectEvents(events, "themis")).toEqual(events);
-    expect(projectEvents(events, "zarek")).toEqual([events[1]]);
+    expect(projectEvents(events, "themis")).toEqual([events[0]]);
+    expect(projectEvents(events, "scribe")).toEqual([events[1]]);
+    expect(projectEvents(events, "zarek")).toEqual([]);
   });
 
   it("shows which seal the Void took or set down only to Zarek", () => {

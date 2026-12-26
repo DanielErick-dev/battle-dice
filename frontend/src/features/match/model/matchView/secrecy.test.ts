@@ -50,4 +50,16 @@ describe("maskView", () => {
     expect(vanished(unseen(20), "rival").size).toBe(0);
     expect(masked.activePlayerId).toBe("warden");
   });
+
+  it("tells only its owner that an ability is ready", () => {
+    const view: MatchView = {
+      ...createInitialView(state),
+      effect: { kind: "abilityReady", playerId: "rival", from: 1, to: 1, ability: { id: "untamed" } },
+      log: [{ id: 1, event: { type: "abilityReady", playerId: "rival", ability: "untamed" } }],
+    };
+    expect(maskView(view, "rival")).toBe(view);
+    for (const seer of ["warden", null]) {
+      expect(maskView(view, seer)).toMatchObject({ effect: null, log: [] });
+    }
+  });
 });

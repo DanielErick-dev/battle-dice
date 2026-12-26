@@ -225,7 +225,7 @@ export const CARD_CATALOG: Readonly<Record<CardId, CardDefinition>> = {
   // Nobody has these until their level in the Organizador opens them.
   shootingStar: card("shootingStar", "epic", { unlockLevel: 7, needsOpponent: true, cost: 4 }),
   answeredPrayer: card("answeredPrayer", "epic", { unlockLevel: 12, cost: 4 }),
-  goldenHourglass: card("goldenHourglass", "legendary", { unlockLevel: 15, cost: 7 }),
+  goldenHourglass: card("goldenHourglass", "legendary", { unlockLevel: 15, cost: 2 }),
 
   blindJustice: card("blindJustice", "common", { exclusive: "silentVerdict" }),
   confiscation: card("confiscation", "uncommon", { exclusive: "silentVerdict", targetsOpponent: true }),

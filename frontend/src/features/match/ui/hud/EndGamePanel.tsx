@@ -69,10 +69,10 @@ export function EndGamePanel({
   const awards = awardsOf(stats);
 
   return (
-    <div className="animate-in fade-in pointer-events-auto fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm duration-500">
+    <div className="animate-in fade-in pointer-events-auto fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4 pb-20 backdrop-blur-sm duration-500">
       <section
         aria-label="Fim de partida"
-        className="hud-panel hud-scroll flex max-h-[90dvh] w-full max-w-3xl flex-col gap-5 overflow-y-auto p-6"
+        className="hud-panel hud-scroll flex max-h-full w-full max-w-3xl flex-col gap-5 overflow-y-auto p-6"
       >
         <header className="text-center">
           <p className="text-xs font-bold tracking-[0.3em] text-zinc-400 uppercase">Fim de partida</p>

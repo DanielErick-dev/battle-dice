@@ -37,9 +37,10 @@ export const OPTIONAL_CLIPS = [
   // Her finger wagged "no" at a charmed attacker, also from Blender (refusal.py).
   "refuse",
   "signature",
-  // On the podium, in a loop: the champion's joy and the beaten's sorrow; then everyone's emotes. All made in Blender
+  // On the podium: the champion's jump, their joy in a loop and the beaten's sorrow; then everyone's emotes. All Blender's
   // (scripts/blender/podium.py).
   "victory",
+  "triumph",
   "defeat",
   "laugh",
   "wave",
@@ -60,6 +61,7 @@ export const SHARED_CLIPS = {
   ouch: "zephyr",
   limp: "zephyr",
   victory: "zarek",
+  triumph: "zarek",
   defeat: "zarek",
   laugh: "zarek",
   wave: "zarek",
@@ -93,6 +95,7 @@ export const IN_PLACE_CLIPS = [
   "refuse",
   "signature",
   "victory",
+  "triumph",
   "defeat",
   "laugh",
   "wave",

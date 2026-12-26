@@ -263,7 +263,7 @@ const CASES: Readonly<Record<CardId, CardCase>> = {
     plays: [{ check: (after) => expect(DIVINE_CARDS).toContain(me(after).hand.at(-1)?.cardId) }],
   },
   goldenHourglass: {
-    cost: 7,
+    cost: 2,
     plays: [
       {
         check: (after) => {

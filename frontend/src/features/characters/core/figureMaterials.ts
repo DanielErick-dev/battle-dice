@@ -39,7 +39,7 @@ function shadowMaterial(rim: string): MeshStandardMaterial {
       "#include <emissivemap_fragment>",
       `#include <emissivemap_fragment>
         float facing = abs(dot(normalize(normal), normalize(vViewPosition)));
-        totalEmissiveRadiance += uRim * pow(1.0 - facing, 3.0);`,
+        totalEmissiveRadiance += uRim * pow(max(1.0 - facing, 0.0), 3.0);`,
     );
   };
   return material;
@@ -56,7 +56,7 @@ function charredMaterial(source: MeshStandardMaterial): MeshStandardMaterial {
       "#include <emissivemap_fragment>",
       `#include <emissivemap_fragment>
         float facing = abs(dot(normalize(normal), normalize(vViewPosition)));
-        totalEmissiveRadiance += vec3(1.0, 0.16, 0.03) * pow(1.0 - facing, 2.5) * 1.6;`,
+        totalEmissiveRadiance += vec3(1.0, 0.16, 0.03) * pow(max(1.0 - facing, 0.0), 2.5) * 1.6;`,
     );
   };
   material.customProgramCacheKey = () => "fallen-charred";

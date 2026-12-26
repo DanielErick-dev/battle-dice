@@ -29,7 +29,7 @@ ${GLSL_NOISE}
     // Tongues of energy scrolling upwards, wrapped seamlessly around the cylinder.
     vec2 p = vec2(vUv.x * 8.0, vUv.y * 3.0 - uTime * 2.6);
     float flames = noise(p) * 0.6 + noise(p * 2.3 + 4.0) * 0.4;
-    float shape = smoothstep(0.0, 0.12, vUv.y) * pow(1.0 - vUv.y, 1.3);
+    float shape = smoothstep(0.0, 0.12, vUv.y) * pow(max(1.0 - vUv.y, 0.0), 1.3);
     float body = smoothstep(0.35, 0.85, flames * shape * 1.8);
 
     vec3 color = mix(uColor, uCore, body * 0.6) * (1.1 + body * 0.9);

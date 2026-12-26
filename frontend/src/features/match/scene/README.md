@@ -121,4 +121,4 @@ Por cima disso:
 ## Marca no chão e portal
 
 - **Marca embaixo do boneco** (`token/GroundMark.tsx`): a cor do jogador é uma luz macia no piso, e não um anel de plástico. A vez dele acende a marca.
-- **Portal Místico** (`vfx/MysticPortal.tsx`): o portal abre em pé na frente do boneco, que salta para dentro (`leap`) e sai pelo outro lado. O caminho do salto é uma conta pura com teste (`token/gateDive.ts`).
+- **Portal Místico e portal de atalho** (`vfx/MysticPortal.tsx`): o portal abre em pé na frente do boneco, que salta para dentro (`leap`) e sai pelo outro lado. O caminho do salto é uma conta pura com teste (`token/gateDive.ts`).

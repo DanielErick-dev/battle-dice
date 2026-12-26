@@ -41,7 +41,8 @@ export const CLIP_PLAYBACK: Readonly<Record<CharacterClip, ClipPlayback>> = {
   kiss: { speed: 1, once: true },
   refuse: { speed: 1, once: true },
   signature: { speed: 1, once: true },
-  victory: { speed: 1, once: false },
+  victory: { speed: 1, once: true },
+  triumph: { speed: 1, once: false },
   defeat: { speed: 1, once: false },
   laugh: { speed: 1, once: true },
   wave: { speed: 1, once: true },
@@ -60,6 +61,7 @@ export const SHARED_CLIPS: ReadonlySet<CharacterClip> = new Set([
   "ouch",
   "limp",
   "victory",
+  "triumph",
   "defeat",
   "laugh",
   "wave",
@@ -115,14 +117,15 @@ export function crossfadeSeconds(previous: CharacterClip | null, next: Character
   return CROSSFADE_SECONDS;
 }
 
-/** A missing victory clip shows off, a missing showcase or float idles; any other missing clip keeps the current one going. */
+/** A missing victory or triumph shows off, a missing showcase or float idles; any other missing clip keeps the current one going. */
 export function clipToPlay(
   wanted: CharacterClip,
   has: (clip: CharacterClip) => boolean,
   playing: CharacterClip | null,
 ): CharacterClip {
   if (has(wanted)) return wanted;
-  if (wanted === "victory" && has("showcase")) return "showcase";
-  if (wanted === "victory" || wanted === "defeat" || wanted === "showcase" || wanted === "float") return "idle";
+  const joy = wanted === "victory" || wanted === "triumph";
+  if (joy && has("showcase")) return "showcase";
+  if (joy || wanted === "defeat" || wanted === "showcase" || wanted === "float") return "idle";
   return playing ?? "idle";
 }

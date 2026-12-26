@@ -17,8 +17,8 @@ const TILE_TOP = TILE_HEIGHT / 2;
 
 /** The fairy's fresh white snow, or the violet snow of the Void when Zarek has taken it over. */
 const LOOKS = {
-  fairy: { snow: "#d9e2ea", shade: "#9fd8ff", glow: 0.02, crystal: "#e0fbff", dust: "#e0f7ff" },
-  void: { snow: "#c3aef0", shade: "#6d28d9", glow: 0.22, crystal: "#d9c8ff", dust: "#b794ff" },
+  fairy: { snow: "#acb8c3", shade: "#9fd8ff", glow: 0, crystal: "#e0fbff", dust: "#e0f7ff" },
+  void: { snow: "#c3aef0", shade: "#6d28d9", glow: 0.12, crystal: "#d9c8ff", dust: "#b794ff" },
 } as const;
 
 /** Buried for good so nothing of what the tile was shows; snows in as it's enchanted. */
@@ -69,7 +69,7 @@ export function EnchantedTileMark({
           <meshStandardMaterial
             color={tint.crystal}
             emissive={glow}
-            emissiveIntensity={0.18}
+            emissiveIntensity={0.06}
             roughness={0.12}
             transparent
             opacity={0.82}

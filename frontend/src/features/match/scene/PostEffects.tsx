@@ -8,8 +8,15 @@ import { atmosphere } from "./atmosphere/atmosphereState";
 import { GradeEffect } from "./atmosphere/GradeEffect";
 import { MotionBlurEffect } from "./atmosphere/MotionBlurEffect";
 import { ExposureEffect } from "./atmosphere/ExposureEffect";
-import { KernelSize, ToneMappingMode, type DepthOfFieldEffect, type GodRaysEffect } from "postprocessing";
+import {
+  KernelSize,
+  ToneMappingMode,
+  type BloomEffect,
+  type DepthOfFieldEffect,
+  type GodRaysEffect,
+} from "postprocessing";
 import { Vector3 as Point, type Camera, type Mesh, type Scene, type Vector3 } from "three";
+import { guardBloom } from "./bloomGuard";
 import { closeUpBlur, MIN_ZOOM } from "./camera/rigTuning";
 import { useLookSwitches } from "./lookSwitches";
 import type { QualityStep } from "./quality";
@@ -41,6 +48,10 @@ function skipTransparency(
   pass.autoDetectTransparency = false;
   pass.configuration.transparencyAware = false;
 }
+
+const guarded = (bloom: BloomEffect | null) => {
+  if (bloom) guardBloom(bloom.luminanceMaterial);
+};
 
 /** Bloom picks up anything brighter than 1.0; only the film grade comes after tone mapping (it works on display values). */
 export function PostEffects({ step, scale }: { step: QualityStep; scale: number }) {
@@ -86,6 +97,7 @@ export function PostEffects({ step, scale }: { step: QualityStep; scale: number 
       {look.blur && step.motionBlur ? <MotionBlur /> : <></>}
       {focus ? <CloseUpFocus /> : <></>}
       <Bloom
+        ref={guarded}
         mipmapBlur
         luminanceThreshold={1}
         luminanceSmoothing={0.25}

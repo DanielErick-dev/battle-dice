@@ -4,19 +4,18 @@ import type { PlaybackTimings } from "@/features/shared/config";
 import { withPlayer, withPlayerAt, type MatchView, type TileEffectView } from "../matchView";
 import type { EventOf, PlaybackStep, StepHandlers } from "./types";
 
-/** A portal or a trap carries the player off: the tile flares up, then they travel to where it sends them. */
 /** Most traps send you a few tiles back along the same numbered stretch: run back tile by tile. */
 const RUN_BACK_MAX_TILES = 12;
 /** The trap flares under them for a moment before they run back. */
 const TRAP_STING_MS = 350;
 
-function carriedAwaySteps(event: EventOf<"portalEntered" | "trapTriggered">, timings: PlaybackTimings): PlaybackStep[] {
-  const kind = event.type === "portalEntered" ? "portal" : "trap";
+/** A trap throws the player off: the tile flares up, then they travel to where it sends them. */
+function trapSteps(event: EventOf<"trapTriggered">, timings: PlaybackTimings): PlaybackStep[] {
   const back = event.from - event.to;
-  if (kind === "trap" && back > 0 && back <= RUN_BACK_MAX_TILES) {
+  if (back > 0 && back <= RUN_BACK_MAX_TILES) {
     return [
       {
-        apply: (view) => ({ ...view, effect: { kind, ...event } }),
+        apply: (view) => ({ ...view, effect: { kind: "trap", ...event } }),
         durationMs: timings.effectWarmupMs + TRAP_STING_MS,
       },
       ...Array.from({ length: back }, (_, index) => ({
@@ -27,7 +26,7 @@ function carriedAwaySteps(event: EventOf<"portalEntered" | "trapTriggered">, tim
   }
   return [
     {
-      apply: (view) => ({ ...view, effect: { kind, ...event } }),
+      apply: (view) => ({ ...view, effect: { kind: "trap", ...event } }),
       durationMs: timings.effectWarmupMs,
     },
     {
@@ -102,8 +101,12 @@ export const tilesSteps: StepHandlers<
       },
     ];
   },
-  portalEntered: carriedAwaySteps,
-  trapTriggered: carriedAwaySteps,
+  // Dived into, like the Mystic Gate's.
+  portalEntered: (event, timings) => [
+    { apply: (view) => ({ ...view, effect: { kind: "portal", ...event } }), durationMs: timings.gateOpenMs },
+    { apply: (view) => withPlayerAt(view, event.playerId, event.to), durationMs: timings.gateTravelMs },
+  ],
+  trapTriggered: trapSteps,
   trapCursed: (event, timings) => {
     return [
       {

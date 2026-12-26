@@ -89,6 +89,7 @@ Energia paga as cartas. Também vem de casas de energia (+2), da Fonte de Luz (+
 
 - Cada personagem tem **uma** habilidade. A carga sobe **+1 no começo de cada vez sua**. Quando chega ao ciclo da habilidade, ela fica **pronta** e espera, sem acumular além disso, até você usá-la.
 - Usar esvazia a carga, que recomeça do zero.
+- A carga é segredo: os oponentes não veem quanto falta nem são avisados quando ela fica pronta. Só você e a sua dupla veem.
 - A sua primeira vez já conta: uma habilidade de ciclo 3 fica pronta na sua **3ª vez** de jogar.
 - Atalhos: a **casa de habilidade** dá +1 de carga; a **Inspiração Divina** carrega em dobro; a carta **Ascensão** deixa a habilidade pronta na hora (e, se a carga encher de novo na mesma vez, dá para usar outra vez).
 - Três habilidades seguram a carga depois de usadas (Indomável, Engrenagem do Tempo e Zona de Incêndio; ver as fichas). Mesmo assim, a casa de habilidade sempre carrega.
@@ -336,7 +337,7 @@ Entram no baralho comum (1 cópia de cada) só de quem já tem o nível no Organ
 |---|---|---|---|---|
 | **Estrela Cadente** | 7 | Épica | 4 | Caia na casa do oponente logo à sua frente, a até **15** casas, no caminho principal. A casa tem efeito. |
 | **Prece Atendida** | 12 | Épica | 4 | Receba na hora uma das três relíquias do céu, sorteada. |
-| **Ampulheta Dourada** | 15 | Lendária | 7 | Você joga de novo ao fim deste turno. |
+| **Ampulheta Dourada** | 15 | Lendária | 2 | Você joga de novo ao fim deste turno. |
 
 ### Cartas exclusivas
 

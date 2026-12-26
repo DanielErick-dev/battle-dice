@@ -44,8 +44,8 @@ export function PlayersPanel({ players, activePlayerId, viewerId, board, inversi
           const progress = (((track?.portal ?? player.position) - 1) / (finishTile - 1)) * 100;
           const color = playerColor(player.id);
           const ready = isAbilityReady(player);
-          // The Silent Verdict's charge is hers to know: a pinned seat gets 0 for it, so only her screen shows it.
-          const secret = player.ability === "silentVerdict" && !sharesSecrets(players, viewerId, player.id);
+          // A rival isn't told how close an ability is.
+          const secret = !sharesSecrets(players, viewerId, player.id);
           const team = teamLook(player.team);
           const badges = playerBadges(player, inversion, activePlayerId);
 
@@ -111,11 +111,7 @@ export function PlayersPanel({ players, activePlayerId, viewerId, board, inversi
                     title={`${ABILITY_TEXT[player.ability].name}: ${ABILITY_TEXT[player.ability].description}`}
                   >
                     <Sparkles className={cn("size-3", ready && !secret ? "text-violet-200" : "text-zinc-500")} />
-                    {secret ? (
-                      <span className="text-[10px] font-black text-zinc-500" title="Carga secreta">
-                        ?
-                      </span>
-                    ) : ready ? (
+                    {secret ? null : ready ? (
                       <span className="text-[9px] font-black tracking-wider text-violet-200 uppercase">Pronta</span>
                     ) : (
                       <span className="flex gap-0.5">

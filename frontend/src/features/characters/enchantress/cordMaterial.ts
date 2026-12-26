@@ -75,7 +75,7 @@ const GLOW = /* glsl */ `
   float pulse = cordPulse();
   // Caught between the strands, so the light seems to come from inside.
   float inside = 1.0 - smoothstep(0.0, 0.55, groove);
-  float rim = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0);
+  float rim = pow(max(1.0 - abs(dot(normal, normalize(vViewPosition))), 0.0), 3.0);
   totalEmissiveRadiance += vec3(1.6, 0.05, 0.13) * (inside * (0.3 + pulse * 2.0 + uTension * 0.5) + pulse * 0.3 + rim * 0.12);
 }
 `;

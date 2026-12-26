@@ -9,7 +9,7 @@ export interface Shot {
 }
 
 export const SHOTS: Record<TileEffectKind, Shot> = {
-  portal: { closeUp: { distance: 0.62, seconds: 1.5 } },
+  portal: { closeUp: { distance: 0.8, seconds: 1.9 }, fovKick: 0.6 },
   advance: { closeUp: { distance: 0.78, seconds: 1.2 }, fovKick: 1 },
   trap: { trauma: 0.8 },
   hiddenTrap: { closeUp: { distance: 0.62, seconds: 1.2 }, trauma: 1 },

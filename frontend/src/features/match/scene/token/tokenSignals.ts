@@ -40,7 +40,7 @@ export function tokenSignals(view: MatchView, player: Player): TokenSignals {
       drag?.targetId === id && (drag.phase !== "over" || effect?.kind === "dragged")
         ? { id: drag.id, phase: drag.phase }
         : null,
-    gate: own?.kind === "teleport" ? { id: effectKey(own), phase: player.position === own.to ? "out" : "in" } : null,
+    gate: own && GATES.has(own.kind) ? { id: effectKey(own), phase: player.position === own.to ? "out" : "in" } : null,
     cast: cast?.playerId === id ? cast : null,
     abilityCast: own?.kind === "abilityUsed" ? effectKey(own) : null,
     fell: own?.kind === "fallen" ? effectKey(own) : null,
@@ -110,7 +110,10 @@ function outburstOf(view: MatchView, id: string, own: TileEffectView | null): To
   return null;
 }
 
-const TELEPORTS: ReadonlySet<TileEffectView["kind"]> = new Set(["portal", "hiddenTrap", "realmEnter", "trampled"]);
+/** Crossed by diving into a portal and out of another (see gateDive). */
+export const GATES: ReadonlySet<TileEffectView["kind"]> = new Set(["teleport", "portal"]);
+
+const TELEPORTS: ReadonlySet<TileEffectView["kind"]> = new Set(["hiddenTrap", "realmEnter", "trampled"]);
 
 function isTeleport(effect: TileEffectView | null): boolean {
   return effect !== null && TELEPORTS.has(effect.kind);

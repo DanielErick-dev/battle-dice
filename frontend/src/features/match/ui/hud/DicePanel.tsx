@@ -16,23 +16,11 @@ interface DicePanelProps {
   lastRoll: RollView | null;
   isRolling: boolean;
   isAnimating: boolean;
-  isFinished: boolean;
   onRoll: () => void;
-  /** Null when someone else decides whether to play again. */
-  onRestart: (() => void) | null;
 }
 
-export function DicePanel({
-  activePlayerName,
-  waitingName,
-  lastRoll,
-  isRolling,
-  isAnimating,
-  isFinished,
-  onRoll,
-  onRestart,
-}: DicePanelProps) {
-  const canRoll = !isFinished && waitingName === null && !isAnimating;
+export function DicePanel({ activePlayerName, waitingName, lastRoll, isRolling, isAnimating, onRoll }: DicePanelProps) {
+  const canRoll = waitingName === null && !isAnimating;
   useRollKey(canRoll, onRoll);
   const kept = lastRoll ? keptDieIndex(lastRoll.dice, lastRoll.best) : -1;
   return (
@@ -78,23 +66,13 @@ export function DicePanel({
       <div className="flex flex-1 flex-col gap-2">
         {/* Keyed by who plays: the new name slides in on a turn change instead of swapping in place. */}
         <p
-          key={isFinished ? "fim" : activePlayerName}
+          key={activePlayerName}
           className="animate-in fade-in slide-in-from-bottom-1 text-xs font-bold tracking-widest text-zinc-400 uppercase duration-300"
         >
-          {isFinished ? "Fim de jogo" : waitingName !== null ? "Aguarde" : `Vez de ${activePlayerName}`}
+          {waitingName !== null ? "Aguarde" : `Vez de ${activePlayerName}`}
         </p>
 
-        {isFinished ? (
-          onRestart && (
-            <Button
-              onClick={onRestart}
-              disabled={isAnimating}
-              className={cn(ACTION_BUTTON, "bg-emerald-500 hover:bg-emerald-400")}
-            >
-              Jogar novamente
-            </Button>
-          )
-        ) : waitingName !== null ? (
+        {waitingName !== null ? (
           <p className="grid h-12 w-full place-items-center rounded-xl bg-white/5 text-sm font-bold tracking-wide text-zinc-300 ring-1 ring-white/10">
             Vez de {waitingName}…
           </p>

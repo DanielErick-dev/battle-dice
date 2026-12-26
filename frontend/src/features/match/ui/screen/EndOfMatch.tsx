@@ -41,7 +41,7 @@ export function EndOfMatch({ board, stats, players, winnerId, onCover, onRestart
   if (stage === "board") {
     return (
       // Clear of the online room's own button at the very bottom.
-      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 flex justify-center">
+      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 flex flex-wrap justify-center gap-2 px-4">
         <button
           type="button"
           onClick={() => setStage("podium")}
@@ -49,6 +49,11 @@ export function EndOfMatch({ board, stats, players, winnerId, onCover, onRestart
         >
           Voltar ao pódio
         </button>
+        {onRestart && (
+          <button type="button" onClick={onRestart} className={cn(END_BUTTONS.primary, "pointer-events-auto")}>
+            Jogar de novo
+          </button>
+        )}
       </div>
     );
   }

@@ -61,7 +61,7 @@ export interface MatchTableProps {
   view: MatchView;
   /** The board without the Void's rifts, as the snapshot brought it. */
   plainBoard: Board;
-  /** "Jogar novamente" when this screen restarts the match itself (the party TV hosts it), null when it may not. */
+  /** "Jogar de novo" when this screen restarts the match itself (the party TV hosts it), null when it may not. */
   onRestart?: (() => void) | null;
   /** What leaving does to the match, asked while it runs; null lets go at once (a replay). */
   leaveNote: string | null;
@@ -260,16 +260,17 @@ export function MatchTable({
           </CameraControls>
           <div className="pointer-events-auto relative w-full max-w-sm">
             {store.canSkip && <SkipButton onSkip={store.skipAnimation} />}
-            <DicePanel
-              activePlayerName={nameOf(view.activePlayerId) ?? ""}
-              waitingName={nameOf(controls.waitingFor)}
-              lastRoll={view.lastRoll}
-              isRolling={view.isRolling}
-              isAnimating={view.isAnimating}
-              isFinished={view.winnerId !== null}
-              onRoll={store.rollDice}
-              onRestart={onRestart}
-            />
+            {/* Once it's won, the podium's own buttons take its place (see EndOfMatch). */}
+            {view.winnerId === null && (
+              <DicePanel
+                activePlayerName={nameOf(view.activePlayerId) ?? ""}
+                waitingName={nameOf(controls.waitingFor)}
+                lastRoll={view.lastRoll}
+                isRolling={view.isRolling}
+                isAnimating={view.isAnimating}
+                onRoll={store.rollDice}
+              />
+            )}
           </div>
         </footer>
       </div>

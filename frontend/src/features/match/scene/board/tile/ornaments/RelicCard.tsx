@@ -69,7 +69,8 @@ const BEAM_FRAGMENT = /* glsl */ `
   varying float vUp;
   void main() {
     float core = pow(abs(dot(normalize(vNormalView), normalize(vToEye))), 2.2);
-    float fade = pow(1.0 - vUp, 1.6) * smoothstep(0.0, 0.14, vUp);
+    // Smoothed edges read vUp past 1: a negative base gives NaN, which bloom spreads until the whole screen is black.
+    float fade = pow(max(1.0 - vUp, 0.0), 1.6) * smoothstep(0.0, 0.14, vUp);
     gl_FragColor = vec4(vec3(1.0, 0.78, 0.45) * core * fade * 0.6, 1.0);
   }`;
 

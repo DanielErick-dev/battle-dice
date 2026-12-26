@@ -37,11 +37,11 @@ export function WinterIce({
   const assets = useMemo(() => {
     return {
       crystal: iceClump(),
-      snow: snowMaterial({ color: "#d9e2ea", shade: "#9fd8ff", glow: 0.02 }),
+      snow: snowMaterial({ color: "#acb8c3", shade: "#9fd8ff" }),
       crystalMaterial: new MeshStandardMaterial({
         color: "#e0fbff",
         emissive: new Color(color).multiplyScalar(1.4),
-        emissiveIntensity: 0.18,
+        emissiveIntensity: 0.06,
         roughness: 0.12,
         transparent: true,
         opacity: 0.82,

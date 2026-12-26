@@ -1,6 +1,6 @@
-# Moods made on Zarek's body and shared by everyone (docs/assets.md). On the podium, in a loop: `victory`, the champion
-# jumping for joy, and `defeat`, the beaten hanging their head. Emotes, once: `laugh` (pointing) and `wave`.
-#   podium.py -- <idle.glb> <out.glb> victory|defeat|laugh|wave   (see gesture.py)
+# Moods made on Zarek's body and shared by everyone (docs/assets.md). On the podium: `victory`, the champion's jump for
+# joy, once, then `triumph` in a loop; `defeat`, the beaten hanging their head, in a loop. Emotes: `laugh` and `wave`.
+#   podium.py -- <idle.glb> <out.glb> victory|triumph|defeat|laugh|wave   (see gesture.py)
 import math
 import os
 import sys
@@ -32,6 +32,32 @@ def victory(f):
         "elbow": {s: HANGING.lerp(Vector((1, 0.25, -0.65)), raised) for s in SIDES},
         "shoulder": 0.32 * raised,
         "fist": fist,
+    }
+
+
+def triumph(f):
+    """Feet on the floor: both fists shaken high, then one held up while the other rests at the chest, and back."""
+    high, pumped, guard = (0.2, 0.06, 0.52), (0.27, 0.16, 0.26), (0.13, 0.27, -0.14)
+    pumps = {0: high, 9: pumped, 18: high, 27: pumped, 36: high}
+    dip = key({0: 0, 9: 1, 18: 0, 27: 1, 36: 0, 76: 0, 85: 0.8, 94: 0, 144: 0}, f)
+    lone = key({40: 0, 60: 1, 116: 1, 138: 0}, f)
+    breath = math.sin(2 * math.pi * f / 48)
+    return {
+        **STANDING,
+        "lift": -0.01 - 0.045 * dip + 0.004 * breath,
+        "hips": (0.05 * dip, 0.05 * lone, 0),
+        "spine": (-0.07 + 0.1 * dip - 0.02 * breath, -0.07 * lone, 0.12 * lone),
+        "head": (-0.16 + 0.08 * dip, 0.05 * lone, -0.1 * lone),
+        "wrist": {
+            "Right": key({**pumps, 76: (0.22, 0.08, 0.5), 85: pumped, 94: (0.22, 0.08, 0.5), 144: high}, f),
+            "Left": key({**pumps, 48: (0.36, 0.24, 0.1), 62: guard, 114: guard, 130: (0.36, 0.24, 0.1), 144: high}, f),
+        },
+        "elbow": {
+            "Right": Vector((1, 0.25, -0.65)),
+            "Left": Vector((1, 0.25, -0.65)).lerp(Vector((0.8, 0.5, -0.8)), lone),
+        },
+        "shoulder": 0.32 - 0.14 * lone,
+        "fist": 1.35,
     }
 
 
@@ -97,5 +123,5 @@ def wave(f):
     }
 
 
-CLIPS = {"victory": (victory, 62), "defeat": (defeat, 120), "laugh": (laugh, 82), "wave": (wave, 70)}
+CLIPS = {"victory": (victory, 62), "triumph": (triumph, 144), "defeat": (defeat, 120), "laugh": (laugh, 82), "wave": (wave, 70)}
 bake(*CLIPS[clip])
