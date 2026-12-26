@@ -1,3 +1,7 @@
+import { DOLL_RETURNS } from "@/game/domain/characters/morwen/doll";
+import { FROG_FOOD, FROG_ROUNDS, FROG_SPIT, MAX_FROGS } from "@/game/domain/characters/morwen/frog";
+import { WEB_CALM, WEB_DRAG, WEB_REACH, WEB_ROUNDS, WEB_SLACK, WEB_YANK } from "@/game/domain/characters/morwen/spider";
+import { WOLF_DRAG, WOLF_FOOD, WOLF_ROUNDS } from "@/game/domain/characters/morwen/wolf";
 import {
   CHARM_FEED,
   CHARM_RANGE,
@@ -28,7 +32,7 @@ import {
   CARD_GAMBLE_LOST,
   CARD_GAMBLE_STOLEN,
 } from "@/game/domain/characters/jester/cardGamble";
-import { DORMANT_FURY_MULTIPLIER, LEVITATION_TURNS } from "@/game/domain/abilities/basic";
+import { DORMANT_FURY_MULTIPLIER } from "@/game/domain/abilities/basic";
 import {
   BREEZE_THRESHOLD,
   COMBUSTION_PUSH,
@@ -156,10 +160,10 @@ export const ABILITY_TEXT: Readonly<Record<AbilityId, { name: string; descriptio
     active: "Tabuleiro invertido",
   },
 
-  levitation: {
-    name: "Levitação Carmesim",
-    description: `Carrega em ${abilityCycle("levitation")} turnos. Ao usar, flutua por ${LEVITATION_TURNS} turnos: nenhuma casa tem efeito sobre você (armadilhas, maldições, bênçãos, portais).`,
-    active: `Flutuando por ${LEVITATION_TURNS} turnos: nenhuma casa te afeta`,
+  beastCall: {
+    name: "Chamado das Feras",
+    description: `Carrega em ${abilityCycle("beastCall")} turnos. Ao usar, chame uma fera (não há limite de lobos e aranhas). Lobo: morde o líder na hora e no fim de cada turno dele, arrastando ${WOLF_DRAG} casas; fica ${WOLF_ROUNDS} rodadas em cada líder, que pode alimentá-lo com ${WOLF_FOOD} de energia para escapar da rodada, e não entra no céu nem no inferno. Aranha: por ${WEB_ROUNDS} rodadas prende dois rivais a até ${WEB_REACH} casas um do outro; eles nunca ficam a mais de ${WEB_SLACK} casas, quem anda puxa o outro, não entram em portais, e se ninguém voltar em ${WEB_CALM} rodadas ela puxa os dois ${WEB_YANK} para trás. Sozinho na teia, o rival anda ${WEB_DRAG} a menos por dado. Sapos: até ${MAX_FROGS}, por ${FROG_ROUNDS} rodadas, de boca aberta em casas fixas; quem passa é engolido, perde a próxima vez e é cuspido ${FROG_SPIT} casas atrás. Quem já foi engolido pode pagar ${FROG_FOOD} de energia para passar. Passiva, Boneco de Vodu: ao parar numa casa ruim, você pode fazer outro jogador sofrer no seu lugar (se ele estiver protegido, você sofre). O boneco volta depois de ${DOLL_RETURNS} usos da habilidade.`,
+    active: "As feras atendem ao chamado",
   },
   dormantFury: {
     name: "Fúria Adormecida",

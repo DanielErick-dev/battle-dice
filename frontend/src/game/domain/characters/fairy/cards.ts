@@ -6,7 +6,7 @@ import { isRegularMainTile, isSpellGround } from "../../board/tileGround";
 import { handOverCards, looseCards } from "../../cards/hand";
 import { MAX_ENERGY } from "../../core/energy";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
-import { groundSpellsSpare, isUntouchable } from "../../core/playerStatus";
+import { isUntouchable } from "../../core/playerStatus";
 import { ENCHANT_FREEZE, stirEnchantment } from "./snow";
 import { frozenTiles, isFrozen, pushFrontier } from "./winter";
 import type { Board, TileId } from "../../board/types";
@@ -85,7 +85,7 @@ export function slipperyTrack(draft: Draft, playerId: PlayerId, targetId: Player
   if (tile === null) return;
   draft.events.push({ type: "cardTeleported", playerId: targetId, from: target.position, to: tile });
   updatePlayer(draft, targetId, () => ({ position: tile, realmEntry: null }));
-  stirEnchantment(draft, targetId, tile, true);
+  stirEnchantment(draft, targetId, tile);
 }
 
 /** Crystal Wings: her first snow ahead within WINGS_REACH; null when there's none. */
@@ -138,8 +138,6 @@ export function absoluteZero(draft: Draft, playerId: PlayerId): void {
       draft.events.push({ type: "armourHeld", playerId: victim.id, tile: victim.position });
       continue;
     }
-    // Whoever is levitating floats over the frost.
-    if (groundSpellsSpare(victim)) continue;
     updatePlayer(draft, victim.id, (player) => ({
       skipTurns: player.skipTurns + ZERO_FREEZE,
       snowbound: { owner: playerId, rounds: Math.max(ZERO_FREEZE, player.snowbound?.rounds ?? 0) },

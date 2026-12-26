@@ -1,14 +1,15 @@
 import { model, type CharacterDefinition } from "../types";
 
 export const witch = {
-  name: "Bruxa Carmesim",
-  epithet: "Senhora dos feitiços de sangue",
+  name: "Morwen",
+  epithet: "A Bruxa Carmesim",
   color: "#ef4444",
   model: model("witch"),
   chair: "crimsonThrone",
-  ability: "levitation",
+  ability: "beastCall",
   playable: true,
-  levitates: true,
+  holdsStaff: true,
+  castImpactSeconds: 1.25,
   shieldColor: "#ef4444",
   stage: "witchHollow",
 } as const satisfies CharacterDefinition;

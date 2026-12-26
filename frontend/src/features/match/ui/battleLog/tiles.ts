@@ -11,6 +11,7 @@ const TRAP_WARDS: Readonly<Record<TrapWard, string>> = {
   convergence: "por estar na Convergência",
   susanoo: "graças ao Susanoo",
   fallen: "porque o inferno não fere o Caído",
+  moon: "graças à Lua Carmesim",
 };
 
 const BASIC_BLESSINGS: Readonly<Record<Exclude<Blessing, keyof typeof BLESSING_TEXT>, string>> = {

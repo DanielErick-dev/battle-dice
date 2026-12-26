@@ -3,7 +3,7 @@
 import { mkdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { dedup, meshopt, prune, simplify, textureCompress, weld } from "@gltf-transform/functions";
+import { dedup, meshopt, prune, resample, simplify, textureCompress, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
 import { createIO, outputDir } from "../gltf/io.mjs";
@@ -38,11 +38,18 @@ for (const [
     error = 0.01,
     out,
     skinned = false,
+    animated = false,
   },
 ] of Object.entries(PROPS)) {
   if (values.only && values.only !== id) continue;
   const document = await io.read(path.join(values.source, file));
   const root = document.getRoot();
+  // Made in Blender at the size they ship: only packed, their clips, materials and vertex colours kept as they are.
+  if (animated) {
+    await document.transform(resample(), dedup(), prune(), meshopt({ encoder: MeshoptEncoder, level: "medium" }));
+    await write(id, document, file.replace("/props/", "/"));
+    continue;
+  }
   // Only the colour is worth its bytes at this size; normal and roughness maps go.
   for (const material of root.listMaterials()) {
     material.setNormalTexture(null).setMetallicRoughnessTexture(null).setMetallicFactor(0).setRoughnessFactor(0.8);
@@ -65,8 +72,12 @@ for (const [
     prune(),
     meshopt({ encoder: MeshoptEncoder, level: "medium" }),
   );
-  // Same layout as the source: one folder per character (props/<codeId>/<name>.glb).
-  const output = path.join(OUTPUT_DIR, out ?? file.replace("/props/", "/"));
+  await write(id, document, out ?? file.replace("/props/", "/"));
+}
+
+/** Same layout as the source: one folder per character (props/<codeId>/<name>.glb). */
+async function write(id, document, name) {
+  const output = path.join(OUTPUT_DIR, name);
   await mkdir(path.dirname(output), { recursive: true });
   await encodeKtx2(document, output);
   await io.write(output, document);

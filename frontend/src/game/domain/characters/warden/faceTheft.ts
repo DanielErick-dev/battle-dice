@@ -21,7 +21,6 @@ const STEALABLE: ReadonlySet<AbilityId> = new Set<AbilityId>([
   "untamed",
   "timeWarp",
   "empPulse",
-  "levitation",
   "grandInversion",
   "dormantFury",
   "arrowRain",

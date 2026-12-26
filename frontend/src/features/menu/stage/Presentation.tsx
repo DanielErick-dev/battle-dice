@@ -20,8 +20,6 @@ import { SCREEN_KISS_LANDS } from "@/features/characters/enchantress/kissToScree
 import { DESCENT_SECONDS, HeavenDescent, descentHeight } from "@/features/characters/seraphiel/HeavenDescent";
 import { ConvergenceAura } from "@/features/characters/tenzai/ElementalVfx";
 import { levitationLift, stepLevitation } from "@/features/characters/witch/levitation";
-import { LevitationAura } from "@/features/characters/witch/LevitationAura";
-import { LevitationBurst } from "@/features/characters/witch/LevitationBurst";
 import { useAge } from "@/features/shared/three/useAge";
 import type { SamplePlayback } from "@/features/shared/audio/audioEngine";
 import type { StageSounds } from "../audio/stageSounds";
@@ -31,9 +29,7 @@ import { GUSTS, gustAt, wingStroke } from "./seraphielEntrance";
 import { WindGusts, type WingTips } from "./WindGusts";
 import { introSchedule, type IntroCue } from "./introSchedule";
 
-/** A levitating character's hover over the pedestal (on top of its float clip's own lift) and bob. */
-const HOVER_HEIGHT = 0.36;
-/** Tenzai floats much higher, from the very start of his intro. */
+/** Tenzai's hover over the pedestal (on top of his float clip's own lift), from the very start of his intro, and its bob. */
 const MEDITATE_HEIGHT = 0.95;
 const HOVER_BOB = 0.035;
 const TIP_RATE = 7;
@@ -65,7 +61,7 @@ export function Presentation({
   onClips?: (lengths: ClipLengths) => void;
 }) {
   const character: CharacterDefinition = CHARACTERS[characterId];
-  const showcase: CharacterClip = character.levitates || character.meditates ? "float" : "showcase";
+  const showcase: CharacterClip = character.meditates ? "float" : "showcase";
   const introVoice = character.introVoice;
   /** Read by timers set long before the viewer asks for calm. */
   const resting = useRef<CharacterClip>(calm ? "idle" : showcase);
@@ -75,9 +71,8 @@ export function Presentation({
   const clip = useRef<CharacterClip>("intro");
   const hovering = useRef(false);
   const hover = useRef<Group>(null);
-  /** 0 on the pedestal, 1 hovering at HOVER_HEIGHT. */
+  /** 0 on the pedestal, 1 hovering at MEDITATE_HEIGHT. */
   const rise = useRef(0);
-  const [burst, setBurst] = useState<number | null>(null);
   const tilt = useRef(0);
   const tipped = useRef(false);
   const pouring = useRef(false);
@@ -119,9 +114,7 @@ export function Presentation({
     if (!hover.current) return;
     rise.current = stepLevitation(rise.current, hovering.current, delta);
     const lift = levitationLift(rise.current);
-    hover.current.position.y =
-      lift * (character.meditates ? MEDITATE_HEIGHT : HOVER_HEIGHT) +
-      Math.sin(state.clock.elapsedTime * 1.6) * HOVER_BOB * lift;
+    hover.current.position.y = lift * MEDITATE_HEIGHT + Math.sin(state.clock.elapsedTime * 1.6) * HOVER_BOB * lift;
   });
   const inIntro = useRef(false);
   /** When the intro started and how long it plays (seconds), for one walking onto the stage. */
@@ -182,7 +175,6 @@ export function Presentation({
         showcase: () => {
           clip.current = resting.current;
           hovering.current = resting.current === "float";
-          if (hovering.current) setBurst(performance.now());
           if (cameWith) onActEnd?.(cameWith.id);
         },
         meditateRise: () => (hovering.current = true),
@@ -250,12 +242,6 @@ export function Presentation({
 
   return (
     <group position-y={FLOOR_Y}>
-      {character.levitates && (
-        <>
-          <LevitationAura size={FIGURE_HEIGHT} color={character.color} progress={rise} height={HOVER_HEIGHT} />
-          {burst !== null && <LevitationBurst key={burst} size={FIGURE_HEIGHT} color={character.color} />}
-        </>
-      )}
       {character.handProp === "vial" && (
         <>
           <PourStream size={FIGURE_HEIGHT} color={character.color} mouth={mouth} pouring={pouring} />

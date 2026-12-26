@@ -53,7 +53,7 @@ function harmItem(draft: Draft, tile: TileId, threat: Threat): VoidItem {
 }
 
 /** Along the way back (rifts included), or the plain difference when `to` isn't behind. */
-function stepsBack(board: Board, from: TileId, to: TileId): number {
+export function stepsBack(board: Board, from: TileId, to: TileId): number {
   let tile: TileId | null = from;
   for (let steps = 0; tile !== null && steps <= board.tiles.length; steps++) {
     if (tile === to) return Math.max(1, steps);

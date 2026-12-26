@@ -1,7 +1,6 @@
 /** Ability charge and use, wards and armour, and the abilities small enough to share a file. */
 import { abilityCycle } from "@/game/domain/abilities/charge";
 import { isReactive } from "@/game/domain/abilities/ability";
-import { LEVITATION_TURNS } from "@/game/domain/abilities/basic";
 import type { PlaybackTimings } from "@/features/shared/config";
 import { withPlayer } from "../matchView";
 import { abilityUsedMs, abilityEffect, playerTileEffect } from "./helpers";
@@ -37,7 +36,6 @@ export const abilitiesSteps: StepHandlers<
   | "armourRaised"
   | "armourHeld"
   | "timeBent"
-  | "levitatedOver"
 > = {
   abilityReady: (event, timings) => {
     return [
@@ -56,10 +54,7 @@ export const abilitiesSteps: StepHandlers<
     return [
       {
         apply: (view) => {
-          const spent = withPlayer(view, event.playerId, (player) => ({
-            abilityCharge: 0,
-            levitating: event.ability === "levitation" ? LEVITATION_TURNS : player.levitating,
-          }));
+          const spent = withPlayer(view, event.playerId, () => ({ abilityCharge: 0 }));
           return {
             ...spent,
             // A reactive ability does its work at once; the others last for the turn.
@@ -119,17 +114,6 @@ export const abilitiesSteps: StepHandlers<
                 from: event.tile,
                 to: event.tile,
               },
-        }),
-        durationMs: timings.noticeMs,
-      },
-    ];
-  },
-  levitatedOver: (event, timings) => {
-    return [
-      {
-        apply: (view) => ({
-          ...view,
-          effect: { kind: "levitated", playerId: event.playerId, from: event.tile, to: event.tile },
         }),
         durationMs: timings.noticeMs,
       },

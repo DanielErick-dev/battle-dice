@@ -1,3 +1,4 @@
+import type { OmenAnswer } from "@/game/domain/characters/morwen/types";
 import type { GameEvent } from "@/game/domain/core/events";
 import { CARD_GAMBLE_ENERGY } from "@/game/domain/characters/jester/cardGamble";
 import type { CardChoice } from "@/game/domain/cards/choice";
@@ -110,6 +111,20 @@ export const ERROR_MESSAGES: Record<GameErrorCode, string> = {
   NO_ECHO: "O Eco Celestial ainda não despertou.",
   INVALID_ECHO: "Escolha uma bênção ativa ou uma carta do Céu da sua mão.",
   NO_HEAVEN_AHEAD: "Não há casa do Céu à frente.",
+  OMEN_PENDING: "Falta responder à magia da Morwen.",
+  NO_OMEN_PENDING: "Não há nada da Morwen para responder.",
+  NO_PREY: "Nenhum rival no caminho para caçar.",
+  BEASTS_STAY_OUT: "As feras não entram no céu nem no inferno.",
+  INVALID_BEAST: "Essa fera não pode ser escolhida agora.",
+  INVALID_LILY: "O sapo não pode ficar nessa casa.",
+  INVALID_FORM: "Essa forma não é possível agora.",
+  FROGS_FULL: "Já há 2 sapos no mapa.",
+  NO_BEAST: "Nenhuma fera sua pode agir agora.",
+  NO_WOLF: "Precisa de um lobo no mapa.",
+  TWIN_ALREADY_OUT: "O segundo lobo já está no mapa.",
+  NOT_HUNGRY: "Esse lobo não está atrás de comida agora.",
+  REFUSES_FOOD: "Sob a Lua Carmesim, as feras recusam comida.",
+  CAUGHT_IN_WEB: "Preso na teia da aranha: você não entra em portais.",
 };
 
 /** How fast playback runs (see setPace); the scene's clock follows playbackRate so 3D and timers stay together. */
@@ -377,6 +392,19 @@ export class MatchStore {
     const pending = this.view?.pendingGrace;
     if (!pending || this.view?.isAnimating) return;
     this.dispatch({ type: "chooseGrace", playerId: pending.playerId, ...pick });
+  };
+
+  /** Morwen's doll, a frog's toll, the frog that leaves or the die picked. */
+  answerOmen = (answer: OmenAnswer): void => {
+    const pending = this.view?.pendingOmen;
+    if (!pending || this.view?.isAnimating) return;
+    this.dispatch({ type: "answerOmen", playerId: pending.playerId, ...answer });
+  };
+
+  /** Buys off the round of the wolf after the active player. */
+  feedBeast = (beastId: string): void => {
+    if (!this.view || !canRoll(this.view)) return;
+    this.dispatch({ type: "feedBeast", playerId: this.view.activePlayerId, beastId });
   };
 
   answerWard = (use: boolean): void => {

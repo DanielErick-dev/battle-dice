@@ -12,6 +12,7 @@ import {
   CHAIR_AT,
   DASH_VANISH_SECONDS,
   EMERGE_SECONDS,
+  HAULED_REEL,
   HOP_SECONDS,
   LAND_CRACKLE_SECONDS,
   RUN_LINGER_SECONDS,
@@ -162,6 +163,12 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
   acts.onWall = signals.overWall;
   if (acts.vaultStartedAt !== null && now - acts.vaultStartedAt >= (lengths.vault ?? 0)) acts.vaultStartedAt = null;
   const vaulting = acts.vaultStartedAt !== null;
+  // Pulled off their feet: still facing the road ahead, leaning against it.
+  const hauled = signals.hauled && moving;
+  if (hauled) {
+    heading = headingOf(input.path) ?? heading;
+    acts.runLinger = 0;
+  }
   const limping = signals.limping && moving && lengths.limp !== undefined;
   // The Convergence: sits down into the lotus once, then holds it while floating.
   if (!signals.meditating) acts.meditateStartedAt = null;
@@ -175,7 +182,7 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
       : null;
 
   let clip: CharacterClip;
-  if (calling && lengths.help !== undefined) clip = "help";
+  if ((calling || hauled) && lengths.help !== undefined) clip = "help";
   else if (diving) clip = lengths.leap === undefined ? "run" : "leap";
   else if (gate.dive?.stage === "emerging") clip = "run";
   else if (reeling && lengths.knocked !== undefined) clip = "knocked";
@@ -210,8 +217,11 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
         : gate.lunge,
     hop: gate.hop,
     through: gate.through,
-    reel:
-      reeling && lengths.knocked === undefined && current?.motion === "leap" ? Math.sin(Math.PI * current.progress) : 0,
+    reel: hauled
+      ? HAULED_REEL
+      : reeling && lengths.knocked === undefined && current?.motion === "leap"
+        ? Math.sin(Math.PI * current.progress)
+        : 0,
     seated,
     crackling,
     bladesOut,

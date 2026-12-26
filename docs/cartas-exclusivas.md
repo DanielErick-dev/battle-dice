@@ -70,13 +70,8 @@ Ideias para discutir e cortar. Os números são ponto de partida.
 ### Encantadora Carmesim (Baile Carmesim) · implementadas 12/12
 As 5 cartas estão em `docs/encantadora-kit.md` §5, em `docs/regras.md` §2 e em `characters/enchantress/cards.ts`: Beijo Encantado, Valsa Forçada, Coração Emprestado, Escudo de Amor e Grande Baile.
 
-### Bruxa Carmesim (Levitação)
-| Carta | Raridade · custo | Efeito |
-|---|---|---|
-| Vassoura | Comum · 1 | Avance 2 casas flutuando: a casa onde parar não tem efeito. |
-| Caldeirão | Incomum · 2 | Compre 1 carta e ganhe 1 de energia. |
-| Maldição da Bruxa | Rara · 2 | Mira: o oponente perde os bônus e a carta de lançamento que esperavam a rolagem. |
-| Voo Noturno | Épica · 3 | Levitação por 1 vez, sem gastar a habilidade. |
+### Morwen, ex-Bruxa Carmesim (Chamado das Feras) · implementadas 26/12
+As 5 cartas estão em `docs/morwen-kit.md`, em `docs/regras.md` §3 e em `characters/morwen/cards.ts`: Assobio, Cheiro de Presa, Metamorfose, Ninhada e Lua Carmesim.
 
 ### Alquimista Esmeralda (Grande Inversão) · implementadas
 As 5 cartas estão em `docs/regras.md` §4 e em `characters/alchemist/cards.ts`: Passo Catalítico, Contaminação de Polaridade, Saqueadora de Cemitério, Troca Equivalente Estrita e Grande Obra da Pedra Filosofal.

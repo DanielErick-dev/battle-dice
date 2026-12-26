@@ -91,7 +91,7 @@ Por fim, **rola o dado**: anda, resolve a casa onde parou e a vez passa. **Rolar
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 3     | Conjuração Dupla, Bênção do Serafim, Transmutação, Aposta do Coringa |
 | 4     | O Vazio (+1 por armadilha), Veredito Silencioso (reativo, carga secreta) |
-| 5     | Levitação Carmesim, Fúria Adormecida, Chuva de Flechas, Ressurreição, Escritura dos 4 Selos, Aparições Espectrais, Florescimento Feérico, Maré Purificadora, Zona de Incêndio, Indomável, Pulso Eletromagnético, Domínio dos 4 Elementos |
+| 5     | Fúria Adormecida, Chuva de Flechas, Ressurreição, Escritura dos 4 Selos, Aparições Espectrais, Florescimento Feérico, Maré Purificadora, Zona de Incêndio, Indomável, Pulso Eletromagnético, Domínio dos 4 Elementos |
 | 6     | Despertar Ocular                                                                                                                                                                                           |
 | 7     | Arrastar ao Inferno, Engrenagem do Tempo                                                                                                                                                                   |
 
@@ -266,7 +266,7 @@ Silenciado (selo do Escriba), sem energia, Escudo Arcano já erguido, carta de l
 | **Susanoo**               | Kage Rubra                                     | 3 rodadas               | Tudo o da Armadura **mais** armadilhas, maldições e perde a vez. Ninguém para na casa dela                                                     | A armadilha escondida e o fogo negro de outro ("atacam por dentro") |
 | **Indomável**             | Bjorn                                          | 3 rodadas               | Praticamente tudo                                                                                                                              | Nada de ruim (as bênçãos continuam)                                 |
 | **Auréola Sagrada**       | Bênção do céu                                  | 3 rodadas               | Armadilhas e maldições                                                                                                                         | Perde a vez, o que é mirado                                         |
-| **Levitação**             | Bruxa Carmesim                                 | 2 vezes                 | O efeito de qualquer casa onde ela para (inclusive as boas)                                                                                    | Aparições, atropelo, empurrões, cartas miradas                      |
+| **Lua Carmesim**          | Morwen (triunfo)                               | 2 rodadas               | Tudo que mira ou empurra, casas ruins e o portal do inferno | As casas boas continuam valendo |
 | **Anjo Caído no inferno** | Passiva                                        | Sempre                  | Tudo do inferno                                                                                                                                | Fora do inferno, nada                                               |
 | **O Vazio**               | Zarek                                          | Reativa                 | Armadilha, maldição ou perde a vez, à escolha dele: vai para o Vazio | O que é mirado |
 
@@ -288,7 +288,7 @@ Os personagens são modelos 3D gerados no **Meshy AI**, com esqueleto e animaç�
 | `intro`         | Uma vez no menu, ao escolher o personagem | A "entrada" dele no palco, com efeitos sincronizados                              |
 | `showcase`      | No menu, em loop depois da intro          | Pose de vitrine. **Ninguém tem ainda** (usa o `idle`)                             |
 | `cast`          | Ao usar a habilidade                      | O gesto do poder; o efeito espera o momento do impacto                            |
-| `float`         | Enquanto levita                           | Só a Bruxa                                                                        |
+| `float`         | Enquanto levita                           | Tenzai na Convergência                                                                        |
 | `dash` / `land` | Impulso e pouso de um avanço relâmpago    | Só o Monge                                                                        |
 | `shove`         | Ao atropelar alguém                       | Empurrão com as duas mãos. Só o Bjorn                                             |
 | `knocked`       | Ao ser empurrado ou atingido              | Cai e se levanta. **Compartilhado por todos** (feito com o do Zarek)                                 |
@@ -307,7 +307,7 @@ Conferido nos arquivos dos modelos em 07/11/2026.
 | -------------------- | ----- | ---- | ----------------- | ----------------------------------------- |
 | Zarek                | ✅    | ✅   |                   |                                           |
 | Encantadora Carmesim |       |      |                   |                                           |
-| Bruxa Carmesim       |       |      | float             | flutua no menu com o cajado               |
+| Morwen               |       |      | cast              | bate o cajado e chama as feras            |
 | Alquimista Esmeralda | ✅    | ✅   |                   |                                           |
 | Monge Ancião         | ✅    |      | dash, land        | usa a habilidade parado                   |
 | Arqueira Élfica      | ✅    | ✅   |                   |                                           |
@@ -338,7 +338,7 @@ Todos são jogáveis. Cada um tem: uma **cor** (anel no chão, HUD, menus, cor d
 | --- | ---------------------- | -------------------------------------- | --------------------------------------- | ----- | ------------------- |
 | 1   | Zarek                  | O Cavaleiro do Vazio                   | O Vazio                                 | 4     | violeta             |
 | 2   | Encantadora Carmesim   | Feiticeira de sangue                   | Conjuração Dupla                        | 3     | rosa-vermelho       |
-| 3   | Bruxa Carmesim         | Senhora dos feitiços de sangue         | Levitação Carmesim                      | 5     | vermelho            |
+| 3   | Morwen                 | A Bruxa Carmesim                       | Chamado das Feras                       | 6     | vermelho            |
 | 4   | Alquimista Esmeralda   | Mestra das transmutações               | Transmutação                            | 3     | esmeralda           |
 | 5   | Monge Ancião           | A calma antes da tempestade            | Fúria Adormecida                        | 5     | amarelo             |
 | 6   | Arqueira Élfica        | Flechas que caem do céu                | Chuva de Flechas                        | 5     | verde-folha         |
@@ -374,12 +374,13 @@ Todos são jogáveis. Cada um tem: uma **cor** (anel no chão, HUD, menus, cor d
 - **Animações:** só idle e run. Usa o salto padrão.
 - **Cenário:** Jardim de Rosas de Sangue (círculo de sangue, roseiras, vinhas com espinhos, candelabros, pétalas caindo). **Trono:** trono de rosas.
 
-### 3. Bruxa Carmesim
+### 3. Morwen (a Bruxa Carmesim)
 
-- **Estilo:** bruxa de vermelho que flutua com um cajado; personagem padrão do jogo e a primeira a ser feita.
-- **Habilidade, Levitação Carmesim (carga 5):** flutua por 2 vezes suas. **Nenhuma casa onde ela para tem efeito** (as ruins e também as boas: portais, bênçãos, cartas). Uma armadilha escondida embaixo dela nem se revela.
-- Fora dessas 2 vezes, a neve, o gelo, o fogo e a água dos outros a atingem normalmente.
-- **Animações:** clipe `float` (levitação), que também é a pose dela no menu. Em jogo: subida lenta com sigilo de runas, coluna e espiral, cajado flutuando junto da palma. Escudo vermelho.
+- **Estilo:** bruxa de vermelho com um cajado comprido, senhora de feras macabras; personagem padrão do jogo e a primeira a ser feita. Kit novo em 26/12 (a levitação saiu).
+- **Habilidade, Chamado das Feras (carga 6):** chama um **lobo** (caça o líder e o arrasta), uma **aranha** (amarra dois rivais) ou dois **sapos** (engolem quem passa).
+- **Passiva, Boneco de Vodu:** parou numa casa ruim, escolhe quem sofre no lugar dela. Volta depois de 2 ativações.
+- **Cartas:** Assobio, Cheiro de Presa, Metamorfose, Ninhada e Lua Carmesim. Regras completas em `regras.md` §3; decisões em `morwen-kit.md`.
+- **Animações:** clipe `cast` feito no Blender (ergue o cajado, bate no chão e puxa a fera com a mão), usado também na entrada do menu. As feras são modelos próprios, com esqueleto e clipes, feitos por script.
 - **Cenário:** Clareira da Bruxa (floresta escura, raízes retorcidas, cogumelos vermelhos, anel de pedras, **caldeirão** borbulhando sobre o fogo). **Trono:** trono carmesim.
 
 ### 4. Alquimista Esmeralda
@@ -465,7 +466,7 @@ Todos são jogáveis. Cada um tem: uma **cor** (anel no chão, HUD, menus, cor d
   2. **A Fada** parando na própria neve é **levada 5 casas** à frente (encadeia se cair em outra neve).
   3. **Um oponente** parando na neve fica **preso 2 rodadas**, e cada vez perdida passa 1 de energia dele para a Fada.
   4. Nos dois casos, +1 de carga para ela.
-- **Inverno Eterno (fase final dela):** quando um Florescimento não deixa nenhuma casa ruim à frente, começa o Inverno (uma vez por partida). A cada rodada, **6 casas congelam** a partir do início em direção à chegada. Uma casa congelada funciona exatamente como a neve (a Fada é levada 5 casas, um oponente fica preso 2 rodadas), e a Bruxa passa ilesa. Depois que o Inverno começou, a habilidade dela passa a **congelar 1 casa à escolha** no caminho principal ou no inferno.
+- **Inverno Eterno (fase final dela):** quando um Florescimento não deixa nenhuma casa ruim à frente, começa o Inverno (uma vez por partida). A cada rodada, **6 casas congelam** a partir do início em direção à chegada. Uma casa congelada funciona exatamente como a neve (a Fada é levada 5 casas, um oponente fica preso 2 rodadas). Depois que o Inverno começou, a habilidade dela passa a **congelar 1 casa à escolha** no caminho principal ou no inferno.
 - **Animações:** intro: ergue a mão com a varinha e olha para ela, com neve e pó de fada caindo; cast com a varinha na mão; `hop` (salto ao parar na própria neve, com explosão de neve). As **asas são um modelo separado batendo em código** (o Meshy estraga o esqueleto de modelos com asas). Quem fica preso na neve aparece envolto em blocos de neve que vão caindo.
 - **Cenário:** Bosque de Cristal (neve sobre musgo, cristais brilhando por dentro em ciano e lilás, anel de flores luminosas). **Trono:** trono de gelo.
 
@@ -552,7 +553,6 @@ O autor pediu que os poderes "sigam uma lógica". Hoje:
 - **Inverno vence fogo negro:** o gelo apaga o fogo negro onde chega, e a Kage não acende fogo no gelo.
 - **Água vence fogo:** a Maré do Auric apaga o fogo escarlate e tira o "pegando fogo" de quem estiver ali.
 - **A Maré do Auric lava tudo** o que foi lançado (fogo, neve, aparições, selos, flechas, marcas do Vazio), de qualquer dono, mas não o gelo do Inverno.
-- **A Bruxa levitando** não toca o chão: neve, gelo, fogo e água dos outros não a pegam.
 - **O Susanoo** barra quase tudo, mas a armadilha escondida e o fogo negro de outro "atacam por dentro".
 - **O Indomável do Bjorn** barra tudo e ainda desfaz o tempo invertido do Cronos.
 - **O Guardião** perde as aparições se alguém passar por ele.

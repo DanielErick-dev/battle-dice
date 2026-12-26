@@ -14,6 +14,7 @@ import { fireStatus, facingCue, nameTagText, tileSeat } from "./tokenCues";
 import { pathDirection, tokenTarget } from "./tokenPlacement";
 import { crowdChairScale } from "@/features/shared/board/boardLayout";
 import { tokenSignals } from "./tokenSignals";
+import { beastShape } from "../../model/matchView";
 
 interface PlayerTokensProps {
   view: MatchView;
@@ -37,7 +38,7 @@ export function PlayerTokens({ view, board, layout, seerId, hiddenIds, wandTips,
       {view.players.map((player, seat) => (
         <Suspense key={player.id} fallback={null}>
           {/* Kept mounted while unseen, so it walks on from where it is once it shows again. */}
-          <group visible={!hiddenIds.has(player.id)}>
+          <group visible={!hiddenIds.has(player.id) && !player.swallowed && beastShape(view, player) === null}>
             <PlayerToken
               player={player}
               character={characterFor(player.id)}

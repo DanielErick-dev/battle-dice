@@ -1,7 +1,7 @@
 import type { TileId } from "@/game/domain/types";
 
 /** Whose ability is being placed on the board, which picks the pointer's look. */
-export type PickCursor = "flood" | "flames" | "frost" | "void" | "wall" | "dance";
+export type PickCursor = "flood" | "flames" | "frost" | "void" | "wall" | "dance" | "frogs";
 
 /** Each placement's glow: Auric's flood, Kage Rubra's black fire, the fairy's ice. */
 const GLOW: Record<PickCursor, string> = {
@@ -11,6 +11,7 @@ const GLOW: Record<PickCursor, string> = {
   void: "#a78bfa",
   wall: "#d97706",
   dance: "#fb7185",
+  frogs: "#a3e635",
 };
 
 /**

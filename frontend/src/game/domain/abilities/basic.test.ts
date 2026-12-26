@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { ABILITY_CYCLE, LONG_ABILITY_CYCLE, abilityCycle } from "./charge";
-import { DORMANT_FURY_MULTIPLIER, LEVITATION_TURNS } from "./basic";
+import { DORMANT_FURY_MULTIPLIER } from "./basic";
 import type { AbilityId } from "./ability";
 import { TRAP_AND_CURSE_BOARD } from "../testing/boards";
 import {
   activate,
   cards,
   expectRuleError,
-  hasEvent,
   newGame,
   play,
   playerOf,
@@ -16,7 +15,7 @@ import {
   turnsAbilityReady,
   withPlayer,
 } from "../testing";
-import type { GameState, Player } from "../core/state";
+import type { GameState } from "../core/state";
 
 const solo = (ability: AbilityId) => newGame(TRAP_AND_CURSE_BOARD, { p1: ability });
 const ready = (state: GameState) => readyAbility(state, "p1");
@@ -84,42 +83,5 @@ describe("Dormant Fury", () => {
 
   it("takes the long cycle to charge", () => {
     expect(abilityCycle("dormantFury")).toBe(LONG_ABILITY_CYCLE);
-  });
-});
-
-describe("Levitation", () => {
-  const floating = (patch: Partial<Player> = {}) =>
-    activate(withPlayer(ready(solo("levitation")), "p1", { position: 10, energy: 3, ...patch }), "p1").state;
-
-  it("charges over the long cycle and floats for two turns", () => {
-    expect(abilityCycle("levitation")).toBe(LONG_ABILITY_CYCLE);
-    expect(aria(floating()).levitating).toBe(LEVITATION_TURNS);
-  });
-
-  it("floats over traps without being thrown back or cursed", () => {
-    const { state, events } = roll(floating(), "p1", 2);
-    expect(aria(state)).toMatchObject({ position: 12, energy: 3 });
-    expect(events).toContainEqual({ type: "levitatedOver", playerId: "p1", tile: 12 });
-    expect(hasEvent(events, "trapTriggered", "trapCursed")).toBe(false);
-  });
-
-  it("floats over curses too, and keeps an Arcane Shield untouched", () => {
-    const { state } = roll(floating({ shielded: true, hand: cards("windStep") }), "p1", 10);
-    expect(aria(state)).toMatchObject({ position: 20, shielded: true, hand: cards("windStep") });
-  });
-
-  it("floats over a hidden trap without springing or revealing it", () => {
-    const { state, events } = roll({ ...floating(), hiddenTraps: [11] }, "p1", 1);
-    expect(aria(state).position).toBe(11);
-    expect(state.hiddenTraps).toEqual([11]);
-    expect(hasEvent(events, "hiddenTrapSprung", "levitatedOver")).toBe(false);
-  });
-
-  it("lands after its second turn", () => {
-    const first = roll(floating(), "p1", 1).state;
-    expect(aria(first).levitating).toBe(1);
-    const second = roll(first, "p1", 1).state;
-    expect(aria(second).levitating).toBe(0);
-    expect(aria(roll(withPlayer(second, "p1", { position: 11 }), "p1", 1).state).position).toBe(8);
   });
 });

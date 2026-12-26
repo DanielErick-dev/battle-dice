@@ -42,6 +42,11 @@ const BRIEFS: Readonly<Partial<Record<CardId, string>>> = {
   loveShield: "Secreta. O próximo ataque mirado em você acerta um encantado no seu lugar.",
   malwareInjection: "Injeta 2 Cartas Corrompidas na mão de um oponente e deixa você ver as cartas dele.",
   riptideLash: "Água. Troca de lugar com quem está no seu laço. Sem laço, prende o oponente mais perto.",
+  whistle: "Uma fera sua age agora, sem gastar as rodadas dela: o lobo morde, a aranha puxa, o sapo engole.",
+  preyScent: "Um segundo lobo sai de dentro do seu e caça o mesmo líder. Esse só se acalma com 6 de energia.",
+  metamorphosis: "No lugar do dado, vire Lobo (corre até o rival à frente), Sapo (salta) ou Aranha (gruda nele).",
+  brood: "Cada espécie sua no mapa ganha um filhote por 2 rodadas: lobinho, aranhinha ou girino.",
+  crimsonMoon: "Triunfo. Queime outra carta. Por 2 rodadas nada atinge você, e você escolhe entre dois dados.",
   hellDebt: "Fora do Inferno: um oponente paga, um por turno, cada castigo que você sofreu lá.",
   elementalConvergence: "Os quatro elementos de uma vez no líder e em você: desperta a Convergência.",
 };

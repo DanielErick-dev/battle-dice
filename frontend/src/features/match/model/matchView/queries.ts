@@ -1,6 +1,7 @@
 import { abilityBlocker } from "@/game/domain/abilities/blocker";
 import { cardsPerTurn } from "@/game/domain/abilities/basic";
 import type { CardTable } from "@/game/domain/cards/blocker";
+import type { BeastKind } from "@/game/domain/characters/morwen/types";
 import type { Board, Player } from "@/game/domain/types";
 import type { MatchView } from "./view";
 
@@ -12,7 +13,8 @@ export function canRoll(view: MatchView): boolean {
     view.pendingWard === null &&
     view.pendingGrace === null &&
     view.pendingRaid === null &&
-    view.pendingBluff === null
+    view.pendingBluff === null &&
+    view.pendingOmen === null
   );
 }
 
@@ -49,5 +51,12 @@ export function cardTable(view: MatchView, board: Board): CardTable {
     elementals: view.elementals,
     floodedTiles: view.floodedTiles,
     bonusTurn: view.bonusTurn,
+    beasts: view.beasts,
   };
+}
+
+/** The beast Morwen's figure is replaced by right now: while Metamorphosis carries her, or clung on as a spider. */
+export function beastShape(view: MatchView, player: Player): BeastKind | null {
+  if (view.fx.shift?.playerId === player.id) return view.fx.shift.form;
+  return player.morwen.cling ? "spider" : null;
 }

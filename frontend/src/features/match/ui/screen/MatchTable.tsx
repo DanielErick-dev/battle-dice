@@ -204,6 +204,7 @@ export function MatchTable({
                 viewerId={controls.viewerId}
                 board={board}
                 inversion={view.inversion}
+                beasts={view.beasts}
               />
             </div>
           )}
@@ -309,7 +310,7 @@ export function MatchTable({
           }}
         />
       )}
-      <PendingPrompts store={store} view={view} controls={controls} nameOf={nameOf} />
+      <PendingPrompts store={store} view={view} board={board} controls={controls} nameOf={nameOf} />
       {children}
       <LoadingCurtain ready={ready} tips={tips} />
       {pausedBy !== null && (

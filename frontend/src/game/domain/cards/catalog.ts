@@ -123,7 +123,13 @@ export type CardId =
   | "markedCard"
   | "bluff"
   | "roulette"
-  | "allIn";
+  | "allIn"
+  // Morwen's own (see characters/morwen/cards.ts).
+  | "whistle"
+  | "preyScent"
+  | "metamorphosis"
+  | "brood"
+  | "crimsonMoon";
 
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
 
@@ -178,6 +184,10 @@ export interface CardDefinition {
   danceReach?: number;
   /** Asks for red or black (the Roulette). */
   picksColour?: boolean;
+  /** Asks which of one's beasts acts (the Whistle). */
+  picksBeast?: boolean;
+  /** Asks which beast to turn into (the Metamorphosis). */
+  picksForm?: boolean;
   /** Played face down: the others only see that a card was played (the Love Shield, the Bluff). */
   secret?: boolean;
 }
@@ -338,6 +348,13 @@ export const CARD_CATALOG: Readonly<Record<CardId, CardDefinition>> = {
   bluff: card("bluff", "rare", { exclusive: "cardGamble", targetsOpponent: true, secret: true }),
   roulette: card("roulette", "rare", { exclusive: "cardGamble", needsOpponent: true, picksColour: true }),
   allIn: card("allIn", "epic", { exclusive: "cardGamble", cost: 5, sacrifices: 1, stake: 1, needsOpponent: true }),
+
+  whistle: card("whistle", "uncommon", { exclusive: "beastCall", cost: 1, needsOpponent: true, picksBeast: true }),
+  preyScent: card("preyScent", "rare", { exclusive: "beastCall", needsOpponent: true }),
+  metamorphosis: card("metamorphosis", "rare", { exclusive: "beastCall", cost: 3, picksForm: true }),
+  brood: card("brood", "epic", { exclusive: "beastCall", needsOpponent: true }),
+  // Her trump: nothing reaches her, she picks her dice and her beasts take no food.
+  crimsonMoon: card("crimsonMoon", "epic", { exclusive: "beastCall", cost: 5, sacrifices: 1 }),
 
   tectonicFortification: card("tectonicFortification", "common", { exclusive: "fourElements" }),
   riptideLash: card("riptideLash", "common", { exclusive: "fourElements", cost: 2, needsOpponent: true }),

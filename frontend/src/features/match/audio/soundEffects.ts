@@ -4,6 +4,9 @@ import type { RealmKind } from "@/game/domain/types";
 import type { AudioEngine } from "@/features/shared/audio/audioEngine";
 import { playSfx, type Synth } from "@/features/shared/audio/synth";
 import { VoiceSlot } from "@/features/shared/audio/voiceSlot";
+import type { BeastKind } from "@/game/domain/characters/morwen/types";
+import type { BeastActView } from "../model/matchView";
+import { beastSound, morwenSound, type MorwenSound } from "./beastSounds";
 import { SKIP_RATE } from "../model/matchStore";
 import { ABILITY_VOICES, voiceFilesOf, voiceTake, type VoiceLine } from "./voices";
 
@@ -55,6 +58,10 @@ export interface MatchSounds {
   hellGrasp: () => void;
   /** Seraphiel's Fall: heaven's chord torn down into a burning drone. */
   fall: () => void;
+  /** One of Morwen's beasts doing something, in its own voice. */
+  beast: (kind: BeastKind, act: BeastActView["act"]) => void;
+  /** Her doll's needles, her moon rising, her change of shape. */
+  morwen: (sound: MorwenSound) => void;
   win: () => void;
 }
 
@@ -210,6 +217,10 @@ export class SynthSounds implements MatchSounds {
       synth.noiseBurst(at, 0.08, 5000, 0.2);
     });
 
+  beast = (kind: BeastKind, act: BeastActView["act"]): void => this.play(beastSound(kind, act));
+
+  morwen = (sound: MorwenSound): void => this.play(morwenSound(sound));
+
   win = (): void =>
     this.play((synth, at) => {
       const notes = [523.25, 659.25, 783.99, 1046.5];
@@ -322,6 +333,23 @@ export class SynthSounds implements MatchSounds {
 
 /** Each card's own sound, played after the cast whoosh. */
 const CARD_SIGNATURES: Partial<Record<CardId, (synth: Synth, at: number) => void>> = {
+  // Two fingers in the mouth: up, then a long one down.
+  whistle: (synth, at) => {
+    synth.tone(at, 0.16, 1500, 2500, "sine", 0.16);
+    synth.tone(at + 0.2, 0.5, 2700, 1700, "sine", 0.18);
+    synth.noiseSweep(at, 0.7, 2400, 3200, 0.06, 6);
+  },
+  preyScent: (synth, at) => {
+    [0, 0.17, 0.32].forEach((sniff) => synth.noiseSweep(at + sniff, 0.12, 900, 2600, 0.25, 2));
+    morwenSound("shift")(synth, at + 0.4);
+  },
+  metamorphosis: morwenSound("shift"),
+  brood: (synth, at) => {
+    [620, 740, 560].forEach((pitch, index) =>
+      synth.tone(at + index * 0.16, 0.14, pitch, pitch * 1.35, "triangle", 0.12, { attack: 0.03 }),
+    );
+  },
+  crimsonMoon: (synth, at) => synth.tone(at, 1.4, 73.4, 55, "sawtooth", 0.2, { lowpass: 420, attack: 0.3 }),
   ancientScroll: (synth, at) => {
     synth.noiseSweep(at, 0.5, 600, 2400, 0.2, 0.8);
     synth.tone(at + 0.2, 0.6, 392, 523.25, "triangle", 0.1);

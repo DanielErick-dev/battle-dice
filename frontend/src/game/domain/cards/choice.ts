@@ -14,6 +14,7 @@ import type { Clause } from "../characters/scribe/types";
 import type { DanceStep } from "../characters/enchantress/types";
 import type { RouletteColour } from "../characters/jester/types";
 import type { TimedBlessing } from "../board/types";
+import type { BeastKind } from "../characters/morwen/types";
 import { isOutOfSight } from "../characters/warden/shadow";
 import type { CardInstance, Player, PlayerId } from "../core/state";
 
@@ -30,6 +31,10 @@ export interface CardChoice {
   dance?: readonly DanceStep[];
   /** The Roulette: the tiles bet on. */
   colour?: RouletteColour;
+  /** The Whistle. */
+  beastId?: string;
+  /** The Metamorphosis. */
+  form?: BeastKind;
 }
 
 /** Anyone in the same place, protected or not; the Call of the Abyss only reaches the main path (see dragTargets). */
@@ -46,11 +51,9 @@ export function cardTargets(
   const inSpace = opponentsInSpace(board, players, playerId).filter((player) => !isOutOfSight(player));
   // Only those close enough to her snow or ice can slide onto it.
   if (cardId === "slipperyTrack") return inSpace.filter((player) => slideTile(table, playerId, player) !== null);
-  // Only those close enough to one of her black fires, feet on the ground, can be lured onto it.
+  // Only those close enough to one of her black fires can be lured onto it.
   if (cardId === "scarletMirage")
-    return inSpace.filter(
-      (player) => player.levitating === 0 && mirageFire(board, blackFlames, playerId, player) !== null,
-    );
+    return inSpace.filter((player) => mirageFire(board, blackFlames, playerId, player) !== null);
   // Only those with one of the player's rifts somewhere behind them can be called back to it.
   if (cardId === "riftCall") return inSpace.filter((player) => riftBehind(board, player, playerId) !== null);
   // Nothing to bluff in an empty hand, or one bluffed through.

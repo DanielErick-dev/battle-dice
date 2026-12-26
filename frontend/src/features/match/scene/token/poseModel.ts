@@ -73,6 +73,7 @@ export interface PoseInput {
     | "overWall"
     | "meditating"
     | "limping"
+    | "hauled"
   >;
   levitating: boolean;
   traits: ActTraits;

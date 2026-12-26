@@ -29,6 +29,7 @@ import { tenzaiSteps } from "./tenzai";
 import { alchemistSteps } from "./alchemist";
 import { alvaSteps } from "./alva";
 import { enchantressSteps } from "./enchantress";
+import { morwenSteps } from "./morwen";
 import { withHeldFrame } from "./heldFrame";
 import type { PlaybackStep, StepHandlers } from "./types";
 
@@ -59,6 +60,7 @@ const HANDLERS: StepHandlers<GameEvent["type"]> = {
   ...alchemistSteps,
   ...alvaSteps,
   ...enchantressSteps,
+  ...morwenSteps,
 };
 
 export function eventToSteps(event: GameEvent, timings: PlaybackTimings): PlaybackStep[] {
@@ -203,9 +205,13 @@ function syncStep(state: GameState): PlaybackStep {
       hellGates: state.hellGates,
       pendingRaid: state.pendingRaid,
       pendingBluff: state.pendingBluff,
+      beasts: state.beasts,
+      pendingOmen: state.pendingOmen,
       inversion: state.inversion,
       elementals: state.elementals,
       walkEnd: null,
+      // Her shape lasts as far as she goes; the rest of `fx` finishes on its own.
+      fx: view.fx.shift ? { ...view.fx, shift: null } : view.fx,
     }),
     durationMs: 0,
   };

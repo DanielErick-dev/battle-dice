@@ -72,7 +72,7 @@ describe("Heads or Tails", () => {
   });
 
   it("is dead in anyone else's hand", () => {
-    const stolen = withPlayer(newGame(TRAP_AND_CURSE_BOARD, { p1: "levitation" }), "p1", { hand: cards("coinToss") });
+    const stolen = withPlayer(newGame(TRAP_AND_CURSE_BOARD, { p1: "beastCall" }), "p1", { hand: cards("coinToss") });
     expectRuleError(() => playAt(stolen, "coinToss"), "NOT_YOUR_CARD");
   });
 });

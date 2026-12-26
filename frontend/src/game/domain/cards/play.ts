@@ -82,6 +82,9 @@ export function playCard(
     blessings: choice.blessings,
     dance: choice.dance,
     colour,
+    beastId: choice.beastId,
+    beastTarget: choice.targetId,
+    form: choice.form,
   });
 }
 

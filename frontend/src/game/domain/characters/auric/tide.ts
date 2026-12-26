@@ -6,7 +6,7 @@ import { pushPath, walkPath } from "../../board/paths";
 import { gainEnergy, loseEnergy } from "../../core/energy";
 import { GameRuleError } from "../../core/errors";
 import { moveTo, playerIn, updatePlayer, type Draft } from "../../core/draft";
-import { groundSpellsSpare, isUntouchable } from "../../core/playerStatus";
+import { isUntouchable } from "../../core/playerStatus";
 import { drownScarlet } from "../akane/fire";
 import { sealsWashed } from "../scribe/seals";
 import { clipAtWalls } from "../tenzai/elements";
@@ -89,9 +89,9 @@ export function floodTiles(draft: Draft, playerId: PlayerId, tiles: readonly Til
   draft.events.push({ type: "tilesFlooded", playerId, tiles: reach, cleansed: cleansed.tiles, energy });
 }
 
-/** Opponents a whirlpool can take: not shielded by armour, nor floating above the water. */
+/** Opponents a whirlpool can take: not shielded by armour. */
 export function swept(player: Player): boolean {
-  return !isUntouchable(player) && !groundSpellsSpare(player);
+  return !isUntouchable(player);
 }
 
 /** Into the water on `tile`, and soaked there. */

@@ -14,12 +14,15 @@ import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
 import { cardText } from "../cards/cardText";
 import { EnergyOrbs, useShownEnergy } from "../cards/EnergyMeter";
 import { BlessingBadges } from "./BlessingBadges";
+import type { Beast } from "@/game/domain/characters/morwen/types";
 import { playerBadges } from "./playerBadges";
 
 interface PlayersPanelProps {
   players: readonly Player[];
   /** The Alchemist's Great Inversion, shown on her row while it lasts. */
   inversion?: Inversion | null;
+  /** Morwen's beasts, for who is hunted, tied or swallowed. */
+  beasts?: readonly Beast[];
   activePlayerId: PlayerId;
   /** Whose screen this is (see viewerControls): the active player in hot-seat. */
   viewerId: PlayerId | null;
@@ -30,7 +33,14 @@ const REALM_NAMES = { infernal: "Inferno", celestial: "Céu" } as const;
 const REALM_TONES = { infernal: "text-orange-400", celestial: "text-amber-200" } as const;
 
 /** Two short lines per player so four fit beside the board. */
-export function PlayersPanel({ players, activePlayerId, viewerId, board, inversion = null }: PlayersPanelProps) {
+export function PlayersPanel({
+  players,
+  activePlayerId,
+  viewerId,
+  board,
+  inversion = null,
+  beasts = [],
+}: PlayersPanelProps) {
   const { finishTile } = board;
   const viewer = players.find((player) => player.id === viewerId);
   return (
@@ -47,7 +57,7 @@ export function PlayersPanel({ players, activePlayerId, viewerId, board, inversi
           // A rival isn't told how close an ability is.
           const secret = !sharesSecrets(players, viewerId, player.id);
           const team = teamLook(player.team);
-          const badges = playerBadges(player, inversion, activePlayerId);
+          const badges = playerBadges(player, inversion, activePlayerId, beasts);
 
           return (
             <li

@@ -19,6 +19,7 @@ import type { AlchemistState, Inversion, PendingRaid } from "../characters/alche
 import type { AlvaState } from "../characters/alva/types";
 import type { VoidBound } from "../characters/zarek/apex";
 import type { Charm, EnchantressState } from "../characters/enchantress/types";
+import type { Beast, MorwenState, PendingOmen, Swallowed } from "../characters/morwen/types";
 
 export type { PlayerId };
 
@@ -49,8 +50,6 @@ export interface Player {
   team: number | null;
   /** Ready at its abilityCycle; emptied when used. */
   abilityCharge: number;
-  /** Own turns left under Levitation, the current one included. */
-  levitating: number;
   /** No cards while above 0; counts down as own turns start, so the struck turn and the next are silent. */
   silencedTurns: number;
   /** Own turns left under Spectral Armour (nothing aimed at them gets through), the current one included. */
@@ -116,6 +115,10 @@ export interface Player {
   charm: Charm | null;
   /** The Crimson Enchantress's face-down Love Shield; NO_ENCHANTRESS for everyone else. */
   enchantress: EnchantressState;
+  /** Morwen's doll, Crimson Moon and spider's cling; NO_MORWEN for everyone else. */
+  morwen: MorwenState;
+  /** Inside one of a Morwen's frogs. */
+  swallowed: Swallowed | null;
   /** The Jester's Marked Card waiting for the next die of fortune. */
   luckRigged: boolean;
   /** What hell took from them since their last Hell's Debt: what the card passes on. */
@@ -247,6 +250,10 @@ export interface GameState {
   /** The Alchemist picking cards from a graveyard (her Condenser or her cards). */
   pendingRaid: PendingRaid | null;
   pendingBluff: PendingBluff | null;
+  /** The wolves, spiders and frogs out on the board. */
+  beasts: readonly Beast[];
+  /** A question Morwen's magic asks someone. */
+  pendingOmen: PendingOmen | null;
   /** Every die and shuffle draws from here, so a stateless server can resolve any command. */
   rng: RngState;
 }

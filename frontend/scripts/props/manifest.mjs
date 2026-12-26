@@ -250,5 +250,9 @@ export const PROPS = {
   alchemyCauldron: { file: "alchemist/props/cauldron.glb", vertices: 14_000, texture: 1024, sloppy: true },
   alchemyCounter: { file: "alchemist/props/counter.glb", vertices: 9_000, texture: 1024, sloppy: true },
   witchStaff: { file: "witch/props/staff.glb", vertices: 5_000, texture: 1024 },
+  // Morwen's beasts, sculpted and animated by scripts/blender/beasts.
+  beastWolf: { file: "witch/props/wolf.glb", animated: true },
+  beastSpider: { file: "witch/props/spider.glb", animated: true },
+  beastFrog: { file: "witch/props/frog.glb", animated: true },
   gravestone: { file: "necromancer/props/gravestone.glb", vertices: 6_000, texture: 1024, sloppy: true },
 };

@@ -279,7 +279,7 @@ function Extras({ figure, character }: { figure: Object3D; character: CharacterD
   return (
     <>
       {character.energyBlades && <EnergyBlades figure={figure} color={character.color} active={ON} />}
-      {character.levitates && <WitchStaff figure={figure} color={character.color} active={ON} />}
+      {character.holdsStaff && <WitchStaff figure={figure} color={character.color} active={ON} />}
       {character.wand && <FrostWand figure={figure} active={ON} />}
       {character.bodyEnergy && <BodyEnergy figure={figure} color="#5fd8ff" delaySeconds={0} />}
       {character.limbLightning && <LimbLightning figure={figure} size={SIZE} color={character.color} active={ON} />}

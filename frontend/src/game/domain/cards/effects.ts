@@ -1,6 +1,7 @@
 import { advance } from "../characters/themis/cards";
 import { breakCharm } from "../characters/enchantress/charm";
 import type { DanceStep } from "../characters/enchantress/types";
+import type { BeastKind } from "../characters/morwen/types";
 import type { RouletteColour } from "../characters/jester/types";
 import { sapMovement } from "../characters/alva/systems";
 import { MAX_ENERGY } from "../core/energy";
@@ -59,6 +60,11 @@ export interface CardEffectContext {
   dance?: readonly DanceStep[];
   /** The Roulette's pick. */
   colour?: RouletteColour | null;
+  /** The Whistle's beast, and whom a frog pulls in. */
+  beastId?: string;
+  beastTarget?: PlayerId;
+  /** The Metamorphosis. */
+  form?: BeastKind;
 }
 
 /** What the card does once paid for and past every ward; exclusive cards go on to playExclusive. */
@@ -77,6 +83,9 @@ export function applyCardEffect(
     blessings,
     dance,
     colour,
+    beastId,
+    beastTarget,
+    form,
   }: CardEffectContext,
 ): void {
   // Turned by Themis's verdict, the attack comes back twice as hard.
@@ -262,6 +271,16 @@ export function applyCardEffect(
       }));
       break;
     default:
-      playExclusive(draft, playerId, card, targetId, rollDie, { element, clauses, blessings, dance, colour, doubled });
+      playExclusive(draft, playerId, card, targetId, rollDie, {
+        element,
+        clauses,
+        blessings,
+        dance,
+        colour,
+        beastId,
+        beastTarget,
+        form,
+        doubled,
+      });
   }
 }

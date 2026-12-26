@@ -18,3 +18,5 @@ export const CHAIR_AT = 0.15;
 /** Hell's Drag: dragged under, then climbing back out in hell. */
 export const SINK_SECONDS = DEFAULT_TIMINGS.dragSinkMs / 1000;
 export const EMERGE_SECONDS = 0.7;
+/** How far back a figure leans while one of Morwen's beasts drags it. */
+export const HAULED_REEL = 0.35;

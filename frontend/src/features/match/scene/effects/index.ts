@@ -8,7 +8,8 @@ import { Tide } from "./cleansingTide";
 import { DashBolt, DashLanding, FuryField, LimbBolts } from "./dormantFury";
 import { EnchantedTiles, EternalWinter, FrostWandProp, Snowbound, SnowHop, SnowStream } from "./fairy";
 import { ArmourShell, BlackFlames, SusanooArmour } from "./kage";
-import { LevitationCast, LevitationGlow, LevitationStaff } from "./levitation";
+import { Beasts, Doll, Moon, Shapes } from "./morwen";
+import { SummonStaff } from "./summonStaff";
 import { Resurrection } from "./necromancer";
 import { Seals } from "./seals";
 import { Fall, HeavenChains, HellsDrag, HellGates } from "./seraphiel";
@@ -57,15 +58,16 @@ export const TOKEN_EFFECTS: {
     EmberFeet,
     Orbit,
     Combustion,
+    Moon,
     Resurrection,
     AbilityFlash,
   ],
-  ground: [FuryField, DashLanding, LevitationGlow, LevitationCast, JusticeMark, HitBurst, FootDust, FootShadow],
+  ground: [FuryField, DashLanding, JusticeMark, HitBurst, FootDust, FootShadow],
   body: [SusanooArmour, VialThrow],
   figure: [
     LightBlades,
     LimbBolts,
-    LevitationStaff,
+    SummonStaff,
     HandVial,
     FrostWandProp,
     HeldSword,
@@ -107,6 +109,9 @@ export const BOARD_EFFECTS: readonly BoardEffect[] = [
   HellGates,
   ShadowTraps,
   WardenSmoke,
+  Beasts,
+  Shapes,
+  Doll,
   Whirlpools,
   LeviathanLeap,
   Seals,

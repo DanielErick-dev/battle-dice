@@ -361,7 +361,7 @@ describe("MatchStore", () => {
     });
 
     describe("pace", () => {
-      const used = { type: "abilityUsed", playerId: "p1", ability: "levitation" } as const;
+      const used = { type: "abilityUsed", playerId: "p1", ability: "beastCall" } as const;
       const pace = (speed: number, seen = false) => {
         const watched: string[] = [];
         return { watched, pace: { speed, skips: () => seen, onWatched: (id: string) => watched.push(id) } };
@@ -385,7 +385,7 @@ describe("MatchStore", () => {
         const first = pace(1);
         store.setPace(first.pace);
         client.emit({ seq: 1, state: at(5), events: [used] });
-        expect(first.watched).toEqual(["levitation"]);
+        expect(first.watched).toEqual(["beastCall"]);
         expect(store.canSkip).toBe(true);
         vi.runAllTimers();
 
@@ -393,17 +393,17 @@ describe("MatchStore", () => {
         client.emit({ seq: 2, state: at(6), events: [used] });
         expect(store.playbackRate).toBe(SKIP_RATE);
         expect(store.canSkip).toBe(false);
-        vi.advanceTimersByTime(Math.ceil(DEFAULT_TIMINGS.noticeMs / SKIP_RATE) + 1);
+        vi.advanceTimersByTime(Math.ceil(DEFAULT_TIMINGS.untamedCastMs / SKIP_RATE) + 1);
         expect(positionOf(store, "p1")).toBe(6);
       });
 
       it("skips the rest of an ability on request", async () => {
         const { client, store } = await joined();
         client.emit({ seq: 1, state: at(5), events: [used] });
-        vi.advanceTimersByTime(DEFAULT_TIMINGS.noticeMs / 2);
+        vi.advanceTimersByTime(DEFAULT_TIMINGS.untamedCastMs / 2);
         store.skipAnimation();
         expect(store.playbackRate).toBe(SKIP_RATE);
-        vi.advanceTimersByTime(Math.ceil(DEFAULT_TIMINGS.noticeMs / 2 / SKIP_RATE) + 1);
+        vi.advanceTimersByTime(Math.ceil(DEFAULT_TIMINGS.untamedCastMs / 2 / SKIP_RATE) + 1);
         expect(positionOf(store, "p1")).toBe(5);
       });
     });

@@ -18,6 +18,9 @@ import { spreadPoison } from "../characters/scribe/contract";
 import { wearImpact } from "../characters/bjorn/cards";
 import { meltCrystals } from "../characters/bjorn/crystals";
 import { wearCharm } from "../characters/enchantress/charm";
+import { tickMorwen } from "../characters/morwen/morwen";
+import { tugWebs } from "../characters/morwen/spider";
+import { huntAtTurnEnd, retargetWolves } from "../characters/morwen/wolf";
 import { payHellDebt } from "../cards/hellDebt";
 
 /** Returns the next player's index. Timed effects wear off as their owner's turn ends; charge and energy come as one starts. */
@@ -32,7 +35,6 @@ export function endTurn(draft: Draft, earnedExtraTurn: boolean): number {
   const ending = at(draft.players, currentPlayerIndex);
   draft.players[currentPlayerIndex] = {
     ...ending,
-    levitating: Math.max(0, ending.levitating - 1),
     spectralArmour: Math.max(0, ending.spectralArmour - 1),
     divineAegis: Math.max(0, ending.divineAegis - 1),
     untamed: Math.max(0, ending.untamed - 1),
@@ -57,7 +59,9 @@ export function endTurn(draft: Draft, earnedExtraTurn: boolean): number {
   // Stuck by this very turn, the extra turn still owed is spent as the first lost one.
   const passes = !extraTurn || ending.skipTurns > 0;
   if (passes) {
+    // The wolves wait for the whole turn, extra ones included.
     if (extraTurn) loseTurn(draft, currentPlayerIndex);
+    else huntAtTurnEnd(draft, ending.id);
     index = (currentPlayerIndex + 1) % draft.players.length;
     // Terminates: every pass consumes one lost turn.
     while (at(draft.players, index).skipTurns > 0) {
@@ -65,6 +69,9 @@ export function endTurn(draft: Draft, earnedExtraTurn: boolean): number {
       index = (index + 1) % draft.players.length;
     }
   }
+
+  tugWebs(draft);
+  retargetWolves(draft);
 
   // Play came round again: a round went by, and Eternal Winter spreads.
   if (passes && index <= currentPlayerIndex) spreadWinter(draft);
@@ -104,6 +111,7 @@ export function endTurn(draft: Draft, earnedExtraTurn: boolean): number {
   armProphecy(draft, next.id);
   meltCrystals(draft, next.id);
   spreadPoison(draft, next.id);
+  tickMorwen(draft, next.id);
   return index;
 }
 
@@ -118,4 +126,5 @@ function loseTurn(draft: Draft, index: number): void {
   // Stuck in the snow, the lost turn feeds the fairy.
   drainSnow(draft, skipped.id);
   wearCharm(draft, skipped.id);
+  huntAtTurnEnd(draft, skipped.id);
 }

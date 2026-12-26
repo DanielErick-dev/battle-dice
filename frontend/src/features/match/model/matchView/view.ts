@@ -4,6 +4,7 @@ import type { AbilityId } from "@/game/domain/abilities/ability";
 import type { GameEvent } from "@/game/domain/core/events";
 import type { MatchStats } from "@/game/domain/stats/matchStats";
 import type { IceCrystal } from "@/game/domain/characters/bjorn/types";
+import type { Beast, PendingOmen } from "@/game/domain/characters/morwen/types";
 import type { HellGate } from "@/game/domain/characters/seraphiel/types";
 import type {
   BlackFlame,
@@ -113,6 +114,10 @@ export interface MatchView {
   /** The Alchemist's graveyard pick, once the playback reaches it. */
   pendingRaid: PendingRaid | null;
   pendingBluff: PendingBluff | null;
+  /** Morwen's wolves, spiders and frogs. */
+  beasts: readonly Beast[];
+  /** What her magic asks someone. */
+  pendingOmen: PendingOmen | null;
   /** The Alchemist's Great Inversion while it lasts (shown from its cast on). */
   inversion: Inversion | null;
   /** The tile a walk ends on: the figure slows to a stop on its way there, over `seconds` (the match's pace). */

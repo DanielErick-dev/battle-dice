@@ -73,6 +73,18 @@ export function cardBlockReason(context: CardPlayContext, card: CardInstance): s
       return "Não há fogo negro no tabuleiro";
     case "LUCK_ALREADY_RIGGED":
       return "Você já tem uma Carta Marcada esperando o dado da sorte";
+    case "NO_BEAST":
+      return "Nenhuma fera sua pode agir agora";
+    case "NO_WOLF":
+      return "Precisa de um lobo seu no mapa";
+    case "TWIN_ALREADY_OUT":
+      return "O segundo lobo já está no mapa";
+    case "NO_PREY":
+      return "Nenhum rival no caminho para caçar";
+    case "BEASTS_STAY_OUT":
+      return "Só no caminho principal, fora do céu e do inferno";
+    case "CAUGHT_IN_WEB":
+      return "Preso na teia: você não entra em portais";
     case "NO_ONE_HERE":
       return "Nenhum oponente no mesmo lugar que você";
     case "NO_ALLY":

@@ -1,4 +1,5 @@
 import type { Emote } from "@/game/application/party";
+import type { BeastKind } from "@/game/domain/characters/morwen/types";
 import type { CardInstance, Element, PlayerId, TileId } from "@/game/domain/types";
 
 // Every animation below carries an `id` that changes with each one, so the scene and audio replay it once.
@@ -139,12 +140,26 @@ export interface MatchFx {
   leviathan: { id: number; playerId: PlayerId; tiles: readonly TileId[] } | null;
   /** The Shadow Warden fading into (or out of) the dark, or his clone turning to smoke on `tile`. */
   smoke: { id: number; playerId: PlayerId; tile: TileId } | null;
+  /** One of Morwen's beasts doing something (see BeastFigure). */
+  beast: BeastActView | null;
+  /** The Voodoo Doll taking its pins; `failed` when the target was protected. */
+  doll: { id: number; playerId: PlayerId; targetId: PlayerId; failed: boolean } | null;
+  /** Morwen in a beast's shape until she stops. */
+  shift: { id: number; playerId: PlayerId; form: BeastKind } | null;
   /** The camera darts over to `tile` and watches it (Tenzai's wall going up there). */
   glance: { tile: TileId } | null;
   /** Time stopped just before an ability's blow (see heldFrame.ts). */
   held: { id: number } | null;
   /** The last gesture each player made (see features/characters/emotes): a new id plays it. */
   emotes: Readonly<Record<PlayerId, { id: number; emote: Emote }>>;
+}
+
+/** `playerId` is who it is done to. */
+export interface BeastActView {
+  id: number;
+  beastId: string;
+  act: "arrive" | "attack" | "recoil" | "pull" | "love" | "howl" | "tongue" | "spit" | "leave";
+  playerId?: PlayerId;
 }
 
 export interface BendingView {
@@ -173,6 +188,9 @@ export const NO_FX: MatchFx = {
   whirlpool: null,
   leviathan: null,
   smoke: null,
+  beast: null,
+  doll: null,
+  shift: null,
   glance: null,
   held: null,
   emotes: {},

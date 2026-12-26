@@ -92,7 +92,21 @@ export type GameErrorCode =
   | "NO_HELL_WOUNDS"
   | "NO_STAR_TARGET"
   | "EXTRA_TURN_WON"
-  | "NO_HEAVEN_CARDS";
+  | "NO_HEAVEN_CARDS"
+  | "OMEN_PENDING"
+  | "NO_OMEN_PENDING"
+  | "NO_PREY"
+  | "BEASTS_STAY_OUT"
+  | "INVALID_BEAST"
+  | "INVALID_LILY"
+  | "INVALID_FORM"
+  | "FROGS_FULL"
+  | "NO_BEAST"
+  | "NO_WOLF"
+  | "TWIN_ALREADY_OUT"
+  | "NOT_HUNGRY"
+  | "REFUSES_FOOD"
+  | "CAUGHT_IN_WEB";
 
 export class GameRuleError extends Error {
   constructor(readonly code: GameErrorCode) {

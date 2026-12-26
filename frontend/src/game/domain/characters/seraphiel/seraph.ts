@@ -87,7 +87,7 @@ export function receiveGrace(
 /** Anyone not already in a realm; armoured ones too, who then turn it away. */
 export function dragTargets(board: Board, players: readonly Player[], playerId: PlayerId): Player[] {
   if (!board.tracks.some((track) => track.realm === "infernal")) return [];
-  return rivalsOf(players, playerId).filter((player) => !inRealm(board, player.position));
+  return rivalsOf(players, playerId).filter((player) => !player.swallowed && !inRealm(board, player.position));
 }
 
 /** Hell costs the target time and curses, not ground; with nobody to pull down it stays unusable (see abilityBlocker). */

@@ -2,7 +2,7 @@ import { isRival, rivalsOf } from "../../core/teams";
 import { getTile } from "../../board/board";
 import { walkPath } from "../../board/paths";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
-import { groundSpellsSpare, isUntouchable } from "../../core/playerStatus";
+import { isUntouchable } from "../../core/playerStatus";
 import { thaw } from "../fairy/winter";
 import { MAX_ENERGY } from "../../core/energy";
 import type { TileId } from "../../board/types";
@@ -81,15 +81,11 @@ export function lightScarlet(
 
 /**
  * On fire for BURN_ROUNDS of their own turns (one more if it's their turn now, as it ends at once). Akane's own element
- * never burns him; fire on the ground spares whoever is levitating and anyone untouchable.
+ * never burns him; fire on the ground spares anyone untouchable.
  */
 export function setAblaze(draft: Draft, playerId: PlayerId, by: PlayerId, { tile }: { tile?: TileId } = {}): void {
   const victim = playerIn(draft, playerId);
   if (isAkane(victim)) return;
-  if (tile !== undefined && groundSpellsSpare(victim)) {
-    draft.events.push({ type: "levitatedOver", playerId, tile });
-    return;
-  }
   if (tile !== undefined && isUntouchable(victim)) {
     draft.events.push({ type: "armourHeld", playerId, tile });
     return;

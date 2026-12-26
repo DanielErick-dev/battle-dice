@@ -1,3 +1,4 @@
+import { FROG_SPIT, MAX_FROGS } from "@/game/domain/characters/morwen/frog";
 import { WALL_HP } from "@/game/domain/characters/tenzai/elements";
 import { FLESH_PUSH } from "@/game/domain/characters/scribe/seals";
 import { FLAME_ENERGY, FLAME_PUSH, FLAME_TILES } from "@/game/domain/characters/kage/flames";
@@ -75,6 +76,15 @@ export const FROST_STEPS: readonly PlacementStep[] = Array.from({ length: WINTER
   tone: "bg-sky-500",
   color: "#0ea5e9",
   tag: `Gelo ${index + 1}`,
+}));
+
+/** Morwen's frogs: one tile per frog. */
+export const FROG_STEPS: readonly PlacementStep[] = Array.from({ length: MAX_FROGS }, (_, index) => ({
+  name: `Sapo ${index + 1}`,
+  effect: `Engole quem passar: perde a próxima vez e é cuspido ${FROG_SPIT} casas atrás`,
+  tone: "bg-lime-700",
+  color: "#65a30d",
+  tag: `Sapo ${index + 1}`,
 }));
 
 /** Zarek's Void stealing a spell on the board. */

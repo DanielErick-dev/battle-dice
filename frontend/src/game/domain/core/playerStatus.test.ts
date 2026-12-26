@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { aimWard, groundSpellsSpare, inSusanoo, isSeated, isUntouchable } from "./playerStatus";
+import { aimWard, inSusanoo, isSeated, isUntouchable } from "./playerStatus";
 import { newGame, playerOf } from "../testing";
 import type { AbilityId } from "../abilities/ability";
+import { NO_MORWEN } from "../characters/morwen/types";
 import type { Player } from "./state";
 
 const base = (ability: AbilityId | null = "doubleCast") =>
@@ -11,13 +12,6 @@ const hero = (patch: Partial<Player> = {}, ability: AbilityId | null = "doubleCa
   ...patch,
 });
 const converged = (): Player => ({ ...base(), tenzai: { ...base().tenzai, converged: 1 } });
-
-describe("groundSpellsSpare", () => {
-  it("spares whoever is levitating, and the Crimson Witch only then", () => {
-    expect(groundSpellsSpare(hero({ levitating: 2 }, "levitation"))).toBe(true);
-    expect(groundSpellsSpare(hero({ levitating: 0 }, "levitation"))).toBe(false);
-  });
-});
 
 describe("isSeated", () => {
   it("seats a player losing turns", () => {
@@ -36,6 +30,12 @@ describe("isUntouchable", () => {
     expect(isUntouchable(hero({ spectralArmour: 1 }))).toBe(true);
     expect(isUntouchable(hero({ untamed: 1 }))).toBe(true);
     expect(isUntouchable(converged())).toBe(true);
+  });
+
+  it("holds under the Crimson Moon and inside a frog", () => {
+    expect(isUntouchable(hero({ morwen: { ...NO_MORWEN, moon: 1 } }))).toBe(true);
+    expect(aimWard(hero({ morwen: { ...NO_MORWEN, moon: 1 } }))).toBe("moon");
+    expect(aimWard(hero({ swallowed: { beastId: "frog", back: 10 } }))).toBe("swallowed");
   });
 
   it("doesn't hold under the Heavenly Aegis alone, nor the Arcane Shield", () => {

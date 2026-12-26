@@ -73,9 +73,11 @@ export function breakSeal(draft: Draft, playerId: PlayerId, tile: TileId): boole
     payAsh(draft, owner);
     return true;
   }
-  const path = pushPath(draft.state.board, tile, FLESH_PUSH);
+  // From where they stand: Morwen's doll may have passed the seal on to someone elsewhere.
+  const { position, realmEntry } = playerIn(draft, playerId);
+  const path = pushPath(draft.state.board, position, FLESH_PUSH, realmEntry);
   draft.events.push({ type: "playerPushed", playerId, by: owner, path });
-  updatePlayer(draft, playerId, () => ({ position: path.at(-1) ?? tile }));
+  updatePlayer(draft, playerId, () => ({ position: path.at(-1) ?? position }));
   poisonCards(draft, playerId, owner, 1);
   return true;
 }

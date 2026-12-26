@@ -52,6 +52,8 @@ export interface TokenSignals {
   meditating: boolean;
   /** Knocked back by a trap: walks back hurt, still facing the way ahead. */
   limping: boolean;
+  /** Dragged along by one of Morwen's beasts: off their feet, not running. */
+  hauled: boolean;
   /** The latest hit taken or blast dealt (see token/impact). */
   hit: Hit | null;
 }

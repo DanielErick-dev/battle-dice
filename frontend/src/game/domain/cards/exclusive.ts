@@ -90,6 +90,8 @@ import {
 } from "../characters/enchantress/cards";
 import { goAllIn, plantBluff, rigLuck, spinRoulette, tossCoin } from "../characters/jester/cards";
 import type { RouletteColour } from "../characters/jester/types";
+import { brood, metamorphose, morwenBlocker, raiseMoon, scentPrey, whistle } from "../characters/morwen/cards";
+import type { BeastKind } from "../characters/morwen/types";
 import { VERDICT_MULTIPLIER } from "../characters/themis/verdict";
 import { opponentsInSpace } from "../board/reach";
 import { grandBall } from "../characters/enchantress/ball";
@@ -115,6 +117,7 @@ export type HarmTable = Pick<
   | "elementals"
   | "floodedTiles"
   | "bonusTurn"
+  | "beasts"
 >;
 
 /** A character's own card in someone else's hand (stolen) is dead; some need something more. */
@@ -192,6 +195,11 @@ export function exclusiveBlocker(table: HarmTable, player: Player, cardId: CardI
     case "borrowedHeart":
     case "loveShield":
       return enchantressBlocker(table.board, table.players, player, cardId);
+    case "whistle":
+    case "preyScent":
+    case "metamorphosis":
+    case "brood":
+      return morwenBlocker(table, player, cardId);
     default:
       return null;
   }
@@ -232,6 +240,9 @@ interface ExclusiveChoice {
   blessings?: readonly TimedBlessing[];
   dance?: readonly DanceStep[];
   colour?: RouletteColour | null;
+  beastId?: string;
+  beastTarget?: PlayerId;
+  form?: BeastKind;
   /** Turned by the Silent Verdict (see VERDICT_MULTIPLIER). */
   doubled?: boolean;
 }
@@ -243,7 +254,17 @@ export function playExclusive(
   card: CardInstance,
   targetId: PlayerId | null,
   rollDie: DiceRoller,
-  { element = null, clauses, blessings, dance, colour = null, doubled = false }: ExclusiveChoice = {},
+  {
+    element = null,
+    clauses,
+    blessings,
+    dance,
+    colour = null,
+    beastId,
+    beastTarget,
+    form,
+    doubled = false,
+  }: ExclusiveChoice = {},
 ): void {
   const player = playerIn(draft, playerId);
 
@@ -277,6 +298,21 @@ export function playExclusive(
       return;
     case "allIn":
       goAllIn(draft, playerId, rollDie);
+      return;
+    case "whistle":
+      whistle(draft, playerId, beastId, beastTarget);
+      return;
+    case "preyScent":
+      scentPrey(draft, playerId);
+      return;
+    case "metamorphosis":
+      metamorphose(draft, playerId, form);
+      return;
+    case "brood":
+      brood(draft, playerId);
+      return;
+    case "crimsonMoon":
+      raiseMoon(draft, playerId);
       return;
     case "blindJustice":
       blindJustice(draft, playerId);
@@ -515,6 +551,7 @@ export function harmTableOf(draft: Draft): HarmTable {
     elementals: draft.elementals,
     floodedTiles: draft.floodedTiles,
     bonusTurn: draft.state.bonusTurn,
+    beasts: draft.beasts,
   };
 }
 

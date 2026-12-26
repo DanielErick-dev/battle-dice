@@ -19,6 +19,7 @@ import { NO_SCRIBE } from "../characters/scribe/types";
 import { NO_BJORN } from "../characters/bjorn/types";
 import { NO_SERAPH } from "../characters/seraphiel/cards";
 import { NO_ENCHANTRESS } from "../characters/enchantress/types";
+import { NO_MORWEN } from "../characters/morwen/types";
 import type { GameState, Player, PlayerId } from "../core/state";
 
 export interface NewPlayer {
@@ -74,6 +75,8 @@ export function openingState(
     inversion: null,
     pendingRaid: null,
     pendingBluff: null,
+    beasts: [],
+    pendingOmen: null,
   };
 }
 
@@ -107,7 +110,6 @@ function dealPlayer(
     ability,
     team,
     abilityCharge: ability && playsFirst && !isPassive(ability) ? 1 : 0,
-    levitating: 0,
     silencedTurns: 0,
     spectralArmour: 0,
     divineAegis: 0,
@@ -142,6 +144,8 @@ function dealPlayer(
     seraph: NO_SERAPH,
     charm: null,
     enchantress: NO_ENCHANTRESS,
+    morwen: NO_MORWEN,
+    swallowed: null,
     luckRigged: false,
     hellWounds: [],
     soulMark: null,

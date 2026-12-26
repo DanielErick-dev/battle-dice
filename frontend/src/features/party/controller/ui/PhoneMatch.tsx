@@ -23,6 +23,7 @@ import { BlessingBadges } from "@/features/match/ui/hud/BlessingBadges";
 import { ErrorToast } from "@/features/match/ui/hud/ErrorToast";
 import { PlayersPanel } from "@/features/match/ui/hud/PlayersPanel";
 import { CorruptedTray } from "@/features/match/ui/hud/CorruptedTray";
+import { WolfFeeding } from "@/features/match/ui/hud/WolfFeeding";
 import { VoidHold } from "@/features/match/ui/hud/VoidHold";
 import { StolenFaces } from "@/features/match/ui/hud/StolenFaces";
 import { InkWell } from "@/features/match/ui/hud/InkWell";
@@ -83,7 +84,7 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
   const { placement, picking } = ability;
 
   if (!me) return null;
-  const chips = statusChips(me);
+  const chips = statusChips(me, view.beasts);
   const team = teamLook(me.team);
   return (
     <main
@@ -139,7 +140,14 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
             inUse={controls.ownsTurn && view.abilityInUse !== null && view.abilityInUse === me.ability}
             onActivate={ability.activateAbility}
             canActivate={controls.canActivateAbility}
-            reach={{ board, players: view.players }}
+            reach={{ board, players: view.players, beasts: view.beasts }}
+          />
+          <WolfFeeding
+            player={me}
+            players={view.players}
+            beasts={view.beasts}
+            canAct={controls.canRoll}
+            onFeed={store.feedBeast}
           />
           <VoidHold player={me} canAct={controls.canRoll} onRelease={ability.releaseVoidItem} />
           <StolenFaces player={me} canAct={controls.canRoll} onUse={ability.fireStolen} />
@@ -227,6 +235,7 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
                   viewerId={controls.viewerId}
                   board={board}
                   inversion={view.inversion}
+                  beasts={view.beasts}
                 />
               </div>
             )}
@@ -262,7 +271,7 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
       )}
       {/* The match prompts are modals over `absolute inset-0`: pinned to the viewport, cards shrunk to fit three across. */}
       <div className="pointer-events-none fixed inset-0 z-40 [&_ul.grid>li]:w-24 [&>*]:pointer-events-auto">
-        <PendingPrompts store={store} view={view} controls={controls} nameOf={nameOf} />
+        <PendingPrompts store={store} view={view} board={board} controls={controls} nameOf={nameOf} />
       </div>
       {view.winnerId !== null && !view.isAnimating && (
         <EndGamePanel

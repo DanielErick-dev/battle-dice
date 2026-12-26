@@ -12,7 +12,7 @@ export type AbilityId =
   | "silentVerdict" // Themis's: armed once charged, turns what's aimed at her on the attacker (characters/themis/)
   | "timeWarp" // halts or reverses an opponent on the same tile; alone, an extra turn
   | "empPulse" // Unidade Alva's EMP: opponents lose cards and abilities, then moves are halved (characters/alva/)
-  | "levitation" // no tile does anything to the player, blessings and portals included
+  | "beastCall" // Morwen's: a wolf, a spider or frogs on the board; the Voodoo Doll is her passive (characters/morwen/)
   | "grandInversion" // the Alchemist's: tiles turn against her opponents and in her favour (characters/alchemist/)
   | "dormantFury" // this turn's roll times DORMANT_FURY_MULTIPLIER, card modifiers included
   | "arrowRain" // characters/archer/

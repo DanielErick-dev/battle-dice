@@ -5,6 +5,7 @@ import { useMemo, useRef } from "react";
 import {
   AdditiveBlending,
   BufferGeometry,
+  Color,
   DoubleSide,
   Float32BufferAttribute,
   ShaderMaterial,
@@ -47,6 +48,7 @@ const FRAGMENT = /* glsl */ `
 uniform float uTime;
 uniform float uOpen;
 uniform float uRipple;
+uniform vec3 uTint;
 varying vec2 vAt;
 varying vec3 vRay;
 ${GLSL_NOISE}
@@ -101,7 +103,11 @@ void main() {
 
   float body = smoothstep(0.0, 0.02, inside);
   float alpha = max(body, clamp(rim * 1.2 + halo, 0.0, 1.0)) * smoothstep(${SHEET.toFixed(2)}, ${(SHEET - 0.2).toFixed(2)}, r) * step(0.01, uOpen);
-  gl_FragColor = vec4(beyond * body + fire, alpha);
+  vec3 seen = beyond * body + fire;
+  // Dyed another colour by how bright it is, its own violet kept when the tint is black.
+  float bright = dot(seen, vec3(0.45, 0.3, 0.45));
+  seen = mix(seen, bright * uTint, step(0.001, uTint.r + uTint.g + uTint.b));
+  gl_FragColor = vec4(seen, alpha);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
@@ -128,10 +134,13 @@ void main() {
 `;
 
 const SPARK_FRAGMENT = /* glsl */ `
+uniform vec3 uTint;
 varying float vHeat;
 void main() {
   float d = length(gl_PointCoord - 0.5);
-  gl_FragColor = vec4(mix(vec3(0.5, 0.25, 1.8), vec3(2.0, 1.7, 2.6), vHeat) * smoothstep(0.5, 0.0, d), vHeat);
+  vec3 spark = mix(vec3(0.5, 0.25, 1.8), vec3(2.0, 1.7, 2.6), vHeat);
+  spark = mix(spark, uTint * (0.6 + vHeat), step(0.001, uTint.r + uTint.g + uTint.b));
+  gl_FragColor = vec4(spark * smoothstep(0.5, 0.0, d), vHeat);
   #include <colorspace_fragment>
 }
 `;
@@ -141,10 +150,12 @@ interface MysticPortalProps {
   closesAt: number;
   /** Seconds after mount the figure goes through. */
   crossedAt: number;
+  /** Dyes the whole portal (its own violet without). */
+  tint?: string;
 }
 
 /** An upright portal facing along its own z, standing on the ground at its origin. */
-export function MysticPortal({ closesAt, crossedAt }: MysticPortalProps) {
+export function MysticPortal({ closesAt, crossedAt, tint }: MysticPortalProps) {
   const root = useRef<Group>(null);
   const pool = useRef<Mesh>(null);
   const age = useAge();
@@ -154,7 +165,8 @@ export function MysticPortal({ closesAt, crossedAt }: MysticPortalProps) {
     const sparks = new BufferGeometry();
     sparks.setAttribute("position", new Float32BufferAttribute(new Float32Array(SPARKS * 3), 3));
     sparks.setAttribute("seed", new Float32BufferAttribute(Array.from({ length: SPARKS * 4 }, random), 4));
-    const shared = { uTime: { value: 0 }, uOpen: { value: 0 } };
+    const dye = tint ? new Color(tint).multiplyScalar(1.6) : new Color(0, 0, 0);
+    const shared = { uTime: { value: 0 }, uOpen: { value: 0 }, uTint: { value: dye } };
     return {
       sheet: new ShaderMaterial({
         vertexShader: VERTEX,
@@ -174,7 +186,7 @@ export function MysticPortal({ closesAt, crossedAt }: MysticPortalProps) {
       }),
       sparks,
     };
-  }, []);
+  }, [tint]);
   useDisposables(parts);
 
   useFrame(({ clock, size, viewport }) => {
@@ -209,7 +221,7 @@ export function MysticPortal({ closesAt, crossedAt }: MysticPortalProps) {
       {/* Its light on the ground. */}
       <mesh ref={pool} rotation-x={-Math.PI / 2} position-y={0.05 - CENTRE_Y}>
         <planeGeometry args={[4.4, 4]} />
-        <AdditiveMaterial map={disc} color="#6a4dff" opacity={0} />
+        <AdditiveMaterial map={disc} color={tint ?? "#6a4dff"} opacity={0} />
       </mesh>
     </group>
   );

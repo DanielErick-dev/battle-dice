@@ -14,6 +14,7 @@ import type { EnchantressEvent } from "../characters/enchantress/types";
 import type { FairyEvent } from "../characters/fairy/types";
 import type { JesterEvent } from "../characters/jester/types";
 import type { KageEvent } from "../characters/kage/types";
+import type { MorwenEvent } from "../characters/morwen/types";
 import type { NecromancerEvent } from "../characters/necromancer/types";
 import type { ScribeEvent } from "../characters/scribe/types";
 import type { SeraphielEvent } from "../characters/seraphiel/types";
@@ -42,6 +43,7 @@ export type GameEvent =
   | FairyEvent
   | JesterEvent
   | KageEvent
+  | MorwenEvent
   | NecromancerEvent
   | ScribeEvent
   | SeraphielEvent

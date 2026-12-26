@@ -115,8 +115,8 @@ export interface CharacterDefinition {
   castPropSeconds?: number;
   /** Seconds into the intro when the held vial is tipped over and poured out, bursting into smoke. */
   introPourSeconds?: number;
-  /** Hovers on the menu stage (floating instead of a showcase) with a staff in hand, as when levitating. */
-  levitates?: boolean;
+  /** Her staff, out in the right hand through her intro and as she uses her ability (see WitchStaff). */
+  holdsStaff?: boolean;
   /** Hovers on the menu stage in the lotus with his Convergence aura (Tenzai), no staff. */
   meditates?: boolean;
   /** Their menu intro is a descent out of heaven in a column of light, landing on the pedestal (see HeavenDescent). */

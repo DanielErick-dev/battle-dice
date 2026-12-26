@@ -4,6 +4,7 @@ import { abilityCycle } from "../abilities/charge";
 import { botMove } from "../bots/simpleBot";
 import type { BoardDefinition } from "../board/board";
 import { INK_MAX } from "../characters/scribe/prophecy";
+import type { Frog, Spider, Wolf } from "../characters/morwen/types";
 import { GameRuleError, type GameErrorCode } from "../core/errors";
 import type { CardInstance, GameState, Player } from "../core/state";
 import type { GameTransition } from "../handlers/types";
@@ -76,6 +77,23 @@ const ofMine = <K extends "zarek" | "warden" | "tenzai" | "akane">(
   key: K,
   patch: Partial<Player[K]>,
 ) => ({ [key]: { ...playerOf(newGame(BOARD, { x: ability }), "x")[key], ...patch } }) as Patch;
+const wolf = (form: Wolf["form"] = "grown"): Wolf => ({
+  id: form === "grown" ? "wolf" : form,
+  kind: "wolf",
+  owner: "me",
+  form,
+  prey: "foe",
+  rounds: { foe: 1 },
+  fed: false,
+  roundsLeft: form === "grown" ? null : 2,
+});
+const frog = (tile: number): Frog => {
+  return { id: "frog", kind: "frog", owner: "me", form: "grown", tile, roundsLeft: 4, eaten: [] };
+};
+const spider = (targets: string[], spots: Record<string, number>): Spider => {
+  const web = { roundsLeft: 4, calm: 0, yanked: false, cub: null };
+  return { id: "spider", kind: "spider", owner: "me", targets, spots, ...web };
+};
 const HOLDS_TRAP = ofMine("theVoid", "zarek", { hold: [{ kind: "trap", back: 4 }] });
 
 const CASES: Readonly<Record<CardId, CardCase>> = {
@@ -533,10 +551,11 @@ const CASES: Readonly<Record<CardId, CardCase>> = {
     cost: 3,
     plays: [
       {
-        me: ofMine("faceTheft", "warden", { stolen: ["levitation"] }),
+        me: ofMine("faceTheft", "warden", { stolen: ["dormantFury"] }),
         check: (after) => {
           const fired = send(after, { type: "useStolenAbility", playerId: "me", slot: 0 }).state;
-          expect(me(fired)).toMatchObject({ levitating: 2, warden: { stolen: ["levitation"] } });
+          expect(fired.abilityInUse).toBe("dormantFury");
+          expect(me(fired).warden.stolen).toEqual(["dormantFury"]);
         },
       },
     ],
@@ -928,6 +947,91 @@ const CASES: Readonly<Record<CardId, CardCase>> = {
     ],
     refused: [[{ me: { hand: cards("windStep") }, choice: { sacrificeUids: ["c0"] } }, "NO_SACRIFICE"]],
   },
+  whistle: {
+    cost: 1,
+    plays: [
+      {
+        as: "to the wolf",
+        choice: { beastId: "wolf" },
+        table: () => ({ beasts: [wolf()] }),
+        after: { foe: { position: 66 } },
+        check: ({ beasts }) => expect(beasts).toMatchObject([{ id: "wolf", rounds: { foe: 1 } }]),
+      },
+      {
+        as: "to the spider",
+        choice: { beastId: "spider" },
+        foe: { position: 62 },
+        table: () => ({ beasts: [spider(["foe"], { foe: 62 })] }),
+        after: { foe: { position: 59 } },
+      },
+      {
+        as: "to a frog",
+        choice: { beastId: "frog", targetId: "foe" },
+        foe: { position: 76 },
+        table: () => ({ beasts: [frog(80)] }),
+        after: { foe: { position: 80, skipTurns: 1, swallowed: { beastId: "frog", back: 10 } } },
+      },
+    ],
+    refused: [
+      [{ table: () => ({ beasts: [] }) }, "NO_BEAST"],
+      [{ choice: { beastId: "nobody" } }, "INVALID_BEAST"],
+    ],
+  },
+  preyScent: {
+    cost: 2,
+    plays: [
+      {
+        table: () => ({ beasts: [wolf()] }),
+        check: ({ beasts }) => expect(beasts).toMatchObject([{ form: "grown" }, { form: "twin", prey: "foe" }]),
+      },
+    ],
+    refused: [
+      [{ table: () => ({ beasts: [] }) }, "NO_WOLF"],
+      [{ table: () => ({ beasts: [wolf(), wolf("twin")] }) }, "TWIN_ALREADY_OUT"],
+    ],
+  },
+  metamorphosis: {
+    cost: 3,
+    plays: [
+      { as: "a wolf with nobody near", choice: { form: "wolf" }, me: { position: 6 }, after: { me: { position: 16 } } },
+      {
+        as: "a wolf behind a rival",
+        choice: { form: "wolf" },
+        other: { position: 19 },
+        after: { me: { position: 18 }, other: { position: 19 } },
+      },
+      { as: "a frog", choice: { form: "frog" }, me: { position: 45 }, after: { me: { position: 60 } } },
+      {
+        as: "a spider",
+        choice: { form: "spider" },
+        foe: { position: 14 },
+        other: { position: 2 },
+        after: { me: { position: 11, morwen: { doll: 0, moon: 0, cling: { target: "foe", rounds: 2 } } } },
+      },
+    ],
+    refused: [
+      [{ me: { position: HEAVEN } }, "BEASTS_STAY_OUT"],
+      [{ choice: { form: "spider" } }, "INVALID_FORM"],
+    ],
+  },
+  brood: {
+    cost: 3,
+    plays: [
+      {
+        table: () => ({ beasts: [wolf(), frog(80)] }),
+        check: ({ beasts }) =>
+          expect(beasts.slice(2)).toMatchObject([
+            { kind: "wolf", form: "cub", prey: "other" },
+            { kind: "frog", form: "cub", tile: 60 },
+          ]),
+      },
+    ],
+    refused: [[{ table: () => ({ beasts: [] }) }, "NO_BEAST"]],
+  },
+  crimsonMoon: {
+    cost: 5,
+    plays: [{ after: { me: { morwen: { doll: 0, moon: 2, cling: null } } } }],
+  },
   tectonicFortification: {
     cost: 1,
     plays: [
@@ -1297,8 +1401,6 @@ const DEFECTS: Readonly<Record<string, () => void>> = {
     refuses("darkRite", { me: { abilityCharge: abilityCycle("hellsDrag") } }),
   "glacialPunch is refused with every rival in a realm": () => refuses("glacialPunch", ELSEWHERE),
   "tectonicFortification is refused with nowhere to raise a wall": () => refuses("tectonicFortification", ELSEWHERE),
-  "scarletMirage is refused on someone levitating": () =>
-    refuses("scarletMirage", { foe: { levitating: 2 }, table: () => ({ blackFlames: [flame(74)] }) }, AIMED),
   "bluff is refused on a hand already all bluffed": () =>
     refuses("bluff", { foe: { hand: [{ ...card("windStep"), bluffedBy: "me" }] } }, AIMED),
   "finalJudgment is refused on someone on her own tile": () =>

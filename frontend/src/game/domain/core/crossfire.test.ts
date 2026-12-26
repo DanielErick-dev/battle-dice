@@ -7,7 +7,6 @@ import {
   play,
   playerOf,
   readyAbility,
-  roll,
   send,
   withPlayer,
   withPlayers,
@@ -147,30 +146,6 @@ describe("the Alchemist's trades", () => {
   it("a target with no gift ahead is refused before anything is paid", () => {
     const start = trade("doubleCast", "polarityContamination", {});
     expect(() => play(start, "alchemist", "e", { targetId: "foe" })).toThrow(new GameRuleError("NO_GIFT_TILE_AHEAD"));
-  });
-});
-
-describe("snow and the Crimson Witch", () => {
-  const table = () => ({
-    ...withPlayers(newGame(BOARD, { fairy: "fairyBloom", witch: "levitation" }), {
-      fairy: { position: 5, energy: 10, hand: [card("slipperyTrack", "slide")] },
-      witch: { position: 20 },
-    }),
-    enchantedTiles: [{ tile: 22, owner: "fairy" }],
-  });
-
-  const landing = (levitating: number) =>
-    roll({ ...withPlayers(table(), { witch: { position: 20, levitating } }), currentPlayerIndex: 1 }, "witch", 2).state;
-
-  it("she floats over it only while levitating", () => {
-    expect(playerOf(landing(1), "witch")).toMatchObject({ position: 22, skipTurns: 0, snowbound: null });
-    expect(playerOf(landing(0), "witch")).toMatchObject({ position: 22, snowbound: { owner: "fairy" } });
-  });
-
-  it("but the Slippery Track throws her into it and she freezes, even levitating", () => {
-    const floating = withPlayers(table(), { witch: { position: 20, levitating: 2 } });
-    const { state } = play(floating, "fairy", "slide", { targetId: "witch" });
-    expect(playerOf(state, "witch")).toMatchObject({ position: 22, snowbound: { owner: "fairy" } });
   });
 });
 

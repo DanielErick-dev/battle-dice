@@ -14,6 +14,9 @@ import { moveTo, playerIn, updatePlayer, type Draft } from "../core/draft";
 import { unpinPassed } from "../characters/archer/arrowRain";
 import { stepsTo, walkPath } from "./paths";
 import { clipAtWalls } from "../characters/tenzai/elements";
+import { cutAtFrog, meetFrog } from "../characters/morwen/frog";
+import { websOn } from "../characters/morwen/spider";
+import { wolvesAfter } from "../characters/morwen/wolf";
 import type { Blessing, TileEffect, TileId } from "./types";
 import type { PlayerId } from "../core/state";
 
@@ -31,6 +34,12 @@ export function applyTileEffect(
       const track = effect.realm
         ? board.tracks.find((candidate) => candidate.entries.some((entry) => entry.portal === landed))
         : undefined;
+      // The spider's thread holds them out of any portal, the wolf's teeth out of heaven and hell.
+      const webbed = websOn(draft.beasts, playerId).length > 0;
+      if (webbed || (track && wolvesAfter(draft.beasts, playerId).length > 0)) {
+        draft.events.push({ type: "portalBarred", playerId, tile: landed, beast: webbed ? "spider" : "wolf" });
+        break;
+      }
       // Heaven stays shut to the Fallen Angel, and its chains hold him there.
       if (track?.realm === "celestial" && isFallen(playerIn(draft, playerId))) {
         updatePlayer(draft, playerId, (player) => ({
@@ -66,7 +75,9 @@ export function applyTileEffect(
       break;
     case "advance": {
       // Tenzai's walls stop the advance like any walk.
-      const { path } = clipAtWalls(draft, playerId, walkPath(board, landed, stepsTo(board, landed, effect.to)));
+      const way = walkPath(board, landed, stepsTo(board, landed, effect.to));
+      const { path: open, frog, rest } = cutAtFrog(draft, playerId, way);
+      const { path } = clipAtWalls(draft, playerId, open);
       draft.events.push(
         { type: "advanceTriggered", playerId, from: landed, to: effect.to },
         { type: "playerMoved", playerId, path },
@@ -74,6 +85,7 @@ export function applyTileEffect(
       crossSpecters(draft, playerId, path);
       moveTo(draft, playerId, path.at(-1) ?? landed);
       unpinPassed(draft, path);
+      if (frog && path.at(-1) === frog.tile) meetFrog(draft, playerId, frog, rest);
       break;
     }
     case "extraTurn":

@@ -14,9 +14,9 @@ export function opponentsInReach(board: Board, players: readonly Player[], playe
   return opponentsInSpace(board, players, playerId).filter((player) => !isUntouchable(player));
 }
 
-/** Untouchable ones included: aimed at them, an ability is thrown and turned away (see aimWard). */
+/** Untouchable ones included, but not whoever is inside a frog: aimed at them, an ability is thrown and turned away (see aimWard). */
 export function opponentsInSpace(board: Board, players: readonly Player[], playerId: PlayerId): Player[] {
   const here = players.find((player) => player.id === playerId)?.position;
   if (here === undefined) return [];
-  return rivalsOf(players, playerId).filter((player) => sameSpace(board, player.position, here));
+  return rivalsOf(players, playerId).filter((player) => !player.swallowed && sameSpace(board, player.position, here));
 }

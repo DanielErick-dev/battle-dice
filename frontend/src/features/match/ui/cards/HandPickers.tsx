@@ -3,7 +3,9 @@ import type { CardChoice } from "@/game/domain/cards/choice";
 import { CARD_CATALOG } from "@/game/domain/cards/catalog";
 import { HIDDEN } from "@/game/domain/core/hidden";
 import type { Clause } from "@/game/domain/characters/scribe/types";
-import type { CardInstance, Player } from "@/game/domain/types";
+import type { CardTable } from "@/game/domain/cards/blocker";
+import { BeastCardPicker } from "./BeastCardPicker";
+import type { CardInstance, Player, PlayerId } from "@/game/domain/types";
 import { CardChoicePicker } from "./CardChoicePicker";
 import { ClausePicker } from "./ClausePicker";
 import { BlessingPicker } from "./BlessingPicker";
@@ -21,10 +23,15 @@ interface HandPickersProps {
   blessing: CardInstance | null;
   /** A Scribe's card waiting on the prophecy clauses it writes. */
   clausing: PendingCard | null;
+  /** One of Morwen's waiting on the beast it stirs or the shape she takes. */
+  stirring: CardInstance | null;
+  table: CardTable;
+  playerId: PlayerId;
   play: (card: CardInstance, choice?: CardChoice) => void;
   setBurning: (pending: null) => void;
   setBlessing: (pending: null) => void;
   setClausing: (pending: null) => void;
+  setStirring: (pending: null) => void;
 }
 
 /** The full-screen pickers a card in hand may need before it's played. */
@@ -34,10 +41,14 @@ export function HandPickers({
   burning,
   blessing,
   clausing,
+  stirring,
+  table,
+  playerId,
   play,
   setBurning,
   setBlessing,
   setClausing,
+  setStirring,
 }: HandPickersProps) {
   return (
     <>
@@ -63,6 +74,19 @@ export function HandPickers({
           document.body,
         )}
 
+      {stirring &&
+        createPortal(
+          <div className="fixed inset-0 z-50">
+            <BeastCardPicker
+              card={stirring}
+              table={table}
+              playerId={playerId}
+              onPick={(choice) => play(stirring, choice)}
+              onCancel={() => setStirring(null)}
+            />
+          </div>,
+          document.body,
+        )}
       {blessing &&
         createPortal(
           <BlessingPicker

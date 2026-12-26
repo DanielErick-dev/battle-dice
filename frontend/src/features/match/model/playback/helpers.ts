@@ -9,7 +9,7 @@ import type { PlaybackStep } from "./types";
 export function abilityUsedMs(ability: AbilityId, timings: PlaybackTimings): number {
   if (ability === "grandInversion") return timings.vialThrowMs;
   if (ability === "arrowRain") return timings.arrowAimMs;
-  if (ability === "untamed") return timings.untamedCastMs;
+  if (ability === "untamed" || ability === "beastCall") return timings.untamedCastMs;
   if (ability === "hellsDrag") return timings.dragCastMs;
   if (ability === "fairyBloom") return timings.frostAimMs;
   if (ability === "fireZone") return timings.fireThrowMs;

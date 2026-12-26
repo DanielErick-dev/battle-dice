@@ -17,6 +17,7 @@ import { scribeArt } from "./scribe";
 import { bjornArt } from "./bjorn";
 import { seraphielArt } from "./seraphiel";
 import { enchantressArt } from "./enchantress";
+import { morwenArt } from "./morwen";
 import { jesterArt } from "./jester";
 
 /** Procedural artwork for each card (inline SVG, 100×70 viewBox): no image files or rights. */
@@ -38,5 +39,6 @@ export const ART: Readonly<Record<CardId, ReactNode>> = {
   ...bjornArt,
   ...enchantressArt,
   ...jesterArt,
+  ...morwenArt,
   ...seraphielArt,
 };

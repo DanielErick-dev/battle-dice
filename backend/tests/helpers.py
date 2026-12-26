@@ -146,6 +146,9 @@ def play_out(screen: Screen) -> None:
         prompt = screen.state.get("pendingDiscard")
         if prompt and prompt["playerId"] == screen.seat:
             screen.play({"type": "discardCard", "playerId": screen.seat, "cardUid": prompt["drawn"]["uid"]})
+        elif (omen := screen.state.get("pendingOmen")) and omen["playerId"] == screen.seat:
+            # The Voodoo Doll stays in her pocket: she takes the harm herself.
+            assert screen.play({"type": "answerOmen", "playerId": screen.seat})["ok"]
         elif screen.state["status"] != "finished":
             screen.read()
 

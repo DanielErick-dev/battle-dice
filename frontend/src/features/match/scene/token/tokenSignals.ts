@@ -17,6 +17,8 @@ export function tokenSignals(view: MatchView, player: Player): TokenSignals {
   return {
     isTeleporting:
       isTeleport(own) ||
+      // Spat out by a frog, back over the road in one arc.
+      own?.beast?.act === "frogSpat" ||
       // Thrown back by a Susanoo, they fly the tile back.
       (trample?.susanoo === true && trample.victim === id && trample.phase === "flying"),
     isArriving: view.walkEnd?.playerId === id && view.walkEnd.tile === player.position,
@@ -53,8 +55,20 @@ export function tokenSignals(view: MatchView, player: Player): TokenSignals {
     meditating: player.tenzai.converged > 0,
     // The limp read as a stutter (and threw the camera off): they run back normally now.
     limping: false,
+    hauled: isHauled(view, id),
     hit: hitOf(view, id, own),
   };
+}
+
+/** In the wolf's jaws, on the frog's tongue or at the end of the spider's thread. */
+function isHauled(view: MatchView, id: string): boolean {
+  const { beast } = view.fx;
+  if (!beast) return false;
+  if (beast.act === "tongue") return beast.playerId === id;
+  if (beast.act !== "attack" && beast.act !== "pull" && beast.act !== "arrive") return false;
+  const holder = view.beasts.find((candidate) => candidate.id === beast.beastId);
+  if (holder?.kind === "wolf") return beast.act === "attack" && beast.playerId === id;
+  return holder?.kind === "spider" && holder.targets.includes(id) && view.effect?.kind === "beast";
 }
 
 /** The hardest hit landing on (or dealt by) anyone this moment: the scene stops for it (see SceneClock). */

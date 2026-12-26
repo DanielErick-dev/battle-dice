@@ -62,7 +62,7 @@ export function FigureAttachments({
   return (
     <>
       {character.energyBlades && <EnergyBlades figure={figure} color={character.color} active={inIntro} />}
-      {character.levitates && <WitchStaff figure={figure} color={character.color} active={hovering} />}
+      {character.holdsStaff && <WitchStaff figure={figure} color={character.color} active={inIntro} />}
       {character.meditates && (
         <WhileHovering hovering={hovering}>
           <ConvergenceEyes figure={figure} />

@@ -6,6 +6,7 @@ import { cardTable, cardsLeftThisTurn, type MatchView, type ViewerControls } fro
 import { CardHand } from "../cards/CardHand";
 import { AbilityMeter } from "../hud/AbilityMeter";
 import { BlessingBadges } from "../hud/BlessingBadges";
+import { WolfFeeding } from "../hud/WolfFeeding";
 import { VoidHold } from "../hud/VoidHold";
 import { StolenFaces } from "../hud/StolenFaces";
 import { InkWell } from "../hud/InkWell";
@@ -67,7 +68,14 @@ export function HandColumn({
                   inUse={controls.ownsTurn && view.abilityInUse !== null && view.abilityInUse === player.ability}
                   onActivate={onActivateAbility}
                   canActivate={controls.canActivateAbility}
-                  reach={{ board, players: view.players }}
+                  reach={{ board, players: view.players, beasts: view.beasts }}
+                />
+                <WolfFeeding
+                  player={player}
+                  players={view.players}
+                  beasts={view.beasts}
+                  canAct={controls.canRoll}
+                  onFeed={store.feedBeast}
                 />
                 <VoidHold player={player} canAct={controls.canRoll} onRelease={onReleaseVoidItem} />
                 <StolenFaces player={player} canAct={controls.canRoll} onUse={onUseStolen} />

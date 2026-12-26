@@ -9,11 +9,11 @@ const HELLFIRE = "#ff2a10";
 /** Pooled: mounted for the whole match and replayed on each new cast, so no use allocates or compiles anything. */
 export function AbilityFlash({ token }: { token: TokenFx }) {
   const { abilityCast, character } = token;
-  // Levitation, the vial, the wand, the bow's volley, a still cast and an aura of their own each are the show instead.
+  // The vial, the wand, the bow's volley, a still cast and an aura of their own each are the show instead.
   if (character?.handProp || character?.castsStill || character?.castAura || character?.wand || character?.bow)
     return null;
   const color = token.charred ? HELLFIRE : token.color;
-  const trigger = token.player.levitating > 0 ? null : abilityCast;
+  const trigger = abilityCast;
   const impact = character?.castImpactSeconds ?? null;
   return impact === null ? (
     <AbilityBurst trigger={trigger} color={color} />

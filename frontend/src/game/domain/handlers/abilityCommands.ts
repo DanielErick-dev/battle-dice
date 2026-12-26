@@ -15,11 +15,22 @@ import type { AbilityId } from "../abilities/ability";
 import type { PlayerId } from "../core/state";
 import { raidGraveyard } from "../characters/alchemist/condenser";
 import { placeVoid } from "../characters/zarek/place";
+import { answerOmen } from "../characters/morwen/morwen";
+import { feedWolf } from "../characters/morwen/wolf";
+import { rollWith } from "./turnCommands";
 import { assertCanAct, currentPlayer, KEEPS_TURN, pendingAnswer, settle } from "./shared";
 import type { CommandHandlers } from "./types";
 
 export const abilityCommands: CommandHandlers<
-  "activateAbility" | "useStolenAbility" | "floodTile" | "raidGraveyard" | "answerWard" | "chooseGrace" | "placeVoid"
+  | "activateAbility"
+  | "useStolenAbility"
+  | "floodTile"
+  | "raidGraveyard"
+  | "answerWard"
+  | "answerOmen"
+  | "feedBeast"
+  | "chooseGrace"
+  | "placeVoid"
 > = {
   // A free action on his own turn: a harm reshapes the board itself.
   placeVoid: (state, { playerId, ...placement }, deps) => {
@@ -36,7 +47,11 @@ export const abilityCommands: CommandHandlers<
     assertCanAct(state, playerId);
     const draft = startDraft(state, deps.random);
     const player = playerIn(draft, playerId);
-    const blocker = abilityBlocker(player, { board: draft.state.board, players: draft.players });
+    const blocker = abilityBlocker(player, {
+      board: draft.state.board,
+      players: draft.players,
+      beasts: draft.beasts,
+    });
     if (blocker || !player.ability) throw new GameRuleError(blocker ?? "NO_ABILITY");
 
     updatePlayer(draft, playerId, () => ({ abilityCharge: 0 }));
@@ -91,6 +106,27 @@ export const abilityCommands: CommandHandlers<
     const draft = startDraft({ ...state, pendingRaid: null }, deps.random);
     raidGraveyard(draft, pending, cardUids);
     return settle(draft, currentPlayer(state).id, { endsTurn: pending.endsTurn, extraTurn: pending.extraTurn });
+  },
+
+  // Resumes whatever Morwen's magic had stopped.
+  answerOmen: (state, { playerId, ...answer }, deps) => {
+    const pending = pendingAnswer(state, state.pendingOmen, "NO_OMEN_PENDING", (omen) => omen.playerId === playerId);
+    const resumed = { ...state, pendingOmen: null };
+    if (pending.kind === "dice") {
+      const face = pending.dice.find((die) => die === answer.value);
+      if (face === undefined) throw new GameRuleError("INVALID_VALUE");
+      return rollWith(resumed, playerId, deps, face);
+    }
+    const draft = startDraft(resumed, deps.random);
+    answerOmen(draft, pending, answer);
+    return settle(draft, playerId, { endsTurn: pending.endsTurn, extraTurn: pending.extraTurn || draft.extraTurn });
+  },
+
+  feedBeast: (state, { playerId, beastId }, deps) => {
+    assertCanAct(state, playerId);
+    const draft = startDraft(state, deps.random);
+    feedWolf(draft, playerId, beastId);
+    return settle(draft, playerId, KEEPS_TURN);
   },
 
   // Resumes a landing paused on the ward prompt.

@@ -15,21 +15,29 @@ import { weedOut } from "../characters/vinicius/weeding";
 import { invertedLanding } from "../characters/alchemist/inversion";
 import { soak } from "../characters/auric/tide";
 import { charmOnLanding } from "../characters/enchantress/charm";
+import { morwenLanding } from "../characters/morwen/doll";
 import { fallThroughGate } from "../characters/seraphiel/cards";
 import type { Threat, TileId } from "./types";
 import type { PlayerId } from "../core/state";
 
 /** Destinations never chain into another effect; a ward prompt pauses resolving until resolveWard. */
-export function resolveLanding(draft: Draft, playerId: PlayerId, landed: TileId): void {
-  resolveTile(draft, playerId, landed);
+export function resolveLanding(
+  draft: Draft,
+  playerId: PlayerId,
+  landed: TileId,
+  { dollAsked = false }: { dollAsked?: boolean } = {},
+): void {
+  resolveTile(draft, playerId, landed, dollAsked);
+  if (draft.omen) return;
   // Where the move really ends, after whatever the tile did: a trap thrown back from beside her doesn't charm.
   charmOnLanding(draft, playerId);
 }
 
-function resolveTile(draft: Draft, playerId: PlayerId, landed: TileId): void {
+function resolveTile(draft: Draft, playerId: PlayerId, landed: TileId, dollAsked: boolean): void {
   const { board } = draft.state;
   const { effect, rift } = getTile(board, landed);
   moveTo(draft, playerId, landed);
+  if (morwenLanding(draft, playerId, landed, dollAsked)) return;
   soak(draft, playerId, landed);
   // The Fallen Angel's gate opens under whoever else stops on it.
   if (fallThroughGate(draft, playerId, landed)) return;
@@ -38,13 +46,6 @@ function resolveTile(draft: Draft, playerId: PlayerId, landed: TileId): void {
   if (repelledBySusanoo(draft, playerId, landed)) return;
   // She herself sweeps anyone off the tile she stops on, then the tile acts on her as usual.
   sweptBySusanoo(draft, playerId, landed);
-  // Floating: nothing on the tile touches them. A hidden trap stays where it is, unrevealed.
-  if (playerIn(draft, playerId).levitating > 0) {
-    if (effect.kind !== "none" && !draft.destroyedTraps.includes(landed)) {
-      draft.events.push({ type: "levitatedOver", playerId, tile: landed });
-    }
-    return;
-  }
   fallIfInHell(draft, playerId);
 
   // Under black fire the tile is gone for now: only the fire is there.

@@ -70,6 +70,8 @@ function coverNotes(view: MatchView, board: Board, tile: TileId, viewerId: Playe
   if (isFrozen(view.winter, board.startTile, tile)) notes.push("Congelada");
   if (view.enchantedTiles.some((snow) => snow.tile === tile)) notes.push("Neve da fada");
   if (view.voidScars.some((scar) => scar.tile === tile)) notes.push("Marca do Vazio");
+  const frog = view.beasts.find((beast) => beast.kind === "frog" && beast.tile === tile);
+  if (frog) notes.push(`Sapo de ${nameOf(frog.owner)}`);
   if (view.destroyedTraps.includes(tile)) notes.push("Armadilha destruída");
   if (view.pinnedTraps.includes(tile)) notes.push("Armadilha presa por flechas");
   return notes;

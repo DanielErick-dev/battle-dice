@@ -1,0 +1,199 @@
+import { isRival, rivalsOf } from "../../core/teams";
+import { getTile } from "../../board/board";
+import { isBlessed } from "../../board/blessings";
+import { applyCurse, moveHiddenTrap, threatAt } from "../../board/harm";
+import { HIDDEN_TRAP_PUSH } from "../../board/hiddenTraps";
+import { pushPath } from "../../board/paths";
+import { sameSpace } from "../../board/reach";
+import { GameRuleError } from "../../core/errors";
+import { aimWard, isUntouchable } from "../../core/playerStatus";
+import { moveTo, playerIn, updatePlayer, type Draft } from "../../core/draft";
+import { isPositiveTile, corruptGift, tableOf } from "../alchemist/inversion";
+import { isAkane, setAblaze } from "../akane/fire";
+import { isAuric } from "../auric/tide";
+import { freezeWhereTheyStand, snowOwner } from "../fairy/snow";
+import { scorch } from "../kage/flames";
+import { breakSeal } from "../scribe/seals";
+import { aimedAtClone, isOutOfSight } from "../warden/shadow";
+import { stepsBack } from "../zarek/void";
+import type { Board, TileId, TrapCurse } from "../../board/types";
+import type { Player, PlayerId } from "../../core/state";
+import { askOmen, isMorwen, isOwnTurn, patchMorwen } from "./beasts";
+import type { DollHarm } from "./types";
+
+/** Uses of her ability before the doll is back. */
+export const DOLL_RETURNS = 2;
+
+/** What waits on `tile` for her: the harm, and whose it is (null for the board's own). */
+interface Ground {
+  harm: DollHarm;
+  owner: PlayerId | null;
+}
+
+/** Hell and the way into it are never the doll's business, nor anything that couldn't touch her anyway. */
+function badGround(draft: Draft, playerId: PlayerId, tile: TileId): Ground | null {
+  const { board } = draft.state;
+  const { track, effect, rift } = getTile(board, tile);
+  if (track?.realm === "infernal") return null;
+  const hostile = (harm: DollHarm, owner: PlayerId): Ground | null =>
+    isRival(draft.players, playerId, owner) ? { harm, owner } : null;
+  // In the order the tile itself would act (see resolveLanding): what covers it hides the rest.
+  const black = draft.blackFlames.find((flame) => flame.tile === tile);
+  if (black) return hostile("blackFire", black.owner);
+  const scarlet = draft.scarletFlames.find((flame) => flame.tile === tile);
+  if (scarlet) return hostile("scarletFire", scarlet.owner);
+  const fairy = snowOwner(draft, tile);
+  if (fairy) return hostile("snow", fairy);
+  const seal = draft.seals.find((candidate) => candidate.tile === tile);
+  if (seal && isRival(draft.players, playerId, seal.owner)) return { harm: "seal", owner: seal.owner };
+  const scar = draft.voidScars.find((candidate) => candidate.tile === tile);
+  if (scar) return hostile("scar", scar.owner);
+  const { inversion } = draft;
+  if (
+    inversion &&
+    isRival(draft.players, playerId, inversion.owner) &&
+    effect.kind !== "portal" &&
+    isPositiveTile(tableOf(draft), tile)
+  )
+    return { harm: "inverted", owner: inversion.owner };
+  const threat = threatAt(draft, tile);
+  if (rift && !isRival(draft.players, playerId, rift.owner)) return null;
+  if (threat && threat !== "skipTurn")
+    return isBlessed(board, playerIn(draft, playerId), "halo") ? null : { harm: threat, owner: null };
+  if (effect.kind === "skipTurn" && !draft.destroyedTraps.includes(tile)) return { harm: "skipTurn", owner: null };
+  const auric = draft.floodedTiles.includes(tile) && rivalsOf(draft.players, playerId).find(isAuric);
+  return auric && playerIn(draft, playerId).soakedBy === null ? { harm: "water", owner: auric.id } : null;
+}
+
+/** Whoever can be pinned: a rival in the same place, in sight and not inside a frog. */
+export function dollTargets(board: Board, players: readonly Player[], playerId: PlayerId): Player[] {
+  const her = players.find((player) => player.id === playerId);
+  if (!her) return [];
+  return rivalsOf(players, playerId).filter(
+    (player) => sameSpace(board, player.position, her.position) && !player.swallowed && !isOutOfSight(player),
+  );
+}
+
+/** Before anything on the tile acts on her: true when it is dealt with here. */
+export function morwenLanding(draft: Draft, playerId: PlayerId, tile: TileId, asked: boolean): boolean {
+  const her = playerIn(draft, playerId);
+  if (her.morwen.moon > 0) return shrugOff(draft, playerId, tile);
+  if (asked || !isMorwen(her) || her.morwen.doll > 0 || isUntouchable(her) || !isOwnTurn(draft, playerId)) return false;
+  const ground = badGround(draft, playerId, tile);
+  if (!ground || dollTargets(draft.state.board, draft.players, playerId).length === 0) return false;
+  askOmen(draft, { kind: "doll", playerId, tile, harm: ground.harm });
+  return true;
+}
+
+/** Under the Crimson Moon neither a bad tile nor hell's gate touches her; the good ones still give. */
+function shrugOff(draft: Draft, playerId: PlayerId, tile: TileId): boolean {
+  const { effect } = getTile(draft.state.board, tile);
+  const ground = badGround(draft, playerId, tile);
+  if (!ground && !(effect.kind === "portal" && effect.realm === "infernal")) return false;
+  const hidden = ground?.harm === "hiddenTrap";
+  if (hidden) moveHiddenTrap(draft, tile);
+  draft.events.push({ type: "trapBlocked", playerId, tile, ward: "moon", hidden });
+  return true;
+}
+
+/** The doll is spent either way; false when `targetId` was protected and the harm is still hers. */
+export function pinDoll(draft: Draft, playerId: PlayerId, tile: TileId, targetId: PlayerId): boolean {
+  const ground = badGround(draft, playerId, tile);
+  const target = dollTargets(draft.state.board, draft.players, playerId).find(({ id }) => id === targetId);
+  if (!ground || !target) throw new GameRuleError("INVALID_TARGET");
+  patchMorwen(draft, playerId, { doll: DOLL_RETURNS });
+  // The decoy takes the pins and bursts: the harm goes with it.
+  if (aimedAtClone(draft, playerId, targetId)) return true;
+  if (isSpared(draft, target, ground)) {
+    draft.events.push({ type: "dollFailed", playerId, targetId, tile, harm: ground.harm });
+    return false;
+  }
+  draft.events.push({ type: "dollStruck", playerId, targetId, tile, harm: ground.harm });
+  suffer(draft, playerId, targetId, tile, ground);
+  return true;
+}
+
+const SHIELD_STOPS: readonly DollHarm[] = ["trap", "hiddenTrap", "snow"];
+const HALO_STOPS: readonly DollHarm[] = ["trap", "hiddenTrap", "curse"];
+
+/** Wards, the Arcane Shield (spent) and one's own element keep the pins out. */
+function isSpared(draft: Draft, target: Player, { harm, owner }: Ground): boolean {
+  if (aimWard(target)) return true;
+  if (owner !== null && !isRival(draft.players, target.id, owner)) return true;
+  if (harm === "scarletFire" && isAkane(target)) return true;
+  if (harm === "blackFire" && target.ability === "ocularAwakening") return true;
+  if (HALO_STOPS.includes(harm) && isBlessed(draft.state.board, target, "halo")) return true;
+  if (!SHIELD_STOPS.includes(harm) || !target.shielded) return false;
+  updatePlayer(draft, target.id, () => ({ shielded: false }));
+  return true;
+}
+
+/** The harm of `tile`, measured from where the target stands. */
+function suffer(draft: Draft, by: PlayerId, targetId: PlayerId, tile: TileId, { harm, owner }: Ground): void {
+  const { board } = draft.state;
+  const { effect, rift } = getTile(board, tile);
+  const times = rift?.doubled ? 2 : 1;
+  switch (harm) {
+    case "trap":
+      if (effect.kind !== "trap") return;
+      throwBack(draft, by, targetId, stepsBack(board, tile, effect.to));
+      if (effect.curse) curse(draft, targetId, effect.curse, times);
+      return;
+    case "hiddenTrap":
+      moveHiddenTrap(draft, tile);
+      throwBack(draft, by, targetId, HIDDEN_TRAP_PUSH);
+      return;
+    case "curse":
+      if (effect.kind === "curse") curse(draft, targetId, effect.curse, times);
+      return;
+    case "skipTurn":
+      holdBack(draft, by, targetId, times);
+      return;
+    case "scar": {
+      const scar = draft.voidScars.find((candidate) => candidate.tile === tile);
+      if (!scar) return;
+      const scarred = scar.doubled ? 2 : 1;
+      if (scar.harm.kind === "skipTurn") holdBack(draft, by, targetId, scarred);
+      if (scar.harm.kind === "trap") throwBack(draft, by, targetId, scar.harm.back * scarred);
+      if (scar.harm.kind !== "skipTurn" && scar.harm.curse) curse(draft, targetId, scar.harm.curse, scarred);
+      return;
+    }
+    case "seal":
+      breakSeal(draft, targetId, tile);
+      return;
+    case "snow":
+      if (owner !== null) freezeWhereTheyStand(draft, targetId, owner, tile);
+      return;
+    case "blackFire":
+      scorch(draft, targetId, tile);
+      return;
+    case "scarletFire":
+      if (owner !== null) setAblaze(draft, targetId, owner);
+      return;
+    case "water":
+      if (owner === null) return;
+      updatePlayer(draft, targetId, () => ({ soakedBy: owner }));
+      draft.events.push({ type: "playerSoaked", playerId: targetId, owner, tile: playerIn(draft, targetId).position });
+      return;
+    case "inverted":
+      if (owner !== null) corruptGift(draft, targetId, tile, owner);
+      return;
+  }
+}
+
+function throwBack(draft: Draft, by: PlayerId, targetId: PlayerId, tiles: number): void {
+  const { position, realmEntry } = playerIn(draft, targetId);
+  const path = pushPath(draft.state.board, position, tiles, realmEntry);
+  draft.events.push({ type: "playerPushed", playerId: targetId, by, path });
+  moveTo(draft, targetId, path.at(-1) ?? position);
+}
+
+function curse(draft: Draft, targetId: PlayerId, kind: TrapCurse, times: number): void {
+  for (let count = 0; count < times; count++) applyCurse(draft, targetId, kind);
+}
+
+function holdBack(draft: Draft, by: PlayerId, targetId: PlayerId, turns: number): void {
+  const tile = playerIn(draft, targetId).position;
+  draft.events.push({ type: "skipTurnGained", playerId: targetId, tile, by, ...(turns > 1 && { turns }) });
+  updatePlayer(draft, targetId, (player) => ({ skipTurns: player.skipTurns + turns }));
+}

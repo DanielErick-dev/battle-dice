@@ -1,5 +1,6 @@
 import type { HellWound } from "@/game/domain/cards/hellDebt";
 import type { RouletteColour } from "@/game/domain/characters/jester/types";
+import type { BeastKind, DollHarm, MorwenEvent, Wolf } from "@/game/domain/characters/morwen/types";
 import type { InvertedOutcome } from "@/game/domain/characters/alchemist/types";
 import type { AbilityId } from "@/game/domain/abilities/ability";
 import type { AimWard } from "@/game/domain/core/playerStatus";
@@ -42,7 +43,6 @@ export type TileEffectKind =
   | "teleport"
   | "abilityReady"
   | "abilityUsed"
-  | "levitated"
   | "gamble"
   /** The bet's energy changing hands. */
   | "gambleEnergy"
@@ -221,7 +221,9 @@ export type TileEffectKind =
   | "battleCried"
   /** Hell's Debt: `count` wounds marked, then `debt` as each is paid. */
   | "soulMarked"
-  | "soulPaid";
+  | "soulPaid"
+  /** Morwen's beasts, doll and shapes: `beast` tells what happened. */
+  | "beast";
 
 /** A tile effect or turn notice; without travel, `from` and `to` are the same tile. */
 export interface TileEffectView {
@@ -261,6 +263,20 @@ export interface TileEffectView {
   };
   ward?: { kind: TrapWard; hidden: boolean };
   ability?: { id: AbilityId };
+  /** Morwen's magic: the event told, and what its line needs. */
+  beast?: {
+    act: MorwenEvent["type"];
+    beast?: BeastKind;
+    form?: Wolf["form"];
+    cub?: boolean;
+    harm?: DollHarm;
+    name?: string;
+    otherName?: string;
+    count?: number;
+    /** The wolf's round on this prey. */
+    round?: number;
+    tile?: TileId;
+  };
   /** Tiles Cleansing Tide washed, tiles a trample knocked back, or Time Warp's rounds. */
   count?: number;
   crown?: Crown;

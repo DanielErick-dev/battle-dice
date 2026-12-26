@@ -12,7 +12,7 @@ export const ABILITIES: readonly AbilityId[] = [
   "silentVerdict",
   "timeWarp",
   "empPulse",
-  "levitation",
+  "beastCall",
   "grandInversion",
   "dormantFury",
   "arrowRain",

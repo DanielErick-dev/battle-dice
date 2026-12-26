@@ -18,6 +18,13 @@ import { SCROLL_BREAK_ENERGY } from "../characters/scribe/contract";
 import { FLAME_TILES, flammableTiles } from "../characters/kage/flames";
 import { frozenTiles } from "../characters/fairy/winter";
 import { wallableTiles } from "../characters/tenzai/elements";
+import { wolfFood, wolvesAfter } from "../characters/morwen/wolf";
+import { freeLilies, FROG_FOOD, frogRoom } from "../characters/morwen/frog";
+import { webPairs } from "../characters/morwen/spider";
+import { dollTargets } from "../characters/morwen/doll";
+import { shapes, whistleOptions } from "../characters/morwen/cards";
+import { huntable, refusesFood } from "../characters/morwen/beasts";
+import type { BeastKind, PendingOmen } from "../characters/morwen/types";
 import type { Board, TileId } from "../board/types";
 import { RESURRECTION_CARDS } from "../characters/necromancer/resurrection";
 import { HAND_LIMIT, looseCards } from "../cards/hand";
@@ -41,13 +48,21 @@ export function botMove(state: GameState, playerId: PlayerId): GameCommand | nul
   if (state.status === "finished") return null;
   const prompt = answerPrompt(state, playerId);
   if (prompt !== undefined) return prompt;
-  if (state.pendingDiscard || state.pendingWard || state.pendingGrace || state.pendingRaid || state.pendingBluff) {
+  if (
+    state.pendingDiscard ||
+    state.pendingWard ||
+    state.pendingGrace ||
+    state.pendingRaid ||
+    state.pendingBluff ||
+    state.pendingOmen
+  ) {
     return null;
   }
   const me = state.players[state.currentPlayerIndex];
   if (!me || me.id !== playerId) return null;
   return (
     purge(state, me) ??
+    feedWolves(state, me) ??
     breakScroll(state, me) ??
     echo(state, me) ??
     prophesy(state, me) ??
@@ -61,7 +76,7 @@ export function botMove(state: GameState, playerId: PlayerId): GameCommand | nul
 
 /** The bot's answer to a prompt waiting on it; undefined when none is (null: one waits on someone else). */
 function answerPrompt(state: GameState, playerId: PlayerId): GameCommand | null | undefined {
-  const { pendingDiscard, pendingWard, pendingGrace, pendingRaid, pendingBluff } = state;
+  const { pendingDiscard, pendingWard, pendingGrace, pendingRaid, pendingBluff, pendingOmen } = state;
   if (pendingDiscard?.playerId === playerId) {
     const me = playerOf(state, playerId);
     // A Sealed Scroll can't be thrown away.
@@ -76,6 +91,7 @@ function answerPrompt(state: GameState, playerId: PlayerId): GameCommand | null 
     );
     return cheapest ? { type: "payBluff", playerId, cardUid: cheapest.uid } : null;
   }
+  if (pendingOmen?.playerId === playerId) return answerOmen(state, pendingOmen);
   if (pendingWard?.playerId === playerId) return { type: "answerWard", playerId, use: true };
   if (pendingGrace?.playerId === playerId) {
     return pendingGrace.offer === "blessing"
@@ -92,6 +108,52 @@ function answerPrompt(state: GameState, playerId: PlayerId): GameCommand | null 
     return { type: "raidGraveyard", playerId, cardUids: best.map((card) => card.uid) };
   }
   return undefined;
+}
+
+/** The doll goes to the leader, the frog is paid, the older one leaves and the higher die counts. */
+function answerOmen(state: GameState, omen: PendingOmen): GameCommand {
+  const answer = { type: "answerOmen", playerId: omen.playerId } as const;
+  switch (omen.kind) {
+    case "doll": {
+      const targets = dollTargets(state.board, state.players, omen.playerId);
+      const open = targets.filter((player) => !aimWard(player) && !player.shielded);
+      return { ...answer, targetId: furthest(state.board, open.length > 0 ? open : targets)?.id };
+    }
+    case "toll":
+      return { ...answer, pay: playerOf(state, omen.playerId).energy >= FROG_FOOD };
+    case "farewell":
+      return { ...answer, beastId: omen.beastIds[0] };
+    case "dice":
+      return { ...answer, value: Math.max(...omen.dice) };
+  }
+}
+
+/** Hunted, it buys the bite off while it still has the energy for a card after. */
+function feedWolves(state: GameState, me: Player): GameCommand | null {
+  for (const wolf of wolvesAfter(state.beasts, me.id)) {
+    if (wolf.fed || refusesFood(state.players, wolf) || me.energy < wolfFood(wolf) + 1) continue;
+    const command: GameCommand = { type: "feedBeast", playerId: me.id, beastId: wolf.id };
+    if (accepted(state, command)) return command;
+  }
+  return null;
+}
+
+/** Morwen's calls, best first: a wolf while there is none, frogs ahead of the pack, then the web. */
+function beastCalls({ board, players, beasts }: GameState, me: Player): Choice[] {
+  const prey = huntable(board, players, me.id);
+  const mine = (kind: BeastKind) => beasts.filter((beast) => beast.owner === me.id && beast.kind === kind).length;
+  const last = prey.at(-1);
+  const lilies = freeLilies(board, beasts);
+  const ahead = lilies.filter((tile) => last && tile > progress(board, last));
+  const frogTiles = [...ahead, ...lilies.filter((tile) => !ahead.includes(tile))].slice(0, frogRoom(beasts, me.id));
+  const pair = webPairs(board, players, me.id)[0]?.map(({ id }) => id);
+  const calls: Record<BeastKind, Choice> = {
+    wolf: { beast: "wolf" },
+    frog: { beast: "frog", frogTiles },
+    spider: { beast: "spider", targetIds: pair ?? prey.slice(0, 1).map(({ id }) => id) },
+  };
+  const order: BeastKind[] = ["wolf", "frog", "spider"];
+  return order.sort((a, b) => mine(a) - mine(b)).map((kind) => calls[kind]);
 }
 
 /** Seraphiel's Echo doubles the first of his blessings, else his first heaven card. */
@@ -143,6 +205,10 @@ function playCard(state: GameState, me: Player): GameCommand | null {
     const sacrifices = CARD_CATALOG[card.cardId].sacrifices ?? 0;
     const { targetsAlly, targetsOpponent, clauses = 0 } = CARD_CATALOG[card.cardId];
     const targets = targetsAlly ? [ally] : targetsOpponent ? rivals : [null];
+    const [stirred] = card.cardId === "whistle" ? whistleOptions(state, me.id) : [];
+    // A bound rival tows the spider for free; otherwise the shape that gets furthest.
+    const able = card.cardId === "metamorphosis" ? shapes(state, me.id) : [];
+    const form = (["spider", "frog", "wolf"] as const).find((shape) => able.includes(shape));
     // Most cards ask for no element: one pass is enough.
     const elements = card.cardId === "elementalExchange" ? ELEMENTS : ELEMENTS.slice(0, 1);
     const command = (target: Player | null, element: Element): GameCommand => ({
@@ -150,6 +216,8 @@ function playCard(state: GameState, me: Player): GameCommand | null {
       playerId: me.id,
       cardUid: card.uid,
       ...(target && { targetId: target.id }),
+      ...(stirred && { beastId: stirred.beast.id, targetId: stirred.targets[0]?.id }),
+      ...(form && { form }),
       value: 6,
       element,
       colour: betterColour(state, me),
@@ -236,6 +304,8 @@ function choices(state: GameState, me: Player): Choice[] {
 /** The plainest choice often passes but wastes the kit: Resurrection needs cards, the Archer a volley at people. */
 function preferredChoices(state: GameState, me: Player): Choice[] {
   switch (me.ability) {
+    case "beastCall":
+      return beastCalls(state, me);
     case "crimsonBall":
       return [{ dance: botDance(state, me, BALL_REACH, charmedBy(state.players, me.id)) }];
     case "resurrection": {

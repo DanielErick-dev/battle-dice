@@ -20,6 +20,8 @@ const ABYSSAL_DOMINION_CYCLE = 4;
 /** The Great Inversion turned out too strong at 5 (playtest 2026-12-20). */
 const INVERSION_CYCLE = 8;
 
+const BEAST_CALL_CYCLE = 6;
+
 /** Own turns to charge each ability; a new ability doesn't compile until it has one. */
 const ABILITY_CYCLES: Readonly<Record<AbilityId, number>> = {
   doubleCast: ABILITY_CYCLE,
@@ -29,7 +31,7 @@ const ABILITY_CYCLES: Readonly<Record<AbilityId, number>> = {
   seraphielBlessing: ABILITY_CYCLE,
   grandInversion: INVERSION_CYCLE,
   cardGamble: ABILITY_CYCLE,
-  levitation: LONG_ABILITY_CYCLE,
+  beastCall: BEAST_CALL_CYCLE,
   dormantFury: LONG_ABILITY_CYCLE,
   arrowRain: LONG_ABILITY_CYCLE,
   resurrection: LONG_ABILITY_CYCLE,

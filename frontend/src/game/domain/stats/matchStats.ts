@@ -60,6 +60,8 @@ export function tallyStats(stats: MatchStats, events: readonly GameEvent[]): Mat
         add(event.playerId, (s) => ({ trapsHit: s.trapsHit + 1 }));
         break;
       case "playerPushed":
+      case "wolfBit":
+      case "frogSpat":
         add(event.playerId, (s) => ({ tilesPushedBack: s.tilesPushedBack + event.path.length }));
         break;
       case "cardPlayed":

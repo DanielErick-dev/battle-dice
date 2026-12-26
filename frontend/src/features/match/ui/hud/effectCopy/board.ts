@@ -32,6 +32,7 @@ function blockedSubtitle({ ward }: TileEffectView): string {
   if (ward?.kind === "halo") return "A Auréola Sagrada te guardou";
   if (ward?.kind === "untamed") return "Indomável: nada o detém";
   if (ward?.kind === "susanoo") return "O Susanoo a protege";
+  if (ward?.kind === "moon") return "A Lua Carmesim a protege";
   if (ward?.kind === "fallen") return "O inferno não fere o Anjo Caído";
   return `O Escudo Arcano segurou ${what}`;
 }

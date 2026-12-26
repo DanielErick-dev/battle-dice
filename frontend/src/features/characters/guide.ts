@@ -32,12 +32,15 @@ export const CHARACTER_GUIDES: Readonly<Record<CharacterId, CharacterGuide>> = {
     ],
   },
   witch: {
-    role: "Evasão · segurança",
-    style: "Flutua por cima do tabuleiro: armadilhas, maldições e neve não a tocam enquanto levita.",
+    role: "Controle · invocação",
+    style:
+      "Solta feras no tabuleiro: o lobo morde quem lidera, a aranha amarra dois rivais e os sapos engolem quem passa. O Boneco de Vodu joga o azar dela em outro.",
     tips: [
-      "Ative a Levitação antes de trechos cheios de armadilhas.",
-      "A proteção só vale enquanto ela flutua: depois, neve, gelo, fogo e água a atingem como a qualquer um.",
-      "Cuidado: flutuando você também ignora bênçãos e portais bons.",
+      "O lobo sempre caça o líder: chame quando alguém disparar na frente.",
+      "Coloque os sapos logo à frente do grupo, onde todos ainda vão passar.",
+      "Amarre o líder com quem está atrás: a cada vez que um anda, o outro é puxado.",
+      "Guarde o Boneco de Vodu para uma armadilha das grandes: ele só volta depois de 2 chamados.",
+      "A Lua Carmesim faz as feras recusarem comida: jogue com o lobo e os sapos no mapa.",
     ],
   },
   alchemist: {

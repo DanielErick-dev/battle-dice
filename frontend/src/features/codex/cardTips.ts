@@ -95,6 +95,20 @@ export const CARD_TIPS: Readonly<Record<CardId, readonly string[]>> = {
   abyssRift: ["Não gasta a carga do Arrasto: dá para mandar dois rivais no mesmo ciclo."],
   ashAura: ["Entre no meio do grupo antes de jogar: ela alcança 8 casas."],
   apocalypseFall: ["Jogue quando os rivais estiverem quase vencendo: todos descem de uma vez."],
+  whistle: [
+    "O lobo morde de novo sem gastar uma das 4 rodadas dele.",
+    "O sapo alcança quem ainda não passou: ótimo contra quem parou logo antes dele.",
+  ],
+  preyScent: ["Jogue contra um líder com pouca energia: o segundo lobo cobra 6 para se acalmar."],
+  metamorphosis: [
+    "O lobo serve para alcançar quem está na frente; o sapo, para pular um trecho de armadilhas.",
+    "Grudada como aranha, você anda no turno dos outros também.",
+  ],
+  brood: ["Rende mais com as três espécies no mapa: um filhote para cada uma."],
+  crimsonMoon: [
+    "Use antes de um trecho cheio de armadilhas ou perto do portal do inferno.",
+    "Com o lobo no líder, são rodadas de mordida que ele não consegue comprar.",
+  ],
   enchantedKiss: [
     "Alcança qualquer distância: encante o líder e prepare o Baile.",
     "Quem está encantado também deixa de conseguir atacar você.",

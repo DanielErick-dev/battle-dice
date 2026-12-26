@@ -6,6 +6,7 @@ import type { Element } from "../characters/tenzai/types";
 import type { Clause } from "../characters/scribe/types";
 import type { DanceStep } from "../characters/enchantress/types";
 import type { RouletteColour } from "../characters/jester/types";
+import type { BeastKind, OmenAnswer } from "../characters/morwen/types";
 
 export type GameCommand =
   | { type: "rollDice"; playerId: PlayerId }
@@ -32,6 +33,10 @@ export type GameCommand =
       dance?: readonly DanceStep[];
       /** The Jester's Roulette. */
       colour?: RouletteColour;
+      /** Morwen's Whistle: which of her beasts acts (a frog also needs `targetId`). */
+      beastId?: string;
+      /** Morwen's Metamorphosis. */
+      form?: BeastKind;
     }
   | { type: "discardCard"; playerId: PlayerId; cardUid: string }
   /** SACRIFICE_ENERGY for a card off the top of the deck, any time in the player's turn. */
@@ -59,6 +64,10 @@ export type GameCommand =
   /** Handing over a card after playing one the Jester had bluffed. */
   | { type: "payBluff"; playerId: PlayerId; cardUid: string }
   | { type: "answerWard"; playerId: PlayerId; use: boolean }
+  /** What Morwen's magic asked (see Omen). */
+  | ({ type: "answerOmen"; playerId: PlayerId } & OmenAnswer)
+  /** Whoever a Morwen's wolf is after, on their own turn: it does nothing this round. */
+  | { type: "feedBeast"; playerId: PlayerId; beastId: string }
   /** A `blessing` on a blessing tile, a divine `cardId` on a relic. */
   | {
       type: "chooseGrace";
@@ -88,4 +97,8 @@ export interface AbilityChoice {
   wallTile?: TileId;
   /** The Crimson Ball: each charmed opponent's steps (the ones left out stay put). */
   dance?: readonly DanceStep[];
+  /** Morwen's call; a spider also needs `targetIds`, frogs `frogTiles`. */
+  beast?: BeastKind;
+  targetIds?: readonly PlayerId[];
+  frogTiles?: readonly TileId[];
 }

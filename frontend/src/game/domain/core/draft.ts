@@ -9,6 +9,7 @@ import type { Elementals } from "../characters/tenzai/types";
 import type { Inversion } from "../characters/alchemist/types";
 import type { IceCrystal } from "../characters/bjorn/types";
 import type { HellGate } from "../characters/seraphiel/types";
+import type { Beast, Omen } from "../characters/morwen/types";
 import type { GameEvent } from "./events";
 import type { CardInstance, GameState, Player, PlayerId } from "./state";
 import type { RandomSource } from "./random";
@@ -42,12 +43,19 @@ export interface Draft {
   floodedTiles: TileId[];
   crystals: IceCrystal[];
   hellGates: HellGate[];
+  beasts: Beast[];
+  /** Asked during this command; settle turns it into a PendingOmen. */
+  omen: Omen | null;
   /** For reshuffles and moving sprung hidden traps. */
   random: RandomSource;
   /** Set while the Enchantress's Ball moves her charmed: stopping near her charms no more. */
   charmPaused?: boolean;
   /** The card just played gave the turn's card back (the Jester's heads). */
   freeCard?: boolean;
+  /** The card just played took the place of the roll (Morwen's Metamorphosis). */
+  turnSpent?: boolean;
+  /** Whoever went back at any point of this command, even if they end it further on (Morwen's spider). */
+  wentBack?: Set<PlayerId>;
   /** Someone played a bluffed card and owes one; settle turns it into a PendingBluff. */
   bluff?: { playerId: PlayerId; by: PlayerId };
 }
@@ -82,6 +90,8 @@ export function startDraft(state: GameState, random: RandomSource): Draft {
     floodedTiles: [...state.floodedTiles],
     crystals: [...state.crystals],
     hellGates: [...state.hellGates],
+    beasts: [...state.beasts],
+    omen: null,
     random,
   };
 }
@@ -106,6 +116,7 @@ export function draftState(draft: Draft): GameState {
     floodedTiles: draft.floodedTiles,
     crystals: draft.crystals,
     hellGates: draft.hellGates,
+    beasts: draft.beasts,
   };
 }
 
@@ -116,7 +127,12 @@ export function playerIn(draft: Draft, playerId: PlayerId): Player {
 }
 
 export function updatePlayer(draft: Draft, playerId: PlayerId, patch: (player: Player) => Partial<Player>): void {
-  draft.players = draft.players.map((player) => (player.id === playerId ? { ...player, ...patch(player) } : player));
+  draft.players = draft.players.map((player) => {
+    if (player.id !== playerId) return player;
+    const next = { ...player, ...patch(player) };
+    if (next.position < player.position) (draft.wentBack ??= new Set()).add(playerId);
+    return next;
+  });
 }
 
 export function moveTo(draft: Draft, playerId: PlayerId, position: TileId): void {

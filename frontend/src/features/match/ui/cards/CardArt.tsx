@@ -41,6 +41,11 @@ export const CARD_PALETTE: Readonly<Record<CardId, { from: string; to: string }>
   borrowedHeart: { from: "#fda4af", to: "#881337" },
   loveShield: { from: "#e11d48", to: "#0f0207" },
   grandBall: { from: "#ffe4e6", to: "#9f1239" },
+  whistle: { from: "#7f1d1d", to: "#0c0a09" },
+  preyScent: { from: "#991b1b", to: "#1c1917" },
+  metamorphosis: { from: "#b91c1c", to: "#1a0508" },
+  brood: { from: "#9f1239", to: "#140a0a" },
+  crimsonMoon: { from: "#ef4444", to: "#0a0203" },
   blindJustice: { from: "#fde68a", to: "#78350f" },
   confiscation: { from: "#d6d3d1", to: "#292524" },
   justiceMark: { from: "#fbbf24", to: "#451a03" },
@@ -117,6 +122,11 @@ export const CARD_PALETTE: Readonly<Record<CardId, { from: string; to: string }>
 /** Painted illustrations (public/cards/); the drawn artwork stays as the fallback if one fails to load. */
 const CARD_IMAGES: Partial<Record<CardId, string>> = {
   windStep: "/cards/windStep.webp",
+  whistle: "/cards/whistle.webp",
+  preyScent: "/cards/preyScent.webp",
+  metamorphosis: "/cards/metamorphosis.webp",
+  brood: "/cards/brood.webp",
+  crimsonMoon: "/cards/crimsonMoon.webp",
   healingHerb: "/cards/healingHerb.webp",
   arcaneShield: "/cards/arcaneShield.webp",
   ancientScroll: "/cards/ancientScroll.webp",

@@ -13,6 +13,7 @@ import { cutAtCrystal, shatterCrystal } from "../bjorn/crystals";
 import { unpinPassed } from "../archer/arrowRain";
 import { markForJustice } from "./verdict";
 import { clipAtWalls, pullTethered } from "../tenzai/elements";
+import { cutAtFrog, meetFrog } from "../morwen/frog";
 import { receiveGrace } from "../seraphiel/seraph";
 import type { Board, TimedBlessing } from "../../board/types";
 import type { Player, PlayerId } from "../../core/state";
@@ -36,15 +37,24 @@ export function containedFace(face: number): number {
 
 /** Walks `tiles` ahead like a roll would (trampling, specters, crystals) and resolves the landing; returns who it trampled. */
 export function advance(draft: Draft, playerId: PlayerId, tiles: number, push?: number): PlayerId[] {
-  const { position, realmEntry } = playerIn(draft, playerId);
-  const clipped = clipAtWalls(draft, playerId, walkPath(draft.state.board, position, tiles, realmEntry)).path;
+  const { position, realmEntry, swallowed } = playerIn(draft, playerId);
+  // Inside a frog nobody goes anywhere.
+  if (swallowed) return [];
+  const mouth = cutAtFrog(draft, playerId, walkPath(draft.state.board, position, tiles, realmEntry));
+  const clipped = clipAtWalls(draft, playerId, mouth.path).path;
   const { path: walked, crystal } = cutAtCrystal(draft, playerId, clipped);
   const thrown = walkTrampling(draft, playerId, walked, false, push);
-  const path = crystal === null ? [...walked, ...surf(draft, playerId, position, walked)] : walked;
+  const frog = mouth.frog && crystal === null && walked.at(-1) === mouth.frog.tile ? mouth.frog : null;
+  const path = crystal === null && !frog ? [...walked, ...surf(draft, playerId, position, walked)] : walked;
   crossSpecters(draft, playerId, path);
   if (crystal !== null) {
     shatterCrystal(draft, playerId, crystal);
     unpinPassed(draft, path);
+    return thrown;
+  }
+  if (frog) {
+    unpinPassed(draft, path);
+    meetFrog(draft, playerId, frog, mouth.rest);
     return thrown;
   }
   // Stopped dead by a wall: the tile they already stood on has had its say.
@@ -56,6 +66,7 @@ export function advance(draft: Draft, playerId: PlayerId, tiles: number, push?: 
 
 /** Moves someone outside their own turn: they have none to answer prompts in, nor to take an extra one. */
 export function moveOther(draft: Draft, playerId: PlayerId, move: () => void): void {
+  if (playerIn(draft, playerId).swallowed) return;
   // Turned back on whoever is playing, it's their turn after all.
   if (draft.players[draft.state.currentPlayerIndex]?.id === playerId) {
     move();

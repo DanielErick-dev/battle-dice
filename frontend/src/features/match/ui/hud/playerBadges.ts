@@ -11,6 +11,11 @@ import {
   OVERLOAD_HAND,
   OVERLOAD_ROUNDS,
 } from "@/game/domain/characters/alva/systems";
+import { isMorwen } from "@/game/domain/characters/morwen/beasts";
+import { DOLL_RETURNS } from "@/game/domain/characters/morwen/doll";
+import { websOn } from "@/game/domain/characters/morwen/spider";
+import type { Beast } from "@/game/domain/characters/morwen/types";
+import { wolvesAfter } from "@/game/domain/characters/morwen/wolf";
 import type { Player, PlayerId } from "@/game/domain/types";
 import { condenserLabel } from "./effectCopy/alchemist";
 import { inversionRoundsLeft } from "./spellRounds";
@@ -29,7 +34,12 @@ export interface PlayerBadge {
 const times = (count: number) => (count > 1 ? ` ×${count}` : "");
 
 /** Everything on a player right now, in the panel's order. */
-export function playerBadges(player: Player, inversion: Inversion | null, activePlayerId: PlayerId): PlayerBadge[] {
+export function playerBadges(
+  player: Player,
+  inversion: Inversion | null,
+  activePlayerId: PlayerId,
+  beasts: readonly Beast[] = [],
+): PlayerBadge[] {
   const badges: PlayerBadge[] = [];
   const add = (condition: unknown, badge: PlayerBadge) => {
     if (condition) badges.push(badge);
@@ -62,6 +72,43 @@ export function playerBadges(player: Player, inversion: Inversion | null, active
     title: "Encantado: atacar a Encantadora perde o ataque e dá energia a ela; cada rolagem carrega o Baile dela",
     tone: "bg-rose-500/25 text-rose-200",
   });
+  add(player.swallowed, {
+    id: "swallowed",
+    label: "🐸 Engolido",
+    title: "Dentro do sapo: perde a próxima vez e é cuspido para trás na seguinte",
+    tone: "bg-lime-500/25 text-lime-200",
+  });
+  add(wolvesAfter(beasts, player.id).length > 0, {
+    id: "hunted",
+    label: `🐺 Caçado${times(wolvesAfter(beasts, player.id).length)}`,
+    title: "O lobo ataca no fim do turno dele, a não ser que seja alimentado. Não entra no céu nem no inferno",
+    tone: "bg-red-500/25 text-red-200",
+  });
+  add(websOn(beasts, player.id).length > 0, {
+    id: "webbed",
+    label: "🕸️ Na teia",
+    title: "Preso na teia da aranha: não entra em portais, e quem anda puxa o outro",
+    tone: "bg-stone-300/20 text-stone-100",
+  });
+  add(player.morwen.moon > 0, {
+    id: "moon",
+    label: `🌕 Lua ×${player.morwen.moon}`,
+    title: "Lua Carmesim: nada a atinge, e ela escolhe entre dois dados",
+    tone: "bg-red-600/30 text-red-100",
+  });
+  add(player.morwen.cling, {
+    id: "cling",
+    label: `🕷️ Grudada ×${player.morwen.cling?.rounds ?? 0}`,
+    title: "Vai junto com o rival em que se grudou",
+    tone: "bg-red-500/20 text-red-200",
+  });
+  if (isMorwen(player))
+    badges.push({
+      id: "doll",
+      label: player.morwen.doll === 0 ? "🪡 Boneco pronto" : `🪡 Boneco em ${player.morwen.doll}`,
+      title: `Boneco de Vodu: numa casa ruim, outro sofre no lugar dela. Volta depois de ${DOLL_RETURNS} usos da habilidade`,
+      tone: "bg-red-500/15 text-red-200",
+    });
   add(player.prophecy, {
     id: "prophecy",
     label: "Profecia",

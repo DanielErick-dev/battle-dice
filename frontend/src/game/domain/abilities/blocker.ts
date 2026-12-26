@@ -10,10 +10,14 @@ import { isAbilityReady } from "./charge";
 import { isBlackedOut } from "../characters/alva/systems";
 import { STOLEN_SLOTS } from "../characters/warden/faceTheft";
 
+import { beastCallBlocker } from "../characters/morwen/morwen";
+import type { Beast } from "../characters/morwen/types";
+
 /** Where the others stand, for abilities that need someone in reach. */
 export interface AbilityReach {
   board: Board;
   players: readonly Player[];
+  beasts: readonly Beast[];
 }
 
 /** Shared by the UI's button and the engine; charged again the same turn (Ascension), it can be reused. */
@@ -30,6 +34,7 @@ export function abilityBlocker(player: Player, reach?: AbilityReach): GameErrorC
   if (player.ability === "crimsonBall" && reach && charmedBy(reach.players, player.id).length === 0) {
     return "NO_CHARMED";
   }
+  if (player.ability === "beastCall" && reach) return beastCallBlocker(reach, player);
   if (player.ability === "hellsDrag" && reach && dragTargets(reach.board, reach.players, player.id).length === 0) {
     return "NO_DRAG_TARGET";
   }

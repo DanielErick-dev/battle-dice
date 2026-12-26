@@ -1,8 +1,25 @@
 export type { TileEffectKind, TileEffectView } from "./effect";
-export type { BlazeView, CardCastView, CardDrawView, DragView, MatchFx, VerdictView, VoidRiftView } from "./fx";
+export type {
+  BeastActView,
+  BlazeView,
+  CardCastView,
+  CardDrawView,
+  DragView,
+  MatchFx,
+  VerdictView,
+  VoidRiftView,
+} from "./fx";
 export { nextFxId, withFx } from "./fx";
 export type { LogEntry, MatchView, RollView } from "./view";
 export { createInitialView, sealViews, specterViews } from "./create";
-export { activePlayerOf, canActivateAbility, canPlayCard, canRoll, cardTable, cardsLeftThisTurn } from "./queries";
+export {
+  beastShape,
+  activePlayerOf,
+  canActivateAbility,
+  canPlayCard,
+  canRoll,
+  cardTable,
+  cardsLeftThisTurn,
+} from "./queries";
 export { viewerControls, type ViewerControls } from "./viewer";
 export { withPlayer, withPlayerAt } from "./updates";

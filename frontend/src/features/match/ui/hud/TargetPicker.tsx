@@ -17,7 +17,9 @@ interface TargetPickerProps {
   /** Choices that aren't an opponent (Arrow Rain's traps ahead, a power to pick), listed first. */
   alternatives?: readonly { label: string; detail: string; onPick: () => void; unavailable?: string }[];
   onPick?: (targetId: PlayerId) => void;
-  onCancel: () => void;
+  /** Left out when the question must be answered. */
+  onCancel?: () => void;
+  cancelLabel?: string;
 }
 
 /** Picks what an ability is aimed at, or how it's used: one button per opponent (with their seat) or choice. */
@@ -31,6 +33,7 @@ export function TargetPicker({
   alternatives = [],
   onPick,
   onCancel,
+  cancelLabel = "Cancelar",
 }: TargetPickerProps) {
   const row =
     "flex w-full items-center gap-2 rounded-xl bg-white/[0.05] px-3 py-2.5 text-left ring-1 ring-white/10 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40";
@@ -87,13 +90,15 @@ export function TargetPicker({
             );
           })}
         </ul>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="self-end rounded-lg px-3 py-1.5 text-xs font-bold tracking-wider text-zinc-400 uppercase hover:bg-white/10 hover:text-white"
-        >
-          Cancelar
-        </button>
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="self-end rounded-lg px-3 py-1.5 text-xs font-bold tracking-wider text-zinc-400 uppercase hover:bg-white/10 hover:text-white"
+          >
+            {cancelLabel}
+          </button>
+        )}
       </section>
     </div>
   );

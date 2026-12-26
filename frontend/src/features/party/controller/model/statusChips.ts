@@ -1,4 +1,7 @@
 import { ELEMENT_NAME } from "@/features/match/ui/hud/effectCopy/tenzai";
+import { isMorwen } from "@/game/domain/characters/morwen/beasts";
+import { websOn } from "@/game/domain/characters/morwen/spider";
+import type { Beast } from "@/game/domain/characters/morwen/types";
 import type { Player } from "@/game/domain/types";
 import { condenserLabel } from "@/features/match/ui/hud/effectCopy/alchemist";
 import { isAlchemist } from "@/game/domain/characters/alchemist/inversion";
@@ -13,13 +16,21 @@ export interface StatusChip {
 const turns = (count: number) => (count === 1 ? "1 turno" : `${count} turnos`);
 
 /** What's on a player right now, good first, in a few words each (the board's auras, as text). */
-export function statusChips(player: Player): StatusChip[] {
+export function statusChips(player: Player, beasts: readonly Beast[] = []): StatusChip[] {
   const chips: StatusChip[] = [];
   if (player.shielded) chips.push({ label: "Escudo Arcano", tone: "good" });
   if (player.spectralArmour > 0) chips.push({ label: `Armadura · ${turns(player.spectralArmour)}`, tone: "good" });
   if (player.divineAegis > 0) chips.push({ label: `Égide · ${turns(player.divineAegis)}`, tone: "good" });
   if (player.untamed > 0) chips.push({ label: `Indomável · ${turns(player.untamed)}`, tone: "good" });
-  if (player.levitating > 0) chips.push({ label: `Flutuando · ${turns(player.levitating)}`, tone: "good" });
+  if (player.morwen.moon > 0) chips.push({ label: `Lua Carmesim · ${turns(player.morwen.moon)}`, tone: "good" });
+  if (player.morwen.cling) chips.push({ label: "Grudada num rival", tone: "good" });
+  if (isMorwen(player))
+    chips.push({
+      label: player.morwen.doll === 0 ? "Boneco de Vodu pronto" : `Boneco volta em ${player.morwen.doll} usos`,
+      tone: "info",
+    });
+  if (player.swallowed) chips.push({ label: "Dentro do sapo", tone: "bad" });
+  if (websOn(beasts, player.id).length > 0) chips.push({ label: "Preso na teia: sem portais", tone: "bad" });
   if (player.diceBoost !== null || player.diceBonuses.length > 0) chips.push({ label: "Dado turbinado", tone: "good" });
   if (player.luckRigged) chips.push({ label: "Carta Marcada: dado da sorte garantido", tone: "good" });
   if (player.crown !== null) chips.push({ label: "Coroa", tone: "good" });

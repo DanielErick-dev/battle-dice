@@ -45,6 +45,8 @@ async function setup(rolls: number[], start = 1) {
     hellGrasp: record("hellGrasp"),
     heldFrame: record("heldFrame"),
     fall: record("fall"),
+    beast: record("beast"),
+    morwen: record("morwen"),
     win: record("win"),
   };
   connectMatchAudio(store, sounds);

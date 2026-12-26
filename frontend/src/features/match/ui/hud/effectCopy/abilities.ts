@@ -43,11 +43,6 @@ function abilityBlockedCopy({ blocked }: TileEffectView): Copy {
 
 /** Ability banners, and the abilities that need no more than one line. */
 export const abilitiesCopy = {
-  levitated: {
-    title: "FLUTUANDO!",
-    tone: "text-rose-300",
-    subtitle: ({ from }, name) => `${name} paira sobre a casa ${from}: nada acontece`,
-  },
   armour: {
     title: "ARMADURA ESPECTRAL!",
     tone: "text-rose-300",

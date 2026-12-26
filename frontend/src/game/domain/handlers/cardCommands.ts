@@ -53,7 +53,11 @@ export const cardCommands: CommandHandlers<
     const played = currentPlayer(state).hand.find((card) => card.uid === cardUid);
     playCard(draft, playerId, cardUid, command, deps.rollDice);
 
-    const settled = settle(draft, playerId, KEEPS_TURN);
+    const settled = settle(
+      draft,
+      playerId,
+      draft.turnSpent ? { endsTurn: true, extraTurn: draft.extraTurn || state.bonusTurn } : KEEPS_TURN,
+    );
     if (settled.state.turn !== state.turn) return settled;
     const bonusTurn = state.bonusTurn || draft.extraTurn;
     // The Borrowed Heart pays for the turn's card instead of being it; the Jester's heads gives it back.

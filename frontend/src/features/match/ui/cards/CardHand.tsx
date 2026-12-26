@@ -81,6 +81,8 @@ export function CardHand({
   const [clausing, setClausing] = useState<PendingCard | null>(null);
   /** Seraph's Judgment waiting on the blessings it gives twice. */
   const [blessing, setBlessing] = useState<CardInstance | null>(null);
+  /** One of Morwen's waiting on the beast it stirs or the shape she takes. */
+  const [stirring, setStirring] = useState<CardInstance | null>(null);
 
   const playContext = { table, player, players, canPlay, cardsLeft };
   const blockedReason = (card: CardInstance) => cardBlockReason(playContext, card);
@@ -89,6 +91,11 @@ export function CardHand({
   const play = (card: CardInstance, choice: CardChoice = {}) => {
     setSelectedUid(null);
     const missing = missingPick(card.cardId, choice);
+    if (missing === "beast") {
+      setStirring(card);
+      return;
+    }
+    setStirring(null);
     if (missing === "blessings") {
       setBlessing(card);
       return;
@@ -162,10 +169,14 @@ export function CardHand({
         burning={burning}
         blessing={blessing}
         clausing={clausing}
+        stirring={stirring}
+        table={table}
+        playerId={player.id}
         play={play}
         setBurning={setBurning}
         setBlessing={setBlessing}
         setClausing={setClausing}
+        setStirring={setStirring}
       />
 
       <ul className="flex flex-col items-end">

@@ -1,4 +1,14 @@
 import {
+  CLING_REACH,
+  CLING_ROUNDS,
+  MOON_ROUNDS,
+  SHE_WOLF_REACH,
+  SHE_WOLF_RUN,
+  WHISTLE_YANK,
+} from "@/game/domain/characters/morwen/cards";
+import { TADPOLE_SPIT, TONGUE_REACH } from "@/game/domain/characters/morwen/frog";
+import { CUB_DRAG, TWIN_FOOD, TWIN_ROUNDS } from "@/game/domain/characters/morwen/wolf";
+import {
   ALL_IN_JACKPOT_STOLEN,
   ALL_IN_STOLEN,
   BLUFF_BACK,
@@ -249,5 +259,25 @@ export const EXCLUSIVE_CARD_TEXT_B = {
   grandBall: {
     name: "Grande Baile",
     description: `Triunfo. Queime outra carta da mão. Todos os rivais ficam encantados por ${GRAND_BALL_ROUNDS} rodadas, e você escolhe para onde cada um anda: até ${GRAND_BALL_REACH} casas, para frente ou para trás.`,
+  },
+  whistle: {
+    name: "Assobio",
+    description: `Escolha uma fera sua para agir agora: o lobo ataca, a aranha puxa os presos ${WHISTLE_YANK} casas para trás ou o sapo engole alguém a até ${TONGUE_REACH} casas atrás dele. Não gasta as rodadas da fera.`,
+  },
+  preyScent: {
+    name: "Cheiro de Presa",
+    description: `Só com um lobo no mapa. Um segundo lobo sai de dentro do primeiro e caça o mesmo líder por ${TWIN_ROUNDS} rodadas. Esse só se acalma com ${TWIN_FOOD} de energia.`,
+  },
+  metamorphosis: {
+    name: "Metamorfose",
+    description: `No lugar do dado, vire uma fera. Lobo: corre até ${SHE_WOLF_REACH} casas e para atrás do próximo rival (sem ninguém, anda ${SHE_WOLF_RUN}). Sapo: salta até a próxima casa de sapo. Aranha: gruda por ${CLING_ROUNDS} rodadas no próximo rival, a até ${CLING_REACH} casas, e vai junto com ele.`,
+  },
+  brood: {
+    name: "Ninhada",
+    description: `Cada espécie sua no mapa ganha um filhote por ${TWIN_ROUNDS} rodadas. Lobinho: arrasta o 2º colocado ${CUB_DRAG} casas. Aranhinha: amarra mais um rival na teia. Girino: engole e cospe ${TADPOLE_SPIT} casas atrás.`,
+  },
+  crimsonMoon: {
+    name: "Lua Carmesim",
+    description: `Triunfo. Queime outra carta da mão. Por ${MOON_ROUNDS} rodadas, nada atinge você: nem casas ruins, nem rivais. Você joga dois dados e escolhe qual vale, e as suas feras recusam comida.`,
   },
 } satisfies Partial<Record<CardId, { name: string; description: string }>>;

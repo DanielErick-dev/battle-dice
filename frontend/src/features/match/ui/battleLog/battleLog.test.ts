@@ -6,7 +6,7 @@ import { battleLogLine } from ".";
 const { players } = createGame(
   CLASSIC_BOARD,
   [
-    { id: "p1", name: "Bruxa Carmesim" },
+    { id: "p1", name: "Morwen" },
     { id: "p2", name: "Bjorn" },
     { id: "p3", name: "Zarek" },
   ],
@@ -15,9 +15,9 @@ const { players } = createGame(
 
 describe("battle log lines", () => {
   it("names players by seat and character", () => {
-    expect(battleLogLine({ type: "abilityUsed", playerId: "p1", ability: "levitation" }, players)).toEqual({
+    expect(battleLogLine({ type: "abilityUsed", playerId: "p1", ability: "beastCall" }, players)).toEqual({
       actor: "p1",
-      text: "J1 (Bruxa Carmesim) usou Levitação Carmesim",
+      text: "J1 (Morwen) usou Chamado das Feras",
     });
   });
 

@@ -4,7 +4,7 @@ import { bendElement } from "../characters/tenzai/elements";
 import { freezeTiles } from "../characters/fairy/winter";
 import { abyssalDominion } from "../characters/auric/tide";
 import { hellsDrag } from "../characters/seraphiel/seraph";
-import { levitate } from "./basic";
+import { callBeast } from "../characters/morwen/morwen";
 import { fireZone } from "../characters/akane/fire";
 import { lightFlames, raiseArmour } from "../characters/kage/flames";
 import { loseArrowRain } from "../characters/archer/arrowRain";
@@ -39,7 +39,7 @@ export const ABILITY_EFFECTS: Readonly<Record<AbilityId, AbilityEffect | null>> 
   silentVerdict: null,
   weeding: null,
   fireZone: (draft, playerId) => fireZone(draft, playerId),
-  levitation: (draft, playerId) => levitate(draft, playerId),
+  beastCall: (draft, playerId, choice) => callBeast(draft, playerId, choice),
   seraphielBlessing: (draft, playerId) => seraphielBlessing(draft, playerId),
   hellsDrag: (draft, playerId, { targetId }) => hellsDrag(draft, playerId, targetId),
   abyssalDominion: (draft, playerId) => abyssalDominion(draft, playerId),

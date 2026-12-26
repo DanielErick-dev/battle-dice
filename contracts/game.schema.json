@@ -12,6 +12,14 @@
       ],
       "description": "Ocular Awakening's flames or armour, Time Warp's halt or reverse, Card Gamble's \"fortune\" (thrown for cards)."
     },
+    "BeastKind": {
+      "type": "string",
+      "enum": [
+        "wolf",
+        "spider",
+        "frog"
+      ]
+    },
     "CardId": {
       "type": "string",
       "enum": [
@@ -119,7 +127,12 @@
         "markedCard",
         "bluff",
         "roulette",
-        "allIn"
+        "allIn",
+        "whistle",
+        "preyScent",
+        "metamorphosis",
+        "brood",
+        "crimsonMoon"
       ]
     },
     "Clause": {
@@ -467,6 +480,14 @@
             "colour": {
               "$ref": "#/definitions/RouletteColour",
               "description": "The Jester's Roulette."
+            },
+            "beastId": {
+              "type": "string",
+              "description": "Morwen's Whistle: which of her beasts acts (a frog also needs `targetId`)."
+            },
+            "form": {
+              "$ref": "#/definitions/BeastKind",
+              "description": "Morwen's Metamorphosis."
             }
           },
           "required": [
@@ -593,6 +614,22 @@
               },
               "description": "The Crimson Ball: each charmed opponent's steps (the ones left out stay put)."
             },
+            "beast": {
+              "$ref": "#/definitions/BeastKind",
+              "description": "Morwen's call; a spider also needs `targetIds`, frogs `frogTiles`."
+            },
+            "targetIds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/PlayerId"
+              }
+            },
+            "frogTiles": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/TileId"
+              }
+            },
             "type": {
               "type": "string",
               "const": "activateAbility"
@@ -663,6 +700,22 @@
                 "$ref": "#/definitions/DanceStep"
               },
               "description": "The Crimson Ball: each charmed opponent's steps (the ones left out stay put)."
+            },
+            "beast": {
+              "$ref": "#/definitions/BeastKind",
+              "description": "Morwen's call; a spider also needs `targetIds`, frogs `frogTiles`."
+            },
+            "targetIds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/PlayerId"
+              }
+            },
+            "frogTiles": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/TileId"
+              }
             },
             "type": {
               "type": "string",
@@ -894,6 +947,60 @@
         },
         {
           "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "targetId": {
+              "$ref": "#/definitions/PlayerId",
+              "description": "doll: who takes the harm; left out, she does."
+            },
+            "pay": {
+              "type": "boolean",
+              "description": "toll"
+            },
+            "beastId": {
+              "type": "string",
+              "description": "farewell: the frog that leaves."
+            },
+            "value": {
+              "type": "number",
+              "description": "dice"
+            },
+            "type": {
+              "type": "string",
+              "const": "answerOmen"
+            },
+            "playerId": {
+              "$ref": "#/definitions/PlayerId"
+            }
+          },
+          "required": [
+            "playerId",
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "feedBeast"
+            },
+            "playerId": {
+              "$ref": "#/definitions/PlayerId"
+            },
+            "beastId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "playerId",
+            "beastId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
           "properties": {
             "type": {
               "type": "string",
@@ -1026,7 +1133,21 @@
         "NO_HELL_WOUNDS",
         "NO_STAR_TARGET",
         "EXTRA_TURN_WON",
-        "NO_HEAVEN_CARDS"
+        "NO_HEAVEN_CARDS",
+        "OMEN_PENDING",
+        "NO_OMEN_PENDING",
+        "NO_PREY",
+        "BEASTS_STAY_OUT",
+        "INVALID_BEAST",
+        "INVALID_LILY",
+        "INVALID_FORM",
+        "FROGS_FULL",
+        "NO_BEAST",
+        "NO_WOLF",
+        "TWIN_ALREADY_OUT",
+        "NOT_HUNGRY",
+        "REFUSES_FOOD",
+        "CAUGHT_IN_WEB"
       ]
     },
     "GameUpdateMessage": {

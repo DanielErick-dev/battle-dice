@@ -8,12 +8,14 @@ export const AIM_WARDS: Readonly<Record<AimWard | "away", string>> = {
   susanoo: "estava no Susanoo",
   armour: "estava de armadura",
   aegis: "estava sob a Égide",
+  moon: "estava sob a Lua Carmesim",
+  swallowed: "estava dentro do sapo",
   away: "estava fora de alcance",
 };
 
 /** Abilities, and those that need no more than one line. */
 export const abilitiesLines: LogLines<
-  "abilityReady" | "abilityUsed" | "abilityBlocked" | "levitatedOver" | "timeBent" | "armourRaised" | "armourHeld"
+  "abilityReady" | "abilityUsed" | "abilityBlocked" | "timeBent" | "armourRaised" | "armourHeld"
 > = {
   abilityReady: (event, { who, line }) => {
     // The Silent Verdict arms in secret.
@@ -27,8 +29,6 @@ export const abilitiesLines: LogLines<
       event.playerId,
       `${who(event.playerId)} usou ${ABILITY_TEXT[event.ability].name} em ${who(event.targetId)}, mas não funcionou: ${AIM_WARDS[event.ward]}`,
     ),
-  levitatedOver: (event, { who, line }) =>
-    line(event.playerId, `${who(event.playerId)} flutuou por cima da casa ${event.tile} e não sofreu nada`),
   timeBent: (event, { who, line }) =>
     line(
       event.playerId,

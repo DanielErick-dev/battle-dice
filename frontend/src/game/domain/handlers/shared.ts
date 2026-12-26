@@ -6,6 +6,8 @@ import { endTurn } from "../core/turn";
 import { tallyCommand } from "../characters/scribe/prophecy";
 import { feedTheVoid } from "../characters/zarek/feed";
 import { drainCondenser } from "../characters/alchemist/condenser";
+import { tugWebs } from "../characters/morwen/spider";
+import type { Omen, PendingOmen } from "../characters/morwen/types";
 import type { GameState, Player, PlayerId } from "../core/state";
 import type { GameTransition } from "./types";
 
@@ -21,6 +23,7 @@ export function assertCanAct(state: GameState, playerId: PlayerId): void {
   if (state.pendingWard) throw new GameRuleError("WARD_PENDING");
   if (state.pendingGrace) throw new GameRuleError("GRACE_PENDING");
   if (state.pendingBluff) throw new GameRuleError("BLUFF_PENDING");
+  if (state.pendingOmen) throw new GameRuleError("OMEN_PENDING");
   if (state.pendingRaid) throw new GameRuleError("RAID_PENDING");
 }
 
@@ -50,12 +53,15 @@ export function crownWinner(draft: Draft, winner: PlayerId): GameTransition {
       pendingGrace: null,
       pendingRaid: null,
       pendingBluff: null,
+      pendingOmen: null,
     },
     events: draft.events,
   };
 }
 
 export const KEEPS_TURN = { endsTurn: false, extraTurn: false };
+
+const asPending = (omen: Omen | null, after: typeof KEEPS_TURN): PendingOmen | null => omen && { ...omen, ...after };
 
 /** A win ends the game, a prompt pauses it, otherwise the turn ends if the command ends it. */
 export function settle(
@@ -64,6 +70,7 @@ export function settle(
   { endsTurn, extraTurn }: { endsTurn: boolean; extraTurn: boolean },
 ): GameTransition {
   const { state } = draft;
+  tugWebs(draft);
   crownAndFall(draft);
   tallyCommand(draft);
   feedTheVoid(draft);
@@ -89,6 +96,8 @@ export function settle(
   }
 
   if (draft.bluff) return paused({ pendingBluff: { ...draft.bluff, ...after } });
+  const pendingOmen = asPending(draft.omen, after);
+  if (pendingOmen) return paused({ pendingOmen });
   if (draft.pendingGrace) return paused({ pendingGrace: { playerId, ...draft.pendingGrace, ...after } });
   if (draft.pendingWard) return paused({ pendingWard: { playerId, ...draft.pendingWard, ...after } });
 
@@ -111,6 +120,8 @@ export function settle(
       cardsPlayedThisTurn: 0,
       abilityInUse: null,
       bonusTurn: false,
+      // Asked as her turn began (which frog leaves).
+      pendingOmen: asPending(draft.omen, KEEPS_TURN),
     },
     events: draft.events,
   };

@@ -65,7 +65,8 @@ function friendlyFire(before: GameState, after: GameState, actor: PlayerId, even
     const now = after.players.find(({ id }) => id === ally.id);
     const struckByRival = events.some(
       (event) =>
-        OF_NEXT_TURN.includes(event.type) && "playerId" in event && isRival(before.players, ally.id, event.playerId),
+        isRivalBeasts(before.players, ally.id, event) ||
+        (OF_NEXT_TURN.includes(event.type) && "playerId" in event && isRival(before.players, ally.id, event.playerId)),
     );
     // Their own turn starting or being skipped is not the actor's doing.
     if (
@@ -81,9 +82,24 @@ function friendlyFire(before: GameState, after: GameState, actor: PlayerId, even
   });
 }
 
+/** A rival Morwen's beasts strike on their own time, whoever's turn it is. */
+function isRivalBeasts(players: readonly Player[], allyId: PlayerId, event: GameEvent): boolean {
+  switch (event.type) {
+    case "wolfBit":
+      return isRival(players, allyId, event.by);
+    case "webTugged":
+    case "webYanked":
+    case "frogSwallowed":
+    case "frogSpat":
+      return isRival(players, allyId, event.owner);
+    default:
+      return false;
+  }
+}
+
 /** Events that name who struck (`by`, `owner`, `from`) never pair two of one team. */
 const HARMFUL =
-  /pushed|trampled|specterStruck|skipTurnGained|ignited|charmed|stolen|scorched|broken|breezeStolen|soaked|toll|Shattered|corruptedInjected|contractSigned|cardBlocked|voidRollTaken|snowDrained|whirlpool/i;
+  /pushed|trampled|specterStruck|skipTurnGained|ignited|charmed|stolen|scorched|broken|breezeStolen|soaked|toll|Shattered|corruptedInjected|contractSigned|cardBlocked|voidRollTaken|snowDrained|whirlpool|wolfBit|frogSwallowed/i;
 
 function struckTeammate(players: readonly Player[], event: GameEvent): boolean {
   if (!HARMFUL.test(event.type)) return false;

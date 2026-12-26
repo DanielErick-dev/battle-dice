@@ -33,7 +33,7 @@ As durações e cargas são contadas nas **suas** vezes: um efeito "por 3 rodada
 - **Vez extra** (casa de vez extra, Apoteose, Engrenagem do Tempo sem alvo) conta como mais uma vez sua: carrega, dá energia e desconta durações.
 - **Vez extra + vez perdida:** se você ainda tinha uma vez extra e, nesta jogada, ficou preso (perde a vez, neve, gelo), a vez extra **é gasta como a primeira vez perdida** e a vez passa para o próximo.
 - **Preso antes de rolar:** se uma carta ou habilidade te leva para um perde a vez, neve ou gelo antes da rolagem, a sua vez **acaba na hora**, sem rolar o dado.
-- **Vez perdida** (perde a vez, neve, correntes, Engrenagem do Tempo) não conta para nada: não carrega a habilidade, não dá energia e não desconta levitação, armadura, bênçãos nem o seu fogo negro. Tudo fica congelado até você voltar a jogar.
+- **Vez perdida** (perde a vez, neve, correntes, Engrenagem do Tempo) não conta para nada: não carrega a habilidade, não dá energia e não desconta armadura, bênçãos nem o seu fogo negro. Tudo fica congelado até você voltar a jogar.
 
 > Exemplo: "fica pronta em 3 turnos" quer dizer "na sua 3ª vez de jogar". "Armadura por 3 rodadas, contando esta" quer dizer a vez em que você a ergueu e as duas seguintes.
 
@@ -99,7 +99,7 @@ Energia paga as cartas. Também vem de casas de energia (+2), da Fonte de Luz (+
 | **2** | Fúria Indomável (só carrega depois que acaba) |
 | **3** | Bênção do Serafim, Aposta do Coringa |
 | **4** | O Vazio (mais +1 por armadilha disparada, destruída ou presa), Veredito Silencioso (reativo, carga secreta), Roubo de Face, Domínio Abissal |
-| **5** | Levitação Carmesim, Fúria Adormecida, Chuva de Flechas, Ressurreição, Contrato Envenenado, Florescimento Feérico, Zona de Incêndio, Pulso Eletromagnético, Domínio dos 4 Elementos, Baile Carmesim (mais +1 por rolagem de encantado) |
+| **5** | Fúria Adormecida, Chuva de Flechas, Ressurreição, Contrato Envenenado, Florescimento Feérico, Zona de Incêndio, Pulso Eletromagnético, Domínio dos 4 Elementos, Baile Carmesim (mais +1 por rolagem de encantado) |
 | **6** | Despertar Ocular |
 | **7** | Arrastar ao Inferno, Engrenagem do Tempo |
 | **8** | Grande Inversão |
@@ -245,7 +245,7 @@ Para quem quer o detalhe exato, nesta ordem:
 2. **Ao parar**:
    1. A casa tem a **Kage Rubra com Susanoo**? Você é jogado **1** casa para trás e nada mais acontece.
    2. Se *você* é a Kage com Susanoo, empurra quem está na casa **1** para a frente.
-   3. **Levitando?** Nada da casa te afeta.
+   3. **É a Morwen numa casa ruim?** Sob a Lua Carmesim, nada acontece; com o Boneco de Vodu na mão, o jogo pergunta quem sofre.
    4. Seraphiel pisando no inferno **cai** (vira o Anjo Caído).
    5. **Fogo negro** ou **fogo escarlate** na casa: só o fogo age.
    6. **Neve da Fada** ou **gelo do Inverno Eterno** na casa: só a neve age (o gelo é a mesma neve).
@@ -407,13 +407,13 @@ Só as cartas dessa tabela fundem. O baralho tem 3 cópias de Passo do Vento, Er
 | **Indomável** | Habilidade do Bjorn | 3 rodadas | Tudo o que a Armadura bloqueia, **mais** armadilhas (escondidas também), maldições e perde a vez. Desfaz o tempo invertido. | Bênçãos continuam valendo (é bom) |
 | **Convergência** | Passiva do Tenzai (4 elementos) | 2 rodadas, contando a atual | O mesmo que o Indomável | Bênçãos continuam valendo |
 | **Auréola Sagrada** | Bênção do céu | 3 rodadas | Armadilhas (escondidas também) e maldições | Perde a vez, nada mirado |
-| **Levitação** | Habilidade da Bruxa | 2 vezes | O efeito de **qualquer** casa onde ela para, inclusive as boas | Aparições, atropelo, empurrões, cartas miradas |
+| **Lua Carmesim** | Triunfo da Morwen | 2 rodadas | Tudo que mira ou empurra, casas ruins e o portal do inferno | As casas boas continuam valendo |
 | **Anjo Caído no inferno** | Passiva | Sempre | Maldições, armadilhas e perde a vez **do inferno** | Fora do inferno, nada |
 | **O Vazio** | Habilidade do Zarek | Reativa | Armadilha (escondida também), maldição ou perde a vez, à escolha dele: vai para o Vazio | Nada mirado; com o Vazio cheio, não é oferecido |
 
 Detalhes:
 - **Armadura Espectral, Égide, Susanoo, Indomável e Convergência** são as proteções "contra os outros". No jogo, quem está sob uma delas é chamado de **protegido**.
-- A **Bruxa Carmesim** só ignora a neve, o gelo, o fogo e a água dos outros **enquanto está levitando**. Fora disso ela sofre como todo mundo. Mesmo levitando, a carta **Pista Escorregadia** mirada nela a joga na neve e prende.
+- A **Morwen** sofre a neve, o gelo, o fogo e a água dos outros como todo mundo, a não ser que passe o mal adiante com o Boneco de Vodu ou esteja sob a Lua Carmesim.
 - Uma armadura que barra um selo ou uma aparição **não os destrói**: eles continuam lá, esperando outra pessoa.
 
 ### A regra do BLOQUEADO
@@ -437,7 +437,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 |---|---|---|---|
 | 1 | Zarek, o Cavaleiro do Vazio | O Vazio | 4 |
 | 2 | Encantadora Carmesim | Baile Carmesim | 5 |
-| 3 | Bruxa Carmesim | Levitação Carmesim | 5 |
+| 3 | Morwen, a Bruxa Carmesim | Chamado das Feras | 6 |
 | 4 | Alquimista Esmeralda | Grande Inversão Alquímica | 8 |
 | 5 | Monge Ancião | Fúria Adormecida | 5 |
 | 6 | Arqueira Élfica | Chuva de Flechas | 5 |
@@ -523,22 +523,48 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 
 ---
 
-### 3. Bruxa Carmesim
-*Senhora dos feitiços de sangue*
+### 3. Morwen
+*A Bruxa Carmesim*
 
-**Habilidade:** Levitação Carmesim · **Carga:** 5
+**Habilidade:** Chamado das Feras · **Carga:** 6 · **Passiva:** Boneco de Vodu
 
-**O que faz**
-1. Você flutua por **2 vezes suas** (esta e a próxima).
-2. Nenhuma casa onde você para tem efeito: armadilhas, escondidas, maldições, perde a vez, selos, fogo, neve, mas também portais, bênçãos, cartas e energia.
+**Chamado das Feras (ativa):** ela bate o cajado e chama **uma** espécie por ativação: lobo, aranha ou sapo. As feras vivem no caminho principal e nunca entram no céu nem no inferno; ela também só chama de lá. Não há limite de feras (só de sapos: 2). Chamar uma espécie que já está em campo traz **outra**.
+
+**Boneco de Vodu (passiva):** quando ela para numa casa ruim, o jogo pergunta se outro personagem sofre no lugar dela. Vale para armadilha (também a escondida), maldição, perde a vez, neve, fogo e água dos rivais, fendas, cicatrizes e selos. **Não** vale para o portal do inferno nem para as casas de dentro dele. Se o escolhido está protegido, ela sofre e o boneco se gasta do mesmo jeito. Ele volta depois de **2** ativações da habilidade.
+
+**Lobo**
+1. Sai de um portal 1 casa à frente dela, corre até o **líder** entre os rivais, morde e o arrasta **4** casas para trás.
+2. Fica sentado ao lado da estrada e ataca de novo quando a vez do líder termina, por **4 rodadas** (a chegada é a primeira). A conta é **por líder**: se outro assume a ponta, ele muda de presa e guarda a conta do anterior. Vai embora quando completa 4 com o mesmo.
+3. Na própria vez, o líder pode **alimentar** o lobo com **4 de energia**: nessa rodada ele não ataca (mas a rodada conta).
+4. Quem é caçado não entra no portal do céu nem no do inferno. O atalho comum continua valendo, e o lobo pula junto.
+5. Quem assume a ponta na própria vez só é mordido no fim da vez **seguinte**, para ter chance de alimentar.
+
+**Aranha**
+1. Amarra **2 rivais** que estejam a até **10** casas um do outro, por **4 rodadas**. A distância entre eles nunca passa de **3**: o da frente desce na hora, e depois quem anda puxa o outro. A casa não faz efeito em quem é arrastado.
+2. Amarrado não entra em **nenhum** portal.
+3. Se passam **2 rodadas sem ninguém andar para trás**, ela puxa os dois **5** casas (uma vez por aranha). Um passo atrás em qualquer momento da jogada, por armadilha ou carta, zera essa conta.
+4. **Um só rival** (no 1 contra 1, sem dois rivais a até 10 casas, ou com um dos dois protegido): ela amarra só ele, sem portais e com cada rolagem **1** casa mais curta. Se ele está protegido, a habilidade se perde.
+5. Se um amarrado for levado ao céu ou ao inferno, o fio arrebenta e a aranha vai embora.
+
+**Sapo**
+1. Uma ativação põe **2 sapos** de boca aberta, em casas fixas que ela escolhe (20, 40, 60…; no Treino, 5, 10 e 15). O máximo no mapa é 2.
+2. Quem passa por ele é **engolido**: some, perde a próxima vez e, na seguinte, é cuspido **10** casas para trás e joga normalmente.
+3. Quem já foi engolido por aquele sapo paga **3 de energia** para passar, ou é engolido de novo.
+4. Depois de **4 rodadas**, a Morwen escolhe qual sapo sai; o outro fica mais 4.
+
+**Cartas dela**
+- **Assobio** (1): uma fera dela age fora da hora, sem gastar rodada.
+- **Cheiro de Presa** (2): um segundo lobo sai de dentro do primeiro e caça o mesmo líder por 2 rodadas. Só aceita **6** de energia.
+- **Metamorfose** (3, no lugar do dado): **Lobo**, corre até 20 casas e para atrás do rival à frente (sem ninguém ao alcance, 10); **Sapo**, salta para a próxima casa de sapo; **Aranha**, gruda por 2 rodadas no próximo rival a até 10 casas e é levada junto, no máximo 3 atrás. A casa onde ela termina faz efeito.
+- **Ninhada** (3): cada espécie em campo ganha um filhote por 2 rodadas. O lobinho arrasta o 2º colocado 2 casas, a aranhinha amarra mais um rival, o girino engole e cospe 5 casas atrás.
+- **Lua Carmesim** (triunfo, 5 + queimar 1 carta): por 2 rodadas nada a atinge, ela rola 2 dados e escolhe um, e as feras recusam comida. Casas ruins e o portal do inferno não fazem nada com ela; as boas continuam valendo.
 
 **Detalhes e exceções**
-- Uma armadilha escondida sob você nem se revela nem muda de lugar.
-- O Escudo Arcano continua guardado.
-- A levitação **não** impede o que acontece no caminho nem o que é mirado: aparições atacam, o Bjorn atropela, cartas e empurrões funcionam, e o Susanoo da Kage te joga para trás.
-- Acabada a levitação, os feitiços de chão dos outros (neve, gelo, fogo e água) voltam a te atingir normalmente.
+- Onde o lobo larga e onde o sapo cospe, a casa **não** faz efeito.
+- As feras não atacam a dupla dela. A aranha pode amarrar uma dupla rival.
+- Se a Morwen lidera, o lobo caça o rival mais à frente.
 
-> no código: `abilities/basic.ts` (`levitate`), `board/landing.ts`, `core/playerStatus.ts` (`groundSpellsSpare`)
+> no código: `characters/morwen/` (`wolf.ts`, `spider.ts`, `frog.ts`, `doll.ts`, `cards.ts`)
 
 ---
 
@@ -732,7 +758,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 5. A carga do Roubo continua subindo enquanto ele guarda. O que a habilidade roubada seguraria da carga do dono original (PEM, Engrenagem do Tempo) não segura a dele.
 
 **Detalhes e exceções**
-- Dá para roubar só as habilidades que disparam com um alvo ou um poder: Zona de Fogo, Bênção do Serafim, Arrastar ao Inferno, Domínio Abissal, Indomável, Engrenagem do Tempo, PEM, Levitação, Grande Inversão, Fúria Adormecida, Chuva de Flechas, Aposta do Coringa. As que escolhem casas ou cartas, as reativas, as passivas e as que vivem no estado do dono (Tenzai) ficam de fora.
+- Dá para roubar só as habilidades que disparam com um alvo ou um poder: Zona de Fogo, Bênção do Serafim, Arrastar ao Inferno, Domínio Abissal, Indomável, Engrenagem do Tempo, PEM, Grande Inversão, Fúria Adormecida, Chuva de Flechas, Aposta do Coringa. As que escolhem casas ou cartas, as reativas, as passivas e as que vivem no estado do dono (Tenzai) ficam de fora.
 - Mirado num protegido, o Roubo é gasto à toa. Devolvido pela Têmis, só falha.
 - Usar uma roubada que mexe no mapa (Zona de Fogo, Domínio Abissal, Grande Inversão, Chuva de Flechas) desfaz o Clone Oco.
 
@@ -775,7 +801,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 - Passar pelo fogo não queima: só parar.
 - **Fogo vence neve:** acender sobre a neve da Fada derrete a neve para sempre, e a Fada não consegue nevar sobre o fogo.
 - **Inverno vence fogo:** o gelo do Inverno Eterno apaga o fogo negro onde chega, e não dá para acender fogo no gelo.
-- O fogo negro dos outros e a **armadilha escondida** atravessam o Susanoo. A Armadura comum, o Indomável e a Bruxa Carmesim levitando ignoram o fogo.
+- O fogo negro dos outros e a **armadilha escondida** atravessam o Susanoo. A Armadura comum e o Indomável ignoram o fogo.
 - A água do Auric apaga o fogo.
 
 **Cartas exclusivas**
@@ -812,7 +838,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 - Casa de portal coberta de neve (da fada ou roubada pelo Zarek) não é portal enquanto durar: o Portal Místico passa direto para o próximo.
 - A neve que o Zarek tomou fica **roxa** no tabuleiro, para não confundir com a da fada.
 - Passar por cima da neve não conta: só parar.
-- Protegidos e a Bruxa levitando não ficam presos na neve.
+- Protegidos não ficam presos na neve.
 - Sozinha, toda neve é sua.
 - A **Erva Curativa** (e a Aurora Divina) solta quem está preso.
 - O fogo negro derrete a neve. A **água do Auric** também lava a neve, e aí a armadilha que estava debaixo **volta a funcionar** (uma escondida encantada, não: ela já tinha sumido). O gelo do Inverno não é lavado.
@@ -822,7 +848,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 - **Pista Escorregadia** (rara, 2): mira um oponente a até 4 casas (à frente ou atrás) de uma neve ou gelo dela. Ele escorrega para cima e para ali, preso como em qualquer neve dela (2 rodadas, +1 de carga para ela). Proteções contra cartas miradas barram; o Veredito da Têmis só desfaz a carta.
 - **Voo das Asas de Cristal** (épica, 3): ela voa até a primeira neve ou gelo dela nas próximas 10 casas e pousa ali, como se tivesse parado com o dado: avança +5, em cadeia, e ganha +1 de carga. Só pode ser jogada se houver neve ou gelo dela nesse alcance.
 - **Colheita Glacial** (épica, 3): de cada oponente preso na neve ou no gelo, rouba 1 carta aleatória; de quem está sem cartas, drena 2 de energia para ela. Protegidos ficam de fora. Só pode ser jogada com alguém preso.
-- **Zero Absoluto** (triunfo, 5): todos os oponentes ficam presos onde estão por 2 rodadas, com o dreno da neve. A Armadura protege, e a Bruxa Carmesim levitando flutua por cima. Depois:
+- **Zero Absoluto** (triunfo, 5): todos os oponentes ficam presos onde estão por 2 rodadas, com o dreno da neve. A Armadura protege. Depois:
   - **com o Inverno Eterno ativo**, o gelo avança +16 casas a partir da última casa que o inverno já congelou (não de onde ela está);
   - **sem o Inverno**, as 6 armadilhas mais próximas dela e 1 casa comum ao acaso viram neve encantada para sempre.
 
@@ -912,7 +938,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 - A armadilha que estava **debaixo da neve** volta a funcionar quando o fogo apaga.
 - **Água vence fogo:** as casas que o Auric alaga perdem o fogo escarlate, e quem estiver queimando nelas apaga.
 - A **Erva Curativa** também apaga o fogo de quem a joga.
-- O fogo escarlate **nunca queima o Akane**. Passar por cima não queima: só parar. A Bruxa levitando e quem está protegido (Indomável, armadura) não pegam fogo do chão.
+- O fogo escarlate **nunca queima o Akane**. Passar por cima não queima: só parar. Quem está protegido (Indomável, armadura) não pega fogo do chão.
 - A Kage não acende fogo negro numa casa com fogo escarlate.
 
 > no código: `characters/akane/fire.ts` (fogo, queimadura, Ímpeto), `characters/akane/cards.ts` (cartas)
@@ -957,7 +983,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 - Armadilhas e lentidão o atingem normalmente.
 - Cada vez que a caminhada dele **entra** num trecho de casas alagadas (vindo de terra seca), ele surfa **+3** casas no fim do movimento (uma vez por trecho). Vale para o dado e para cartas que andam.
 - O oponente que **parar** numa casa alagada fica encharcado: o próximo dado anda a **metade** (para baixo, no mínimo 1). Depois desse dado, o Auric tira **1** de energia dele e ganha **+1** de carga.
-- A Bruxa levitando e quem está protegido não se encharcam.
+- Quem está protegido não se encharca.
 
 **O que faz (Domínio Abissal)**
 1. As **5** casas à frente viram casas alagadas **para sempre**.

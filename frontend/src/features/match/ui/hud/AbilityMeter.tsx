@@ -27,6 +27,8 @@ const WAIT_REASONS: Partial<Record<string, string>> = {
   HAND_FULL: "Sua mão está cheia",
   NO_CHARMED: "Ninguém encantado",
   NO_DRAG_TARGET: "Ninguém ao alcance para arrastar",
+  NO_PREY: "Nenhum rival no caminho para caçar",
+  BEASTS_STAY_OUT: "As feras não entram no céu nem no inferno",
 };
 
 /** One pip per turn of charge; a reactive ability asks the player instead of waiting for the button. */
@@ -42,7 +44,7 @@ export function AbilityMeter({ player, inUse = false, onActivate, canActivate = 
     <div
       className={cn(
         "flex items-center gap-2 rounded-lg px-2 py-1",
-        (ready || inUse || player.levitating > 0 || player.untamed > 0) && "bg-violet-500/20 ring-1 ring-violet-300/50",
+        (ready || inUse || player.untamed > 0) && "bg-violet-500/20 ring-1 ring-violet-300/50",
       )}
       title={`${text.name}: ${text.description}`}
     >
@@ -58,10 +60,6 @@ export function AbilityMeter({ player, inUse = false, onActivate, canActivate = 
       {isPassive(player.ability) ? (
         // Always on: nothing to charge or press.
         <span className="text-[9px] font-black tracking-widest text-zinc-300 uppercase">Passiva</span>
-      ) : player.levitating > 0 ? (
-        <span className="text-[9px] font-black tracking-widest text-violet-200 uppercase">
-          Flutuando · {player.levitating} {player.levitating === 1 ? "turno" : "turnos"}
-        </span>
       ) : player.untamed > 0 ? (
         <span className="text-[9px] font-black tracking-widest text-violet-200 uppercase">
           Indomável · {player.untamed} {player.untamed === 1 ? "turno" : "turnos"}

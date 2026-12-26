@@ -3,7 +3,7 @@ import { chargeAbility } from "../../abilities/charge";
 import { MAX_ENERGY } from "../../core/energy";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { walkPath } from "../../board/paths";
-import { groundSpellsSpare, isUntouchable } from "../../core/playerStatus";
+import { isUntouchable } from "../../core/playerStatus";
 import { isFrozen } from "./winter";
 import type { Winter } from "./types";
 import type { TileId } from "../../board/types";
@@ -19,7 +19,7 @@ export const HELL_ICE_WEAK_AT = 5;
 export const HELL_ICE_WEAK_ADVANCE = 3;
 
 /** Whose snow lies on the tile: an enchanted tile's, or the winter's ice, which works just the same. */
-function snowOwner(draft: Draft, tile: TileId): PlayerId | null {
+export function snowOwner(draft: Draft, tile: TileId): PlayerId | null {
   const enchanted = draft.enchantedTiles.find((candidate) => candidate.tile === tile);
   if (enchanted) return enchanted.owner;
   const { winter } = draft;
@@ -27,20 +27,14 @@ function snowOwner(draft: Draft, tile: TileId): PlayerId | null {
 }
 
 /**
- * True on snow or ice, so nothing else on it happens; the owner is carried, an opponent snowed in. `thrown` into it by
- * a card aimed at them, not even someone levitating floats over it.
+ * True on snow or ice, so nothing else on it happens; the owner is carried, an opponent snowed in.
  */
-export function stirEnchantment(draft: Draft, playerId: PlayerId, tile: TileId, thrown = false): boolean {
+export function stirEnchantment(draft: Draft, playerId: PlayerId, tile: TileId): boolean {
   const owner = snowOwner(draft, tile);
   if (!owner) return false;
   const own = ownSnow(draft, playerId, owner);
   // A teammate stands on it as on plain ground.
   if (!own && !isRival(draft.players, owner, playerId)) return true;
-  if (!own && !thrown && groundSpellsSpare(playerIn(draft, playerId))) {
-    draft.events.push({ type: "levitatedOver", playerId, tile });
-    return true;
-  }
-
   if (!own && isUntouchable(playerIn(draft, playerId))) {
     draft.events.push({ type: "armourHeld", playerId, tile });
     return true;
@@ -94,6 +88,12 @@ export function drainSnow(draft: Draft, playerId: PlayerId): void {
     energy: owner.burning > 0 ? owner.energy : Math.min(MAX_ENERGY, owner.energy + taken),
   }));
   draft.events.push({ type: "snowDrained", playerId, owner: snowbound.owner, energy: taken });
+}
+
+/** Morwen's doll: snowed in without setting foot on `tile`. */
+export function freezeWhereTheyStand(draft: Draft, playerId: PlayerId, owner: PlayerId, tile: TileId): void {
+  snowIn(draft, playerId, owner, ENCHANT_FREEZE);
+  stir(draft, playerId, owner, tile, ENCHANT_FREEZE);
 }
 
 function snowIn(draft: Draft, playerId: PlayerId, owner: PlayerId, rounds: number): void {

@@ -3,7 +3,7 @@ import { chargeAbility } from "../../abilities/charge";
 import { getTile, pathReached } from "../../board/board";
 import { pushPath, walkPath } from "../../board/paths";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
-import { groundSpellsSpare, inSusanoo, isUntouchable } from "../../core/playerStatus";
+import { inSusanoo, isUntouchable } from "../../core/playerStatus";
 import { advance } from "../themis/cards";
 import { answerLove } from "../enchantress/charm";
 import { clipAtWalls } from "../tenzai/elements";
@@ -155,7 +155,7 @@ export function eternalEclipse(draft: Draft, playerId: PlayerId): void {
 /** Moved straight onto the fire, which burns them as if they had stopped there; those it spares aren't moved. */
 function pullIntoFire(draft: Draft, victimId: PlayerId, tile: TileId): void {
   const victim = playerIn(draft, victimId);
-  if (groundSpellsSpare(victim) || victim.ability === "ocularAwakening") return;
+  if (victim.ability === "ocularAwakening") return;
   draft.events.push({ type: "cardTeleported", playerId: victimId, from: victim.position, to: tile });
   updatePlayer(draft, victimId, () => ({ position: tile, realmEntry: null }));
   scorch(draft, victimId, tile);

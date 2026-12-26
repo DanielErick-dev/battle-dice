@@ -6,10 +6,12 @@ import { drawAbilities } from "./simDraw";
 import type { AbilityId } from "../abilities/ability";
 import type { GameState } from "../core/state";
 
-// Off in the normal test run: `npm run balance` (MATCHES=300 PLAYERS=4 to change the sample).
+// Off in the normal test run: `npm run balance` (MATCHES=300 PLAYERS=4 to change the sample, FOCUS for one kit).
 const RUN = process.env.BALANCE === "1";
 const MATCHES = Number(process.env.MATCHES ?? 200);
 const PLAYERS = Number(process.env.PLAYERS ?? 4);
+/** FOCUS=beastCall seats that kit in every match. */
+const FOCUS = process.env.FOCUS as AbilityId | undefined;
 const MOVE_CAP = 6000;
 
 /** Bots only, on the Power Tournament: who wins how often, per ability (seat order shuffled by the seed). */
@@ -20,7 +22,9 @@ describe.runIf(RUN)("balance simulation", () => {
     const used = new Map<AbilityId, number>();
     let unfinished = 0;
     for (let match = 0; match < MATCHES; match++) {
-      const picks = drawAbilities(match, PLAYERS);
+      const drawn = drawAbilities(match, PLAYERS);
+      const seat = match % PLAYERS;
+      const picks = FOCUS && !drawn.includes(FOCUS) ? drawn.with(seat, FOCUS) : drawn;
       const players = picks.map((ability, seat) => ({ id: `p${seat}`, name: ability, ability }));
       let state: GameState = createGame(POWER_TOURNAMENT_BOARD, players, { seed: 1000 + match });
       for (let move = 0; move < MOVE_CAP && state.status !== "finished"; move++) {

@@ -21,6 +21,12 @@ class AbilityPower(StrEnum):
     fortune = 'fortune'
 
 
+class BeastKind(StrEnum):
+    wolf = 'wolf'
+    spider = 'spider'
+    frog = 'frog'
+
+
 class CardId(StrEnum):
     wind_step = 'windStep'
     healing_herb = 'healingHerb'
@@ -127,6 +133,11 @@ class CardId(StrEnum):
     bluff = 'bluff'
     roulette = 'roulette'
     all_in = 'allIn'
+    whistle = 'whistle'
+    prey_scent = 'preyScent'
+    metamorphosis = 'metamorphosis'
+    brood = 'brood'
+    crimson_moon = 'crimsonMoon'
 
 
 class Clause(StrEnum):
@@ -305,6 +316,20 @@ class GameErrorCode(StrEnum):
     no_star_target = 'NO_STAR_TARGET'
     extra_turn_won = 'EXTRA_TURN_WON'
     no_heaven_cards = 'NO_HEAVEN_CARDS'
+    omen_pending = 'OMEN_PENDING'
+    no_omen_pending = 'NO_OMEN_PENDING'
+    no_prey = 'NO_PREY'
+    beasts_stay_out = 'BEASTS_STAY_OUT'
+    invalid_beast = 'INVALID_BEAST'
+    invalid_lily = 'INVALID_LILY'
+    invalid_form = 'INVALID_FORM'
+    frogs_full = 'FROGS_FULL'
+    no_beast = 'NO_BEAST'
+    no_wolf = 'NO_WOLF'
+    twin_already_out = 'TWIN_ALREADY_OUT'
+    not_hungry = 'NOT_HUNGRY'
+    refuses_food = 'REFUSES_FOOD'
+    caught_in_web = 'CAUGHT_IN_WEB'
 
 
 class HostErrorCode(StrEnum):
@@ -554,6 +579,14 @@ class GameCommandPlayCard(BaseModel):
         list[DanceStep] | None, Field(description="The Grand Ball: each charmed opponent's steps.")
     ] = None
     colour: RouletteColour | None = None
+    beast_id: Annotated[
+        str | None,
+        Field(
+            alias='beastId',
+            description="Morwen's Whistle: which of her beasts acts (a frog also needs `targetId`).",
+        ),
+    ] = None
+    form: BeastKind | None = None
 
 
 class GameCommandDiscardCard(BaseModel):
@@ -608,6 +641,9 @@ class GameCommandActivateAbility(BaseModel):
         list[DanceStep] | None,
         Field(description="The Crimson Ball: each charmed opponent's steps (the ones left out stay put)."),
     ] = None
+    beast: BeastKind | None = None
+    target_ids: Annotated[list[str] | None, Field(alias='targetIds')] = None
+    frog_tiles: Annotated[list[float] | None, Field(alias='frogTiles')] = None
     type: Literal['activateAbility']
     player_id: Annotated[str, Field(alias='playerId')]
 
@@ -635,6 +671,9 @@ class GameCommandUseStolenAbility(BaseModel):
         list[DanceStep] | None,
         Field(description="The Crimson Ball: each charmed opponent's steps (the ones left out stay put)."),
     ] = None
+    beast: BeastKind | None = None
+    target_ids: Annotated[list[str] | None, Field(alias='targetIds')] = None
+    frog_tiles: Annotated[list[float] | None, Field(alias='frogTiles')] = None
     type: Literal['useStolenAbility']
     player_id: Annotated[str, Field(alias='playerId')]
     slot: float
@@ -733,6 +772,31 @@ class GameCommandAnswerWard(BaseModel):
     type: Literal['answerWard']
     player_id: Annotated[str, Field(alias='playerId')]
     use: bool
+
+
+class GameCommandAnswerOmen(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+        populate_by_name=True,
+    )
+    target_id: Annotated[str | None, Field(alias='targetId')] = None
+    pay: Annotated[bool | None, Field(description='toll')] = None
+    beast_id: Annotated[str | None, Field(alias='beastId', description='farewell: the frog that leaves.')] = (
+        None
+    )
+    value: Annotated[float | None, Field(description='dice')] = None
+    type: Literal['answerOmen']
+    player_id: Annotated[str, Field(alias='playerId')]
+
+
+class GameCommandFeedBeast(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+        populate_by_name=True,
+    )
+    type: Literal['feedBeast']
+    player_id: Annotated[str, Field(alias='playerId')]
+    beast_id: Annotated[str, Field(alias='beastId')]
 
 
 class GameCommandChooseGrace(BaseModel):
@@ -841,6 +905,8 @@ class CommandMessage(BaseModel):
         | GameCommandPurgeCorrupted
         | GameCommandPayBluff
         | GameCommandAnswerWard
+        | GameCommandAnswerOmen
+        | GameCommandFeedBeast
         | GameCommandChooseGrace
         | GameCommandRestart
     )

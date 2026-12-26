@@ -27,7 +27,7 @@ import {
   VICTORY_DISTANCE,
   MIN_ZOOM,
 } from "./rigTuning";
-import { CAST_SHOTS, SHOTS, type Shot } from "./shots";
+import { CAST_SHOTS, shotOf, type Shot } from "./shots";
 import { decayTrauma, shakeOffset } from "./shake";
 import { figurePositions } from "../token/figureTrack";
 import type { CameraChase, CameraFraming, CameraSpotlight } from "./types";
@@ -151,7 +151,7 @@ export function CameraRig({
       if (trauma) state.trauma = Math.max(state.trauma, trauma);
       if (fovKick) state.fovKick = Math.max(state.fovKick, fovKick);
     };
-    if (effect && effect !== lastEffect.current) film(SHOTS[effect.kind]);
+    if (effect && effect !== lastEffect.current) film(shotOf(effect));
     lastEffect.current = effect;
     if (cast && cast.id !== lastCast.current?.id) film(CAST_SHOTS[cast.card.cardId] ?? {});
     lastCast.current = cast;

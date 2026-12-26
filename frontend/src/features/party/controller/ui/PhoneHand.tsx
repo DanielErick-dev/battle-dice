@@ -13,6 +13,7 @@ import {
   type CardPlayContext,
 } from "@/features/match/ui/cards/cardBlockReason";
 import { CardChoicePicker } from "@/features/match/ui/cards/CardChoicePicker";
+import { BeastCardPicker } from "@/features/match/ui/cards/BeastCardPicker";
 import { ClausePicker } from "@/features/match/ui/cards/ClausePicker";
 import { BlessingPicker } from "@/features/match/ui/cards/BlessingPicker";
 import { canSacrificeEnergy, missingPick } from "@/features/match/ui/cards/handRules";
@@ -56,6 +57,8 @@ export function PhoneHand({
   /** A Scribe's card waiting on its prophecy clauses. */
   const [clausing, setClausing] = useState<{ card: CardInstance; targetId?: string } | null>(null);
   const [blessing, setBlessing] = useState<CardInstance | null>(null);
+  /** One of Morwen's waiting on the beast it stirs or the shape she takes. */
+  const [stirring, setStirring] = useState<CardInstance | null>(null);
   const context: CardPlayContext = { table, player, players, canPlay, cardsLeft };
   const [openUid, setOpenUid] = useState<string | null>(null);
   /** A card that burns others, waiting for the cards to burn (its target already picked, if any). */
@@ -67,6 +70,11 @@ export function PhoneHand({
   const play = (card: CardInstance, choice: CardChoice = {}) => {
     setOpenUid(null);
     const missing = missingPick(card.cardId, choice);
+    if (missing === "beast") {
+      setStirring(card);
+      return;
+    }
+    setStirring(null);
     if (missing === "blessings") {
       setBlessing(card);
       return;
@@ -174,6 +182,17 @@ export function PhoneHand({
         />
       )}
 
+      {stirring && (
+        <div className="fixed inset-0 z-50">
+          <BeastCardPicker
+            card={stirring}
+            table={table}
+            playerId={player.id}
+            onPick={(choice) => play(stirring, choice)}
+            onCancel={() => setStirring(null)}
+          />
+        </div>
+      )}
       {blessing && (
         <BlessingPicker
           title={cardText(blessing.cardId).name}

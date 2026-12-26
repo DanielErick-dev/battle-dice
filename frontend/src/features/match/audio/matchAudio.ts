@@ -51,7 +51,6 @@ const EFFECT_SOUNDS: Record<TileEffectKind, EffectSound> = {
     if (effect.ability?.id === "fairyBloom" && view.winter) sounds.voice(WINTER_VOICES.freeze, rate);
     else if (effect.ability) sounds.abilityVoice(effect.ability.id, rate);
   },
-  levitated: (sounds) => sounds.shieldBlock(),
   cleansed: (sounds) => sounds.portal(),
   trampled: (sounds, _effect, rate, view) => {
     sounds.shove();
@@ -222,10 +221,28 @@ const EFFECT_SOUNDS: Record<TileEffectKind, EffectSound> = {
   hellGate: (sounds) => sounds.realmGate("infernal"),
   soulMarked: (sounds) => sounds.realmGate("infernal"),
   soulPaid: (sounds) => sounds.penalty(),
+  // What the beasts themselves do is heard as they act (see playMorwen).
+  beast: (sounds, effect) => {
+    if (effect.beast?.act === "portalBarred") sounds.shieldBlock();
+    else if (effect.beast?.act === "dollReturned") sounds.bonus();
+    else if (effect.beast?.act === "morwenClung") sounds.beast("spider", "pull");
+    else if (effect.beast?.act === "spiderlingTied") sounds.beast("spider", "arrive");
+  },
 };
 
 function abilityOf(view: MatchView, playerId: string | undefined): AbilityId | null {
   return view.players.find((player) => player.id === playerId)?.ability ?? null;
+}
+
+function playMorwen(previous: MatchView, next: MatchView, sounds: MatchSounds): void {
+  const { beast, doll, shift } = next.fx;
+  if (beast && beast.id !== previous.fx.beast?.id) {
+    const kind = next.beasts.find(({ id }) => id === beast.beastId)?.kind;
+    if (kind) sounds.beast(kind, beast.act);
+  }
+  if (doll && doll.id !== previous.fx.doll?.id) sounds.morwen(doll.failed ? "charred" : "pins");
+  if (shift && shift.id !== previous.fx.shift?.id) sounds.morwen("shift");
+  if (next.effect !== previous.effect && next.effect?.beast?.act === "crimsonMoonRose") sounds.morwen("moon");
 }
 
 function playTransition(previous: MatchView, next: MatchView, sounds: MatchSounds, rate: number): void {
@@ -240,6 +257,7 @@ function playTransition(previous: MatchView, next: MatchView, sounds: MatchSound
   }
   if (next.fx.dash?.arrived && !previous.fx.dash?.arrived) sounds.thunder();
   if (next.fx.held && !previous.fx.held) sounds.heldFrame();
+  playMorwen(previous, next, sounds);
   if (next.fx.drag && next.fx.drag.id !== previous.fx.drag?.id) sounds.hellGrasp();
   if (next.fx.volley && next.fx.volley.id !== previous.fx.volley?.id)
     sounds.arrowVolley(DEFAULT_TIMINGS.arrowVolleyMs / 1000 / rate);

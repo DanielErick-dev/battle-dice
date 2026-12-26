@@ -4,6 +4,7 @@ import { flammableTiles } from "@/game/domain/characters/kage/flames";
 import { floodable } from "@/game/domain/characters/auric/tide";
 import type { TileId } from "@/game/domain/types";
 import { wallableTiles } from "@/game/domain/characters/tenzai/elements";
+import { freeLilies, frogRoom } from "@/game/domain/characters/morwen/frog";
 import { harmGround, seizableTiles, spellGround } from "@/game/domain/characters/zarek/ground";
 import type { MatchStore } from "../../model/matchStore";
 import { CARD_CATALOG } from "@/game/domain/cards/catalog";
@@ -16,6 +17,7 @@ import type { PickCursor } from "../../scene/board/pickCursor";
 import { isVoidHarm, voidItemName } from "../voidText";
 import {
   FLAME_STEPS,
+  FROG_STEPS,
   FROST_STEPS,
   FLOOD_STEP,
   VOID_SEIZE_STEP,
@@ -109,6 +111,18 @@ export function placementOf(placement: Placement, scene: AbilityScene): Placemen
         cursor: "wall",
         send: activating(([wallTile]) => ({ element: "earth", wallTile })),
       };
+    case "frogs": {
+      const lilies = freeLilies(board, view.beasts);
+      return {
+        title: "Sapos",
+        tone: "text-lime-400",
+        steps: FROG_STEPS.slice(0, Math.min(frogRoom(view.beasts, player.id), lilies.length)),
+        tiles: lilies,
+        confirmLabel: "Chamar",
+        cursor: "frogs",
+        send: activating((frogTiles) => ({ beast: "frog", frogTiles })),
+      };
+    }
     case "seize":
       return {
         title: "O Vazio toma",

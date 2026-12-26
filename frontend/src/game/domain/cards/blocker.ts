@@ -8,6 +8,7 @@ import type { GameErrorCode } from "../core/errors";
 import { pathReached } from "../board/board";
 import { isFrozen } from "../characters/fairy/winter";
 import { exclusiveBlocker, type HarmTable } from "./exclusive";
+import { websOn } from "../characters/morwen/spider";
 import { isBlackedOut } from "../characters/alva/systems";
 import type { RealmEntry, TileId } from "../board/types";
 import type { Player } from "../core/state";
@@ -31,6 +32,7 @@ export function cardBlocker(table: CardTable, player: Player, cardId: CardId, su
   if (cardId === "mysticGate" && nextPortalAhead(table, player.position, player.realmEntry) === null) {
     return "NO_PORTAL_AHEAD";
   }
+  if (cardId === "mysticGate" && websOn(table.beasts, player.id).length > 0) return "CAUGHT_IN_WEB";
   if (cardId === "celestialLight" && player.energy >= MAX_ENERGY) return "ENERGY_FULL";
   if (cardId === "ascension" && (player.ability === null || isAbilityReady(player))) return "ABILITY_ALREADY_READY";
   if (cardId === "abyssCall" && !board.tracks.some((track) => track.realm === "infernal")) return "NO_HELL";

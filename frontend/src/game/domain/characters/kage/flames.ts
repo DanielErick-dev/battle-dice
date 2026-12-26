@@ -6,7 +6,7 @@ import { byDistanceFrom, isRegularMainTile } from "../../board/tileGround";
 import { frozenTiles } from "../fairy/winter";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { pushPath, walkPath } from "../../board/paths";
-import { groundSpellsSpare, inSusanoo, isUntouchable } from "../../core/playerStatus";
+import { inSusanoo, isUntouchable } from "../../core/playerStatus";
 import type { Board, TileId } from "../../board/types";
 import type { PlayerId } from "../../core/state";
 
@@ -74,10 +74,6 @@ export function scorch(draft: Draft, playerId: PlayerId, tile: TileId): void {
     (candidate) => candidate.tile === tile && isRival(draft.players, playerId, candidate.owner),
   );
   if (!flame) return;
-  if (groundSpellsSpare(playerIn(draft, playerId))) {
-    draft.events.push({ type: "levitatedOver", playerId, tile });
-    return;
-  }
   // Black fire is Kage Rubra's own element: even in Zarek's hands it never burns her.
   if (playerIn(draft, playerId).ability === "ocularAwakening") return;
   // Fire gets inside a Susanoo: it's the one armour it burns through.

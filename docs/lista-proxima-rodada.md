@@ -4,7 +4,7 @@ Montada com o Daniel a partir de 25/12/2026. **Começa em 26/12/2026, quando ele
 
 **Permissões para essa rodada (Daniel, 25/12):** commit e push à vontade, incluindo as correções da noite de 25/12; navegador escondido liberado; processador sem limite (ninguém em casa); gerar a arte das cartas da Morwen; um agente revisor no final. Depois ele testa tudo.
 
-- [ ] **1. Morwen (ex-Bruxa):** refazer habilidade, passiva, cartas, animações e visual. Detalhes em [morwen-kit.md](morwen-kit.md). *Tudo decidido.*
+- [x] **1. Morwen (ex-Bruxa):** refazer habilidade, passiva, cartas, animações e visual. Detalhes em [morwen-kit.md](morwen-kit.md). *Tudo decidido.*
   - Regras, 5 cartas, bots e testes; online incluído (servidor reconstruído).
   - Bichos no mapa: lobo, aranha, sapo, filhotes e as três formas dela.
   - Animações de tudo: Morwen, bichos e vítimas (arrastada, engolida, cuspida, presa).

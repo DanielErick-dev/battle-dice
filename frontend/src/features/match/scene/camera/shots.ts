@@ -1,5 +1,5 @@
 import type { CardId } from "@/game/domain/cards/catalog";
-import type { TileEffectKind } from "../../model/matchView";
+import type { TileEffectKind, TileEffectView } from "../../model/matchView";
 
 /** How a tile effect is filmed: an optional close-up, a shake and/or a field-of-view kick. */
 export interface Shot {
@@ -34,7 +34,6 @@ export const SHOTS: Record<TileEffectKind, Shot> = {
   teleport: { closeUp: { distance: 0.8, seconds: 1.9 }, fovKick: 0.6 },
   abilityReady: { fovKick: 0.4 },
   abilityUsed: { fovKick: 0.8 },
-  levitated: { fovKick: 0.3 },
   gamble: { fovKick: 0.7 },
   luckRigged: {},
   rouletteSpin: {},
@@ -159,7 +158,33 @@ export const SHOTS: Record<TileEffectKind, Shot> = {
   hellGate: { closeUp: { distance: 0.75, seconds: 1.2 } },
   soulMarked: { closeUp: { distance: 0.75, seconds: 1.6 }, trauma: 0.5 },
   soulPaid: { trauma: 0.4 },
+  beast: {},
 };
+
+/** Morwen's beasts share one effect: each thing they do is filmed its own way. */
+const BEAST_SHOTS: Partial<Record<NonNullable<TileEffectView["beast"]>["act"], Shot>> = {
+  wolfSummoned: { closeUp: { distance: 0.8, seconds: 2 }, fovKick: 0.5 },
+  wolfBit: { closeUp: { distance: 0.72, seconds: 1.8 }, trauma: 0.35 },
+  wolfRepelled: { closeUp: { distance: 0.75, seconds: 1.6 }, trauma: 0.4 },
+  wolfSated: { closeUp: { distance: 0.7, seconds: 1.4 } },
+  beastFed: { closeUp: { distance: 0.7, seconds: 1.2 } },
+  spiderSummoned: { closeUp: { distance: 0.95, seconds: 2.2 } },
+  spiderlingTied: { closeUp: { distance: 0.8, seconds: 1.8 } },
+  webYanked: { closeUp: { distance: 0.95, seconds: 1.6 }, trauma: 0.5 },
+  frogsSummoned: { closeUp: { distance: 0.8, seconds: 1.8 }, trauma: 0.55 },
+  frogSwallowed: { closeUp: { distance: 0.7, seconds: 1.8 }, trauma: 0.5 },
+  frogSpat: { trauma: 0.4, fovKick: 0.6 },
+  dollStruck: { closeUp: { distance: 0.62, seconds: 2 }, trauma: 0.3 },
+  dollFailed: { closeUp: { distance: 0.62, seconds: 2 } },
+  beastWhistled: { closeUp: { distance: 0.8, seconds: 1.4 } },
+  morwenShifted: { closeUp: { distance: 0.7, seconds: 1.5 }, trauma: 0.3, fovKick: 0.6 },
+  morwenClung: { closeUp: { distance: 0.8, seconds: 1.8 } },
+  crimsonMoonRose: { closeUp: { distance: 0.85, seconds: 2.6 }, trauma: 0.4, fovKick: 1 },
+};
+
+export function shotOf(effect: TileEffectView): Shot {
+  return (effect.beast && BEAST_SHOTS[effect.beast.act]) ?? SHOTS[effect.kind];
+}
 
 /** Cards whose cast is filmed too (the rest are covered by the effects they cause). */
 export const CAST_SHOTS: Partial<Record<CardId, Shot>> = {

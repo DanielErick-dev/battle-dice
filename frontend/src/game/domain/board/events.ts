@@ -48,6 +48,4 @@ export type BoardEvent =
   | { type: "trapUnpinned"; tile: TileId }
   /** It then moves elsewhere in its zone. */
   | { type: "hiddenTrapSprung"; playerId: PlayerId; tile: TileId; to: TileId }
-  /** Hidden traps stay unseen. */
-  | { type: "levitatedOver"; playerId: PlayerId; tile: TileId }
   | { type: "wardOffered"; playerId: PlayerId; tile: TileId; threat: Threat };

@@ -50,7 +50,7 @@ def test_bots_wait_for_the_tv_to_start(api: TestClient) -> None:
         board.join("spectator")
         assert board.until("presence")["seats"][0] | {"character": ""} == {
             "playerId": "p1:witch",
-            "playerName": "Bruxa Carmesim",
+            "playerName": "Morwen",
             "controllerName": "Bot",
             "character": "",
             "computer": True,

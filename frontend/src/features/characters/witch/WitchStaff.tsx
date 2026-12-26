@@ -10,20 +10,18 @@ import { useGlowColor } from "../shared/glowColor";
 import { useFittedProp } from "../core/props";
 
 /** Staff length, and how far below its middle the hand grips it, in model units (Meshy figures stand 1.7). */
-const STAFF_LENGTH = 1.25;
-const GRIP = 0.42;
-/** Floats in front of the open palm (figure frame: faces +z, right hand on -x), held by magic, not gripped. */
-const HOLD_OFFSET = new Vector3(-0.03, -0.04, 0.12);
-/** The staff bobs gently under the palm. */
-const HOLD_BOB = 0.015;
+const STAFF_LENGTH = 1.55;
+const GRIP = 0.73;
+/** In her fist, ahead of the wrist (figure frame: faces +z, right hand on -x). */
+const HOLD_OFFSET = new Vector3(0.01, 0, 0.09);
 /** Leans the head of the staff a little out from the body. */
-const LEAN = 0.12;
+const LEAN = 0.05;
 /** How quickly the staff appears, and the slower fade once it's put away. */
 const GROW_RATE = 4;
 const FADE_RATE = 2;
 const SHARDS = 3;
 
-/** Bound to the hand but kept upright in the figure's frame, so the float pose's wrist turns don't swing it. */
+/** Bound to the hand but kept upright in the figure's frame, so its foot meets the ground as she bangs it. */
 export function WitchStaff({ figure, color, active }: { figure: Object3D; color: string; active: RefObject<boolean> }) {
   return (
     <InHand figure={figure} bone="RightHand">
@@ -77,7 +75,6 @@ function Staff({
     figure.getWorldScale(scratch.figureScale);
     scratch.hold
       .copy(HOLD_OFFSET)
-      .setY(HOLD_OFFSET.y + Math.sin(time * 2.4) * HOLD_BOB)
       .multiplyScalar(scratch.figureScale.x)
       .applyQuaternion(scratch.figure)
       .add(hand.getWorldPosition(node.position));
