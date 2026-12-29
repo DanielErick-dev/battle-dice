@@ -22,4 +22,13 @@ export const seraphiel = {
   // Just after he lands at the end of the descent (DESCENT_SECONDS 5.2).
   introVoice: { src: "/audio/voices/seraphiel/seraphiel-intro.mp3", seconds: 5.4 },
   stage: "sanctuary",
+  fallenMenu: {
+    name: "Anjo Caído",
+    epithet: "Asas que o inferno queimou",
+    color: "#ef4444",
+    descends: false,
+    introBurstSeconds: 1.6,
+    introVoice: { src: "/audio/voices/seraphiel/seraphiel-fell.mp3", seconds: 1.9 },
+    stage: "scorchedSanctuary",
+  },
 } as const satisfies CharacterDefinition;

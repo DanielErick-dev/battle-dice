@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { Vector3, type Group } from "three";
 import {
-  CHARACTERS,
+  formOf,
   type CharacterClip,
   type CharacterDefinition,
   type CharacterId,
@@ -27,6 +27,7 @@ import { FigureAttachments, WhileHovering } from "./FigureAttachments";
 import { FIGURE_HEIGHT, FLOOR_Y } from "./layout";
 import { GUSTS, gustAt, wingStroke } from "./seraphielEntrance";
 import { WindGusts, type WingTips } from "./WindGusts";
+import { unchainedGust, unchainedStroke } from "./fallenEntrance";
 import { introSchedule, type IntroCue } from "./introSchedule";
 
 /** Tenzai's hover over the pedestal (on top of his float clip's own lift), from the very start of his intro, and its bob. */
@@ -37,6 +38,7 @@ const TIP_RATE = 7;
 /** The figure's intro once (when it has one), then its showcase loop; a levitating one rises off the pedestal. */
 export function Presentation({
   characterId,
+  fallen = false,
   sounds,
   gustRef,
   onIntro,
@@ -46,6 +48,8 @@ export function Presentation({
   onClips,
 }: {
   characterId: CharacterId;
+  /** In their second form (see formOf). */
+  fallen?: boolean;
   sounds: StageSounds;
   /** Set every frame to how hard the entrance's wind blows (see seraphielEntrance). */
   gustRef: RefObject<number>;
@@ -60,7 +64,7 @@ export function Presentation({
   /** Told which clips this figure has, and how long each one is. */
   onClips?: (lengths: ClipLengths) => void;
 }) {
-  const character: CharacterDefinition = CHARACTERS[characterId];
+  const character: CharacterDefinition = formOf(characterId, fallen);
   const showcase: CharacterClip = character.meditates ? "float" : "showcase";
   const introVoice = character.introVoice;
   /** Read by timers set long before the viewer asks for calm. */
@@ -96,6 +100,8 @@ export function Presentation({
       : [];
     return () => [landing, ...beats].forEach((timer) => window.clearTimeout(timer));
   }, [character.descends, entrance, sounds]);
+  /** When the intro started (performance.now() in seconds), null outside it. */
+  const introFrom = useRef<number | null>(null);
   useEffect(
     () => () => {
       gustRef.current = 0;
@@ -109,6 +115,14 @@ export function Presentation({
     if (entrance) {
       stroke.current = wingStroke(since);
       gustRef.current = gustAt(since);
+    }
+    if (character.introBurstSeconds !== undefined) {
+      const loose =
+        introFrom.current === null
+          ? Infinity
+          : performance.now() / 1000 - introFrom.current - character.introBurstSeconds;
+      stroke.current = unchainedStroke(loose);
+      gustRef.current = unchainedGust(loose);
     }
     tilt.current += ((tipped.current ? 1 : 0) - tilt.current) * (1 - Math.exp(-TIP_RATE * delta));
     if (!hover.current) return;
@@ -162,6 +176,7 @@ export function Presentation({
         from: performance.now() / 1000,
         seconds: Math.min(character.introWalk?.seconds ?? 0, lengths.intro ?? 0) / (character.introSpeed ?? 1),
       };
+      introFrom.current = introMs > 0 ? performance.now() / 1000 : null;
       const floats = showcase === "float";
       inIntro.current = introMs > 0;
       propOut.current = introMs > 0;
@@ -179,6 +194,10 @@ export function Presentation({
         },
         meditateRise: () => (hovering.current = true),
         frostImpact: sounds.groundBreak,
+        burst: () => {
+          sounds.groundBreak();
+          sounds.wingBeat(1);
+        },
         voice: () => {
           if (introVoice) introLine.current = sounds.voice(introVoice.src);
         },
@@ -211,6 +230,7 @@ export function Presentation({
     introLine.current?.stop();
     walk.current = { from: 0, seconds: 1 };
     landed.current = true;
+    introFrom.current = null;
     for (const flag of [inIntro, propOut, swordAway, tipped, pouring]) flag.current = false;
   }, []);
   useEffect(() => {

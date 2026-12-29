@@ -12,7 +12,9 @@ import { SettingsScreen } from "./SettingsScreen";
 
 // The 3D stage: only who is standing on it matters here.
 vi.mock("../stage/LazyCharacterStage", () => ({
-  LazyCharacterStage: ({ characterId }: { characterId: string }) => <p data-testid="stage">{characterId}</p>,
+  LazyCharacterStage: ({ characterId, fallen }: { characterId: string; fallen?: boolean }) => (
+    <p data-testid="stage">{fallen ? `${characterId} fallen` : characterId}</p>
+  ),
 }));
 
 const onStage = () => screen.getByTestId("stage").textContent;
@@ -28,6 +30,18 @@ describe("HomeScreen", () => {
     expect(href(/^Jogar$/)).toBe("/jogar");
     expect(href(/Jogar online/)).toBe("/online");
     expect(screen.queryByRole("link", { name: /Continuar partida/ })).toBeNull();
+  });
+
+  it("shows Seraphiel in either form, and the choice of form to him alone", async () => {
+    preferences.level.set(10);
+    server.on("GET /progress", { level: 10 });
+    preferences.players.set("seraphiel");
+    const { user } = show(<HomeScreen />);
+    await user.click(screen.getByRole("button", { name: "Anjo Caído" }));
+    expect(onStage()).toBe("seraphiel fallen");
+    expect(screen.getByText("Arrasto Infernal")).toBeDefined();
+    await user.click(screen.getByRole("button", { name: "Anjo de Luz" }));
+    expect(onStage()).toBe("seraphiel");
   });
 
   it("offers the match left halfway", () => {
@@ -113,8 +127,10 @@ describe("CharactersScreen", () => {
   it("opens on the character asked for and walks through the tabs", async () => {
     const { user } = show(<CharactersScreen initial="seraphiel" />);
     expect(onStage()).toBe("seraphiel");
-    await user.click(screen.getByRole("tab", { name: "Habilidade" }));
     await user.click(screen.getByRole("button", { name: "Anjo Caído" }));
+    expect(onStage()).toBe("seraphiel fallen");
+    await user.click(screen.getByRole("tab", { name: "Habilidade" }));
+    expect(screen.getByText("Arrasto Infernal")).toBeDefined();
     expect(screen.getByRole("button", { name: "Anjo Caído" }).getAttribute("aria-pressed")).toBe("true");
     await user.click(screen.getByRole("tab", { name: "Dicas" }));
     expect(screen.getByRole("tabpanel").querySelectorAll("li").length).toBeGreaterThan(0);

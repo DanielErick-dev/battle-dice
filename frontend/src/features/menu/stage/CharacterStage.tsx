@@ -4,7 +4,7 @@ import { ContactShadows } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Suspense, useCallback, useRef, useState, type RefObject } from "react";
 import type { AmbientLight, DirectionalLight, SpotLight } from "three";
-import { CHARACTERS, type CharacterDefinition, type CharacterId, type ClipLengths } from "@/features/characters";
+import { formOf, type CharacterDefinition, type CharacterId, type ClipLengths } from "@/features/characters";
 import type { Act } from "@/features/characters/core/playAct";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { cn } from "@/lib/utils";
@@ -37,6 +37,7 @@ const CAMERA_FOV = (2 * Math.atan((1 + 2 * CANVAS_BLEED) * Math.tan((16 * Math.P
 /** One canvas for the whole menu page: the picker only swaps the model, so switching never rebuilds the scene. */
 export function CharacterStage({
   characterId,
+  fallen = false,
   className,
   silent = false,
   act = null,
@@ -45,6 +46,8 @@ export function CharacterStage({
   onClips,
 }: {
   characterId: CharacterId;
+  /** In their second form, on its own stage (see formOf). */
+  fallen?: boolean;
   className?: string;
   /** Beside another stage: only one of them speaks. */
   silent?: boolean;
@@ -64,7 +67,7 @@ export function CharacterStage({
     introSword,
     introSpeed,
     meditates,
-  }: CharacterDefinition = CHARACTERS[characterId];
+  }: CharacterDefinition = formOf(characterId, fallen);
   const scenery: Scenery | undefined = stage && SCENERY[stage];
   const dim = scenery?.dim ?? false;
   const color = scenery?.light ?? accent;
@@ -75,7 +78,7 @@ export function CharacterStage({
   const turn = useDragTurn(() => setEncore((count) => count + 1));
   const [introAct, setIntroAct] = useState(0);
   if (act?.clip === "intro" && act.id !== introAct) setIntroAct(act.id);
-  const introKey = `${characterId}:${encore}:${introAct}`;
+  const introKey = `${characterId}:${fallen}:${encore}:${introAct}`;
   /** How hard the wind blows through the stage (0 to 1): Seraphiel's wingbeats. */
   const gust = useRef(0);
   /** Share of the light that's on, for scenery that switches it (see SceneryProps.lights). */
@@ -129,6 +132,7 @@ export function CharacterStage({
               <Presentation
                 key={introKey}
                 characterId={characterId}
+                fallen={fallen}
                 sounds={sounds}
                 gustRef={gust}
                 onIntro={onIntro}

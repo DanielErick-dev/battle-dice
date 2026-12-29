@@ -8,6 +8,8 @@ import { CARD_CATALOG } from "@/game/domain/cards/catalog";
 import {
   CHARACTER_IDS,
   CHARACTERS,
+  formOf,
+  hasFallenForm,
   isCharacterId,
   type CharacterDefinition,
   type CharacterId,
@@ -20,6 +22,7 @@ import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
 import { lockedUntil, useLevel } from "@/features/unlocks/unlocks";
 import { cn } from "@/lib/utils";
 import { LazyCharacterStage as CharacterStage } from "@/features/menu/stage/LazyCharacterStage";
+import { FormToggle } from "@/features/menu/ui/FormToggle";
 import { MenuPage } from "@/features/menu/ui/MenuShell";
 import { AnimationList } from "./AnimationList";
 
@@ -39,19 +42,25 @@ export function CharactersScreen({ initial }: { initial?: string }) {
   const [tab, setTab] = useState<Tab>("style");
   /** Seraphiel's second form, the Fallen Angel: its own ability and deck. */
   const [fallenForm, setFallenForm] = useState(false);
-  const character: CharacterDefinition = CHARACTERS[selected];
+  const character: CharacterDefinition = formOf(selected, fallenForm);
   /** The clip picked on the Animations tab; gone with the character. */
   const [act, setAct] = useState<Act | null>(null);
   /** Never starts over: the stage tells one ask from another by its id, across characters too. */
   const asked = useRef(0);
   const [clips, setClips] = useState<ClipLengths>({});
   const onClips = useCallback((lengths: ClipLengths) => setClips(lengths), []);
-  const onActEnd = useCallback((id: number) => setAct((last) => (last?.id === id ? null : last)), []);
+  const onActEnd = useCallback((id: number) => setAct((last) => (last?.id === id ? null : last)), [setAct]);
+  const show = (id: CharacterId, fallen: boolean) => {
+    setSelected(id);
+    setFallenForm(fallen);
+    setAct(null);
+    setClips({});
+  };
   const level = useLevel();
   const opensAt = lockedUntil(selected, level);
   const guide = CHARACTER_GUIDES[selected];
-  const hasFallenForm = character.fallenAbility !== undefined;
-  const shownAbility: AbilityId = (fallenForm && character.fallenAbility) || character.ability;
+  const twoForms = hasFallenForm(selected);
+  const shownAbility: AbilityId = character.ability;
   const ability = ABILITY_TEXT[shownAbility];
   const ownCards = Object.values(CARD_CATALOG).filter((card) => card.exclusive === shownAbility);
 
@@ -66,12 +75,7 @@ export function CharactersScreen({ initial }: { initial?: string }) {
             <li key={id} className="shrink-0">
               <button
                 type="button"
-                onClick={() => {
-                  setSelected(id);
-                  setAct(null);
-                  setClips({});
-                  setFallenForm(false);
-                }}
+                onClick={() => show(id, false)}
                 aria-pressed={id === selected}
                 className={cn(
                   "flex w-44 items-center gap-3 rounded-xl px-3 py-2.5 text-left ring-1 transition lg:w-full",
@@ -97,6 +101,7 @@ export function CharactersScreen({ initial }: { initial?: string }) {
         <div className="flex flex-col items-center">
           <CharacterStage
             characterId={selected}
+            fallen={fallenForm}
             act={act}
             calm={tab === "clips"}
             onActEnd={onActEnd}
@@ -123,6 +128,7 @@ export function CharactersScreen({ initial }: { initial?: string }) {
         </div>
 
         <section aria-label={`Sobre ${character.name}`} className="hud-panel flex flex-col gap-4 self-start p-5">
+          {twoForms && <FormToggle fallen={fallenForm} onChange={(fallen) => show(selected, fallen)} />}
           <div role="tablist" className="flex flex-wrap gap-1 rounded-xl bg-black/30 p-1">
             {TABS.map(({ id, label }) => (
               <button
@@ -144,32 +150,6 @@ export function CharactersScreen({ initial }: { initial?: string }) {
           </div>
 
           <div role="tabpanel" id="codex-tabpanel" aria-labelledby={`codex-tab-${tab}`} className="flex flex-col gap-4">
-            {hasFallenForm && (tab === "ability" || tab === "cards") && (
-              <div role="group" aria-label="Forma" className="grid grid-cols-2 gap-1 rounded-xl bg-black/30 p-1">
-                {[
-                  { fallen: false, label: "Anjo de Luz" },
-                  { fallen: true, label: "Anjo Caído" },
-                ].map(({ fallen, label }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    aria-pressed={fallenForm === fallen}
-                    onClick={() => setFallenForm(fallen)}
-                    className={cn(
-                      "rounded-lg py-1.5 text-[11px] font-black tracking-wider uppercase transition",
-                      fallenForm === fallen
-                        ? fallen
-                          ? "bg-red-700/60 text-white"
-                          : "bg-amber-300/30 text-white"
-                        : "text-zinc-400 hover:text-zinc-200",
-                    )}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-
             {tab === "style" && <p className="text-sm leading-relaxed text-zinc-200">{guide.style}</p>}
 
             {tab === "ability" && (
@@ -179,7 +159,7 @@ export function CharactersScreen({ initial }: { initial?: string }) {
                   {isPassive(shownAbility) ? "Passiva" : `Carga ${abilityCycle(shownAbility)} turnos`}
                 </p>
                 <p className="text-sm leading-relaxed text-zinc-200">{ability.description}</p>
-                {hasFallenForm && (
+                {twoForms && (
                   <p className="text-xs leading-relaxed text-zinc-400">
                     {fallenForm
                       ? "Ao pisar no Inferno, o Seraphiel cai para sempre: as cartas de luz queimam e as 5 cartas caídas entram no baralho."

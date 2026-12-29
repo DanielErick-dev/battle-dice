@@ -26,6 +26,7 @@ const SakuraCourtyard = habitat(() =>
   import("./sakuraCourtyard/SakuraCourtyard").then((module) => module.SakuraCourtyard),
 );
 const Sanctuary = habitat(() => import("./sanctuary/Sanctuary").then((module) => module.Sanctuary));
+const ScorchedSanctuary = habitat(() => import("./sanctuary/Sanctuary").then((module) => module.ScorchedSanctuary));
 const Scriptorium = habitat(() => import("./scriptorium/Scriptorium").then((module) => module.Scriptorium));
 const StormTemple = habitat(() => import("./stormTemple/StormTemple").then((module) => module.StormTemple));
 const Tribunal = habitat(() => import("./tribunal/Tribunal").then((module) => module.Tribunal));
@@ -55,6 +56,8 @@ export const SCENERY = {
   scriptorium: { component: Scriptorium, motes: "runes" },
   tundra: { component: FrozenWastes, weather: true },
   sanctuary: { component: Sanctuary, motes: "feathers" },
+  // The same altar burnt black: the light is the lava's, not the sky's.
+  scorchedSanctuary: { component: ScorchedSanctuary, light: "#ff4a1c", motes: "embers" },
   voidRift: { component: VoidCitadel, dim: true },
   mistRuins: { component: MistRuins, light: "#5a6e9a", dim: true },
   burningShrine: { component: BurningShrine, weather: true },

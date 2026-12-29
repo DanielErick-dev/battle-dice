@@ -123,6 +123,8 @@ export interface CharacterDefinition {
   meditates?: boolean;
   /** Their menu intro is a descent out of heaven in a column of light, landing on the pedestal (see HeavenDescent). */
   descends?: boolean;
+  /** Seconds into the intro when they break loose: the wings snap open and the ground cracks (see fallenEntrance). */
+  introBurstSeconds?: number;
   /** Playing cards circle them through the intro and gather into their raised hand (see JesterCards). */
   introCards?: IntroCardBeats;
   /** A bow of light is drawn and an arrow loosed into the sky through the intro (see ArcherIntro). */
@@ -171,6 +173,10 @@ export interface CharacterDefinition {
    * model is drawn charred instead.
    */
   fallenModel?: string;
+  /** What the fallen form shows of its own on the menu stage; its model, wings and crown are the fields above (see formOf). */
+  fallenMenu?: Partial<
+    Pick<CharacterDefinition, "name" | "epithet" | "color" | "stage" | "introVoice" | "introBurstSeconds" | "descends">
+  >;
 }
 
 /** Beats of an intro the cards follow (see CharacterDefinition.introCards). */
@@ -236,6 +242,7 @@ export type SceneryId =
   | "scriptorium"
   | "tundra"
   | "sanctuary"
+  | "scorchedSanctuary"
   | "voidRift"
   | "mistRuins"
   | "burningShrine"

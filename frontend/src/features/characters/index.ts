@@ -79,6 +79,32 @@ export function parseCharacterList(list: string): [CharacterId, ...CharacterId[]
   return [first, ...rest];
 }
 
+/** The fallen forms, made once: the stage tells one definition from another by identity. */
+const FALLEN_FORMS = new Map<CharacterId, CharacterDefinition>(
+  CHARACTER_IDS.flatMap((id) => {
+    const character: CharacterDefinition = CHARACTERS[id];
+    const { fallenModel, fallenAbility, fallenWings, fallenCrown, fallenChair, fallenMenu } = character;
+    if (!fallenModel || !fallenAbility) return [];
+    const form: CharacterDefinition = {
+      ...character,
+      model: fallenModel,
+      ability: fallenAbility,
+      wings: fallenWings,
+      crown: fallenCrown,
+      chair: fallenChair,
+      ...fallenMenu,
+    };
+    return [[id, form]];
+  }),
+);
+
+export const hasFallenForm = (id: CharacterId): boolean => FALLEN_FORMS.has(id);
+
+/** A character as the menus show them, in their second form when asked for and they have one. */
+export function formOf(id: CharacterId, fallen: boolean): CharacterDefinition {
+  return (fallen && FALLEN_FORMS.get(id)) || CHARACTERS[id];
+}
+
 /** A local player: their player id and name, the character they play and its ability. */
 export interface RosterEntry {
   id: PlayerId;

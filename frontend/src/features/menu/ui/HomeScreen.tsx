@@ -3,12 +3,13 @@
 import { Globe, History, Layers, Lock, Play, Settings, ShoppingBag, Users, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CHARACTERS, parseCharacterList } from "@/features/characters";
+import { formOf, hasFallenForm, parseCharacterList } from "@/features/characters";
 import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
 import { openSeats, useLevel } from "@/features/unlocks/unlocks";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { LazyCharacterStage as CharacterStage } from "../stage/LazyCharacterStage";
 import { HAS_SERVER } from "@/lib/api/url";
+import { FormToggle } from "./FormToggle";
 import { MenuBackdrop } from "./MenuShell";
 import { loadSavedMatch, matchHref } from "@/features/shared/savedMatch";
 
@@ -21,7 +22,8 @@ const SECONDARY_LINK =
 /** Main menu: start a match, open the settings, and a peek at the chosen character. */
 export function HomeScreen() {
   const [characterId] = openSeats(parseCharacterList(usePreference(preferences.players)), useLevel());
-  const character = CHARACTERS[characterId];
+  const [fallen, setFallen] = useState(false);
+  const character = formOf(characterId, fallen);
   // Read after mounting: the server has no saved match, so the first render must match it.
   const [resumeHref, setResumeHref] = useState<string | null>(null);
   useEffect(() => {
@@ -104,6 +106,7 @@ export function HomeScreen() {
           {/* On wide screens it grows with the window, always 5:6 (the camera frames by height) and within the screen's height. */}
           <CharacterStage
             characterId={characterId}
+            fallen={fallen}
             className="h-80 w-72 sm:h-96 sm:w-80 lg:aspect-[5/6] lg:h-auto lg:w-[min(40vw,calc(66dvh*5/6))]"
           />
           {/* The stage draws past its box: the words sit well below it, clear of a habitat's floor. */}
@@ -113,6 +116,7 @@ export function HomeScreen() {
             <p className="mt-1 text-xs font-bold tracking-wider text-violet-300 uppercase">
               {ABILITY_TEXT[character.ability].name}
             </p>
+            {hasFallenForm(characterId) && <FormToggle fallen={fallen} onChange={setFallen} className="mt-3" />}
             <Link
               href="/jogar"
               className="mt-2 text-xs font-bold tracking-wider text-amber-300/90 uppercase hover:text-amber-200"

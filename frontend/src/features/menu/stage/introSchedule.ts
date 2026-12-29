@@ -14,6 +14,7 @@ export type IntroCue =
   | "showcase"
   | "meditateRise"
   | "frostImpact"
+  | "burst"
   | "voice"
   | "kiss"
   | "swordPlant"
@@ -30,7 +31,14 @@ export interface IntroBeat {
 
 type IntroBeats = Pick<
   CharacterDefinition,
-  "introFrost" | "introKiss" | "introPourSeconds" | "introSword" | "introVoice" | "introSpeed" | "meditates"
+  | "introBurstSeconds"
+  | "introFrost"
+  | "introKiss"
+  | "introPourSeconds"
+  | "introSword"
+  | "introVoice"
+  | "introSpeed"
+  | "meditates"
 >;
 
 /** When each intro beat fires (ms after the clips load), in the order they're scheduled: same-time beats keep it. */
@@ -46,6 +54,7 @@ export function introSchedule(character: IntroBeats, introSeconds: number, float
   // Tenzai's intro ends crouched: he starts rising into his floating lotus before it's over, on his own.
   if (character.meditates) beats.push({ at: introMs * MEDITATE_RISE_AT, cue: "meditateRise" });
   if (character.introFrost) beats.push({ at: character.introFrost.impactSeconds * 1000, cue: "frostImpact" });
+  if (character.introBurstSeconds) beats.push({ at: (character.introBurstSeconds / speed) * 1000, cue: "burst" });
   if (character.introVoice) beats.push({ at: (character.introVoice.seconds / speed) * 1000, cue: "voice" });
   if (character.introKiss) beats.push({ at: (character.introKiss.seconds / speed) * 1000, cue: "kiss" });
   if (character.introSword) {
