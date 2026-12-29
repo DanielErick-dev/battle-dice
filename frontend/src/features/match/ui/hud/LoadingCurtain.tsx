@@ -4,6 +4,7 @@ import { useProgress } from "@react-three/drei";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { PIPS } from "../../diceFaces";
+import { useCurtainMusic } from "../../hooks/useCurtainMusic";
 import { advanceCurtain } from "./curtainProgress";
 
 /** Seconds each tip stays on the curtain. */
@@ -23,6 +24,7 @@ function startSession() {
 
 /** A longer wait up front instead of stalls mid-match; one bar from mount to lift (see curtainProgress). */
 export function LoadingCurtain({ ready, tips = [] }: { ready: boolean; tips?: readonly string[] }) {
+  useCurtainMusic(!ready);
   const [tipIndex, setTipIndex] = useState(0);
   useEffect(() => {
     if (ready || tips.length < 2) return;

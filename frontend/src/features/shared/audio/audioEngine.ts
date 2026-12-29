@@ -9,6 +9,8 @@ const BUS_VOLUME: Record<AudioBus, number> = {
 /** Buses that only follow the global mute; the rest also go quiet with the music switched off. */
 const ALWAYS_ON: readonly AudioBus[] = ["sfx", "voice"];
 const FADE_SECONDS = 0.4;
+/** Where in a looped recording each new pass starts. */
+const LOOP_FROM = 0.1;
 
 /** A recording asked to play: `played` resolves once it starts (false if it never will); `stop` cuts it or calls it off. */
 export interface SamplePlayback {
@@ -83,8 +85,8 @@ export class AudioEngine {
     this.applyVolumes();
   }
 
-  /** Plays the recording at `url` `delay` seconds from now; `played` is false if not running or not loadable. */
-  playSample(url: string, bus: AudioBus, delay = 0): SamplePlayback {
+  /** Plays the recording at `url` `delay` seconds from now; `played` is false if not running or not loadable. Loops back every `loopSeconds`, if given. */
+  playSample(url: string, bus: AudioBus, delay = 0, loopSeconds?: number): SamplePlayback {
     let stopped = false;
     let source: AudioBufferSourceNode | null = null;
     const start = async (): Promise<boolean> => {
@@ -97,6 +99,12 @@ export class AudioEngine {
       if (!buffer || stopped) return false;
       source = context.createBufferSource();
       source.buffer = buffer;
+      if (loopSeconds) {
+        // Not at zero: an mp3 opens with a sliver of silence.
+        source.loopStart = LOOP_FROM;
+        source.loopEnd = LOOP_FROM + loopSeconds;
+        source.loop = true;
+      }
       source.connect(output);
       // Loading may have eaten into the delay.
       source.start(Math.max(context.currentTime, requested + delay));

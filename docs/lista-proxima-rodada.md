@@ -31,7 +31,7 @@ Montada com o Daniel a partir de 25/12/2026. **Começou em 26/12/2026, parou no 
 Ordem: **A, C, F, H, B, G, D, E**. O item 5 (revisor e relatório) vem depois de tudo.
 
 - [x] **A.** Tentar reproduzir a tela preta do inferno no navegador e confirmar a correção.
-- [ ] **B.** Trilha na tela de carregamento atual, que serve depois para o vídeo novo.
+- [x] **B.** Trilha na tela de carregamento atual, que serve depois para o vídeo novo.
 - [x] **C.** Sons dos bichos e das cartas da Morwen.
 - [x] **D.** Gesto da habilidade para Alva, Coringa, Escriba e Têmis.
 - [ ] **E.** Entrada e gesto para Auric, Guardião, Kage e Seraphiel (as duas formas).

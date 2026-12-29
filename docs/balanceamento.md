@@ -46,14 +46,14 @@ A coluna `usesPerMatch` diz quantas vezes a habilidade foi usada por partida. **
 
 **Propostas (nada foi mudado)**
 
-| Personagem | Proposta                                                   | Por quê                           |
-| ---------- | ---------------------------------------------------------- | --------------------------------- |
-| Auric      | A água seca depois de 6 rodadas                            | Hoje ela só acumula               |
-| Bjorn      | Carga do Indomável de 2 para 3                             | Abre uma janela para ser atingido |
-| Seraphiel  | No 1 contra 1, a Garra do inferno leva carga 9 em vez de 7 | Só mexe onde está forte           |
-| Morwen     | No 1 contra 1, o lobo dura 3 rodadas em vez de 4           | O rival é sempre o líder caçado   |
-| Coringa    | A aposta pede a carta **ou** a energia, não as duas        | Volta a poder apostar toda vez    |
-| Alva       | A Sobrecarga dispara com mais de 4 cartas, não 5           | Ela alcança mais mãos; o kit todo depende disso     |
+| Personagem | Proposta                                                   | Por quê                                         |
+| ---------- | ---------------------------------------------------------- | ----------------------------------------------- |
+| Auric      | A água seca depois de 6 rodadas                            | Hoje ela só acumula                             |
+| Bjorn      | Carga do Indomável de 2 para 3                             | Abre uma janela para ser atingido               |
+| Seraphiel  | No 1 contra 1, a Garra do inferno leva carga 9 em vez de 7 | Só mexe onde está forte                         |
+| Morwen     | No 1 contra 1, o lobo dura 3 rodadas em vez de 4           | O rival é sempre o líder caçado                 |
+| Coringa    | A aposta pede a carta **ou** a energia, não as duas        | Volta a poder apostar toda vez                  |
+| Alva       | A Sobrecarga dispara com mais de 4 cartas, não 5           | Ela alcança mais mãos; o kit todo depende disso |
 
 ## Rodada de 06/12/2026, depois do conserto do bot (2000 partidas de 4; o esperado é ~25% cada)
 
