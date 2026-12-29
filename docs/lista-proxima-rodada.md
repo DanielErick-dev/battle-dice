@@ -18,7 +18,7 @@ Montada com o Daniel a partir de 25/12/2026. **Começou em 26/12/2026, parou no 
 - [ ] **4. Filme da tela de carregamento (`public/videos/charge`):** o Daniel achou engraçado, mas abaixo do nível, e sente falta de som. O arquivo não tem áudio nenhum. 
   - **Direção do Daniel (25/12):** gerar com IA em pedaços e juntar tudo num vídeo só. Procurar depois a ferramenta (o conector do ElevenLabs já ligado gera vídeo, mas gasta créditos: estimar o custo e pedir o ok antes).
   - **Som:** pôr trilha. Se a pessoa recarregar a página e ficar mudo, tudo bem.
-- [ ] **5. No fim:** agente revisor sobre tudo, corrigir o que ele achar, conferir na tela e entregar o relatório.
+- [x] **5. No fim:** agente revisor sobre tudo, corrigir o que ele achar, conferir na tela e entregar o relatório.
 
 **Se o limite de uso bater:** continuar sozinho quando voltar (pedido do Daniel). No começo da rodada, criar o lembrete agendado que retoma esta lista; apagá-lo no fim. Marcar aqui cada item pronto e fazer commit por etapa, para retomar do ponto certo.
 
@@ -34,7 +34,7 @@ Ordem: **A, C, F, H, B, G, D, E**. O item 5 (revisor e relatório) vem depois de
 - [x] **B.** Trilha na tela de carregamento atual, que serve depois para o vídeo novo.
 - [x] **C.** Sons dos bichos e das cartas da Morwen.
 - [x] **D.** Gesto da habilidade para Alva, Coringa, Escriba e Têmis.
-- [ ] **E.** Entrada e gesto para Auric, Guardião, Kage e Seraphiel (as duas formas).
+- [x] **E.** Entrada e gesto para Auric, Guardião, Kage e Seraphiel (as duas formas). A entrada do Anjo Caído está pronta no modelo, mas nenhuma tela a toca: o menu só mostra a forma angelical (decisão do Daniel).
 - [x] **F.** Partidas online completas com dois navegadores e em tela de celular, procurando textos sobrepostos e travadas.
 - [x] **G.** Relatório de equilíbrio de todos os personagens, solo e duplas: só números e propostas, sem mudar nada.
 - [x] **H.** Propostas detalhadas de Cronos, Necromante, Arqueira, Monge e Vinicius, no nível da Morwen, para ele só escolher.
