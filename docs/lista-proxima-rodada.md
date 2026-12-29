@@ -30,11 +30,11 @@ Montada com o Daniel a partir de 25/12/2026. **Começou em 26/12/2026, parou no 
 
 Ordem: **A, C, F, H, B, G, D, E**. O item 5 (revisor e relatório) vem depois de tudo.
 
-- [ ] **A.** Tentar reproduzir a tela preta do inferno no navegador e confirmar a correção.
+- [x] **A.** Tentar reproduzir a tela preta do inferno no navegador e confirmar a correção.
 - [ ] **B.** Trilha na tela de carregamento atual, que serve depois para o vídeo novo.
-- [ ] **C.** Sons dos bichos e das cartas da Morwen.
+- [x] **C.** Sons dos bichos e das cartas da Morwen.
 - [x] **D.** Gesto da habilidade para Alva, Coringa, Escriba e Têmis.
 - [ ] **E.** Entrada e gesto para Auric, Guardião, Kage e Seraphiel (as duas formas).
 - [ ] **F.** Partidas online completas com dois navegadores e em tela de celular, procurando textos sobrepostos e travadas.
-- [ ] **G.** Relatório de equilíbrio de todos os personagens, solo e duplas: só números e propostas, sem mudar nada.
-- [ ] **H.** Propostas detalhadas de Cronos, Necromante, Arqueira, Monge e Vinicius, no nível da Morwen, para ele só escolher.
+- [x] **G.** Relatório de equilíbrio de todos os personagens, solo e duplas: só números e propostas, sem mudar nada.
+- [x] **H.** Propostas detalhadas de Cronos, Necromante, Arqueira, Monge e Vinicius, no nível da Morwen, para ele só escolher.

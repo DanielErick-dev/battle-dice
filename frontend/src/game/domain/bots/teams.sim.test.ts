@@ -10,6 +10,8 @@ import type { GameState, Player, PlayerId } from "../core/state";
 
 // A handful of matches in the normal run; MATCHES=1000 BALANCE=1 for a real sample with its win rates.
 const MATCHES = Number(process.env.MATCHES ?? 24);
+/** First match of the sample, to split a big one over several runs. */
+const FROM = Number(process.env.FROM ?? 0);
 const MOVE_CAP = 6000;
 /** Teams × players each: duos, trios, and three duos. */
 const FORMATS = [
@@ -156,7 +158,7 @@ describe("team matches between bots", () => {
       const won = new Map<AbilityId, number>();
       const fire: string[] = [];
       let allyCards = 0;
-      for (let match = 0; match < MATCHES; match++) {
+      for (let match = FROM; match < FROM + MATCHES; match++) {
         const { state, picks, used, teams, size, ...found } = playMatch(match);
         const winner = state.players.find((player) => player.id === state.winnerId);
         expect(winner, `match ${match} has no winner`).toBeDefined();
@@ -165,8 +167,9 @@ describe("team matches between bots", () => {
         fire.push(...found.fire.map((line) => `#${match} ${line}`), ...found.turned.map((line) => `#${match} ${line}`));
         allyCards += used;
         for (const ability of picks) played.set(ability, (played.get(ability) ?? 0) + 1);
-        for (const { ability, team } of state.players) {
-          if (ability && team === winner?.team) won.set(ability, (won.get(ability) ?? 0) + 1);
+        // By the team they were drawn into, not by who they ended as: Seraphiel's ability changes when he falls.
+        for (const [seat, ability] of picks.entries()) {
+          if (Math.floor(seat / size) === winner?.team) won.set(ability, (won.get(ability) ?? 0) + 1);
         }
       }
       if (process.env.BALANCE === "1") {
