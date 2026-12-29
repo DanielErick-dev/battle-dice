@@ -20,25 +20,32 @@ import { fallThroughGate } from "../characters/seraphiel/cards";
 import type { Threat, TileId } from "./types";
 import type { PlayerId } from "../core/state";
 
+interface LandingOptions {
+  /** Morwen has already answered for this tile. */
+  dollAsked?: boolean;
+  /** The doll took the water: the rest of the tile is still hers. */
+  dry?: boolean;
+}
+
 /** Destinations never chain into another effect; a ward prompt pauses resolving until resolveWard. */
-export function resolveLanding(
-  draft: Draft,
-  playerId: PlayerId,
-  landed: TileId,
-  { dollAsked = false }: { dollAsked?: boolean } = {},
-): void {
-  resolveTile(draft, playerId, landed, dollAsked);
+export function resolveLanding(draft: Draft, playerId: PlayerId, landed: TileId, options: LandingOptions = {}): void {
+  resolveTile(draft, playerId, landed, options);
   if (draft.omen) return;
   // Where the move really ends, after whatever the tile did: a trap thrown back from beside her doesn't charm.
   charmOnLanding(draft, playerId);
 }
 
-function resolveTile(draft: Draft, playerId: PlayerId, landed: TileId, dollAsked: boolean): void {
+function resolveTile(
+  draft: Draft,
+  playerId: PlayerId,
+  landed: TileId,
+  { dollAsked = false, dry = false }: LandingOptions,
+): void {
   const { board } = draft.state;
   const { effect, rift } = getTile(board, landed);
   moveTo(draft, playerId, landed);
   if (morwenLanding(draft, playerId, landed, dollAsked)) return;
-  soak(draft, playerId, landed);
+  if (!dry && playerIn(draft, playerId).morwen.moon === 0) soak(draft, playerId, landed);
   // The Fallen Angel's gate opens under whoever else stops on it.
   if (fallThroughGate(draft, playerId, landed)) return;
 

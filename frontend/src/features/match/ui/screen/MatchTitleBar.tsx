@@ -41,7 +41,7 @@ export function MatchTitleBar({
   const [resigning, setResigning] = useState(false);
   const { muted, toggleMuted, musicOn, toggleMusic } = audio;
   return (
-    <div className="hud-panel pointer-events-auto flex flex-col gap-3 px-4 py-3">
+    <div className="hud-panel pointer-events-auto flex flex-col gap-3 px-2 py-1.5 sm:px-4 sm:py-3">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link
@@ -64,7 +64,7 @@ export function MatchTitleBar({
               </Link>
             </ConfirmLeave>
           )}
-          <div>
+          <div className="max-sm:sr-only">
             <h1 className="text-lg leading-none font-black tracking-[0.2em] uppercase">
               Battle <span className="text-orange-500">Dice</span>
             </h1>

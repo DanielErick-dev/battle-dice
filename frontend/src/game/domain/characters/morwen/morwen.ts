@@ -66,6 +66,8 @@ export function tickMorwen(draft: Draft, playerId: PlayerId): void {
     }
   }
   for (const spider of beastsOf(draft.beasts, playerId, "spider")) tickSpider(draft, spider);
+  // Whoever went back until now belongs to the round just counted.
+  draft.wentBack = undefined;
   tickFrogs(draft, playerId);
   tugWebs(draft);
   retargetWolves(draft);
@@ -77,8 +79,9 @@ export function answerOmen(draft: Draft, omen: Omen, answer: OmenAnswer): void {
   switch (omen.kind) {
     case "doll": {
       const taken = answer.targetId !== undefined && pinDoll(draft, playerId, omen.tile, answer.targetId);
-      if (taken) charmOnLanding(draft, playerId);
-      else resolveLanding(draft, playerId, omen.tile, { dollAsked: true });
+      const dry = taken && omen.harm === "water";
+      if (taken && !dry) charmOnLanding(draft, playerId);
+      else resolveLanding(draft, playerId, omen.tile, { dollAsked: true, dry });
       return;
     }
     case "toll": {

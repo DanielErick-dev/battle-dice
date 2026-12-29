@@ -81,12 +81,15 @@ function endRound(draft: Draft, wolf: Wolf, preyId: PlayerId, round: number): vo
   if (wolf.form === "grown" && round >= WOLF_ROUNDS) dismiss(draft, next);
 }
 
-/** `playerId`'s turn is over: the wolves after them bite, or let them be if fed. */
+/** `playerId`'s turn is over: the wolves after them bite, or let them be if fed or no longer in the lead. */
 export function huntAtTurnEnd(draft: Draft, playerId: PlayerId): void {
-  for (const { id } of wolvesAfter(draft.beasts, playerId)) {
+  // Settled before the first bite, which may cost them the lead: the pack still bites as one.
+  const pack = wolvesAfter(draft.beasts, playerId).filter(
+    (wolf) => preyOf(draft.state.board, draft.players, wolf) === playerId,
+  );
+  for (const { id } of pack) {
     const wolf = draft.beasts.find((beast): beast is Wolf => beast.id === id && beast.kind === "wolf");
-    // No longer the leader: it lets go without a bite.
-    if (!wolf || preyOf(draft.state.board, draft.players, wolf) !== playerId) continue;
+    if (!wolf) continue;
     if (wolf.fed) {
       draft.events.push({ type: "wolfSated", playerId, owner: wolf.owner, beastId: wolf.id });
       endRound(draft, wolf, playerId, (wolf.rounds[playerId] ?? 0) + 1);

@@ -183,5 +183,8 @@ export function timeoutCommand(state: GameState): GameCommand | null {
     state.pendingBluff ??
     state.pendingOmen ??
     state.pendingRaid;
+  // The Voodoo Doll is never spent for someone who ran out of time.
+  if (state.pendingOmen?.kind === "doll" && state.pendingOmen.playerId === waitingFor && !state.pendingDiscard)
+    return { type: "answerOmen", playerId: waitingFor };
   return prompted ? botMove(state, waitingFor) : { type: "forfeitTurn", playerId: waitingFor };
 }

@@ -21,7 +21,6 @@ import { wallableTiles } from "../characters/tenzai/elements";
 import { wolfFood, wolvesAfter } from "../characters/morwen/wolf";
 import { freeLilies, FROG_FOOD, frogRoom } from "../characters/morwen/frog";
 import { webPairs } from "../characters/morwen/spider";
-import { dollTargets } from "../characters/morwen/doll";
 import { shapes, whistleOptions } from "../characters/morwen/cards";
 import { huntable, refusesFood } from "../characters/morwen/beasts";
 import type { BeastKind, PendingOmen } from "../characters/morwen/types";
@@ -115,7 +114,7 @@ function answerOmen(state: GameState, omen: PendingOmen): GameCommand {
   const answer = { type: "answerOmen", playerId: omen.playerId } as const;
   switch (omen.kind) {
     case "doll": {
-      const targets = dollTargets(state.board, state.players, omen.playerId);
+      const targets = state.players.filter(({ id }) => omen.targetIds.includes(id));
       const open = targets.filter((player) => !aimWard(player) && !player.shielded);
       return { ...answer, targetId: furthest(state.board, open.length > 0 ? open : targets)?.id };
     }

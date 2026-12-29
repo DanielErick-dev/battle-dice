@@ -11,7 +11,7 @@ import { breakScroll } from "../characters/scribe/contract";
 import { writeProphecy } from "../characters/scribe/prophecy";
 import { payBluff } from "../characters/jester/cards";
 import { echoBlessing } from "../characters/seraphiel/cards";
-import { assertCanAct, currentPlayer, KEEPS_TURN, pendingAnswer, settle } from "./shared";
+import { assertCanAct, currentPlayer, KEEPS_TURN, pendingAnswer, resumeDraft, settle } from "./shared";
 import type { CommandHandlers } from "./types";
 
 export const cardCommands: CommandHandlers<
@@ -97,7 +97,7 @@ export const cardCommands: CommandHandlers<
       "NO_BLUFF_PENDING",
       (bluff) => bluff.playerId === playerId,
     );
-    const draft = startDraft({ ...state, pendingBluff: null }, deps.random);
+    const draft = resumeDraft({ ...state, pendingBluff: null }, pending, deps.random);
     payBluff(draft, pending, cardUid);
     return settle(draft, currentPlayer(state).id, { endsTurn: pending.endsTurn, extraTurn: pending.extraTurn });
   },

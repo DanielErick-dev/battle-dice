@@ -1,6 +1,7 @@
 import type { TileId } from "../../board/types";
 import type { AimWard } from "../../core/playerStatus";
 import type { PlayerId } from "../../core/ids";
+import type { Held } from "../../core/state";
 
 export type BeastKind = "wolf" | "spider" | "frog";
 export const BEASTS: readonly BeastKind[] = ["wolf", "spider", "frog"];
@@ -31,6 +32,8 @@ export interface Spider extends Creature {
   roundsLeft: number;
   /** Rounds in a row with nobody in the web going back. */
   calm: number;
+  /** Someone in it went back this round, which then counts for nothing. */
+  stirred: boolean;
   /** It pulls everyone back on its own only once. */
   yanked: boolean;
   /** Where each one was last seen: what moved since drags the others. */
@@ -87,7 +90,7 @@ export type DollHarm =
 /** A question the match stops on. */
 export type Omen =
   /** Hand the tile's harm to someone, or take it. */
-  | { kind: "doll"; playerId: PlayerId; tile: TileId; harm: DollHarm }
+  | { kind: "doll"; playerId: PlayerId; tile: TileId; harm: DollHarm; targetIds: readonly PlayerId[] }
   /** Feed the frog and walk the `rest`, or be swallowed again. */
   | { kind: "toll"; playerId: PlayerId; beastId: string; rest: number; cost: number }
   /** Which of her two frogs leaves. */
@@ -95,7 +98,7 @@ export type Omen =
   /** Under the Crimson Moon: which of the two dice counts. */
   | { kind: "dice"; playerId: PlayerId; dice: readonly number[] };
 
-export type PendingOmen = Omen & { endsTurn: boolean; extraTurn: boolean };
+export type PendingOmen = Omen & Held & { endsTurn: boolean; extraTurn: boolean };
 
 export interface OmenAnswer {
   /** doll: who takes the harm; left out, she does. */

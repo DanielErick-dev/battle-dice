@@ -1,6 +1,6 @@
 import { at } from "../core/invariant";
 import { GameRuleError, type GameErrorCode } from "../core/errors";
-import { draftState, playerIn, type Draft } from "../core/draft";
+import { draftState, playerIn, startDraft, type Draft } from "../core/draft";
 import { crownAndFall } from "../characters/seraphiel/seraph";
 import { endTurn } from "../core/turn";
 import { tallyCommand } from "../characters/scribe/prophecy";
@@ -8,7 +8,8 @@ import { feedTheVoid } from "../characters/zarek/feed";
 import { drainCondenser } from "../characters/alchemist/condenser";
 import { tugWebs } from "../characters/morwen/spider";
 import type { Omen, PendingOmen } from "../characters/morwen/types";
-import type { GameState, Player, PlayerId } from "../core/state";
+import type { RandomSource } from "../core/random";
+import type { GameState, Held, Player, PlayerId } from "../core/state";
 import type { GameTransition } from "./types";
 
 export function currentPlayer(state: GameState): Player {
@@ -61,7 +62,15 @@ export function crownWinner(draft: Draft, winner: PlayerId): GameTransition {
 
 export const KEEPS_TURN = { endsTurn: false, extraTurn: false };
 
-const asPending = (omen: Omen | null, after: typeof KEEPS_TURN): PendingOmen | null => omen && { ...omen, ...after };
+/** The draft a prompt's answer writes to, with the full hands that were waiting behind it. */
+export function resumeDraft(state: GameState, { overflow = [] }: Held, random: RandomSource): Draft {
+  const draft = startDraft(state, random);
+  draft.overflow.push(...overflow);
+  return draft;
+}
+
+const asPending = (omen: Omen | null, after: typeof KEEPS_TURN & Held): PendingOmen | null =>
+  omen && { ...omen, ...after };
 
 /** A win ends the game, a prompt pauses it, otherwise the turn ends if the command ends it. */
 export function settle(
@@ -95,11 +104,12 @@ export function settle(
     return crownWinner(draft, winner);
   }
 
-  if (draft.bluff) return paused({ pendingBluff: { ...draft.bluff, ...after } });
-  const pendingOmen = asPending(draft.omen, after);
+  const held = { ...after, ...(draft.overflow.length > 0 && { overflow: draft.overflow }) };
+  if (draft.bluff) return paused({ pendingBluff: { ...draft.bluff, ...held } });
+  const pendingOmen = asPending(draft.omen, held);
   if (pendingOmen) return paused({ pendingOmen });
-  if (draft.pendingGrace) return paused({ pendingGrace: { playerId, ...draft.pendingGrace, ...after } });
-  if (draft.pendingWard) return paused({ pendingWard: { playerId, ...draft.pendingWard, ...after } });
+  if (draft.pendingGrace) return paused({ pendingGrace: { playerId, ...draft.pendingGrace, ...held } });
+  if (draft.pendingWard) return paused({ pendingWard: { playerId, ...draft.pendingWard, ...held } });
 
   const [overflow, ...queued] = draft.overflow;
   if (overflow) {

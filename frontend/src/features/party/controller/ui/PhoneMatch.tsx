@@ -271,7 +271,7 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
       )}
       {/* The match prompts are modals over `absolute inset-0`: pinned to the viewport, cards shrunk to fit three across. */}
       <div className="pointer-events-none fixed inset-0 z-40 [&_ul.grid>li]:w-24 [&>*]:pointer-events-auto">
-        <PendingPrompts store={store} view={view} board={board} controls={controls} nameOf={nameOf} />
+        <PendingPrompts store={store} view={view} controls={controls} nameOf={nameOf} />
       </div>
       {view.winnerId !== null && !view.isAnimating && (
         <EndGamePanel

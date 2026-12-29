@@ -149,6 +149,16 @@ export function MatchTable({
     ready,
   );
 
+  // A pinned seat sees no sand on someone else's turn: only the active screen counts down.
+  const sand = hourglass && view.winnerId === null && controls.ownsTurn && (
+    <HourglassPanel
+      seconds={seconds}
+      running={clockRunning}
+      pausesLeft={pausesLeft(view.activePlayerId)}
+      onPause={canPause ? pause : null}
+    />
+  );
+
   return (
     <main className={cn("relative h-dvh w-full overflow-hidden bg-[#05060b] text-white select-none", className)}>
       <div className="absolute inset-0">
@@ -186,15 +196,7 @@ export function MatchTable({
             doubleSpeed={doubleSpeed}
             toggleSpeed={toggleSpeed}
           />
-          {/* A pinned seat sees no sand on someone else's turn: only the active screen counts down. */}
-          {hourglass && view.winnerId === null && controls.ownsTurn && (
-            <HourglassPanel
-              seconds={seconds}
-              running={clockRunning}
-              pausesLeft={pausesLeft(view.activePlayerId)}
-              onPause={canPause ? pause : null}
-            />
-          )}
+          {sand && <div className="max-sm:hidden">{sand}</div>}
           {/* Beside the board on the left, so the right column stays free for the hand. */}
           {view.players.length > 1 && (
             <div className="pointer-events-auto max-sm:hidden">
@@ -259,6 +261,8 @@ export function MatchTable({
                 onEmote={onEmote ?? ((emote: Emote) => store.showEmote(viewer.id, emote))}
               />
             )}
+            {/* On a phone the hand covers the top left corner, so the sand sits by the die. */}
+            {sand && <div className="sm:hidden">{sand}</div>}
           </CameraControls>
           <div className="pointer-events-auto relative w-full max-w-sm">
             {store.canSkip && <SkipButton onSkip={store.skipAnimation} />}
@@ -311,7 +315,7 @@ export function MatchTable({
           }}
         />
       )}
-      <PendingPrompts store={store} view={view} board={board} controls={controls} nameOf={nameOf} />
+      <PendingPrompts store={store} view={view} controls={controls} nameOf={nameOf} />
       {children}
       <LoadingCurtain ready={ready} tips={tips} />
       {pausedBy !== null && (

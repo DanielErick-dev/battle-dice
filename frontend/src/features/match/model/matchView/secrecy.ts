@@ -1,5 +1,5 @@
 import { isUnseen } from "@/game/domain/characters/warden/shadow";
-import { placesHidden, veilName } from "@/game/domain/core/projection";
+import { placesHidden, veilName, veilWebs } from "@/game/domain/core/projection";
 import { CARD_CATALOG, type CardId } from "@/game/domain/cards/catalog";
 import { hiddenCard } from "@/game/domain/core/hidden";
 import type { PlayerId } from "@/game/domain/types";
@@ -105,6 +105,7 @@ function maskWarden(view: MatchView, seer: PlayerId | null): MatchView {
         : player,
     ),
     specters: ownTraps,
+    beasts: veilWebs(view.beasts, ids),
     // No one is followed while an unseen Warden plays: the camera, dice and reachable tiles would give him away.
     activePlayerId: vanishedIds.has(view.activePlayerId) ? "" : view.activePlayerId,
     movingPlayerId: view.movingPlayerId !== null && ids.has(view.movingPlayerId) ? null : view.movingPlayerId,

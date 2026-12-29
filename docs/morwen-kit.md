@@ -1,6 +1,6 @@
-# Morwen (ex-Bruxa Carmesim): kit em definição
+# Morwen (ex-Bruxa Carmesim): definição do kit
 
-Conversa com o Daniel em 25/12/2026. **Nada implementado ainda.**
+Conversa com o Daniel em 25/12/2026. **Implementado em 26/12/2026** (`game/domain/characters/morwen/`); as respostas finais valem sobre o que vem antes delas.
 
 ## Decidido pelo Daniel
 

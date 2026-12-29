@@ -892,7 +892,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 - A Têmis nunca é marcada. Sem a Têmis na partida, ninguém é marcado.
 
 **O que faz o Veredito**
-1. Ao carregar, o veredito **se arma sozinho, em segredo**: os oponentes veem `?` no lugar da carga dela (só aparece na vez dela), e nem banner nem log anunciam que ficou pronto.
+1. Ao carregar, o veredito **se arma sozinho, em segredo**: os oponentes não veem a carga dela (como a de ninguém), e nem banner nem log anunciam que ficou pronto.
 2. Armado, volta **em dobro contra quem atacou**: qualquer ataque mirado **nela** (com ou sem marca), e o ataque de um oponente **já marcado** (o 2º ataque dele) contra **qualquer outro jogador**, que vem para ela. O veredito se gasta e as marcas de quem atacou somem.
    - **Rajada Arcana:** quem jogou é que recua o **dobro** de casas (uma Rajada de 7 vira 14).
    - **Clarão Ofuscante** e **Engrenagem do Tempo:** quem mirou é que perde **2** vezes (ou anda de ré o dobro de rodadas). Como acontece antes de rolar, a vez dele acaba na hora.

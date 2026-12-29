@@ -18,7 +18,7 @@ import { placeVoid } from "../characters/zarek/place";
 import { answerOmen } from "../characters/morwen/morwen";
 import { feedWolf } from "../characters/morwen/wolf";
 import { rollWith } from "./turnCommands";
-import { assertCanAct, currentPlayer, KEEPS_TURN, pendingAnswer, settle } from "./shared";
+import { assertCanAct, currentPlayer, KEEPS_TURN, pendingAnswer, resumeDraft, settle } from "./shared";
 import type { CommandHandlers } from "./types";
 
 export const abilityCommands: CommandHandlers<
@@ -117,7 +117,7 @@ export const abilityCommands: CommandHandlers<
       if (face === undefined) throw new GameRuleError("INVALID_VALUE");
       return rollWith(resumed, playerId, deps, face);
     }
-    const draft = startDraft(resumed, deps.random);
+    const draft = resumeDraft(resumed, pending, deps.random);
     answerOmen(draft, pending, answer);
     return settle(draft, playerId, { endsTurn: pending.endsTurn, extraTurn: pending.extraTurn || draft.extraTurn });
   },
@@ -132,7 +132,7 @@ export const abilityCommands: CommandHandlers<
   // Resumes a landing paused on the ward prompt.
   answerWard: (state, { playerId, use }, deps) => {
     const pending = pendingAnswer(state, state.pendingWard, "NO_WARD_PENDING", (ward) => ward.playerId === playerId);
-    const draft = startDraft({ ...state, pendingWard: null }, deps.random);
+    const draft = resumeDraft({ ...state, pendingWard: null }, pending, deps.random);
     resolveWard(draft, playerId, pending.tile, pending.threat, use);
     return settle(draft, playerId, { endsTurn: pending.endsTurn, extraTurn: pending.extraTurn || draft.extraTurn });
   },
@@ -146,7 +146,7 @@ export const abilityCommands: CommandHandlers<
       "NO_GRACE_PENDING",
       (grace) => grace.playerId === playerId,
     );
-    const draft = startDraft({ ...state, pendingGrace: null }, deps.random);
+    const draft = resumeDraft({ ...state, pendingGrace: null }, pending, deps.random);
     receiveGrace(draft, playerId, pending.tile, pending.offer, command);
     return settle(draft, playerId, { endsTurn: pending.endsTurn, extraTurn: pending.extraTurn });
   },

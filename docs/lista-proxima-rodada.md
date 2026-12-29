@@ -35,6 +35,6 @@ Ordem: **A, C, F, H, B, G, D, E**. O item 5 (revisor e relatório) vem depois de
 - [x] **C.** Sons dos bichos e das cartas da Morwen.
 - [x] **D.** Gesto da habilidade para Alva, Coringa, Escriba e Têmis.
 - [ ] **E.** Entrada e gesto para Auric, Guardião, Kage e Seraphiel (as duas formas).
-- [ ] **F.** Partidas online completas com dois navegadores e em tela de celular, procurando textos sobrepostos e travadas.
+- [x] **F.** Partidas online completas com dois navegadores e em tela de celular, procurando textos sobrepostos e travadas.
 - [x] **G.** Relatório de equilíbrio de todos os personagens, solo e duplas: só números e propostas, sem mudar nada.
 - [x] **H.** Propostas detalhadas de Cronos, Necromante, Arqueira, Monge e Vinicius, no nível da Morwen, para ele só escolher.

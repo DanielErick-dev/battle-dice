@@ -4,9 +4,10 @@ import { spiesOn } from "../characters/alva/systems";
 import { CARD_CATALOG, type CardId } from "../cards/catalog";
 import { NO_ENCHANTRESS } from "../characters/enchantress/types";
 import { isUnseen } from "../characters/warden/shadow";
+import type { Beast, Dragged } from "../characters/morwen/types";
 import { sharesSecrets } from "./teams";
 import type { GameEvent } from "./events";
-import type { CardInstance, GameState, PendingDiscard, Player, PlayerId } from "./state";
+import type { CardInstance, GameState, Held, PendingDiscard, Player, PlayerId } from "./state";
 
 /** Who a projection is for: a seat, or null for a spectator, who sees no secret at all. */
 export type ViewerId = PlayerId | null;
@@ -20,10 +21,16 @@ const SEALED_RNG = { seed: 0, counter: 0 } as const;
  */
 export function projectState(state: GameState, viewerId: ViewerId): GameState {
   const shared = (owner: PlayerId) => sharesSecrets(state.players, viewerId, owner);
+  const unseen = new Set(state.players.filter((player) => isUnseen(player) && !shared(player.id)).map(({ id }) => id));
   return {
     ...state,
+    beasts: veilWebs(state.beasts, unseen),
     players: state.players.map((player) => projectPlayer(state, veiled(state, player, viewerId), viewerId)),
     decks: Object.fromEntries(Object.entries(state.decks).map(([id, cards]) => [id, id === viewerId ? cards : []])),
+    pendingWard: withoutHeld(state.pendingWard),
+    pendingGrace: withoutHeld(state.pendingGrace),
+    pendingBluff: withoutHeld(state.pendingBluff),
+    pendingOmen: withoutHeld(state.pendingOmen),
     pendingDiscard: state.pendingDiscard && projectPendingDiscard(state.pendingDiscard, viewerId),
     // Arrow Rain's pins reveal the hidden traps under them (see characters/archer/).
     hiddenTraps: state.hiddenTraps.filter((tile) => state.pinnedTraps.includes(tile)),
@@ -37,6 +44,14 @@ export function projectState(state: GameState, viewerId: ViewerId): GameState {
     },
     rng: SEALED_RNG,
   };
+}
+
+/** The cards waiting behind a prompt are nobody's to see until they are asked about. */
+function withoutHeld<P extends Held>(pending: P | null): P | null {
+  if (!pending?.overflow) return pending;
+  const shown = { ...pending };
+  delete shown.overflow;
+  return shown;
 }
 
 /** An unseen Warden is, to his rivals, where his decoy stands, or at the start and drawn nowhere (see maskView). */
@@ -60,7 +75,8 @@ function projectPlayer(state: GameState, player: Player, viewerId: ViewerId): Pl
     // Not even the owner knows the order of their own deck.
     deck: hideCards(player.deck),
     discard: own ? player.discard : player.discard.map(hideSecret),
-    abilityCharge: !shared && player.ability === "silentVerdict" ? 0 : player.abilityCharge,
+    // How close an ability is, only its side knows.
+    abilityCharge: shared ? player.abilityCharge : 0,
     // The Love Shield lies face down: only her side knows it's there.
     enchantress: shared ? player.enchantress : NO_ENCHANTRESS,
     zarek: shared ? player.zarek : { ...player.zarek, hold: player.zarek.hold.map(hideSeal) },
@@ -117,6 +133,26 @@ function hideSeal(item: VoidItem): VoidItem {
   return item.kind === "seal" ? { ...item, seal: HIDDEN } : item;
 }
 
+/** A web tells where everyone in it stands: an unseen Warden is left out of it. */
+export function veilWebs(beasts: readonly Beast[], hidden: ReadonlySet<PlayerId>): readonly Beast[] {
+  if (hidden.size === 0) return beasts;
+  return beasts.map((beast) => {
+    if (beast.kind !== "spider" || !beast.targets.some((id) => hidden.has(id))) return beast;
+    return {
+      ...beast,
+      targets: beast.targets.filter((id) => !hidden.has(id)),
+      spots: Object.fromEntries(Object.entries(beast.spots).filter(([id]) => !hidden.has(id))),
+      cub: beast.cub && hidden.has(beast.cub.target) ? null : beast.cub,
+    };
+  });
+}
+
+/** The others' pull still shows; his own is dropped. */
+function veilDragged(event: GameEvent, hidden: ReadonlySet<PlayerId>): GameEvent {
+  if (!("dragged" in event) || !event.dragged.some(({ playerId }: Dragged) => hidden.has(playerId))) return event;
+  return { ...event, dragged: event.dragged.filter(({ playerId }: Dragged) => !hidden.has(playerId)) };
+}
+
 /** True when `event` would place one of `hidden` on the board: it names them and carries a tile, path or tiles. */
 export function placesHidden(event: GameEvent, hidden: ReadonlySet<PlayerId>): boolean {
   // His decoy's walk and its bursting happen where everyone already sees it.
@@ -140,7 +176,7 @@ export function projectEvents(events: readonly GameEvent[], viewerId: ViewerId, 
   );
   return events
     .filter((event) => !placesHidden(event, unseen))
-    .flatMap((event) => projectEvent(dropBluffs(event), viewerId, shared));
+    .flatMap((event) => projectEvent(dropBluffs(veilDragged(event, unseen)), viewerId, shared));
 }
 
 /** Names no card meant to stay secret (see CardDefinition.secret). */

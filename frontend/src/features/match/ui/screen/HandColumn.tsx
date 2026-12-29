@@ -46,7 +46,7 @@ export function HandColumn({
   return (
     <div className="absolute top-4 right-4 flex flex-col items-end gap-4 sm:top-6 sm:right-6">
       {player && view.winnerId === null && (
-        <div className="pointer-events-auto max-sm:mt-20">
+        <div className="pointer-events-auto max-sm:mt-[3.75rem]">
           <CardHand
             key={player.id}
             table={cardTable(view, board)}

@@ -6,6 +6,7 @@ import { harmGround, seizableTiles, spellGround } from "../characters/zarek/grou
 import { HARM_AHEAD_BOARD, newGame, playerOf, send, withPlayer, withPlayers } from "../testing";
 import type { GameCommand } from "./commands";
 import { applyCommand, createGame, currentPlayer } from "./engine";
+import type { Beast } from "../characters/morwen/types";
 import type { GameEvent } from "./events";
 import { HIDDEN, isHiddenCard } from "./hidden";
 import { projectEvents, projectState, type ViewerId } from "./projection";
@@ -120,9 +121,6 @@ describe("projectState", () => {
     for (const viewerId of VIEWERS.filter((id) => id !== "themis")) {
       expect(playerOf(projectState(state, viewerId), "themis").abilityCharge).toBe(0);
     }
-    expect(playerOf(projectState(state, "themis"), "scribe").abilityCharge).toBe(
-      playerOf(state, "scribe").abilityCharge,
-    );
   });
 
   it("seals the random stream, so nobody can foresee dice, shuffles or where a trap moves", () => {
@@ -359,4 +357,56 @@ describe("the name of a secret card", () => {
     );
     expect(told(state, "it", "loveShield")).toEqual(["love"]);
   });
+});
+
+describe("an unseen Warden in Morwen's web", () => {
+  const caught = () => {
+    const game = newGame(HARM_AHEAD_BOARD, { morwen: "beastCall", warden: "faceTheft", bia: null });
+    const hidden = playerOf(game, "warden").warden;
+    const state = withPlayers(game, {
+      warden: { position: 21, warden: { ...hidden, shadow: 2 } },
+      bia: { position: 20 },
+    });
+    const web: Beast = {
+      id: "web",
+      kind: "spider",
+      owner: "morwen",
+      targets: ["warden", "bia"],
+      roundsLeft: 3,
+      calm: 0,
+      stirred: false,
+      yanked: false,
+      spots: { warden: 21, bia: 20 },
+      cub: null,
+    };
+    return { ...state, beasts: [web] };
+  };
+
+  it("is left out of it for his rivals, not for himself", () => {
+    expect(projectState(caught(), "bia").beasts).toMatchObject([{ targets: ["bia"], spots: { bia: 20 } }]);
+    expect(json(projectState(caught(), "bia").beasts)).not.toContain("21");
+    expect(projectState(caught(), "warden").beasts).toEqual(caught().beasts);
+  });
+
+  it("pulled back, only the others are seen to move", () => {
+    const pull = (playerId: PlayerId, path: number[]) => ({ playerId, path });
+    const yanked: GameEvent = {
+      type: "webYanked",
+      owner: "morwen",
+      beastId: "web",
+      tiles: 2,
+      dragged: [pull("warden", [20, 19]), pull("bia", [19, 18])],
+    };
+    expect(projectEvents([yanked], "bia", caught())).toEqual([{ ...yanked, dragged: [pull("bia", [19, 18])] }]);
+    expect(projectEvents([yanked], "warden", caught())).toEqual([yanked]);
+  });
+});
+
+it("tells no rival how close an ability is, whoever holds it", () => {
+  const game = newGame(HARM_AHEAD_BOARD, { morwen: "beastCall", bjorn: "untamed" });
+  const state = withPlayers(game, { morwen: { abilityCharge: 5 }, bjorn: { abilityCharge: 1 } });
+  const charges = (viewerId: ViewerId) => projectState(state, viewerId).players.map((player) => player.abilityCharge);
+  expect(charges("morwen")).toEqual([5, 0]);
+  expect(charges("bjorn")).toEqual([0, 1]);
+  expect(charges(null)).toEqual([0, 0]);
 });

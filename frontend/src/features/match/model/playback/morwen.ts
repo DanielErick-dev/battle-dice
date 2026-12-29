@@ -131,6 +131,7 @@ export const morwenSteps: StepHandlers<MorwenEvent["type"]> = {
           targets: event.targetIds,
           roundsLeft: WEB_ROUNDS,
           calm: 0,
+          stirred: false,
           yanked: false,
           spots: {},
           cub: null,

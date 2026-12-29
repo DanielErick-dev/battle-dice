@@ -16,6 +16,7 @@ import {
   roll,
   send,
   withPlayers,
+  withTileEffect,
 } from "../../testing";
 import { FROG_FOOD, FROG_ROUNDS, lilyTiles } from "./frog";
 import { WOLF_FOOD } from "./wolf";
@@ -66,6 +67,7 @@ const spider = (patch: Partial<Spider> = {}): Spider => ({
   targets: ["ana", "bia"],
   roundsLeft: 4,
   calm: 0,
+  stirred: false,
   yanked: false,
   spots: { ana: 52, bia: 50 },
   cub: null,
@@ -183,6 +185,12 @@ describe("the wolf", () => {
     expect(at(state, "ana")).toBe(54 - 4);
   });
 
+  it("two of them bite the same leader, even if the first bite costs the lead", () => {
+    const pack = [wolf(), wolf({ id: "twin", form: "twin", roundsLeft: 2, rounds: {} })];
+    const { events } = roll(onTurnOf(table({ bia: { position: 49 } }, pack), "ana"), "ana", 1);
+    expect(eventsOfType(events, "wolfBit").map(({ beastId }) => beastId)).toEqual(["wolf", "twin"]);
+  });
+
   it("bites after a lost turn too, only once", () => {
     const { state, events } = roll(table({ ana: { position: 50, skipTurns: 1 } }, [wolf()]), "morwen", 1);
     expect(eventsOfType(events, "wolfBit")).toHaveLength(1);
@@ -247,6 +255,25 @@ describe("the spider", () => {
     const { state, events } = roll(onTurnOf(start, "bia"), "bia", 5);
     expect(at(state, "bia")).toBe(8);
     expect(hasEvent(events, "webYanked")).toBe(false);
+  });
+
+  it.each(["ana", "bia"])("%s going back, wherever they sit, takes two whole calm rounds to pull again", (who) => {
+    let state = table({ ana: { position: 51 }, bia: { position: 49 } }, [spider({ spots: { ana: 51, bia: 49 } })]);
+    state = withTileEffect(state, 53, { kind: "trap", to: 48 });
+    const round = (steps: Record<string, number>) => {
+      const seen: string[] = [];
+      for (const id of ["ana", "bia", "morwen"]) {
+        const { state: next, events } = roll(state, id, steps[id] ?? 1);
+        seen.push(...events.map(({ type }) => type));
+        state = next;
+      }
+      return seen.includes("webYanked");
+    };
+    state = roll(state, "morwen", 1).state;
+    expect(round(who === "ana" ? { ana: 2 } : { ana: 1, bia: 4 })).toBe(false);
+    state = withTileEffect(state, 53, { kind: "none" });
+    expect(round({})).toBe(false);
+    expect(round({})).toBe(true);
   });
 
   it("snaps when one is taken to hell", () => {
@@ -399,15 +426,51 @@ describe("the Voodoo Doll", () => {
   });
 
   it("knows a rival's snow for what it is", () => {
-    const start = { ...duel({ morwen: { position: 20 } }), enchantedTiles: [{ tile: 22, owner: "ana" }] };
+    const start = { ...table({ morwen: { position: 20 } }), enchantedTiles: [{ tile: 22, owner: "ana" }] };
     const { pendingOmen } = roll(withPlayers(start, { ana: { ability: "fairyBloom" } }), "morwen", 2).state;
-    expect(pendingOmen).toMatchObject({ harm: "snow" });
+    expect(pendingOmen).toMatchObject({ harm: "snow", targetIds: ["bia"] });
   });
 
   it("stays quiet at hell's gate, on good tiles and while it's away", () => {
     expect(roll(duel({ morwen: { position: 42 } }), "morwen", 2).state.pendingOmen).toBeNull();
     expect(roll(duel({ morwen: { position: 69 } }), "morwen", 1).state.pendingOmen).toBeNull();
     expect(stops(2, { morwen: { position: 10, morwen: { ...NO_MORWEN, doll: 1 } } }).pendingOmen).toBeNull();
+  });
+
+  describe("over Auric's water", () => {
+    const flooded = (tile: number, position: number) => {
+      const start = newGame(
+        { ...BOARD, effects: { ...BOARD.effects, 18: { kind: "extraTurn" } } },
+        { morwen: "beastCall", auric: "abyssalDominion", ana: null },
+      );
+      const spots = { morwen: { position, hand: [] }, auric: { position: 50 }, ana: { position: 30 } };
+      return { ...withPlayers(start, spots), hiddenTraps: [], floodedTiles: [tile] };
+    };
+
+    it("gives the water away and keeps the good tile", () => {
+      const asked = roll(flooded(18, 16), "morwen", 2).state;
+      const { state, events } = answer(asked, "morwen", { targetId: "ana" });
+      expect(hasEvent(events, "extraTurnGranted")).toBe(true);
+      expect(playerOf(state, "ana").soakedBy).toBe("auric");
+      expect(playerOf(state, "morwen").soakedBy).toBeNull();
+    });
+
+    it("still goes down hell's gate", () => {
+      const asked = roll(flooded(44, 42), "morwen", 2).state;
+      expect(playerOf(answer(asked, "morwen", { targetId: "ana" }).state, "morwen").position).toBeGreaterThan(100);
+    });
+
+    it("never offers the one whose water it is", () => {
+      expect(roll(flooded(18, 16), "morwen", 2).state.pendingOmen).toMatchObject({ harm: "water", targetIds: ["ana"] });
+    });
+
+    it("under the Crimson Moon neither soaks her nor spoils the good tile", () => {
+      const moonlit = withPlayers(flooded(18, 16), { morwen: { morwen: { ...NO_MORWEN, moon: 2 } } });
+      const thrown = send(moonlit, { type: "rollDice", playerId: "morwen" }, [2, 2]).state;
+      const { state, events } = answer(thrown, "morwen", { value: 2 });
+      expect(hasEvent(events, "extraTurnGranted")).toBe(true);
+      expect(playerOf(state, "morwen").soakedBy).toBeNull();
+    });
   });
 
   it("is back after two calls", () => {

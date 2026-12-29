@@ -127,8 +127,13 @@ export interface Player {
   soulMark: SoulMark | null;
 }
 
+/** Cards for full hands that came up before the prompt, asked for once it's answered. */
+export interface Held {
+  overflow?: readonly { playerId: PlayerId; card: CardInstance }[];
+}
+
 /** `playerId` played a card `by` had bluffed, and picks one from their hand to give them. */
-export interface PendingBluff {
+export interface PendingBluff extends Held {
   playerId: PlayerId;
   by: PlayerId;
   /** What was under way when it came up, resumed once it's answered. */
@@ -169,7 +174,7 @@ export interface DiceBonus {
 }
 
 /** Waiting on the player's choice to spend their reactive ability on a trap or curse. */
-interface PendingWard {
+interface PendingWard extends Held {
   playerId: PlayerId;
   tile: TileId;
   threat: Threat;
@@ -180,7 +185,7 @@ interface PendingWard {
 }
 
 /** Seraphiel picks which blessing or relic of the heaven tile he receives (see characters/seraphiel/). */
-interface PendingGrace {
+interface PendingGrace extends Held {
   playerId: PlayerId;
   tile: TileId;
   offer: "blessing" | "relic";

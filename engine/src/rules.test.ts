@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Omen } from "@/game/domain/characters/morwen/types";
 import type { GameState } from "@/game/domain/types";
 import { apply, BadRequest, botCommand, catalog, newMatch, statusOf, timeoutCommand } from "./rules";
 
@@ -79,5 +80,21 @@ describe("engine service", () => {
     }
     expect(statusOf(state)).toMatchObject({ finished: true, waitingFor: null });
     expect(botCommand(state)).toBeNull();
+  });
+
+  it("answers Morwen's questions when time runs out, never spending her doll", () => {
+    const { state } = newMatch({ board: "training", characters: ["witch", "archer"], seed: 7 });
+    const playerId = "p1:witch";
+    const after = { endsTurn: true, extraTurn: false };
+    const asking = (omen: Omen): GameState => ({ ...state, pendingOmen: { ...omen, ...after } });
+    const doll = asking({ kind: "doll", playerId, tile: 3, harm: "trap", targetIds: ["p2:archer"] });
+    expect(statusOf(doll).waitingFor).toBe(playerId);
+    expect(timeoutCommand(doll)).toEqual({ type: "answerOmen", playerId });
+    expect(timeoutCommand(asking({ kind: "dice", playerId, dice: [2, 5] }))).toMatchObject({ value: 5 });
+    expect(timeoutCommand(asking({ kind: "farewell", playerId, beastIds: ["a", "b"] }))).toMatchObject({
+      beastId: "a",
+    });
+    const toll = asking({ kind: "toll", playerId: "p2:archer", beastId: "a", rest: 2, cost: 3 });
+    expect(timeoutCommand(toll)).toMatchObject({ type: "answerOmen", playerId: "p2:archer" });
   });
 });

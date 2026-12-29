@@ -1,6 +1,4 @@
-import { dollTargets } from "@/game/domain/characters/morwen/doll";
 import type { OmenAnswer } from "@/game/domain/characters/morwen/types";
-import type { Board } from "@/game/domain/types";
 import type { MatchView } from "../../model/matchView";
 import { seated } from "../abilities/seated";
 import { HARM_TEXT } from "../morwenText";
@@ -8,14 +6,13 @@ import { TargetPicker } from "./TargetPicker";
 
 interface OmenPromptProps {
   view: MatchView;
-  board: Board;
   onAnswer: (answer: OmenAnswer) => void;
 }
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Whatever Morwen's magic is asking: the doll, a frog's toll, the frog that leaves or which die counts. */
-export function OmenPrompt({ view, board, onAnswer }: OmenPromptProps) {
+export function OmenPrompt({ view, onAnswer }: OmenPromptProps) {
   const omen = view.pendingOmen;
   if (!omen) return null;
   switch (omen.kind) {
@@ -25,7 +22,10 @@ export function OmenPrompt({ view, board, onAnswer }: OmenPromptProps) {
           title="Boneco de Vodu"
           tone="text-red-400"
           subtitle={`${capital(HARM_TEXT[omen.harm])} vai te pegar. Quer que outro sofra no seu lugar? Se o escolhido estiver protegido, você sofre.`}
-          targets={seated(view, dollTargets(board, view.players, omen.playerId))}
+          targets={seated(
+            view,
+            view.players.filter(({ id }) => omen.targetIds.includes(id)),
+          )}
           detail={(player) => <span className="font-mono">{player.position}</span>}
           onPick={(targetId) => onAnswer({ targetId })}
           onCancel={() => onAnswer({})}

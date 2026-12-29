@@ -30,7 +30,7 @@ export function CameraControls({
   children,
 }: CameraControlsProps) {
   return (
-    <div className="absolute bottom-0 left-0 flex flex-wrap items-end gap-2 max-sm:bottom-auto max-sm:-top-14">
+    <div className="absolute bottom-0 left-0 flex flex-wrap items-end gap-2 max-sm:bottom-full max-sm:mb-2 max-sm:flex-wrap-reverse">
       {canFollow && (
         <div role="radiogroup" aria-label="Câmera" className="hud-panel pointer-events-auto flex gap-1 p-1">
           {FRAMINGS.map(({ framing: option, label, Icon }) => (

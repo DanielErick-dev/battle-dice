@@ -91,7 +91,7 @@ const frog = (tile: number): Frog => {
   return { id: "frog", kind: "frog", owner: "me", form: "grown", tile, roundsLeft: 4, eaten: [] };
 };
 const spider = (targets: string[], spots: Record<string, number>): Spider => {
-  const web = { roundsLeft: 4, calm: 0, yanked: false, cub: null };
+  const web = { roundsLeft: 4, calm: 0, stirred: false, yanked: false, cub: null };
   return { id: "spider", kind: "spider", owner: "me", targets, spots, ...web };
 };
 const HOLDS_TRAP = ofMine("theVoid", "zarek", { hold: [{ kind: "trap", back: 4 }] });

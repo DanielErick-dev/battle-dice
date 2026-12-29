@@ -81,6 +81,7 @@ function weave(draft: Draft, owner: PlayerId, targets: readonly PlayerId[]): voi
     targets,
     roundsLeft: WEB_ROUNDS,
     calm: 0,
+    stirred: false,
     yanked: false,
     spots: spotsOf(draft, targets),
     cub: null,
@@ -136,9 +137,9 @@ function tug(draft: Draft, spider: Spider): boolean {
     (a, b) => Math.abs(shift(b)) - Math.abs(shift(a)) || progressOf(board, b) - progressOf(board, a),
   );
   if (!mover) return false;
-  const calm = caught.some((player) => draft.wentBack?.has(player.id)) ? 0 : spider.calm;
+  const stirred = spider.stirred || caught.some((player) => draft.wentBack?.has(player.id));
   if (shift(mover) === 0) {
-    if (calm !== spider.calm) patchBeast(draft, spider, { calm });
+    if (stirred !== spider.stirred) patchBeast(draft, spider, { stirred });
     return false;
   }
   let dragged = false;
@@ -156,7 +157,7 @@ function tug(draft: Draft, spider: Spider): boolean {
       });
     }
   }
-  patchBeast(draft, spider, { calm, spots: spotsOf(draft, spider.targets) });
+  patchBeast(draft, spider, { stirred, spots: spotsOf(draft, spider.targets) });
   return dragged;
 }
 
@@ -169,7 +170,9 @@ export function yank(draft: Draft, spider: Spider, tiles: number): void {
 
 /** Its owner's turn starts: a round gone by. */
 export function tickSpider(draft: Draft, spider: Spider): void {
-  let next = patchBeast(draft, spider, { roundsLeft: spider.roundsLeft - 1, calm: spider.calm + 1 });
+  const stirred = spider.stirred || spider.targets.some((id) => draft.wentBack?.has(id));
+  const calm = stirred ? 0 : spider.calm + 1;
+  let next = patchBeast(draft, spider, { roundsLeft: spider.roundsLeft - 1, calm, stirred: false });
   if (next.targets.length > 1 && !next.yanked && next.calm >= WEB_CALM) {
     next = patchBeast(draft, next, { yanked: true });
     yank(draft, next, WEB_YANK);

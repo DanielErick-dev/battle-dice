@@ -65,13 +65,19 @@ function badGround(draft: Draft, playerId: PlayerId, tile: TileId): Ground | nul
   return auric && playerIn(draft, playerId).soakedBy === null ? { harm: "water", owner: auric.id } : null;
 }
 
-/** Whoever can be pinned: a rival in the same place, in sight and not inside a frog. */
-export function dollTargets(board: Board, players: readonly Player[], playerId: PlayerId): Player[] {
+/** Whoever could be pinned: a rival in the same place, in sight and not inside a frog. */
+function dollTargets(board: Board, players: readonly Player[], playerId: PlayerId): Player[] {
   const her = players.find((player) => player.id === playerId);
   if (!her) return [];
   return rivalsOf(players, playerId).filter(
     (player) => sameSpace(board, player.position, her.position) && !player.swallowed && !isOutOfSight(player),
   );
+}
+
+/** Those worth picking: the harm's own side never feels it, and it isn't offered. */
+function pinnable(draft: Draft, playerId: PlayerId, ground: Ground): Player[] {
+  const targets = dollTargets(draft.state.board, draft.players, playerId);
+  return targets.filter((target) => !isImmune(draft, target, ground));
 }
 
 /** Before anything on the tile acts on her: true when it is dealt with here. */
@@ -80,8 +86,9 @@ export function morwenLanding(draft: Draft, playerId: PlayerId, tile: TileId, as
   if (her.morwen.moon > 0) return shrugOff(draft, playerId, tile);
   if (asked || !isMorwen(her) || her.morwen.doll > 0 || isUntouchable(her) || !isOwnTurn(draft, playerId)) return false;
   const ground = badGround(draft, playerId, tile);
-  if (!ground || dollTargets(draft.state.board, draft.players, playerId).length === 0) return false;
-  askOmen(draft, { kind: "doll", playerId, tile, harm: ground.harm });
+  const targetIds = ground ? pinnable(draft, playerId, ground).map(({ id }) => id) : [];
+  if (!ground || targetIds.length === 0) return false;
+  askOmen(draft, { kind: "doll", playerId, tile, harm: ground.harm, targetIds });
   return true;
 }
 
@@ -89,7 +96,8 @@ export function morwenLanding(draft: Draft, playerId: PlayerId, tile: TileId, as
 function shrugOff(draft: Draft, playerId: PlayerId, tile: TileId): boolean {
   const { effect } = getTile(draft.state.board, tile);
   const ground = badGround(draft, playerId, tile);
-  if (!ground && !(effect.kind === "portal" && effect.realm === "infernal")) return false;
+  // Water only soaks (which the moon keeps off too): whatever else is on the tile goes on.
+  if (!(ground && ground.harm !== "water") && !(effect.kind === "portal" && effect.realm === "infernal")) return false;
   const hidden = ground?.harm === "hiddenTrap";
   if (hidden) moveHiddenTrap(draft, tile);
   draft.events.push({ type: "trapBlocked", playerId, tile, ward: "moon", hidden });
@@ -99,11 +107,14 @@ function shrugOff(draft: Draft, playerId: PlayerId, tile: TileId): boolean {
 /** The doll is spent either way; false when `targetId` was protected and the harm is still hers. */
 export function pinDoll(draft: Draft, playerId: PlayerId, tile: TileId, targetId: PlayerId): boolean {
   const ground = badGround(draft, playerId, tile);
-  const target = dollTargets(draft.state.board, draft.players, playerId).find(({ id }) => id === targetId);
+  const target = ground && pinnable(draft, playerId, ground).find(({ id }) => id === targetId);
   if (!ground || !target) throw new GameRuleError("INVALID_TARGET");
   patchMorwen(draft, playerId, { doll: DOLL_RETURNS });
   // The decoy takes the pins and bursts: the harm goes with it.
-  if (aimedAtClone(draft, playerId, targetId)) return true;
+  if (aimedAtClone(draft, playerId, targetId)) {
+    if (ground.harm === "hiddenTrap") moveHiddenTrap(draft, tile);
+    return true;
+  }
   if (isSpared(draft, target, ground)) {
     draft.events.push({ type: "dollFailed", playerId, targetId, tile, harm: ground.harm });
     return false;
@@ -116,12 +127,16 @@ export function pinDoll(draft: Draft, playerId: PlayerId, tile: TileId, targetId
 const SHIELD_STOPS: readonly DollHarm[] = ["trap", "hiddenTrap", "snow"];
 const HALO_STOPS: readonly DollHarm[] = ["trap", "hiddenTrap", "curse"];
 
-/** Wards, the Arcane Shield (spent) and one's own element keep the pins out. */
-function isSpared(draft: Draft, target: Player, { harm, owner }: Ground): boolean {
-  if (aimWard(target)) return true;
+/** One's own element, or their team's. */
+function isImmune(draft: Draft, target: Player, { harm, owner }: Ground): boolean {
   if (owner !== null && !isRival(draft.players, target.id, owner)) return true;
-  if (harm === "scarletFire" && isAkane(target)) return true;
-  if (harm === "blackFire" && target.ability === "ocularAwakening") return true;
+  if (harm === "scarletFire") return isAkane(target);
+  return harm === "blackFire" && target.ability === "ocularAwakening";
+}
+
+/** Wards and the Arcane Shield (spent) keep the pins out. */
+function isSpared(draft: Draft, target: Player, { harm }: Ground): boolean {
+  if (aimWard(target)) return true;
   if (HALO_STOPS.includes(harm) && isBlessed(draft.state.board, target, "halo")) return true;
   if (!SHIELD_STOPS.includes(harm) || !target.shielded) return false;
   updatePlayer(draft, target.id, () => ({ shielded: false }));

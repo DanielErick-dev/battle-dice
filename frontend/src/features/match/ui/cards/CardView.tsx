@@ -94,6 +94,8 @@ export function CardView({
                   : text.name.length > 12
                     ? "text-[max(9px,6.5cqw)]"
                     : "text-[max(11px,7.6cqw)]"),
+              // A phone's narrow card: the longest words clear the cost orbs.
+              !compact && (text.name.length > 12 ? "@max-[130px]:text-[7.5px]" : "@max-[130px]:text-[9px]"),
             )}
           >
             {text.name}
@@ -110,10 +112,12 @@ export function CardView({
                 >
                   {cost}
                 </span>
-                <span className="energy-orb size-2.5 rounded-full" />
+                <span className="energy-orb size-2.5 rounded-full @max-[130px]:size-2" />
               </>
             ) : (
-              Array.from({ length: cost }, (_, i) => <span key={i} className="energy-orb size-2.5 rounded-full" />)
+              Array.from({ length: cost }, (_, i) => (
+                <span key={i} className="energy-orb size-2.5 rounded-full @max-[130px]:size-2" />
+              ))
             )}
           </span>
         </header>
@@ -122,7 +126,7 @@ export function CardView({
           // Never squeezed by a long rules text: the text shrinks instead.
           className={cn(
             "card-art-frame relative mx-1.5 mt-1 shrink-0 overflow-hidden rounded-md",
-            wordy ? "aspect-[10/5.6]" : "aspect-[10/7]",
+            wordy ? "aspect-[10/5.6]" : cn("aspect-[10/7]", !compact && !expanded && "@max-[130px]:aspect-[10/5]"),
           )}
           style={{ background: `radial-gradient(circle at 50% 40%, ${palette.from}, ${palette.to})` }}
         >
@@ -138,7 +142,8 @@ export function CardView({
               ? "text-[max(11px,6cqw)] leading-snug"
               : cn(
                   "overflow-hidden leading-tight",
-                  rules.length > 60 ? "text-[max(8px,6.5cqw)]" : "text-[max(10px,7.4cqw)]",
+                  rules.length > 60 ? "text-[max(8px,6.5cqw)]" : "text-[max(10px,7.4cqw)] @max-[130px]:text-[8.5px]",
+                  "@max-[130px]:mt-1 @max-[130px]:py-0.5",
                 ),
           )}
         >

@@ -27,6 +27,7 @@ const spider = (targets: readonly string[], cub: Spider["cub"] = null): Spider =
   targets,
   roundsLeft: 4,
   calm: 0,
+  stirred: false,
   yanked: false,
   spots: {},
   cub,

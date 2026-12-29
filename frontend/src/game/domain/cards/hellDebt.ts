@@ -59,7 +59,9 @@ export function payHellDebt(draft: Draft, playerId: PlayerId): void {
 }
 
 function throwBack(draft: Draft, playerId: PlayerId, by: PlayerId): void {
-  const { position, realmEntry } = playerIn(draft, playerId);
+  const { position, realmEntry, swallowed } = playerIn(draft, playerId);
+  // Inside a frog there is nowhere to be thrown.
+  if (swallowed) return;
   const path = pushPath(draft.state.board, position, DEBT_PUSH, realmEntry);
   const to = path.at(-1);
   if (to === undefined) return;

@@ -7,21 +7,19 @@ import type { MatchView, ViewerControls } from "../../model/matchView";
 import { CardChoicePicker } from "../cards/CardChoicePicker";
 import { DiscardPicker } from "../cards/DiscardPicker";
 import { GracePrompt } from "../hud/GracePrompt";
-import type { Board } from "@/game/domain/types";
 import { OmenPrompt } from "../hud/OmenPrompt";
 import { WardPrompt } from "../hud/WardPrompt";
 
 interface PendingPromptsProps {
   store: MatchStore;
   view: MatchView;
-  board: Board;
   /** A prompt aimed at another seat stays on that player's screen. */
   controls: ViewerControls;
   nameOf: (id: string | null) => string | null;
 }
 
 /** What the rules are waiting on someone to answer, once the animations have caught up. */
-export function PendingPrompts({ store, view, board, controls, nameOf }: PendingPromptsProps) {
+export function PendingPrompts({ store, view, controls, nameOf }: PendingPromptsProps) {
   const discardingPlayer = view.players.find((player) => player.id === view.pendingDiscard?.playerId);
   const wardingPlayer = view.players.find((player) => player.id === view.pendingWard?.playerId);
   const gracedPlayer = view.players.find((player) => player.id === view.pendingGrace?.playerId);
@@ -58,7 +56,7 @@ export function PendingPrompts({ store, view, board, controls, nameOf }: Pending
         />
       )}
       {view.pendingOmen && controls.answers.omen && !view.isAnimating && (
-        <OmenPrompt view={view} board={board} onAnswer={store.answerOmen} />
+        <OmenPrompt view={view} onAnswer={store.answerOmen} />
       )}
       {view.pendingRaid && controls.answers.raid && !view.isAnimating && (
         <CardChoicePicker

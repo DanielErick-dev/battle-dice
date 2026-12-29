@@ -153,6 +153,11 @@ describe("paying Hell's Debt", () => {
     expect(eventsOfType(events, "playerPushed")).toHaveLength(1);
   });
 
+  it("leaves whoever a frog swallowed where they are", () => {
+    const { state } = foeRolls(marked(["card"], { hand: [], swallowed: { beastId: "frog", back: 10 } }));
+    expect(playerOf(state, "foe").position).toBe(21);
+  });
+
   it("waits out the turns they lose", () => {
     const first = foeRolls(marked(["turn", "energy"]));
     const { state } = roll(first.state, "me", 1);

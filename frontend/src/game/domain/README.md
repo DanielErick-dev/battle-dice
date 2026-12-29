@@ -73,25 +73,28 @@ projectEvents(events, viewerId);
 
 Ficam em `core/projection.ts`. A forma continua a de `GameState`/`GameEvent`, para a tela rodar igual; o que é segredo vira `HIDDEN` (`core/hidden.ts`) ou carta virada (`hiddenCard`: `cardId` `"hidden"`, fora do `CARD_CATALOG`, só serve para contar). **As regras nunca rodam sobre um estado projetado**: o `applyCommand` usa sempre o estado completo (um selo `HIDDEN` que chegue nas regras dá erro).
 
-| Campo                                 | Quem vê                                                                      | Os outros recebem                                |
-| ------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------ |
-| `player.hand`                         | o dono; o Guardião também vê a mão da vítima enquanto escolhe a Pilhagem     | cartas viradas, mesma quantidade                 |
-| `player.deck`                         | ninguém (nem o dono sabe a ordem)                                            | cartas viradas, mesma quantidade                 |
-| `player.discard`                      | todos (as cartas caem viradas para cima)                                     | —                                                |
-| `decks` (lista do baralho de cada um) | o dono                                                                       | `[]`                                             |
-| `hiddenTraps`                         | ninguém, menos as presas pela Chuva de Flechas (a regra diz que se revelam)  | só as presas                                     |
-| `seals[].kind`                        | o Escriba dono do selo                                                       | `HIDDEN` (o lugar e o dono são públicos)         |
-| `voidHold` com selo                   | o Zarek                                                                      | o selo vira `HIDDEN`; o resto do Vazio é público |
-| `abilityCharge` da Têmis              | a Têmis (o Veredito arma em segredo)                                         | `0`                                              |
-| `pendingDiscard.drawn` / `queued`     | quem comprou cada carta                                                      | carta virada                                     |
-| `rng`                                 | ninguém (daria para prever dado, embaralhamento e para onde a escondida vai) | `{ seed: 0, counter: 0 }`                        |
+| Campo                                                             | Quem vê                                                                      | Os outros recebem                                |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------ |
+| `player.hand`                                                     | o dono; o Guardião também vê a mão da vítima enquanto escolhe a Pilhagem     | cartas viradas, mesma quantidade                 |
+| `player.deck`                                                     | ninguém (nem o dono sabe a ordem)                                            | cartas viradas, mesma quantidade                 |
+| `player.discard`                                                  | todos (as cartas caem viradas para cima)                                     | —                                                |
+| `decks` (lista do baralho de cada um)                             | o dono                                                                       | `[]`                                             |
+| `hiddenTraps`                                                     | ninguém, menos as presas pela Chuva de Flechas (a regra diz que se revelam)  | só as presas                                     |
+| `seals[].kind`                                                    | o Escriba dono do selo                                                       | `HIDDEN` (o lugar e o dono são públicos)         |
+| `voidHold` com selo                                               | o Zarek                                                                      | o selo vira `HIDDEN`; o resto do Vazio é público |
+| `abilityCharge`                                                   | o dono e a dupla dele                                                        | `0`                                              |
+| `beasts` com um Guardião invisível na teia                        | o Guardião e a dupla dele                                                    | a aranha sem ele em `targets` e `spots`          |
+| `overflow` guardado numa pergunta (`pendingWard`, `pendingOmen`…) | ninguém, até virar `pendingDiscard`                                          | some                                             |
+| `pendingDiscard.drawn` / `queued`                                 | quem comprou cada carta                                                      | carta virada                                     |
+| `rng`                                                             | ninguém (daria para prever dado, embaralhamento e para onde a escondida vai) | `{ seed: 0, counter: 0 }`                        |
 
 | Evento                                                  | Os outros recebem                                               |
 | ------------------------------------------------------- | --------------------------------------------------------------- |
 | `cardDrawn`, `discardRequired`                          | carta virada                                                    |
 | `cardDiscarded`                                         | a carta descartada aberta, a `hand` que sobrou virada           |
 | `cardsStolen`                                           | aberto para quem roubou e quem foi roubado; virado para o resto |
-| `abilityReady` da Têmis                                 | some                                                            |
+| `abilityReady`                                          | some (só o dono e a dupla recebem)                              |
+| `dragged` de um Guardião invisível (aranha)             | o evento sai só com os outros                                   |
 | `voidSwallowed`, `voidCast`, `voidSeized`, `voidEchoed` | um selo no `item` vira `HIDDEN`                                 |
 
 Públicos de propósito: `cardPlayed`, `cardsResurrected` (vêm do descarte), `cardsFused` (o log já anuncia a carta), `graveyardRaided` (os cemitérios são públicos), `trapCursed` (a carta vai para o descarte), o resto do tabuleiro, as aparições e as marcas da Justiça.
