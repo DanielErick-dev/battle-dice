@@ -7,6 +7,7 @@ export const seraphiel = {
   model: model("seraphiel"),
   fallenModel: model("seraphielFallen"),
   ability: "seraphielBlessing",
+  castBeatSeconds: 1.3,
   fallenAbility: "hellsDrag",
   playable: true,
   unlockLevel: 10,

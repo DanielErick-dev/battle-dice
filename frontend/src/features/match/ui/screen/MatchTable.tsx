@@ -220,7 +220,8 @@ export function MatchTable({
         </div>
 
         {/* Pinned a third of the way down, clear of the dice panel: in the flow, the tall players panel pushed it to the bottom. */}
-        <div className="absolute inset-x-0 top-[30%] z-30 flex justify-center px-4">
+        {/* Wide screens have room above the figure's head, where it leaves the gesture in sight. */}
+        <div className="absolute inset-x-0 top-[30%] z-30 flex lg:top-[15%] justify-center px-4">
           <PlaybackRate rate={rate}>
             <EffectBanner
               effect={shown.effect}

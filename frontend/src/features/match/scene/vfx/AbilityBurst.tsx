@@ -4,10 +4,14 @@ import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { AdditiveBlending, Color, type Group, type Mesh, type MeshBasicMaterial } from "three";
+import { beamTexture } from "@/features/characters/shared/beamTexture";
+import { useCanvasTexture } from "@/features/characters/shared/canvas";
 import { useTriggerAge } from "@/features/shared/three/useAge";
 
 const BURST_SECONDS = 1.3;
 const COLUMN_HEIGHT = 2.6;
+/** Low enough that the gesture it goes off on still shows through. */
+const COLUMN_OPACITY = 0.3;
 
 /** Inside the token's effect scale; stays mounted (pooled) and replays `delay` seconds after each new `trigger`. */
 export function AbilityBurst({ color, trigger, delay = 0 }: { color: string; trigger: unknown; delay?: number }) {
@@ -19,6 +23,7 @@ export function AbilityBurst({ color, trigger, delay = 0 }: { color: string; tri
   const age = useTriggerAge(trigger, delay);
   // Past 1.0 so it glows through the bloom pass.
   const glow = useMemo(() => new Color(color).multiplyScalar(2.4), [color]);
+  const rays = useCanvasTexture(columnRays);
 
   useFrame(({ clock }) => {
     const t = age(clock.elapsedTime) / BURST_SECONDS;
@@ -32,7 +37,7 @@ export function AbilityBurst({ color, trigger, delay = 0 }: { color: string; tri
 
     const rise = Math.min(1, t * 4);
     column.current?.scale.set(1 - t * 0.6, rise, 1 - t * 0.6);
-    if (columnMaterial.current) columnMaterial.current.opacity = 0.55 * (1 - t) ** 1.5;
+    if (columnMaterial.current) columnMaterial.current.opacity = COLUMN_OPACITY * (1 - t) ** 1.5;
   });
 
   return (
@@ -52,6 +57,7 @@ export function AbilityBurst({ color, trigger, delay = 0 }: { color: string; tri
         <cylinderGeometry args={[0.55, 0.75, COLUMN_HEIGHT, 32, 1, true]} />
         <meshBasicMaterial
           ref={columnMaterial}
+          map={rays}
           color={glow}
           transparent
           depthWrite={false}
@@ -70,3 +76,13 @@ export function AbilityBurst({ color, trigger, delay = 0 }: { color: string; tri
     </group>
   );
 }
+
+const columnRays = () =>
+  beamTexture({
+    midStop: 0.35,
+    midAlpha: 0.4,
+    streakEvery: 6,
+    streakWidth: (x) => 2 + (x % 3),
+    streakAlpha: 0.25,
+    streakAlphaStep: 0.14,
+  });

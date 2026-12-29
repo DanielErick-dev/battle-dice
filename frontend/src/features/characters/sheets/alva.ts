@@ -6,6 +6,7 @@ export const alva = {
   color: "#e2e8f0",
   model: model("alva"),
   ability: "empPulse",
+  castBeatSeconds: 1.05,
   playable: true,
   unlockLevel: 5,
   shieldColor: "#e2e8f0",

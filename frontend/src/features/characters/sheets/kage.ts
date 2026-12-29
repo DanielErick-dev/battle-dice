@@ -8,6 +8,7 @@ export const kage = {
   model: model("kage"),
   chair: "obsidianThrone",
   ability: "ocularAwakening",
+  castBeatSeconds: 1.1,
   playable: true,
   stage: "burningShrine",
   shieldColor: "#ff4d2e",

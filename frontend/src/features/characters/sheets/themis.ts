@@ -6,6 +6,7 @@ export const themis = {
   color: "#2563eb",
   model: model("themis"),
   ability: "silentVerdict",
+  castBeatSeconds: 1.1,
   playable: true,
   holdsSword: true,
   shieldColor: "#d4af37", // tribunal gold

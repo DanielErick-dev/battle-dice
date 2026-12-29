@@ -131,7 +131,8 @@ const MODELS = {
   // Her cast is the same shot, bent over so the arrow goes up into the sky (the volley rains down from it).
   archer: { sequences: { intro: ["shoot@0-3.05"], cast: ["shoot@0-3.05:skyward"] } },
   jester: {},
-  necromancer: {},
+  // His entrance is made in Blender (casts.py, "raising"); the export he had stays in his folder as intro.glb.
+  necromancer: { sequences: { intro: ["raising"] } },
   scribe: { sequences: { intro: ["write@0-3.85", "arms-up"] } },
   warden: {},
   kage: {},

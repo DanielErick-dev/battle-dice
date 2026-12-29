@@ -7,6 +7,7 @@ export const warden = {
   color: "#7dd3fc",
   model: model("warden"),
   ability: "faceTheft",
+  castBeatSeconds: 1.0,
   playable: true,
   chair: "shadowThrone",
   stage: "mistRuins",

@@ -8,6 +8,7 @@ export const jester = {
   model: model("jester"),
   chair: "jesterThrone",
   ability: "cardGamble",
+  castBeatSeconds: 1.3,
   playable: true,
   shieldColor: "#dc143c",
   stage: "cardTable",

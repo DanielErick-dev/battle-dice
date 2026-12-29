@@ -69,6 +69,8 @@ export interface CharacterDefinition {
   energyBlades?: boolean;
   /** Seconds into their cast clip when the blow lands: the ability's burst waits for it. */
   castImpactSeconds?: number;
+  /** The same for a gesture that strikes nothing: the burst waits for it, without the crack in the ground. */
+  castBeatSeconds?: number;
   /** Turned this far round (radians) while the cast clip plays: a throw made side-on still aims down the path. */
   castTurn?: number;
   /** Tint of their Arcane Shield bubble (cyan by default). */

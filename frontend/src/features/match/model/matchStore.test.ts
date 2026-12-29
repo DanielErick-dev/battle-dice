@@ -393,17 +393,17 @@ describe("MatchStore", () => {
         client.emit({ seq: 2, state: at(6), events: [used] });
         expect(store.playbackRate).toBe(SKIP_RATE);
         expect(store.canSkip).toBe(false);
-        vi.advanceTimersByTime(Math.ceil(DEFAULT_TIMINGS.untamedCastMs / SKIP_RATE) + 1);
+        vi.advanceTimersByTime(Math.ceil(DEFAULT_TIMINGS.longCastMs / SKIP_RATE) + 1);
         expect(positionOf(store, "p1")).toBe(6);
       });
 
       it("skips the rest of an ability on request", async () => {
         const { client, store } = await joined();
         client.emit({ seq: 1, state: at(5), events: [used] });
-        vi.advanceTimersByTime(DEFAULT_TIMINGS.untamedCastMs / 2);
+        vi.advanceTimersByTime(DEFAULT_TIMINGS.longCastMs / 2);
         store.skipAnimation();
         expect(store.playbackRate).toBe(SKIP_RATE);
-        vi.advanceTimersByTime(Math.ceil(DEFAULT_TIMINGS.untamedCastMs / 2 / SKIP_RATE) + 1);
+        vi.advanceTimersByTime(Math.ceil(DEFAULT_TIMINGS.longCastMs / 2 / SKIP_RATE) + 1);
         expect(positionOf(store, "p1")).toBe(5);
       });
     });

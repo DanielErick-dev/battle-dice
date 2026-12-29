@@ -5,11 +5,21 @@ import type { PlaybackTimings } from "@/features/shared/config";
 import { withPlayerAt, type MatchView, type TileEffectView } from "../matchView";
 import type { PlaybackStep } from "./types";
 
+/** Acted out in full before anything comes of them. */
+const LONG_CASTS: ReadonlySet<AbilityId> = new Set([
+  "untamed",
+  "beastCall",
+  "resurrection",
+  "abyssalDominion",
+  "cardGamble",
+  "seraphielBlessing",
+]);
+
 /** Some abilities hold playback longer: the vial must burst before the Inversion, the archer aims before the volley. */
 export function abilityUsedMs(ability: AbilityId, timings: PlaybackTimings): number {
   if (ability === "grandInversion") return timings.vialThrowMs;
   if (ability === "arrowRain") return timings.arrowAimMs;
-  if (ability === "untamed" || ability === "beastCall") return timings.untamedCastMs;
+  if (LONG_CASTS.has(ability)) return timings.longCastMs;
   if (ability === "hellsDrag") return timings.dragCastMs;
   if (ability === "fairyBloom") return timings.frostAimMs;
   if (ability === "fireZone") return timings.fireThrowMs;

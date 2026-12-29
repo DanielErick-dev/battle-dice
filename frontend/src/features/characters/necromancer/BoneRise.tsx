@@ -25,21 +25,21 @@ const HANDS = 5;
 const HAND_RADIUS = 0.46;
 const HAND_LENGTH = 0.3;
 /** Seconds between one hand starting to climb and the next, and how long each takes to come out. */
-const HAND_STAGGER = 0.4;
-const HAND_CLIMB_SECONDS = 2.6;
+const HAND_STAGGER = 0.25;
+const HAND_CLIMB_SECONDS = 1.6;
 /** Skulls hanging round his head, and their size. */
 const SKULLS = 5;
 const SKULL_RADIUS = 0.36;
 const SKULL_HEIGHT = 0.92;
 const SKULL_SIZE = 0.13;
-const SKULL_RISE_SECONDS = 2.4;
+const SKULL_RISE_SECONDS = 1.5;
 /** Skeletons climbing out of the ground behind him, on either side: where they stand, how tall, when they start. */
 const SKELETONS = [
-  { x: -0.5, z: -0.38, turn: 0.45, start: 0.4 },
-  { x: 0.5, z: -0.38, turn: -0.45, start: 0.8 },
+  { x: -0.5, z: -0.38, turn: 0.45, start: 0.2 },
+  { x: 0.5, z: -0.38, turn: -0.45, start: 0.5 },
 ];
 const SKELETON_HEIGHT = 0.82;
-const SKELETON_CLIMB_SECONDS = 4;
+const SKELETON_CLIMB_SECONDS = 2.6;
 /** Heaves a climbing skeleton pauses between. */
 const HEAVES = 3;
 /** Turns per second of the skulls' orbit, and how long they take to dissolve once his arms come down. */
@@ -167,10 +167,10 @@ export function BoneRise({
       piece.rotateX(0.3 * (1 - climb) + Math.sin(t * 1.3 + index) * 0.03);
     });
 
-    // Skulls rise slowly to hang round his head, and dissolve into grave smoke as his arms fall.
+    // Skulls are drawn up by his arms to hang round his head, and dissolve into grave smoke as his arms fall.
     skulls.current.forEach((piece, index) => {
       if (!piece) return;
-      const rise = smoothstep(ramp(beats.raiseSeconds + 0.4 + index * 0.2, SKULL_RISE_SECONDS));
+      const rise = smoothstep(ramp(beats.raiseSeconds + 0.1 + index * 0.12, SKULL_RISE_SECONDS));
       piece.visible = rise > 0.01 && dissolve < 0.85 && fade > 0.01;
       const angle = (index / SKULLS) * Math.PI * 2 - t * WHIRL * Math.PI;
       scratch.point.set(

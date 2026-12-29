@@ -16,7 +16,7 @@ export function AbilityFlash({ token }: { token: TokenFx }) {
   const trigger = abilityCast;
   const impact = character?.castImpactSeconds ?? null;
   return impact === null ? (
-    <AbilityBurst trigger={trigger} color={color} />
+    <AbilityBurst trigger={trigger} delay={character?.castBeatSeconds} color={color} />
   ) : (
     <>
       <AbilityBurst trigger={trigger} delay={impact} color={color} />

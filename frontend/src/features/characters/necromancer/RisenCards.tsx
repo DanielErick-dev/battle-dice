@@ -24,7 +24,7 @@ const GATHER_AT = 0.85;
 const SOUL_FIRE = new Color("#2dd4bf").multiplyScalar(2);
 
 /** Resurrection: cards claw up out of the ground on teal fire and are drawn into him. Pooled; replayed per trigger. */
-export function RisenCards({ trigger }: { trigger: unknown }) {
+export function RisenCards({ trigger, delay = 0 }: { trigger: unknown; delay?: number }) {
   const root = useRef<Group>(null);
   const cards = useRef<(Group | null)[]>([]);
   const flames = useRef<(Group | null)[]>([]);
@@ -38,7 +38,7 @@ export function RisenCards({ trigger }: { trigger: unknown }) {
     [face, rays],
   );
   useDisposables(materials);
-  const age = useTriggerAge(trigger);
+  const age = useTriggerAge(trigger, delay);
 
   useFrame(({ clock }) => {
     const t = age(clock.elapsedTime);
