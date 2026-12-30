@@ -34,10 +34,12 @@ import { freeHair } from "./hair.mjs";
 import { simplifyKeepingFace } from "./face.mjs";
 import { giveFaceItsOwnPaint, STRIP } from "./facePaint.mjs";
 import { twinEyes } from "./twinEyes.mjs";
-import { sharingan } from "./sharingan.mjs";
+import { closeUps } from "./closeUps.mjs";
 import { darkenTips } from "./hairTips.mjs";
 import { freeSleeves } from "./sleeves.mjs";
 import { hangHair } from "./hairFall.mjs";
+import { strandHair } from "./hairStrands.mjs";
+import { dyeVelvet } from "./velvet.mjs";
 import { hangCoat } from "./coat.mjs";
 import { drapeSkirt } from "./skirt.mjs";
 import { grounded, handsOnLap, rerolled, restHipsHeight } from "./pose.mjs";
@@ -84,12 +86,14 @@ async function buildCharacter(model, output) {
     weave,
     keepFace,
     eyes,
-    sharingan: irises,
+    closeUps: closeUp,
     hairTips,
     stainedEdge,
     sleeves,
     coat,
     hairFall,
+    hairStrands,
+    velvet,
   } = model;
   const ownExport = (clip) => exportOf(model, clip);
   const basePath = await bodyOf(model);
@@ -99,7 +103,9 @@ async function buildCharacter(model, output) {
   if (HAIR[folder]) console.log(`  ${await freeHair(document, HAIR[folder])} vertices of hair freed from the arms`);
   if (sleeves) await document.transform(freeSleeves(sleeves));
   if (hairFall) await document.transform(hangHair(hairFall));
+  if (hairStrands) await document.transform(strandHair(hairStrands));
   if (coat) await document.transform(hangCoat(coat));
+  if (velvet) await document.transform(dyeVelvet(velvet));
   if (SKIRTS[folder]) console.log(`  ${drapeSkirt(document, SKIRTS[folder])} vertices of skirt shared by both legs`);
   // Meshy adds a one-frame ".001" rest pose next to each clip; the clips are copied in below.
   root.listAnimations().forEach((animation) => animation.dispose());
@@ -151,7 +157,7 @@ async function buildCharacter(model, output) {
       : simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, target / vertices), error: 0.001 }),
     ...(keepFace ? [giveFaceItsOwnPaint(stainedEdge)] : []),
     ...(eyes ? [twinEyes(eyes)] : []),
-    ...(irises ? [sharingan(irises)] : []),
+    ...(closeUp ? [closeUps(closeUp)] : []),
     textureCompress({
       encoder: sharp,
       targetFormat: "webp",

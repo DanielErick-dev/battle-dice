@@ -33,7 +33,7 @@ O do Coringa (`cardTable`) é todo feito em código. O da Encantadora agora é o
 - ✅ Tela de carregamento (agente, 11/12; falta ver na tela): uma barra só, do começo ao fim, e algo vivo na tela (`ideias.md`).
 
 ## Precisa do Daniel (fora desta lista)
-- Kit, cartas e trunfo da Encantadora: rascunho "Marionetista" em `encantadora-kit.md`, com 4 perguntas abertas no fim. Depois vêm as outras exclusivas.
+- Kit, cartas e trunfo da Encantadora: rascunho "Marionetista" em `afrodite-kit.md`, com 4 perguntas abertas no fim. Depois vêm as outras exclusivas.
 - Modelos e clipes do Meshy (cast da Fada, modelo do Vazio, modelo do Tenzai, corvo de asas abertas, coveiro).
 - Arte pintada das cartas, falas (créditos do ElevenLabs acabaram) e números de balanceamento.
 
@@ -44,7 +44,7 @@ O do Coringa (`cardTable`) é todo feito em código. O da Encantadora agora é o
 - ❓ Para o Daniel: `regras.md` diz que o Vazio pode absorver "aparição" do Guardião, mas o código deixa as aparições de fora (para continuarem invisíveis). Qual vale?
 
 ## Para o Daniel ver amanhã (12/12)
-- Responder as perguntas de `encantadora-kit.md`. Depois disso eu implemento.
+- Responder as perguntas de `afrodite-kit.md`. Depois disso eu implemento.
 - Responder a pergunta do Vazio e das aparições (acima).
 - Testar na tela, porque nada disso foi visto em partida de verdade: cartas no estilo RPG, a cortina de carregamento com o dado, as vozes, a carta voando até o alvo (com o personagem sentado, levitando e no celular) e o botão apagado do Arrastar ao Inferno.
 - Pendências de commit: está tudo sem commit. Antes de commitar, apagar `frontend/src/app/tmp-cartas/`. As 4 verificações passaram (1707 testes).

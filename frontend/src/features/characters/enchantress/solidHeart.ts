@@ -1,8 +1,8 @@
 import { BufferGeometry, Float32BufferAttribute, MathUtils, Vector3, type Object3D } from "three";
 import { heartShape } from "./anchors";
 
-/** Her lips from the head joint, in the joint's own frame and the model's metres (printed by blown-kiss.py). */
-const MOUTH = new Vector3(0, 0.054, 0.122);
+/** Her lips from the head joint, in the joint's own frame and the model's metres (MOUTH in enchantress.py). */
+const MOUTH = new Vector3(0, -0.004, 0.112);
 
 const boneScale = new Vector3();
 const figureScale = new Vector3();

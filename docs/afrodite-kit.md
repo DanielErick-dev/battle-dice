@@ -1,4 +1,4 @@
-# Encantadora Carmesim: kit "Marionetista"
+# Afrodite: kit "Marionetista"
 
 Status: **aprovado pelo Daniel em 12/12/2026**, em implementação.
 Direção: controle por encanto. A ideia do "Grimório" do Gemini foi descartada porque ficava parecendo contabilidade.
@@ -53,13 +53,13 @@ Como a raridade e o custo foram medidos: o Beijo é um encanto longo à distânc
 
 - Modelo novo (Crimson Valkyrie, 2026-12-12), com clipes próprios: `idle` (respira e olha para os lados), `run`, `intro` (anda com a bolsa), `cast` (dança rítmica "Not Your Mom", no Baile Carmesim) e `dance` (Cherish Pop Dance, no Grande Baile, tocada como reação). Ela cai, senta e pula a muralha com os clipes compartilhados.
 - Intro no menu: ela sai de baixo dos arcos, de dentro do parapeito, e anda até o centro do círculo com a bolsa do Meshy na mão direita (`introWalk`, `Handbag.tsx`). No fim, manda um beijo.
-- Habitat: o santuário astral do Meshy (`crimsonSanctuary`). Em código: rosas balançando no parapeito no ritmo de um coração, brilho pulsando no círculo e pétalas caindo.
+- Habitat (`crimsonSanctuary`): um salão à meia-noite. Do santuário do Meshy ficaram só os três arcos góticos; em código: cortinas de veludo que se abrem quando ela entra, piso de mármore preto que a reflete (só com efeitos altos), rosa e runas de ouro com luz carmesim pulsando como um coração, candelabros com chamas vivas e pétalas no chão. A cada 11 s passa uma rajada, que mexe com tudo isso junto (`petalWind.ts`).
 - Rosa: a do Meshy (3 milhões de faces) reduzida no Blender para 16 mil (`props/rose-lite.glb`). Fica na cabeça de cada encantado, acima da orelha.
 - Fios: em código. Saem da mão direita dela (o osso da mão, acompanhando os gestos) até o peito de cada encantado, do lado virado para ela; ficam frouxos e balançando, e esticam e brilham durante o Baile.
 - Magia: no Baile, um círculo de runas gira no chão sob ela e pétalas sobem em espiral (douradas no Grande Baile); dos encantados sobem coraçõezinhos de vez em quando; o Coração Emprestado corre como contas de luz do encantado até a mão dela. O beijo tem brilho, rastro de faíscas e uma onda que se abre no peito do alvo, e o letreiro "ENCANTADO!" só aparece quando o coração chega.
 - Arte das cartas: o Daniel vai gerar no Gemini (`public/cards/<id>.webp`, 500×350).
-- Beijo soprado: feito no Blender (`frontend/scripts/blender/blown-kiss.py`, IK no antebraço direito, com a mão dobrada até os lábios por cima; o punho fica reto com o braço, e depois a mão abre para a frente com a palma para cima). Toca no fim da intro, no Beijo Encantado e quando um encantado tenta atacá-la. Ela se vira para o alvo, um coração voa da mão dela até ele e uma chuva de corações sobe dele. A câmera acompanha: nela durante o gesto, depois seguindo o coração, e no alvo enquanto os corações sobem.
-- ElevenLabs: lista de falas em `docs/encantadora-vozes.md`.
+- Beijo soprado: feito no Blender (`frontend/scripts/blender/enchantress.py`: as pontas dos dedos tocam os lábios e depois a mão abre para a frente com a palma para cima). Toca no fim da intro, no Beijo Encantado e quando um encantado tenta atacá-la. Ela se vira para o alvo, um coração voa da mão dela até ele e uma chuva de corações sobe dele. A câmera acompanha: nela durante o gesto, depois seguindo o coração, e no alvo enquanto os corações sobem.
+- ElevenLabs: lista de falas em `docs/afrodite-vozes.md`.
 
 ## Implementação
 

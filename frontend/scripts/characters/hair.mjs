@@ -96,7 +96,7 @@ export function weldedTo(positions) {
 /** Pieces the cut left floating on their own, too small to be anything. */
 const CRUMB_FACES = 250;
 
-function withoutCrumbs(indices, same, cut) {
+export function withoutCrumbs(indices, same, cut) {
   if (!cut) return indices;
   const parent = Int32Array.from(same);
   const top = (vertex) => {

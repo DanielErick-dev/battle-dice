@@ -1,6 +1,7 @@
-# The Enchantress's two dances, made on her own body: `ball-cast` (her Crimson Ball: one turn, the spell drawn up it and
-# thrown) and `ball-dance` (the Grand Ball: a curtsy, a waltz, a double pirouette and the final pose).
-#   ball.py -- <idle.glb> <out.glb> <clip>   (see gesture.py)
+# The Enchantress's own clips, all but Meshy's idle and run: her two dances, `ball-cast` (the Crimson Ball: one turn, the
+# spell drawn up it and thrown) and `ball-dance` (the Grand Ball: a curtsy, a waltz, a double pirouette and the final
+# pose), her entrance with the handbag (`handbag-walk`), the blown `kiss` and the finger wagged "no" (`refuse`).
+#   enchantress.py -- <idle.glb> <out.glb> <clip>   (see gesture.py)
 import math
 import os
 import sys
@@ -8,12 +9,14 @@ import sys
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gesture import FOOT, HANGING, HUNG, SIDES, bake, clip, head
+from gesture import ARM, FOOT, HANGING, HUNG, SIDES, act, bake, beat, clip, head
 
 TURN = 2 * math.pi
 # The ball of the foot, which a dancer turns and rises on, from the ankle.
 BALL = {side: head(f"{side}ToeBase") - head(f"{side}Foot") for side in SIDES}
-REST = {side: FOOT[side] + BALL[side] for side in SIDES}
+REST = {side: Vector((FOOT[side].x, *(FOOT[side] + BALL[side])[1:])) for side in SIDES}
+for side in SIDES:
+    BALL[side].x = 0
 
 
 def flow(keys, t):
@@ -94,8 +97,9 @@ class Footwork:
         return (ankle.x * SIDES[side], -ankle.y, ankle.z), tip
 
 
-def dance(last, root, stances, rise, air=None, **tracks):
-    """A clip out of standing at rest and back: `tracks` as in gesture's act, but flowing; the feet by Footwork."""
+def dance(last, root, stances, rise, air=None, grips=(), **tracks):
+    """A clip out of standing at rest and back: `tracks` as in gesture's act, but flowing; the feet by Footwork. A hand
+    in `grips` closes all its fingers alike, round what it holds."""
     feet = Footwork(root, stances, air or {}, rise)
     rest = {
         "R": HUNG, "L": HUNG, "RE": tuple(HANGING), "LE": tuple(HANGING), "RH": (0.0,) * 6, "LH": (0.0,) * 6,
@@ -119,7 +123,7 @@ def dance(last, root, stances, rise, air=None, **tracks):
             "fist": 0.3,
             # The little finger leads and the index stays long, as a dancer's hand.
             "fingers": {
-                side: {"Index": curled[side] * 0.35, "Middle": curled[side], "Ring": curled[side] * 0.9, "Pinky": curled[side] * 0.6}
+                side: dict.fromkeys(("Index", "Middle", "Ring", "Pinky"), curled[side]) if side in grips else {"Index": curled[side] * 0.35, "Middle": curled[side], "Ring": curled[side] * 0.9, "Pinky": curled[side] * 0.6}
                 for side in SIDES
             },
         }
@@ -192,4 +196,134 @@ def ball_cast():
     )
 
 
-bake(*{"ball-cast": ball_cast, "ball-dance": ball_dance}[clip]())
+# The stage carries her this far in, slowing into her spot (introWalk in her sheet, Presentation.tsx): her feet match it.
+WALKED, WALK = 1.05 * 1.9015, 88
+
+
+def travelled(f):
+    return WALKED * (1 - (1 - min(1.0, f / WALK)) ** 1.6)
+
+
+def at_distance(s):
+    return WALK * (1 - (1 - min(1.0, max(0.0, s / WALKED))) ** 0.625)
+
+
+# Hanging down, its palm to her thigh: the handle runs fore and aft through the closed fingers.
+BAG_HAND = (0, 0.05, -1, -1, 0, 0)
+
+
+def handbag_walk():
+    """A slow catwalk: each foot set on the line of the other, the hip rising over the leg she stands on and the
+    shoulders answering it, the bag swinging from her right hand, the other on her hip."""
+    steps = {
+        "Left": [(-1, 0, 0.3), (0.87, 0.62, 1.1), (1.6, 1.38, 1.8), (WALKED, 1.93, 9)],
+        "Right": [(-1, 0, 0.03), (0.47, 0.2, 0.7), (1.25, 1.0, 1.5), (WALKED, 1.74, 9)],
+    }
+    stances, standing, landing = {}, {}, {}
+    for side, places in steps.items():
+        stances[side] = []
+        for index, (middle, on, off) in enumerate(places):
+            first, last = at_distance(on) if index else 0, at_distance(off)
+            still = index in (0, len(places) - 1)
+            goal = 0 if index == 0 else middle
+            stances[side].append((first, last, 0 if still else -0.145, goal - travelled((first + last) / 2)))
+            if index:
+                landing[round(first)] = SIDES[side]
+            if not still:
+                standing[round((first + last) / 2)] = SIDES[side]
+    settled = WALK - 12
+    rolls = {0: 0.0, **{f: float(x) for f, x in standing.items()}, settled: -0.6, WALK: 0.0}
+    yaws = {0: 0.0, **{f: float(x) for f, x in landing.items() if f < settled}, WALK: 0.0}
+    frames = range(WALK + 1)
+    roll, yaw = ({f: flow(track, f) for f in frames} for track in (rolls, yaws))
+    hip, away = (0.13, -0.05, -0.36), (0.17, 0.02, -0.455)
+    return dance(
+        WALK,
+        root={f: (0.03 * roll[f], -travelled(f), 0) for f in frames},
+        stances=stances,
+        rise={0: 0, 8: 0.12, 60: 0.1, WALK: 0},
+        lift={f: -0.03 * min(1, f / 8, (WALK - f) / 14) + 0.016 * abs(roll[f]) for f in frames},
+        hips={f: (0, -0.15 * roll[f], -0.17 * yaw[f]) for f in frames},
+        spine={f: (-0.07 * min(1, f / 10, (WALK - f) / 10), 0.17 * roll[f], 0.27 * yaw[f]) for f in frames},
+        head={f: (0.02, 0.03 * roll[f], -0.09 * yaw[f]) for f in frames},
+        R={**{f: (away[0], away[1] + 0.15 * yaw[f], away[2]) for f in frames if 6 <= f <= settled}},
+        RE={8: (0.35, 1, 0), settled: (0.35, 1, 0)},
+        RH={6: BAG_HAND, settled: BAG_HAND},
+        RF={0: 1.35, WALK - 4: 1.35},
+        L={8: hip, settled: hip},
+        LE={8: (1, 0.55, 0), settled: (1, 0.55, 0)},
+        LH={8: (-0.5, 0.6, -0.5, -1, 0.1, 0), settled: (-0.5, 0.6, -0.5, -1, 0.1, 0)},
+        LF={8: 0.5, settled: 0.5},
+        grips=("Right",),
+    )
+
+
+# Her lips from the head's joint, out in front of it and up, in metres (MOUTH in solidHeart.ts); a hand's length.
+MOUTH = (0.112, -0.004)
+HAND = (head("RightHandMiddle3") - head("RightHand")).length * 1.12
+
+
+def by_mouth(across, ahead, up):
+    """A wrist held by her mouth, whatever the head does: a place from it, to her left, ahead and up (metres)."""
+    return tuple(value / ARM for value in (across, MOUTH[0] + ahead, MOUTH[1] + up))
+
+
+def holding(track):
+    """Keeps the right wrist by the mouth through `track` ({frame: (how firmly, place)})."""
+
+    def hold(f, now):
+        firm = flow({at: float(value[0]) for at, value in track.items()}, f)
+        now["held"] = {"Right": (max(0.0, firm), *flow({at: value[1] for at, value in track.items()}, f))}
+
+    return hold
+
+
+def kiss():
+    """Fingertips to her lips, and the open hand sends it off (it leaves at KISS.release, kissTiming.ts)."""
+    up = Vector((0.34, -0.3, 0.89)).normalized() * HAND
+    lips, sent = by_mouth(-up.x, 0.012 - up.y, -up.z), by_mouth(-0.07, 0.27, -0.13)
+    to_lips, away = (-0.34, -0.3, 0.89, -0.25, -0.95, -0.25), (-0.1, 0.97, 0.25, -0.5, -0.1, 0.85)
+    return act(
+        84,
+        extra=holding({0: (0, lips), 4: (0, lips), 17: (1, lips), 27: (1, lips), 38: (1, sent), 56: (1, sent), 76: (0, sent), 84: (0, sent)}),
+        RE={0: LOW, 17: (0.55, 0.1, -1), 58: (0.5, 0.2, -1)},
+        RH={5: (0,) * 6, 17: to_lips, 27: to_lips, 38: away, 58: away, 76: (0,) * 6},
+        RF={17: 0.28, 27: 0.25, 38: 0.05, 58: 0.1},
+        RI={17: 0.14, 27: 0.12, 38: 0.02, 58: 0.05},
+        L={18: (0.12, -0.03, -0.37), 60: (0.12, -0.03, -0.37)},
+        LE={18: (1, 0.55, 0), 60: (1, 0.55, 0)},
+        LH={18: (-0.5, 0.6, -0.5, -1, 0.1, 0), 60: (-0.5, 0.6, -0.5, -1, 0.1, 0)},
+        LF={18: 0.5, 60: 0.5},
+        hips={18: (0, 0.06, 0), 40: (0, 0.07, 0.05), 60: (0, 0.06, 0)},
+        spine={17: (0.05, -0.08, 0), 38: (0.09, -0.08, -0.05), 58: (0.05, -0.07, -0.03)},
+        head={17: (0.12, 0.08, 0), 27: (0.12, 0.08, 0), 38: (-0.06, 0.06, 0), 58: (-0.04, 0.08, 0)},
+    )
+
+
+def refuse():
+    """Her forefinger wagged at a charmed rival whose attack is lost, the head shaken after it: teasing, not stern."""
+    beside = by_mouth(-0.24, 0.13, -0.15)
+    raised = (0, 0.12, 1, 0.05, 1, 0.05)
+    return act(
+        66,
+        extra=lambda f, now: (
+            holding({0: (0, beside), 2: (0, beside), 15: (1, beside), 50: (1, beside), 63: (0, beside), 66: (0, beside)})(f, now),
+            beat(12, 50, 3, RH=(0.42, 0, 0, 0, 0, 0))(f, now),
+            beat(14, 52, 3, head=(0, 0, 0.14))(f, now),
+        ),
+        RE={0: LOW, 15: (0.5, 0.1, -1), 50: (0.5, 0.1, -1)},
+        RH={15: raised, 50: raised},
+        RF={12: 1.3, 52: 1.3},
+        RI={10: 0.04, 52: 0.04},
+        L={16: (0.12, -0.03, -0.37), 50: (0.12, -0.03, -0.37)},
+        LE={16: (1, 0.55, 0), 50: (1, 0.55, 0)},
+        LH={16: (-0.5, 0.6, -0.5, -1, 0.1, 0), 50: (-0.5, 0.6, -0.5, -1, 0.1, 0)},
+        LF={16: 0.5, 50: 0.5},
+        hips={16: (0, 0.06, 0), 50: (0, 0.06, 0)},
+        spine={15: (0.02, -0.07, 0), 50: (0.02, -0.07, 0)},
+        head={15: (0.05, 0.09, 0), 50: (0.05, 0.09, 0)},
+    )
+
+
+CLIPS = {"ball-cast": ball_cast, "ball-dance": ball_dance, "handbag-walk": handbag_walk, "kiss": kiss, "refuse": refuse}
+bake(*CLIPS[clip]())

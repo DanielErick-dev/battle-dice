@@ -123,6 +123,7 @@ export function giveFaceItsOwnPaint(stained = STAINED) {
       material.getBaseColorTexture(),
       material.getNormalTexture(),
       material.getMetallicRoughnessTexture(),
+      material.getEmissiveTexture(),
     ].filter(Boolean);
     const pictures = await Promise.all(
       textures.map((texture) => sharp(texture.getImage()).removeAlpha().raw().toBuffer({ resolveWithObject: true })),

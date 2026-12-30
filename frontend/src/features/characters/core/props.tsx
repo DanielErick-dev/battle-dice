@@ -87,7 +87,7 @@ export const PROPS = {
   bjornCrystal: "/models/props/bjorn/crystal.glb",
   roseCandelabra: "/models/props/enchantress/candelabra.glb",
   crimsonRose: "/models/props/enchantress/rose-lite.glb",
-  crimsonSanctuary: "/models/props/enchantress/sanctuary.glb",
+  crimsonArches: "/models/props/enchantress/arches.glb",
   enchantressHandbag: "/models/props/enchantress/handbag.glb",
   susanoo: "/models/props/kage/susanoo.glb",
   lanternPost: "/models/props/island/lantern-post.glb",

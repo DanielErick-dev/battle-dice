@@ -141,7 +141,7 @@ const CASES: Readonly<Record<TileEffectKind, readonly Details[]>> = {
     {},
   ],
   marked: [{ count: 0 }, { count: 1 }, { count: 2 }, {}],
-  charmed: [{ count: 2, love: { otherName: "Encantadora" } }, { count: 1 }],
+  charmed: [{ count: 2, love: { otherName: "Afrodite" } }, { count: 1 }],
   charmFaded: [{ love: { broken: true } }, {}],
   loveRefused: [{ count: 2, love: { cardId: "arcaneBlast" } }, { count: 2, love: { ability: "hellsDrag" } }, {}],
   loveShieldStruck: [{ love: { otherName: "Bjorn" } }, {}],

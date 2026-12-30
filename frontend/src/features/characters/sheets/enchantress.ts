@@ -1,8 +1,8 @@
 import { model, type CharacterDefinition } from "../types";
 
 export const enchantress = {
-  name: "Encantadora Carmesim",
-  epithet: "Feiticeira de sangue",
+  name: "Afrodite",
+  epithet: "A Encantadora Carmesim",
   color: "#f43f5e",
   model: model("enchantress"),
   ability: "crimsonBall",

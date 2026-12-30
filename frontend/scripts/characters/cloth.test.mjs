@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { between, roundFrom } from "./coat.mjs";
 import { amongStops } from "./hairFall.mjs";
 import { thickness } from "./hairTips.mjs";
-import { lidAt } from "./sharingan.mjs";
+import { lidAt } from "./closeUps.mjs";
 import { handedTo } from "./sleeves.mjs";
 
 const total = (shares) => shares.reduce((sum, [, share]) => sum + share, 0);

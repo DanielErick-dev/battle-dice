@@ -14,7 +14,11 @@ export type BoneName =
   | "RightForeArm"
   | "LeftHand"
   | "RightHand"
+  | "RightHandIndex1"
+  | "RightHandIndex2"
   | "RightHandMiddle4"
+  | "RightHandRing1"
+  | "RightHandRing2"
   | "LeftFoot"
   | "RightFoot";
 

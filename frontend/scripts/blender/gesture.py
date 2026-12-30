@@ -116,6 +116,9 @@ def curl(side, amounts):
 
 
 FOOT = {side: head(f"{side}Foot").copy() for side in SIDES}
+# A body modelled with its legs wide apart still stands with them under it.
+for side, x in SIDES.items():
+    FOOT[side].x = min(abs(FOOT[side].x), 0.13) * x
 
 
 # Where the elbow of an arm hanging down points: behind, a little out.
@@ -251,7 +254,7 @@ def bake(shape, last):
                 point(side, now["hand"][side][:3], now["hand"][side][3:])
             fingers = dict.fromkeys(("Index", "Middle", "Ring", "Pinky"), now["fist"])
             curl(side, now.get("fingers", {}).get(side, fingers))
-        # The whole body turned and carried over the floor, the feet planned to match (ball.py).
+        # The whole body turned and carried over the floor, the feet planned to match (enchantress.py).
         across, along, heading = now.get("root", (0.0, 0.0, 0.0))
         if now.get("root"):
             carried = Matrix.Translation((across, along, 0)) @ Matrix.Rotation(heading, 4, "Z")

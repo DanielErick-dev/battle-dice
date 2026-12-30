@@ -32,9 +32,9 @@ export const OPTIONAL_CLIPS = [
   "limp",
   // The Enchantress's Grand Ball (her Crimson Ball is her cast).
   "dance",
-  // Her blown kiss, made in Blender (scripts/blender/blown-kiss.py).
+  // Her blown kiss, made in Blender (scripts/blender/enchantress.py).
   "kiss",
-  // Her finger wagged "no" at a charmed attacker, also from Blender (refusal.py).
+  // Her finger wagged "no" at a charmed attacker, from the same script.
   "refuse",
   "signature",
   // On the podium: the champion's jump, their joy in a loop and the beaten's sorrow; then everyone's emotes. All Blender's
@@ -120,18 +120,71 @@ const LID = [
   [0.006, 0.0006],
 ];
 
+/** The same of the Enchantress's. */
+const ROSE_LID = [
+  [-0.0075, 0.0012],
+  [-0.004, 0.0023],
+  [0, 0.0024],
+  [0.003, 0.0018],
+  [0.0065, -0.0008],
+];
+
+const mirrored = (lid) => lid.map(([x, y]) => [-x, y]).reverse();
+
+/** How far round from the front the edges of the Enchantress's open skirt run, at the hem and at the waist (1 is all the way). */
+const SKIRT_EDGE = [0.222, 0.137];
+
 const MODELS = {
   zarek: {
     sequences: { knocked: ["fall@0-1.3:grounded", "stand-up@1.5-6.4*1.4:grounded"] },
   },
-  // Enchantress: her intro walks on with her handbag and ends on the blown kiss made in Blender, the same as in game.
-  // Both dances are made in Blender (ball.py), in place of Meshy's pop routines.
+  // Every clip but Meshy's idle and run is made in Blender (enchantress.py).
   enchantress: {
+    // Chains, belt and curls: finer than the others.
+    vertices: 36_000,
     sequences: {
-      intro: ["handbag-walk", "blown-kiss"],
-      kiss: ["blown-kiss"],
+      intro: ["handbag-walk", "kiss"],
+      kiss: ["kiss"],
       cast: ["ball-cast"],
       dance: ["ball-dance"],
+    },
+    keepFace: true,
+    stainedEdge: 0,
+    hairStrands: {
+      strands: 3,
+      links: 6,
+      wide: 0.13,
+      top: 0.875,
+      end: 0.615,
+      loose: 0.775,
+      free: 0.87,
+      // The halter's straps, as red as the hair, run down beside the neck.
+      bare: [
+        { across: 0.125, ahead: -0.02, below: 0.85 },
+        { across: 0.05, ahead: 0.04, below: 0.915 },
+      ],
+      looks: ({ hue, saturation, light }) => (hue < 14 || hue > 345) && saturation > 0.5 && light > 0.19,
+    },
+    // An open skirt, hollow up to half her height, that touches the legs here and there.
+    coat: { cut: 0.45, top: 0.548, hem: 0.163, opening: 0, edge: SKIRT_EDGE, strips: 9 },
+    velvet: {
+      waist: { from: 0.54, edge: 0.125 },
+      below: { velvet: 0.625, skin: 0.84 },
+      shoulders: { from: 0.765, across: 0.125, skin: [205, 163, 152] },
+      hair: [118, 10, 16],
+      skirt: [122, 10, 26],
+      legs: [62, 9, 24],
+      hem: { from: 0.176, to: 0.216, runes: 36, gold: [236, 178, 84] },
+    },
+    // The art's rose-gold irises and vivid lips, which Meshy left grey and dark wine.
+    closeUps: {
+      iris: "rose",
+      front: 0.09,
+      eyes: [
+        { x: -0.0181, y: 0.9211, r: 0.0039, lid: ROSE_LID },
+        { x: 0.0179, y: 0.9212, r: 0.0039, lid: mirrored(ROSE_LID) },
+      ],
+      lips: { x: 0, y: 0.8835, half: 0.0165, colour: [206, 20, 40], line: [0.14, 0.08] },
     },
   },
   morwen: { vertices: 16_000, liftShadows: 1 },
@@ -173,11 +226,12 @@ const MODELS = {
       below: 0.88,
     },
     hairTips: { thin: 0.006, low: 0.83, high: 0.965, back: 0.0, mouth: 0.012, colour: [24, 23, 25] },
-    sharingan: {
+    closeUps: {
+      iris: "sharingan",
       front: 0.0685,
       eyes: [
         { x: -0.0189, y: 0.91105, r: 0.0043, lid: LID },
-        { x: 0.0203, y: 0.91095, r: 0.0043, lid: LID.map(([x, y]) => [-x, y]).reverse() },
+        { x: 0.0203, y: 0.91095, r: 0.0043, lid: mirrored(LID) },
       ],
     },
   },
@@ -238,11 +292,6 @@ export const CHARACTER_MODELS = Object.fromEntries(Object.entries(MODELS).map(([
 
 /** Long hair Meshy rigged to the arms, by its colour and how far from them it hangs (see hair.mjs). */
 export const HAIR = {
-  enchantress: {
-    looks: ({ hue, saturation, light }) => (hue < 14 || hue > 345) && saturation > 0.4 && light > 0.06,
-    off: 0.012,
-    above: "elbow",
-  },
   // Hair and bodice share their blue: only the distance tells them apart.
   fairy: { looks: () => true, off: 0.05 },
   archer: { looks: ({ saturation, light }) => light > 0.45 && saturation < 0.2, off: 0.03, above: "elbow" },

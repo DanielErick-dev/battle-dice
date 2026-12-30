@@ -8,7 +8,7 @@ export const CARD_TIPS: Readonly<Record<CardId, readonly string[]>> = {
   ],
   healingHerb: [
     "Guarde para quando for perder a vez: ela devolve o turno e ainda paga outra carta.",
-    "Três Ervas fundidas viram o Elixir da Vida, o único que quebra o encanto da Encantadora.",
+    "Três Ervas fundidas viram o Elixir da Vida, o único que quebra o encanto da Afrodite.",
   ],
   arcaneShield: ["Jogue antes de um trecho cheio de armadilhas, não depois de cair na primeira."],
   ancientScroll: ["Melhor com a mão vazia: com a mão cheia, você acaba descartando."],

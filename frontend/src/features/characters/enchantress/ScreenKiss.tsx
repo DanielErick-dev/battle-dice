@@ -29,6 +29,7 @@ const SIZE = { lips: 0.09, screen: 0.4 };
 const SCREEN_GAP = 1.15;
 /** How far it strays from the straight line, sideways and up. */
 const SWAY = 0.16;
+const LIGHT_OUT = 0.22;
 /** A few dark petals circling it on the way, let go when it breaks. */
 const PETALS = 9;
 const CIRCLE = new Color("#e11d48").multiplyScalar(1.3);
@@ -132,7 +133,8 @@ function Flight({ figure, kissedAt }: { figure: Object3D; kissedAt: RefObject<nu
     uniform(materials.circle, "uStrength").value =
       Math.min(1, age / SCREEN_KISS.swell) * (0.55 + 0.3 * throb) * (1 - breaking) ** 2;
 
-    light.current.position.copy(at);
+    // Out towards the camera: at her lips it would be inside her face.
+    light.current.position.copy(at).addScaledVector(ahead, -LIGHT_OUT);
     light.current.intensity = breaking > 0 ? 3 * Math.max(0, 1 - breaking * 3) : 0.7 + 0.9 * throb;
 
     for (let index = 0; index < PETALS; index++) {

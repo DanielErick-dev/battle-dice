@@ -1,10 +1,17 @@
 // A long coat gets bones of its own, strips hung round the hips that the game swings (clothSprings.ts): Meshy ties the
 // cloth to the legs, and the two run as one.
-import { bindPlace, weldedTo } from "./hair.mjs";
+import { bindPlace, weldedTo, withoutCrumbs } from "./hair.mjs";
+import { edgeOf, partSkirt } from "./openSkirt.mjs";
 import { cutApart, thinnestParting } from "./parting.mjs";
 
 /** Joints down each strip, its tip included; the tip only gives the last bone its length. */
 const JOINTS = 4;
+/** A rim longer than this is a whole side of the leg under the cloth: a cap over it would show, the hole does not. */
+const HIDDEN_RIM = 600;
+/** Round an open skirt's waist, where Meshy also ties cloth to the hands beside it. */
+const LIMB = /(Left|Right)(UpLeg|Leg|Foot|ToeBase|Arm|ForeArm|Hand)/;
+/** How far to the side, in metres, a waist may reach: past it are the arms. */
+const WAIST = 0.26;
 const LEG = /(Left|Right)(UpLeg|Leg|Foot|ToeBase)/;
 
 const smooth = (value) => {
@@ -22,15 +29,24 @@ export function between(value, count) {
   ];
 }
 
+/** One entry per joint: a joint held twice loses a share in some readers. */
+export function merged(held) {
+  const shares = new Map();
+  for (const [joint, weight] of held) if (weight > 0) shares.set(joint, (shares.get(joint) ?? 0) + weight);
+  return [...shares];
+}
+
 /** Round the hips from the coat's opening back to it, 0 to 1. */
 export const roundFrom = (opening, x, z) => ((((Math.atan2(x, z) - opening) / (2 * Math.PI)) % 1) + 1) % 1;
 
 /**
  * `cut`: a height where the legs are still loose inside the coat; `top` and `hem`: where the strips start and end; all
  * shares of the figure's height. `opening`: the angle of the front's slit (0 ahead, positive to her left); `strips`: how many.
+ * `edge`: only for a skirt open over legs that show (openSkirt.mjs): how far round from the opening its front edges run,
+ * at the hem and at the top.
  * `hooks`: places (metres, facing +z) on the belt for the game to hang things from, bones `Sash_<n>`.
  */
-export function hangCoat({ cut, top, hem, opening, strips, hooks = [] }) {
+export function hangCoat({ cut, top, hem, opening, strips, edge = null, hooks = [] }) {
   return (document) => {
     const root = document.getRoot();
     const skin = root.listSkins()[0];
@@ -59,22 +75,34 @@ export function hangCoat({ cut, top, hem, opening, strips, hooks = [] }) {
     };
     for (let at = 0; at < indices.length; at += 3) {
       const corners = [indices[at], indices[at + 1], indices[at + 2]];
-      if (corners.some((vertex) => height(vertex) > cut)) continue;
+      if (corners.some((vertex) => height(vertex) > (edge ? top : cut))) continue;
       parent[find(corners[1])] = find(corners[0]);
       parent[find(corners[2])] = find(corners[0]);
     }
+    const edgeAt = (vertex) => (edge ? edgeOf(edge, (height(vertex) - hem) / (top - hem)) : 0);
+    const skirt =
+      edge &&
+      partSkirt({ places, normals: primitive.getAttribute("NORMAL").getArray(), matrices, names, tall, edgeAt });
     const legs = new Set();
     for (let vertex = 0; vertex < count; vertex++) if (height(vertex) < 0.02) legs.add(find(vertex));
     const heldBy = (vertex) => {
       const [held, shares] = [bones.getElement(vertex, []), weights.getElement(vertex, [])];
       return held.map((joint, slot) => [joint, shares[slot]]);
     };
-    const arms = (vertex) =>
-      heldBy(vertex).reduce((sum, [joint, weight]) => sum + (/Shoulder|Arm|Hand/.test(names[joint]) ? weight : 0), 0);
+    const arms = (vertex) => {
+      // Meshy ties some of an open skirt to the hands beside it: there only what stands apart from the legs is a hand.
+      if (edge && height(vertex) < top) return legs.has(find(vertex)) ? 0 : 1;
+      return heldBy(vertex).reduce(
+        (sum, [joint, weight]) => sum + (/Shoulder|Arm|Hand/.test(names[joint]) ? weight : 0),
+        0,
+      );
+    };
     // Up to the waist the thighs touch the cloth here and there: parted where the bridges are thinnest.
+    const middle = bindPlace(matrices, hips);
     const seed = new Int8Array(count);
     for (let vertex = 0; vertex < count; vertex++)
-      if (height(vertex) <= cut && arms(vertex) < 0.3) seed[same[vertex]] = legs.has(find(vertex)) ? -1 : 1;
+      if (height(vertex) <= (skirt ? top : cut) && arms(vertex) < 0.3)
+        seed[same[vertex]] = skirt ? skirt.side[vertex] : legs.has(find(vertex)) ? -1 : 1;
     const edges = [];
     for (let at = 0; at < indices.length; at += 3)
       for (let corner = 0; corner < 3; corner++) {
@@ -90,9 +118,13 @@ export function hangCoat({ cut, top, hem, opening, strips, hooks = [] }) {
     for (let vertex = 0; vertex < count; vertex++) cloth[vertex] = cloth[same[vertex]];
 
     // Each strip's joints lie on the cloth itself.
-    const middle = bindPlace(matrices, hips);
     const rows = Array.from({ length: strips }, () => Array.from({ length: JOINTS }, () => ({ sum: [0, 0], n: 0 })));
-    const round = (vertex) => roundFrom(opening, places[vertex * 3], places[vertex * 3 + 2] - middle[2]);
+    const round = (vertex) => {
+      const front = edgeAt(vertex);
+      const share =
+        (roundFrom(opening, places[vertex * 3], places[vertex * 3 + 2] - middle[2]) - front) / (1 - 2 * front);
+      return Math.min(1, Math.max(0, share));
+    };
     const down = (vertex) => (top - height(vertex)) / (top - hem);
     for (let vertex = 0; vertex < count; vertex++) {
       if (!cloth[vertex] || height(vertex) > top) continue;
@@ -144,8 +176,13 @@ export function hangCoat({ cut, top, hem, opening, strips, hooks = [] }) {
     inverse.setArray(Float32Array.from([...matrices, ...added])).setBuffer(buffer);
 
     // Loose from the cut down, taken over by the hips on the way up to the waist.
+    const beyondEdge = (vertex) => {
+      const from = roundFrom(opening, places[vertex * 3], places[vertex * 3 + 2] - middle[2]);
+      return Math.min(from, 1 - from) > edgeAt(vertex);
+    };
     const nextJoints = new Uint16Array(count * 4);
     const nextWeights = new Float32Array(count * 4);
+    const legWeights = skirt && [bones.getArray().slice(), weights.getArray().slice(), weights.getNormalized()];
     let hung = 0;
     for (let vertex = 0; vertex < count; vertex++) {
       let held = heldBy(vertex);
@@ -155,21 +192,36 @@ export function hangCoat({ cut, top, hem, opening, strips, hooks = [] }) {
           between(down(vertex), JOINTS).map(([joint, along]) => [firstJoint + strip * JOINTS + joint, across * along]),
         );
       } else if (
-        height(vertex) > cut &&
-        height(vertex) < top + 0.06 &&
-        held.some(([joint, weight]) => LEG.test(names[joint]) && weight > 0)
+        skirt
+          ? height(vertex) > top && Math.abs(places[vertex * 3]) < WAIST && beyondEdge(vertex)
+          : height(vertex) > cut
       ) {
-        const still = smooth((height(vertex) - cut) / 0.03);
-        held = held.map(([joint, weight]) => [LEG.test(names[joint]) && still > 0 ? hips : joint, weight]);
+        // Legs that show keep their own bend up to the belt; the skirt's own waist goes with the hips.
+        const still = skirt || smooth((height(vertex) - cut) / 0.03) > 0;
+        if (still && height(vertex) < top + 0.06)
+          held = held.map(([joint, weight]) => [(skirt ? LIMB : LEG).test(names[joint]) ? hips : joint, weight]);
       }
-      held.forEach(([joint, weight], slot) => {
+      merged(held).forEach(([joint, weight], slot) => {
         nextJoints[vertex * 4 + slot] = joint;
         nextWeights[vertex * 4 + slot] = Math.min(1, weight);
       });
     }
     bones.setArray(nextJoints);
     weights.setNormalized(false).setArray(nextWeights);
-    cutApart(primitive, same, cloth, (vertex) => height(vertex) > top - 0.015);
+    cutApart(
+      primitive,
+      same,
+      cloth,
+      (vertex) => height(vertex) > top - 0.015,
+      skirt ? HIDDEN_RIM : Infinity,
+      skirt ? ([first]) => skirt.paint(first, cloth[same[first]] === 1) : null,
+    );
+    if (skirt) {
+      const left = withoutCrumbs(primitive.getIndices().getArray(), weldedTo(position.getArray()), true);
+      primitive.getIndices().setArray(Uint32Array.from(left));
+      const added = skirt.lineLegs(document, primitive, legWeights, (vertex) => cloth[vertex] === 1);
+      console.log(`  ${added} faces of leg given back under the skirt`);
+    }
     // Cloth and lining lie so close that a fold brings one through the other: each is drawn from its own side only.
     primitive.getMaterial().setDoubleSided(false);
     console.log(`  ${hung} vertices of coat hung on ${strips} strips of bones`);

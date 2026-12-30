@@ -126,7 +126,7 @@ Além do peso da cena, o que faz o jogo _parecer_ fluido. Também fica para depo
 
 ## Levantamento de 12/12 (realismo e performance)
 
-Já feito nesta rodada: fio do encanto com buffer fixo (antes recriava o buffer da GPU a cada quadro), água do Auric em alfa pré-multiplicado com sombra e montada desde o início, cores HDR nos efeitos aditivos da Encantadora, espectro do Vazio sem recalcular o esqueleto inteiro a cada osso.
+Já feito nesta rodada: fio do encanto com buffer fixo (antes recriava o buffer da GPU a cada quadro), água do Auric em alfa pré-multiplicado com sombra e montada desde o início, cores HDR nos efeitos aditivos da Afrodite, espectro do Vazio sem recalcular o esqueleto inteiro a cada osso.
 
 Próximos, em ordem de ganho:
 

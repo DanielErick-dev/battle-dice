@@ -69,7 +69,7 @@ export function playerBadges(
   add(player.charm, {
     id: "charm",
     label: `🌹 Encantado ×${player.charm?.rounds ?? 0}${player.charm?.dizzy ? " · tonto" : ""}`,
-    title: "Encantado: atacar a Encantadora perde o ataque e dá energia a ela; cada rolagem carrega o Baile dela",
+    title: "Encantado: atacar a Afrodite perde o ataque e dá energia a ela; cada rolagem carrega o Baile dela",
     tone: "bg-rose-500/25 text-rose-200",
   });
   add(player.swallowed, {

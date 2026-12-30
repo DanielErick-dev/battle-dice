@@ -50,7 +50,7 @@ Serve para passar contexto a outras IAs (Gemini, ChatGPT…) e pedir ideias. As 
 
 Antes de rolar o dado, em qualquer ordem:
 
-1. **Jogar 1 carta** (2 com a habilidade da Encantadora).
+1. **Jogar 1 carta** (2 com a habilidade da Afrodite).
 2. **Usar a habilidade**, se estiver carregada (não encerra a vez).
 3. **Fundir cartas** (3 cópias iguais viram 1 carta fundida; é grátis e não conta como a carta da vez).
 
@@ -87,13 +87,13 @@ Por fim, **rola o dado**: anda, resolve a casa onde parou e a vez passa. **Rolar
 - Três habilidades seguram a carga depois de usadas: **Indomável** (Bjorn), **Engrenagem do Tempo** (Cronos) e **Zona de Incêndio** (Akane).
 - Há um **modo teste** ("Habilidades carregadas") que começa com todas prontas.
 
-| Ciclo | Habilidades                                                                                                                                                                                                |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 3     | Conjuração Dupla, Bênção do Serafim, Transmutação, Aposta do Coringa |
-| 4     | O Vazio (+1 por armadilha), Veredito Silencioso (reativo, carga secreta) |
+| Ciclo | Habilidades                                                                                                                                                                                                          |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3     | Conjuração Dupla, Bênção do Serafim, Transmutação, Aposta do Coringa                                                                                                                                                 |
+| 4     | O Vazio (+1 por armadilha), Veredito Silencioso (reativo, carga secreta)                                                                                                                                             |
 | 5     | Fúria Adormecida, Chuva de Flechas, Ressurreição, Escritura dos 4 Selos, Aparições Espectrais, Florescimento Feérico, Maré Purificadora, Zona de Incêndio, Indomável, Pulso Eletromagnético, Domínio dos 4 Elementos |
-| 6     | Despertar Ocular                                                                                                                                                                                           |
-| 7     | Arrastar ao Inferno, Engrenagem do Tempo                                                                                                                                                                   |
+| 6     | Despertar Ocular                                                                                                                                                                                                     |
+| 7     | Arrastar ao Inferno, Engrenagem do Tempo                                                                                                                                                                             |
 
 ### Jogando sozinho
 
@@ -178,11 +178,11 @@ As 18 casas alternam as **4 bênçãos** e as **3 relíquias**.
 
 O jogador escolhe o mapa na tela de nova partida. **As regras e as casas são as mesmas em todos**: só o mundo em volta muda. Todos usam kits gratuitos (licença CC0) da KayKit e da Kenney, mais modelos próprios.
 
-| Mapa                        | Como é                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mapa                        | Como é                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Ilha Encantada** (padrão) | Uma ilha numa **noite fechada** de tempestade: céu nublado e frio, poucas estrelas, mar escuro e névoa que engole o horizonte. A trilha sai de uma **vila** (casas, taverna, moinhos, praça de largada com portão), atravessa uma **floresta** com acampamento (tendas, fogueiras, troncos caídos), cruza um **riacho** por pontes de madeira com moinho d'água, e chega aos **arredores de um castelo** perto da chegada. Montanhas nevadas atrás da largada. Costa com pedras, cais e barco a remo. Cores frias e escuras (lama, grama escura, telhados acinzentados); calor só nas fogueiras, lanternas e fumaça escura das chaminés. Sem figurantes andando. Estrada de terra com marcas de roda. |
-| **Masmorra**                | Salões de pedra à luz de **tochas**, paredes em três lados, pilares, barris, baús, moedas, estandartes, poeira no ar. Estrada de lajes de pedra. Escura, sem figurantes andando. |
-| **Terra Devastada**         | Uma cidade em **ruínas** depois do fim do mundo, sob um céu baixo de fuligem: prédios destruídos, **carros abandonados** enferrujados à beira da estrada, árvores mortas, cercas, barracos, cestos de fogo com fumaça escura e cinzas caindo. Asfalto rachado. Sem figurantes andando. |
+| **Masmorra**                | Salões de pedra à luz de **tochas**, paredes em três lados, pilares, barris, baús, moedas, estandartes, poeira no ar. Estrada de lajes de pedra. Escura, sem figurantes andando.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **Terra Devastada**         | Uma cidade em **ruínas** depois do fim do mundo, sob um céu baixo de fuligem: prédios destruídos, **carros abandonados** enferrujados à beira da estrada, árvores mortas, cercas, barracos, cestos de fogo com fumaça escura e cinzas caindo. Asfalto rachado. Sem figurantes andando.                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 A luz é a mesma em todos: luar frio, pouca luz ambiente e névoa mais perto (2026-10-29, pedido de um tom mais sombrio e menos infantil). Ainda não feito: iluminação própria por mapa (masmorra mais quente, terra devastada alaranjada). Kits baixados e ainda sem uso: Kenney Castle, Fantasy Town, Modular/Mini Dungeon, KayKit City Builder.
 
@@ -210,25 +210,25 @@ Na tela: as cartas ficam numa mão flutuando ao lado da tela; o 1º clique puxa 
 
 ### Catálogo (17 cartas)
 
-| Carta                   | Raridade | Custo | Tipo       | Efeito                                                                                     |
-| ----------------------- | -------- | ----- | ---------- | ------------------------------------------------------------------------------------------ |
-| **Passo do Vento**      | Comum    | 1     | Movimento  | Avance 3 casas (a casa onde parar tem efeito)                                              |
-| **Erva Curativa**       | Comum    | 1     | Cura       | +6 de energia e cancela as vezes perdidas (solta da neve e das correntes)                  |
-| **Amuleto da Sorte**    | Comum    | 2     | Bônus      | +4 na próxima rolagem                                                                      |
-| **Escudo Arcano**       | Incomum  | 2     | Defesa     | A próxima armadilha não tem efeito (não bloqueia maldições)                                |
-| **Pergaminho Antigo**   | Incomum  | 2     | Compra     | Compre 2 cartas                                                                            |
-| **Olho do Oráculo**     | Incomum  | 2     | Lançamento | Role 2 dados e fique com o maior                                                           |
-| **Rajada Arcana**       | Incomum  | 2     | Mira       | Empurre um oponente 7 casas para trás                                                      |
-| **Fúria Selvagem**      | Rara     | 2     | Lançamento | Role 2 dados e some os dois                                                                |
-| **Clarão Ofuscante**    | Rara     | 2     | Mira       | O oponente perde a próxima vez                                                             |
+| Carta                   | Raridade | Custo | Tipo       | Efeito                                                                                         |
+| ----------------------- | -------- | ----- | ---------- | ---------------------------------------------------------------------------------------------- |
+| **Passo do Vento**      | Comum    | 1     | Movimento  | Avance 3 casas (a casa onde parar tem efeito)                                                  |
+| **Erva Curativa**       | Comum    | 1     | Cura       | +6 de energia e cancela as vezes perdidas (solta da neve e das correntes)                      |
+| **Amuleto da Sorte**    | Comum    | 2     | Bônus      | +4 na próxima rolagem                                                                          |
+| **Escudo Arcano**       | Incomum  | 2     | Defesa     | A próxima armadilha não tem efeito (não bloqueia maldições)                                    |
+| **Pergaminho Antigo**   | Incomum  | 2     | Compra     | Compre 2 cartas                                                                                |
+| **Olho do Oráculo**     | Incomum  | 2     | Lançamento | Role 2 dados e fique com o maior                                                               |
+| **Rajada Arcana**       | Incomum  | 2     | Mira       | Empurre um oponente 7 casas para trás                                                          |
+| **Fúria Selvagem**      | Rara     | 2     | Lançamento | Role 2 dados e some os dois                                                                    |
+| **Clarão Ofuscante**    | Rara     | 2     | Mira       | O oponente perde a próxima vez                                                                 |
 | **Portal Místico**      | Épica    | 3     | Movimento  | Vá direto ao próximo portal à frente e atravesse-o (pula portais com fogo negro, neve ou gelo) |
-| **Runa do Destino**     | Épica    | 3     | Lançamento | Escolha o valor (1 a 6) da próxima rolagem                                                 |
-| **Despertar Ancestral** | Épica    | 3     | Bônus      | +3 nas próximas 2 rolagens                                                                 |
-| **Chamado do Abismo**   | Épica    | 3     | Mira       | Arraste ao inferno um oponente do caminho principal                                        |
-| **Troca de Destinos**   | Lendária | 10    | Mira       | Troque de lugar com um oponente                                                            |
-| **Luz Celestial**       | Relíquia | 0     | Energia    | A energia enche até o máximo                                                               |
-| **Égide Celestial**     | Relíquia | 2     | Defesa     | Por 3 rodadas, nada que os oponentes mirarem em você funciona                              |
-| **Ascensão**            | Relíquia | 2     | Habilidade | A habilidade fica pronta na hora                                                           |
+| **Runa do Destino**     | Épica    | 3     | Lançamento | Escolha o valor (1 a 6) da próxima rolagem                                                     |
+| **Despertar Ancestral** | Épica    | 3     | Bônus      | +3 nas próximas 2 rolagens                                                                     |
+| **Chamado do Abismo**   | Épica    | 3     | Mira       | Arraste ao inferno um oponente do caminho principal                                            |
+| **Troca de Destinos**   | Lendária | 10    | Mira       | Troque de lugar com um oponente                                                                |
+| **Luz Celestial**       | Relíquia | 0     | Energia    | A energia enche até o máximo                                                                   |
+| **Égide Celestial**     | Relíquia | 2     | Defesa     | Por 3 rodadas, nada que os oponentes mirarem em você funciona                                  |
+| **Ascensão**            | Relíquia | 2     | Habilidade | A habilidade fica pronta na hora                                                               |
 
 As **relíquias** só se ganham no céu (ou pela Bênção do Seraphiel e pela Transmutação de nível 5). Contam como lendárias.
 
@@ -238,17 +238,17 @@ Além dessas, Têmis e Akane têm 5 **cartas exclusivas** cada e Zarek tem 4 (1 
 
 Com **3 cópias** da mesma carta na mão, você pode fundi-las numa **carta fundida**, muito mais forte. É grátis, a qualquer momento da sua vez, e não conta como a carta da vez. Ela custa o mesmo que a original, não funde de novo e, depois de jogada, volta ao descarte ainda fundida (as 3 cópias viram 1 no baralho). A tela mostra as 3 cópias voando juntas, um clarão com anéis de fogo e a carta nova revelada.
 
-| Carta             | Fundida                 | Efeito                                                               |
-| ----------------- | ----------------------- | -------------------------------------------------------------------- |
-| Passo do Vento    | **Vendaval**            | Avance 18 casas                                                      |
+| Carta             | Fundida                 | Efeito                                                                            |
+| ----------------- | ----------------------- | --------------------------------------------------------------------------------- |
+| Passo do Vento    | **Vendaval**            | Avance 18 casas                                                                   |
 | Erva Curativa     | **Elixir da Vida**      | Energia cheia, habilidade +2 de carga, e cancela vezes perdidas, neve e correntes |
-| Amuleto da Sorte  | **Trevo Dourado**       | +12 na próxima rolagem                                               |
-| Escudo Arcano     | **Égide Arcana**        | Escudo Arcano + Armadura Espectral por 4 rodadas                     |
-| Pergaminho Antigo | **Grimório Proibido**   | Compre 6 cartas                                                      |
-| Rajada Arcana     | **Tempestade Arcana**   | Empurre um oponente 30 casas                                         |
-| Luz Celestial     | **Aurora Divina**       | Energia cheia, habilidade pronta, livre das vezes perdidas e da neve |
-| Égide Celestial   | **Santuário Celestial** | Égide por 9 rodadas + Escudo Arcano                                  |
-| Ascensão          | **Apoteose**            | Habilidade pronta e uma vez extra                                    |
+| Amuleto da Sorte  | **Trevo Dourado**       | +12 na próxima rolagem                                                            |
+| Escudo Arcano     | **Égide Arcana**        | Escudo Arcano + Armadura Espectral por 4 rodadas                                  |
+| Pergaminho Antigo | **Grimório Proibido**   | Compre 6 cartas                                                                   |
+| Rajada Arcana     | **Tempestade Arcana**   | Empurre um oponente 30 casas                                                      |
+| Luz Celestial     | **Aurora Divina**       | Energia cheia, habilidade pronta, livre das vezes perdidas e da neve              |
+| Égide Celestial   | **Santuário Celestial** | Égide por 9 rodadas + Escudo Arcano                                               |
+| Ascensão          | **Apoteose**            | Habilidade pronta e uma vez extra                                                 |
 
 Só essas fundem. O baralho tem 3 cópias de Passo, Erva e Amuleto, mas só 2 de Escudo, Pergaminho e Rajada: a terceira tem que vir de outro jeito (Transmutação, roubo, Ressurreição). O autor quer as fundidas **bem fortes** ("roubadas").
 
@@ -258,17 +258,17 @@ Silenciado (selo do Escriba), sem energia, Escudo Arcano já erguido, carta de l
 
 ## 7. Proteções e a regra do BLOQUEADO
 
-| Proteção                  | De onde vem                                    | Duração                 | Bloqueia                                                                                                                                       | Não bloqueia                                                        |
-| ------------------------- | ---------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| **Escudo Arcano**         | Carta, fusões                                  | Até a próxima armadilha | 1 armadilha (comum, escondida ou do inferno)                                                                                                   | Maldições, perde a vez, o que é mirado                              |
+| Proteção                  | De onde vem                       | Duração                 | Bloqueia                                                                                                                                       | Não bloqueia                                                        |
+| ------------------------- | --------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **Escudo Arcano**         | Carta, fusões                     | Até a próxima armadilha | 1 armadilha (comum, escondida ou do inferno)                                                                                                   | Maldições, perde a vez, o que é mirado                              |
 | **Armadura Espectral**    | Égide Arcana (4), Égide Celestial | Rodadas                 | Tudo o que **os outros** fazem contra você: cartas e habilidades miradas, selos, aparições, neve e gelo, fogo negro, atropelo, flechas, canhão | Armadilhas, maldições e perde a vez do tabuleiro                    |
-| **Égide Celestial**       | Relíquia                                       | 3 rodadas (9 fundida)   | O mesmo da Armadura                                                                                                                            | O mesmo                                                             |
-| **Susanoo**               | Kage Rubra                                     | 3 rodadas               | Tudo o da Armadura **mais** armadilhas, maldições e perde a vez. Ninguém para na casa dela                                                     | A armadilha escondida e o fogo negro de outro ("atacam por dentro") |
-| **Indomável**             | Bjorn                                          | 3 rodadas               | Praticamente tudo                                                                                                                              | Nada de ruim (as bênçãos continuam)                                 |
-| **Auréola Sagrada**       | Bênção do céu                                  | 3 rodadas               | Armadilhas e maldições                                                                                                                         | Perde a vez, o que é mirado                                         |
-| **Lua Carmesim**          | Morwen (triunfo)                               | 2 rodadas               | Tudo que mira ou empurra, casas ruins e o portal do inferno | As casas boas continuam valendo |
-| **Anjo Caído no inferno** | Passiva                                        | Sempre                  | Tudo do inferno                                                                                                                                | Fora do inferno, nada                                               |
-| **O Vazio**               | Zarek                                          | Reativa                 | Armadilha, maldição ou perde a vez, à escolha dele: vai para o Vazio | O que é mirado |
+| **Égide Celestial**       | Relíquia                          | 3 rodadas (9 fundida)   | O mesmo da Armadura                                                                                                                            | O mesmo                                                             |
+| **Susanoo**               | Kage Rubra                        | 3 rodadas               | Tudo o da Armadura **mais** armadilhas, maldições e perde a vez. Ninguém para na casa dela                                                     | A armadilha escondida e o fogo negro de outro ("atacam por dentro") |
+| **Indomável**             | Bjorn                             | 3 rodadas               | Praticamente tudo                                                                                                                              | Nada de ruim (as bênçãos continuam)                                 |
+| **Auréola Sagrada**       | Bênção do céu                     | 3 rodadas               | Armadilhas e maldições                                                                                                                         | Perde a vez, o que é mirado                                         |
+| **Lua Carmesim**          | Morwen (triunfo)                  | 2 rodadas               | Tudo que mira ou empurra, casas ruins e o portal do inferno                                                                                    | As casas boas continuam valendo                                     |
+| **Anjo Caído no inferno** | Passiva                           | Sempre                  | Tudo do inferno                                                                                                                                | Fora do inferno, nada                                               |
+| **O Vazio**               | Zarek                             | Reativa                 | Armadilha, maldição ou perde a vez, à escolha dele: vai para o Vazio                                                                           | O que é mirado                                                      |
 
 **A regra do BLOQUEADO** (decidida pelo autor):
 
@@ -281,21 +281,21 @@ Silenciado (selo do Escriba), sem energia, Escudo Arcano já erguido, carta de l
 
 Os personagens são modelos 3D gerados no **Meshy AI**, com esqueleto e animações também do Meshy. Cada modelo final junta vários clipes. Efeitos (fogo, gelo, raios, asas, armas de luz…) são **feitos em código** por cima das animações.
 
-| Clipe           | Quando toca                               | Sentido                                                                           |
-| --------------- | ----------------------------------------- | --------------------------------------------------------------------------------- |
-| `idle`          | Parado                                    | Respirando e olhando em volta. **Todos têm**                                      |
-| `run`           | Andando pelas casas                       | Corrida. **Todos têm**                                                            |
-| `intro`         | Uma vez no menu, ao escolher o personagem | A "entrada" dele no palco, com efeitos sincronizados                              |
-| `showcase`      | No menu, em loop depois da intro          | Pose de vitrine. **Ninguém tem ainda** (usa o `idle`)                             |
-| `cast`          | Ao usar a habilidade                      | O gesto do poder; o efeito espera o momento do impacto                            |
-| `float`         | Enquanto levita                           | Tenzai na Convergência                                                                        |
-| `dash` / `land` | Impulso e pouso de um avanço relâmpago    | Só o Monge                                                                        |
-| `shove`         | Ao atropelar alguém                       | Empurrão com as duas mãos. Só o Bjorn                                             |
-| `knocked`       | Ao ser empurrado ou atingido              | Cai e se levanta. **Compartilhado por todos** (feito com o do Zarek)                                 |
-| `rest`          | Enquanto perde a vez                      | Sentado no próprio trono. **Compartilhado por todos** (feito com o do Auric)      |
-| `hop`           | Ao parar na própria neve                  | Salto antes de ser levado. Só a Fada                                              |
-| `guard`         | Antes de apontar no Veredito              | Defesa. Só a Têmis                                                                |
-| `strike` / `fume` | Quando o fogo explode / em fúria        | Golpe no chão e pisada furiosa. Só o Akane                                        |
+| Clipe             | Quando toca                               | Sentido                                                                      |
+| ----------------- | ----------------------------------------- | ---------------------------------------------------------------------------- |
+| `idle`            | Parado                                    | Respirando e olhando em volta. **Todos têm**                                 |
+| `run`             | Andando pelas casas                       | Corrida. **Todos têm**                                                       |
+| `intro`           | Uma vez no menu, ao escolher o personagem | A "entrada" dele no palco, com efeitos sincronizados                         |
+| `showcase`        | No menu, em loop depois da intro          | Pose de vitrine. **Ninguém tem ainda** (usa o `idle`)                        |
+| `cast`            | Ao usar a habilidade                      | O gesto do poder; o efeito espera o momento do impacto                       |
+| `float`           | Enquanto levita                           | Tenzai na Convergência                                                       |
+| `dash` / `land`   | Impulso e pouso de um avanço relâmpago    | Só o Monge                                                                   |
+| `shove`           | Ao atropelar alguém                       | Empurrão com as duas mãos. Só o Bjorn                                        |
+| `knocked`         | Ao ser empurrado ou atingido              | Cai e se levanta. **Compartilhado por todos** (feito com o do Zarek)         |
+| `rest`            | Enquanto perde a vez                      | Sentado no próprio trono. **Compartilhado por todos** (feito com o do Auric) |
+| `hop`             | Ao parar na própria neve                  | Salto antes de ser levado. Só a Fada                                         |
+| `guard`           | Antes de apontar no Veredito              | Defesa. Só a Têmis                                                           |
+| `strike` / `fume` | Quando o fogo explode / em fúria          | Golpe no chão e pisada furiosa. Só o Akane                                   |
 
 **Quem não tem um clipe `cast`** faz o gesto padrão ao usar a habilidade: um **salto com giro e uma explosão de luz** na cor dele. O Monge usa a habilidade **parado** de propósito (`castsStill`), porque o efeito já é o espetáculo.
 
@@ -303,60 +303,60 @@ Os personagens são modelos 3D gerados no **Meshy AI**, com esqueleto e animaç�
 
 Conferido nos arquivos dos modelos em 07/11/2026.
 
-| Personagem           | intro | cast | outros clipes     | Observação                                |
-| -------------------- | ----- | ---- | ----------------- | ----------------------------------------- |
-| Zarek                | ✅    | ✅   |                   |                                           |
-| Encantadora Carmesim |       |      |                   |                                           |
-| Morwen               |       |      | cast              | bate o cajado e chama as feras            |
-| Alquimista Esmeralda | ✅    | ✅   |                   |                                           |
-| Monge Ancião         | ✅    |      | dash, land        | usa a habilidade parado                   |
-| Arqueira Élfica      | ✅    | ✅   |                   |                                           |
-| Coringa Carmesim     | ✅    |      |                   |                                           |
-| Necromante           | ✅    |      |                   |                                           |
-| Escriba da Carne     | ✅    |      |                   |                                           |
-| Guardião das Sombras |       |      |                   |                                           |
-| Kage Rubra           |       |      |                   | (animação prevista)                       |
-| Fada Cristalina      | ✅    | ✅   | hop               |                                           |
-| Tenzai               |       |      |                   |                                           |
-| Têmis                | ✅    |      | guard             |                                           |
-| Akane                | ✅    | ✅   | strike, fume      |                                           |
-| Bjorn Presa-Gélida   | ✅    | ✅   | shove             |                                           |
-| Auric                |       |      |                   |                                           |
-| Seraphiel            |       |      |                   | intro em código: descida do céu           |
-| Seraphiel caído      |       |      |                   | (só existe dentro da partida)             |
-| Cronos               |       |      |                   |                                           |
-| Unidade Alva         |       |      |                   |                                           |
-| Vinicius             |       |      |                   |                                           |
+| Personagem           | intro | cast | outros clipes | Observação                      |
+| -------------------- | ----- | ---- | ------------- | ------------------------------- |
+| Zarek                | ✅    | ✅   |               |                                 |
+| Afrodite             |       |      |               |                                 |
+| Morwen               |       |      | cast          | bate o cajado e chama as feras  |
+| Alquimista Esmeralda | ✅    | ✅   |               |                                 |
+| Monge Ancião         | ✅    |      | dash, land    | usa a habilidade parado         |
+| Arqueira Élfica      | ✅    | ✅   |               |                                 |
+| Coringa Carmesim     | ✅    |      |               |                                 |
+| Necromante           | ✅    |      |               |                                 |
+| Escriba da Carne     | ✅    |      |               |                                 |
+| Guardião das Sombras |       |      |               |                                 |
+| Kage Rubra           |       |      |               | (animação prevista)             |
+| Fada Cristalina      | ✅    | ✅   | hop           |                                 |
+| Tenzai               |       |      |               |                                 |
+| Têmis                | ✅    |      | guard         |                                 |
+| Akane                | ✅    | ✅   | strike, fume  |                                 |
+| Bjorn Presa-Gélida   | ✅    | ✅   | shove         |                                 |
+| Auric                |       |      |               |                                 |
+| Seraphiel            |       |      |               | intro em código: descida do céu |
+| Seraphiel caído      |       |      |               | (só existe dentro da partida)   |
+| Cronos               |       |      |               |                                 |
+| Unidade Alva         |       |      |               |                                 |
+| Vinicius             |       |      |               |                                 |
 
-Todos têm `idle`, `run`, `knocked` e `rest`. **Só idle e run próprios** (sem intro nem cast): Encantadora, Guardião, Kage, Tenzai, Auric, Seraphiel, Cronos, Unidade Alva e Vinicius.
+Todos têm `idle`, `run`, `knocked` e `rest`. **Só idle e run próprios** (sem intro nem cast): Afrodite, Guardião, Kage, Tenzai, Auric, Seraphiel, Cronos, Unidade Alva e Vinicius.
 
 ## 9. Os 21 personagens
 
 Todos são jogáveis. Cada um tem: uma **cor** (anel no chão, HUD, menus, cor do escudo), um **trono** próprio (onde senta quando perde a vez) e um **cenário** próprio no menu (o "habitat", no lugar de um pedestal genérico). Regra do autor para os cenários: **nenhum elemento repetido entre personagens**.
 
-| #   | Personagem             | Título                                 | Habilidade                              | Carga | Cor                 |
-| --- | ---------------------- | -------------------------------------- | --------------------------------------- | ----- | ------------------- |
-| 1   | Zarek                  | O Cavaleiro do Vazio                   | O Vazio                                 | 4     | violeta             |
-| 2   | Encantadora Carmesim   | Feiticeira de sangue                   | Conjuração Dupla                        | 3     | rosa-vermelho       |
-| 3   | Morwen                 | A Bruxa Carmesim                       | Chamado das Feras                       | 6     | vermelho            |
-| 4   | Alquimista Esmeralda   | Mestra das transmutações               | Transmutação                            | 3     | esmeralda           |
-| 5   | Monge Ancião           | A calma antes da tempestade            | Fúria Adormecida                        | 5     | amarelo             |
-| 6   | Arqueira Élfica        | Flechas que caem do céu                | Chuva de Flechas                        | 5     | verde-folha         |
-| 7   | Coringa Carmesim       | Quem aposta, arrisca                   | Aposta do Coringa                       | 3     | carmesim            |
-| 8   | Necromante             | O que foi jogado não morre             | Ressurreição                            | 5     | verde-água fantasma |
-| 9   | Escriba da Carne       | O que ele escreve, você paga           | Escritura dos 4 Selos                   | 5     | fúcsia              |
-| 10  | Guardião das Sombras   | Sem rosto, sem rastro                  | Aparições Espectrais                    | 5     | azul fantasma       |
-| 11  | Kage Rubra             | O olhar que queima                     | Despertar Ocular                        | 6     | escarlate           |
-| 12  | Fada Cristalina        | O encanto que cura o caminho           | Florescimento Feérico                   | 5     | ciano               |
-| 13  | Tenzai                 | O Senhor dos Quatro Elementos          | Domínio dos 4 Elementos                 | 5     | menta               |
-| 14  | Têmis                | A Juíza Vendada | Veredito Silencioso                        | 4     | azul profundo                |
-| 15  | Akane                  | O Prodígio Escarlate                   | Zona de Incêndio                        | 5     | laranja-fogo        |
-| 16  | Bjorn Presa-Gélida     | Quem fica no caminho, voa              | Indomável (+ atropelo)                  | 5     | azul gelo           |
-| 17  | Auric                  | Senhor das marés douradas              | Maré Purificadora                       | 5     | dourado             |
-| 18  | Seraphiel / Anjo Caído | Asas que abençoam o caminho            | Bênção do Serafim / Arrastar ao Inferno | 3 / 7 | marfim              |
-| 19  | Cronos                 | O tempo gira a seu favor               | Engrenagem do Tempo                     | 7     | bronze              |
-| 20  | Unidade Alva           | Alvo travado                           | Pulso Eletromagnético                   | 5     | branco              |
-| 21  | Vinicius               | Capina tudo                            | Capina (passiva)                        | —     | âmbar               |
+| #   | Personagem             | Título                        | Habilidade                              | Carga | Cor                 |
+| --- | ---------------------- | ----------------------------- | --------------------------------------- | ----- | ------------------- |
+| 1   | Zarek                  | O Cavaleiro do Vazio          | O Vazio                                 | 4     | violeta             |
+| 2   | Afrodite               | A Encantadora Carmesim        | Conjuração Dupla                        | 3     | rosa-vermelho       |
+| 3   | Morwen                 | A Bruxa Carmesim              | Chamado das Feras                       | 6     | vermelho            |
+| 4   | Alquimista Esmeralda   | Mestra das transmutações      | Transmutação                            | 3     | esmeralda           |
+| 5   | Monge Ancião           | A calma antes da tempestade   | Fúria Adormecida                        | 5     | amarelo             |
+| 6   | Arqueira Élfica        | Flechas que caem do céu       | Chuva de Flechas                        | 5     | verde-folha         |
+| 7   | Coringa Carmesim       | Quem aposta, arrisca          | Aposta do Coringa                       | 3     | carmesim            |
+| 8   | Necromante             | O que foi jogado não morre    | Ressurreição                            | 5     | verde-água fantasma |
+| 9   | Escriba da Carne       | O que ele escreve, você paga  | Escritura dos 4 Selos                   | 5     | fúcsia              |
+| 10  | Guardião das Sombras   | Sem rosto, sem rastro         | Aparições Espectrais                    | 5     | azul fantasma       |
+| 11  | Kage Rubra             | O olhar que queima            | Despertar Ocular                        | 6     | escarlate           |
+| 12  | Fada Cristalina        | O encanto que cura o caminho  | Florescimento Feérico                   | 5     | ciano               |
+| 13  | Tenzai                 | O Senhor dos Quatro Elementos | Domínio dos 4 Elementos                 | 5     | menta               |
+| 14  | Têmis                  | A Juíza Vendada               | Veredito Silencioso                     | 4     | azul profundo       |
+| 15  | Akane                  | O Prodígio Escarlate          | Zona de Incêndio                        | 5     | laranja-fogo        |
+| 16  | Bjorn Presa-Gélida     | Quem fica no caminho, voa     | Indomável (+ atropelo)                  | 5     | azul gelo           |
+| 17  | Auric                  | Senhor das marés douradas     | Maré Purificadora                       | 5     | dourado             |
+| 18  | Seraphiel / Anjo Caído | Asas que abençoam o caminho   | Bênção do Serafim / Arrastar ao Inferno | 3 / 7 | marfim              |
+| 19  | Cronos                 | O tempo gira a seu favor      | Engrenagem do Tempo                     | 7     | bronze              |
+| 20  | Unidade Alva           | Alvo travado                  | Pulso Eletromagnético                   | 5     | branco              |
+| 21  | Vinicius               | Capina tudo                   | Capina (passiva)                        | —     | âmbar               |
 
 ---
 
@@ -367,7 +367,7 @@ Todos são jogáveis. Cada um tem: uma **cor** (anel no chão, HUD, menus, cor d
 - **Animações:** intro "Julgamento da Espada" (4,4 s, com **lâminas de luz** aparecendo nas mãos, porque as espadas do modelo não se mexem); cast: **crava as duas espadas no chão** ajoelhando, com impacto aos 0,95 s.
 - **Cenário:** Fenda do Vazio (obsidiana rachada com fendas violeta pulsando, lascas flutuando, vórtice de névoa). **Trono:** trono de ametista.
 
-### 2. Encantadora Carmesim
+### 2. Afrodite
 
 - **Estilo:** jovem feiticeira ruiva, de vermelho, magia de sangue.
 - **Habilidade, Conjuração Dupla (carga 3):** nesta vez, pode jogar **2 cartas** em vez de 1 (cada uma paga a sua energia).
@@ -583,7 +583,7 @@ O autor pediu que os poderes "sigam uma lógica". Hoje:
 ### Animações e modelos aguardados
 
 - Animação da Kage Rubra.
-- Intro e cast para quem só tem idle e run: Encantadora, Guardião, Kage, Tenzai, Auric, Seraphiel (e Caído), Cronos, Unidade Alva e Vinicius.
+- Intro e cast para quem só tem idle e run: Afrodite, Guardião, Kage, Tenzai, Auric, Seraphiel (e Caído), Cronos, Unidade Alva e Vinicius.
 - Clipe `showcase` (pose de vitrine no menu) para todos.
 - Espada celestial e pouso de super-herói do Seraphiel.
 - Relógio pendurado do Cronos; árvore redonda para a ilha; cristais naturais para o Bjorn.

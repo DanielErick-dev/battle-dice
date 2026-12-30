@@ -6,8 +6,8 @@ import { Quaternion, Vector3, type Group, type Object3D } from "three";
 import { findBone } from "../core/bones";
 import { PROP_HEIGHT, usePropMesh } from "../core/props";
 
-/** Where her fingers close on the handle, in the hand bone's own frame (Mixamo: +y runs along the fingers). */
-const GRIP = new Vector3(0, 0.07, 0.015);
+/** The joints her closed fingers curl round: their middle is where the handle runs. */
+const CURL = ["RightHandIndex1", "RightHandIndex2", "RightHandRing1", "RightHandRing2"] as const;
 const GROW_RATE = 8;
 const FADE_RATE = 5;
 /** Its longest side, in model units (Meshy figures stand 1.7). */
@@ -22,9 +22,16 @@ export function Handbag({ figure, active }: { figure: Object3D; active: RefObjec
 function Hung({ figure, hand, active }: { figure: Object3D; hand: Object3D; active: RefObject<boolean> }) {
   const bag = usePropMesh("enchantressHandbag");
   const group = useRef<Group>(null);
+  const curl = useMemo(() => CURL.flatMap((name) => findBone(figure, name) ?? []), [figure]);
   const strength = useRef(0);
   const scratch = useMemo(
-    () => ({ bone: new Quaternion(), figure: new Quaternion(), boneScale: new Vector3(), figureScale: new Vector3() }),
+    () => ({
+      bone: new Quaternion(),
+      figure: new Quaternion(),
+      boneScale: new Vector3(),
+      figureScale: new Vector3(),
+      joint: new Vector3(),
+    }),
     [],
   );
 
@@ -41,7 +48,9 @@ function Hung({ figure, hand, active }: { figure: Object3D; hand: Object3D; acti
     hand.getWorldScale(scratch.boneScale);
     figure.getWorldScale(scratch.figureScale);
     const unscale = scratch.figureScale.x / scratch.boneScale.x;
-    node.position.copy(GRIP).multiplyScalar(unscale);
+    node.position.set(0, 0, 0);
+    for (const joint of curl) node.position.addScaledVector(joint.getWorldPosition(scratch.joint), 1 / curl.length);
+    hand.worldToLocal(node.position);
     // Upright in the figure's frame, with a little sway from her step.
     node.quaternion.copy(scratch.bone.invert()).multiply(scratch.figure);
     node.rotateZ(Math.sin(state.clock.elapsedTime * 5.2) * 0.08);
@@ -55,7 +64,7 @@ function Hung({ figure, hand, active }: { figure: Object3D; hand: Object3D; acti
         geometry={bag.geometry}
         material={bag.material}
         scale={BAG_SIZE / PROP_HEIGHT}
-        position-y={-BAG_SIZE * 0.47}
+        position-y={-BAG_SIZE * 0.46}
         rotation-y={-Math.PI / 2}
       />
     </group>

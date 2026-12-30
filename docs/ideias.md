@@ -1,10 +1,12 @@
 # Banco de ideias
 
 Ideias que ainda não viraram decisão. Quando uma for aprovada, mova para o plano ou para a ficha do personagem.
-Marque a origem quando vier de fora (ex.: *Gemini*).
+Marque a origem quando vier de fora (ex.: _Gemini_).
 
 ## Céu (o reino está "sem graça")
+
 Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
+
 - **Altar de Oferenda:** paga uma carta ou energia e escolhe 1 de 3 bênçãos.
 - **Fonte dos Desejos:** escolhe 1 de 3 cartas.
 - **Escada de Jacó:** sai do céu mais cedo, mas mais à frente.
@@ -17,9 +19,10 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
 - **Anjo da Guarda:** um companheiro absorve o próximo dano.
 
 ## Personagens
+
 - **Alquimista:** muitas vezes não tem carta para transmutar. Opções: ingredientes da mão OU do descarte; 2 de energia como ingrediente; "Pedra Filosofal" (uma armadilha à frente vira bênção).
 - **Coringa:** mais apostas e o seletor de 3 apostas aleatórias (hoje só existe o Roubo de Cartas).
-- ~~**Necromante:** na Ressurreição, as cartas sobem do chão em fogo verde-azulado.~~ *Feito em 24/12/2026 (`necromancer/RisenCards.tsx`), falta ver na tela.*
+- ~~**Necromante:** na Ressurreição, as cartas sobem do chão em fogo verde-azulado.~~ _Feito em 24/12/2026 (`necromancer/RisenCards.tsx`), falta ver na tela._
 - **Fada / Inverno Eterno:**
   - O Bjorn ganha vantagem no gelo?
   - A onda de gelo pega primeiro quem está atrás (favorece o líder). Isso é intencional?
@@ -31,6 +34,7 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
 - **Coroas na cabeça:** por enquanto só os anjos usam coroa.
 
 ## Visual
+
 - **Caminhos do céu e do inferno:** refeitos em código em 2026-12-18 (curvas, platô de lava, passeio de mármore). Falta o teste na tela; se ainda faltar vida, trocar arcos, templo e costelas por modelos do Meshy/Tripo.
 - Uma cadeira por personagem (a fada, o Seraphiel e o Anjo Caído já têm a sua).
 - **Tabuleiro como mapa:** trocar o tabuleiro quadrado por uma paisagem (estilo mapa), para não ficar um tabuleiro no meio do nada. Depois de terminar as cadeiras e os elementos dos habitats.
@@ -48,14 +52,17 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
   - **Fase 2, online:** exige rollback (netcode de jogo de luta), bem mais difícil que o online por turnos. Aproveitar o backend FastAPI.
 
 ## Pendências do Daniel (22/11)
-- ~~**Tela de carregamento sem graça:** e a barra enche e volta pro zero várias vezes, então não dá para saber se está acabando. Uma barra só, do começo ao fim, e algo mais vivo na tela (dicas já existem; arte, personagem animado, tabuleiro se montando).~~ *Feito em 11/12/2026:* o `useProgress` do drei conta cada lote de arquivos do zero, e a cortina provisória (antes do tabuleiro existir) dava lugar a outra que recomeçava. Agora uma barra só (`ui/hud/curtainProgress.ts`, com testes): segue os contadores acumulados do carregador desde que a cortina subiu, rasteja sozinha entre lotes e enquanto os shaders compilam, nunca volta, para em 95% e só chega a 100% quando a cortina sobe; a cortina seguinte continua de onde a anterior parou. Em cima, um dado em CSS girando devagar sobre um brilho que pulsa. Falta ver na tela.
-- ~~**Música:** hoje é um crepitar de fogueira, mas quase não há fogueira no mapa. Trocar por algo mais místico e sombrio.~~ *Feito em 24/12/2026: música lenta e sombria (`audio/score.ts`), e o crepitar só toca na masmorra e na terra devastada. Falta o Daniel ouvir.*
-- ~~**Ciclo do mundo:** amanhecer, dia, entardecer e noite passando ao longo da partida, e às vezes chuva (como no Minecraft). A névoa já muda de lugar sozinha; o próximo passo é o céu e a luz mudarem também.~~ *Feito em 29/11/2026 (ver `mapa-vivo.md`).*
+
+- ~~**Tela de carregamento sem graça:** e a barra enche e volta pro zero várias vezes, então não dá para saber se está acabando. Uma barra só, do começo ao fim, e algo mais vivo na tela (dicas já existem; arte, personagem animado, tabuleiro se montando).~~ _Feito em 11/12/2026:_ o `useProgress` do drei conta cada lote de arquivos do zero, e a cortina provisória (antes do tabuleiro existir) dava lugar a outra que recomeçava. Agora uma barra só (`ui/hud/curtainProgress.ts`, com testes): segue os contadores acumulados do carregador desde que a cortina subiu, rasteja sozinha entre lotes e enquanto os shaders compilam, nunca volta, para em 95% e só chega a 100% quando a cortina sobe; a cortina seguinte continua de onde a anterior parou. Em cima, um dado em CSS girando devagar sobre um brilho que pulsa. Falta ver na tela.
+- ~~**Música:** hoje é um crepitar de fogueira, mas quase não há fogueira no mapa. Trocar por algo mais místico e sombrio.~~ _Feito em 24/12/2026: música lenta e sombria (`audio/score.ts`), e o crepitar só toca na masmorra e na terra devastada. Falta o Daniel ouvir._
+- ~~**Ciclo do mundo:** amanhecer, dia, entardecer e noite passando ao longo da partida, e às vezes chuva (como no Minecraft). A névoa já muda de lugar sozinha; o próximo passo é o céu e a luz mudarem também.~~ _Feito em 29/11/2026 (ver `mapa-vivo.md`)._
 
 ## Problemas para resolver
-- ~~**Casa pequena com 3 ou 4 personagens:**~~ *Feito em 08/12/2026:* quando alguém está sentado numa casa dividida, todos ficam numa fileira atravessada na estrada, a 1,9 de distância (a largura de um trono), indo até a beira; com 5 ou mais, o espaço e os tronos diminuem juntos (`crowdChairScale` em `shared/board/boardLayout.ts`). Visto no navegador com 3 sentados e 1 em pé.
+
+- ~~**Casa pequena com 3 ou 4 personagens:**~~ _Feito em 08/12/2026:_ quando alguém está sentado numa casa dividida, todos ficam numa fileira atravessada na estrada, a 1,9 de distância (a largura de um trono), indo até a beira; com 5 ou mais, o espaço e os tronos diminuem juntos (`crowdChairScale` em `shared/board/boardLayout.ts`). Visto no navegador com 3 sentados e 1 em pé.
 
 ## Modos e longo prazo
+
 - **Hot-seat local** de 3–4 jogadores (a engine já aceita N jogadores; falta a interface).
 - **Multiplayer online**: feito em 18/12/2026 ([backend](../backend/README.md)). Falta publicar na AWS.
 - **Níveis do Organizador (decidido em 19/12/2026):** hoje o nível do Daniel abre coisas para todos. Já feito para personagens (Alva no 5, Seraphiel no 10). **Decidido em 24/12/2026:** com o login pelo Organizador, cada pessoa desbloqueia com o **próprio** nível (lado do jogo pronto; falta o do Organizador). Depois: itens visuais e, mais provável, **monstros e cartas armadilha**.
@@ -65,6 +72,7 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
 - **Visão do projeto:** "Yu-Gi-Oh com RPG e tabuleiro".
 
 ## Pós-MVP (pedidos de 2026-10-26)
+
 - **Mais perto do Yu-Gi-Oh** no estilo de jogo.
 - ~~**Até 8 jogadores** por partida.~~ Feito em 02/11/2026.
 - ~~**Ampulheta de 1 minuto por jogada:**~~ Feito em 02/11/2026 (60 s por vez, 3 pausas, pode desligar na nova partida).
@@ -95,5 +103,5 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
 
 ## Pódio com emoção e emotes (Daniel, 25/12/2026)
 
-- *(feito em 25/12)* **Animações no pódio** (feitas no Blender): o primeiro lugar pula de alegria, o segundo fica com cara de tristeza.
-- *(feito em 25/12)* **Emotes na partida:** alguns por personagem, para provocar os outros. Exemplo: a Encantadora manda alguém para o Inferno e, enquanto a pessoa olha para ela, manda um beijinho.
+- _(feito em 25/12)_ **Animações no pódio** (feitas no Blender): o primeiro lugar pula de alegria, o segundo fica com cara de tristeza.
+- _(feito em 25/12)_ **Emotes na partida:** alguns por personagem, para provocar os outros. Exemplo: a Afrodite manda alguém para o Inferno e, enquanto a pessoa olha para ela, manda um beijinho.

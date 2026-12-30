@@ -9,7 +9,7 @@ import sharp from "sharp";
 import { createIO, outputDir } from "../gltf/io.mjs";
 import { encodeKtx2 } from "../gltf/ktx2.mjs";
 import { PROPS, TEXTURE_SIZE } from "./manifest.mjs";
-import { cropBehind, dropSkins, repairNormals, sloppySimplify } from "./meshOps.mjs";
+import { cropBehind, dropCrumbs, dropSkins, keepWhere, repairNormals, sloppySimplify } from "./meshOps.mjs";
 
 const { values } = parseArgs({
   options: { source: { type: "string" }, only: { type: "string" }, out: { type: "string" } },
@@ -35,6 +35,7 @@ for (const [
     sloppy = false,
     sloppyError,
     cropZ,
+    keeps,
     error = 0.01,
     out,
     skinned = false,
@@ -61,6 +62,11 @@ for (const [
     material.setNormalTexture(null).setMetallicRoughnessTexture(null).setMetallicFactor(0).setRoughnessFactor(0.8);
   }
   if (cropZ !== undefined) await document.transform(cropBehind(cropZ));
+  if (keeps)
+    await document.transform(
+      keepWhere(() => keeps),
+      dropCrumbs(),
+    );
   if (!skinned) dropSkins(document);
   const count = root.listMeshes()[0].listPrimitives()[0].getAttribute("POSITION").getCount();
   await document.transform(

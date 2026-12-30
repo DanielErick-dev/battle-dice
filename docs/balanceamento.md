@@ -12,29 +12,29 @@ A coluna `usesPerMatch` diz quantas vezes a habilidade foi usada por partida. **
 
 **O medidor estava errado para o Seraphiel.** Quando ele cai, a habilidade muda de nome, e as vitórias do Anjo Caído não eram contadas para ninguém. Os números dele nas rodadas abaixo (12 a 16%) e o aviso de que ele era o mais fraco em duplas (27%) **não valem**. O simulador agora conta pelo personagem sorteado.
 
-| Personagem  | 4 jogadores | 1 contra 1 | Equipes |
-| ----------- | ----------- | ---------- | ------- |
-| Auric       | 59,3%       | 67,5%      | 55,6%   |
-| Bjorn       | 53,0%       | 61,2%      | 63,0%   |
-| Fada        | 42,2%       | 63,4%      | 48,0%   |
-| Seraphiel   | 38,9%       | 77,6%      | 48,5%   |
-| Monge       | 34,3%       | 54,0%      | 40,1%   |
-| Tenzai      | 33,5%       | 65,3%      | 40,5%   |
-| Morwen      | 33,4%       | 69,9%      | 50,3%   |
-| Alquimista  | 31,0%       | 53,4%      | 51,1%   |
-| Akane       | 27,8%       | 53,4%      | 45,4%   |
-| Arqueira    | 21,3%       | 46,5%      | 48,3%   |
-| Kage        | 20,3%       | 48,4%      | 35,4%   |
-| Guardião    | 18,8%       | 30,7%      | 36,4%   |
-| Zarek       | 18,7%       | 46,9%      | 40,0%   |
-| Encantadora | 16,7%       | 47,1%      | 45,2%   |
-| Têmis       | 15,0%       | 40,7%      | 41,8%   |
-| Necromante  | 13,5%       | 36,4%      | 37,5%   |
-| Escriba     | 11,9%       | 43,9%      | 44,9%   |
-| Vinicius    | 11,6%       | 40,3%      | 34,8%   |
-| Cronos      | 8,5%        | 38,0%      | 39,4%   |
-| Alva        | 6,8%        | 31,1%      | 39,3%   |
-| Coringa     | 5,7%        | 32,9%      | 31,9%   |
+| Personagem | 4 jogadores | 1 contra 1 | Equipes |
+| ---------- | ----------- | ---------- | ------- |
+| Auric      | 59,3%       | 67,5%      | 55,6%   |
+| Bjorn      | 53,0%       | 61,2%      | 63,0%   |
+| Fada       | 42,2%       | 63,4%      | 48,0%   |
+| Seraphiel  | 38,9%       | 77,6%      | 48,5%   |
+| Monge      | 34,3%       | 54,0%      | 40,1%   |
+| Tenzai     | 33,5%       | 65,3%      | 40,5%   |
+| Morwen     | 33,4%       | 69,9%      | 50,3%   |
+| Alquimista | 31,0%       | 53,4%      | 51,1%   |
+| Akane      | 27,8%       | 53,4%      | 45,4%   |
+| Arqueira   | 21,3%       | 46,5%      | 48,3%   |
+| Kage       | 20,3%       | 48,4%      | 35,4%   |
+| Guardião   | 18,8%       | 30,7%      | 36,4%   |
+| Zarek      | 18,7%       | 46,9%      | 40,0%   |
+| Afrodite   | 16,7%       | 47,1%      | 45,2%   |
+| Têmis      | 15,0%       | 40,7%      | 41,8%   |
+| Necromante | 13,5%       | 36,4%      | 37,5%   |
+| Escriba    | 11,9%       | 43,9%      | 44,9%   |
+| Vinicius   | 11,6%       | 40,3%      | 34,8%   |
+| Cronos     | 8,5%        | 38,0%      | 39,4%   |
+| Alva       | 6,8%        | 31,1%      | 39,3%   |
+| Coringa    | 5,7%        | 32,9%      | 31,9%   |
 
 **Leitura**
 
@@ -92,12 +92,12 @@ Invisível, ele rouba 2 de energia de cada rival por quem passar. Mesma amostra:
 | Capina (Vinicius)                | 13,4%    | passiva          |
 | Ressurreição (Necromante)        | 10,9%    | 7,8              |
 | Contrato Envenenado (Escriba)    | 10,7%    | 11,8             |
-| Levitação (Morwen)                | 9,0%     | 10,0             |
+| Levitação (Morwen)               | 9,0%     | 10,0             |
 | Engrenagem do Tempo (Cronos)     | 9,0%     | 5,5              |
-| Conjuração Dupla (Encantadora)   | 6,6%     | 16,5             |
+| Conjuração Dupla (Afrodite)      | 6,6%     | 16,5             |
 | Pulso Eletromagnético (Alva)     | 6,4%     | 7,0              |
 
-**Leitura:** o conserto do bot subiu Arqueira (9 → 22%), Zarek (15 → 22%), Coringa (10 → 15%) e Necromante (6,5 → 11%). Os que sobram no topo somam movimento ou imunidade: o Auric encurta o próprio ciclo com o pedágio (+1 carga por rival encharcado) e as casas alagadas são permanentes; o Bjorn fica imune ~60% do tempo (Indomável dura 3 turnos e recarrega em 2). Os do fundo (Alva, Encantadora, Cronos, Bruxa) não dão movimento próprio: atrapalhar um rival ajuda os outros dois. Os números ficam com o Daniel.
+**Leitura:** o conserto do bot subiu Arqueira (9 → 22%), Zarek (15 → 22%), Coringa (10 → 15%) e Necromante (6,5 → 11%). Os que sobram no topo somam movimento ou imunidade: o Auric encurta o próprio ciclo com o pedágio (+1 carga por rival encharcado) e as casas alagadas são permanentes; o Bjorn fica imune ~60% do tempo (Indomável dura 3 turnos e recarrega em 2). Os do fundo (Alva, Afrodite, Cronos, Bruxa) não dão movimento próprio: atrapalhar um rival ajuda os outros dois. Os números ficam com o Daniel.
 
 ## Rodada de 14/11/2026 (2000 partidas de 4; o esperado é ~25% cada)
 
@@ -118,32 +118,32 @@ Invisível, ele rouba 2 de energia de cada rival por quem passar. Mesma amostra:
 | Transmutação (Alquimista)        | 16,6%    |
 | Engrenagem do Tempo (Cronos)     | 16,1%    |
 | O Vazio (Zarek)                  | 15,7%    |
-| Levitação Carmesim (Morwen)       | 13,1%    |
+| Levitação Carmesim (Morwen)      | 13,1%    |
 | Maré Purificadora (Auric)        | 11,9%    |
 | Bênção do Serafim                | 11,3%    |
 | Chuva de Flechas (Arqueira)      | 9,9%     |
-| Conjuração Dupla (Encantadora)   | 9,4%     |
+| Conjuração Dupla (Afrodite)      | 9,4%     |
 | Ressurreição (Necromante)        | 9,0%     |
 
 **Leitura:** o que anda mais (dado dobrado, triplicado, neve que leva, fogo que segura os outros) domina. O Tenzai saiu forte demais: o Dado de Combustão (×2 e vez extra) e o Sequestro de Brisa (anda o 6 roubado) somam muito movimento. Candidatos a ajuste: combustão só no 6, ou sem a vez extra.
 
-## Encantadora "Marionetista" (12/12/2026)
+## Afrodite "Marionetista" (12/12/2026)
 
 Simulação de bots, 200 partidas de 4 (esperado ~25% cada), depois do kit novo:
 
-| Habilidade                   | Vitórias               | Usos por partida |
-| ---------------------------- | ---------------------- | ---------------- |
-| Baile Carmesim (Encantadora) | **33,3%** (antes 6,6%) | 19,3             |
+| Habilidade                | Vitórias               | Usos por partida |
+| ------------------------- | ---------------------- | ---------------- |
+| Baile Carmesim (Afrodite) | **33,3%** (antes 6,6%) | 19,3             |
 
 **Leitura:** passou do pior para um pouco acima da média. O Baile está saindo muito (19 vezes por partida), porque cada rolagem de encantado dá +1 de carga e o encanto acumula. Se ficar forte demais na mesa, os botões mais diretos são: +1 de carga só na primeira rolagem de cada encantado por rodada, ou o encanto do Baile renovando +1 em vez de +2. Os números ficam com o Daniel.
 
 ## Rodada da noite de 12/12/2026 (2000 partidas de 4; o esperado é ~25% cada)
 
-Depois de duas mudanças: o "Alagar casa" do Auric passou a recarregar (3 turnos dele) e o encanto da Encantadora passou a pegar também quando **ela** para a até 2 casas de alguém.
+Depois de duas mudanças: o "Alagar casa" do Auric passou a recarregar (3 turnos dele) e o encanto da Afrodite passou a pegar também quando **ela** para a até 2 casas de alguém.
 
 | Habilidade                       | Vitórias                | Usos por partida |
 | -------------------------------- | ----------------------- | ---------------- |
-| Baile Carmesim (Encantadora)     | **51,4%** (antes 33,3%) | 25,6             |
+| Baile Carmesim (Afrodite)        | **51,4%** (antes 33,3%) | 25,6             |
 | Indomável (Bjorn)                | **50,8%**               | 13,5             |
 | Domínio Abissal (Auric)          | **46,3%** (antes 58,5%) | 20,6             |
 | Grande Inversão (Alquimista)     | **44,6%**               | 12,0             |
@@ -162,12 +162,12 @@ Depois de duas mudanças: o "Alagar casa" do Auric passou a recarregar (3 turnos
 | Contrato Envenenado (Escriba)    | 10,2%                   | 12,1             |
 | Ressurreição (Necromante)        | 9,5%                    | 7,7              |
 | Distorção do Tempo (Cronos)      | 7,1%                    | 5,4              |
-| Levitação (Morwen)                | 7,0%                    | 10,4             |
+| Levitação (Morwen)               | 7,0%                    | 10,4             |
 | Pulso EMP (Alva)                 | 5,3%                    | 7,1              |
 
 ### Fortes demais, para verificar (entre os que já foram refeitos)
 
-- **Encantadora (51%)**: o encanto nos dois sentidos fez o Baile sair 25 vezes por partida. Botões: +1 de carga só na primeira rolagem de cada encantado por rodada, ou o Baile renovando +1 rodada em vez de +2.
+- **Afrodite (51%)**: o encanto nos dois sentidos fez o Baile sair 25 vezes por partida. Botões: +1 de carga só na primeira rolagem de cada encantado por rodada, ou o Baile renovando +1 rodada em vez de +2.
 - **Bjorn (51%)**: Indomável segue forte desde a rodada de 06/12.
 - **Auric (46%)**: caiu 12 pontos com a recarga do alagamento, mas segue acima. Próximos botões: o redemoinho do Domínio Abissal puxando só a até 5 casas, ou o pedágio da água sem tirar energia.
 - **Alquimista (45%)** e **Fada (43%)**: acima da média, mas o Daniel já disse que vai baixar todos juntos depois.

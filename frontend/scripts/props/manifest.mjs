@@ -4,7 +4,7 @@
 export const TEXTURE_SIZE = 512;
 
 // Prop id → source file, vertex budget, texture size (default TEXTURE_SIZE), glow map size `emissive`, `sloppy` (see sloppySimplify)
-// `cropZ` (see cropBehind) and `skinned` (keeps the rig, for a prop whose bones are moved in code).
+// `cropZ` (see cropBehind), `keeps` (which triangles stay, by their centres) and `skinned` (keeps the rig, for a prop whose bones are moved in code).
 export const PROPS = {
   skull: { file: "necromancer/props/skull.glb", vertices: 6_000 },
   skeletalHand: { file: "necromancer/props/hand.glb", vertices: 4_000 },
@@ -155,8 +155,14 @@ export const PROPS = {
   roseCandelabra: { file: "enchantress/props/candelabra.glb", vertices: 9_000, sloppy: true },
   // Cut to 16k faces in Blender first (rose-lite.glb, see docs/assets.md): meshopt can't collapse its UV seams.
   crimsonRose: { file: "enchantress/props/rose-lite.glb", vertices: 9_000, texture: 1024 },
-  // Her menu habitat, a crimson astral sanctuary: 56k vertices after Meshy's remesh, kept nearly whole.
-  crimsonSanctuary: { file: "enchantress/props/sanctuary.glb", vertices: 40_000, texture: 2048 },
+  // The three gothic arches of her sanctuary, without its floor or what crosses the middle one, where she walks in.
+  crimsonArches: {
+    file: "enchantress/props/sanctuary.glb",
+    vertices: 24_000,
+    texture: 2048,
+    keeps: ([x, y, z]) => z < -0.42 && Math.abs(x) < 0.68 && y > 0.05 && (y > 0.53 || Math.abs(x) > 0.175),
+    out: "enchantress/arches.glb",
+  },
   // Her handbag on the crook of her right arm through the intro walk (see Handbag).
   enchantressHandbag: { file: "enchantress/props/handbag.glb", vertices: 6_000, texture: 1024 },
   // Kage Rubra's Susanoo, rigged and animated by scripts/blender/beasts/susanoo.py; and the kunai on her sash.

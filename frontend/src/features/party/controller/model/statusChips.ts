@@ -55,7 +55,7 @@ export function statusChips(player: Player, beasts: readonly Beast[] = []): Stat
   if (player.prophecy) chips.push({ label: "Sob profecia", tone: "bad" });
   if (player.charm)
     chips.push({
-      label: `Encantado · ${player.charm.rounds === 1 ? "1 rodada" : `${player.charm.rounds} rodadas`} (não ataque a Encantadora)`,
+      label: `Encantado · ${player.charm.rounds === 1 ? "1 rodada" : `${player.charm.rounds} rodadas`} (não ataque a Afrodite)`,
       tone: "bad",
     });
   if (player.enchantress.loveShield) chips.push({ label: "Escudo de Amor armado", tone: "good" });

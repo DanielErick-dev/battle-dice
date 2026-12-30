@@ -18,7 +18,7 @@ Scripts Node que pegam os arquivos baixados do Meshy e geram os GLBs leves que o
 | `characters/coat.mjs`             | Casaco comprido solto das pernas, pendurado em tiras de ossos próprios que o jogo balança (`coat` no manifest)             |
 | `characters/hairFall.mjs`         | Cabelo comprido preso numa corrente de ossos própria (`hairFall` no manifest)                                              |
 | `characters/hairTips.mjs`         | Escurece as pontas de mecha que a Meshy pintou de pele (`hairTips` no manifest)                                            |
-| `characters/sharingan.mjs`        | Pinta o Sharingan nos olhos da Kage (`sharingan` no manifest)                                                              |
+| `characters/closeUps.mjs`         | Repinta íris e lábios em alta resolução (`closeUps` no manifest: Kage e Afrodite)                                          |
 | `props/build-props.mjs`           | Encolhe os objetos estáticos (tronos, varinha, asas, caveira…)                                                             |
 | `props/manifest.mjs`              | Cada prop: arquivo de origem, vértices, tamanho da textura e ajustes (`sloppy`, `cropZ`, `emissive`…)                      |
 | `props/meshOps.mjs`               | Consertos de malha dos props: tira o rig, corta o fundo, normais zeradas, simplificação solta                              |
