@@ -2,16 +2,25 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type RefObject } from "react";
-import { Color, DoubleSide, Vector3, type Group, type MeshBasicMaterial, type Object3D } from "three";
+import {
+  Color,
+  DoubleSide,
+  Vector3,
+  type Group,
+  type MeshBasicMaterial,
+  type Object3D,
+  type SpriteMaterial,
+} from "three";
 import { useAge } from "@/features/shared/three/useAge";
 import { findBone } from "../core/bones";
 import { placeInWorld } from "../core/worldPlacement";
-import { AdditiveMaterial } from "../shared/additive";
+import { ADDITIVE, AdditiveMaterial } from "../shared/additive";
 import { jag, stripsGeometry, writeStrip } from "../shared/boltStrips";
 import { useDisposables } from "../shared/disposal";
 import { approachLinear } from "../shared/easing";
 import { branch, resample, spark } from "./limbBolts";
 import { useGlowColor } from "../shared/glowColor";
+import { useSoftDisc } from "../shared/softDisc";
 
 /** Positions kept of each limb, one per frame at 60 fps: the bolt spans this much of its path. */
 const TRAIL_SAMPLES = 16;
@@ -39,7 +48,7 @@ const STRIKE_SECONDS = 0.75;
 const STRIKE_PEAK = 0.18;
 const STRIKE_HEIGHT = 3.4;
 const STRIKE_WIDTH = 8;
-const STRIKE_COLUMN = 0.09;
+const STRIKE_COLUMN = 0.55;
 const STRIKE_FLASH = 0.9;
 
 const LIMBS = ["RightHand", "LeftHand", "RightFoot", "LeftFoot"] as const;
@@ -79,7 +88,8 @@ export function LimbLightning({
   const strike = useRef<Group>(null);
   const flash = useRef<Group>(null);
   const flashMaterial = useRef<MeshBasicMaterial>(null);
-  const columnMaterial = useRef<MeshBasicMaterial>(null);
+  const columnMaterial = useRef<SpriteMaterial>(null);
+  const disc = useSoftDisc();
   const age = useAge();
   const glow = useGlowColor(color, 1.4);
   const strips = useMemo(
@@ -216,14 +226,13 @@ export function LimbLightning({
       <group ref={strike} visible={false}>
         <group ref={flash}>
           <mesh rotation-x={-Math.PI / 2} position-y={0.01}>
-            <ringGeometry args={[0.15, 1, 48]} />
-            {material(flashMaterial, glow)}
+            <planeGeometry args={[2, 2]} />
+            <AdditiveMaterial ref={flashMaterial} map={disc} color={glow} opacity={0} />
           </mesh>
         </group>
-        <mesh position-y={STRIKE_HEIGHT / 2}>
-          <cylinderGeometry args={[STRIKE_COLUMN, STRIKE_COLUMN * 1.6, STRIKE_HEIGHT, 24, 1, true]} />
-          {material(columnMaterial, glow)}
-        </mesh>
+        <sprite position-y={STRIKE_HEIGHT / 3} scale={[STRIKE_COLUMN, STRIKE_HEIGHT, 1]}>
+          <spriteMaterial ref={columnMaterial} {...ADDITIVE} map={disc} color={glow} opacity={0} />
+        </sprite>
       </group>
     </group>
   );

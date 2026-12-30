@@ -9,7 +9,7 @@ import { useDisposable } from "./disposal";
  * Additive glow, the look of every light effect: it adds onto what's behind, never hides it, and
  * skips tone mapping so colours pushed past 1.0 bloom. No real lights (they'd recompile the scene).
  */
-const ADDITIVE = { transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false } as const;
+export const ADDITIVE = { transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false } as const;
 
 export function additiveMaterial(parameters: MeshBasicMaterialParameters = {}): MeshBasicMaterial {
   return new MeshBasicMaterial({ ...ADDITIVE, ...parameters });
