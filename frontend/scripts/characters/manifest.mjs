@@ -190,3 +190,17 @@ const MODELS = {
 };
 
 export const CHARACTER_MODELS = Object.fromEntries(Object.entries(MODELS).map(([id, model]) => [id, { id, ...model }]));
+
+/** Long hair Meshy rigged to the arms, by its colour and how far from them it hangs (see hair.mjs). */
+export const HAIR = {
+  enchantress: {
+    looks: ({ hue, saturation, light }) => (hue < 14 || hue > 345) && saturation > 0.4 && light > 0.06,
+    off: 0.012,
+    above: "elbow",
+  },
+  kage: { looks: ({ light }) => light < 0.22, off: 0.045 },
+  // Hair and bodice share their blue: only the distance tells them apart.
+  fairy: { looks: () => true, off: 0.05 },
+  archer: { looks: ({ saturation, light }) => light > 0.45 && saturation < 0.2, off: 0.03, above: "elbow" },
+  witch: { looks: ({ hue, saturation }) => hue > 290 && hue < 350 && saturation > 0.4, off: 0.035, above: "elbow" },
+};

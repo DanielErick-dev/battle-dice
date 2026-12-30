@@ -74,6 +74,7 @@ export interface PoseInput {
     | "meditating"
     | "limping"
     | "hauled"
+    | "gulped"
   >;
   levitating: boolean;
   traits: ActTraits;

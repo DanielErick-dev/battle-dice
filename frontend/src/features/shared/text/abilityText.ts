@@ -71,6 +71,7 @@ import { BRUTE_ENERGY, BRUTE_PUSH, TRAMPLE_PUSH } from "@/game/domain/characters
 import { TIME_ROUNDS } from "@/game/domain/characters/cronos/timeWarp";
 import { RESURRECTION_CARDS } from "@/game/domain/characters/necromancer/resurrection";
 import { FADE_EVERY, FADE_ROUNDS } from "@/game/domain/characters/warden/shadow";
+import { PICKPOCKET_ENERGY } from "@/game/domain/characters/warden/pickpocket";
 import { STOLEN_SLOTS } from "@/game/domain/characters/warden/faceTheft";
 import { ECHO_EVERY } from "@/game/domain/characters/seraphiel/cards";
 import type { AbilityId } from "@/game/domain/abilities/ability";
@@ -192,7 +193,7 @@ export const ABILITY_TEXT: Readonly<Record<AbilityId, { name: string; descriptio
   },
   faceTheft: {
     name: "Roubo de Face",
-    description: `Passiva, Sem Rastro: a cada ${FADE_EVERY} rodadas você some nas sombras por ${FADE_ROUNDS} rodadas. Os rivais não veem seu boneco, a câmera deles não segue seus turnos, suas quedas em armadilhas ficam escondidas e ninguém consegue mirar em você. Carrega em ${abilityCycle("faceTheft")} turnos. Ao usar, escolha um oponente e copie a habilidade dele, já carregada, para usar quando quiser (uma por turno). Você guarda até ${STOLEN_SLOTS}; com duas iguais, pode fundi-las e disparar as duas de uma vez. A sua carga continua subindo enquanto guarda.`,
+    description: `Passiva, Sem Rastro: a cada ${FADE_EVERY} rodadas você some nas sombras por ${FADE_ROUNDS} rodadas. Os rivais não veem seu boneco, a câmera deles não segue seus turnos, suas quedas em armadilhas ficam escondidas e ninguém consegue mirar em você. Escondido, você rouba ${PICKPOCKET_ENERGY} de energia de cada rival por quem passar. Carrega em ${abilityCycle("faceTheft")} turnos. Ao usar, escolha um oponente e copie a habilidade dele, já carregada, para usar quando quiser (uma por turno). Você guarda até ${STOLEN_SLOTS}; com duas iguais, pode fundi-las e disparar as duas de uma vez. A sua carga continua subindo enquanto guarda.`,
     active: "Uma face foi roubada",
   },
   fairyBloom: {

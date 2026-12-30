@@ -71,7 +71,7 @@ interface PhoneTableProps extends PhoneMatchProps {
 
 function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps) {
   const [leaving, setLeaving] = useState(false);
-  const controls = viewerControls(view, store.pinnedSeat);
+  const controls = viewerControls(view, store.pinnedSeats);
   const me = view.players.find((player) => player.id === controls.viewerId);
   const board = useMemo(() => withRifts(plainBoard, view.rifts), [plainBoard, view.rifts]);
   const ability = useAbilityUse(store, view, controls, board, activePlayerOf(view));
@@ -213,6 +213,7 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
             onFuse={controls.canRoll ? store.fuseCards : null}
             onSacrifice={controls.canRoll ? store.sacrificeEnergy : null}
             onBreakScroll={controls.canRoll ? store.breakScroll : null}
+            gift={controls.canRoll ? { used: view.cardGivenThisTurn, onGive: store.giveCard } : null}
           />
         )}
 

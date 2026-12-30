@@ -77,6 +77,7 @@ export interface MatchView {
   /** Hand overflowed: waiting for this player to discard. */
   pendingDiscard: { playerId: PlayerId; drawn: CardInstance } | null;
   cardsPlayedThisTurn: number;
+  cardGivenThisTurn: boolean;
   /** An extra turn already won: another one wouldn't add up. */
   bonusTurn: boolean;
   /** Used this turn and still in effect. */

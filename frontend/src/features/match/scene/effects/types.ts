@@ -4,6 +4,7 @@ import type { Board, Player, PlayerId, TileId } from "@/game/domain/types";
 import type { CharacterClip, CharacterDefinition } from "@/features/characters";
 import type { CardCastView, MatchView } from "../../model/matchView";
 import type { BoardLayout } from "@/features/shared/board/boardLayout";
+import type { Footing } from "../environment/shared/footing";
 import type { Hit } from "../token/impact";
 
 /** What the view says a figure is doing now (see tokenSignals). */
@@ -54,6 +55,8 @@ export interface TokenSignals {
   limping: boolean;
   /** Dragged along by one of Morwen's beasts: off their feet, not running. */
   hauled: boolean;
+  /** That beast is a frog, and they are going down its throat. */
+  gulped: boolean;
   /** The latest hit taken or blast dealt (see token/impact). */
   hit: Hit | null;
 }
@@ -101,6 +104,7 @@ export interface BoardFx {
   view: MatchView;
   board: Board;
   layout: BoardLayout;
+  footing: Footing;
   /** Sees what their own seals and apparitions are; null shows no secrets. */
   viewerId: PlayerId | null;
   /** The tile's realm track is showing: spells on a sunk track hide with it. */

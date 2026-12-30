@@ -2,11 +2,10 @@
 
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, type RefObject } from "react";
 import type { ShaderMaterial } from "three";
 import { useDisposable } from "@/features/characters/shared/disposal";
 import { uniform } from "@/features/shared/three/uniform";
-import { useRealmMix } from "../mix/useRealmMix";
 import { asColour, billboards, type Sprite } from "./billboards";
 
 /** A simulated fire's frames, looping, read left to right and down (see docs/assets.md). */
@@ -59,10 +58,9 @@ const FRAGMENT = /* glsl */ `
   }
 `;
 
-/** Fires out of the cracks beside the track, in with the Inferno. */
-export function HellFires({ fires }: { fires: readonly Sprite[] }) {
-  const mix = useRealmMix();
-  return <Fires fires={fires} level={() => mix.current.infernal} />;
+/** Fires out of the cracks beside the track, up with it. */
+export function HellFires({ fires, presence }: { fires: readonly Sprite[]; presence: RefObject<number> }) {
+  return <Fires fires={fires} level={() => presence.current} />;
 }
 
 const FULL = () => 1;

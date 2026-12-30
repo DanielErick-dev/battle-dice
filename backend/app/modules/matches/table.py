@@ -25,6 +25,8 @@ class Seat:
     is_bot: bool
     left: bool
     team: int | None = None
+    # The account whose screen a friend plays on.
+    companion_of: uuid.UUID | None = None
     # A match just loaded has everyone out.
     dropped_at: float = field(default_factory=loop_time)
 
@@ -54,8 +56,13 @@ class Table:
     def seat_of(self, user_id: uuid.UUID) -> Seat | None:
         return next((seat for seat in self.seats if seat.user_id == user_id and not seat.left), None)
 
+    def company(self, seat: Seat) -> list[Seat]:
+        """The seat, then the friends on its account's screen."""
+        friends = [s for s in self.seats if seat.user_id and s.companion_of == seat.user_id and not s.left]
+        return [seat, *friends]
+
     def holder(self, seat: Seat) -> Connection | None:
-        return next((c for c in self.connections if c.seat == seat.player_id), None)
+        return next((c for c in self.connections if seat.player_id in c.seats), None)
 
     def seat_for(self, connection: Connection, wanted: str | None) -> Seat | str:
         """The seat a screen may take, or the refusal. Online it goes by account; at a party, first come."""
@@ -80,7 +87,7 @@ class Table:
         if seat:
             # The same player on another tab or a reconnection: the newest screen keeps the seat.
             self.release(seat)
-        connection.seat = seat.player_id if seat else None
+        connection.seats = tuple(s.player_id for s in self.company(seat)) if seat else ()
         connection.name = seat.name if seat and self.kind is RoomKind.online else name
         connection.joined_at = loop_time()
         self.connections.add(connection)
@@ -95,9 +102,9 @@ class Table:
     def drop(self, connection: Connection) -> None:
         """Every way out goes through here, so the clock knows since when a seat or the table is empty."""
         self.connections.discard(connection)
-        seat = self.seat(connection.seat)
-        if seat:
-            seat.dropped_at = loop_time()
+        for seat in self.seats:
+            if seat.player_id in connection.seats:
+                seat.dropped_at = loop_time()
         if not self.watched:
             self.empty_since = loop_time()
 

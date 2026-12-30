@@ -24,6 +24,13 @@ const TEXT: Readonly<Record<string, string>> = {
   UNKNOWN_TEAM: "Esse time não existe nesta sala.",
   CHARACTER_LOCKED: "Esse personagem ainda está bloqueado. Ele abre num nível mais alto do Organizador.",
   UNKNOWN_SEAT: "Esse jogador já saiu da sala.",
+  ACCOUNT_NEEDED: "Convidado não pode fazer isso. Crie uma conta no perfil.",
+  USERNAME_TAKEN: "Esse @ já é de outra pessoa.",
+  UNKNOWN_USERNAME: "Ninguém usa esse @. Confira com a pessoa.",
+  THAT_IS_YOU: "Esse @ é o seu.",
+  UNKNOWN_REQUEST: "Esse pedido não existe mais.",
+  NOT_FRIENDS: "Vocês não são mais amigos.",
+  TOO_MANY_FRIENDS: "Sua lista de amigos está cheia.",
   UNKNOWN_MATCH: "Essa partida não foi encontrada.",
 };
 

@@ -56,8 +56,10 @@ class MatchPlayer(Base):
     # The player's id inside the rules, such as "p2:witch".
     player_id: Mapped[str] = mapped_column(String(60), primary_key=True)
     position: Mapped[int]
-    # Null for a bot and for a phone in party mode.
+    # Null for a bot, for a friend on someone's screen and for a phone in party mode.
     user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    # The account whose screen a friend plays on.
+    companion_of: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     name: Mapped[str] = mapped_column(String(60))
     character: Mapped[str] = mapped_column(String(40))
     is_bot: Mapped[bool] = mapped_column(default=False)

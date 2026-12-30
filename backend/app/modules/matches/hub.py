@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import uuid
 from datetime import timedelta
 
 from sqlalchemy import select, update
@@ -75,7 +76,9 @@ class MatchHub:
             table=Table(
                 room.kind,
                 [
-                    Seat(p.player_id, p.name, p.character, p.user_id, p.is_bot, p.left, p.team)
+                    Seat(
+                        p.player_id, p.name, p.character, p.user_id, p.is_bot, p.left, p.team, p.companion_of
+                    )
                     for p in match.players
                 ],
             ),
@@ -86,6 +89,15 @@ class MatchHub:
             # The 3D board takes a while to load before the first move can be seen.
             idle_from=loop_time() + (self.settings.opening_seconds if fresh else 0),
         )
+
+    def playing(self) -> set[uuid.UUID]:
+        """The accounts with a screen open on a match."""
+        return {
+            seat.user_id
+            for live in self._live.values()
+            for seat in live.table.seats
+            if seat.user_id and live.table.holder(seat)
+        }
 
     def _forget(self, live: LiveMatch) -> None:
         if self._live.get(live.code) is live:

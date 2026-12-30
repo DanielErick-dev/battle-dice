@@ -31,6 +31,7 @@ As cores são misturadas com `blendRealm` direto nos uniforms e materiais, nunca
 
 ## Cuidados
 
+- **O fogo segue o caminho, não a câmera.** Lava e chamas acendem com a presença do caminho (`presence`, em `RealmTrackView`); antes seguiam a mistura de cores do reino e apagavam a cada troca de turno. Os relâmpagos do mundo ficam mudos dentro dos reinos.
 - **Sem luzes novas.** A luz da lava já existe (com intensidade 0 fora do inferno); o resto brilha com emissivo e bloom.
 - **Escala nunca zero:** o cenário cresce a partir de 0.001 (`landRise`), para o bloom não espalhar NaN.
 - **Nada esconde uma casa:** uma peça alta só entra se passar em `hidesTile`, que segue o ângulo normal da câmera. Arcos e costelas são finos e ficam de fora dessa regra.

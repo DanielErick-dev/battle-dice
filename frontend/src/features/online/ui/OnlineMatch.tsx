@@ -75,18 +75,22 @@ export function OnlineMatch({ code, onEnd }: OnlineMatchProps) {
       </main>
     );
   }
+  const leave = () =>
+    void run(async () => {
+      await onlineApi.leave(code);
+      router.push("/online");
+    });
   const seat = store.pinnedSeat;
-  const rivals = presence?.seats.filter(({ playerId }) => playerId !== seat) ?? [];
+  const shared = store.pinnedSeats.length > 1;
+  const rivals = presence?.seats.filter(({ playerId }) => !store.pinnedSeats.includes(playerId)) ?? [];
   const endsForAll = rivals.length === 1 || rivals.every(({ computer }) => computer);
   const giveUp = endsForAll
     ? { note: "A partida acaba aqui, com a vitória para o outro lado.", run: () => seat && store.giveUp(seat) }
     : {
-        note: "Um bot joga no seu lugar até o fim, e você não volta mais para esta partida.",
-        run: () =>
-          void run(async () => {
-            await onlineApi.leave(code);
-            router.push("/online");
-          }),
+        note: shared
+          ? "Bots jogam no lugar de vocês até o fim, e ninguém deste computador volta mais para esta partida."
+          : "Um bot joga no seu lugar até o fim, e você não volta mais para esta partida.",
+        run: leave,
       };
   return (
     <MatchTable
@@ -102,6 +106,7 @@ export function OnlineMatch({ code, onEnd }: OnlineMatchProps) {
       audio={audio}
       onRestart={room.is_host ? store.restart : null}
       giveUp={seat && rivals.length > 0 ? giveUp : null}
+      onLeave={leave}
       onReady={onReady}
       onEmote={client.emote}
     >
@@ -113,7 +118,7 @@ export function OnlineMatch({ code, onEnd }: OnlineMatchProps) {
           {giveUpError}
         </p>
       )}
-      <Dropped seats={presence?.seats ?? []} me={store.pinnedSeat} />
+      <Dropped seats={presence?.seats ?? []} mine={store.pinnedSeats} />
       {view.winnerId !== null && !view.isAnimating && <AfterMatch code={code} isHost={room.is_host} />}
       {status.kind === "reconnecting" && <Reconnecting onRetry={connection.retryNow} />}
     </MatchTable>
@@ -147,8 +152,8 @@ function Ended({ reason, onEnd }: { reason: string | null; onEnd: () => void }) 
 }
 
 /** Players without a screen right now: their turns pass by themselves until they come back. */
-function Dropped({ seats, me }: { seats: readonly SeatPresence[]; me: string | null }) {
-  const away = seats.filter(({ controllerName, playerId }) => controllerName === null && playerId !== me);
+function Dropped({ seats, mine }: { seats: readonly SeatPresence[]; mine: readonly string[] }) {
+  const away = seats.filter(({ controllerName, playerId }) => controllerName === null && !mine.includes(playerId));
   if (away.length === 0) return null;
   return (
     <div className="pointer-events-none absolute inset-x-0 top-4 z-30 flex flex-wrap justify-center gap-2 px-4">

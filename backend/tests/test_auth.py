@@ -15,6 +15,7 @@ def test_register_then_me(api: TestClient) -> None:
     assert body["user"] | {"id": ""} == {
         "id": "",
         "name": "Ana",
+        "username": None,
         "email": "ana@example.com",
         "is_guest": False,
         "has_organizador": False,

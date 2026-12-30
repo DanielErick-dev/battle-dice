@@ -42,3 +42,19 @@ it("goes from the board to the podium, and back and forth from there", () => {
   click("Voltar ao pódio");
   expect(podium()).not.toBeNull();
 });
+
+it("always shows a way out while looking at the board", () => {
+  const onLeave = vi.fn();
+  render(<EndOfMatch board={{} as Board} stats={{}} players={[]} winnerId="p1" onCover={vi.fn()} onLeave={onLeave} />);
+  act(() => vi.advanceTimersByTime(3000));
+  fireEvent.click(screen.getByRole("button", { name: "Ver o tabuleiro" }));
+  fireEvent.click(screen.getByRole("button", { name: "Sair da sala" }));
+  expect(onLeave).toHaveBeenCalledOnce();
+});
+
+it("goes to the menu where there is no room to leave", () => {
+  render(<EndOfMatch board={{} as Board} stats={{}} players={[]} winnerId="p1" onCover={vi.fn()} />);
+  act(() => vi.advanceTimersByTime(3000));
+  fireEvent.click(screen.getByRole("button", { name: "Ver o tabuleiro" }));
+  expect(screen.getByRole("link", { name: "Sair para o menu" })).toBeDefined();
+});

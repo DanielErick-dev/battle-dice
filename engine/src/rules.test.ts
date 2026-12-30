@@ -65,6 +65,19 @@ describe("engine service", () => {
     expect(result.stats["p1:witch"]?.rolls).toBe(1);
   });
 
+  it("sends a screen shared by two seats the hands of both", () => {
+    const { state, stats } = open();
+    const command = { type: "rollDice", playerId: "p1:witch" } as const;
+    const both = ["p1:witch", "p2:archer"];
+    const result = apply({ state, stats, command, viewers: [both, []] });
+    if (!result.ok) throw new Error(result.code);
+    const [ours, table] = result.views;
+    const hands = (players: GameState["players"] | undefined) => players?.map(({ hand }) => hand);
+    expect(ours?.viewer).toEqual(both);
+    expect(hands(ours?.state.players)).toEqual(hands(result.state.players));
+    expect(hands(table?.state.players)).not.toEqual(hands(result.state.players));
+  });
+
   it("forfeits the turn of whoever ran out of time", () => {
     expect(timeoutCommand(open().state)).toEqual({ type: "forfeitTurn", playerId: "p1:witch" });
   });

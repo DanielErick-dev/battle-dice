@@ -34,6 +34,7 @@ const IDLE_SIGNALS: PoseInput["signals"] = {
   meditating: false,
   limping: false,
   hauled: false,
+  gulped: false,
 };
 
 function input(now: number, overrides: Partial<PoseInput> = {}): PoseInput {

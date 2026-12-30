@@ -220,6 +220,8 @@ export interface GameState {
   turn: number;
   /** One card per turn (two with Double Cast). */
   cardsPlayedThisTurn: number;
+  /** One a turn (see cards/gift.ts). */
+  cardGivenThisTurn: boolean;
   /** Its effect lasts until the turn ends. */
   abilityInUse: AbilityId | null;
   /** An extra turn earned by a card's movement, honoured when this turn ends. */

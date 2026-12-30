@@ -52,7 +52,7 @@ export function withSurface<T extends Material>(material: T, code: SurfaceCode):
 /** Photos wrapped round from three sides, so cliffs and columns aren't smeared. */
 export const WRAPPED_PHOTO = /* glsl */ `
 vec3 surfaceSides() {
-  vec3 w = pow(abs(normalize(vSurfaceNormal)), vec3(4.0));
+  vec3 w = pow(abs(normalize(vSurfaceNormal + vec3(0.0, 1e-5, 0.0))), vec3(4.0));
   return w / (w.x + w.y + w.z);
 }
 vec3 wrappedPhoto(sampler2D photo, vec3 p) {

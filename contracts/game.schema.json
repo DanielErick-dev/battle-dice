@@ -361,6 +361,10 @@
         "clientId": {
           "type": "string"
         },
+        "playerId": {
+          "$ref": "#/definitions/PlayerId",
+          "description": "Which of this screen's players, when friends share it."
+        },
         "emote": {
           "$ref": "#/definitions/Emote"
         }
@@ -532,6 +536,31 @@
           "required": [
             "type",
             "playerId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "giveCard"
+            },
+            "playerId": {
+              "$ref": "#/definitions/PlayerId"
+            },
+            "targetId": {
+              "$ref": "#/definitions/PlayerId"
+            },
+            "cardUid": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "playerId",
+            "targetId",
+            "cardUid"
           ],
           "additionalProperties": false
         },
@@ -1079,6 +1108,8 @@
         "VOID_EMPTY",
         "NO_HARM_AHEAD",
         "NOT_YOUR_CARD",
+        "CARD_ALREADY_GIVEN",
+        "ALLY_HAND_FULL",
         "NO_SACRIFICE",
         "INVALID_SACRIFICE",
         "NO_INNER_FLAME",
@@ -1332,6 +1363,13 @@
             }
           ],
           "description": "null = spectator."
+        },
+        "localPlayerIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PlayerId"
+          },
+          "description": "Every seat this screen plays, when friends share it; its state then shows each of their hands."
         }
       },
       "required": [
@@ -1515,6 +1553,13 @@
             }
           ],
           "description": "The seat this screen plays; null = hot-seat, whoever must act plays here."
+        },
+        "localPlayerIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PlayerId"
+          },
+          "description": "Every seat this screen plays, when it has more than that one."
         }
       },
       "required": [

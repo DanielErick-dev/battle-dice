@@ -8,9 +8,10 @@ import { triggerClock } from "@/features/shared/three/triggerClock";
 import { useAge } from "@/features/shared/three/useAge";
 import { approach, ramp } from "../shared/easing";
 import { placeOf, type BeastAct, type Figures, type Spot } from "./beastAct";
-import { BEAST_SCALE, CUB_SCALE, EYES, useBeastRig } from "./beastRig";
+import { EYES, useBeastRig } from "./beastRig";
+import { BEAST_SCALE, CUB_SCALE } from "./beastScale";
 import { BeastShadow } from "./BeastShadow";
-import { createProwler, facingTo, prowl } from "./prowl";
+import { createProwler, detour, facingTo, prowl, type Crossing } from "./prowl";
 import { Silk, type Strand } from "./strands";
 
 const DROP_HEIGHT = 11;
@@ -34,10 +35,11 @@ interface SpiderProps {
   figures: Figures;
   act: BeastAct | null;
   cub?: boolean;
+  crossing: Crossing;
 }
 
 /** Morwen's spider: down on a thread, weaving beside the road between those it holds, hauling them back. */
-export function Spider({ stand, held, figures, act, cub = false }: SpiderProps) {
+export function Spider({ stand, held, figures, act, cub = false, crossing }: SpiderProps) {
   const rig = useBeastRig("spider");
   const root = useRef<Group>(null);
   const prowler = useRef(createProwler());
@@ -46,6 +48,7 @@ export function Spider({ stand, held, figures, act, cub = false }: SpiderProps) 
   const [clock] = useState(triggerClock);
   const born = useAge();
   const taut = useRef(0);
+  const way = useRef({ x: 0, z: 0, lift: 0 });
   const size = BEAST_SCALE.spider * (cub ? CUB_SCALE : 1);
   const chests = useMemo(() => held.map(() => new Vector3()), [held]);
 
@@ -89,8 +92,8 @@ export function Spider({ stand, held, figures, act, cub = false }: SpiderProps) 
     taut.current = approach(taut.current, pulling ? 1 : 0, 7, delta);
     rig.eyes(EYES.spider, delta);
     rig.update(delta);
-    node.position.copy(beast.at);
-    node.position.y += lift;
+    const over = detour(way.current, beast.at, crossing, delta);
+    node.position.set(beast.at.x + over.x, beast.at.y + over.lift + lift, beast.at.z + over.z);
     node.rotation.y = beast.yaw;
 
     silk.begin();
@@ -103,7 +106,7 @@ export function Spider({ stand, held, figures, act, cub = false }: SpiderProps) 
       mouth
         .set(Math.sin(beast.yaw), 0, Math.cos(beast.yaw))
         .multiplyScalar(1.1 * size)
-        .add(beast.at);
+        .add(node.position);
       mouth.y += 0.95 * size;
       const slack = 1 - taut.current;
       chests.forEach((chest, index) => {

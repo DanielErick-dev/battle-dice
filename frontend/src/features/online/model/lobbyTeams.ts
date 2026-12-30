@@ -10,6 +10,12 @@ export function evenTeams(seats: readonly InTeam[], teamSize: number): boolean {
   return teams.size > 1 && seats.length === teams.size * teamSize;
 }
 
+/** Friends on this screen who aren't all on one side, though they can read each other's cards. */
+export function splitScreen(seats: readonly (InTeam & Pick<RoomSeat, "is_mine">)[]): boolean {
+  const mine = seats.filter((seat) => seat.is_mine);
+  return mine.length > 1 && mine.some(({ team }) => team === null || team !== mine[0]?.team);
+}
+
 /** Seats the room has: whole teams only. */
 export function roomCapacity(teamSize: number): number {
   return teamSize === 0 ? MAX_LOCAL_PLAYERS : MAX_LOCAL_PLAYERS - (MAX_LOCAL_PLAYERS % teamSize);

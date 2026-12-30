@@ -128,6 +128,7 @@ export function settle(
       currentPlayerIndex,
       turn: state.turn + 1,
       cardsPlayedThisTurn: 0,
+      cardGivenThisTurn: false,
       abilityInUse: null,
       bonusTurn: false,
       // Asked as her turn began (which frog leaves).

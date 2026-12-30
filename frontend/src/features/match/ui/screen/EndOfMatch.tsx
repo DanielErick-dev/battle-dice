@@ -7,6 +7,7 @@ import type { Board, Player } from "@/game/domain/types";
 import type { MatchStats } from "@/game/domain/stats/matchStats";
 import { ChampionScreen } from "../hud/ChampionScreen";
 import { END_BUTTONS } from "../hud/endButtons";
+import { LeaveMatch } from "../hud/LeaveMatch";
 import { EndGamePanel } from "../hud/EndGamePanel";
 
 /** The winner's banner and the camera on them get the stage for a moment first. */
@@ -21,10 +22,21 @@ interface EndOfMatchProps {
   onCover: (covered: boolean) => void;
   onRestart?: () => void;
   onReplay?: () => void;
+  /** Leaves the room first (online); without it the way out just goes to the menu. */
+  onLeave?: () => void;
 }
 
 /** After a win: the board a moment longer, the podium, then the awards and numbers over it when asked. */
-export function EndOfMatch({ board, stats, players, winnerId, onCover, onRestart, onReplay }: EndOfMatchProps) {
+export function EndOfMatch({
+  board,
+  stats,
+  players,
+  winnerId,
+  onCover,
+  onRestart,
+  onReplay,
+  onLeave,
+}: EndOfMatchProps) {
   const [stage, setStage] = useState<"win" | "podium" | "stats" | "board">("win");
   useEffect(() => {
     const timer = window.setTimeout(() => setStage("podium"), PODIUM_AFTER_MS);
@@ -54,6 +66,9 @@ export function EndOfMatch({ board, stats, players, winnerId, onCover, onRestart
             Jogar de novo
           </button>
         )}
+        <div className="pointer-events-auto">
+          <LeaveMatch onLeave={onLeave} />
+        </div>
       </div>
     );
   }
@@ -67,6 +82,7 @@ export function EndOfMatch({ board, stats, players, winnerId, onCover, onRestart
         onBoard={() => setStage("board")}
         onReplay={onReplay}
         onRestart={onRestart}
+        onLeave={onLeave}
       />
       {stage === "stats" && (
         <EndGamePanel

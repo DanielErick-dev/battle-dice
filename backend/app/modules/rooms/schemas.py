@@ -4,6 +4,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
 
+from app.modules.auth.schemas import PlayerName
+
 Id = Annotated[str, StringConstraints(min_length=1, max_length=40)]
 # The letters that read alike across a room are left out (frontend: shared/party/roomCode.ts).
 RoomCode = Annotated[
@@ -38,6 +40,10 @@ class JoinIn(BaseModel):
     character: Id
 
 
+class CompanionIn(JoinIn):
+    name: PlayerName
+
+
 class BotPatch(BaseModel):
     character: Id | None = None
     team: Annotated[int, Field(ge=0)] | None = None
@@ -66,11 +72,17 @@ class PartySeatIn(BaseModel):
 
 class SeatOut(BaseModel):
     id: uuid.UUID
+    # Tells the lobby which friends are in already; null for a bot or a friend on someone's screen.
+    user_id: uuid.UUID | None
     name: str | None
     character: str
     is_bot: bool
     is_host: bool
     is_me: bool
+    # Played on the asker's screen: their own seat or a friend's beside them.
+    is_mine: bool
+    # Name of the account whose screen a friend plays on.
+    companion_of: str | None
     ready: bool
     team: int | None
     emote: str | None

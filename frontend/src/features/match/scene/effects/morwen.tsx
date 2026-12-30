@@ -2,6 +2,7 @@
 import { useMemo } from "react";
 import type { Vector3 } from "three";
 import type { Player } from "@/game/domain/types";
+import { CrimsonPresence } from "@/features/characters/morwen/CrimsonPresence";
 import { CrimsonMoon } from "@/features/characters/morwen/CrimsonMoon";
 import { Frog } from "@/features/characters/morwen/Frog";
 import { Shape } from "@/features/characters/morwen/Shape";
@@ -14,7 +15,7 @@ import { beastShape, type BeastActView } from "../../model/matchView";
 import { figurePositions } from "../token/figureTrack";
 import { headingAlong, pathDirection, tokenPosition } from "../token/tokenPlacement";
 import { MysticPortal } from "../vfx/MysticPortal";
-import { besideRoad, frogSpot, spiderStand, webbed, wolfSeat } from "./morwenPlaces";
+import { frogSpot, solidStand, spiderStand, webbed, wolfSeat } from "./morwenPlaces";
 import type { BoardFx, TokenFx } from "./types";
 
 const TOP = TILE_HEIGHT / 2;
@@ -23,7 +24,7 @@ function BloodPortal(props: { crossedAt: number; closesAt: number }) {
   return <MysticPortal {...props} tint="#ff2a1a" />;
 }
 
-export function Beasts({ fx: { view, board, layout } }: { fx: BoardFx }) {
+export function Beasts({ fx: { view, board, layout, footing } }: { fx: BoardFx }) {
   /** Where every wolf stands, for a twin to be torn out of its elder. */
   const wolves = useMemo(() => new Map<string, Vector3>(), []);
   const { beasts, players } = view;
@@ -42,7 +43,7 @@ export function Beasts({ fx: { view, board, layout } }: { fx: BoardFx }) {
           <Wolf
             key={beast.id}
             id={beast.id}
-            seat={wolfSeat(board, layout, prey, beasts, beast.id)}
+            seat={wolfSeat(board, layout, footing, prey, beasts, beast.id)}
             preyId={beast.prey}
             preyTile={onTile(layout.position(prey?.position ?? home))}
             back={[-bx, -by, -bz]}
@@ -54,6 +55,7 @@ export function Beasts({ fx: { view, board, layout } }: { fx: BoardFx }) {
             form={beast.form}
             elder={elder?.id ?? null}
             wolves={wolves}
+            crossing={footing.crossing}
             Portal={BloodPortal}
           />
         );
@@ -63,19 +65,21 @@ export function Beasts({ fx: { view, board, layout } }: { fx: BoardFx }) {
         return [
           <Spider
             key={beast.id}
-            stand={spiderStand(board, layout, beast, players, beasts)}
+            stand={spiderStand(board, layout, footing, beast, players, beasts)}
             held={held(webbed(beast, players))}
             figures={figurePositions}
             act={actOf(beast.id)}
+            crossing={footing.crossing}
           />,
           cub && (
             <Spider
               key={`${beast.id}:cub`}
               cub
-              stand={besideRoad(board, layout, cub.position, 1.7)}
+              stand={solidStand(board, layout, footing, cub.position, 1.7)}
               held={held([cub])}
               figures={figurePositions}
               act={actOf(beast.id)}
+              crossing={footing.crossing}
             />
           ),
         ];
@@ -137,6 +141,14 @@ export function Doll({ fx: { view, layout } }: { fx: BoardFx }) {
       failed={doll.failed}
       figures={figurePositions}
     />
+  );
+}
+
+export function Presence({ token }: { token: TokenFx }) {
+  return (
+    token.player.ability === "beastCall" && (
+      <CrimsonPresence active={token.isActive} call={token.abilityCast} shown={token.live.shown} />
+    )
   );
 }
 

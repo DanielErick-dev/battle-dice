@@ -67,7 +67,7 @@ export const morwenSteps: StepHandlers<MorwenEvent["type"]> = {
           otherName: event.preyId ? nameIn(view, event.preyId) : undefined,
         });
       },
-      durationMs: BEAST_MS.arrive,
+      durationMs: BEAST_MS.wolfArrive,
     },
     { apply: (view) => withFx(view, { glance: null }), durationMs: 0 },
   ],
@@ -86,8 +86,8 @@ export const morwenSteps: StepHandlers<MorwenEvent["type"]> = {
       apply: (view) => told(view, event.playerId, event.type, { count: event.path.length, round: event.round }),
       durationMs: 0,
     },
-    ...dragSteps([{ playerId: event.playerId, path: event.path }], BEAST_MS.dragStep),
-    lookAway,
+    ...dragSteps([{ playerId: event.playerId, path: event.path }], BEAST_MS.haulStep),
+    { ...lookAway, durationMs: BEAST_MS.rise },
   ],
   wolfRepelled: (event, timings) => [
     lookAt(event.playerId),

@@ -9,7 +9,9 @@ import { useDisposable } from "../shared/disposal";
 import { approach, ramp, smoothstep } from "../shared/easing";
 import { ShadowSmoke } from "../warden/ShadowSmoke";
 import { placeOf, type BeastAct, type Figures, type Spot } from "./beastAct";
-import { BEAST_SCALE, CUB_SCALE, EYES, useBeastRig } from "./beastRig";
+import { EYES, useBeastRig } from "./beastRig";
+import { BEAST_SCALE, CUB_SCALE } from "./beastScale";
+import { FROG_BITE_SECONDS } from "./beastTiming";
 import { BeastShadow } from "./BeastShadow";
 import { LoveHearts } from "./LoveHearts";
 
@@ -19,6 +21,10 @@ const FALL_FROM = 9;
 const LASTS: Partial<Record<BeastAct["act"], number>> = { love: 2, tongue: 2.4, attack: 1.6, spit: 1.7 };
 /** Its tongue's root inside the open mouth, in model units. */
 const TONGUE = new Vector3(0, 1.05, 0.55);
+/** The attack clip's own second when the jaws are shut. */
+const SHUTS_AT = 0.32;
+/** How far it throws itself at whoever it bites. */
+const BITE_LUNGE = 0.55;
 const UP = new Vector3(0, 1, 0);
 const root = new Vector3();
 const tip = new Vector3();
@@ -60,13 +66,18 @@ export function Frog({ at, heading, figures, act, cub }: FrogProps) {
     let lift = (1 - fall * fall) * FALL_FROM + leaving * leaving * 14;
     if (landed < 0.7 && doing !== "leave") rig.play("leap", { once: true, speed: 0.95 });
     else if (doing === "leave") rig.play("leap", { once: true }, act?.id);
-    else if (doing === "attack") rig.play("attack", { once: true, fade: 0.08 }, act?.id);
-    else if (doing === "spit") rig.play("spit", { once: true, speed: 1, fade: 0.08 }, act?.id);
+    else if (doing === "attack") {
+      // Held open for them to go in, then shut at once and swallowed at its own pace.
+      const speed = age < FROG_BITE_SECONDS ? SHUTS_AT / FROG_BITE_SECONDS : 1;
+      rig.play("attack", { once: true, speed, fade: 0.08 }, act?.id);
+    } else if (doing === "spit") rig.play("spit", { once: true, speed: 1, fade: 0.08 }, act?.id);
     else if (doing === "tongue") rig.play("tongue", { once: true, speed: 0.8, fade: 0.1 }, act?.id);
     else rig.play("idle");
     lift = Math.max(0, lift);
     const squash = landed > 0 ? Math.exp(-landed * 6) * Math.cos(landed * 16) * 0.22 : -0.08;
     node.position.y = lift;
+    const biting = doing === "attack" ? Math.sin(Math.PI * ramp(age, 0, FROG_BITE_SECONDS * 1.7)) : 0;
+    node.position.z = biting * BITE_LUNGE * size;
     const shown = size * (1 - smoothstep(ramp(leaving, 0.6, 0.4)));
     node.scale.set(shown * (1 + squash * 0.6), shown * (1 - squash), shown * (1 + squash * 0.6));
     love.current = approach(love.current, doing === "love" ? 1 : 0, 4, delta);

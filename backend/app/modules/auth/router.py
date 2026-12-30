@@ -17,6 +17,7 @@ from app.modules.auth.schemas import (
     OrganizadorIn,
     RegisterIn,
     TokenOut,
+    UsernameIn,
     UserOut,
     WaysIn,
 )
@@ -167,3 +168,8 @@ async def me(user: CurrentUser) -> UserOut:
 @router.patch("/me")
 async def rename(data: GuestIn, user: CurrentUser, session: Session) -> UserOut:
     return UserOut.model_validate(await service.rename(session, user, data.name))
+
+
+@router.put("/me/username")
+async def pick_username(data: UsernameIn, user: CurrentUser, session: Session) -> UserOut:
+    return UserOut.model_validate(await service.pick_username(session, user, data.username))

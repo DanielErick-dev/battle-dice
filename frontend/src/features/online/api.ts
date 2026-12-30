@@ -6,12 +6,18 @@ import type { Method } from "@/lib/api/http";
 // Mirrors the API's schemas (backend/app/modules/{rooms,matches}/schemas.py), so in snake_case.
 export interface RoomSeat {
   id: string;
+  /** Null for a bot or a friend on someone's screen. */
+  user_id: string | null;
   /** Null for a bot. */
   name: string | null;
   character: string;
   is_bot: boolean;
   is_host: boolean;
   is_me: boolean;
+  /** Played on this screen: my seat, or a friend's beside me. */
+  is_mine: boolean;
+  /** Name of the account whose screen a friend plays on. */
+  companion_of: string | null;
   ready: boolean;
   /** Null when everyone plays alone. */
   team: number | null;
@@ -97,6 +103,10 @@ export const onlineApi = {
   update: (code: string, patch: RoomPatch) => call<Room>("PATCH", at(code), patch),
   updateMe: (code: string, patch: { character?: string; team?: number; ready?: boolean; emote?: Emote }) =>
     call<Room>("PATCH", `${at(code)}/me`, patch),
+  addCompanion: (code: string, name: string, character: string) =>
+    call<Room>("POST", `${at(code)}/companions`, { name, character }),
+  updateCompanion: (code: string, seat: string, patch: { character?: string; team?: number }) =>
+    call<Room>("PATCH", `${at(code)}/companions/${seat}`, patch),
   addBot: (code: string, character: string) => call<Room>("POST", `${at(code)}/bots`, { character }),
   updateBot: (code: string, seat: string, patch: { character?: string; team?: number }) =>
     call<Room>("PATCH", `${at(code)}/bots/${seat}`, patch),

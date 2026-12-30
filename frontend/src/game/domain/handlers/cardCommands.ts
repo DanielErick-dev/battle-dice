@@ -5,6 +5,7 @@ import { GameRuleError } from "../core/errors";
 import { throwOnPile } from "../cards/decks";
 import { giveCard, sacrificeEnergy } from "../cards/hand";
 import { playerIn, startDraft, updatePlayer } from "../core/draft";
+import { giveToAlly } from "../cards/gift";
 import { fuseCards } from "../cards/fusion";
 import { purgeCorrupted } from "../characters/alva/systems";
 import { breakScroll } from "../characters/scribe/contract";
@@ -19,6 +20,7 @@ export const cardCommands: CommandHandlers<
   | "discardCard"
   | "fuseCards"
   | "sacrificeEnergy"
+  | "giveCard"
   | "purgeCorrupted"
   | "breakScroll"
   | "writeProphecy"
@@ -107,6 +109,14 @@ export const cardCommands: CommandHandlers<
     const draft = startDraft(state, deps.random);
     sacrificeEnergy(draft, playerId);
     return settle(draft, playerId, KEEPS_TURN);
+  },
+
+  giveCard: (state, { playerId, targetId, cardUid }, deps) => {
+    assertCanAct(state, playerId);
+    const draft = startDraft(state, deps.random);
+    giveToAlly(draft, playerId, targetId, cardUid);
+    const settled = settle(draft, playerId, KEEPS_TURN);
+    return { ...settled, state: { ...settled.state, cardGivenThisTurn: true } };
   },
 
   purgeCorrupted: (state, { playerId, cardUid }, deps) => {

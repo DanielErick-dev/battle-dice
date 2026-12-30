@@ -165,6 +165,8 @@ export type TileEffectKind =
   /** The Shadow Warden: `count` shadow traps set, rounds unseen, or opponents eclipsed. */
   | "specterPlanted"
   | "wardenFaded"
+  /** Over the one robbed; `count` the energy. */
+  | "pocketPicked"
   | "wardenRevealed"
   | "cloneRaised"
   | "cloneShattered"

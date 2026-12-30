@@ -12,11 +12,11 @@ export const HAZE = "#c98a5c";
 /** Low behind the runners, so everyone is rimmed with light. */
 export const SUN = [-9, 4.2, -22] as const;
 
-function tick(material: ShaderMaterial, time: number) {
+export function tick(material: ShaderMaterial, time: number) {
   uniform(material, "uTime").value = time;
 }
 
-const FBM = /* glsl */ `
+export const FBM = /* glsl */ `
 // Not the usual sine hash: this far from zero it showed seams across the sky.
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);

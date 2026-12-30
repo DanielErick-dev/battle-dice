@@ -8,6 +8,7 @@ from app.modules.auth.dependencies import CurrentUser
 from app.modules.rooms.parties import PartyService
 from app.modules.rooms.schemas import (
     BotPatch,
+    CompanionIn,
     JoinIn,
     PartyIn,
     PartySeatIn,
@@ -85,6 +86,19 @@ async def leave(code: Code, user: CurrentUser, rooms: Rooms) -> None:
 @router.patch("/rooms/{code}/me")
 async def update_my_seat(code: Code, data: SeatPatch, user: CurrentUser, rooms: Rooms) -> RoomOut:
     return await rooms.update_my_seat(code, user, data)
+
+
+@router.post("/rooms/{code}/companions", status_code=201)
+async def add_companion(code: Code, data: CompanionIn, user: CurrentUser, rooms: Rooms) -> RoomOut:
+    """A friend playing on the same screen as whoever asks."""
+    return await rooms.add_companion(code, user, data)
+
+
+@router.patch("/rooms/{code}/companions/{seat_id}")
+async def update_companion(
+    code: Code, seat_id: uuid.UUID, data: BotPatch, user: CurrentUser, rooms: Rooms
+) -> RoomOut:
+    return await rooms.update_companion(code, user, seat_id, data)
 
 
 @router.post("/rooms/{code}/bots", status_code=201)

@@ -11,7 +11,7 @@ import { askOmen, beastsOf, dismiss, huntable, isOwnTurn, newBeastId, patchBeast
 import type { Beast, Frog } from "./types";
 
 export const MAX_FROGS = 2;
-export const FROG_ROUNDS = 4;
+export const FROG_ROUNDS = 3;
 /** Tiles a swallowed player is spat back. */
 export const FROG_SPIT = 10;
 export const TADPOLE_SPIT = 5;

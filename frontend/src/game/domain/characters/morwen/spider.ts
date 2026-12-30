@@ -13,7 +13,7 @@ import type { Beast, Dragged, Spider } from "./types";
 /** How close two rivals must be to be tied, and the most the web lets them drift apart. */
 export const WEB_REACH = 10;
 export const WEB_SLACK = 3;
-export const WEB_ROUNDS = 4;
+export const WEB_ROUNDS = 3;
 /** After WEB_CALM rounds with nobody going back, it pulls everyone WEB_YANK back, once. */
 export const WEB_CALM = 2;
 export const WEB_YANK = 5;

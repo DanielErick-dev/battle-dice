@@ -298,3 +298,38 @@ def test_closing_the_room_mid_match_ends_it_for_everyone(api: TestClient, db) ->
         ana.call("DELETE", f"/rooms/{code}", status=204)
         assert screen.until("closed")["reason"] == "HOST_CLOSED"
     assert db.execute("SELECT status FROM matches").fetchone() == ("abandoned",)
+
+
+def test_two_duos_on_two_screens(api: TestClient) -> None:
+    ana, bia = account(api, "Ana"), account(api, "Bia")
+    code = new_room(ana)
+    bia.call("POST", f"/rooms/{code}/join", {"character": "archer"})
+    ana.call("POST", f"/rooms/{code}/companions", {"name": "Caio", "character": "monk"})
+    bia.call("POST", f"/rooms/{code}/companions", {"name": "Duda", "character": "jester"})
+    room = ana.call("PATCH", f"/rooms/{code}", {"team_size": 2})
+    assert [seat["team"] for seat in room["seats"]] == [0, 1, 0, 1]
+    bia.call("PATCH", f"/rooms/{code}/me", {"ready": True})
+    assert ana.call("PATCH", f"/rooms/{code}/me", {"ready": True})["status"] == "playing"
+    with open_screen(api, code, "a") as one, open_screen(api, code, "b") as two:
+        ours = one.join(token=ana.token)["localPlayerIds"]
+        theirs = two.join(token=bia.token)["localPlayerIds"]
+        names = {player["id"]: player["name"] for player in one.state["players"]}
+        assert [names[i] for i in ours + theirs] == ["Ana", "Caio", "Bia", "Duda"]
+        hands = [{p["id"]: p["hand"] for p in screen.state["players"]} for screen in (one, two)]
+        assert all(hands[0][player] != hands[1][player] for player in names)
+
+        # Ana hands Caio a card: her screen sees which, the rivals only that it happened.
+        first, friend = ours
+        for card in hands[0][first]:
+            gift = {"type": "giveCard", "playerId": first, "targetId": friend, "cardUid": card["uid"]}
+            result = one.play(gift)
+            if result["ok"]:
+                break
+            assert result["code"] == "NOT_YOUR_CARD"
+        assert result["ok"]
+        after = {p["id"]: [c["uid"] for c in p["hand"]] for p in one.state["players"]}
+        assert card["uid"] in after[friend] and card["uid"] not in after[first]
+        seen = two.until("update")["events"][0]
+        assert seen["type"] == "cardGiven" and seen["card"] != card
+        assert one.play(gift)["code"] != "NOT_YOUR_SEAT"
+        assert two.play({**gift, "playerId": friend}) == {"ok": False, "code": "NOT_YOUR_SEAT"}

@@ -11,6 +11,7 @@ from app.core.errors import install_error_handler
 from app.db import models  # noqa: F401  (every table must be known before the first query)
 from app.db.session import Session, connect
 from app.modules.auth.router import router as auth_router
+from app.modules.friends.router import router as friends_router
 from app.modules.matches.engine import RulesEngine
 from app.modules.matches.hub import MatchHub
 from app.modules.matches.router import router as matches_router
@@ -53,7 +54,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     install_error_handler(app)
-    for router in (auth_router, rooms_router, matches_router, progress_router, socket_router):
+    for router in (auth_router, friends_router, rooms_router, matches_router, progress_router, socket_router):
         app.include_router(router)
 
     @app.get("/health", tags=["health"])

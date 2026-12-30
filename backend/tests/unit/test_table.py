@@ -141,3 +141,15 @@ def test_time_comes_from_the_running_loop() -> None:
         return loop_time() <= asyncio.get_running_loop().time()
 
     assert asyncio.run(read())
+
+
+def test_friends_on_one_screen_hold_their_seats_together(online: Table, clock) -> None:
+    caio = Seat("p4", "Caio", "monk", None, is_bot=False, left=False, companion_of=ANA, dropped_at=0)
+    online.seats.append(caio)
+    screen = Screen("a", ANA)
+    online.sit(screen, online.seat_for(screen, None), None)
+    assert screen.seats == ("p1", "p4") and screen.seat == "p1"
+    assert online.holder(online.seats[3]) is screen
+    clock(5)
+    online.drop(screen)
+    assert (online.seats[0].dropped_at, online.seats[3].dropped_at) == (5, 5)

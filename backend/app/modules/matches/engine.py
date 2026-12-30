@@ -9,7 +9,8 @@ import httpx
 from app.core.errors import AppError
 from app.db.base import Json
 
-type Viewer = str | None
+# The seats sharing a screen, which shows the secrets of each; empty for whoever only watches.
+type Viewer = tuple[str, ...]
 
 # The engine may be rebuilt with a new character while the API keeps running.
 CATALOG_SECONDS = 60
@@ -122,7 +123,7 @@ class RulesEngine:
             stats=raw["stats"],
             status=Status.read(raw["status"]),
             animation_seconds=raw["animationMs"] / 1000,
-            views={view["viewer"]: view for view in raw["views"]},
+            views={tuple(view["viewer"]): view for view in raw["views"]},
         )
 
     async def status(self, state: Json) -> Status:

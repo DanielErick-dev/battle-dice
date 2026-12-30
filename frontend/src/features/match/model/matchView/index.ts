@@ -21,5 +21,5 @@ export {
   cardTable,
   cardsLeftThisTurn,
 } from "./queries";
-export { viewerControls, type ViewerControls } from "./viewer";
+export { handsOff, viewerControls, type ViewerControls } from "./viewer";
 export { withPlayer, withPlayerAt } from "./updates";

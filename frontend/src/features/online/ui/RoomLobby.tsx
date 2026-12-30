@@ -13,8 +13,10 @@ import { preferences } from "@/features/settings/preferences";
 import { TURN_SECONDS } from "@/features/shared/config";
 import { boardPresetFor } from "@/features/shared/presets/boards";
 import { mapPresetFor } from "@/features/shared/presets/maps";
-import { onlineApi, type Room } from "../api";
-import { evenTeams } from "../model/lobbyTeams";
+import { onlineApi, type Room, type RoomSeat } from "../api";
+import { evenTeams, roomCapacity, splitScreen } from "../model/lobbyTeams";
+import { InviteFriends } from "../friends/InviteFriends";
+import { CompanionForm } from "./CompanionForm";
 import { EmoteBar } from "./EmoteBar";
 import { PrivacyToggle } from "./PrivacyToggle";
 import { CopyCode, CopyLink } from "./RoomCode";
@@ -33,10 +35,10 @@ interface RoomLobbyProps {
 export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyProps) {
   const router = useRouter();
   const { code, is_host: isHost, seats } = room;
-  /** The seat the character grid fills: your own, or a bot's when you're the host. */
+  /** The seat the character grid fills: your own, a friend's on this screen, or a bot's when you're the host. */
   const [pickedSeat, setPickedSeat] = useState<string | null>(null);
   const mine = seats.find((seat) => seat.is_me);
-  const picking = seats.find((seat) => seat.id === pickedSeat && isHost && seat.is_bot) ?? mine;
+  const picking = seats.find((seat) => seat.id === pickedSeat && (seat.is_mine || (isHost && seat.is_bot))) ?? mine;
 
   useEffect(() => {
     if (room.status === "playing") onPlaying();
@@ -69,13 +71,25 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
           picking={picking.id}
           onOpen={setPickedSeat}
           onMove={(seat, team) =>
-            onChange(() =>
-              seat.is_me ? onlineApi.updateMe(code, { team }) : onlineApi.updateBot(code, seat.id, { team }),
-            )
+            onChange(() => (seat.is_me ? onlineApi.updateMe(code, { team }) : updateOther(code, seat, { team })))
           }
           onRemove={(seat) => onChange(() => onlineApi.removeSeat(code, seat.id))}
           onAddBot={() => onChange(() => onlineApi.addBot(code, mine.character))}
         />
+        {seats.length < roomCapacity(room.team_size) && (
+          <InviteFriends code={code} seated={seats.map((seat) => seat.user_id)} />
+        )}
+        {seats.length < roomCapacity(room.team_size) && (
+          <CompanionForm
+            busy={busy}
+            onAdd={(name) => onChange(() => onlineApi.addCompanion(code, name, mine.character))}
+          />
+        )}
+        {splitScreen(seats) && (
+          <p className="text-sm text-amber-200">
+            Vocês dividem esta tela e um vê as cartas do outro. É melhor ficarem no mesmo time.
+          </p>
+        )}
       </section>
 
       <section aria-label="Acampamento" className="flex flex-col gap-3">
@@ -137,13 +151,13 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
 
       <section aria-labelledby="character-title" className="flex flex-col gap-3">
         <h2 id="character-title" className={FORM.heading}>
-          {picking.is_me ? "Seu personagem" : "Personagem do bot"}
+          {picking.is_me ? "Seu personagem" : `Personagem ${picking.is_bot ? "do bot" : `de ${picking.name}`}`}
         </h2>
         <CharacterGrid
           characterId={character}
           onPick={(id) =>
             onChange(() => {
-              if (!picking.is_me) return onlineApi.updateBot(code, picking.id, { character: id });
+              if (!picking.is_me) return updateOther(code, picking, { character: id });
               rememberCharacter(id);
               return onlineApi.updateMe(code, { character: id });
             })
@@ -183,6 +197,11 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
   );
 }
 
+/** A change to a seat of mine that isn't me: a friend's on this screen, or a bot's. */
+function updateOther(code: string, seat: RoomSeat, patch: { character?: string; team?: number }): Promise<Room> {
+  return seat.is_bot ? onlineApi.updateBot(code, seat.id, patch) : onlineApi.updateCompanion(code, seat.id, patch);
+}
+
 /** What the table still lacks, whoever is ready. */
 function blockedBy({ seats, team_size: teamSize }: Room): string | null {
   if (seats.length < 2) return "Mande o link para alguém ou adicione um bot.";
@@ -193,7 +212,7 @@ function blockedBy({ seats, team_size: teamSize }: Room): string | null {
 function statusLine(room: Room): string {
   const blocked = blockedBy(room);
   if (blocked) return blocked;
-  const missing = room.seats.filter((seat) => !seat.ready).length;
+  const missing = room.seats.filter((seat) => !seat.ready && seat.companion_of === null).length;
   if (missing === 0) return room.is_host ? "Todos prontos!" : "Todos prontos. Esperando o anfitrião começar.";
   const who = missing === 1 ? "Falta 1 jogador ficar pronto." : `Faltam ${missing} jogadores ficarem prontos.`;
   return `${who} A partida começa sozinha.`;

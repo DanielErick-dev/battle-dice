@@ -49,6 +49,18 @@ async def rename(session: AsyncSession, user: User, name: str) -> User:
     return user
 
 
+async def pick_username(session: AsyncSession, user: User, username: str) -> User:
+    """Only for accounts: a guest who clears the browser would take the name with them."""
+    if user.is_guest:
+        raise AppError(403, "ACCOUNT_NEEDED")
+    user.username = username
+    try:
+        await session.commit()
+    except IntegrityError as error:
+        raise AppError(409, "USERNAME_TAKEN") from error
+    return user
+
+
 async def open_session(session: AsyncSession, user_id: uuid.UUID) -> str:
     """Starts a login and returns the cookie's token; the user's expired logins go away with it."""
     token = new_session_token()

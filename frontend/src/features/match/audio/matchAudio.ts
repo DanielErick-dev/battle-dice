@@ -173,6 +173,7 @@ const EFFECT_SOUNDS: Record<TileEffectKind, EffectSound> = {
   voidRollTaken: (sounds) => sounds.portal(),
   specterPlanted: (sounds) => sounds.portal(),
   wardenFaded: (sounds) => sounds.portal(),
+  pocketPicked: (sounds) => sounds.penalty(),
   wardenRevealed: (sounds) => sounds.shieldBlock(),
   cloneRaised: (sounds) => sounds.portal(),
   cloneShattered: (sounds) => sounds.shieldBlock(),

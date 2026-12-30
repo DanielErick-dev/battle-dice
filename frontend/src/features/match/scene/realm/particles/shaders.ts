@@ -10,6 +10,7 @@ export const POINTS_VERTEX = /* glsl */ `
   uniform float uPixelRatio;
   varying float vSeed;
   varying float vHeight;
+  varying float vNear;
 
   void main() {
     vec3 p = position;
@@ -21,7 +22,10 @@ export const POINTS_VERTEX = /* glsl */ `
     vSeed = aSeed;
     vHeight = (p.y - uFloor) / span;
     vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
-    gl_PointSize = uSize * (0.5 + aSeed) * uPixelRatio * (40.0 / -mvPosition.z);
+    // One drifting past the lens would fill the screen with light: small and faded out before it gets there.
+    float away = max(-mvPosition.z, 0.01);
+    vNear = smoothstep(2.0, 6.0, away);
+    gl_PointSize = min(uSize * (0.5 + aSeed) * uPixelRatio * (40.0 / away), 14.0 * uPixelRatio);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -34,15 +38,16 @@ export const POINTS_FRAGMENT = /* glsl */ `
   uniform float uFlicker;
   varying float vSeed;
   varying float vHeight;
+  varying float vNear;
 
   void main() {
     float d = length(gl_PointCoord - 0.5);
     if (d > 0.5) discard;
     float soft = smoothstep(0.5, 0.0, d);
-    float flicker = mix(1.0, 0.55 + 0.45 * sin(uTime * 9.0 + vSeed * 40.0), uFlicker);
+    float flicker = mix(1.0, 0.8 + 0.2 * sin(uTime * (2.0 + vSeed * 2.5) + vSeed * 400.0), uFlicker);
     // Fade in near the floor and out near the ceiling so the wrap never pops.
     float life = smoothstep(0.0, 0.12, vHeight) * smoothstep(1.0, 0.7, vHeight);
-    gl_FragColor = vec4(uColor * soft * flicker, soft * life * uOpacity);
+    gl_FragColor = vec4(uColor * soft * flicker, soft * life * vNear * uOpacity);
   }
 `;
 

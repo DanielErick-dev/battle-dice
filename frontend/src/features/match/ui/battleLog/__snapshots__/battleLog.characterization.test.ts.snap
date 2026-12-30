@@ -346,6 +346,13 @@ exports[`battle log lines, one per branch > cardForged > case 0 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > cardGiven > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J1 (Morwen) passou uma carta para ?",
+}
+`;
+
 exports[`battle log lines, one per branch > cardPlayed > case 0 1`] = `
 {
   "actor": "p1",
@@ -1360,6 +1367,13 @@ exports[`battle log lines, one per branch > playerWon > case 0 1`] = `
 {
   "actor": "p1",
   "text": "🏆 J1 (Morwen) venceu a partida!",
+}
+`;
+
+exports[`battle log lines, one per branch > pocketPicked > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "J2 (Bjorn) passou sem ser visto e levou 2 de energia de J1 (Morwen)",
 }
 `;
 

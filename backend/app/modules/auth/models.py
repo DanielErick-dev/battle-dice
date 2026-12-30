@@ -11,6 +11,10 @@ class User(WithId, Base):
     __tablename__ = "users"
 
     name: Mapped[str] = mapped_column(String(20))
+    # The @ friends find them by; null until they pick one.
+    username: Mapped[str | None] = mapped_column(String(20), unique=True)
+    # When a screen of theirs last asked for their friends.
+    last_seen_at: Mapped[datetime | None]
     # All three null for a guest, who only exists in the browser that created them.
     email: Mapped[str | None] = mapped_column(String(320), unique=True)
     password_hash: Mapped[str | None]

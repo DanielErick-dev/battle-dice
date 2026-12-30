@@ -52,6 +52,8 @@ export type WardenEvent =
     }
   /** Unseen: by No Trace (`passive`), a card, or the Hollow Clone (`clone` set). */
   | { type: "wardenFaded"; playerId: PlayerId; rounds: number; passive: boolean; clone?: TileId }
+  /** Robbed by `by` walking past unseen; no tile, or it would tell where he is. */
+  | { type: "pocketPicked"; playerId: PlayerId; by: PlayerId; energy: number }
   | { type: "wardenRevealed"; playerId: PlayerId; tile: TileId }
   /** Face Theft: `ability` taken from `targetId` into a slot. */
   | { type: "faceStolen"; playerId: PlayerId; targetId: PlayerId; ability: AbilityId }

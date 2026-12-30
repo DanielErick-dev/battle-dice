@@ -55,6 +55,22 @@ A coluna `usesPerMatch` diz quantas vezes a habilidade foi usada por partida. **
 | Coringa    | A aposta pede a carta **ou** a energia, não as duas        | Volta a poder apostar toda vez                  |
 | Alva       | A Sobrecarga dispara com mais de 4 cartas, não 5           | Ela alcança mais mãos; o kit todo depende disso |
 
+## Morwen: versão A escolhida em 29/12/2026
+
+Só partidas com ela na mesa: 1000 de 4 jogadores (esperado 25%) e 1500 de 1 contra 1 (esperado 50%).
+
+| Versão | O que muda                                                                                                                  | 4 jogadores | 1 contra 1 |
+| ------ | --------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------- |
+| Atual  | nada                                                                                                                        | 37,0%       | 68,4%      |
+| A      | lobo, teia e sapo duram 3 rodadas em vez de 4                                                                               | 26,5%       | 59,8%      |
+| B      | A, e: lobo arrasta 3 (era 4) e aceita 3 de energia (era 4); teia puxa 3 (era 5); sapo cospe 6 (era 10) e o girino 3 (era 5) | 19,9%       | 51,3%      |
+
+O Daniel ficou com a **A**. Medida de novo já no jogo: **27,2%** com 4 e **60,0%** no 1 contra 1.
+
+## Guardião das Sombras: mão na sombra (29/12/2026)
+
+Invisível, ele rouba 2 de energia de cada rival por quem passar. Mesma amostra: **19,7%** com 4 jogadores e **34,3%** no 1 contra 1 (antes, 18,8% e 30,7%). Ajuda, mas ele continua abaixo da média.
+
 ## Rodada de 06/12/2026, depois do conserto do bot (2000 partidas de 4; o esperado é ~25% cada)
 
 | Habilidade                       | Vitórias | Usos por partida |

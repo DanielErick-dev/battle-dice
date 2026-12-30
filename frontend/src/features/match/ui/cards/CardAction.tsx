@@ -3,6 +3,7 @@ import { CARD_CATALOG, instanceCost } from "@/game/domain/cards/catalog";
 import { SCROLL_BREAK_ENERGY } from "@/game/domain/characters/scribe/contract";
 import { DICE_SIDES } from "@/game/domain/core/dice";
 import type { CardInstance, Element, Player } from "@/game/domain/types";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { RouletteBet } from "./rouletteBets";
 import { ELEMENT_NAME } from "../hud/effectCopy/tenzai";
@@ -19,6 +20,8 @@ interface CardActionProps {
   /** A Sealed Scroll: tears it up; null when it isn't the player's moment. */
   onBreakScroll: (() => void) | null;
   energy: number;
+  /** Ways to hand the card over instead (see GiftButtons). */
+  children?: ReactNode;
   onClose: () => void;
 }
 
@@ -32,6 +35,7 @@ export function CardAction({
   onPlay,
   onBreakScroll,
   energy,
+  children,
   onClose,
 }: CardActionProps) {
   const definition = CARD_CATALOG[card.cardId];
@@ -125,6 +129,7 @@ export function CardAction({
           </button>
         </>
       )}
+      {children}
     </div>
   );
 }

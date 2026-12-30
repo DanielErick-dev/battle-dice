@@ -9,6 +9,7 @@ import { teamLook, winnerNames } from "@/features/shared/teams";
 import { standingsOf } from "@/game/domain/stats/standings";
 import type { Board, Player } from "@/game/domain/types";
 import { END_BUTTONS } from "./endButtons";
+import { LeaveMatch } from "./LeaveMatch";
 
 // WebGL only exists in the browser.
 const PodiumScene = dynamic(() => import("../../scene/podium/PodiumScene"), { ssr: false });
@@ -22,6 +23,7 @@ interface ChampionScreenProps {
   onBoard: () => void;
   onReplay?: () => void;
   onRestart?: () => void;
+  onLeave?: () => void;
 }
 
 /** The champion in front with everyone else behind, over the whole screen. */
@@ -33,6 +35,7 @@ export function ChampionScreen({
   onBoard,
   onReplay,
   onRestart,
+  onLeave,
 }: ChampionScreenProps) {
   const quality = usePreference(preferences.effectsQuality);
   // As the match ended: a restart moves everyone back to the start while this is still on screen.
@@ -103,6 +106,7 @@ export function ChampionScreen({
             Jogar de novo
           </button>
         )}
+        <LeaveMatch onLeave={onLeave} />
       </footer>
     </section>
   );

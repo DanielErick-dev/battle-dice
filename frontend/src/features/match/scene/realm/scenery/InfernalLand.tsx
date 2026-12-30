@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type RefObject } from "react";
 import { ConeGeometry, MeshStandardMaterial, type BufferGeometry, type Object3D } from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { useDisposables } from "@/features/characters/shared/disposal";
@@ -18,8 +18,11 @@ import { hellRibs, ribGeometry, type Rib } from "./ribs";
 /** How far the land runs on past the first and last tiles. */
 const PAST = 2.4;
 
-/** Hell: a broad shelf of cracked basalt over the lava, spikes of rock round it, a giant's ribs arching over the way. */
-export function InfernalLand({ positions }: { positions: readonly Vec3[] }) {
+/**
+ * Hell: a broad shelf of cracked basalt over the lava, spikes of rock round it, a giant's ribs arching over the way.
+ * `presence` is how far the track has risen: its lava and fires burn as long as anyone is down there, whoever plays.
+ */
+export function InfernalLand({ positions, presence }: { positions: readonly Vec3[]; presence: RefObject<number> }) {
   const { line, fires, land, spires, ribs, spike, rib } = useMemo(() => {
     const line = centreLine(positions, PAST);
     const fires = hellFires(line, positions);
@@ -40,11 +43,11 @@ export function InfernalLand({ positions }: { positions: readonly Vec3[] }) {
 
   return (
     <group name="inferno">
-      <LavaLake line={line} />
+      <LavaLake line={line} presence={presence} />
       <mesh geometry={land} material={rock} castShadow receiveShadow />
       <Placements geometry={spike} material={rock} items={spires} place={standSpire} />
       <Placements geometry={rib} material={bone} items={ribs} place={standRib} />
-      <HellFires fires={fires} />
+      <HellFires fires={fires} presence={presence} />
     </group>
   );
 }

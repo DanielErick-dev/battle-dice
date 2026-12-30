@@ -34,6 +34,7 @@ class DealtSeat:
     character: str
     name: str | None = None
     user_id: uuid.UUID | None = None
+    companion_of: uuid.UUID | None = None
     is_bot: bool = False
     team: int | None = None
 
@@ -94,6 +95,7 @@ class RoomBase:
                     MatchPlayer(
                         player_id=player["id"],
                         user_id=seat.user_id,
+                        companion_of=seat.companion_of,
                         name=player["name"],
                         character=player["character"],
                         is_bot=seat.is_bot,
@@ -106,14 +108,16 @@ class RoomBase:
         room.status = RoomStatus.playing
 
     async def _levels(self, room: Room, seats: list[DealtSeat]) -> list[int | None]:
-        """The levels that open cards: each player's own, or the host's for bots and the TV's seats."""
-        ids = {seat.user_id or room.host_id for seat in seats}
-        rows = await self.session.execute(select(User.id, User.organizador_id).where(User.id.in_(ids)))
+        """The levels that open cards: those of the screen's account, or the host's for bots and the TV."""
+        owners = [seat.user_id or seat.companion_of or room.host_id for seat in seats]
+        rows = await self.session.execute(
+            select(User.id, User.organizador_id).where(User.id.in_(set(owners)))
+        )
         accounts = {user_id: account for user_id, account in rows.all()}
         # All at once: the room is locked meanwhile, and a silent Organizador takes seconds to give up on.
         found = await asyncio.gather(*(self.organizador.level(account) for account in accounts.values()))
         levels = dict(zip(accounts, found, strict=True))
-        return [levels[seat.user_id or room.host_id] for seat in seats]
+        return [levels[owner] for owner in owners]
 
     async def _find(self, code: str, *, lock: bool = False) -> Room | None:
         query = select(Room).where(Room.code == code).options(selectinload(Room.seats))
@@ -177,6 +181,7 @@ class RoomBase:
 
     async def _out(self, room: Room, user_id: uuid.UUID) -> RoomOut:
         names = await self._names(room)
+        ready: dict[uuid.UUID | None, bool] = {s.user_id: s.ready for s in room.seats if s.user_id}
         return RoomOut(
             code=room.code or "",
             kind=room.kind,
@@ -191,12 +196,16 @@ class RoomBase:
             seats=[
                 SeatOut(
                     id=seat.id,
-                    name=names.get(seat.user_id) if seat.user_id else None,
+                    user_id=seat.user_id,
+                    name=names.get(seat.user_id) if seat.user_id else seat.companion_name,
                     character=seat.character,
-                    is_bot=seat.user_id is None,
+                    is_bot=seat.is_bot,
                     is_host=seat.user_id == room.host_id,
                     is_me=seat.user_id == user_id,
-                    ready=seat.ready,
+                    is_mine=user_id in (seat.user_id, seat.companion_of),
+                    companion_of=names.get(seat.companion_of) if seat.companion_of else None,
+                    # A friend is as ready as whoever's screen they are on.
+                    ready=ready.get(seat.companion_of, seat.ready),
                     team=seat.team,
                     emote=seat.emote,
                     emote_at=seat.emote_at,
@@ -208,6 +217,16 @@ class RoomBase:
 
 def seat_of(room: Room, user_id: uuid.UUID) -> RoomSeat | None:
     return next((seat for seat in room.seats if seat.user_id == user_id), None)
+
+
+def vacate(room: Room, seat: RoomSeat) -> None:
+    """Frees a seat; an account takes the friends on its screen along."""
+    for gone in [seat, *companions(room, seat)]:
+        room.seats.remove(gone)
+
+
+def companions(room: Room, seat: RoomSeat) -> list[RoomSeat]:
+    return [other for other in room.seats if seat.user_id and other.companion_of == seat.user_id]
 
 
 def close_room(room: Room) -> None:

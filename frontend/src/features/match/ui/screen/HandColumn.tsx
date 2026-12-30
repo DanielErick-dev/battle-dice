@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { inHeaven } from "@/game/domain/board/blessings";
 import type { Board, Player } from "@/game/domain/types";
 import type { CardChoice } from "@/game/domain/cards/choice";
@@ -28,6 +29,8 @@ interface HandColumnProps {
   onFlood: () => void;
   /** The Grand Ball, its other picks made: its dance is picked on the board. */
   onDance: (cardUid: string, choice: CardChoice) => void;
+  /** Whose hand to show, when friends share the screen. */
+  tabs?: ReactNode;
 }
 
 /** The hand and its meters, in a column on the right. */
@@ -42,11 +45,13 @@ export function HandColumn({
   onUseStolen,
   onFlood,
   onDance,
+  tabs,
 }: HandColumnProps) {
   return (
     <div className="absolute top-4 right-4 flex flex-col items-end gap-4 sm:top-6 sm:right-6">
       {player && view.winnerId === null && (
         <div className="pointer-events-auto max-sm:mt-[3.75rem]">
+          {tabs}
           <CardHand
             key={player.id}
             table={cardTable(view, board)}
@@ -61,6 +66,7 @@ export function HandColumn({
             onFuse={controls.canRoll ? store.fuseCards : null}
             onSacrifice={controls.canRoll ? store.sacrificeEnergy : null}
             onBreakScroll={controls.canRoll ? store.breakScroll : null}
+            gift={controls.canRoll ? { used: view.cardGivenThisTurn, onGive: store.giveCard } : null}
             status={
               <>
                 <AbilityMeter

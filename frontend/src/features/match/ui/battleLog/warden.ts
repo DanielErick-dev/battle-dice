@@ -7,6 +7,7 @@ export const wardenLines: LogLines<
   | "spectersSummoned"
   | "specterStruck"
   | "wardenFaded"
+  | "pocketPicked"
   | "wardenRevealed"
   | "faceStolen"
   | "stolenUsed"
@@ -32,6 +33,11 @@ export const wardenLines: LogLines<
       event.clone !== undefined
         ? `${who(event.playerId)} deixou um Clone Oco e sumiu nas sombras`
         : `${who(event.playerId)} sumiu nas sombras`,
+    ),
+  pocketPicked: (event, { who, line }) =>
+    line(
+      event.playerId,
+      `${who(event.by)} passou sem ser visto e levou ${event.energy} de energia de ${who(event.playerId)}`,
     ),
   wardenRevealed: (event, { who, line }) => line(event.playerId, `${who(event.playerId)} saiu das sombras`),
   faceStolen: (event, { who, line }) =>

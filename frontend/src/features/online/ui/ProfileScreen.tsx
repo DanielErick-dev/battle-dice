@@ -17,6 +17,8 @@ import { boardPresetFor } from "@/features/shared/presets/boards";
 import { teamLook } from "@/features/shared/teams";
 import { cn } from "@/lib/utils";
 import { onlineApi, type PlayedMatch } from "../api";
+import { FriendsPanel } from "../friends/FriendsPanel";
+import { UsernameForm } from "../friends/UsernameForm";
 import { useLoad } from "../useLoad";
 
 /** The account: name, record per character, past online matches (with their replays) and the ranking. */
@@ -33,6 +35,7 @@ function Profile({ user }: { user: Account }) {
   return (
     <div className="flex flex-col gap-8">
       <NameForm user={user} />
+      {!user.is_guest && <UsernameForm user={user} />}
       {user.is_guest && (
         <section aria-label="Criar conta" className="flex flex-col gap-3">
           <p className="text-sm text-zinc-300">
@@ -50,6 +53,7 @@ function Profile({ user }: { user: Account }) {
           <OrganizadorButton label="Ligar ao Organizador" />
         </section>
       )}
+      {!user.is_guest && <FriendsPanel user={user} />}
       {!(organizador && user.is_guest) && (
         <>
           <MyRecord />

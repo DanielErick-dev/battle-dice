@@ -18,7 +18,8 @@ class Connection:
     def __init__(self) -> None:
         self.client_id = ""
         self.user_id: uuid.UUID | None = None
-        self.seat: str | None = None
+        # The players on this screen, its account's first; none for whoever only watches.
+        self.seats: tuple[str, ...] = ()
         self.name: str | None = None
         # The board is on screen, so its player can see their turn.
         self.ready = False
@@ -26,6 +27,10 @@ class Connection:
         self.emoted_at = -math.inf
         self._outbox: asyncio.Queue[str | None] = asyncio.Queue()
         self._closing = False
+
+    @property
+    def seat(self) -> str | None:
+        return self.seats[0] if self.seats else None
 
     def send(self, message: Json) -> None:
         if self._closing:

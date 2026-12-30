@@ -34,7 +34,9 @@ export class FakeServer {
   reset(): void {
     this.asked.length = 0;
     this.answers.clear();
-    this.on("GET /progress", { level: null }).on("GET /auth/ways", { organizador: false });
+    this.on("GET /progress", { level: null })
+      .on("GET /auth/ways", { organizador: false })
+      .on("GET /me/friends", { friends: [], received: [], sent: [], invites: [] });
   }
 
   readonly fetch = async (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
@@ -55,11 +57,19 @@ export const router = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
 export const ANA: Account = {
   id: "ana",
   name: "Ana",
+  username: "ana",
   email: "ana@example.com",
   is_guest: false,
   has_organizador: false,
 };
-export const GUEST: Account = { id: "guest", name: "Visita", email: null, is_guest: true, has_organizador: false };
+export const GUEST: Account = {
+  id: "guest",
+  name: "Visita",
+  username: null,
+  email: null,
+  is_guest: true,
+  has_organizador: false,
+};
 
 /** The session store is one per page: logs this account in for the screen about to be drawn. */
 export async function logIn(user: Account): Promise<void> {

@@ -18,7 +18,7 @@ import { GameRuleError, type GameErrorCode } from "@/game/domain/core/errors";
 import type { GameEvent } from "@/game/domain/core/events";
 import type { PlayerId } from "@/game/domain/core/ids";
 import { sideOf, validTeams } from "@/game/domain/core/teams";
-import { projectEvents, projectState, type ViewerId } from "@/game/domain/core/projection";
+import { projectEvents, projectState, type Viewers } from "@/game/domain/core/projection";
 import { emptyStats, tallyStats, type MatchStats } from "@/game/domain/stats/matchStats";
 import type { GameState } from "@/game/domain/types";
 
@@ -36,7 +36,7 @@ export interface Status {
 }
 
 export interface View {
-  viewer: ViewerId;
+  viewer: Viewers;
   state: GameState;
   events: GameEvent[];
 }
@@ -118,7 +118,7 @@ export function newMatch({
   };
 }
 
-export function viewsFor(state: GameState, events: readonly GameEvent[], viewers: readonly ViewerId[]): View[] {
+export function viewsFor(state: GameState, events: readonly GameEvent[], viewers: readonly Viewers[]): View[] {
   return viewers.map((viewer) => ({
     viewer,
     state: projectState(state, viewer),
@@ -130,7 +130,7 @@ export interface ApplyRequest {
   state: GameState;
   stats: MatchStats;
   command: GameCommand;
-  viewers: readonly ViewerId[];
+  viewers: readonly Viewers[];
 }
 
 export type Applied =

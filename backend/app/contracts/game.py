@@ -198,16 +198,6 @@ class Emote(StrEnum):
     signature = 'signature'
 
 
-class EmoteMessage(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-        populate_by_name=True,
-    )
-    type: Literal['emote']
-    client_id: Annotated[str, Field(alias='clientId')]
-    emote: Emote
-
-
 class Volley(StrEnum):
     opponents = 'opponents'
     traps = 'traps'
@@ -261,6 +251,8 @@ class GameErrorCode(StrEnum):
     void_empty = 'VOID_EMPTY'
     no_harm_ahead = 'NO_HARM_AHEAD'
     not_your_card = 'NOT_YOUR_CARD'
+    card_already_given = 'CARD_ALREADY_GIVEN'
+    ally_hand_full = 'ALLY_HAND_FULL'
     no_sacrifice = 'NO_SACRIFICE'
     invalid_sacrifice = 'INVALID_SACRIFICE'
     no_inner_flame = 'NO_INNER_FLAME'
@@ -446,6 +438,13 @@ class SnapshotMessage(BaseModel):
             description='The seat this screen plays; null = hot-seat, whoever must act plays here.',
         ),
     ]
+    local_player_ids: Annotated[
+        list[str] | None,
+        Field(
+            alias='localPlayerIds',
+            description='Every seat this screen plays, when it has more than that one.',
+        ),
+    ] = None
 
 
 class TimedBlessing(StrEnum):
@@ -518,6 +517,17 @@ class EmotedMessage(BaseModel):
     type: Literal['emoted']
     to: str
     player_id: Annotated[str, Field(alias='playerId')]
+    emote: Emote
+
+
+class EmoteMessage(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+        populate_by_name=True,
+    )
+    type: Literal['emote']
+    client_id: Annotated[str, Field(alias='clientId')]
+    player_id: Annotated[str | None, Field(alias='playerId')] = None
     emote: Emote
 
 
@@ -606,6 +616,17 @@ class GameCommandSacrificeEnergy(BaseModel):
     )
     type: Literal['sacrificeEnergy']
     player_id: Annotated[str, Field(alias='playerId')]
+
+
+class GameCommandGiveCard(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+        populate_by_name=True,
+    )
+    type: Literal['giveCard']
+    player_id: Annotated[str, Field(alias='playerId')]
+    target_id: Annotated[str, Field(alias='targetId')]
+    card_uid: Annotated[str, Field(alias='cardUid')]
 
 
 class GameCommandFuseCards(BaseModel):
@@ -859,6 +880,13 @@ class PartySnapshotMessage(BaseModel):
     to: str
     seq: int
     local_player_id: Annotated[str | None, Field(alias='localPlayerId', description='null = spectator.')]
+    local_player_ids: Annotated[
+        list[str] | None,
+        Field(
+            alias='localPlayerIds',
+            description='Every seat this screen plays, when friends share it; its state then shows each of their hands.',
+        ),
+    ] = None
 
 
 class PresenceMessage(BaseModel):
@@ -893,6 +921,7 @@ class CommandMessage(BaseModel):
         | GameCommandPlayCard
         | GameCommandDiscardCard
         | GameCommandSacrificeEnergy
+        | GameCommandGiveCard
         | GameCommandFuseCards
         | GameCommandActivateAbility
         | GameCommandUseStolenAbility

@@ -68,6 +68,11 @@ describe("the segment to the next waypoint", () => {
   it("has none without a waypoint", () => {
     expect(nextSegment(origin, undefined)).toBeNull();
   });
+
+  it("takes a dragged tile at the drag's own pace, not a run's", () => {
+    const dragged = nextSegment(origin, waypoint(nextTile, { dragSeconds: 0.46 }));
+    expect(dragged).toMatchObject({ motion: "run", duration: 0.46, arriving: false });
+  });
 });
 
 describe("following the target", () => {

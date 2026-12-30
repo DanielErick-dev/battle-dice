@@ -8,10 +8,11 @@ import type { BoardFx, TokenFx } from "./types";
 
 /** Spectral Armour as a plain shell, for anyone without a look of their own. */
 export function ArmourShell({ token }: { token: TokenFx }) {
-  const { spectralArmour, shielded } = token.player;
+  const { spectralArmour, shielded, divineAegis } = token.player;
   return (
     spectralArmour > 0 &&
     !shielded &&
+    divineAegis === 0 &&
     !token.character?.armourLook && (
       <ShieldBubble color={token.color} winged={hasGreatWings(token)} seated={token.live.seated} />
     )

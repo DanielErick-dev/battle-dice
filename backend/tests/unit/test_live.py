@@ -1,6 +1,7 @@
 """One live match with stand-ins for the rules and the database, for what is hard to time from outside."""
 
 import asyncio
+import math
 import uuid
 from collections.abc import Awaitable, Callable
 from typing import Any
@@ -48,7 +49,7 @@ class Rules:
         views = {viewer: {"state": {}, "events": []} for viewer in viewers}
         return Applied({}, [], {}, Status(False, None, (), "p1"), 0, views)
 
-    async def project(self, _state: Json, _events: list[Json], _viewer: str | None) -> Json:
+    async def project(self, _state: Json, _events: list[Json], _viewer: tuple[str, ...]) -> Json:
         return {"state": {}, "events": []}
 
     async def bot_command(self, _state: Json) -> Json | None:
@@ -243,5 +244,29 @@ def test_shutting_down_a_match_whose_clock_never_started() -> None:
     async def check(live: LiveMatch) -> None:
         await live.shut_down()
         assert live.closed and live.store.wrote == []
+
+    run(check)
+
+
+def test_one_screen_plays_for_each_friend_on_it_and_leaves_with_all() -> None:
+    async def check(live: LiveMatch) -> None:
+        live.table.seats.append(Seat("p4", "Caio", "monk", None, is_bot=False, left=False, companion_of=ANA))
+        ana, bia = Screen(ANA), Screen(BIA)
+        await live.join(ana, "player", None, None)
+        await live.join(bia, "player", None, None)
+        assert next(m for m in ana.told if m["type"] == "snapshot")["localPlayerIds"] == ("p1", "p4")
+        assert "localPlayerIds" not in next(m for m in bia.told if m["type"] == "snapshot")
+        for player, result in [("p4", {"ok": True}), ("p2", {"ok": False, "code": "NOT_YOUR_SEAT"})]:
+            await live.command(ana, 1, {**ROLL, "playerId": player})
+            assert ana.told[-1]["result"] == result
+        live.emote(ana, "wave", "p4")
+        assert bia.told[-1] == {"type": "emoted", "playerId": "p4", "emote": "wave"}
+        ana.emoted_at = -math.inf
+        live.emote(ana, "wave", "p2")
+        assert bia.told[-1]["playerId"] == "p1"
+        await live.walk_out(ANA, BIA)
+        assert [(s.is_bot, s.left) for s in live.table.seats if s.player_id in ("p1", "p4")] == [
+            (True, True)
+        ] * 2
 
     run(check)

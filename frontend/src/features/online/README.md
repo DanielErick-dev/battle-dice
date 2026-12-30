@@ -10,6 +10,8 @@ Só aparece com um servidor configurado (`NEXT_PUBLIC_API_URL`, ver `lib/api/url
 | `/replay?partida=<id>` | `ReplayScreen`                             | Uma partida online terminada, assistida de novo                              |
 
 - **Lobby**: pergunta as novidades a cada 1,5 s. Isso também avisa o servidor que a pessoa ainda está ali; quem some por 90 s perde o lugar.
+- **Jogador neste computador**: quem está na sala senta um amigo na própria tela, só com o nome. A tela mostra a mão de quem joga (ou do próximo dos dois, enquanto o rival joga), e as abas acima da mão deixam colegas de time espiarem a do outro. Se ficarem em times diferentes, a sala avisa, porque um vê as cartas do outro.
+- **Amigos** (`friends/`): cada conta escolhe um **@** único no perfil, e é por ele que os outros a acham. `FriendsPanel` (em `/online` e `/perfil`) mostra pedidos, convites para salas, quem está online ou jogando e o perfil de cada amigo; `InviteFriends` chama quem está por perto, de dentro da sala. As telas perguntam a cada 5 s, e isso também mostra a pessoa como online. Convidado não tem amigos: perderia tudo com o cookie.
 - **Partida**: é o `MatchTable` normal. O que muda é a ponta: um `RoomConnection` (`match/model/`) sobre o `RemoteGameClient`, com o assento preso. As jogadas esperam o tabuleiro 3D carregar (`held` + `store.release()`).
 - **Sem pausa no online**: ninguém para o relógio dos outros.
 - **Replay**: antes de tocar, confere se as regras de hoje ainda chegam ao mesmo vencedor (`model/playable.ts`). Uma regra mudada depois pode tornar uma partida antiga impossível de refazer.

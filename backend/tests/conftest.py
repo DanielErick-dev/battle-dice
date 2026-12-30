@@ -78,8 +78,10 @@ def database() -> None:
 def api() -> Iterator[TestClient]:
     from app.main import create_app
     from app.modules.auth.router import failed_logins, new_accounts, organizador_logins
+    from app.modules.friends.router import requests as friend_requests
 
     failed_logins.clear()
+    friend_requests.clear()
     new_accounts.clear()
     organizador_logins.clear()
     with psycopg.connect(f"{SERVER}/{DATABASE}", autocommit=True) as connection:

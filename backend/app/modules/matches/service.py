@@ -105,14 +105,14 @@ async def ranking(session: AsyncSession, me: uuid.UUID | None, limit: int) -> li
     contested = (
         select(MatchPlayer.match_id)
         .join(Match)
-        .join(User)
+        .join(User, User.id == MatchPlayer.user_id)
         .where(Match.status == MatchStatus.finished, is_account())
         .group_by(MatchPlayer.match_id)
         .having(func.count(func.distinct(side)) >= 2)
     )
     rows = await session.execute(
         select(User.id, User.name, func.count(), _WINS)
-        .join(MatchPlayer)
+        .join(MatchPlayer, MatchPlayer.user_id == User.id)
         .where(MatchPlayer.match_id.in_(contested), is_account())
         .group_by(User.id)
         .order_by(_WINS.desc(), func.count(), User.name)

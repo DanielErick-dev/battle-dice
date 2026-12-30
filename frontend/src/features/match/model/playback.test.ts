@@ -1,4 +1,4 @@
-import { HIDDEN } from "@/game/domain/core/hidden";
+import { HIDDEN, hiddenCard } from "@/game/domain/core/hidden";
 import { describe, expect, it } from "vitest";
 import { CLASSIC_BOARD } from "@/game/domain/board/presets";
 import { createGame } from "@/game/domain/core/engine";
@@ -19,6 +19,18 @@ function replay(view: MatchView | undefined, event: GameEvent): MatchView[] {
 }
 
 describe("playback of rule events", () => {
+  it("plays on when a rival's card came face down, taking no energy for it", () => {
+    const view = initial();
+    const after = replay(view, {
+      type: "cardPlayed",
+      playerId: "p1",
+      card: hiddenCard(0),
+      targetId: null,
+      value: null,
+    }).at(-1);
+    expect(after?.players[0]?.energy).toBe(view.players[0]?.energy);
+  });
+
   it("shows a hidden trap on its tile, then throws the player back", () => {
     const [reveal, thrown] = replay(initial(), { type: "hiddenTrapSprung", playerId: "p1", tile: 9, to: 4 });
     expect(reveal?.effect).toMatchObject({ kind: "hiddenTrap", from: 9, to: 4 });

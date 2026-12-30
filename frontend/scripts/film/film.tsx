@@ -1,61 +1,7 @@
-/**
- * The film behind the loading screen, shot with the game's own models. `film.step(dt)` draws the next instant and
- * `film.length` says how long it runs (see render.mjs and the README).
- */
-import { advance, Canvas, useFrame } from "@react-three/fiber";
-import { Bloom, DepthOfField, EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
-import { ToneMappingMode, type DepthOfFieldEffect } from "postprocessing";
-import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { createRoot } from "react-dom/client";
-import { type DirectionalLight, Fog, type Group, type Object3D, type PerspectiveCamera, Vector3 } from "three";
-import { CHARACTERS, type CharacterClip, type CharacterDefinition, type CharacterId } from "@/features/characters";
-import { Outfit } from "@/features/characters/accessories/Outfit";
-import { BodyEnergy } from "@/features/characters/alva/BodyEnergy";
-import { CharacterModel } from "@/features/characters/core/CharacterModel";
-import { LimbLightning } from "@/features/characters/monk/LimbLightning";
-import { BendingBurst } from "@/features/characters/tenzai/BendingBurst";
-import { HandTrails } from "@/features/characters/tenzai/HandTrails";
-import { WitchStaff } from "@/features/characters/witch/WitchStaff";
-import { FrostWand } from "@/features/characters/fairy/FrostWand";
-import { EnergyBlades } from "@/features/characters/zarek/EnergyBlades";
-import { ImpactBurst } from "@/features/match/scene/vfx/ImpactBurst";
-import { Ktx2Support } from "@/features/shared/three/ktx2";
-import { Dust, HAZE, Motes, Plain, Sky, SUN, type Track } from "./set";
-
-const SIZE = 1.75;
-/** Metres a second the run clip covers. */
-const RUN = 4.6;
-const ON = { current: true };
-
-interface Actor {
-  id: CharacterId;
-  /** Where they are at the shot's own time `t`. */
-  track: Track;
-  turn: number | ((t: number) => number);
-  clip: (t: number) => CharacterClip;
-  dusty?: boolean;
-  /** Bends an element from this moment. */
-  bends?: { element: "fire" | "wind" | "water" | "earth"; from: number };
-}
-
-interface Shot {
-  seconds: number;
-  /** The shot's own time runs this fast at `s` seconds into it (slow motion); 1 by default. */
-  rate?: (s: number) => number;
-  actors: Actor[];
-  /** Where a blow lands, and when in the shot's own time. */
-  hits?: { at: readonly [number, number, number]; t: number }[];
-  camera: (t: number, s: number) => { from: readonly number[]; at: readonly number[]; fov: number };
-}
-
-const ease = (from: number, to: number, x: number) => {
-  const s = Math.max(0, Math.min(1, (x - from) / (to - from)));
-  return s * s * (3 - 2 * s);
-};
-const running =
-  (x: number, z: number, speed = RUN): Track =>
-  (t) => [x, 0, z + t * speed];
-const run = () => "run" as const;
+/** The film behind the loading screen: everyone charging over a plain at sunset (see studio.tsx and render.mjs). */
+import type { CharacterId } from "@/features/characters";
+import { HAZE, Motes, Plain, Sky, SUN } from "./set";
+import { ease, jump, run, RUN, running, shoot, sideways, type Actor, type Shot } from "./studio";
 
 /** Everyone, in a loose wedge: rank by rank, no two in line. */
 const WEDGE: CharacterId[][] = [
@@ -80,22 +26,7 @@ const charge = (from: number): Actor[] =>
     })),
   );
 
-/** Off the ground between two moments, `high` at the top. */
-const jump =
-  (track: Track, from: number, to: number, high: number): Track =>
-  (t) => {
-    const [x, y, z] = track(t);
-    const s = Math.max(0, Math.min(1, (t - from) / (to - from)));
-    return [x, y + 4 * s * (1 - s) * high, z];
-  };
-const sideways =
-  (z: number, x: number, speed = RUN): Track =>
-  (t) => [x + t * speed, 0, z];
-
 const BLOW = 0.95;
-/** Seconds into the clip that the fire leaves his hand. */
-const FIRE_LEAVES = 0.88;
-
 const SHOTS: Shot[] = [
   // Everyone at a run, the camera flying back low in front of them.
   {
@@ -222,202 +153,18 @@ const SHOTS: Shot[] = [
   },
 ];
 
-const STARTS = SHOTS.map((_, index) => SHOTS.slice(0, index).reduce((sum, { seconds }) => sum + seconds, 0));
-const LENGTH = SHOTS.reduce((sum, { seconds }) => sum + seconds, 0);
-/** Shot time is worked out in these steps, so slow motion adds up the same whatever the frame rate. */
-const TICK = 1 / 240;
-
-/** The film's clock: seconds since it started. Before zero everything settles into its first pose. */
-const film = { at: -1 };
-
-/** A shot's own time (slowed by its `rate`) `s` seconds into it. */
-function ownTime({ rate }: Shot, s: number): number {
-  if (!rate || s <= 0) return s;
-  let own = 0;
-  for (let at = 0; at < s; at += TICK) own += rate(at) * Math.min(TICK, s - at);
-  return own;
-}
-
-function Player({ actor, now, pace }: { actor: Actor; now: RefObject<number>; pace: RefObject<number> }) {
-  const character: CharacterDefinition = CHARACTERS[actor.id];
-  const place = useRef<Group>(null);
-  const clip = useRef<CharacterClip>(actor.clip(-1));
-  const [bending, setBending] = useState(false);
-  const [burst, setBurst] = useState(false);
-  useFrame(() => {
-    const t = now.current;
-    clip.current = actor.clip(t);
-    place.current?.position.set(...actor.track(t));
-    if (place.current) place.current.rotation.y = typeof actor.turn === "number" ? actor.turn : actor.turn(t);
-    if (actor.bends && !bending && t > actor.bends.from) setBending(true);
-    if (actor.bends && !burst && t > FIRE_LEAVES) setBurst(true);
-  });
-  return (
+shoot(SHOTS, {
+  scenery: (
     <>
-      <group ref={place}>
-        <CharacterModel url={character.model} height={SIZE} clip={clip} speed={pace}>
-          {(figure) => (
-            <>
-              <Outfit figure={figure} character={character} />
-              <Extras figure={figure} character={character} />
-              {bending && actor.bends && <HandTrails figure={figure} element={actor.bends.element} />}
-            </>
-          )}
-        </CharacterModel>
-      </group>
-      {burst && (
-        <group position={[...actor.track(0)]}>
-          <BendingBurst kind="fire" />
-        </group>
-      )}
-      {actor.dusty && <Dust track={actor.track} now={() => now.current} from={-2} />}
+      <Sky />
+      <Plain />
+      <Motes />
     </>
-  );
-}
-
-function Extras({ figure, character }: { figure: Object3D; character: CharacterDefinition }) {
-  return (
-    <>
-      {character.energyBlades && <EnergyBlades figure={figure} color={character.color} active={ON} />}
-      {character.holdsStaff && <WitchStaff figure={figure} color={character.color} active={ON} />}
-      {character.wand && <FrostWand figure={figure} active={ON} />}
-      {character.bodyEnergy && <BodyEnergy figure={figure} color="#5fd8ff" delaySeconds={0} />}
-      {character.limbLightning && <LimbLightning figure={figure} size={SIZE} color={character.color} active={ON} />}
-    </>
-  );
-}
-
-function Scene({ shot, start }: { shot: Shot; start: number }) {
-  const root = useRef<Group>(null);
-  const now = useRef(-1);
-  const pace = useRef(1);
-  const [landed, setLanded] = useState<number | null>(null);
-  useFrame(() => {
-    const s = film.at - start;
-    now.current = ownTime(shot, s);
-    pace.current = s > 0 ? (shot.rate?.(s) ?? 1) : 1;
-    if (root.current) root.current.visible = s >= 0 && s < shot.seconds;
-    const hit = shot.hits?.findIndex(({ t }) => now.current >= t) ?? -1;
-    if (hit >= 0 && landed !== hit) setLanded(hit);
-  }, -1);
-  return (
-    <group ref={root}>
-      {shot.actors.map((actor) => (
-        <Player key={actor.id} actor={actor} now={now} pace={pace} />
-      ))}
-      {shot.hits?.map(({ at }, index) => (
-        <group key={index} position={[...at]}>
-          <ImpactBurst trigger={landed === index ? index + 1 : null} strength={1.6} />
-        </group>
-      ))}
-    </group>
-  );
-}
-
-const target = new Vector3();
-
-function focusOn(lens: DepthOfFieldEffect | null) {
-  if (lens) lens.target = target;
-}
-
-/** The operator: each shot's move, a hand's tremble, and the focus on whoever it looks at. */
-function Operator({
-  focus,
-  sun,
-}: {
-  focus: RefObject<DepthOfFieldEffect | null>;
-  sun: RefObject<DirectionalLight | null>;
-}) {
-  useFrame(({ camera }) => {
-    const at = Math.max(0, Math.min(film.at, LENGTH - 0.001));
-    const index = STARTS.findLastIndex((start) => start <= at);
-    const shot = SHOTS[index]!;
-    const s = at - STARTS[index]!;
-    const { from, at: look, fov } = shot.camera(ownTime(shot, s), s);
-    const shake = (seed: number) => Math.sin(at * 2.1 + seed) * 0.012 + Math.sin(at * 5.3 + seed * 3) * 0.006;
-    camera.position.set(from[0]! + shake(1), from[1]! + shake(2), from[2]! + shake(4));
-    target.set(look[0]!, look[1]!, look[2]!);
-    camera.lookAt(target);
-    const lens = camera as PerspectiveCamera;
-    lens.fov = fov;
-    lens.updateProjectionMatrix();
-    focusOn(focus.current);
-    if (sun.current) {
-      sun.current.target.position.set(target.x, 0, target.z);
-      sun.current.target.updateMatrixWorld();
-      sun.current.position.set(target.x + SUN[0], SUN[1] + 3, target.z + SUN[2]);
-    }
-  });
-  return null;
-}
-
-function Film() {
-  const focus = useRef<DepthOfFieldEffect | null>(null);
-  const sun = useRef<DirectionalLight>(null);
-  const haze = useMemo(() => new Fog(HAZE, 14, 75), []);
-  return (
-    <Canvas
-      frameloop="never"
-      shadows="percentage"
-      dpr={1}
-      camera={{ fov: 40, near: 0.05, far: 400 }}
-      gl={{ antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: true }}
-      onCreated={({ gl }) => void (gl.localClippingEnabled = true)}
-    >
-      <Ktx2Support />
-      <primitive object={haze} attach="fog" />
-      <hemisphereLight args={["#8fa4d8", "#8a5a38", 1.15]} />
-      <directionalLight
-        ref={sun}
-        intensity={4.6}
-        color="#ffb070"
-        castShadow
-        shadow-mapSize={[4096, 4096]}
-        shadow-bias={-0.0006}
-        shadow-normalBias={0.03}
-        shadow-camera-left={-13}
-        shadow-camera-right={13}
-        shadow-camera-top={13}
-        shadow-camera-bottom={-13}
-        shadow-camera-far={60}
-      />
-      <directionalLight position={[6, 5, 9]} intensity={0.9} color="#a9bfff" />
-      <Suspense fallback={null}>
-        <Sky />
-        <Plain />
-        <Motes />
-        {SHOTS.map((shot, index) => (
-          <Scene key={index} shot={shot} start={STARTS[index]!} />
-        ))}
-        <Ready />
-      </Suspense>
-      <Operator focus={focus} sun={sun} />
-      <EffectComposer multisampling={4}>
-        <DepthOfField ref={focus as never} worldFocusRange={11} bokehScale={2.6} />
-        <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.3} intensity={0.75} radius={0.75} />
-        <Vignette offset={0.28} darkness={0.62} />
-        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-      </EffectComposer>
-    </Canvas>
-  );
-}
-
-const studio = window as unknown as { film: { ready: boolean; length: number; step: (dt: number) => number } };
-let clock = 0;
-studio.film = {
-  ready: false,
-  length: LENGTH,
-  step: (dt) => {
-    clock += dt;
-    film.at += dt;
-    advance(clock);
-    return film.at;
-  },
-};
-
-function Ready() {
-  useEffect(() => void (studio.film.ready = true), []);
-  return null;
-}
-
-createRoot(document.getElementById("r")!).render(<Film />);
+  ),
+  haze: { color: HAZE, near: 14, far: 75 },
+  sun: SUN,
+  sunColor: "#ffb070",
+  sky: "#8fa4d8",
+  ground: "#8a5a38",
+  fill: 0.9,
+});

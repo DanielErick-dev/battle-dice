@@ -111,6 +111,7 @@ def test_the_first_login_makes_the_account_and_the_next_finds_it(api, there) -> 
     assert first | {"id": ""} == {
         "id": "",
         "name": "Ana Clara",
+        "username": None,
         "email": None,
         "is_guest": False,
         "has_organizador": True,

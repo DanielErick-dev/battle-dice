@@ -91,7 +91,7 @@ async def _handle(live: LiveMatch, connection: Connection, text: str) -> None:
         case ReadyMessage():
             live.ready(connection)
         case EmoteMessage():
-            live.emote(connection, message.emote.value)
+            live.emote(connection, message.emote.value, message.player_id)
         case LeaveMessage():
             raise _Hangup
 

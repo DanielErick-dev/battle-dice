@@ -65,6 +65,8 @@ export type Emote = "wave" | "laugh" | "victory" | "defeat" | "kiss" | "refuse" 
 export interface EmoteMessage {
   type: "emote";
   clientId: string;
+  /** Which of this screen's players, when friends share it. */
+  playerId?: PlayerId;
   emote: Emote;
 }
 
@@ -88,6 +90,8 @@ export interface SnapshotWireMessage {
   state: GameState;
   /** null = spectator. */
   localPlayerId: PlayerId | null;
+  /** Every seat this screen plays, when friends share it; its state then shows each of their hands. */
+  localPlayerIds?: PlayerId[];
 }
 
 export interface JoinRefusedMessage {

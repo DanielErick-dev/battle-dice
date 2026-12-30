@@ -14,6 +14,8 @@ export interface Waypoint {
   /** The walk ends there: the run slows to a stop on the way, over this many seconds. */
   arriving: boolean;
   arriveSeconds?: number;
+  /** Dragged there rather than running: the whole tile takes this long. */
+  dragSeconds?: number;
   /** Path direction at `to`. */
   path: Vec3;
   /** A shift on the tile it already stands on (making room), not a step to another tile. */
@@ -100,7 +102,7 @@ export function followTarget(
   position: Vector3,
   target: Vec3,
   path: Vec3,
-  next: Pick<Waypoint, "travel" | "seated" | "arriving" | "arriveSeconds">,
+  next: Pick<Waypoint, "travel" | "seated" | "arriving" | "arriveSeconds" | "dragSeconds">,
   tile?: number,
 ): void {
   const key = target.join(",");
@@ -184,7 +186,9 @@ export function nextSegment(from: Vector3, waypoint: Waypoint | undefined): Segm
       return {
         ...base,
         motion: "run",
-        duration: arriving ? (waypoint.arriveSeconds ?? ARRIVE_SECONDS) : Math.max(distance / RUN_SPEED, 0.01),
+        duration: arriving
+          ? (waypoint.arriveSeconds ?? ARRIVE_SECONDS)
+          : (waypoint.dragSeconds ?? Math.max(distance / RUN_SPEED, 0.01)),
         arriving,
       };
   }

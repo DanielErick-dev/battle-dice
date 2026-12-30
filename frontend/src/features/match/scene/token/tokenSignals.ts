@@ -56,18 +56,21 @@ export function tokenSignals(view: MatchView, player: Player): TokenSignals {
     // The limp read as a stutter (and threw the camera off): they run back normally now.
     limping: false,
     hauled: isHauled(view, id),
+    gulped:
+      view.fx.beast?.act === "attack" &&
+      view.beasts.some((beast) => beast.id === view.fx.beast?.beastId && beast.kind === "frog"),
     hit: hitOf(view, id, own),
   };
 }
 
-/** In the wolf's jaws, on the frog's tongue or at the end of the spider's thread. */
+/** In the wolf's or the frog's jaws, on its tongue or at the end of the spider's thread. */
 function isHauled(view: MatchView, id: string): boolean {
   const { beast } = view.fx;
   if (!beast) return false;
   if (beast.act === "tongue") return beast.playerId === id;
   if (beast.act !== "attack" && beast.act !== "pull" && beast.act !== "arrive") return false;
   const holder = view.beasts.find((candidate) => candidate.id === beast.beastId);
-  if (holder?.kind === "wolf") return beast.act === "attack" && beast.playerId === id;
+  if (holder?.kind === "wolf" || holder?.kind === "frog") return beast.act === "attack" && beast.playerId === id;
   return holder?.kind === "spider" && holder.targets.includes(id) && view.effect?.kind === "beast";
 }
 

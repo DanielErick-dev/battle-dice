@@ -45,6 +45,7 @@ Antes de rolar o dado, em qualquer ordem e quantas vezes as regras deixarem:
 2. **Usar a habilidade**, se estiver carregada. Usar a habilidade não encerra a vez.
 3. **Fundir cartas** (3 cópias iguais viram 1 carta fundida, ver [Fusão](#fusão)). Fundir é grátis e não conta como a carta da vez.
 4. **Sacrificar energia**: pague **5** de energia e compre **1** carta do seu baralho (o descarte é reembaralhado se ele acabar). Pode repetir enquanto tiver energia; não dá com a mão cheia nem sem nenhuma carta no baralho e no descarte.
+5. **Passar uma carta para um colega de time**, só em partidas de time: ver [Times](#times-duplas-e-trios).
 
 Por fim você **rola o dado**: anda, resolve a casa onde parou e a vez passa. **Rolar é o que encerra a vez.** Jogar uma carta ou usar a habilidade nunca encerra.
 
@@ -185,12 +186,13 @@ Os portais saltam de 8 a 20 casas para a frente. Toda casa de destino (de portal
 - **Exceção:** o que um **rival** desvia ou força pode acertar um colega de quem atacou: o Escudo do Amor, a dança da Encantadora e o Espasmo do Escriba.
 - **Segredos são do time:** colegas veem os selos, as armadilhas das sombras, a brisa e os disfarces um do outro. A mão continua só de cada um.
 - **Desistir** só encerra a partida quando não sobra nenhum colega jogando; aí vence o time do rival mais bem colocado.
+- **Passar uma carta:** na sua vez, antes de rolar, pague **1** de energia e entregue **1** carta da sua mão a um colega. É **uma por vez** e não conta como a carta da vez. Não dá se a mão dele estiver cheia (8), nem com um pergaminho do Escriba. Uma carta exclusiva só vai para um colega com o mesmo personagem. Os rivais veem que uma carta passou, mas não qual.
 - A Alquimista não pega cartas do cemitério de um colega, e o Zarek não absorve o feitiço dele.
 - No ranking online, partidas em que as contas estão todas no mesmo time (contra bots) são treino e não contam.
 
 Só em partidas de time, 3 cartas a mais entram no baralho comum: **Empurrão Amigo** (um aliado avança 3 casas e a casa onde ele para tem efeito; vez extra se perde), **Fôlego Compartilhado** (+3 de energia e uma vez perdida de volta para um aliado) e **Grito de Guerra** (+3 na próxima rolagem de todo o time).
 
-> no código: `core/teams.ts`, `cards/allies.ts`; no servidor, `modules/rooms/teams.py`
+> no código: `core/teams.ts`, `cards/allies.ts`, `cards/gift.ts`; no servidor, `modules/rooms/teams.py`
 
 ### Reinos: céu e inferno
 
@@ -534,13 +536,13 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 
 **Lobo**
 1. Sai de um portal 1 casa à frente dela, corre até o **líder** entre os rivais, morde e o arrasta **4** casas para trás.
-2. Fica sentado ao lado da estrada e ataca de novo quando a vez do líder termina, por **4 rodadas** (a chegada é a primeira). A conta é **por líder**: se outro assume a ponta, ele muda de presa e guarda a conta do anterior. Vai embora quando completa 4 com o mesmo.
+2. Fica sentado ao lado da estrada e ataca de novo quando a vez do líder termina, por **3 rodadas** (a chegada é a primeira). A conta é **por líder**: se outro assume a ponta, ele muda de presa e guarda a conta do anterior. Vai embora quando completa 3 com o mesmo.
 3. Na própria vez, o líder pode **alimentar** o lobo com **4 de energia**: nessa rodada ele não ataca (mas a rodada conta).
 4. Quem é caçado não entra no portal do céu nem no do inferno. O atalho comum continua valendo, e o lobo pula junto.
 5. Quem assume a ponta na própria vez só é mordido no fim da vez **seguinte**, para ter chance de alimentar.
 
 **Aranha**
-1. Amarra **2 rivais** que estejam a até **10** casas um do outro, por **4 rodadas**. A distância entre eles nunca passa de **3**: o da frente desce na hora, e depois quem anda puxa o outro. A casa não faz efeito em quem é arrastado.
+1. Amarra **2 rivais** que estejam a até **10** casas um do outro, por **3 rodadas**. A distância entre eles nunca passa de **3**: o da frente desce na hora, e depois quem anda puxa o outro. A casa não faz efeito em quem é arrastado.
 2. Amarrado não entra em **nenhum** portal.
 3. Se passam **2 rodadas sem ninguém andar para trás**, ela puxa os dois **5** casas (uma vez por aranha). Um passo atrás em qualquer momento da jogada, por armadilha ou carta, zera essa conta.
 4. **Um só rival** (no 1 contra 1, sem dois rivais a até 10 casas, ou com um dos dois protegido): ela amarra só ele, sem portais e com cada rolagem **1** casa mais curta. Se ele está protegido, a habilidade se perde.
@@ -550,7 +552,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 1. Uma ativação põe **2 sapos** de boca aberta, em casas fixas que ela escolhe (20, 40, 60…; no Treino, 5, 10 e 15). O máximo no mapa é 2.
 2. Quem passa por ele é **engolido**: some, perde a próxima vez e, na seguinte, é cuspido **10** casas para trás e joga normalmente.
 3. Quem já foi engolido por aquele sapo paga **3 de energia** para passar, ou é engolido de novo.
-4. Depois de **4 rodadas**, a Morwen escolhe qual sapo sai; o outro fica mais 4.
+4. Depois de **3 rodadas**, a Morwen escolhe qual sapo sai; o outro fica mais 3.
 
 **Cartas dela**
 - **Assobio** (1): uma fera dela age fora da hora, sem gastar rodada.
@@ -747,6 +749,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 **Passiva, Sem Rastro**
 - A cada **4** turnos dele, some nas sombras por **2** rodadas (o primeiro turno da partida conta).
 - Invisível: os outros não veem o boneco, a câmera deles não o segue, o que acontece com ele some do registro e da faixa de aviso, e **ninguém consegue mirar nele** (cartas e habilidades).
+- **Mão na sombra:** invisível, ele rouba **2 de energia** de cada rival por quem passar ou parar junto, uma vez por andada. O jogo avisa quem foi roubado, mas não a casa. Protegidos, colegas de time e quem está dentro de um sapo ficam de fora.
 - Efeitos de área (Eclipse, PEM, salto do Leviatã…) ainda o atingem.
 - No modo festa, o celular dele mostra a casa onde ele está.
 

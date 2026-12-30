@@ -165,7 +165,7 @@ export function RealmTrackView({
           {track.realm === "celestial" ? (
             <CelestialWalk positions={positions} />
           ) : (
-            <InfernalLand positions={positions} />
+            <InfernalLand positions={positions} presence={presence} />
           )}
         </group>
       </group>

@@ -3,6 +3,7 @@ import type { CardChoice } from "@/game/domain/cards/choice";
 import { SCROLL_BREAK_ENERGY } from "@/game/domain/characters/scribe/contract";
 import { DICE_SIDES } from "@/game/domain/core/dice";
 import type { CardInstance, Element, Player } from "@/game/domain/types";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { playerColor } from "@/features/characters";
 import { CardView } from "@/features/match/ui/cards/CardView";
@@ -22,6 +23,8 @@ interface PhoneCardSheetProps {
   bets: readonly RouletteBet[];
   onPlay: (choice: CardChoice) => void;
   onBreakScroll: (() => void) | null;
+  /** Ways to hand the card over instead (see GiftButtons). */
+  children?: ReactNode;
   onClose: () => void;
 }
 
@@ -34,6 +37,7 @@ export function PhoneCardSheet({
   bets,
   onPlay,
   onBreakScroll,
+  children,
   onClose,
 }: PhoneCardSheetProps) {
   const { needsValue, targetsOpponent, targetsAlly } = CARD_CATALOG[card.cardId];
@@ -126,6 +130,7 @@ export function PhoneCardSheet({
           </button>
         )}
 
+        {children}
         <button type="button" onClick={onClose} className={PHONE.secondary}>
           Guardar
         </button>

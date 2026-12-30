@@ -96,7 +96,7 @@ export const CARD_TIPS: Readonly<Record<CardId, readonly string[]>> = {
   ashAura: ["Entre no meio do grupo antes de jogar: ela alcança 8 casas."],
   apocalypseFall: ["Jogue quando os rivais estiverem quase vencendo: todos descem de uma vez."],
   whistle: [
-    "O lobo morde de novo sem gastar uma das 4 rodadas dele.",
+    "O lobo morde de novo sem gastar uma das rodadas dele.",
     "O sapo alcança quem ainda não passou: ótimo contra quem parou logo antes dele.",
   ],
   preyScent: ["Jogue contra um líder com pouca energia: o segundo lobo cobra 6 para se acalmar."],

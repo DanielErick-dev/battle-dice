@@ -110,6 +110,7 @@ export const SHOTS: Record<TileEffectKind, Shot> = {
   voidRollTaken: {},
   specterPlanted: {},
   wardenFaded: {},
+  pocketPicked: {},
   wardenRevealed: { closeUp: { distance: 0.7, seconds: 1.2 } },
   cloneRaised: {},
   cloneShattered: { closeUp: { distance: 0.7, seconds: 1.2 }, trauma: 0.3 },

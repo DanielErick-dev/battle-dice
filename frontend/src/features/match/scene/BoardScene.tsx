@@ -15,6 +15,8 @@ import { boardScaleFor, CameraRig, type CameraFraming } from "./camera/CameraRig
 import { cameraSpotlight, fireChase, voidChase } from "./camera/cameraCues";
 import { diceLanding, dieRoll, focusFigureId, focusPoint, focusTile, realmAt } from "./camera/cameraFocus";
 import { DiceThrow } from "./board/DiceThrow";
+import { islandFooting, islandShape } from "./environment/island/terrain";
+import { DRY } from "./environment/shared/footing";
 import { BOARD_EFFECTS, OVERLAY_EFFECTS, type BoardFx } from "./effects";
 import { ArenaEnvironment, HORIZON_COLOR } from "./environment/ArenaEnvironment";
 import type { MapId } from "@/features/shared/presets/maps";
@@ -22,7 +24,7 @@ import type { BoardPicking } from "./board/pickCursor";
 import { PerfMeter } from "./PerfMeter";
 import { PostEffects } from "./PostEffects";
 import { Footprints } from "./token/Footprints";
-import { firstStep, QUALITY_STEPS, stepQuality } from "./quality";
+import { firstStep, judgeQuality, QUALITY_STEPS, type QualityState } from "./quality";
 import { RealmAtmosphere } from "./realm/RealmAtmosphere";
 import { SceneWarmup } from "./SceneWarmup";
 import { openTrackPortals, reachableTiles } from "./board/boardState";
@@ -108,6 +110,10 @@ export default function BoardScene({
   // The path as it stands, with the rifts Zarek's Void opened linked in beside the road.
   const board = useMemo(() => withRifts(plainBoard, view.rifts), [plainBoard, view.rifts]);
   const layout = useMemo(() => withRiftPositions(roadLayout, board), [roadLayout, board]);
+  const footing = useMemo(
+    () => (mapId === "island" ? islandFooting(islandShape(roadLayout.trail)) : DRY),
+    [mapId, roadLayout],
+  );
   const playerIds = view.players.map((player) => player.id).join(",");
   // Who plays, as a stable list: the island's landmarks follow it.
   const characters = useMemo(
@@ -134,6 +140,7 @@ export default function BoardScene({
     view,
     board,
     layout,
+    footing,
     viewerId,
     wandTips,
     // Spells on a realm's tiles go with its track: gone while it's sunk away.
@@ -145,7 +152,7 @@ export default function BoardScene({
   const focusRealm = realmAt(board, focusTile(view));
 
   // Slow frames (a hot laptop GPU, a weak phone) step the rendering down a rung at a time; room to spare steps it back.
-  const [step, setStep] = useState(() => firstStep(quality));
+  const [{ step }, setLadder] = useState<QualityState>(() => ({ step: firstStep(quality), failures: [] }));
   // Loading, warmup and the first frames after it crawl by nature: judged then, the match starts on the cheapest rung.
   const [warmed, setWarmed] = useState(false);
   const [judging, setJudging] = useState(false);
@@ -269,10 +276,8 @@ export default function BoardScene({
       </Suspense>
       {judging && !covered && (
         <PerformanceMonitor
-          onDecline={() => setStep((current) => stepQuality(current, 1, quality))}
-          onIncline={() => setStep((current) => stepQuality(current, -1, quality))}
-          // Past this many changes back and forth it settles where it is, so the look doesn't keep shifting.
-          flipflops={6}
+          onDecline={() => setLadder((current) => judgeQuality(current, "slow", quality))}
+          onIncline={() => setLadder((current) => judgeQuality(current, "fast", quality))}
         />
       )}
       <PostEffects step={rung} scale={scale} />

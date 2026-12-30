@@ -1,5 +1,6 @@
 /** Where figures stand on the board and which way they face. */
 import { getTile } from "@/game/domain/board/board";
+import { isRival } from "@/game/domain/core/teams";
 import type { Board, Player } from "@/game/domain/types";
 import type { MatchView } from "../../model/matchView";
 import { tileOffsetFor, TILE_SIZE, type BoardLayout, type Vec3 } from "@/features/shared/board/boardLayout";
@@ -8,6 +9,9 @@ import { headingOf } from "./motion";
 
 /** How far ahead of the one he trampled Bjorn stands to shove them, face to face. */
 const SHOVE_GAP = TILE_SIZE * 0.45;
+
+/** Before a rival frog's open mouth, instead of inside its body in the middle of the tile. */
+const BEFORE_FROG = TILE_SIZE * 0.8;
 
 /** Which way the path runs at a tile (towards the next one; into the finish on the last). */
 export function pathDirection(board: Board, layout: BoardLayout, tile: number): Vec3 {
@@ -59,7 +63,19 @@ export function tokenTarget(player: Player, view: MatchView, board: Board, layou
   const [x, y, z] = layout.position(player.position);
   const [ax, , az] = pathDirection(board, layout, player.position);
   const [dx, , dz] = tileOffsetFor(player, view.players, [ax, az], player.position === board.startTile);
+  if (facesFrog(player, view)) {
+    const length = Math.hypot(ax, az) || 1;
+    return [x + dx - (ax / length) * BEFORE_FROG, y, z + dz - (az / length) * BEFORE_FROG];
+  }
   return [x + dx, y, z + dz];
+}
+
+/** Stopped on a rival frog's tile; whoever only walks past it doesn't break their stride. */
+function facesFrog(player: Player, view: MatchView): boolean {
+  if (view.walkEnd?.playerId === player.id && view.walkEnd.tile !== player.position) return false;
+  return view.beasts.some(
+    (beast) => beast.kind === "frog" && beast.tile === player.position && isRival(view.players, player.id, beast.owner),
+  );
 }
 
 /**

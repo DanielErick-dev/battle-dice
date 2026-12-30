@@ -10,6 +10,8 @@ export interface Snapshot {
   state: GameState;
   /** The seat this screen plays; null = hot-seat, whoever must act plays here. */
   localPlayerId: PlayerId | null;
+  /** Every seat this screen plays, when it has more than that one. */
+  localPlayerIds?: readonly PlayerId[];
 }
 
 /** One accepted command; `seq` grows by one each time, so a late or repeated update can be spotted. */

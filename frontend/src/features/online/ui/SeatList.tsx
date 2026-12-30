@@ -18,7 +18,7 @@ interface SeatListProps {
   onAddBot: () => void;
 }
 
-/** Who is in the room, team by team in a team match. The host also moves bots and takes people out. */
+/** Who is in the room, team by team in a team match. The host also moves bots and takes people out; anyone does it for a friend on their screen. */
 export function SeatList(props: SeatListProps) {
   const { room, busy, onMove, onAddBot } = props;
   const { seats, team_size: teamSize, is_host: isHost } = room;
@@ -75,8 +75,9 @@ function SeatRow({ seat, room, busy, picking, onOpen, onMove, onRemove }: SeatLi
   const [id] = parseCharacterList(seat.character);
   const { name, color } = CHARACTERS[id];
   const { is_host: isHost, seats, team_size: teamSize } = room;
-  const canPick = seat.is_me || (isHost && seat.is_bot);
-  const otherTeam = isHost && seat.is_bot ? nextTeam(seats, seat, teamSize) : null;
+  const companion = seat.is_mine && !seat.is_me;
+  const canPick = seat.is_mine || (isHost && seat.is_bot);
+  const otherTeam = companion || (isHost && seat.is_bot) ? nextTeam(seats, seat, teamSize) : null;
   const text = (
     <>
       <span className="flex items-center gap-1.5 truncate text-base font-bold">
@@ -84,6 +85,11 @@ function SeatRow({ seat, room, busy, picking, onOpen, onMove, onRemove }: SeatLi
         {seat.name ?? "Computador"}
         {seat.is_host && <Crown aria-label="Anfitrião" className="size-4 text-amber-300" />}
         {seat.is_me && <span className="text-xs font-semibold text-zinc-400">(você)</span>}
+        {seat.companion_of !== null && (
+          <span className="truncate text-xs font-semibold text-zinc-400">
+            ({companion ? "nesta tela" : `na tela de ${seat.companion_of}`})
+          </span>
+        )}
       </span>
       <span className="block truncate text-xs tracking-wide text-zinc-300 uppercase">{name}</span>
     </>
@@ -117,14 +123,14 @@ function SeatRow({ seat, room, busy, picking, onOpen, onMove, onRemove }: SeatLi
           type="button"
           disabled={busy}
           onClick={() => onMove(seat, otherTeam)}
-          aria-label="Passar o bot para outro time"
+          aria-label={`Passar ${seat.name ?? "o bot"} para outro time`}
           title="Passar para outro time"
           className="grid size-8 place-items-center rounded-lg text-zinc-300 hover:bg-white/10 hover:text-white"
         >
           <ArrowLeftRight className="size-4" />
         </button>
       )}
-      {isHost && !seat.is_me && (
+      {(isHost || companion) && !seat.is_me && (
         <button
           type="button"
           onClick={() => onRemove(seat)}

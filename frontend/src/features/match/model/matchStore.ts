@@ -56,6 +56,8 @@ export const ERROR_MESSAGES: Record<GameErrorCode, string> = {
   VOID_EMPTY: "O Vazio está vazio.",
   NO_HARM_AHEAD: "Nenhuma armadilha à vista à frente.",
   NOT_YOUR_CARD: "Essa carta é de outro personagem.",
+  CARD_ALREADY_GIVEN: "Você já passou uma carta nesta vez.",
+  ALLY_HAND_FULL: "A mão do seu aliado está cheia.",
   NO_SACRIFICE: "Faltam cartas na mão para jogar esta.",
   INVALID_SACRIFICE: "Escolha a carta que vai ser queimada.",
   NO_INNER_FLAME: "Você não tem nenhuma Chama Interna para liberar.",
@@ -164,7 +166,7 @@ export class MatchStore {
   /** Seats the computer plays (see model/bots.ts): the screen never speaks for them. */
   computerSeats: readonly PlayerId[] = [];
   private view: MatchView | null = null;
-  private seat: PlayerId | null = null;
+  private seats: readonly PlayerId[] = [];
   private seq = -1;
   /** Bumped on close, so a connect that resolves after it is dropped (React StrictMode mounts twice). */
   private session = 0;
@@ -236,7 +238,8 @@ export class MatchStore {
     if (session !== this.session) return;
     this.stopPlayback();
     this.board = snapshot.state.board;
-    this.seat = snapshot.localPlayerId;
+    const { localPlayerId, localPlayerIds } = snapshot;
+    this.seats = localPlayerIds ?? (localPlayerId === null ? [] : [localPlayerId]);
     this.seq = snapshot.seq;
     joined = true;
     this.setView(createInitialView(snapshot.state));
@@ -265,15 +268,22 @@ export class MatchStore {
   /** Null while connecting. */
   getSnapshot = (): MatchView | null => this.view;
 
-  /** The seat the snapshot pinned this screen to; null in hot-seat (feed it to viewerControls). */
-  get pinnedSeat(): PlayerId | null {
-    return this.seat;
+  /** The seats the snapshot pinned this screen to; none in hot-seat (feed them to viewerControls). */
+  get pinnedSeats(): readonly PlayerId[] {
+    return this.seats;
   }
 
-  /** Who this screen plays as now: the pinned seat online, whoever's turn it is in hot-seat, no one for a spectator. */
+  /** The first of them: the one that belongs to this screen's account. */
+  get pinnedSeat(): PlayerId | null {
+    return this.seats[0] ?? null;
+  }
+
+  /** Who this screen plays as now: its seat online (whichever is up, when friends share it), whoever's turn it is in hot-seat, no one for a spectator. */
   get localPlayerId(): PlayerId | null {
     if (this.spectator) return null;
-    return this.seat ?? this.view?.activePlayerId ?? null;
+    const active = this.view?.activePlayerId ?? null;
+    if (active !== null && this.seats.includes(active)) return active;
+    return this.pinnedSeat ?? active;
   }
 
   rollDice = (): void => {
@@ -315,6 +325,11 @@ export class MatchStore {
   sacrificeEnergy = (): void => {
     if (!this.view || !canRoll(this.view)) return;
     this.dispatch({ type: "sacrificeEnergy", playerId: this.view.activePlayerId });
+  };
+
+  giveCard = (cardUid: string, targetId: PlayerId): void => {
+    if (!this.view || !canRoll(this.view)) return;
+    this.dispatch({ type: "giveCard", playerId: this.view.activePlayerId, targetId, cardUid });
   };
 
   purgeCorrupted = (cardUid: string): void => {
@@ -419,11 +434,11 @@ export class MatchStore {
     this.dispatch({ type: "restart" });
   };
 
-  /** The one exit for commands: a pinned seat only ever speaks for itself. */
+  /** The one exit for commands: a pinned screen only ever speaks for its own seats. */
   private dispatch(command: GameCommand): void {
     const view = this.view;
     if (!view || this.spectator) return;
-    if ("playerId" in command && this.seat !== null && command.playerId !== this.seat) return;
+    if ("playerId" in command && this.seats.length > 0 && !this.seats.includes(command.playerId)) return;
     this.setView({ ...view, isAnimating: true, error: null });
     this.client.send(command).then(
       (result) => {

@@ -16,9 +16,11 @@ import {
   withPlayer,
   withPlayers,
 } from "../../testing";
+import { projectEvents } from "../../core/projection";
 import type { GameState } from "../../core/state";
 import { ECLIPSE_CARDS, ECLIPSE_ENERGY, ECLIPSE_ROUNDS, SILENT_STEP_CHARGE, SILENT_STEP_WALK } from "./cards";
 import { STOLEN_SLOTS } from "./faceTheft";
+import { PICKPOCKET_ENERGY } from "./pickpocket";
 import { FADE_EVERY, FADE_ROUNDS, isUnseen } from "./shadow";
 import { GHOST_ENERGY, GHOST_RANGE, GHOST_TRAPS } from "./specters";
 import { NO_WARDEN, type WardenState } from "./types";
@@ -52,6 +54,38 @@ describe("No Trace (passive)", () => {
       energy: 10,
     });
     expectRuleError(() => play(start, "rival", "test:arcaneBlast", { targetId: "warden" }), "INVALID_TARGET");
+  });
+});
+
+describe("Hand in the shadow (passive)", () => {
+  const past = (patch: Partial<WardenState>, rival: Parameters<typeof withPlayer>[2] = {}) =>
+    withPlayer(withPlayer(warden(duel(), patch), "warden", { position: 10, energy: 1 }), "rival", {
+      position: 12,
+      energy: 5,
+      ...rival,
+    });
+
+  it(`robs ${PICKPOCKET_ENERGY} from a rival he walks past unseen, telling nobody where`, () => {
+    const { state, events } = roll(past({ shadow: 2 }), "warden", 4);
+    const picked = eventsOfType(events, "pocketPicked");
+    expect(picked).toEqual([{ type: "pocketPicked", playerId: "rival", by: "warden", energy: PICKPOCKET_ENERGY }]);
+    expect(playerOf(state, "rival").energy).toBe(5 - PICKPOCKET_ENERGY);
+    expect(projectEvents(events, "rival", state).map(({ type }) => type)).toContain("pocketPicked");
+    expect(projectEvents(events, "rival", state).map(({ type }) => type)).not.toContain("playerMoved");
+  });
+
+  it("takes only what the rival has, and says nothing of an empty pocket", () => {
+    const poor = roll(past({ shadow: 2 }, { energy: 1 }), "warden", 2);
+    expect(eventsOfType(poor.events, "pocketPicked")).toMatchObject([{ energy: 1 }]);
+    const broke = roll(past({ shadow: 2 }, { energy: 0 }), "warden", 2);
+    expect(eventsOfType(broke.events, "pocketPicked")).toEqual([]);
+  });
+
+  it("needs him unseen and reaching the rival, and armour keeps him off", () => {
+    expect(eventsOfType(roll(past({}), "warden", 4).events, "pocketPicked")).toEqual([]);
+    expect(eventsOfType(roll(past({ shadow: 2 }), "warden", 1).events, "pocketPicked")).toEqual([]);
+    const armoured = past({ shadow: 2 }, { spectralArmour: 2 });
+    expect(eventsOfType(roll(armoured, "warden", 4).events, "pocketPicked")).toEqual([]);
   });
 });
 

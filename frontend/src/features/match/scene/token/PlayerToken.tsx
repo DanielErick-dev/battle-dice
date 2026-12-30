@@ -10,14 +10,25 @@ import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { CharacterModel } from "@/features/characters/core/CharacterModel";
 import { EFFECT_SCALE, FIGURE_HEIGHT, LEVITATE_HEIGHT } from "@/features/characters/core/figure";
 import { levitationLift, stepLevitation } from "@/features/characters/witch/levitation";
+import { BEAST_MS } from "@/features/characters/morwen/beastTiming";
 import { NameTag } from "@/features/characters/shared/NameTag";
 import { RestChair } from "@/features/characters/accessories/RestChair";
 import { TOKEN_EFFECTS } from "../effects";
 import type { TokenFx, TokenSignals } from "../effects/types";
 import { createHitTracker, flinchFor } from "./impact";
 import { FOOTFALL_SECONDS, stepFootfall } from "./footfall";
-import { advanceMotion, createTokenMotion, followTarget, runPace, smoothFollow, turnTowards } from "./motion";
+import {
+  advanceMotion,
+  createTokenMotion,
+  followTarget,
+  headingOf,
+  runPace,
+  smoothFollow,
+  turnTowards,
+} from "./motion";
 import { stepPose } from "./pose";
+import { stepGulp, type Gulp, type GulpSignal } from "./gulp";
+import { isDown, stepMaul, type Maul, type MaulSignal } from "./maul";
 import { bodyPose, idleSeed } from "./bodyPose";
 import { Placeholder, TokenEffects } from "./TokenParts";
 import { figureFooting, figurePositions } from "./figureTrack";
@@ -47,6 +58,10 @@ interface PlayerTokenProps {
   nameTag?: { text: string; seat: number; group?: string };
   /** Where the one their reaction answers stands (Themis points at whoever her verdict judges). */
   faceToward?: Vec3 | null;
+  /** Going into a frog's mouth, or held inside it. */
+  gulp?: GulpSignal | null;
+  /** In the wolf's jaws. */
+  maul?: MaulSignal | null;
   /** A foot landing as it runs (for the footstep sound); left out where the figure is unseen. */
   onFootfall?: () => void;
 }
@@ -73,6 +88,8 @@ export function PlayerToken({
   wandTip,
   nameTag,
   faceToward = null,
+  gulp = null,
+  maul = null,
   onFootfall,
 }: PlayerTokenProps) {
   const { isTeleporting, isArriving, isDashing, isFuryAwake, isActive } = signals;
@@ -88,6 +105,8 @@ export function PlayerToken({
   // Its exact place along the path; the group is drawn easing after it.
   const exact = useRef(new Vector3());
   const acts = useRef(createTokenActs());
+  const gulped = useRef<Gulp | null>(null);
+  const mauled = useRef<Maul | null>(null);
   const clip = useRef<CharacterClip>("idle");
   const hits = useRef(createHitTracker());
   // Read by the model each frame: a hit's freeze and the run slowing into a stop; the hit's white flash.
@@ -159,6 +178,7 @@ export function PlayerToken({
         // Not Bjorn's step up to the one he shoves: that must land on the playback's beat, not brake.
         arriving: isArriving && signals.shove === null,
         arriveSeconds: signals.arriveSeconds,
+        dragSeconds: maul ? BEAST_MS.haulStep / 1000 : undefined,
       },
       player.position,
     );
@@ -184,16 +204,26 @@ export function PlayerToken({
       position: [node.position.x, node.position.y, node.position.z],
       faceToward,
     });
-    way.heading = pose.heading;
+    const gulping = stepGulp(gulped.current, gulp, [node.position.x, node.position.y, node.position.z], now);
+    gulped.current = gulping.gulp;
+    way.heading = gulp ? (headingOf(gulping.gulp?.way ?? pathDirection) ?? pose.heading) : pose.heading;
+    // The drag's direction turns with the road, so the live one is used while they are in its jaws.
+    const mauling = stepMaul(mauled.current, maul, travelled.travelling, now);
+    mauled.current = mauling.maul && maul ? { ...mauling.maul, way: maul.way } : mauling.maul;
+    const down = isDown(mauled.current);
+    const inJaws = down || mauled.current?.stage === "caught";
+    if (inJaws && mauled.current) way.heading = headingOf(mauled.current.way) ?? pose.heading;
     if (pose.landingAt !== null) setLanding(pose.landingAt);
     if (pose.shoveAt !== null) setShoveAt(pose.shoveAt);
     if (pose.hopBurst !== null) setHopBurst(pose.hopBurst);
-    clip.current = pose.clip;
+    clip.current = down ? (clipLengths.current.help === undefined ? "idle" : "help") : pose.clip;
     animationSpeed.current = flinch.timeScale * (pose.clip === "run" ? pace.current : 1);
     stride.current = pose.clip === "run" && !pose.hidden ? pace.current * flinch.timeScale : 0;
     const footfall = stepFootfall(untilFootfall.current, delta, stride.current);
     untilFootfall.current = footfall.left;
     if (footfall.fell) onFootfall?.();
+    // Dragged along the ground they raise as much dust as at a run.
+    if (mauled.current?.stage === "down") stride.current = 1;
     flash.current = flinch.flash < 0.01 ? 0 : flinch.flash;
     seated.current = pose.seated;
     seatTile.current = pose.seated ? (seatTile.current ?? player.position) : null;
@@ -202,8 +232,8 @@ export function PlayerToken({
     bladesOut.current = pose.bladesOut;
     propHeld.current = pose.propHeld;
     wandOut.current = pose.wandOut;
-    if (body.current) body.current.visible = !pose.hidden && !pose.gone;
-    shown.current = pose.hidden || pose.gone || isDashing ? 0 : Math.min(1 - pose.sunk, pose.through);
+    if (body.current) body.current.visible = !pose.hidden && !pose.gone && gulping.through > 0;
+    shown.current = pose.hidden || pose.gone || isDashing ? 0 : Math.min(1 - pose.sunk, pose.through, gulping.through);
     if (ring.current) ring.current.visible = !pose.hidden;
     if (effects.current) effects.current.visible = !pose.hidden;
 
@@ -235,15 +265,20 @@ export function PlayerToken({
         spin: pose.spin,
         sunk: pose.sunk,
         lunge: pose.lunge,
-        reel: pose.reel,
+        reel: inJaws ? 0 : pose.reel,
         flinch,
         inertia: inertia.current,
         stillness: stillness.current,
       });
-      body.current.position.set(...shape.position);
+      const [x, y, z] = down ? mauling.offset : gulping.offset;
+      body.current.position.set(shape.position[0] + x, shape.position[1] + y, shape.position[2] + z);
       body.current.rotation.order = "YXZ";
-      body.current.rotation.set(...shape.rotation);
-      body.current.scale.set(...shape.scale);
+      body.current.rotation.set(
+        shape.rotation[0] + gulping.pitch + mauling.pitch,
+        shape.rotation[1],
+        shape.rotation[2] + mauling.roll,
+      );
+      body.current.scale.set(...shape.scale).multiplyScalar(Math.max(1e-3, gulping.through));
     }
     if (effects.current) effects.current.position.y = hover;
 

@@ -6,7 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { AdditiveBlending, CanvasTexture, DoubleSide, SRGBColorSpace, type Group } from "three";
 import { CARD_CATALOG, type CardId } from "@/game/domain/cards/catalog";
-import { CARD_PALETTE } from "@/features/match/ui/cards/CardArt";
+import { CARD_PALETTE, cardImage } from "@/features/match/ui/cards/CardArt";
 import { CARD_TEXT } from "@/features/match/ui/cards/cardText";
 import { TILE_HEIGHT } from "@/features/shared/board/boardLayout";
 import { context2d } from "@/features/shared/three/canvasTexture";
@@ -14,8 +14,11 @@ import { context2d } from "@/features/shared/three/canvasTexture";
 const CARD_WIDTH = 0.78;
 const CARD_DEPTH = 1.08;
 
-/** The shaft of light over hell's one good card: seen from the far end of the track. */
-const DEBT_BEAM = { height: 5.5, top: 0.28, bottom: 0.72 };
+/** The shaft of light over a relic: seen from the far end of the track. */
+const BEAM = { height: 5.5, top: 0.28, bottom: 0.72 };
+/** Heaven's cards hover upright; hell's lies on the stone. */
+const HOVER = { height: 1.05, tilt: -0.22, sway: 0.4 };
+const BEAM_COLORS = { heaven: [1, 0.86, 0.58], hell: [1, 0.78, 0.45] } as const;
 
 /** A realm's own card on its tile, face up: whoever stops here takes that very card. */
 export function RelicCard({ cardId }: { cardId: CardId }) {
@@ -25,7 +28,12 @@ export function RelicCard({ cardId }: { cardId: CardId }) {
 
   useFrame(({ clock }) => {
     if (!card.current) return;
-    card.current.position.y = TILE_HEIGHT / 2 + 0.1 + Math.sin(clock.elapsedTime * 1.8) * 0.03;
+    const time = clock.elapsedTime;
+    if (infernal) card.current.position.y = TILE_HEIGHT / 2 + 0.1 + Math.sin(time * 1.8) * 0.03;
+    else {
+      card.current.position.y = TILE_HEIGHT / 2 + HOVER.height + Math.sin(time * 1.3) * 0.07;
+      card.current.rotation.set(Math.PI / 2 + HOVER.tilt, 0, Math.sin(time * 0.6) * HOVER.sway);
+    }
   });
 
   return (
@@ -45,7 +53,7 @@ export function RelicCard({ cardId }: { cardId: CardId }) {
           <meshBasicMaterial map={face} toneMapped={false} />
         </mesh>
       </group>
-      {infernal && <DebtBeam />}
+      <RelicBeam color={infernal ? BEAM_COLORS.hell : BEAM_COLORS.heaven} />
       <Sparkles count={14} scale={[1.2, 0.8, 1.2]} position-y={0.5} size={2.5} speed={0.4} color="#fef9c3" />
     </group>
   );
@@ -67,21 +75,24 @@ const BEAM_FRAGMENT = /* glsl */ `
   varying vec3 vNormalView;
   varying vec3 vToEye;
   varying float vUp;
+  uniform vec3 uColor;
   void main() {
     float core = pow(abs(dot(normalize(vNormalView), normalize(vToEye))), 2.2);
     // Smoothed edges read vUp past 1: a negative base gives NaN, which bloom spreads until the whole screen is black.
     float fade = pow(max(1.0 - vUp, 0.0), 1.6) * smoothstep(0.0, 0.14, vUp);
-    gl_FragColor = vec4(vec3(1.0, 0.78, 0.45) * core * fade * 0.6, 1.0);
+    gl_FragColor = vec4(uColor * core * fade * 0.6, 1.0);
   }`;
 
-/** Light let down through hell's ceiling, fading as it climbs and towards its edges. */
-function DebtBeam() {
+/** Light let down onto the card, fading as it climbs and towards its edges. */
+function RelicBeam({ color }: { color: readonly [number, number, number] }) {
+  const uniforms = useMemo(() => ({ uColor: { value: [...color] } }), [color]);
   return (
-    <mesh position-y={TILE_HEIGHT / 2 + DEBT_BEAM.height / 2} renderOrder={2}>
-      <cylinderGeometry args={[DEBT_BEAM.top, DEBT_BEAM.bottom, DEBT_BEAM.height, 32, 1, true]} />
+    <mesh position-y={TILE_HEIGHT / 2 + BEAM.height / 2} renderOrder={2}>
+      <cylinderGeometry args={[BEAM.top, BEAM.bottom, BEAM.height, 32, 1, true]} />
       <shaderMaterial
         vertexShader={BEAM_VERTEX}
         fragmentShader={BEAM_FRAGMENT}
+        uniforms={uniforms}
         transparent
         blending={AdditiveBlending}
         depthWrite={false}
@@ -91,7 +102,7 @@ function DebtBeam() {
   );
 }
 
-/** The relic's face: its art colours, a radiant star and its name across the bottom. */
+/** The relic's face: its painted art over its name; a radiant star until the art has loaded. */
 function useRelicFace(cardId: CardId): CanvasTexture {
   const texture = useMemo(() => {
     const [width, height] = [256, 352];
@@ -148,6 +159,24 @@ function useRelicFace(cardId: CardId): CanvasTexture {
 
     const result = new CanvasTexture(canvas);
     result.colorSpace = SRGBColorSpace;
+    result.anisotropy = 4;
+    const src = cardImage(cardId, null);
+    if (src) {
+      const art = new Image();
+      art.onload = () => {
+        // The painting is wider than the card: its middle, full height above the name.
+        const room = height - 92;
+        const cut = (art.height * width) / room;
+        context.drawImage(art, (art.width - cut) / 2, 0, cut, art.height, 0, 0, width, room);
+        context.strokeStyle = "#f5d27a";
+        context.lineWidth = 6;
+        context.strokeRect(3, 3, width - 6, height - 6);
+        context.lineWidth = 2;
+        context.strokeRect(11, 11, width - 22, room - 16);
+        result.needsUpdate = true;
+      };
+      art.src = src;
+    }
     return result;
   }, [cardId]);
   useEffect(() => () => texture.dispose(), [texture]);

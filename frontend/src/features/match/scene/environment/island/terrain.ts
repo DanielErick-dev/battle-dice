@@ -1,5 +1,6 @@
 import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { TRAIL_GROUND } from "../shared/trailPlan";
+import type { Footing } from "../shared/footing";
 import { fbm, noise } from "./terrainNoise";
 import { itemAt } from "@/features/shared/collections/items";
 import { smoothstepBetween } from "@/features/characters/shared/easing";
@@ -55,6 +56,11 @@ export function islandShape(trail: readonly Vec3[]): IslandShape {
     river: { x: (maxX - minX) * 0.2, bend: Math.min(3, (maxX - minX) * 0.08) },
   };
 }
+
+/** Lower than this a bank is already sliding into the water. */
+const LOWEST_FOOTING = -0.25;
+/** Onto the bridge this far before the water's edge. */
+const BRIDGE_APPROACH = 1.1;
 
 /** Distance from the trail's centre line. */
 export function trailDistance(shape: IslandShape, x: number, z: number): number {
@@ -133,6 +139,28 @@ export function groundAt(shape: IslandShape, x: number, z: number): { height: nu
                   ? "meadow"
                   : "grass";
   return { height, cover };
+}
+
+/** Where something walking by itself can stand on the island, and how it gets over the stream. */
+export function islandFooting(shape: IslandShape): Footing {
+  return {
+    height: (x, z) => {
+      const { height } = groundAt(shape, x, z);
+      return height > LOWEST_FOOTING ? height : null;
+    },
+    crossing: (x, z) => {
+      if (riverDistance(shape, x, z) > RIVER_HALF_WIDTH + BRIDGE_APPROACH) return null;
+      let nearest: { at: readonly [number, number]; distance: number } | null = null;
+      for (const [ax, az, bx, bz] of shape.segments) {
+        const [dx, dz] = [bx - ax, bz - az];
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        const at = [ax + dx * t, az + dz * t] as const;
+        const distance = Math.hypot(x - at[0], z - at[1]);
+        if (distance < (nearest?.distance ?? Infinity)) nearest = { at, distance };
+      }
+      return nearest && nearest.at;
+    },
+  };
 }
 
 export type Cover = "earth" | "grass" | "meadow" | "paving" | "sand" | "bank" | "rock" | "snow";

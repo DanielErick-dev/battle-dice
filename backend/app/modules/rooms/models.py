@@ -46,7 +46,7 @@ class Room(WithId, Base):
 
 
 class RoomSeat(WithId, Base):
-    """A place in an online room's lobby; a null user is a bot."""
+    """A place in an online room's lobby: an account, a friend on that account's screen, or a bot."""
 
     __tablename__ = "room_seats"
 
@@ -54,6 +54,9 @@ class RoomSeat(WithId, Base):
     # Only orders the table; leaving makes gaps.
     position: Mapped[int]
     user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    # The account whose screen a friend plays on, and the name that friend goes by.
+    companion_of: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    companion_name: Mapped[str | None] = mapped_column(String(40))
     character: Mapped[str] = mapped_column(String(40))
     ready: Mapped[bool] = mapped_column(default=False)
     team: Mapped[int | None]
@@ -61,3 +64,7 @@ class RoomSeat(WithId, Base):
     emote: Mapped[str | None] = mapped_column(String(20))
     emote_at: Mapped[datetime | None]
     last_seen_at: Mapped[datetime] = mapped_column(default=now)
+
+    @property
+    def is_bot(self) -> bool:
+        return self.user_id is None and self.companion_of is None

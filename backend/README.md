@@ -16,6 +16,7 @@ navegador ──HTTP──► FastAPI ──SQL──► Postgres
 | `app/db/` | Conexão e a base das tabelas |
 | `app/modules/auth/` | Conta, convidado, login (também pelo Organizador), sessão |
 | `app/modules/rooms/` | Salas: lobby online e a mesa do modo festa |
+| `app/modules/friends/` | O @ de cada conta, amizades, quem está online e convites para a sala |
 | `app/modules/matches/` | A partida ao vivo, histórico, replay, estatísticas e ranking |
 | `app/modules/progress/` | A conversa com o Organizador: quem entrou e o nível, que abre os personagens bloqueados |
 | `app/contracts/game.py` | **Gerado** do contrato (`./generate-contracts.sh`); não edite |
@@ -78,6 +79,8 @@ O segredo tem 32 caracteres ou mais (`openssl rand -hex 32`) e é o mesmo dos do
 
 - Senha com argon2. Login em dois pedaços: um token de acesso de 15 min (na memória da página) e um cookie `httpOnly` de 30 dias que o renova e pode ser revogado.
 - Cada tela só recebe o que o seu assento pode ver. A semente do dado nunca sai do servidor.
+- **Amigos na mesma tela:** um assento sem conta pode ser o companheiro de alguém (`companion_of`). A tela dessa conta joga por todos eles e recebe a mão de cada um. Ficam prontos, caem e desistem junto com ela, e não entram no histórico nem no ranking.
+- **Amigos:** só contas (convidado não). Achar alguém é pelo @ exato, com limite de 20 tentativas a cada 5 min; o e-mail nunca aparece para os outros. O convite some em 10 min ou quando a partida começa.
 - No online o assento é da **conta**; no modo festa é de quem toca primeiro, como numa mesa.
 - Em produção (`BATTLE_DICE_ENVIRONMENT=production`) ele não liga sem um `BATTLE_DICE_JWT_SECRET` próprio, e o cookie exige HTTPS.
 

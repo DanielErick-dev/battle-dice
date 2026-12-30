@@ -410,3 +410,13 @@ it("tells no rival how close an ability is, whoever holds it", () => {
   expect(charges("bjorn")).toEqual([0, 1]);
   expect(charges(null)).toEqual([0, 0]);
 });
+
+it("a screen shared by several seats sees each one's hand, and nobody else's", () => {
+  const state = newGame(HARM_AHEAD_BOARD, { ana: null, bia: null, caio: null });
+  const [ana, bia, caio] = projectState(state, ["ana", "bia"]).players.map(({ hand }) => hand);
+  const real = state.players.map(({ hand }) => hand);
+  expect([ana, bia]).toEqual(real.slice(0, 2));
+  expect(caio).not.toEqual(real[2]);
+  expect(projectState(state, [])).toEqual(projectState(state, null));
+  expect(projectState(state, ["ana"])).toEqual(projectState(state, "ana"));
+});

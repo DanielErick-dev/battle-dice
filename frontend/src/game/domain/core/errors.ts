@@ -38,6 +38,8 @@ export type GameErrorCode =
   | "VOID_EMPTY"
   | "NO_HARM_AHEAD"
   | "NOT_YOUR_CARD"
+  | "CARD_ALREADY_GIVEN"
+  | "ALLY_HAND_FULL"
   | "NO_SACRIFICE"
   | "INVALID_SACRIFICE"
   | "NO_INNER_FLAME"

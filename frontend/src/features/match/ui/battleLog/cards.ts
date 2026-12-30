@@ -11,6 +11,7 @@ export const cardsLines: LogLines<
   | "cardsFused"
   | "cardsResurrected"
   | "energySacrificed"
+  | "cardGiven"
 > = {
   cardPlayed: (event, { who, line }) =>
     line(
@@ -30,6 +31,8 @@ export const cardsLines: LogLines<
     line(event.playerId, `${who(event.playerId)} fundiu cartas em ${cardText(event.card.cardId, true).name}`),
   cardsResurrected: (event, { who, line }) =>
     line(event.playerId, `${who(event.playerId)} ressuscitou ${plural(event.cards.length, "carta", "cartas")}`),
+  cardGiven: (event, { who, line }) =>
+    line(event.playerId, `${who(event.playerId)} passou uma carta para ${who(event.targetId)}`),
   energySacrificed: (event, { who, line }) =>
     line(event.playerId, `${who(event.playerId)} sacrificou ${event.energy} de energia por uma carta`),
 };

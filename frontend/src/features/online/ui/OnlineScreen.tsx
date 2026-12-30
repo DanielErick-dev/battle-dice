@@ -18,6 +18,7 @@ import { openSeats, useLevel } from "@/features/unlocks/unlocks";
 import { cn } from "@/lib/utils";
 import { onlineApi } from "../api";
 import { useLoad } from "../useLoad";
+import { FriendsPanel } from "../friends/FriendsPanel";
 import { PrivacyToggle } from "./PrivacyToggle";
 
 export const roomHref = (code: string) => `/sala?codigo=${encodeURIComponent(code)}`;
@@ -46,6 +47,7 @@ function Rooms({ user }: { user: Account }) {
         <CreateRoom />
         <JoinByCode />
       </div>
+      <FriendsPanel user={user} />
       <PublicRooms />
     </div>
   );

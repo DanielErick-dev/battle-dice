@@ -74,19 +74,19 @@ def test_a_command_comes_back_applied_or_refused() -> None:
         "stats": {"rolls": 1},
         "status": STATUS,
         "animationMs": 1500,
-        "views": [{"viewer": None, "state": {}, "events": []}, {"viewer": "p1", "state": {}, "events": []}],
+        "views": [{"viewer": viewer, "state": {}, "events": []} for viewer in ([], ["p1", "p3"])],
     }
-    result, _ = ask(applied, lambda rules: rules.apply({}, {}, {"type": "rollDice"}, [None, "p1"]))
+    result, _ = ask(applied, lambda rules: rules.apply({}, {}, {"type": "rollDice"}, [(), ("p1", "p3")]))
     assert isinstance(result, Applied)
-    assert result.animation_seconds == 1.5 and set(result.views) == {None, "p1"}
+    assert result.animation_seconds == 1.5 and set(result.views) == {(), ("p1", "p3")}
     refused, _ = ask({"ok": False, "code": "NOT_YOUR_TURN"}, lambda rules: rules.apply({}, {}, {}, []))
     assert refused == Refused("NOT_YOUR_TURN")
 
 
 def test_the_smaller_questions() -> None:
-    view = {"viewer": "p1", "state": {}, "events": []}
+    view = {"viewer": ["p1"], "state": {}, "events": []}
     assert ask(STATUS, lambda rules: rules.status({}))[0].waiting_for == "p1"
-    assert ask({"views": [view]}, lambda rules: rules.project({}, [], "p1"))[0] == view
+    assert ask({"views": [view]}, lambda rules: rules.project({}, [], ("p1",)))[0] == view
     roll = {"type": "rollDice", "playerId": "p1"}
     for path, question in [("/bot", "bot_command"), ("/timeout", "timeout_command")]:
         command, asked = ask(

@@ -28,6 +28,7 @@ vi.mock("@/features/match/model/roomConnection", () => ({
       getSnapshot: () => room.view,
       board: {},
       pinnedSeat: "p1:witch",
+      pinnedSeats: ["p1:witch"],
       restart: room.restart,
       giveUp: room.giveUp,
     };
@@ -41,15 +42,18 @@ vi.mock("@/features/match/ui/screen/MatchTable", () => ({
   MatchTable: ({
     children,
     onRestart,
+    onLeave,
     giveUp,
   }: {
     children: ReactNode;
     onRestart: (() => void) | null;
+    onLeave: () => void;
     giveUp: { run: () => void } | null;
   }) => (
     <main>
       {giveUp && <button onClick={giveUp.run}>Desistir</button>}
       {onRestart && <button onClick={onRestart}>De novo</button>}
+      <button onClick={onLeave}>Sair da sala</button>
       {children}
     </main>
   ),
@@ -107,6 +111,14 @@ describe("OnlineMatch", () => {
     play({ kind: "live" }, { over: true, host: false });
     expect(await screen.findByText(/O anfitrião decide/)).toBeDefined();
     expect(screen.queryByRole("button", { name: "De novo" })).toBeNull();
+  });
+
+  it("lets anyone out of the room after the match, not only the host", async () => {
+    router.push.mockClear();
+    server.on("POST /rooms/ABCD/leave", undefined);
+    const { user } = play({ kind: "live" }, { over: true, host: false });
+    await user.click(await screen.findByRole("button", { name: "Sair da sala" }));
+    await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith("/online"));
   });
 
   it("goes straight back when the room ended the match for everyone", () => {

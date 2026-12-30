@@ -21,7 +21,8 @@ import { PROPS, type PropId } from "../core/props";
 const MODELS: Record<BeastKind, PropId> = { wolf: "beastWolf", spider: "beastSpider", frog: "beastFrog" };
 
 /** What each beast's clips are called (see scripts/blender/beasts). */
-export type BeastClip = "idle" | "love" | "run" | "walk" | "attack" | "howl" | "hang" | "spit" | "tongue" | "leap";
+export type BeastClip =
+  "idle" | "love" | "run" | "walk" | "haul" | "attack" | "howl" | "hang" | "spit" | "tongue" | "leap";
 
 interface PlayOptions {
   once?: boolean;
@@ -113,7 +114,3 @@ export const EYES = {
   spider: new Color("#ff2408").multiplyScalar(2.6),
   frog: new Color("#c9d7a4").multiplyScalar(0.06),
 };
-
-/** World scale of each model: the wolf's shoulder at a figure's chest, the frog half a head taller. */
-export const BEAST_SCALE: Record<BeastKind, number> = { wolf: 0.75, spider: 0.95, frog: 1.15 };
-export const CUB_SCALE = 0.5;

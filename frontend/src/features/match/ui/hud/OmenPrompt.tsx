@@ -1,3 +1,4 @@
+import { FROG_ROUNDS } from "@/game/domain/characters/morwen/frog";
 import type { OmenAnswer } from "@/game/domain/characters/morwen/types";
 import type { MatchView } from "../../model/matchView";
 import { seated } from "../abilities/seated";
@@ -53,7 +54,7 @@ export function OmenPrompt({ view, onAnswer }: OmenPromptProps) {
         <TargetPicker
           title="Um sapo vai embora"
           tone="text-lime-400"
-          subtitle="Escolha qual sai. O outro fica por mais 4 rodadas."
+          subtitle={`Escolha qual sai. O outro fica por mais ${FROG_ROUNDS} rodadas.`}
           alternatives={view.beasts.flatMap((beast) =>
             beast.kind === "frog" && omen.beastIds.includes(beast.id)
               ? [

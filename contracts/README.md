@@ -34,6 +34,7 @@ O que o servidor faz com cada `ControllerMessage` (o mesmo que o `MatchHost` faz
 
 - `join`: guarda `clientId` → assento (o mesmo `clientId` recupera o assento; assento ocupado → `joinRefused SEAT_TAKEN`; cheio → `ROOM_FULL`; inexistente → `UNKNOWN_SEAT`). Responde `snapshot` com o estado projetado para o assento e manda `presence` para todos.
 - `command`: confere que o `command.playerId` é o assento de quem mandou (senão `NOT_YOUR_SEAT`; espectador → `NOT_SEATED`; `restart` → regra da sala ou `RESTART_NOT_ALLOWED`). Passa estado + comando ao serviço Node (`applyCommand`), grava o novo estado com `seq + 1`, manda um `update` projetado para **cada** conexão e por último o `commandResult` para quem mandou, com o mesmo `requestId`.
+- Uma tela pode jogar por **vários assentos** (amigos no mesmo computador): o `snapshot` traz `localPlayerIds`, a projeção soma o que cada um vê, o `command` vale para qualquer um deles e o `emote` diz de quem é no `playerId`.
 - `resync`: repete os `update` depois de `sinceSeq` (se ainda tiver) ou manda um `snapshot` novo.
 - `leave` ou socket fechado: libera o assento e manda `presence`.
 

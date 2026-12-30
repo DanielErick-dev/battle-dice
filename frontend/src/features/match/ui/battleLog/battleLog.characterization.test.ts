@@ -105,6 +105,7 @@ const CASES: Readonly<Record<GameEvent["type"], readonly Fields[]>> = {
     { rounds: 2, passive: true },
     { rounds: 0, passive: false, clone: 4 },
   ],
+  pocketPicked: [{ by: "p2", energy: 2 }],
   wardenRevealed: [{ tile: 4 }],
   faceStolen: [{ targetId: "p2", ability: "untamed" }],
   stolenUsed: [
@@ -398,6 +399,7 @@ const CASES: Readonly<Record<GameEvent["type"], readonly Fields[]>> = {
   crimsonMoonRose: [{ rounds: 2 }],
   crimsonMoonSet: none,
   energySacrificed: [{ energy: 2 }],
+  cardGiven: [{ energy: 1 }],
   playerMoved: none,
   cardDrawn: none,
   deckReshuffled: none,

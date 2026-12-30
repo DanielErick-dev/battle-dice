@@ -22,12 +22,14 @@ import {
 } from "./channels.mjs";
 import {
   CHARACTER_MODELS,
+  HAIR,
   IN_PLACE_CLIPS,
   KEPT_TRAVEL,
   OPTIONAL_CLIPS,
   REQUIRED_CLIPS,
   SHARED_CLIPS,
 } from "./manifest.mjs";
+import { freeHair } from "./hair.mjs";
 import { grounded, handsOnLap, rerolled, restHipsHeight, skyward } from "./pose.mjs";
 
 /** A clip shorter than this is a rest pose an export brought along, not the move. */
@@ -67,6 +69,7 @@ async function buildCharacter(model, output) {
   if (!basePath) throw new Error(`No export of ${folder} itself to take the mesh from`);
   const document = await io.read(basePath);
   const root = document.getRoot();
+  if (HAIR[folder]) console.log(`  ${await freeHair(document, HAIR[folder])} vertices of hair freed from the arms`);
   // Meshy adds a one-frame ".001" rest pose next to each clip; the clips are copied in below.
   root.listAnimations().forEach((animation) => animation.dispose());
   // A body may lack a bone another body's clips move (a fingertip): those channels are dropped, not fatal.

@@ -42,6 +42,12 @@ A cada quadro o `PlayerToken` faz três passos, nesta ordem:
 
 **Impactos** (`token/impact.ts`). O `tokenSignals` diz qual golpe o boneco levou (`hit`): os efeitos de `HITS_TAKEN` atingem quem aparece neles, os de `HITS_DEALT` são golpes grandes de quem os solta, e o atropelo vale para os dois no momento do contato. A cada golpe novo, `flinchFor` devolve o que fazer naquele instante: congelar o boneco por 0,05 a 0,13 s (o clipe e o movimento quase param), piscar branco, inclinar para trás, recuar e afundar um pouco, voltando como uma mola. Quem só soltou o golpe congela, sem recuar. O `HitBurst` (`effects/impact.tsx`) solta a onda no chão, a poeira e o clarão. Um golpe forte (força 0,5 ou mais, o mais forte da tela em `strongestHit`) também para a cena inteira por 55 a 80 ms (`timeWarp.ts`, aplicado pelo `SceneClock` no relógio do canvas), e a câmera treme pelo `trauma` do enquadramento (`camera/shake.ts`). No degrau leve a tremida cai pela metade e não há parada; com "reduzir movimento" no sistema, nenhum dos dois.
 
+**Engolido pelo sapo** (`token/gulp.ts`). O `gulpCue` dá a boca do sapo; `stepGulp` leva o corpo de cabeça até ela, encolhendo até a mandíbula fechar (`FROG_BITE_SECONDS`), e o solta de lá quando é cuspido. Quem para na casa de um sapo rival fica diante da boca, não no meio dele.
+
+**Onde as feras pisam** (`environment/shared/footing.ts`). `solidStand` procura chão firme ao lado da casa, ou na margem mais próxima quando a casa é ponte; andando por cima do rio, elas desviam para a estrada (`detour`, em `morwen/prowl.ts`).
+
+**Cartas do céu** (`vfx/heaven/`). A Égide Celestial tem escudos de sol próprios (`CelestialAegis`), separados da bolha do Escudo Arcano; Luz Celestial e Égide descem com um pilar de luz e penas (`HeavenlyDescent`).
+
 **Passos** (`token/footfall.ts`). Enquanto corre, cada boneco conta os pés no mesmo compasso da poeira da corrida e avisa `onFootfall` a cada um; é aí que toca o som de passo (o Guardião invisível não avisa).
 
 Prioridade dos clipes, do mais forte ao mais fraco: `knocked` → `hop` → `shove` → `dash` → `land` → reação da Têmis (`guard` → `cast` → `scoff`) → `brake` → `run`/`float` → `sit` → `cast` → `rest`/`float`/`idle`.

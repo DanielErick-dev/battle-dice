@@ -35,6 +35,11 @@ export const wardenCopy = {
     subtitle: ({ count }, name) =>
       `${name} sumiu nas sombras por ${count === 1 ? "1 rodada" : `${count ?? 0} rodadas`}`,
   },
+  pocketPicked: {
+    title: "MÃO NA SOMBRA!",
+    tone: "text-violet-300",
+    subtitle: ({ count }, name) => `Alguém passou sem ser visto: ${name} perdeu ${count ?? 0} de energia`,
+  },
   wardenRevealed: { title: "SAIU DAS SOMBRAS!", tone: "text-slate-200", subtitle: (_, name) => `${name} está à vista` },
   cloneRaised: {
     title: "CLONE OCO!",

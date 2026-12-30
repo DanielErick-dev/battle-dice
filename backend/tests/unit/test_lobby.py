@@ -137,3 +137,11 @@ def test_a_match_seats_its_players_in_the_order_given() -> None:
     assert [player.position for player in match.players] == [0, 1, 2]
     # A rematch counts on from the last one, and its recording opens on this very deal.
     assert (match.seq, match.first_seq, match.opening) == (9, 9, {"a": 1})
+
+
+def test_friends_on_one_screen_are_sorted_into_the_same_team() -> None:
+    friend = RoomSeat(position=2, companion_of=ANA, companion_name="Caio", character="monk", ready=True)
+    table = room(seat(0, ANA), seat(1, BIA), friend, seat(3))
+    teams.split(table, 2, 8)
+    assert [s.team for s in table.seats] == [0, 1, 0, 1]
+    assert not friend.is_bot and table.seats[3].is_bot

@@ -15,6 +15,7 @@ import { CardView } from "./CardView";
 import { CorruptedCard } from "./CorruptedCard";
 import { cardText } from "./cardText";
 import { rouletteBets } from "./rouletteBets";
+import { GiftButtons, type CardGift } from "./GiftButtons";
 import { HandOffers } from "./HandOffers";
 import { HandPickers, type PendingCard } from "./HandPickers";
 import { HandStatus } from "./HandStatus";
@@ -40,6 +41,8 @@ interface CardHandProps {
   onSacrifice: (() => void) | null;
   /** Tears up one of the Sealed Scrolls in hand; null when it isn't their moment. */
   onBreakScroll?: ((cardUid: string) => void) | null;
+  /** Handing a card to a teammate; null when it isn't their moment. */
+  gift?: CardGift | null;
   /** Extra player status shown under the energy (the character's ability). */
   status?: ReactNode;
 }
@@ -57,6 +60,7 @@ export function CardHand({
   onFuse,
   onSacrifice,
   onBreakScroll = null,
+  gift = null,
   status,
 }: CardHandProps) {
   const canSacrifice = canSacrificeEnergy(player);
@@ -245,7 +249,16 @@ export function CardHand({
                   }
                   energy={player.energy}
                   onClose={() => setSelectedUid(null)}
-                />
+                >
+                  <GiftButtons
+                    gift={gift}
+                    card={card}
+                    player={player}
+                    players={players}
+                    onGiven={() => setSelectedUid(null)}
+                    className="rounded-lg bg-emerald-800 px-3 py-2 text-xs font-black tracking-wider text-white uppercase transition hover:bg-emerald-700 active:scale-95 disabled:opacity-40"
+                  />
+                </CardAction>
               )}
             </li>,
             ...corruptedAt(index),

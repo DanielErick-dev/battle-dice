@@ -2,6 +2,7 @@
 import { nextFxId, withFx } from "../matchView/fx";
 import { withPlayer, type MatchView } from "../matchView";
 import type { WardenState } from "@/game/domain/characters/warden/types";
+import { MAX_ENERGY } from "@/game/domain/core/energy";
 import type { PlayerId, TileId } from "@/game/domain/types";
 import { playerTileEffect, tileOf } from "./helpers";
 import type { StepHandlers } from "./types";
@@ -22,6 +23,7 @@ export const wardenSteps: StepHandlers<
   | "spectersSummoned"
   | "specterStruck"
   | "wardenFaded"
+  | "pocketPicked"
   | "wardenRevealed"
   | "faceStolen"
   | "stolenUsed"
@@ -84,6 +86,18 @@ export const wardenSteps: StepHandlers<
             count: event.rounds,
           },
         };
+      },
+      durationMs: timings.noticeMs,
+    },
+  ],
+  pocketPicked: (event, timings) => [
+    {
+      apply: (view) => {
+        const robbed = withPlayer(view, event.playerId, (player) => ({ energy: player.energy - event.energy }));
+        const paid = withPlayer(robbed, event.by, (player) => ({
+          energy: Math.min(MAX_ENERGY, player.energy + event.energy),
+        }));
+        return { ...paid, effect: { ...playerTileEffect(view, event.playerId, "pocketPicked"), count: event.energy } };
       },
       durationMs: timings.noticeMs,
     },

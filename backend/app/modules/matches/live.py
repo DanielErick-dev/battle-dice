@@ -86,16 +86,23 @@ class LiveMatch:
                 if isinstance(found, str):
                     return found
                 seat = found
-            player_id = seat.player_id if seat else None
-            view = await self.engine.project(self.state, [], player_id)
+            players = tuple(s.player_id for s in self.table.company(seat)) if seat else ()
+            view = await self.engine.project(self.state, [], players)
             if seat:
                 self._welcome_back(seat)
             self.table.sit(connection, seat, name)
-            connection.send(
-                {"type": "snapshot", "seq": self.seq, "state": view["state"], "localPlayerId": player_id}
-            )
+            connection.send(self._snapshot(connection, view))
             self._changed()
             return None
+
+    def _snapshot(self, connection: Connection, view: Json) -> Json:
+        message: Json = {
+            "type": "snapshot",
+            "seq": self.seq,
+            "state": view["state"],
+            "localPlayerId": connection.seat,
+        }
+        return message | ({"localPlayerIds": connection.seats} if len(connection.seats) > 1 else {})
 
     def _welcome_back(self, seat: Seat) -> None:
         """Time nobody could play in doesn't count: whoever the match waits on gets the whole turn again."""
@@ -103,7 +110,8 @@ class LiveMatch:
         if frozen:
             for absent in self.table.seats:
                 absent.dropped_at = loop_time()
-        if frozen or (self.status.waiting_for == seat.player_id and self.table.holder(seat) is None):
+        waited_on = any(s.player_id == self.status.waiting_for for s in self.table.company(seat))
+        if frozen or (waited_on and self.table.holder(seat) is None):
             self.idle_from = max(self.idle_from, loop_time())
 
     def ready(self, connection: Connection) -> None:
@@ -111,18 +119,19 @@ class LiveMatch:
         if connection.ready or connection not in self.table.connections:
             return
         connection.ready = True
-        if connection.seat is not None and connection.seat == self.status.waiting_for:
+        if self.status.waiting_for in connection.seats:
             self.idle_from = max(self.idle_from, loop_time())
         self._wake.set()
 
-    def emote(self, connection: Connection, emote: str) -> None:
+    def emote(self, connection: Connection, emote: str, player_id: str | None = None) -> None:
         """Their figure makes a gesture for everyone; only for show, so it isn't stored."""
         moment = loop_time()
         if connection.seat is None or moment - connection.emoted_at < EMOTE_SECONDS:
             return
         connection.emoted_at = moment
+        player = player_id if player_id in connection.seats else connection.seat
         for screen in self.table.connections:
-            screen.send({"type": "emoted", "playerId": connection.seat, "emote": emote})
+            screen.send({"type": "emoted", "playerId": player, "emote": emote})
 
     def leave(self, connection: Connection) -> None:
         """The screen went away; an online seat stays reserved for its player."""
@@ -135,18 +144,11 @@ class LiveMatch:
             missed = [u for u in self.history if u.seq > since]
             if since <= self.seq and len(missed) == self.seq - since:
                 for step in missed:
-                    view = await self.engine.project(step.state, step.events, connection.seat)
+                    view = await self.engine.project(step.state, step.events, connection.seats)
                     connection.send(_update_message(step.seq, view))
                 return
-            view = await self.engine.project(self.state, [], connection.seat)
-            connection.send(
-                {
-                    "type": "snapshot",
-                    "seq": self.seq,
-                    "state": view["state"],
-                    "localPlayerId": connection.seat,
-                }
-            )
+            view = await self.engine.project(self.state, [], connection.seats)
+            connection.send(self._snapshot(connection, view))
 
     async def command(self, connection: Connection, request_id: int, command: Json) -> None:
         try:
@@ -167,15 +169,15 @@ class LiveMatch:
                     return "RESTART_NOT_ALLOWED"
             elif connection.seat is None:
                 return "NOT_SEATED"
-            elif command["playerId"] != connection.seat:
+            elif command["playerId"] not in connection.seats:
                 return "NOT_YOUR_SEAT"
-            elif command["type"] == "giveUp" and self._others_play_on(connection.seat):
+            elif command["type"] == "giveUp" and self._others_play_on(connection.seats):
                 return "GIVE_UP_NOT_ALLOWED"
             return await self._play(command)
 
-    def _others_play_on(self, player_id: str) -> bool:
+    def _others_play_on(self, players: tuple[str, ...]) -> bool:
         """Giving up ends the match for all, so with others still in it the way out is walk_out."""
-        rivals = [seat for seat in self.table.seats if seat.player_id != player_id]
+        rivals = [seat for seat in self.table.seats if seat.player_id not in players]
         return len(rivals) > 1 and any(not seat.is_bot for seat in rivals)
 
     # ---- the room's host
@@ -212,7 +214,8 @@ class LiveMatch:
             if seat is None:
                 return
             # After the end the result stands: the seat is only marked as empty for a rematch.
-            await self._store_seat(seat, is_bot=seat.is_bot or not self.status.finished, left=True)
+            for gone in self.table.company(seat):
+                await self._store_seat(gone, is_bot=gone.is_bot or not self.status.finished, left=True)
             if holder := self.table.holder(seat):
                 holder.close()
                 self.table.drop(holder)
@@ -264,7 +267,7 @@ class LiveMatch:
         """Runs one command: stored first, announced after, so no screen sees a move the database lost."""
         if self.closed:
             return "SERVER_ERROR"
-        viewers = list({connection.seat for connection in self.table.connections})
+        viewers = list({connection.seats for connection in self.table.connections})
         result = await self.engine.apply(self.state, self.stats, command, viewers)
         if isinstance(result, Refused):
             return result.code
@@ -277,7 +280,7 @@ class LiveMatch:
         self.seq, self.state, self.stats, self.status = seq, result.state, result.stats, result.status
         self.history.append(Update(seq, result.state, result.events))
         for connection in self.table.connections:
-            connection.send(_update_message(seq, result.views[connection.seat]))
+            connection.send(_update_message(seq, result.views[connection.seats]))
         animation = result.animation_seconds * self.settings.animation_scale
         self.idle_from = max(self.idle_from, loop_time()) + animation
         self._wake.set()
@@ -287,7 +290,7 @@ class LiveMatch:
         for seat in self.table.seats:
             if seat.left:
                 # Their last match is behind them: the computer plays this one, and it isn't on their record.
-                seat.is_bot, seat.user_id = True, None
+                seat.is_bot, seat.user_id, seat.companion_of = True, None, None
         await self.store.rematch(
             build_match(
                 room_id=self.store.room_id,
@@ -301,6 +304,7 @@ class LiveMatch:
                     MatchPlayer(
                         player_id=seat.player_id,
                         user_id=seat.user_id,
+                        companion_of=seat.companion_of,
                         name=seat.name,
                         character=seat.character,
                         is_bot=seat.is_bot,

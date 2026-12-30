@@ -41,6 +41,8 @@ export type GameCommand =
   | { type: "discardCard"; playerId: PlayerId; cardUid: string }
   /** SACRIFICE_ENERGY for a card off the top of the deck, any time in the player's turn. */
   | { type: "sacrificeEnergy"; playerId: PlayerId }
+  /** A card in hand to a teammate, for GIFT_ENERGY (see gift.ts). */
+  | { type: "giveCard"; playerId: PlayerId; targetId: PlayerId; cardUid: string }
   /** See fusion.ts. */
   | { type: "fuseCards"; playerId: PlayerId; cardId: CardId }
   /** Reactive abilities answer a ward prompt instead; the optional fields are each ability's choice. */

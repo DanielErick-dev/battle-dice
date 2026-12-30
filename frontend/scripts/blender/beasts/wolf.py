@@ -358,6 +358,24 @@ def biting(pose, t):
     tail(pose, 4 + 14 * spring, 5, t * 20)
 
 
+def hauling(pose, t):
+    """Jaws shut on its prey, backing off low on its haunches: a heave with every step, the head wrenching side to side."""
+    turn = math.tau * t
+    heave = math.sin(turn * 2)
+    pose.move("hip", y=0.1 * heave, z=-0.4 + 0.04 * heave)
+    pose.turn("hip", x=-11 + 3 * heave, z=4 * math.sin(turn))
+    pose.turn("chest", x=-10 + 3 * heave, z=-6 * math.sin(turn))
+    pose.turn("neck", x=-6 + 6 * heave, z=11 * math.sin(turn + 0.7))
+    pose.turn("head", x=2 + 4 * heave, z=15 * math.sin(turn + 1.1), y=8 * math.sin(turn + 1.1))
+    pose.turn("jaw", x=-8)
+    # The walk's stride run the other way: each paw is set down behind and dragged forward under the body.
+    for leg, phase in (("FL", 0.0), ("BR", 0.08), ("FR", 0.5), ("BL", 0.58)):
+        stride = -math.tau * (t + phase)
+        lift = max(0.0, math.sin(stride))
+        plant(pose, leg, dy=0.34 * math.cos(stride) + (-0.2 if leg[0] == "F" else 0.12), dz=0.2 * lift, tilt=24 * lift)
+    tail(pose, -6, 9, turn * 2)
+
+
 def howling(pose, t):
     rise = smooth(0, 0.25, t) * (1 - smooth(0.8, 1.0, t))
     tremble = math.sin(t * math.tau * 11) * smooth(0.25, 0.35, t) * (1 - smooth(0.7, 0.8, t))
@@ -375,4 +393,5 @@ record(rig, "run", 0.62, running)
 record(rig, "walk", 1.2, prowling)
 record(rig, "attack", 1.9, biting, loop=False)
 record(rig, "howl", 2.6, howling, loop=False)
+record(rig, "haul", 0.7, hauling)
 export(beast, rig, out)

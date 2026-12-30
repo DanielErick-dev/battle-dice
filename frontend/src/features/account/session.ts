@@ -7,6 +7,8 @@ import { HAS_SERVER } from "@/lib/api/url";
 export interface Account {
   id: string;
   name: string;
+  /** The @ friends find them by; null until they pick one. */
+  username: string | null;
   email: string | null;
   /** Playing without an account: only this browser's cookie leads back to them. */
   is_guest: boolean;
@@ -81,6 +83,10 @@ export class AccountSession {
 
   rename = async (name: string): Promise<void> => {
     this.set({ kind: "in", user: await this.api.request<Account>("PATCH", "/me", { name }) });
+  };
+
+  pickUsername = async (username: string): Promise<void> => {
+    this.set({ kind: "in", user: await this.api.request<Account>("PUT", "/me/username", { username }) });
   };
 
   logout = async (): Promise<void> => {

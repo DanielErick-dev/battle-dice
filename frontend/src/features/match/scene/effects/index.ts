@@ -7,8 +7,9 @@ import { ArcaneBlastFx, DiceSwirl, HealingHerbFx, PoweredAura, RedAura, ShieldFx
 import { Tide } from "./cleansingTide";
 import { DashBolt, DashLanding, FuryField, LimbBolts } from "./dormantFury";
 import { EnchantedTiles, EternalWinter, FrostWandProp, Snowbound, SnowHop, SnowStream } from "./fairy";
+import { AegisFx, HeavenCastFx } from "./heaven";
 import { ArmourShell, BlackFlames, SusanooArmour } from "./kage";
-import { Beasts, Doll, Moon, Shapes } from "./morwen";
+import { Beasts, Doll, Moon, Presence, Shapes } from "./morwen";
 import { SummonStaff } from "./summonStaff";
 import { Resurrection } from "./necromancer";
 import { Seals } from "./seals";
@@ -50,6 +51,8 @@ export const TOKEN_EFFECTS: {
     DiceSwirl,
     ShieldFx,
     ArmourShell,
+    AegisFx,
+    HeavenCastFx,
     WindStepFx,
     HealingHerbFx,
     Burning,
@@ -59,6 +62,7 @@ export const TOKEN_EFFECTS: {
     Orbit,
     Combustion,
     Moon,
+    Presence,
     Resurrection,
     AbilityFlash,
   ],

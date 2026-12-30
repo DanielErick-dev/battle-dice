@@ -12,26 +12,35 @@ import type { CardInstance, GameState, Held, PendingDiscard, Player, PlayerId } 
 /** Who a projection is for: a seat, or null for a spectator, who sees no secret at all. */
 export type ViewerId = PlayerId | null;
 
+/** One viewer, or every seat played on the same screen, which sees what each of them does. */
+export type Viewers = ViewerId | readonly PlayerId[];
+
+function eyesOf(viewers: Viewers): readonly PlayerId[] {
+  if (viewers === null) return [];
+  return typeof viewers === "string" ? [viewers] : viewers;
+}
+
 /** Nobody may predict dice, shuffles or where hidden traps move next. */
 const SEALED_RNG = { seed: 0, counter: 0 } as const;
 
 /**
- * What `viewerId` may know of the match: same shape as GameState so the screen runs on it, secrets swapped
+ * What `viewers` may know of the match: same shape as GameState so the screen runs on it, secrets swapped
  * for HIDDEN or face-down cards. Only for sending; the rules must keep running on the full state.
  */
-export function projectState(state: GameState, viewerId: ViewerId): GameState {
-  const shared = (owner: PlayerId) => sharesSecrets(state.players, viewerId, owner);
+export function projectState(state: GameState, viewers: Viewers): GameState {
+  const eyes = eyesOf(viewers);
+  const shared = (owner: PlayerId) => eyes.some((id) => sharesSecrets(state.players, id, owner));
   const unseen = new Set(state.players.filter((player) => isUnseen(player) && !shared(player.id)).map(({ id }) => id));
   return {
     ...state,
     beasts: veilWebs(state.beasts, unseen),
-    players: state.players.map((player) => projectPlayer(state, veiled(state, player, viewerId), viewerId)),
-    decks: Object.fromEntries(Object.entries(state.decks).map(([id, cards]) => [id, id === viewerId ? cards : []])),
+    players: state.players.map((player) => projectPlayer(state, veiled(state, player, shared(player.id)), eyes)),
+    decks: Object.fromEntries(Object.entries(state.decks).map(([id, cards]) => [id, eyes.includes(id) ? cards : []])),
     pendingWard: withoutHeld(state.pendingWard),
     pendingGrace: withoutHeld(state.pendingGrace),
     pendingBluff: withoutHeld(state.pendingBluff),
     pendingOmen: withoutHeld(state.pendingOmen),
-    pendingDiscard: state.pendingDiscard && projectPendingDiscard(state.pendingDiscard, viewerId),
+    pendingDiscard: state.pendingDiscard && projectPendingDiscard(state.pendingDiscard, eyes),
     // Arrow Rain's pins reveal the hidden traps under them (see characters/archer/).
     hiddenTraps: state.hiddenTraps.filter((tile) => state.pinnedTraps.includes(tile)),
     seals: state.seals.map((seal) => (shared(seal.owner) ? seal : { ...seal, kind: HIDDEN })),
@@ -55,23 +64,24 @@ function withoutHeld<P extends Held>(pending: P | null): P | null {
 }
 
 /** An unseen Warden is, to his rivals, where his decoy stands, or at the start and drawn nowhere (see maskView). */
-function veiled(state: GameState, player: Player, viewerId: ViewerId): Player {
-  if (!isUnseen(player) || sharesSecrets(state.players, viewerId, player.id)) return player;
+function veiled(state: GameState, player: Player, shared: boolean): Player {
+  if (!isUnseen(player) || shared) return player;
   const { clone } = player.warden;
   // Behind a decoy he's targetable through it, so the decoy shows as a plain Warden (no shadow) to keep the aim legal.
   if (clone !== null) return { ...player, position: clone, warden: { ...player.warden, clone: null, shadow: 0 } };
   return { ...player, position: state.board.startTile };
 }
 
-function projectPlayer(state: GameState, player: Player, viewerId: ViewerId): Player {
-  const own = player.id === viewerId;
-  const shared = sharesSecrets(state.players, viewerId, player.id);
-  const viewer = state.players.find((candidate) => candidate.id === viewerId);
+function projectPlayer(state: GameState, player: Player, eyes: readonly PlayerId[]): Player {
+  const own = eyes.includes(player.id);
+  const sees = (owner: PlayerId) => eyes.some((id) => sharesSecrets(state.players, id, owner));
+  const shared = sees(player.id);
+  const spied = state.players.some((viewer) => eyes.includes(viewer.id) && spiesOn(viewer, player));
   return {
     ...player,
     // Unidade Alva's spyware streams the hand it sits in.
     // Nobody, not even its holder, knows which Sealed Scroll is the true one.
-    hand: (own || spiesOn(viewer, player) ? player.hand : hideCards(player.hand)).map(veilCard),
+    hand: (own || spied ? player.hand : hideCards(player.hand)).map(veilCard),
     // Not even the owner knows the order of their own deck.
     deck: hideCards(player.deck),
     discard: own ? player.discard : player.discard.map(hideSecret),
@@ -82,7 +92,7 @@ function projectPlayer(state: GameState, player: Player, viewerId: ViewerId): Pl
     zarek: shared ? player.zarek : { ...player.zarek, hold: player.zarek.hold.map(hideSeal) },
     // The target knows a prophecy hangs over them; only its writer's side knows the clauses.
     prophecy:
-      player.prophecy && !sharesSecrets(state.players, viewerId, player.prophecy.owner)
+      player.prophecy && !sees(player.prophecy.owner)
         ? { ...player.prophecy, clauses: player.prophecy.clauses.map(() => HIDDEN) }
         : player.prophecy,
   };
@@ -93,12 +103,12 @@ function hideSecret(card: CardInstance): CardInstance {
   return CARD_CATALOG[card.cardId].secret ? { ...hiddenCard(0), uid: card.uid } : dropBluffs(card);
 }
 
-function projectPendingDiscard(pending: PendingDiscard, viewerId: ViewerId): PendingDiscard {
+function projectPendingDiscard(pending: PendingDiscard, eyes: readonly PlayerId[]): PendingDiscard {
   return {
     ...pending,
-    drawn: pending.playerId === viewerId ? veilCard(pending.drawn) : hiddenCard(0),
+    drawn: eyes.includes(pending.playerId) ? veilCard(pending.drawn) : hiddenCard(0),
     queued: pending.queued.map((entry, index) =>
-      entry.playerId === viewerId ? dropBluffs(entry) : { ...entry, card: hiddenCard(index + 1) },
+      eyes.includes(entry.playerId) ? dropBluffs(entry) : { ...entry, card: hiddenCard(index + 1) },
     ),
   };
 }
@@ -168,15 +178,16 @@ export function placesHidden(event: GameEvent, hidden: ReadonlySet<PlayerId>): b
   return named.some((id) => typeof id === "string" && hidden.has(id));
 }
 
-/** One command's events as `viewerId` sees them, minus secrets and whatever places a still-unseen Warden (`state`). */
-export function projectEvents(events: readonly GameEvent[], viewerId: ViewerId, state?: GameState): GameEvent[] {
-  const shared = (owner: PlayerId) => owner === viewerId || sharesSecrets(state?.players ?? [], viewerId, owner);
+/** One command's events as `viewers` see them, minus secrets and whatever places a still-unseen Warden (`state`). */
+export function projectEvents(events: readonly GameEvent[], viewers: Viewers, state?: GameState): GameEvent[] {
+  const eyes = eyesOf(viewers);
+  const shared = (owner: PlayerId) => eyes.some((id) => owner === id || sharesSecrets(state?.players ?? [], id, owner));
   const unseen = new Set(
     (state?.players ?? []).filter((player) => isUnseen(player) && !shared(player.id)).map((player) => player.id),
   );
   return events
     .filter((event) => !placesHidden(event, unseen))
-    .flatMap((event) => projectEvent(dropBluffs(veilDragged(event, unseen)), viewerId, shared));
+    .flatMap((event) => projectEvent(dropBluffs(veilDragged(event, unseen)), eyes, shared));
 }
 
 /** Names no card meant to stay secret (see CardDefinition.secret). */
@@ -185,18 +196,24 @@ export function veilName<T extends { cardId?: string | null }>(event: T): T {
   return secret ? { ...event, cardId: hiddenCard(0).cardId } : event;
 }
 
-/** `shared` says whose secrets the viewer is in on: their own and their team's. */
-function projectEvent(event: GameEvent, viewerId: ViewerId, shared: (owner: PlayerId) => boolean): GameEvent[] {
+/** `shared` says whose secrets the viewers are in on: their own and their team's. */
+function projectEvent(event: GameEvent, eyes: readonly PlayerId[], shared: (owner: PlayerId) => boolean): GameEvent[] {
   switch (event.type) {
     case "cardDrawn":
     case "discardRequired":
-      return [event.playerId === viewerId ? event : { ...event, card: hiddenCard(0) }];
+      return [eyes.includes(event.playerId) ? event : { ...event, card: hiddenCard(0) }];
+    case "cardGiven":
+      return [
+        eyes.includes(event.playerId) || eyes.includes(event.targetId)
+          ? { ...event, card: veilCard(event.card) }
+          : { ...event, card: hiddenCard(0) },
+      ];
     case "cardDiscarded":
       // The discarded card lands face up on the pile; the hand left behind doesn't, and its scrolls stay veiled.
-      return [{ ...event, hand: event.playerId === viewerId ? event.hand.map(veilCard) : hideCards(event.hand) }];
+      return [{ ...event, hand: eyes.includes(event.playerId) ? event.hand.map(veilCard) : hideCards(event.hand) }];
     case "cardsStolen":
       return [
-        viewerId === event.playerId || viewerId === event.from
+        eyes.includes(event.playerId) || eyes.includes(event.from)
           ? { ...event, cards: event.cards.map(veilCard), discarded: event.discarded.map(veilCard) }
           : { ...event, cards: hideCards(event.cards), discarded: hideCards(event.discarded) },
       ];

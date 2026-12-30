@@ -62,4 +62,14 @@ describe("maskView", () => {
       expect(maskView(view, seer)).toMatchObject({ effect: null, log: [] });
     }
   });
+
+  it("turns a bot's draw face down for everyone, a table with no one's eyes included", () => {
+    const view = createInitialView(state);
+    const drawing = { id: 1, playerId: "rival", card: { id: 9, cardId: "healingHerb" } };
+    const drawn = { ...view, fx: { ...view.fx, drawing } } as unknown as MatchView;
+    for (const seer of ["warden", null]) {
+      expect(maskView(drawn, seer).fx.drawing?.card.cardId).not.toBe("healingHerb");
+    }
+    expect(maskView(drawn, "rival").fx.drawing?.card.cardId).toBe("healingHerb");
+  });
 });

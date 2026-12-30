@@ -6,18 +6,21 @@ import { Color, Vector3, type Group } from "three";
 import { triggerClock } from "@/features/shared/three/triggerClock";
 import { approach, clamp01, ramp, smoothstep } from "../shared/easing";
 import { placeOf, type BeastAct, type Figures, type Spot } from "./beastAct";
-import { BEAST_MS } from "./beastTiming";
-import { BEAST_SCALE, CUB_SCALE, EYES, useBeastRig } from "./beastRig";
+import { BEAST_MS, LET_GO_SECONDS, tugAt } from "./beastTiming";
+import { EYES, useBeastRig } from "./beastRig";
+import { BEAST_SCALE, CUB_SCALE } from "./beastScale";
 import { BeastShadow } from "./BeastShadow";
 import { LoveHearts } from "./LoveHearts";
-import { createProwler, facingTo, prowl, turned } from "./prowl";
+import { createProwler, detour, facingTo, prowl, turned, type Crossing } from "./prowl";
 
 const LUNGE = BEAST_MS.lunge / 1000;
-/** The attack clip's own second when the jaws shut, and when it lets go. */
+/** The attack clip's own second when the jaws shut. */
 const BITE_AT = 0.76;
-const BITE_ENDS = 1.4;
 /** How far from the prey's middle it stands to bite, at full size. */
 const BITE_REACH = 1.75;
+/** How much of its landing is already on the side it drags them to, and how fast it circles round to it. */
+const LAND_BEHIND = 0.8;
+const CIRCLE_RATE = 7;
 const RUN = 10;
 const WALK = 3.2;
 /** Further than this from its seat it runs there. */
@@ -26,8 +29,14 @@ const RUN_FROM = 3.5;
 const PORTAL_SECONDS = 0.65;
 const SPLIT_SECONDS = 1.9;
 const LOVE_SECONDS = 2.6;
-/** Its prey still for this long, the drag is over and it lets go. */
-const LET_GO_SECONDS = 0.45;
+/** Bursting out of the portal in one leap, this far, before it lands and howls. */
+const LEAP_SECONDS = 0.62;
+const LEAP_LENGTH = 3.4;
+const LEAP_HEIGHT = 1.1;
+const HOWL_SPEED = 1.9;
+const HOWL_SECONDS = 2.6 / HOWL_SPEED;
+/** Close enough for the leg to be in its teeth while it hauls. */
+const HAUL_REACH = 1.5;
 const RED = new Color("#ff1a08");
 const goal = new Vector3();
 const prey = new Vector3();
@@ -55,12 +64,28 @@ interface WolfProps {
   id: string;
   /** The hole in the air it comes and goes through (the match's own, dyed red). */
   Portal: ComponentType<{ crossedAt: number; closesAt: number }>;
+  crossing: Crossing;
 }
 
 /** Morwen's wolf: out of a portal, sat by the road watching its prey, on them in one leap and dragging them back. */
 export function Wolf(props: WolfProps) {
-  const { seat, preyId, preyTile, back, figures, act, portal, portalHeading, fed, form, elder, wolves, id, Portal } =
-    props;
+  const {
+    seat,
+    preyId,
+    preyTile,
+    back,
+    figures,
+    act,
+    portal,
+    portalHeading,
+    fed,
+    form,
+    elder,
+    wolves,
+    id,
+    Portal,
+    crossing,
+  } = props;
   const rig = useBeastRig("wolf");
   const root = useRef<Group>(null);
   const love = useRef(0);
@@ -73,6 +98,9 @@ export function Wolf(props: WolfProps) {
   /** How long its prey has stood still while in its jaws. */
   const limp = useRef(0);
   const lastPrey = useRef(new Vector3());
+  /** Which side of its prey it has its teeth in (an angle round them). */
+  const grip = useRef(0);
+  const way = useRef({ x: 0, z: 0, lift: 0 });
 
   useFrame(({ clock: { elapsedTime } }, frame) => {
     const node = root.current;
@@ -111,22 +139,35 @@ export function Wolf(props: WolfProps) {
       rig.play("howl", { once: true, speed: 0.95 }, act?.id);
     } else if (doing === "arrive" && age < PORTAL_SECONDS) {
       shown = 0;
+    } else if (doing === "arrive" && form !== "twin" && age < PORTAL_SECONDS + LEAP_SECONDS + HOWL_SECONDS) {
+      const out = ramp(age, PORTAL_SECONDS, LEAP_SECONDS);
+      side.set(Math.sin(portalHeading), 0, Math.cos(portalHeading));
+      beast.at.copy(start.current).addScaledVector(side, LEAP_LENGTH * out);
+      beast.at.y = start.current.y + Math.sin(Math.PI * out) * LEAP_HEIGHT;
+      beast.yaw = out < 1 ? portalHeading : turned(beast.yaw, facingTo(beast.at, prey), delta * 5);
+      // Through the hole in the air at its full size within a stride.
+      shown = Math.min(1, out * 5);
+      eager = (1 - out) * 0.4;
+      if (out < 1) rig.play("attack", { once: true, speed: 0.95 }, act?.id);
+      else rig.play("howl", { once: true, speed: HOWL_SPEED, fade: 0.15 }, act?.id);
     } else if ((doing === "attack" || doing === "recoil") && age < LUNGE) {
       rig.play("attack", { once: true, speed: BITE_AT / LUNGE, fade: 0.12 }, act?.id);
       beast.yaw = turned(beast.yaw, facingTo(beast.at, prey), delta * 9);
       side.subVectors(start.current, prey).setY(0).normalize();
+      if (doing === "attack") side.addScaledVector(goal.set(...back).normalize(), LAND_BEHIND).normalize();
+      grip.current = Math.atan2(side.x, side.z);
       spot.copy(prey).addScaledVector(side, reach);
       beast.at.lerpVectors(start.current, spot, smoothstep(ramp(age, LUNGE * 0.58, LUNGE * 0.38)));
       beast.at.y =
         Math.sin(Math.PI * ramp(age, LUNGE * 0.58, LUNGE * 0.38)) * 0.5 + spot.y * ramp(age, LUNGE * 0.58, 0.3);
     } else if (doing === "attack" && age < LUNGE + 3 && limp.current < LET_GO_SECONDS) {
-      // Jaws shut on them: round to the side it drags them to, never letting go.
-      const held = age - LUNGE;
-      rig.play("attack", { once: true, speed: held < 0.9 ? 0.42 : (BITE_ENDS - BITE_AT) / 1.5 }, act?.id);
-      side.set(...back).normalize();
-      spot.copy(prey).addScaledVector(side, reach);
-      beast.at.lerp(spot, Math.min(1, delta * 9));
-      beast.yaw = turned(beast.yaw, facingTo(beast.at, prey), delta * 10);
+      // Jaws shut on them: it circles round to the side it drags them to, always a bite's reach away.
+      rig.play("haul", { fade: 0.15 });
+      grip.current = turned(grip.current, Math.atan2(back[0], back[2]), delta * CIRCLE_RATE);
+      side.set(Math.sin(grip.current), 0, Math.cos(grip.current));
+      const near = reach + (HAUL_REACH * (reach / BITE_REACH) - reach) * ramp(age, LUNGE, 0.3);
+      beast.at.copy(prey).addScaledVector(side, near + tugAt(age - LUNGE));
+      beast.yaw = grip.current + Math.PI;
     } else if (doing === "recoil" && age < LUNGE + 0.7) {
       // Thrown off by whatever protects them.
       const t = ramp(age, LUNGE, 0.7);
@@ -156,7 +197,9 @@ export function Wolf(props: WolfProps) {
     rig.eyes(loving ? EYES.loving : EYES.hungry, delta);
     rig.glow(RED, eager * (0.5 + 0.2 * Math.sin(elapsedTime * 30)));
     rig.update(delta);
-    node.position.copy(beast.at);
+    // Holding its prey it's already on the road with them.
+    const { x, z, lift } = detour(way.current, beast.at, doing === "attack" ? onTheRoad : crossing, delta);
+    node.position.set(beast.at.x + x, beast.at.y + lift, beast.at.z + z);
     node.rotation.y = beast.yaw;
     node.scale.setScalar(Math.max(1e-3, size * smoothstep(shown)));
     node.visible = shown > 0.01;
@@ -182,6 +225,8 @@ export function Wolf(props: WolfProps) {
     </>
   );
 }
+
+const onTheRoad: Crossing = () => null;
 
 function spotOf(wolves: ReadonlyMap<string, Vector3>, id: string, fallback: Spot): Spot {
   const at = wolves.get(id);

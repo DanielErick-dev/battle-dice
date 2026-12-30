@@ -43,11 +43,12 @@ function maskReady(view: MatchView, seer: PlayerId | null): MatchView {
   return { ...view, effect, log };
 }
 
-/** What someone else draws comes up face down, but for a card taken from the seer's own hand. */
+/** What someone else draws comes up face down, but for a card that left the seer's own hand. Nobody's eyes (a bot's turn among friends) see none. */
 function maskDraws(view: MatchView, seer: PlayerId | null): MatchView {
   const { drawing } = view.fx;
-  if (!drawing || seer === null || drawing.playerId === seer) return view;
-  if (drawing.takenFrom && drawing.takenFrom === view.players.find(({ id }) => id === seer)?.name) return view;
+  if (!drawing || drawing.playerId === seer) return view;
+  const from = drawing.takenFrom ?? drawing.givenBy;
+  if (from && seer !== null && from === view.players.find(({ id }) => id === seer)?.name) return view;
   return { ...view, fx: { ...view.fx, drawing: { ...drawing, card: hiddenCard(0) } } };
 }
 

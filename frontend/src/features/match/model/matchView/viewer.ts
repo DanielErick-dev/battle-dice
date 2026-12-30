@@ -4,7 +4,7 @@ import type { MatchView } from "./view";
 
 /** What this screen may do right now; every control that sends a command reads it (see model/README.md). */
 export interface ViewerControls {
-  /** Whose hand and secrets the screen shows: the pinned seat, whoever's turn it is in hot-seat, null for a spectator. */
+  /** Whose hand and secrets the screen shows: a pinned seat, whoever's turn it is in hot-seat, null for a spectator. */
   viewerId: PlayerId | null;
   /** The turn is the viewer's (always, in hot-seat): their clock runs and they may pause. */
   ownsTurn: boolean;
@@ -31,24 +31,39 @@ function promptOwner(view: MatchView): PlayerId | null {
   );
 }
 
+/** Whoever of `seats` the match waits on, else the next of them to play, whose hand is worth reading meanwhile. */
+function shownSeat(view: MatchView, seats: readonly PlayerId[]): PlayerId {
+  if (seats.length === 0) return view.activePlayerId;
+  const owner = promptOwner(view);
+  if (owner !== null && seats.includes(owner)) return owner;
+  const turn = view.players.findIndex(({ id }) => id === view.activePlayerId);
+  const upcoming = [...view.players.slice(Math.max(0, turn)), ...view.players.slice(0, Math.max(0, turn))];
+  return upcoming.find(({ id }) => seats.includes(id))?.id ?? seats[0]!;
+}
+
+/** The same screen while it only looks at someone's hand: nothing there can be played. */
+export function handsOff(controls: ViewerControls): ViewerControls {
+  return { ...controls, ownsTurn: false, canRoll: false, canPlayCard: false, canActivateAbility: false };
+}
+
 /**
- * `seat` is the pinned seat, or null in hot-seat, where the screen always speaks for whoever's turn it is.
+ * `seats` are the pinned ones, or none in hot-seat, where the screen always speaks for whoever's turn it is.
  * A `spectator` (the party TV) has no seat either, but speaks for no one: it only watches.
  */
 export function viewerControls(
   view: MatchView,
-  seat: PlayerId | null,
+  seats: readonly PlayerId[],
   spectator = false,
   bots: readonly PlayerId[] = [],
 ): ViewerControls {
   // The computer's seats speak for themselves (see model/bots.ts): the screen only watches them.
   const speaksFor = (id: PlayerId | undefined) =>
-    !spectator && id !== undefined && !bots.includes(id) && (seat === null || id === seat);
+    !spectator && id !== undefined && !bots.includes(id) && (seats.length === 0 || seats.includes(id));
   const ownsTurn = speaksFor(view.activePlayerId);
   const owner = promptOwner(view);
   const waitingOn = owner ?? view.activePlayerId;
   return {
-    viewerId: spectator || (seat === null && bots.includes(view.activePlayerId)) ? null : (seat ?? view.activePlayerId),
+    viewerId: spectator || (seats.length === 0 && bots.includes(view.activePlayerId)) ? null : shownSeat(view, seats),
     ownsTurn,
     canRoll: ownsTurn && canRoll(view),
     canPlayCard: ownsTurn && canPlayCard(view),

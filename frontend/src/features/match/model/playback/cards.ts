@@ -1,5 +1,6 @@
 /** Drawing, playing, discarding and fusing cards. */
 import { instanceCost } from "@/game/domain/cards/catalog";
+import { isHiddenCard } from "@/game/domain/core/hidden";
 import { throwOnPile } from "@/game/domain/cards/decks";
 import type { CardInstance, Player, PlayerId } from "@/game/domain/types";
 import type { PlaybackTimings } from "@/features/shared/config";
@@ -44,10 +45,42 @@ export const cardsSteps: StepHandlers<
   | "cardTeleported"
   | "cardsResurrected"
   | "energySacrificed"
+  | "cardGiven"
 > = {
   energySacrificed: (event, timings) => [
     {
       apply: (view) => withPlayer(view, event.playerId, (player) => ({ energy: player.energy - event.energy })),
+      durationMs: timings.drawMs,
+    },
+  ],
+  cardGiven: ({ playerId, targetId, card, energy }, timings) => [
+    {
+      apply: (view) =>
+        withFx(
+          withPlayer(view, playerId, (player) => ({
+            energy: player.energy - energy,
+            hand: player.hand.filter((held) => held.uid !== card.uid),
+          })),
+          {
+            drawing: {
+              id: nextFxId(view.fx.drawing),
+              playerId: targetId,
+              card,
+              durationMs: timings.drawRevealMs,
+              givenBy: view.players.find((player) => player.id === playerId)?.name,
+            },
+          },
+        ),
+      durationMs: timings.drawRevealMs,
+    },
+    {
+      apply: (view) => ({
+        ...withFx(
+          withPlayer(view, targetId, (ally) => ({ hand: [...ally.hand, card] })),
+          { drawing: null },
+        ),
+        lastDrawnUid: card.uid,
+      }),
       durationMs: timings.drawMs,
     },
   ],
@@ -161,7 +194,7 @@ export const cardsSteps: StepHandlers<
               hand: player.hand.filter((card) => card.uid !== event.card.uid),
               discard: throwOnPile(player.discard, [event.card]),
               graveyard: [...player.graveyard, event.card.uid],
-              energy: player.energy - (event.free ? 0 : instanceCost(event.card)),
+              energy: player.energy - (event.free || isHiddenCard(event.card) ? 0 : instanceCost(event.card)),
             })),
             { cast: { id: nextFxId(view.fx.cast), ...event } },
           ),

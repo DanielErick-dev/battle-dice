@@ -22,6 +22,8 @@ export interface CardDrawView {
   durationMs: number;
   /** Name of the player it was taken from (Card Gamble), rather than drawn off the deck. */
   takenFrom?: string;
+  /** Name of the teammate who handed it over. */
+  givenBy?: string;
 }
 
 /** Auric's water rolling over `path` as it floods (his tile or the first flooded one first). */

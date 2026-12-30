@@ -1,5 +1,7 @@
 """Which team each seat of a lobby is in. Whether the teams are fair is asked only when the match starts."""
 
+import uuid
+
 from app.core.errors import AppError
 from app.modules.rooms.models import Room, RoomSeat
 
@@ -15,6 +17,11 @@ def seat_down(room: Room, seat: RoomSeat, max_players: int) -> None:
         seat.team = None
         return
     sizes = _sizes(room, max_players, but=seat)
+    # Friends on one screen see each other's cards, so they start on the same side if it has room.
+    beside = next((s.team for s in room.seats if s.user_id and s.user_id == seat.companion_of), None)
+    if beside is not None and sizes[beside] < room.team_size:
+        seat.team = beside
+        return
     first_two = sorted(range(2), key=lambda team: sizes[team])
     seat.team = next(team for team in [*first_two, *range(2, len(sizes))] if sizes[team] < room.team_size)
 
@@ -35,8 +42,17 @@ def split(room: Room, team_size: int, max_players: int) -> None:
         raise AppError(409, "ROOM_FULL")
     for seat in room.seats:
         seat.team = None
-    for seat in room.seats:
+    for seat in _screen_by_screen(room):
         seat_down(room, seat, max_players)
+
+
+def _screen_by_screen(room: Room) -> list[RoomSeat]:
+    """The seats in order, but each friend right after the account they share a screen with."""
+    places: dict[uuid.UUID | None, int] = {
+        seat.user_id: place for place, seat in enumerate(room.seats) if seat.user_id
+    }
+    order = {id(seat): places.get(seat.companion_of, place) for place, seat in enumerate(room.seats)}
+    return sorted(room.seats, key=lambda seat: (order[id(seat)], seat.companion_of is not None))
 
 
 def even(room: Room) -> bool:

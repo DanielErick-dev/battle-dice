@@ -1,11 +1,10 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, type RefObject } from "react";
 import type { ShaderMaterial } from "three";
 import { useDisposable } from "@/features/characters/shared/disposal";
 import { uniform } from "@/features/shared/three/uniform";
-import { useRealmMix } from "../mix/useRealmMix";
 import type { LinePoint } from "./centreLine";
 import { LAKE_REACH, lavaLake } from "./hellLand";
 import { CRUST_GLSL } from "./molten";
@@ -50,15 +49,14 @@ const FRAGMENT = /* glsl */ `
 `;
 
 /** A lake of lava lapping the foot of hell's cliffs; the sea beyond it stays water. */
-export function LavaLake({ line }: { line: readonly LinePoint[] }) {
-  const mix = useRealmMix();
+export function LavaLake({ line, presence }: { line: readonly LinePoint[]; presence: RefObject<number> }) {
   const material = useRef<ShaderMaterial>(null);
   const geometry = useDisposable(useMemo(() => lavaLake(line), [line]));
   const uniforms = useMemo(() => ({ uTime: { value: 0 }, uOpacity: { value: 0 } }), []);
   useFrame(({ clock }) => {
     if (!material.current) return;
     uniform(material.current, "uTime").value = clock.elapsedTime;
-    uniform(material.current, "uOpacity").value = mix.current.infernal;
+    uniform(material.current, "uOpacity").value = presence.current;
   });
   return (
     <mesh name="lago de lava" geometry={geometry}>

@@ -24,6 +24,11 @@ export function DrawOverlay({ drawing }: { drawing: CardDrawView | null }) {
             Roubada de {drawing.takenFrom}
           </span>
         )}
+        {drawing.givenBy && (
+          <span className="absolute -top-9 left-1/2 z-10 -translate-x-1/2 rounded-full bg-emerald-700 px-3 py-1 text-xs font-black tracking-wider whitespace-nowrap text-white uppercase shadow-[0_0_20px_rgba(16,185,129,0.7)]">
+            Presente de {drawing.givenBy}
+          </span>
+        )}
         <div
           className="absolute -inset-10 rounded-full bg-[radial-gradient(circle,rgba(253,230,138,0.7),rgba(167,139,250,0.25)_45%,transparent_70%)] opacity-0"
           style={{ animation: "card-draw-burst var(--draw-ms) ease-out forwards" }}

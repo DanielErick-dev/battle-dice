@@ -310,3 +310,25 @@ def test_a_room_whose_match_was_lost_can_still_be_closed(api: TestClient, db) ->
         assert screen.join(token=ana.token)["reason"] == "UNKNOWN_ROOM"
     ana.call("DELETE", f"/rooms/{code}")
     assert db.execute("SELECT status, code FROM rooms").fetchone() == ("closed", None)
+
+
+def test_a_friend_on_the_same_screen(api: TestClient) -> None:
+    ana, bia = guest(api, "Ana"), guest(api, "Bia")
+    code = new_room(ana, character="witch")
+    friend = {"name": "Caio", "character": "monk"}
+    assert bia.error("POST", f"/rooms/{code}/companions", friend) == "NOT_IN_ROOM"
+    bia.call("POST", f"/rooms/{code}/join", {"character": "archer"})
+    seat = bia.call("POST", f"/rooms/{code}/companions", friend)["seats"][2]
+    assert (seat["name"], seat["companion_of"]) == ("Caio", "Bia")
+    assert seat["is_mine"] and not seat["is_me"] and not seat["is_bot"] and not seat["ready"]
+    path = f"/rooms/{code}/companions/{seat['id']}"
+    assert ana.error("PATCH", path, {"character": "jester"}) == "UNKNOWN_SEAT"
+    room = bia.call("PATCH", path, {"character": "jester"})
+    assert room["seats"][2]["character"] == "jester"
+    # The owner answers for both, and the friend goes wherever they go.
+    assert bia.call("PATCH", f"/rooms/{code}/me", {"ready": True})["seats"][2]["ready"]
+    assert bia.error("DELETE", f"/rooms/{code}/seats/{room['seats'][0]['id']}") == "NOT_HOST"
+    assert len(bia.call("DELETE", f"/rooms/{code}/seats/{seat['id']}")["seats"]) == 2
+    bia.call("POST", f"/rooms/{code}/companions", friend)
+    bia.call("POST", f"/rooms/{code}/leave")
+    assert seats(ana.call("GET", f"/rooms/{code}")) == [("Ana", "witch", False)]

@@ -165,6 +165,7 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
   const vaulting = acts.vaultStartedAt !== null;
   // Pulled off their feet: still facing the road ahead, leaning against it.
   const hauled = signals.hauled && moving;
+  const eaten = signals.hauled && signals.gulped;
   if (hauled) {
     heading = headingOf(input.path) ?? heading;
     acts.runLinger = 0;
@@ -182,7 +183,7 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
       : null;
 
   let clip: CharacterClip;
-  if ((calling || hauled) && lengths.help !== undefined) clip = "help";
+  if ((calling || hauled || eaten) && lengths.help !== undefined) clip = "help";
   else if (diving) clip = lengths.leap === undefined ? "run" : "leap";
   else if (gate.dive?.stage === "emerging") clip = "run";
   else if (reeling && lengths.knocked !== undefined) clip = "knocked";

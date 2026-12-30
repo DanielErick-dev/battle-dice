@@ -101,7 +101,7 @@ function isRivalBeasts(players: readonly Player[], allyId: PlayerId, event: Game
 
 /** Events that name who struck (`by`, `owner`, `from`) never pair two of one team. */
 const HARMFUL =
-  /pushed|trampled|specterStruck|skipTurnGained|ignited|charmed|stolen|scorched|broken|breezeStolen|soaked|toll|Shattered|corruptedInjected|contractSigned|cardBlocked|voidRollTaken|snowDrained|whirlpool|wolfBit|frogSwallowed/i;
+  /pushed|trampled|specterStruck|pocketPicked|skipTurnGained|ignited|charmed|stolen|scorched|broken|breezeStolen|soaked|toll|Shattered|corruptedInjected|contractSigned|cardBlocked|voidRollTaken|snowDrained|whirlpool|wolfBit|frogSwallowed/i;
 
 function struckTeammate(players: readonly Player[], event: GameEvent): boolean {
   if (!HARMFUL.test(event.type)) return false;

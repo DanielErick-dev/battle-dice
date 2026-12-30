@@ -10,7 +10,7 @@ import type { Beast, Wolf } from "./types";
 
 /** Tiles a bite drags its prey back, and the rounds it spends on one prey before leaving for good. */
 export const WOLF_DRAG = 4;
-export const WOLF_ROUNDS = 4;
+export const WOLF_ROUNDS = 3;
 /** Energy that keeps it quiet for a round. */
 export const WOLF_FOOD = 4;
 /** Prey Scent's second wolf: hungrier, and gone sooner. */

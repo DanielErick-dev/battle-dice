@@ -9,9 +9,18 @@ from app.core.errors import AppError
 from app.db.base import now
 from app.modules.auth.models import User
 from app.modules.rooms import teams
-from app.modules.rooms.base import DealtSeat, RoomBase, close_room, seat_of
+from app.modules.rooms.base import DealtSeat, RoomBase, close_room, seat_of, vacate
 from app.modules.rooms.models import Room, RoomKind, RoomSeat, RoomStatus
-from app.modules.rooms.schemas import BotPatch, JoinIn, RoomIn, RoomListing, RoomOut, RoomPatch, SeatPatch
+from app.modules.rooms.schemas import (
+    BotPatch,
+    CompanionIn,
+    JoinIn,
+    RoomIn,
+    RoomListing,
+    RoomOut,
+    RoomPatch,
+    SeatPatch,
+)
 
 MIN_PLAYERS = 2
 # How stale a "seen" mark may get before a poll writes a new one.
@@ -144,6 +153,32 @@ class RoomService(RoomBase):
         await self._save(room)
         return await self._out(room, user.id)
 
+    async def add_companion(self, code: str, user: User, data: CompanionIn) -> RoomOut:
+        """A friend without an account sits down at `user`'s own screen."""
+        await self._check_setup(user, None, None, [data.character])
+        room = await self._room(code, lock=True)
+        self._require_lobby(room)
+        if seat_of(room, user.id) is None:
+            raise AppError(403, "NOT_IN_ROOM")
+        # Always ready: whoever's screen it is answers for both.
+        friend = RoomSeat(
+            companion_of=user.id, companion_name=data.name, character=data.character, ready=True
+        )
+        await self._take_seat(room, friend)
+        await self._save(room)
+        return await self._out(room, user.id)
+
+    async def update_companion(self, code: str, user: User, seat_id: uuid.UUID, data: BotPatch) -> RoomOut:
+        await self._check_setup(user, None, None, [data.character] if data.character else [])
+        room = await self._room(code, lock=True)
+        self._require_lobby(room)
+        seat = next((s for s in room.seats if s.id == seat_id and s.companion_of == user.id), None)
+        if seat is None:
+            raise AppError(404, "UNKNOWN_SEAT")
+        await self._change(room, seat, data)
+        await self._save(room)
+        return await self._out(room, user.id)
+
     async def add_bot(self, code: str, user: User, data: JoinIn) -> RoomOut:
         await self._check_setup(user, None, None, [data.character])
         room = await self._hosted(code, user)
@@ -156,7 +191,7 @@ class RoomService(RoomBase):
         await self._check_setup(user, None, None, [data.character] if data.character else [])
         room = await self._hosted(code, user)
         self._require_lobby(room)
-        seat = next((s for s in room.seats if s.id == seat_id and s.user_id is None), None)
+        seat = next((s for s in room.seats if s.id == seat_id and s.is_bot), None)
         if seat is None:
             raise AppError(404, "UNKNOWN_SEAT")
         await self._change(room, seat, data)
@@ -164,13 +199,15 @@ class RoomService(RoomBase):
         return await self._out(room, user.id)
 
     async def remove_seat(self, code: str, user: User, seat_id: uuid.UUID) -> RoomOut:
-        """The host takes a bot or a player off the table."""
-        room = await self._hosted(code, user)
-        self._require_lobby(room)
+        """The host takes anyone else off the table; the others, only a friend on their own screen."""
+        room = await self._room(code, lock=True)
         seat = next((s for s in room.seats if s.id == seat_id and s.user_id != user.id), None)
+        if room.host_id != user.id and (seat is None or seat.companion_of != user.id):
+            raise AppError(403, "NOT_HOST")
+        self._require_lobby(room)
         if seat is None:
             raise AppError(404, "UNKNOWN_SEAT")
-        room.seats.remove(seat)
+        vacate(room, seat)
         await self._save(room)
         return await self._out(room, user.id)
 
@@ -213,9 +250,14 @@ class RoomService(RoomBase):
         await self._deal(
             room,
             [
-                DealtSeat(seat.character, names[seat.user_id], seat.user_id, team=seat.team)
-                if seat.user_id
-                else DealtSeat(seat.character, is_bot=True, team=seat.team)
+                DealtSeat(
+                    seat.character,
+                    names[seat.user_id] if seat.user_id else seat.companion_name,
+                    seat.user_id,
+                    seat.companion_of,
+                    is_bot=seat.is_bot,
+                    team=seat.team,
+                )
                 for seat in room.seats
             ],
         )
@@ -266,7 +308,7 @@ class RoomService(RoomBase):
         return room
 
     def _take_out(self, room: Room, seat: RoomSeat) -> None:
-        room.seats.remove(seat)
+        vacate(room, seat)
         self._hand_over(room)
         if room.status is RoomStatus.lobby and not _humans(room):
             close_room(room)
@@ -276,7 +318,7 @@ class RoomService(RoomBase):
         limit = now() - timedelta(seconds=get_settings().lobby_silence_seconds)
         for seat in list(room.seats):
             if seat.user_id not in (None, asking) and seat.last_seen_at < limit:
-                room.seats.remove(seat)
+                vacate(room, seat)
         self._hand_over(room)
 
     def _hand_over(self, room: Room) -> None:

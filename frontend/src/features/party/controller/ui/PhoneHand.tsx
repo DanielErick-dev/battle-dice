@@ -17,6 +17,7 @@ import { BeastCardPicker } from "@/features/match/ui/cards/BeastCardPicker";
 import { ClausePicker } from "@/features/match/ui/cards/ClausePicker";
 import { BlessingPicker } from "@/features/match/ui/cards/BlessingPicker";
 import { canSacrificeEnergy, missingPick } from "@/features/match/ui/cards/handRules";
+import { GiftButtons, type CardGift } from "@/features/match/ui/cards/GiftButtons";
 import { CardView } from "@/features/match/ui/cards/CardView";
 import { rouletteBets } from "@/features/match/ui/cards/rouletteBets";
 import { CARD_TEXT, cardText } from "@/features/match/ui/cards/cardText";
@@ -38,6 +39,8 @@ interface PhoneHandProps {
   onSacrifice: (() => void) | null;
   /** Tears up a Sealed Scroll; null when it isn't the player's moment. */
   onBreakScroll?: ((cardUid: string) => void) | null;
+  /** Handing a card to a teammate; null when it isn't their moment. */
+  gift?: CardGift | null;
 }
 
 /** The hand as a grid of cards; a tap opens the card in a sheet with what playing it needs. */
@@ -53,6 +56,7 @@ export function PhoneHand({
   onFuse,
   onSacrifice,
   onBreakScroll = null,
+  gift = null,
 }: PhoneHandProps) {
   /** A Scribe's card waiting on its prophecy clauses. */
   const [clausing, setClausing] = useState<{ card: CardInstance; targetId?: string } | null>(null);
@@ -179,7 +183,16 @@ export function PhoneHand({
               : null
           }
           onClose={() => setOpenUid(null)}
-        />
+        >
+          <GiftButtons
+            gift={gift}
+            card={open}
+            player={player}
+            players={players}
+            onGiven={() => setOpenUid(null)}
+            className={cn(PHONE.secondary, "text-emerald-200 disabled:opacity-40")}
+          />
+        </PhoneCardSheet>
       )}
 
       {stirring && (

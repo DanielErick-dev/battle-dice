@@ -7,6 +7,7 @@ import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { randomItem, shuffle } from "../../core/random";
 import { isPlainTile, sealedTiles } from "../scribe/seals";
 import { isUntouchable } from "../../core/playerStatus";
+import { pickPockets } from "./pickpocket";
 import type { SpecterKind } from "./types";
 import type { Board, RealmEntry, TileId } from "../../board/types";
 import type { PlayerId } from "../../core/state";
@@ -46,8 +47,9 @@ export function ghostTrap(draft: Draft, playerId: PlayerId, hidden: boolean): vo
   plantSpecters(draft, playerId, "shadow", shuffle(free, draft.random).slice(0, GHOST_TRAPS));
 }
 
-/** Every trap someone else's walk passes or ends on goes off; their own never touch their owner's side. */
+/** What a walk meets in the shadows: an unseen Warden robs whoever he passes, then rivals' traps on it go off. */
 export function crossSpecters(draft: Draft, playerId: PlayerId, path: readonly TileId[]): void {
+  pickPockets(draft, playerId, path);
   for (const tile of path) {
     const specter = draft.specters.find(
       (candidate) => candidate.tile === tile && isRival(draft.players, playerId, candidate.owner),

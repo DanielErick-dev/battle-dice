@@ -118,7 +118,8 @@ export class RemoteGameClient implements GameClient {
           this.seat = message.localPlayerId;
           this.lastSeq = message.seq;
           if (this.onScreen) this.sayReady();
-          resolve({ seq: message.seq, state: message.state, localPlayerId: message.localPlayerId });
+          const { seq, state, localPlayerId, localPlayerIds } = message;
+          resolve({ seq, state, localPlayerId, ...(localPlayerIds && { localPlayerIds }) });
           return;
         }
         this.receive(message);
@@ -160,8 +161,9 @@ export class RemoteGameClient implements GameClient {
   }
 
   /** This player's figure makes a gesture; it shows once the host sends it back. */
-  emote = (emote: Emote): void => {
-    if (this.joined) this.transport?.send({ type: "emote", clientId: this.request.clientId, emote });
+  emote = (emote: Emote, playerId?: PlayerId): void => {
+    const { clientId } = this.request;
+    if (this.joined) this.transport?.send({ type: "emote", clientId, emote, ...(playerId && { playerId }) });
   };
 
   onEmote(listener: (playerId: PlayerId, emote: Emote) => void): void {

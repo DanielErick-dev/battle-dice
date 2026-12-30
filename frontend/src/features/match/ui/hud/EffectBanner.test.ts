@@ -211,6 +211,7 @@ const CASES: Readonly<Record<TileEffectKind, readonly Details[]>> = {
   voidRollTaken: [{ count: 5 }],
   specterPlanted: [{ count: 2 }],
   wardenFaded: [{ count: 1 }, { count: 2 }],
+  pocketPicked: [{ count: 1 }, { count: 2 }],
   wardenRevealed: [{}],
   cloneRaised: [{}],
   cloneShattered: [{}],

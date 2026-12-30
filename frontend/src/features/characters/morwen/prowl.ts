@@ -43,3 +43,26 @@ export function prowl(beast: Prowler, goal: Vector3, watch: Vector3 | null, spee
   }
   return moving;
 }
+
+/** Where on the road to cross at a point over water; null on solid ground. */
+export type Crossing = (x: number, z: number) => readonly [number, number] | null;
+
+/** How far off its straight way a creature is drawn: over the bridge while that way runs over water. */
+export interface Detour {
+  x: number;
+  z: number;
+  lift: number;
+}
+
+const DETOUR_RATE = 12;
+/** On top of the road's stones, over the ground beside them. */
+const ROAD_TOP = 0.16;
+
+export function detour(way: Detour, at: Vector3, crossing: Crossing, delta: number): Detour {
+  const road = crossing(at.x, at.z);
+  const share = Math.min(1, delta * DETOUR_RATE);
+  way.x += ((road ? road[0] - at.x : 0) - way.x) * share;
+  way.z += ((road ? road[1] - at.z : 0) - way.z) * share;
+  way.lift += ((road ? Math.max(0, ROAD_TOP - at.y) : 0) - way.lift) * share;
+  return way;
+}

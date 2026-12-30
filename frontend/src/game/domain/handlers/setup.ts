@@ -53,6 +53,7 @@ export function openingState(
     winnerId: null,
     turn: 1,
     cardsPlayedThisTurn: 0,
+    cardGivenThisTurn: false,
     abilityInUse: null,
     bonusTurn: false,
     pendingDiscard: null,

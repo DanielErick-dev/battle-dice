@@ -1,7 +1,9 @@
 // Shoots the loading film (film.tsx) and writes public/videos/charge.{webm,mp4,webp}.
 //   CHROME=/path/to/chrome node scripts/film/render.mjs [width] [height]
+// FILM=race shoots another film of this folder instead, once through with the march under it, into OUT (a folder).
+// STILLS=<seconds> only takes a picture at each of those steps, to check the shots before the long render.
 import { spawn } from "node:child_process";
-import { createReadStream, existsSync, mkdirSync, mkdtempSync, statSync } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, mkdtempSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -11,10 +13,12 @@ const ROOT = path.resolve(import.meta.dirname, "../..");
 const [WIDTH, HEIGHT] = [Number(process.argv[2] ?? 1280), Number(process.argv[3] ?? 720)];
 const FPS = 30;
 /** The scene moves this many times per frame, and the first few of them are blended: the shutter's blur. */
-const [STEPS, OPEN] = [4, 3];
+const [STEPS, OPEN] = process.env.FILM ? [8, 6] : [4, 3];
 /** Seconds the end melts into the beginning, so the loop has no cut. */
 const MELT = 0.5;
-const OUT = path.join(ROOT, "public/videos");
+const FILM = process.env.FILM ?? "film";
+const OUT = path.resolve(process.env.OUT ?? path.join(ROOT, "public/videos"));
+const STILLS = Number(process.env.STILLS ?? 0);
 const TYPES = {
   ".js": "text/javascript",
   ".glb": "model/gltf-binary",
@@ -23,7 +27,7 @@ const TYPES = {
 };
 
 const bundle = await rolldown({
-  input: path.join(import.meta.dirname, "film.tsx"),
+  input: path.join(import.meta.dirname, `${FILM}.tsx`),
   platform: "browser",
   logLevel: "silent",
   resolve: { alias: { "@": path.join(ROOT, "src") } },
@@ -103,53 +107,88 @@ try {
   await run("(()=>{while(film.step(1/60)<-1/60);})()");
 
   mkdirSync(OUT, { recursive: true });
-  const source = path.join(tmpdir(), `film-${process.pid}.mkv`);
-  const blend = `tmix=frames=${OPEN},select='eq(mod(n\\,${OPEN})\\,${OPEN - 1})',setpts=N/${FPS}/TB`;
-  const encoder = spawn(
-    "ffmpeg",
-    [
-      "-y",
-      "-v",
-      "error",
-      "-f",
-      "image2pipe",
-      "-c:v",
-      "mjpeg",
-      "-r",
-      String(FPS * OPEN),
-      "-i",
-      "-",
-      "-vf",
-      blend,
-      "-r",
-      String(FPS),
-      "-c:v",
-      "libx264",
-      "-crf",
-      "12",
-      "-preset",
-      "fast",
-      source,
-    ],
-    { stdio: ["pipe", "inherit", "inherit"] },
-  );
-  const frames = Math.round(seconds * FPS);
-  for (let frame = 0; frame < frames; frame++) {
-    for (let step = 0; step < STEPS; step++) {
-      await run(`void film.step(${1 / (FPS * STEPS)})`);
-      if (step >= OPEN) continue;
-      const { data } = await send("Page.captureScreenshot", { format: "jpeg", quality: 96 });
-      if (!encoder.stdin.write(Buffer.from(data, "base64")))
-        await new Promise((done) => encoder.stdin.once("drain", done));
+  if (STILLS) await takeStills();
+  else await render();
+
+  async function takeStills() {
+    for (let at = STILLS / 2; at < seconds; at += STILLS) {
+      await run(`(()=>{for(let i=0;i<${Math.round(STILLS * 30)};i++)film.step(1/30)})()`);
+      const { data } = await send("Page.captureScreenshot", { format: "jpeg", quality: 85 });
+      writeFileSync(
+        path.join(OUT, `${String(Math.round(at * 1000)).padStart(6, "0")}.jpg`),
+        Buffer.from(data, "base64"),
+      );
     }
-    if (frame % 60 === 0) console.log(`${frame}/${frames}`);
   }
-  encoder.stdin.end();
-  await new Promise((done) => encoder.on("close", done));
-  await encode(source, frames / FPS);
+
+  async function render() {
+    const source = path.join(tmpdir(), `film-${process.pid}.mkv`);
+    const blend = `tmix=frames=${OPEN},select='eq(mod(n\\,${OPEN})\\,${OPEN - 1})',setpts=N/${FPS}/TB`;
+    const encoder = spawn(
+      "ffmpeg",
+      [
+        "-y",
+        "-v",
+        "error",
+        "-f",
+        "image2pipe",
+        "-c:v",
+        "mjpeg",
+        "-r",
+        String(FPS * OPEN),
+        "-i",
+        "-",
+        "-vf",
+        blend,
+        "-r",
+        String(FPS),
+        "-c:v",
+        "libx264",
+        "-crf",
+        "12",
+        "-preset",
+        "fast",
+        source,
+      ],
+      { stdio: ["pipe", "inherit", "inherit"] },
+    );
+    const frames = Math.round(seconds * FPS);
+    for (let frame = 0; frame < frames; frame++) {
+      for (let step = 0; step < STEPS; step++) {
+        await run(`void film.step(${1 / (FPS * STEPS)})`);
+        if (step >= OPEN) continue;
+        const { data } = await send("Page.captureScreenshot", { format: "jpeg", quality: 96 });
+        if (!encoder.stdin.write(Buffer.from(data, "base64")))
+          await new Promise((done) => encoder.stdin.once("drain", done));
+      }
+      if (frame % 60 === 0) console.log(`${frame}/${frames}`);
+    }
+    encoder.stdin.end();
+    await new Promise((done) => encoder.on("close", done));
+    await (FILM === "film" ? encode(source, frames / FPS) : encodeOnce(source, frames / FPS));
+  }
 } finally {
   chrome.kill();
   server.close();
+}
+
+function ffmpeg(...args) {
+  return new Promise((done, fail) =>
+    spawn("ffmpeg", ["-y", "-v", "error", ...args], { stdio: "inherit" }).on("close", (code) =>
+      code ? fail(new Error(`ffmpeg ${code}`)) : done(),
+    ),
+  );
+}
+
+/** From black to black, with the charge's march. */
+async function encodeOnce(source, seconds) {
+  const end = (seconds - 1).toFixed(3);
+  await ffmpeg(
+    ...["-i", source, "-i", path.join(ROOT, "public/audio/charge.mp3"), "-t", String(seconds)],
+    ...["-vf", `fade=in:0:d=0.4,fade=out:st=${end}:d=1,format=yuv420p`, "-af", `afade=out:st=${end}:d=1`],
+    ...["-c:v", "libx264", "-crf", "19", "-preset", "medium", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"],
+    path.join(OUT, `${FILM}.mp4`),
+  );
 }
 
 /** Melts the end into the start and writes the web copies and the still. */
@@ -159,12 +198,6 @@ async function encode(source, seconds) {
     `[0:v]split[a][b];[a]trim=${MELT}:${seconds.toFixed(3)},setpts=PTS-STARTPTS[main];` +
     `[b]trim=0:${MELT},setpts=PTS-STARTPTS[head];` +
     `[main][head]xfade=transition=fade:duration=${MELT}:offset=${(Number(body) - MELT).toFixed(3)},format=yuv420p[v]`;
-  const ffmpeg = (...args) =>
-    new Promise((done, fail) =>
-      spawn("ffmpeg", ["-y", "-v", "error", ...args], { stdio: "inherit" }).on("close", (code) =>
-        code ? fail(new Error(`ffmpeg ${code}`)) : done(),
-      ),
-    );
   const looped = ["-i", source, "-filter_complex", loop, "-map", "[v]", "-an"];
   await ffmpeg(
     ...looped,

@@ -41,7 +41,7 @@ vec2 crustBend(vec2 p) {
 // What something this hot glows like, 0 cold to 1: dull red, orange, then yellow-white.
 vec3 crustHeat(float heat) {
   return vec3(2.9, 0.0, 0.0) * smoothstep(0.0, 0.6, heat) + vec3(0.0, 1.25, 0.0) * heat * heat * heat
-       + vec3(0.0, 0.0, 0.28) * pow(heat, 7.0);
+       + vec3(0.0, 0.0, 0.28) * pow(max(heat, 0.0), 7.0);
 }
 `;
 
@@ -91,7 +91,7 @@ float moltenHeat = moltenLight(moltenPlate);
 vec2 moltenWay = wayLava();
 moltenHeat = max(moltenHeat, moltenWay.x);
 {
-  vec3 up = normalize(vSurfaceNormal);
+  vec3 up = normalize(vSurfaceNormal + vec3(0.0, 1e-5, 0.0));
   float photo = photoLuma(wrappedPhoto(rockPhoto, vSurfaceWorld / 3.4)) / ${ROCK_LUMA.toFixed(3)};
   float fine = photoLuma(wrappedPhoto(rockPhoto, vSurfaceWorld.zyx / 1.1 + 0.4)) / ${ROCK_LUMA.toFixed(3)};
   diffuseColor.rgb *= pow(photo, 1.25) * 0.65 + fine * 0.35;
@@ -121,13 +121,13 @@ const GLOW = /* glsl */ `
   totalEmissiveRadiance += crustHeat(moltenHeat);
   // The lake's own light on the foot of the cliffs, strongest on what leans over it.
   float near = 1.0 - smoothstep(-0.9, 1.3, vSurfaceWorld.y);
-  float lit = near * near * (1.0 - 0.8 * max(normalize(vSurfaceNormal).y, 0.0));
+  float lit = near * near * (1.0 - 0.8 * max(normalize(vSurfaceNormal + vec3(0.0, 1e-5, 0.0)).y, 0.0));
   float flicker = 0.85 + 0.15 * crustNoise(vec2(crustTime * 1.7, vSurfaceWorld.x * 0.4));
   totalEmissiveRadiance += diffuseColor.rgb * vec3(9.0, 1.9, 0.3) * lit * flicker;
   // The runnels' own light on their banks.
   totalEmissiveRadiance += diffuseColor.rgb * vec3(6.0, 0.9, 0.09) * moltenWay.y * flicker;
-  // The fires' light on the rock round them, never still.
-  float dance = 0.7 + 0.5 * crustNoise(vec2(crustTime * 5.0, vSurfaceWorld.x * 0.6 + vSurfaceWorld.z * 0.4));
+  // The fires' light on the rock round them: it breathes, never strobes.
+  float dance = 0.82 + 0.26 * crustNoise(vec2(crustTime * 2.2, vSurfaceWorld.x * 0.6 + vSurfaceWorld.z * 0.4));
   totalEmissiveRadiance += diffuseColor.rgb * vec3(5.5, 0.85, 0.08) * vFirelight * vFirelight * dance;
 }
 `;

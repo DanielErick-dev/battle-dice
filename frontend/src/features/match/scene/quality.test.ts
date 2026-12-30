@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstStep, QUALITY_STEPS, shadowRadius, stepQuality } from "./quality";
+import { firstStep, judgeQuality, QUALITY_STEPS, shadowExtentStep, shadowRadius, stepQuality } from "./quality";
 
 describe("adaptive rendering quality", () => {
   it("drops one rung at a time and stops at the cheapest", () => {
@@ -30,5 +30,27 @@ describe("adaptive rendering quality", () => {
     expect(shadowRadius(3, 0, 0)).toBeGreaterThan(shadowRadius(3, 1, 0));
     expect(shadowRadius(3, 1, 1)).toBeGreaterThan(shadowRadius(3, 1, 0));
     expect(shadowRadius(1, 1, 0)).toBe(1);
+  });
+
+  it("stops going back up to a rung that proved too heavy twice", () => {
+    let state = { step: 0, failures: [] as readonly number[] };
+    let changes = 0;
+    for (let round = 0; round < 20; round++) {
+      const next = judgeQuality(state, round % 2 === 0 ? "slow" : "fast", "high");
+      if (next.step !== state.step) changes++;
+      state = next;
+    }
+    expect(state.step).toBeGreaterThan(0);
+    // Down, up and down for good, at each rung.
+    expect(changes).toBeLessThanOrEqual(3 * (QUALITY_STEPS.length - 1));
+    expect(judgeQuality({ step: 1, failures: [2] }, "fast", "high").step).toBe(1);
+  });
+
+  it("holds the shadow's reach while what it covers wavers", () => {
+    const grown = shadowExtentStep(10, 12.1);
+    expect(grown).toBe(14);
+    expect(shadowExtentStep(grown, 11.9)).toBe(grown);
+    expect(shadowExtentStep(grown, 12.1)).toBe(grown);
+    expect(shadowExtentStep(grown, 6)).toBeLessThan(grown);
   });
 });

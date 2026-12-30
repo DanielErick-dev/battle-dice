@@ -13,11 +13,14 @@ vi.mock("next/dynamic", () => ({ default: () => () => <p>Partida</p> }));
 
 const seat = (id: string, change: Partial<RoomSeat> = {}): RoomSeat => ({
   id,
+  user_id: change.is_bot ? null : id,
   name: id,
   character: "witch",
   is_bot: false,
   is_host: false,
   is_me: false,
+  is_mine: change.is_me ?? false,
+  companion_of: null,
   ready: true,
   team: null,
   emote: null,
@@ -190,5 +193,39 @@ describe("RoomLobby", () => {
     await user.click(await button("Copiar link da sala"));
     expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/sala?codigo=ABCD`);
     expect(await button("Link copiado!")).toBeDefined();
+  });
+});
+
+describe("a friend on this computer", () => {
+  beforeEach(() => logIn(ANA));
+  const FRIEND = seat("Caio", { character: "monk", companion_of: "Ana", is_mine: true });
+
+  it("sits down with only a name", async () => {
+    server.on("GET /rooms/ABCD", room({ is_host: false })).on("POST /rooms/ABCD/companions", room());
+    const { user } = show(<RoomScreen code="ABCD" />);
+    await user.click(await button("Jogador neste computador"));
+    expect((await button("Adicionar")).disabled).toBe(true);
+    await user.type(screen.getByRole("textbox", { name: "Nome de quem vai jogar com você" }), " Caio ");
+    await user.click(await button("Adicionar"));
+    expect(server.sentTo("POST /rooms/ABCD/companions")).toEqual([{ name: "Caio", character: "witch" }]);
+  });
+
+  it("is moved and taken out by whoever's screen it is, host or not", async () => {
+    const seats = [{ ...ME, is_host: false, team: 0 }, seat("Bia", { is_host: true, team: 1 }), { ...FRIEND, team: 1 }];
+    server.on("GET /rooms/ABCD", room({ is_host: false, team_size: 2, seats }));
+    server.on("PATCH /rooms/ABCD/companions/Caio", room()).on("DELETE /rooms/ABCD/seats/Caio", room());
+    const { user } = show(<RoomScreen code="ABCD" />);
+    expect(await screen.findByText("(nesta tela)")).toBeDefined();
+    expect(screen.getByText(/É melhor ficarem no mesmo time/)).toBeDefined();
+    await user.click(await button("Passar Caio para outro time"));
+    expect(server.sentTo("PATCH /rooms/ABCD/companions/Caio")).toHaveLength(1);
+  });
+
+  it("isn't counted apart among those still to be ready", async () => {
+    const waiting = { ready: false, companion_of: "Bia" };
+    server.on("GET /rooms/ABCD", room({ seats: [ME, seat("Bia", { ready: false }), seat("Duda", waiting)] }));
+    show(<RoomScreen code="ABCD" />);
+    expect(await screen.findByText("Falta 1 jogador ficar pronto. A partida começa sozinha.")).toBeDefined();
+    expect(screen.getByText("(na tela de Bia)")).toBeDefined();
   });
 });

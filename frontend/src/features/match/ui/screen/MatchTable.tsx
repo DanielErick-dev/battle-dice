@@ -10,9 +10,10 @@ import { winnerNames } from "@/features/shared/teams";
 import { isLargeBoard, type BoardPreset } from "@/features/shared/presets/boards";
 import type { MapId } from "@/features/shared/presets/maps";
 import type { Emote } from "@/game/application/party";
-import type { Board } from "@/game/domain/types";
+import type { Board, PlayerId } from "@/game/domain/types";
+import { sharesSecrets } from "@/game/domain/core/teams";
 import { withRifts } from "@/game/domain/characters/zarek/rifts";
-import { activePlayerOf, viewerControls, withFx, type MatchView } from "../../model/matchView";
+import { activePlayerOf, handsOff, viewerControls, withFx, type MatchView } from "../../model/matchView";
 import type { MatchStore } from "../../model/matchStore";
 import { maskView, secretSeer, vanished } from "../../model/matchView/secrecy";
 import type { GameAudio } from "../../hooks/useGameAudio";
@@ -33,6 +34,7 @@ import { CameraControls } from "./CameraControls";
 import { EndOfMatch } from "./EndOfMatch";
 import { firstFrameFiles } from "./characterAssets";
 import { HandColumn } from "./HandColumn";
+import { HandTabs } from "./HandTabs";
 import { MatchTitleBar, type GiveUp } from "./MatchTitleBar";
 import { PendingPrompts } from "./PendingPrompts";
 import { useAbilityUse } from "./useAbilityUse";
@@ -70,8 +72,10 @@ export interface MatchTableProps {
   /** Online nobody can stop the others' clock. */
   canPause?: boolean;
   /** Sends this player's gesture to the others (the server shows it back); left out, it shows here at once. */
-  onEmote?: (emote: Emote) => void;
+  onEmote?: (emote: Emote, playerId: PlayerId) => void;
   /** "Assistir replay" on the end-of-match screen, when this screen can replay the match. */
+  /** Out of an online room; without it the way out is the menu. */
+  onLeave?: () => void;
   onReplay?: () => void;
   /** Called once the scene has loaded and the curtain lifts (the computer players wait for it). */
   onReady?: () => void;
@@ -97,6 +101,7 @@ export function MatchTable({
   canPause = true,
   onEmote,
   onReplay,
+  onLeave,
   onReady: onSceneReady,
   className,
   children,
@@ -114,8 +119,16 @@ export function MatchTable({
   const { ready, onReady, tips } = useSceneCurtain(view.players, audio, onSceneReady);
   const nameOf = (id: string | null) => view.players.find((player) => player.id === id)?.name ?? null;
   const activePlayer = activePlayerOf(view);
-  const controls = viewerControls(view, store.pinnedSeat, store.spectator, store.computerSeats);
+  const controls = viewerControls(view, store.pinnedSeats, store.spectator, store.computerSeats);
   const viewer = view.players.find((player) => player.id === controls.viewerId);
+  // Friends sharing the screen read each other's hands, until the match moves on to the next of them.
+  const moment = `${view.turnCount}:${view.activePlayerId}:${controls.viewerId}`;
+  const [peek, setPeek] = useState<{ id: PlayerId; moment: string } | null>(null);
+  const partners = view.players.filter(
+    ({ id }) => store.pinnedSeats.includes(id) && sharesSecrets(view.players, controls.viewerId, id),
+  );
+  const peeked =
+    peek?.moment === moment && peek.id !== controls.viewerId ? partners.find(({ id }) => id === peek.id) : undefined;
   // What this screen may see of an unseen Shadow Warden (see model/matchView/secrecy.ts).
   const seer = secretSeer(controls.viewerId, view.players, store.computerSeats, store.spectator);
   const emotesOn = usePreference(preferences.matchEmotes);
@@ -236,14 +249,21 @@ export function MatchTable({
         <HandColumn
           store={store}
           view={view}
-          controls={controls}
+          controls={peeked ? handsOff(controls) : controls}
           board={board}
-          player={viewer}
+          player={peeked ?? viewer}
           onActivateAbility={activateAbility}
           onReleaseVoidItem={releaseVoidItem}
           onUseStolen={fireStolen}
           onFlood={floodAtWill}
           onDance={danceGrandBall}
+          tabs={
+            <HandTabs
+              players={partners}
+              shownId={(peeked ?? viewer)?.id ?? null}
+              onShow={(id) => setPeek({ id, moment })}
+            />
+          }
         />
 
         {/* Pinned to the bottom, so a tall left column (eight players and the log) never pushes the roll off screen. */}
@@ -258,7 +278,7 @@ export function MatchTable({
             {emotesOn && viewer && figure && view.winnerId === null && (
               <EmotePicker
                 characterId={figure}
-                onEmote={onEmote ?? ((emote: Emote) => store.showEmote(viewer.id, emote))}
+                onEmote={(emote) => (onEmote ? onEmote(emote, viewer.id) : store.showEmote(viewer.id, emote))}
               />
             )}
             {/* On a phone the hand covers the top left corner, so the sand sits by the die. */}
@@ -291,11 +311,12 @@ export function MatchTable({
           onCover={setCovered}
           onRestart={onRestart ?? undefined}
           onReplay={onReplay}
+          onLeave={onLeave}
         />
       )}
       <PlaybackRate rate={rate}>
-        <CastOverlay cast={view.fx.cast} rate={rate} />
-        <DrawOverlay drawing={view.fx.drawing} />
+        <CastOverlay cast={shown.fx.cast} rate={rate} />
+        <DrawOverlay drawing={shown.fx.drawing} />
         <FusionOverlay fusing={view.fx.fusing} />
       </PlaybackRate>
       {choosing && abilityCtx && canFire && AbilityPicker && <AbilityPicker ctx={abilityCtx} />}
