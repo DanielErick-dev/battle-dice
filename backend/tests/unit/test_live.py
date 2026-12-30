@@ -78,7 +78,7 @@ def table(kind: RoomKind = RoomKind.online) -> Table:
     return Table(
         kind,
         [
-            Seat("p1", "Ana", "witch", ANA, is_bot=False, left=False),
+            Seat("p1", "Ana", "morwen", ANA, is_bot=False, left=False),
             Seat("p2", "Bia", "monk", BIA, is_bot=False, left=False),
             Seat("p3", "Bot", "kage", None, is_bot=True, left=False),
         ],

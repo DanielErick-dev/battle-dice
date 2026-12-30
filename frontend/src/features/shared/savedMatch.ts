@@ -1,4 +1,5 @@
 import type { MatchRecording } from "@/game/application/replayGameClient";
+import { withCurrentIds } from "./renamed";
 
 /** What the setup screen chose: enough to open the same match again. */
 export interface MatchSetup {
@@ -40,7 +41,7 @@ export function saveMatch(setup: MatchSetup, recording: MatchRecording, storage 
 
 export function loadSavedMatch(storage = browserStorage()): SavedMatch | null {
   try {
-    const saved = JSON.parse(storage?.getItem(KEY) ?? "null") as SavedMatch | null;
+    const saved = JSON.parse(withCurrentIds(storage?.getItem(KEY) ?? "null")) as SavedMatch | null;
     return saved?.version === VERSION && saved.recording?.opening ? saved : null;
   } catch {
     return null;

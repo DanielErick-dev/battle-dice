@@ -122,7 +122,7 @@ const MODELS = {
       dance: ["ball-dance"],
     },
   },
-  witch: {},
+  morwen: {},
   alchemist: {},
   monk: {
     sequences: { intro: ["sway", "spin"], dash: ["lunge@0.4"], land: ["landing@0.85"] },
@@ -202,5 +202,5 @@ export const HAIR = {
   // Hair and bodice share their blue: only the distance tells them apart.
   fairy: { looks: () => true, off: 0.05 },
   archer: { looks: ({ saturation, light }) => light > 0.45 && saturation < 0.2, off: 0.03, above: "elbow" },
-  witch: { looks: ({ hue, saturation }) => hue > 290 && hue < 350 && saturation > 0.4, off: 0.035, above: "elbow" },
+  morwen: { looks: ({ hue, saturation }) => hue > 290 && hue < 350 && saturation > 0.4, off: 0.035, above: "elbow" },
 };

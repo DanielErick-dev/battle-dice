@@ -32,7 +32,7 @@ const FLAME = new Color("#ff9a3a").multiplyScalar(2.2);
 /** The cauldron on its iron legs over a log fire, the brew bubbling and steaming red. */
 export function Cauldron() {
   const disc = useSoftDisc();
-  const cauldron = usePropMesh("witchCauldron");
+  const cauldron = usePropMesh("morwenCauldron");
   const materials = useMemo(
     () => ({
       iron: new MeshStandardMaterial({ color: "#1c1b1f", metalness: 0.7, roughness: 0.55, side: DoubleSide }),

@@ -229,7 +229,7 @@ def test_everyone_has_their_own_level(api, there) -> None:
     assert visitor.error("POST", f"/rooms/{code}/join", alva) == "CHARACTER_LOCKED"
     # A bot, or a party's table, follows the level of whoever sets it up.
     ana.call("POST", f"/rooms/{code}/bots", seraphiel)
-    party = SETUP | {"characters": ["witch", "seraphiel"]}
+    party = SETUP | {"characters": ["morwen", "seraphiel"]}
     assert bia.error("POST", "/parties", party) == "CHARACTER_LOCKED"
     ana.call("POST", "/parties", party)
 

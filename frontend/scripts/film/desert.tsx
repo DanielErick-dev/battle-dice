@@ -17,7 +17,7 @@ import { groundPhoto } from "@/features/match/scene/environment/island/groundTex
 import { seededRandom } from "@/game/domain/core/random";
 import { FBM, tick } from "./set";
 
-export const DESERT_HAZE = "#d08a62";
+export const DESERT_HAZE = "#a65f3c";
 /** The planet hangs right behind the runners, the sun beside it. */
 export const DESERT_SUN = [-12, 6, -20] as const;
 
@@ -79,8 +79,10 @@ export function DesertSky() {
           vec2 at = way.xz / (up + 0.12) * vec2(0.5, 1.6) + uTime * 0.015;
           float cloud = smoothstep(0.52, 0.86, fbm(at + fbm(at * 1.7) * 0.8));
           colour = mix(colour, vec3(1.25, 0.58, 0.36), cloud * 0.55 * smoothstep(0.02, 0.12, up) * (1.0 - smoothstep(0.3, 0.7, up)));
+          // Deepened before the sun goes in, so it alone is allowed to glow.
+          colour = pow(max(colour, 0.0), vec3(1.55)) * 0.62;
           float toSun = max(0.0, dot(way, sun));
-          colour += vec3(1.5, 0.7, 0.3) * pow(toSun, 12.0) * 0.5 + vec3(3.0, 2.0, 1.1) * pow(toSun, 900.0) * 4.0;
+          colour += vec3(1.0, 0.36, 0.1) * pow(toSun, 14.0) * 0.28 + vec3(2.2, 1.25, 0.55) * pow(toSun, 1600.0);
           colour = mix(colour, uHaze * 1.1, exp(-up * 26.0) * 0.85);
           gl_FragColor = vec4(colour, 1.0);
         }`,
@@ -116,7 +118,7 @@ export function Dunes() {
   );
   return (
     <mesh geometry={geometry} receiveShadow>
-      <meshStandardMaterial map={colour} normalMap={relief} color="#eab487" roughness={0.95} />
+      <meshStandardMaterial map={colour} normalMap={relief} color="#c98f62" roughness={0.95} />
     </mesh>
   );
 }

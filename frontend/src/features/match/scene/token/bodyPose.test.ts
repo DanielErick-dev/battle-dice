@@ -44,8 +44,8 @@ describe("the figure's body pose", () => {
   });
 
   it("gives each player a steady seed from 0 to 1", () => {
-    expect(idleSeed("witch")).toBe(idleSeed("witch"));
-    expect(idleSeed("witch")).toBeGreaterThanOrEqual(0);
-    expect(idleSeed("witch")).toBeLessThan(1);
+    expect(idleSeed("morwen")).toBe(idleSeed("morwen"));
+    expect(idleSeed("morwen")).toBeGreaterThanOrEqual(0);
+    expect(idleSeed("morwen")).toBeLessThan(1);
   });
 });

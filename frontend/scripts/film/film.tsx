@@ -8,7 +8,7 @@ const WEDGE: CharacterId[][] = [
   ["zarek", "seraphiel", "bjorn"],
   ["akane", "kage", "enchantress", "monk"],
   ["fairy", "warden", "zephyr", "auric", "themis"],
-  ["witch", "cronos", "alva", "archer"],
+  ["morwen", "cronos", "alva", "archer"],
   ["necromancer", "jester", "vinicius", "alchemist", "scribe"],
 ];
 
@@ -115,7 +115,7 @@ const SHOTS: Shot[] = [
       };
     },
   },
-  // Tenzai lets the fire go, with the witch and the fairy in the air behind him.
+  // Tenzai lets the fire go, with Morwen and the fairy in the air behind him.
   {
     seconds: 3.2,
     rate: (s) => 1.15 - 0.6 * ease(0.8, 1, s) * (1 - ease(1.7, 2, s)),
@@ -127,7 +127,7 @@ const SHOTS: Shot[] = [
         clip: (t) => (t > 0 ? "flare" : "idle"),
         bends: { element: "fire", from: 0.05 },
       },
-      { id: "witch", track: (t) => [-2.1, 0.7 + Math.sin(t * 2) * 0.1, -1.9], turn: 0.4, clip: () => "float" },
+      { id: "morwen", track: (t) => [-2.1, 0.7 + Math.sin(t * 2) * 0.1, -1.9], turn: 0.4, clip: () => "float" },
       { id: "fairy", track: (t) => [2.1, 0.55 + Math.sin(t * 2.3 + 1) * 0.12, -1.7], turn: -0.1, clip: () => "idle" },
       { id: "cronos", track: running(-3.6, -11), turn: 0, clip: run, dusty: true },
       { id: "necromancer", track: running(4.0, -11), turn: 0, clip: run, dusty: true },
@@ -164,6 +164,7 @@ shoot(SHOTS, {
   haze: { color: HAZE, near: 14, far: 75 },
   sun: SUN,
   sunColor: "#ffb070",
+  sunPower: 4.6,
   sky: "#8fa4d8",
   ground: "#8a5a38",
   fill: 0.9,

@@ -25,7 +25,7 @@ describe("OnlineScreen", () => {
   });
 
   it("creates a room with the setup remembered from the menu", async () => {
-    preferences.players.set("archer,witch");
+    preferences.players.set("archer,morwen");
     server.on("POST /rooms", ROOM);
     const { user } = show(<OnlineScreen />);
     await user.click(screen.getByRole("switch", { name: /Sala privada/ }));
@@ -48,7 +48,7 @@ describe("OnlineScreen", () => {
     preferences.level.set(1);
     const { user } = show(<OnlineScreen />);
     await user.click(screen.getByRole("button", { name: "Criar sala" }));
-    expect(server.sentTo("POST /rooms")).toMatchObject([{ character: "witch" }]);
+    expect(server.sentTo("POST /rooms")).toMatchObject([{ character: "morwen" }]);
   });
 
   it("stays put and says why when the room can't be created", async () => {
@@ -69,7 +69,7 @@ describe("OnlineScreen", () => {
   });
 
   it("lists the public rooms", async () => {
-    const listing = { ...ROOM, host_name: "Bia", characters: ["witch", "monk"], max_players: 8 };
+    const listing = { ...ROOM, host_name: "Bia", characters: ["morwen", "monk"], max_players: 8 };
     server.on("GET /rooms", [listing]);
     show(<OnlineScreen />);
     const link = await screen.findByRole("link", { name: /Sala de Bia/ });

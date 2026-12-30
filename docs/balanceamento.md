@@ -92,7 +92,7 @@ Invisível, ele rouba 2 de energia de cada rival por quem passar. Mesma amostra:
 | Capina (Vinicius)                | 13,4%    | passiva          |
 | Ressurreição (Necromante)        | 10,9%    | 7,8              |
 | Contrato Envenenado (Escriba)    | 10,7%    | 11,8             |
-| Levitação (Bruxa)                | 9,0%     | 10,0             |
+| Levitação (Morwen)                | 9,0%     | 10,0             |
 | Engrenagem do Tempo (Cronos)     | 9,0%     | 5,5              |
 | Conjuração Dupla (Encantadora)   | 6,6%     | 16,5             |
 | Pulso Eletromagnético (Alva)     | 6,4%     | 7,0              |
@@ -118,7 +118,7 @@ Invisível, ele rouba 2 de energia de cada rival por quem passar. Mesma amostra:
 | Transmutação (Alquimista)        | 16,6%    |
 | Engrenagem do Tempo (Cronos)     | 16,1%    |
 | O Vazio (Zarek)                  | 15,7%    |
-| Levitação Carmesim (Bruxa)       | 13,1%    |
+| Levitação Carmesim (Morwen)       | 13,1%    |
 | Maré Purificadora (Auric)        | 11,9%    |
 | Bênção do Serafim                | 11,3%    |
 | Chuva de Flechas (Arqueira)      | 9,9%     |
@@ -162,7 +162,7 @@ Depois de duas mudanças: o "Alagar casa" do Auric passou a recarregar (3 turnos
 | Contrato Envenenado (Escriba)    | 10,2%                   | 12,1             |
 | Ressurreição (Necromante)        | 9,5%                    | 7,7              |
 | Distorção do Tempo (Cronos)      | 7,1%                    | 5,4              |
-| Levitação (Bruxa)                | 7,0%                    | 10,4             |
+| Levitação (Morwen)                | 7,0%                    | 10,4             |
 | Pulso EMP (Alva)                 | 5,3%                    | 7,1              |
 
 ### Fortes demais, para verificar (entre os que já foram refeitos)
@@ -174,4 +174,4 @@ Depois de duas mudanças: o "Alagar casa" do Auric passou a recarregar (3 turnos
 
 ### Os mais fracos (candidatos ao próximo rework)
 
-Alva (5%), Bruxa (7%), Cronos (7%), Necromante (10%), Escriba (10%), Guardião (11%).
+Alva (5%), Morwen (7%), Cronos (7%), Necromante (10%), Escriba (10%), Guardião (11%).

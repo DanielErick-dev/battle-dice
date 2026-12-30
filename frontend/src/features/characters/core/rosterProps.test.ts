@@ -18,7 +18,7 @@ describe("the roster's props", () => {
       "seraphiel",
       "themis",
       "vinicius",
-      "witch",
+      "morwen",
       "zarek",
       "zephyr",
     ]);
@@ -42,7 +42,7 @@ describe("staged roster props", () => {
       "seraphiel",
       "themis",
       "vinicius",
-      "witch",
+      "morwen",
       "zarek",
       "zephyr",
     ] as const;

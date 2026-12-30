@@ -15,7 +15,7 @@ const seat = (id: string, change: Partial<RoomSeat> = {}): RoomSeat => ({
   id,
   user_id: change.is_bot ? null : id,
   name: id,
-  character: "witch",
+  character: "morwen",
   is_bot: false,
   is_host: false,
   is_me: false,
@@ -142,7 +142,7 @@ describe("RoomLobby", () => {
     server.on("PATCH /rooms/ABCD/bots/bot", room()).on("PATCH /rooms/ABCD/me", room());
     const { user } = show(<RoomScreen code="ABCD" />);
     await user.click(await button("Bot"));
-    expect(server.sentTo("POST /rooms/ABCD/bots")).toEqual([{ character: "witch" }]);
+    expect(server.sentTo("POST /rooms/ABCD/bots")).toEqual([{ character: "morwen" }]);
 
     await user.click(await button(/Computador/));
     expect(screen.getByRole("heading", { name: "Personagem do bot" })).toBeDefined();
@@ -158,7 +158,7 @@ describe("RoomLobby", () => {
   });
 
   it("your own pick is remembered for the next room", async () => {
-    preferences.players.set("witch,monk");
+    preferences.players.set("morwen,monk");
     server.on("GET /rooms/ABCD", room()).on("PATCH /rooms/ABCD/me", room());
     const { user } = show(<RoomScreen code="ABCD" />);
     await user.click(await screen.findByRole("radio", { name: /Arqueira|Archer|Lyra/i }));
@@ -207,7 +207,7 @@ describe("a friend on this computer", () => {
     expect((await button("Adicionar")).disabled).toBe(true);
     await user.type(screen.getByRole("textbox", { name: "Nome de quem vai jogar com você" }), " Caio ");
     await user.click(await button("Adicionar"));
-    expect(server.sentTo("POST /rooms/ABCD/companions")).toEqual([{ name: "Caio", character: "witch" }]);
+    expect(server.sentTo("POST /rooms/ABCD/companions")).toEqual([{ name: "Caio", character: "morwen" }]);
   });
 
   it("is moved and taken out by whoever's screen it is, host or not", async () => {

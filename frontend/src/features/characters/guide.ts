@@ -31,7 +31,7 @@ export const CHARACTER_GUIDES: Readonly<Record<CharacterId, CharacterGuide>> = {
       "Guarde o Escudo de Amor: ninguém vê que você o armou, e o próximo ataque volta para o líder encantado.",
     ],
   },
-  witch: {
+  morwen: {
     role: "Controle · invocação",
     style:
       "Solta feras no tabuleiro: o lobo morde quem lidera, a aranha amarra dois rivais e os sapos engolem quem passa. O Boneco de Vodu joga o azar dela em outro.",

@@ -16,7 +16,7 @@ def test_create_join_and_look(api: TestClient) -> None:
     assert len(code) == 4
     assert not bia.call("GET", f"/rooms/{code}")["is_member"]
     room = bia.call("POST", f"/rooms/{code.lower()}/join", {"character": "archer"})
-    assert seats(room) == [("Ana", "witch", False), ("Bia", "archer", False)]
+    assert seats(room) == [("Ana", "morwen", False), ("Bia", "archer", False)]
     assert room["is_member"] and not room["is_host"]
     # Joining twice (a double click, another tab) doesn't take a second seat.
     assert len(bia.call("POST", f"/rooms/{code}/join", {"character": "archer"})["seats"]) == 2
@@ -27,7 +27,7 @@ def test_unknown_things_are_refused(api: TestClient) -> None:
     ana = guest(api, "Ana")
     assert ana.error("GET", "/rooms/ZZZZ") == "UNKNOWN_ROOM"
     ana.call("GET", "/rooms/O0O0", status=422)
-    setup = {"board": "training", "map": "island", "character": "witch"}
+    setup = {"board": "training", "map": "island", "character": "morwen"}
     assert ana.error("POST", "/rooms", {**setup, "board": "x"}) == "UNKNOWN_BOARD"
     assert ana.error("POST", "/rooms", {**setup, "map": "x"}) == "UNKNOWN_MAP"
     assert ana.error("POST", "/rooms", {**setup, "character": "x"}) == "UNKNOWN_CHARACTER"
@@ -164,7 +164,7 @@ def test_a_player_waits_in_one_room_at_a_time(api: TestClient) -> None:
     ana, bia = guest(api, "Ana"), guest(api, "Bia")
     first = new_room(ana)
     second = new_room(bia)
-    ana.call("POST", f"/rooms/{second}/join", {"character": "witch"})
+    ana.call("POST", f"/rooms/{second}/join", {"character": "morwen"})
     assert ana.error("GET", f"/rooms/{first}") == "UNKNOWN_ROOM"
 
 
@@ -174,7 +174,7 @@ def test_the_list_shows_only_public_rooms_still_alive(api: TestClient, db) -> No
     code = new_room(ana, is_public=True)
     listed = api.get("/rooms").json()
     assert [(room["code"], room["host_name"], room["characters"]) for room in listed] == [
-        (code, "Ana", ["witch"])
+        (code, "Ana", ["morwen"])
     ]
     db.execute("UPDATE rooms SET updated_at = now() - interval '5 minutes'")
     assert api.get("/rooms").json() == []
@@ -211,7 +211,7 @@ def test_bots_are_found_by_their_seat(api: TestClient) -> None:
     room = ana.call("PATCH", f"/rooms/{code}/me", {"ready": False, "character": "monk"})
     assert seats(room) == [("Ana", "monk", False)]
     own = room["seats"][0]["id"]
-    assert ana.error("PATCH", f"/rooms/{code}/bots/{own}", {"character": "witch"}) == "UNKNOWN_SEAT"
+    assert ana.error("PATCH", f"/rooms/{code}/bots/{own}", {"character": "morwen"}) == "UNKNOWN_SEAT"
 
 
 def test_once_playing_the_lobby_is_frozen(api: TestClient) -> None:
@@ -278,7 +278,7 @@ def test_taken_codes_are_drawn_again(api: TestClient, monkeypatch) -> None:
     monkeypatch.setattr("app.modules.rooms.base.secrets.choice", lambda _: next(letters))
     assert new_room(guest(api, "Ana")) == "AAAA"
     assert new_room(guest(api, "Bia")) == "BBBB"
-    setup = {"board": "training", "map": "island", "character": "witch"}
+    setup = {"board": "training", "map": "island", "character": "morwen"}
     assert guest(api, "Caio").error("POST", "/rooms", setup) == "NO_FREE_CODE"
 
 
@@ -314,7 +314,7 @@ def test_a_room_whose_match_was_lost_can_still_be_closed(api: TestClient, db) ->
 
 def test_a_friend_on_the_same_screen(api: TestClient) -> None:
     ana, bia = guest(api, "Ana"), guest(api, "Bia")
-    code = new_room(ana, character="witch")
+    code = new_room(ana, character="morwen")
     friend = {"name": "Caio", "character": "monk"}
     assert bia.error("POST", f"/rooms/{code}/companions", friend) == "NOT_IN_ROOM"
     bia.call("POST", f"/rooms/{code}/join", {"character": "archer"})
@@ -331,4 +331,4 @@ def test_a_friend_on_the_same_screen(api: TestClient) -> None:
     assert len(bia.call("DELETE", f"/rooms/{code}/seats/{seat['id']}")["seats"]) == 2
     bia.call("POST", f"/rooms/{code}/companions", friend)
     bia.call("POST", f"/rooms/{code}/leave")
-    assert seats(ana.call("GET", f"/rooms/{code}")) == [("Ana", "witch", False)]
+    assert seats(ana.call("GET", f"/rooms/{code}")) == [("Ana", "morwen", False)]

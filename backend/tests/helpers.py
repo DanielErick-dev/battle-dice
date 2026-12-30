@@ -51,7 +51,7 @@ def account(api: TestClient, name: str) -> Player:
 
 
 def new_room(host: Player, **changes: Any) -> str:
-    body = {"board": "training", "map": "island", "character": "witch", **changes}
+    body = {"board": "training", "map": "island", "character": "morwen", **changes}
     return host.call("POST", "/rooms", body)["code"]
 
 
@@ -138,18 +138,25 @@ class open_screen(AbstractContextManager[Screen]):
         self._session.__exit__(*error)
 
 
+def answer_prompt(screen: Screen) -> bool:
+    """Answers what the rules ask of this screen's player; False when nothing is asked."""
+    prompt = screen.state.get("pendingDiscard")
+    if prompt and prompt["playerId"] == screen.seat:
+        screen.play({"type": "discardCard", "playerId": screen.seat, "cardUid": prompt["drawn"]["uid"]})
+        return True
+    if (omen := screen.state.get("pendingOmen")) and omen["playerId"] == screen.seat:
+        # The Voodoo Doll stays in her pocket: she takes the harm herself.
+        assert screen.play({"type": "answerOmen", "playerId": screen.seat})["ok"]
+        return True
+    return False
+
+
 def play_out(screen: Screen) -> None:
     """One person rolling, letting the clock answer any other prompt, until someone wins."""
     while screen.state["status"] != "finished":
         if screen.roll()["ok"]:
             continue
-        prompt = screen.state.get("pendingDiscard")
-        if prompt and prompt["playerId"] == screen.seat:
-            screen.play({"type": "discardCard", "playerId": screen.seat, "cardUid": prompt["drawn"]["uid"]})
-        elif (omen := screen.state.get("pendingOmen")) and omen["playerId"] == screen.seat:
-            # The Voodoo Doll stays in her pocket: she takes the harm herself.
-            assert screen.play({"type": "answerOmen", "playerId": screen.seat})["ok"]
-        elif screen.state["status"] != "finished":
+        if not answer_prompt(screen) and screen.state["status"] != "finished":
             screen.read()
 
 

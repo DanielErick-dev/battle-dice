@@ -5,7 +5,7 @@ from app.modules.auth.schemas import GuestIn, LoginIn, RegisterIn
 from app.modules.matches.socket import _Hangup, _read
 from app.modules.rooms.schemas import PartyIn, RoomIn
 
-PARTY = {"board": "training", "map": "island", "characters": ["witch"]}
+PARTY = {"board": "training", "map": "island", "characters": ["morwen"]}
 
 
 def refused(model: type[BaseModel], **data: object) -> bool:
@@ -47,8 +47,8 @@ def test_room_codes_skip_the_letters_that_read_alike(typed: str, code: str | Non
 
 def test_a_table_seats_1_to_8() -> None:
     assert refused(PartyIn, **PARTY | {"characters": []})
-    assert refused(PartyIn, **PARTY | {"characters": ["witch"] * 9})
-    assert refused(RoomIn, board="", map="island", character="witch")
+    assert refused(PartyIn, **PARTY | {"characters": ["morwen"] * 9})
+    assert refused(RoomIn, board="", map="island", character="morwen")
 
 
 def test_a_message_outside_the_contract_hangs_up() -> None:

@@ -2,9 +2,10 @@ import { seatTeams } from "@/game/domain/core/teams";
 import type { AbilityId } from "@/game/domain/abilities/ability";
 import type { PlayerId } from "@/game/domain/types";
 import type { CharacterDefinition } from "./types";
+import { withCurrentIds } from "@/features/shared/renamed";
 import { zarek } from "./sheets/zarek";
 import { enchantress } from "./sheets/enchantress";
-import { witch } from "./sheets/witch";
+import { morwen } from "./sheets/morwen";
 import { alchemist } from "./sheets/alchemist";
 import { monk } from "./sheets/monk";
 import { archer } from "./sheets/archer";
@@ -30,7 +31,7 @@ export type * from "./types";
 export const CHARACTERS = {
   zarek,
   enchantress,
-  witch,
+  morwen,
   alchemist,
   monk,
   archer,
@@ -54,7 +55,7 @@ export const CHARACTERS = {
 export type CharacterId = keyof typeof CHARACTERS;
 
 export const CHARACTER_IDS = Object.keys(CHARACTERS) as CharacterId[];
-export const DEFAULT_CHARACTER_ID: CharacterId = "witch";
+export const DEFAULT_CHARACTER_ID: CharacterId = "morwen";
 
 export function isCharacterId(id: string): id is CharacterId {
   return Object.hasOwn(CHARACTERS, id);
@@ -72,7 +73,7 @@ export const MAX_LOCAL_PLAYERS = 8;
  * ones, at most MAX_LOCAL_PLAYERS, the default character when none is left.
  */
 export function parseCharacterList(list: string): [CharacterId, ...CharacterId[]] {
-  const [first = DEFAULT_CHARACTER_ID, ...rest] = list
+  const [first = DEFAULT_CHARACTER_ID, ...rest] = withCurrentIds(list)
     .split(",")
     .filter(isPlayableCharacter)
     .slice(0, MAX_LOCAL_PLAYERS);
@@ -117,7 +118,7 @@ export interface RosterEntry {
   level?: number | null;
 }
 
-/** The player id is seat and character (`p2:witch`), so the same character can be played more than once. */
+/** The player id is seat and character (`p2:morwen`), so the same character can be played more than once. */
 export function rosterOf(characters: readonly CharacterId[], teamSize = 0): RosterEntry[] {
   const teams = seatTeams(characters.length, teamSize);
   return characters.map((character, index) => {

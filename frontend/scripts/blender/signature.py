@@ -32,7 +32,7 @@ def zarek():
     )
 
 
-def witch():
+def morwen():
     """A hand to the brim of her hat and a low bow, the other arm swept out behind."""
     brim, swept = (-0.04, 0.24, 0.26), (0.42, -0.2, -0.2)
     return act(
@@ -372,7 +372,7 @@ def vinicius():
 
 
 GESTURES = {f.__name__: f for f in (
-    zarek, witch, alchemist, monk, archer, jester, necromancer, scribe, warden, kage, fairy, zephyr, themis, akane, bjorn,
+    zarek, morwen, alchemist, monk, archer, jester, necromancer, scribe, warden, kage, fairy, zephyr, themis, akane, bjorn,
     auric, seraphiel, cronos, alva, vinicius,
 )}
 GESTURES["seraphielFallen"] = seraphiel

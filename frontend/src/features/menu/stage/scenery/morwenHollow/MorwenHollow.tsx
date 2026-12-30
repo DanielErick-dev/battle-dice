@@ -20,8 +20,8 @@ import { Cauldron } from "./Cauldron";
 import { glowSprite } from "./glow";
 import { MUSHROOMS, ROOTS, SPORE_GLOWS, stoneRing } from "./layout";
 
-/** The Crimson Witch's stage: a forest clearing, roots, glowing toadstools, a ring of stones and a blood-red brew. */
-export function WitchHollow() {
+/** Morwen's stage: a forest clearing, roots, glowing toadstools, a ring of stones and a blood-red brew. */
+export function MorwenHollow() {
   const soil = useCanvasTexture({ size: 512, draw: paintHollowFloor, seed: 31, fadeFrom: 0.3 });
   const bark = useNoiseTexture(BARK);
   const stone = useNoiseTexture(STONE);

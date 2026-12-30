@@ -27,8 +27,8 @@ vi.mock("@/features/match/model/roomConnection", () => ({
       subscribe: () => () => {},
       getSnapshot: () => room.view,
       board: {},
-      pinnedSeat: "p1:witch",
-      pinnedSeats: ["p1:witch"],
+      pinnedSeat: "p1:morwen",
+      pinnedSeats: ["p1:morwen"],
       restart: room.restart,
       giveUp: room.giveUp,
     };
@@ -60,13 +60,13 @@ vi.mock("@/features/match/ui/screen/MatchTable", () => ({
 }));
 
 const PLAYERS = [
-  { id: "p1:witch", name: "Ana" },
+  { id: "p1:morwen", name: "Ana" },
   { id: "p2:monk", name: "Bia" },
 ];
 
 function play(status: ConnectionStatus, { over = false, host = true, dropped = false, third = false } = {}) {
   room.status = status;
-  room.view = { players: PLAYERS, winnerId: over ? "p1:witch" : null, isAnimating: false };
+  room.view = { players: PLAYERS, winnerId: over ? "p1:morwen" : null, isAnimating: false };
   room.presence.seats = PLAYERS.map(({ id, name }) => ({
     playerId: id,
     playerName: name,
@@ -143,7 +143,7 @@ describe("OnlineMatch", () => {
   it("ends the match for both when one of two gives up", async () => {
     const { user } = play({ kind: "live" });
     await user.click(await screen.findByRole("button", { name: "Desistir" }));
-    expect(room.giveUp).toHaveBeenCalledWith("p1:witch");
+    expect(room.giveUp).toHaveBeenCalledWith("p1:morwen");
     expect(router.push).not.toHaveBeenCalled();
   });
 

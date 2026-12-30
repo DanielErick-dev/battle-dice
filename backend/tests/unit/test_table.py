@@ -51,7 +51,7 @@ def party(clock) -> Table:
 
 
 def seat(player_id: str, name: str, user_id: uuid.UUID | None = None, *, bot: bool = False) -> Seat:
-    return Seat(player_id, name, "witch", user_id, is_bot=bot, left=False, dropped_at=0)
+    return Seat(player_id, name, "morwen", user_id, is_bot=bot, left=False, dropped_at=0)
 
 
 def test_seats_are_found_by_player_and_by_account(online: Table) -> None:

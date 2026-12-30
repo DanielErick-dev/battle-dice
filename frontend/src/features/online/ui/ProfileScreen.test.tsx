@@ -12,7 +12,7 @@ const played = (id: string, won: boolean): PlayedMatch => ({
   finished_at: "2026-12-19T20:00:00Z",
   winner_id: won ? "p1" : "p2",
   players: [
-    { player_id: "p1", name: "Ana", character: "witch", team: null, is_bot: false, is_me: true, won },
+    { player_id: "p1", name: "Ana", character: "morwen", team: null, is_bot: false, is_me: true, won },
     { player_id: "p2", name: "Bia", character: "monk", team: null, is_bot: false, is_me: false, won: !won },
   ],
 });
@@ -21,7 +21,7 @@ describe("ProfileScreen", () => {
   beforeEach(async () => {
     await logIn(ANA);
     server
-      .on("GET /me/stats", { played: 2, won: 1, characters: [{ character: "witch", played: 2, won: 1 }] })
+      .on("GET /me/stats", { played: 2, won: 1, characters: [{ character: "morwen", played: 2, won: 1 }] })
       .on("GET /me/matches", [played("m2", true), played("m1", false)])
       .on("GET /ranking", [
         { name: "Bia", played: 5, won: 3, is_me: false },

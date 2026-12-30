@@ -22,7 +22,7 @@ describe("chooseMatch", () => {
   });
 
   it("never deals a locked character into a new match, not even from a link to resume one", () => {
-    const fresh = { setup: { ...ASKED, characters: ["witch", "archer"] }, saved: null };
+    const fresh = { setup: { ...ASKED, characters: ["morwen", "archer"] }, saved: null };
     expect(chooseMatch(ASKED, true, 0)).toEqual(fresh);
     saveMatch(ASKED, RECORDING);
     expect(chooseMatch(ASKED, false, 0)).toEqual(fresh);

@@ -11,7 +11,7 @@ const WORN_PROPS: Partial<Record<CharacterId, readonly PropId[]>> = {
   seraphiel: ["seraphCrown", "fallenCrown", "seraphWings", "fallenWings"],
   themis: ["justiceSword"],
   vinicius: ["viniciusHoe"],
-  witch: ["witchStaff"],
+  morwen: ["morwenStaff"],
 };
 
 /** Props only an ability or a later event shows: fetched in the background once the match is on screen. */
@@ -21,7 +21,7 @@ const RARE_PROPS: Partial<Record<CharacterId, readonly PropId[]>> = {
   necromancer: ["skull", "skeletalHand", "skeleton"],
   seraphiel: ["hellHand"],
   themis: ["greekColumn", "scaleBeam", "scalePan"],
-  witch: ["beastWolf", "beastSpider", "beastFrog"],
+  morwen: ["beastWolf", "beastSpider", "beastFrog"],
   zarek: ["voidWraith"],
   zephyr: ["tenzaiFlame", "tenzaiBoulder"],
 };

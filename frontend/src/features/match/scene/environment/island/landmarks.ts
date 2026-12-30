@@ -16,7 +16,7 @@ import {
 export const LANDMARKS: Readonly<Record<CharacterId, { prop: PropId; height: number }>> = {
   zarek: { prop: "voidWraith", height: 3 },
   enchantress: { prop: "roseCandelabra", height: 2.4 },
-  witch: { prop: "witchCauldron", height: 1.5 },
+  morwen: { prop: "morwenCauldron", height: 1.5 },
   alchemist: { prop: "alchemyCauldron", height: 1.7 },
   monk: { prop: "stormThrone", height: 2.4 },
   archer: { prop: "archerTarget", height: 2.2 },

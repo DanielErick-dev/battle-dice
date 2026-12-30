@@ -8,7 +8,7 @@ afterEach(() => vi.useRealTimers());
 describe("computer players", () => {
   it("play a whole match on their own when every seat is a bot", async () => {
     vi.useFakeTimers();
-    const match = createLocalMatch({ size: 20, effects: {} }, rosterOf(["witch", "zarek"]), { bots: [0, 1] });
+    const match = createLocalMatch({ size: 20, effects: {} }, rosterOf(["morwen", "zarek"]), { bots: [0, 1] });
     await match.store.open();
     const stop = match.startBots();
     for (let tick = 0; tick < 400 && match.store.getSnapshot()?.winnerId == null; tick++) {

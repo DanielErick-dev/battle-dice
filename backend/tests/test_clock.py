@@ -4,7 +4,7 @@ import time
 
 from fastapi.testclient import TestClient
 
-from tests.helpers import account, open_screen, play_out, start_duel, wait_for
+from tests.helpers import account, answer_prompt, open_screen, play_out, start_duel, wait_for
 
 
 def skipped(update: dict) -> bool:
@@ -143,10 +143,7 @@ def test_a_host_still_here_keeps_the_room(api: TestClient) -> None:
                 screen.send({"type": "resync", "sinceSeq": 10_000})
                 screen.until("snapshot")
                 if screen.state["status"] != "finished" and not screen.roll()["ok"]:
-                    prompt = screen.state.get("pendingDiscard")
-                    if prompt and prompt["playerId"] == screen.seat:
-                        uid = prompt["drawn"]["uid"]
-                        screen.play({"type": "discardCard", "playerId": screen.seat, "cardUid": uid})
+                    answer_prompt(screen)
         time.sleep(0.5)
         assert ana.call("GET", f"/rooms/{code}")["is_host"]
         assert two.play({"type": "restart"}) == {"ok": False, "code": "RESTART_NOT_ALLOWED"}
@@ -155,7 +152,7 @@ def test_a_host_still_here_keeps_the_room(api: TestClient) -> None:
 def test_a_party_waits_for_the_phone_that_dropped(api: TestClient, tune) -> None:
     tune(reconnect_seconds=0)
     tv = account(api, "TV")
-    body = {"board": "training", "map": "island", "characters": ["witch", "archer"]}
+    body = {"board": "training", "map": "island", "characters": ["morwen", "archer"]}
     code = tv.call("POST", "/parties", body)["code"]
     tv.call("POST", f"/parties/{code}/start")
     with open_screen(api, code, "tv") as board:

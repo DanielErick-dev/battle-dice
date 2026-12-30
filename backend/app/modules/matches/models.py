@@ -53,7 +53,7 @@ class MatchPlayer(Base):
     match_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("matches.id", ondelete="CASCADE"), primary_key=True
     )
-    # The player's id inside the rules, such as "p2:witch".
+    # The player's id inside the rules, such as "p2:morwen".
     player_id: Mapped[str] = mapped_column(String(60), primary_key=True)
     position: Mapped[int]
     # Null for a bot, for a friend on someone's screen and for a phone in party mode.

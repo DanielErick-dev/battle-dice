@@ -69,14 +69,14 @@ def test_a_locked_character_is_refused_everywhere(api: TestClient, owner: FakeOr
     room = ana.call("POST", f"/rooms/{code}/bots", {"character": "alva"})
     bot = room["seats"][1]["id"]
     assert ana.error("PATCH", f"/rooms/{code}/bots/{bot}", locked) == "CHARACTER_LOCKED"
-    party = SETUP | {"characters": ["witch", "seraphiel"]}
+    party = SETUP | {"characters": ["morwen", "seraphiel"]}
     assert ana.error("POST", "/parties", party) == "CHARACTER_LOCKED"
 
 
 def test_a_lock_never_takes_away_what_was_already_open(api: TestClient, owner: FakeOrganizador) -> None:
     owner.level = 10
     ana, bia = guest(api, "Ana"), guest(api, "Bia")
-    party = SETUP | {"characters": ["witch", "seraphiel"], "code": "TWTW"}
+    party = SETUP | {"characters": ["morwen", "seraphiel"], "code": "TWTW"}
     ana.call("POST", "/parties", party)
     code = new_room(ana)
     bia.call("POST", f"/rooms/{code}/join", {"character": "seraphiel"})
@@ -148,5 +148,5 @@ def test_the_host_level_opens_the_cards_of_bots_and_guests_have_their_own(
         return await deal(board, characters, names, teams, levels, **rest)
 
     monkeypatch.setattr(api.app.state.engine, "new_match", spy)
-    guest(api, "Ana").call("POST", "/parties", SETUP | {"characters": ["witch", "monk"], "bots": [1]})
+    guest(api, "Ana").call("POST", "/parties", SETUP | {"characters": ["morwen", "monk"], "bots": [1]})
     assert dealt == [[5, 5]]

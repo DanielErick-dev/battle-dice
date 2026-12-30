@@ -35,7 +35,7 @@ const VoidCitadel = habitat(() => import("./voidRift/VoidCitadel").then((module)
 const ElementalCrucible = habitat(() =>
   import("./windPeak/ElementalCrucible").then((module) => module.ElementalCrucible),
 );
-const WitchHollow = habitat(() => import("./witchHollow/WitchHollow").then((module) => module.WitchHollow));
+const MorwenHollow = habitat(() => import("./morwenHollow/MorwenHollow").then((module) => module.MorwenHollow));
 
 /** A character's own ground on the menu stage, in place of the rune pedestal (origin on the floor). */
 export interface Scenery {
@@ -73,7 +73,7 @@ export const SCENERY = {
   grove: { component: CrystalGrove, weather: true },
   peak: { component: ElementalCrucible, weather: true },
   temple: { component: StormTemple, motes: "static" },
-  witchHollow: { component: WitchHollow, motes: "embers" },
+  morwenHollow: { component: MorwenHollow, motes: "embers" },
   alchemyLab: { component: AlchemyLab, motes: "bubbles" },
   cardTable: { component: CardTable, motes: "suits" },
   // Its own falling petals take the place of the rising motes.

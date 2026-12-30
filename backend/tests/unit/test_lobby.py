@@ -25,7 +25,7 @@ def seat(
     position: int, user_id: uuid.UUID | None = None, *, silent: float = 0, ready: bool = False
 ) -> RoomSeat:
     seen = now() - timedelta(seconds=silent)
-    return RoomSeat(position=position, user_id=user_id, character="witch", ready=ready, last_seen_at=seen)
+    return RoomSeat(position=position, user_id=user_id, character="morwen", ready=ready, last_seen_at=seen)
 
 
 @pytest.fixture

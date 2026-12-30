@@ -27,7 +27,7 @@ describe("ReplayScreen", () => {
     await logIn(ANA);
     server.on("GET /matches/m1/replay", {
       match: { id: "m1", board: "training", map: "island", winner_id: "p1" },
-      recording: { opening: { players: [{ id: "p1:witch", name: "Ana" }] }, commands: [] },
+      recording: { opening: { players: [{ id: "p1:morwen", name: "Ana" }] }, commands: [] },
     });
   });
 

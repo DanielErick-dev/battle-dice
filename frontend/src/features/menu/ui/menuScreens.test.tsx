@@ -24,7 +24,7 @@ const pick = (id: keyof typeof CHARACTERS) =>
 
 describe("HomeScreen", () => {
   it("shows the chosen character and where to go", () => {
-    preferences.players.set("archer,witch");
+    preferences.players.set("archer,morwen");
     show(<HomeScreen />);
     expect(onStage()).toBe("archer");
     expect(href(/^Jogar$/)).toBe("/jogar");
@@ -45,7 +45,7 @@ describe("HomeScreen", () => {
   });
 
   it("offers the match left halfway", () => {
-    const setup = { boardId: "training", mapId: "island", characters: ["witch"], bots: [], hourglass: true };
+    const setup = { boardId: "training", mapId: "island", characters: ["morwen"], bots: [], hourglass: true };
     const saved = { version: 1, setup, recording: {}, savedAt: 0 } as unknown as savedMatch.SavedMatch;
     const load = vi.spyOn(savedMatch, "loadSavedMatch").mockReturnValue(saved);
     show(<HomeScreen />);
@@ -58,11 +58,11 @@ describe("MatchSetupScreen", () => {
   const query = () => new URL(href(/Começar partida|Abrir a sala/)!, "http://x").searchParams;
 
   it("adds players as bots, picks for the one selected and removes them", async () => {
-    preferences.players.set("witch");
+    preferences.players.set("morwen");
     const { user } = show(<MatchSetupScreen />);
     await user.click(screen.getByRole("button", { name: "Jogador" }));
     await user.click(pick("archer"));
-    expect(query().get("jogadores")).toBe("witch,archer");
+    expect(query().get("jogadores")).toBe("morwen,archer");
     expect(query().get("bots")).toBe("2");
     expect(onStage()).toBe("archer");
     await user.click(screen.getByRole("button", { name: "Remover jogador 1" }));
@@ -71,7 +71,7 @@ describe("MatchSetupScreen", () => {
   });
 
   it("party mode opens a room where the seats wait for phones", async () => {
-    preferences.players.set("witch,archer");
+    preferences.players.set("morwen,archer");
     const { user } = show(<MatchSetupScreen />);
     await user.click(screen.getByRole("switch", { name: /Modo festa/ }));
     expect(href(/Abrir a sala/)).toMatch(/^\/mesa\?/);
@@ -83,7 +83,7 @@ describe("MatchSetupScreen", () => {
     preferences.level.set(5);
     server.on("GET /progress", { level: 5 });
     show(<MatchSetupScreen />);
-    expect(query().get("jogadores")).toBe("witch,alva");
+    expect(query().get("jogadores")).toBe("morwen,alva");
     const seraphiel = pick("seraphiel") as HTMLButtonElement;
     expect(seraphiel.disabled).toBe(true);
     expect(seraphiel.title).toBe("Abre no nível 10 do Organizador (agora: 5)");

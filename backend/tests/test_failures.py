@@ -11,7 +11,7 @@ from app.main import create_app
 from app.modules.matches import live as live_module
 from tests.helpers import guest, new_room, open_screen, start_duel
 
-SETUP = {"board": "training", "map": "island", "character": "witch"}
+SETUP = {"board": "training", "map": "island", "character": "morwen"}
 
 
 @pytest.fixture(autouse=True)
@@ -100,7 +100,7 @@ def test_the_computer_tries_again_when_the_rules_come_back(api: TestClient, monk
             screen.read()
 
 
-@pytest.mark.parametrize("stuck", [None, {"type": "rollDice", "playerId": "p1:witch"}])
+@pytest.mark.parametrize("stuck", [None, {"type": "rollDice", "playerId": "p1:morwen"}])
 def test_a_computer_with_no_legal_move_loses_the_turn(api: TestClient, monkeypatch, stuck) -> None:
     async def no_move(_state):
         return stuck

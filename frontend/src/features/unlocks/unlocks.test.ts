@@ -15,7 +15,7 @@ describe("locked characters", () => {
   });
 
   it("give their seat to the default character, who is never locked", () => {
-    expect(openSeats(["seraphiel", "witch", "alva"], 5)).toEqual([DEFAULT_CHARACTER_ID, "witch", "alva"]);
+    expect(openSeats(["seraphiel", "morwen", "alva"], 5)).toEqual([DEFAULT_CHARACTER_ID, "morwen", "alva"]);
     expect(lockedUntil(DEFAULT_CHARACTER_ID, 0)).toBeNull();
     expect(CHARACTERS[DEFAULT_CHARACTER_ID].playable).toBe(true);
   });

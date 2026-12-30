@@ -10,7 +10,7 @@ import { jitter } from "../shared/hash";
 import { pointsGeometry } from "../shared/pointsGeometry";
 import { useRuneTexture } from "../shared/runeCircle";
 import { levitationLift } from "./levitation";
-import { useLightColumnTexture, useMoteTexture } from "./witchTextures";
+import { useLightColumnTexture, useMoteTexture } from "./morwenTextures";
 import { useGlowColor } from "../shared/glowColor";
 
 const SPIRAL_MOTES = 42;

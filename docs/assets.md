@@ -36,7 +36,7 @@ Regras:
 | ----------------- | --------------------------------------- |
 | `zarek`           | Zarek, o Cavaleiro do Vazio             |
 | `enchantress`     | Encantadora Carmesim                    |
-| `witch`           | Morwen (a Bruxa Carmesim)               |
+| `morwen`           | Morwen (a Bruxa Carmesim)               |
 | `alchemist`       | Alquimista Esmeralda                    |
 | `monk`            | Monge Ancião                            |
 | `archer`          | Arqueira Élfica                         |
@@ -110,7 +110,7 @@ PYTHONPATH=~/.local/share/blender-py blender -b --python script.py -- <argumento
 
 - **Gestos de habilidade e entradas:** `scripts/blender/casts.py` faz o `cast` (e a entrada) de quem não veio com um do Meshy: Morwen, Necromante, Alva, Coringa, Escriba, Têmis, Auric, Guardião, Kage e Seraphiel (as duas formas). Uso: `casts.py -- <idle.glb> <saída.glb> cast|intro <id>`. A saída vai para `<id>/cast.glb` ou `<id>/intro.glb`; a entrada do Necromante vai para `necromancer/parts/raising.glb`, e a antiga continua em `necromancer/intro.glb`.
 - **Cabelo solto dos braços:** o esqueleto da Meshy prende o cabelo comprido nos braços, e ele abria feito asa quando eles subiam. `scripts/characters/hair.mjs` acha o cabelo pela cor e pela distância do braço e o devolve ao peito e à cabeça na montagem. Quem precisa disso está em `HAIR`, no `manifest.mjs` (Encantadora, Kage, Fada, Arqueira e Morwen).
-- **Feras da Morwen:** `scripts/blender/beasts/` esculpe, pinta, põe esqueleto e anima o lobo (`wolf.py`), a aranha (`spider.py`) e o sapo (`frog.py`). O corpo do lobo parte do "3D wolf" do OpenGameArt (CC0), guardado em `witch/reference/`; a aranha e o sapo são feitos do zero. Os GLBs vão para `witch/props/` e entram no jogo por `scripts/props/build-props.mjs` com `animated: true`, que guarda os clipes.
+- **Feras da Morwen:** `scripts/blender/beasts/` esculpe, pinta, põe esqueleto e anima o lobo (`wolf.py`), a aranha (`spider.py`) e o sapo (`frog.py`). O corpo do lobo parte do "3D wolf" do OpenGameArt (CC0), guardado em `morwen/reference/`; a aranha e o sapo são feitos do zero. Os GLBs vão para `morwen/props/` e entram no jogo por `scripts/props/build-props.mjs` com `animated: true`, que guarda os clipes.
 
 ## Kit de cenário (KayKit Medieval Hexagon, CC0)
 

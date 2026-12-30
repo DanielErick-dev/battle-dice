@@ -3,7 +3,7 @@ import { model, type CharacterDefinition } from "../types";
 export const jester = {
   name: "Coringa Carmesim",
   epithet: "Quem aposta, arrisca",
-  // Deep crimson, darker than the Witch's red.
+  // Deep crimson, darker than Morwen's red.
   color: "#dc143c",
   model: model("jester"),
   chair: "jesterThrone",

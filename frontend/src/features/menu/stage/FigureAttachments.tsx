@@ -25,7 +25,7 @@ import { FrostSlam } from "@/features/characters/bjorn/FrostSlam";
 import { ScribeIntro } from "@/features/characters/scribe/ScribeIntro";
 import { JesterCards } from "@/features/characters/jester/JesterCards";
 import { LimbLightning } from "@/features/characters/monk/LimbLightning";
-import { WitchStaff } from "@/features/characters/witch/WitchStaff";
+import { MorwenStaff } from "@/features/characters/morwen/MorwenStaff";
 import { FIGURE_HEIGHT } from "./layout";
 import type { WingTips } from "./WindGusts";
 
@@ -62,7 +62,7 @@ export function FigureAttachments({
   return (
     <>
       {character.energyBlades && <EnergyBlades figure={figure} color={character.color} active={inIntro} />}
-      {character.holdsStaff && <WitchStaff figure={figure} color={character.color} active={inIntro} />}
+      {character.holdsStaff && <MorwenStaff figure={figure} color={character.color} active={inIntro} />}
       {character.meditates && (
         <WhileHovering hovering={hovering}>
           <ConvergenceEyes figure={figure} />

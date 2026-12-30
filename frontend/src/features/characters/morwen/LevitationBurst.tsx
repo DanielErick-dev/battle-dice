@@ -8,7 +8,7 @@ import { useDisposable } from "../shared/disposal";
 import { clamp01, easeOutCubic, easeOutQuad } from "../shared/easing";
 import { jitter } from "../shared/hash";
 import { pointsGeometry } from "../shared/pointsGeometry";
-import { useLightColumnTexture, useMoteTexture } from "./witchTextures";
+import { useLightColumnTexture, useMoteTexture } from "./morwenTextures";
 import { useGlowColor } from "../shared/glowColor";
 
 /** Seconds the burst of power as a levitation starts lasts. */

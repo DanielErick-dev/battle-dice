@@ -22,7 +22,15 @@ const FADE_RATE = 2;
 const SHARDS = 3;
 
 /** Bound to the hand but kept upright in the figure's frame, so its foot meets the ground as she bangs it. */
-export function WitchStaff({ figure, color, active }: { figure: Object3D; color: string; active: RefObject<boolean> }) {
+export function MorwenStaff({
+  figure,
+  color,
+  active,
+}: {
+  figure: Object3D;
+  color: string;
+  active: RefObject<boolean>;
+}) {
   return (
     <InHand figure={figure} bone="RightHand">
       {(hand) => <Staff figure={figure} hand={hand} color={color} active={active} />}
@@ -41,7 +49,7 @@ function Staff({
   color: string;
   active: RefObject<boolean>;
 }) {
-  const staff = useFittedProp("witchStaff");
+  const staff = useFittedProp("morwenStaff");
   const group = useRef<Group>(null);
   const crystal = useRef<Group>(null);
   const shards = useRef<Group>(null);

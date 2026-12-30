@@ -48,7 +48,7 @@ describe("friends", () => {
       .on("GET /me/friends/bia", {
         ...BIA,
         since: "2026-12-01T12:00:00Z",
-        stats: { played: 4, won: 1, characters: [{ character: "witch", played: 4, won: 1 }] },
+        stats: { played: 4, won: 1, characters: [{ character: "morwen", played: 4, won: 1 }] },
       })
       .on("DELETE /me/friends/bia", undefined);
     const { user } = show(<FriendsPanel user={ANA} />);

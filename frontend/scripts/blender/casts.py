@@ -17,7 +17,7 @@ GRIP = (0, 1, 0, -1, 0, 0)
 OUT, WIDE, DOWN = (0.7, 0.3, -1), (1, 0.2, -0.4), (0.3, 0.6, -1)
 
 
-def witch():
+def morwen():
     """Lifts her staff, bangs it on the ground, and with the other hand draws a beast up out of nowhere."""
     held, raised, struck = (0.1, 0.34, -0.2), (0.12, 0.36, 0.06), (0.1, 0.36, -0.24)
     low, claw = (0.16, 0.3, -0.34), (0.28, 0.36, 0.06)
@@ -379,7 +379,7 @@ def unchained():
 
 
 GESTURES = {f.__name__: f for f in (
-    witch, necromancer, alva, jester, scribe, themis, auric, warden, kage, seraphiel, seraphielFallen,
+    morwen, necromancer, alva, jester, scribe, themis, auric, warden, kage, seraphiel, seraphielFallen,
 )}
 # An entrance of their own, where it isn't the same gesture.
 ENTRANCES = {

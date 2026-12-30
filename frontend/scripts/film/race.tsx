@@ -23,15 +23,21 @@ const runner = (id: CharacterId, track: Actor["track"], turn: number): Actor => 
   dusty: true,
 });
 
-/** Where the camera stands and looks, measured from the runner it is on (`lap` goes 0 to 1 while it stays there). */
-type Angle = (lap: number) => {
-  from: readonly [number, number, number];
-  at: readonly [number, number, number];
+/**
+ * The camera's swing around a runner while it is on them, from the first value to the second: degrees (0 is ahead of
+ * them, 90 beside, 180 behind), metres away and metres off the ground.
+ */
+interface Swing {
+  turn: readonly [number, number];
+  far: readonly [number, number];
+  high: readonly [number, number];
   fov: number;
-};
+}
+
+const mix = ([from, to]: readonly [number, number], share: number) => from + (to - from) * share;
 
 /** One take: the camera races along a line of runners and whips from each to the one ahead, on the beat. */
-function relay(legs: readonly { id: CharacterId; fallen?: boolean; angle: Angle }[], beats: number): Shot {
+function relay(legs: readonly { id: CharacterId; fallen?: boolean; swing: Swing }[], beats: number): Shot {
   const lap = beats * BEAT;
   const start = -(legs.length * lap * HURRY * PACE + (legs.length - 1) * GAP) / 2;
   const lane = (index: number) => (index % 2 ? -0.5 : 0);
@@ -61,16 +67,33 @@ function relay(legs: readonly { id: CharacterId; fallen?: boolean; angle: Angle 
     camera: (t, s) => {
       const leg = Math.min(legs.length - 1, Math.floor(s / lap));
       const seen = (index: number) => {
-        const { from, at, fov } = legs[index]!.angle(Math.max(0, Math.min(1, s / lap - index)));
-        const [x, z] = [spot(index, t), lane(index)];
-        return [x + from[0], from[1], z + from[2], x + at[0], at[1], z + at[2], fov];
+        const { turn, far, high, fov } = legs[index]!.swing;
+        // Runs past both ends, so the camera is never still while it changes hands.
+        const share = s / lap - index;
+        const angle = (mix(turn, share) * Math.PI) / 180;
+        const [x, z, away] = [spot(index, t), lane(index), mix(far, share)];
+        return [
+          x + Math.cos(angle) * away,
+          Math.max(0.2, mix(high, share)),
+          z + Math.sin(angle) * away,
+          x + 0.1,
+          1.1,
+          z,
+          fov,
+        ];
       };
       const near = Math.round(s / lap);
       const crossing = near > 0 && near < legs.length && Math.abs(s - near * lap) < WHIP;
       const [a, b] = crossing ? [seen(near - 1), seen(near)] : [seen(leg), seen(leg)];
       const share = crossing ? ease(near * lap - WHIP, near * lap + WHIP, s) : 0;
       const [x, y, z, lookX, lookY, lookZ, fov] = a.map((value, index) => value + (b[index]! - value) * share);
-      return { from: [x!, y!, z!], at: [lookX!, lookY!, lookZ!], fov: fov! + Math.sin(Math.PI * share) * 14 };
+      const whip = Math.sin(Math.PI * share);
+      return {
+        from: [x!, y!, z!],
+        at: [lookX!, lookY!, lookZ!],
+        fov: fov! + whip * 22,
+        roll: Math.sin(s * 2.3) * 0.05 + whip * (near % 2 ? 0.2 : -0.2),
+      };
     },
   };
 }
@@ -112,15 +135,24 @@ const SHOTS: Shot[] = [
     actors: (["zarek", "kage", "themis", "bjorn", "akane", "archer", "cronos"] as const).map((id, index) =>
       runner(id, sideways(Math.sin(index * 2.4) * 0.8, 3.5 - index * 2.05, RUN), EAST),
     ),
-    camera: (t) => ({ from: [-4 + t * RUN * 0.72, 0.55, 27], at: [-4.8 + t * RUN * 0.8, 2.9, 0], fov: 21 - t * 0.6 }),
+    camera: (t) => {
+      const dive = Math.min(1, t / (6 * BEAT * 1.25)) ** 1.1;
+      const line = -2 + t * RUN;
+      return {
+        from: [line + 9 - dive * 12, 3.6 - dive * 3.2, 15 - dive * 11.6],
+        at: [line + 0.5, 2 - dive * 0.9, 0],
+        fov: 34 + dive * 24,
+        roll: 0.1 - dive * 0.2,
+      };
+    },
   },
   relay(
     [
-      { id: "kage", angle: (l) => ({ from: [1.5 - l * 0.8, 0.4, 2.1], at: [0.15, 1.05, 0], fov: 52 }) },
-      { id: "akane", angle: (l) => ({ from: [2.0 - l * 0.5, 0.9, 1.5], at: [0, 1.15, 0], fov: 46 }) },
-      { id: "bjorn", angle: (l) => ({ from: [2.7 - l * 0.7, 0.3, 0.9], at: [0, 1.2, 0], fov: 54 }) },
-      { id: "monk", angle: (l) => ({ from: [-0.9 + l * 1.5, 0.45, 2.3], at: [0.2, 1.0, 0], fov: 52 }) },
-      { id: "zarek", angle: (l) => ({ from: [2.4 - l * 0.6, 0.55 + l * 0.3, 1.7], at: [0, 1.2, 0], fov: 46 }) },
+      { id: "kage", swing: { turn: [150, 40], far: [2.9, 2.1], high: [0.35, 0.9], fov: 56 } },
+      { id: "akane", swing: { turn: [20, 105], far: [2.7, 2.1], high: [1.6, 0.4], fov: 54 } },
+      { id: "bjorn", swing: { turn: [135, 30], far: [2.7, 2.5], high: [0.25, 0.6], fov: 58 } },
+      { id: "monk", swing: { turn: [35, 135], far: [2.5, 2.4], high: [0.35, 1.7], fov: 56 } },
+      { id: "zarek", swing: { turn: [115, 15], far: [2.5, 2.2], high: [0.3, 1.2], fov: 54 } },
     ],
     3,
   ),
@@ -130,7 +162,16 @@ const SHOTS: Shot[] = [
     rate: () => 1.3,
     shake: 3,
     actors: [{ ...runner("seraphiel", running(0, -9, RUN), 0), fallen: true }],
-    camera: (t) => ({ from: [0.75, 0.4, -4.9 + t * RUN * 0.72], at: [0, 1.2, -9 + t * RUN], fov: 48 }),
+    camera: (t) => {
+      const [round, z] = [-1.1 + t * 0.8, -9 + t * RUN];
+      const away = 3.8 - t * 0.7;
+      return {
+        from: [Math.sin(round) * away, 0.3 + t * 0.2, z + Math.cos(round) * away],
+        at: [0, 1.25, z],
+        fov: 56,
+        roll: 0.12 - t * 0.09,
+      };
+    },
   },
   // ...and tears the air open.
   {
@@ -149,7 +190,15 @@ const SHOTS: Shot[] = [
         ),
       },
     ],
-    camera: (t, s) => ({ from: [2.3 - s * 0.35, 0.8 + s * 0.1, 3.4 - s * 0.3], at: [-0.7, 1.35, -0.5], fov: 48 }),
+    camera: (_, s) => {
+      const [round, away] = [1.35 - s * 0.6, 4.9 - s * 0.75];
+      return {
+        from: [Math.sin(round) * away - 0.5, 0.35 + s * 0.45, Math.cos(round) * away],
+        at: [-0.8, 1.3, -0.5],
+        fov: 50 + s * 4,
+        roll: -0.08 + s * 0.06,
+      };
+    },
   },
   // Over the ruins, slowed at the top.
   {
@@ -179,11 +228,15 @@ const SHOTS: Shot[] = [
         {standing(6.8, -14, 3.1, 0.12)}
       </>
     ),
-    camera: (t) => ({
-      from: [0.6, 0.35, 4.1],
-      at: [0, 1.15 + ease(0.4, 1.1, t) * 0.75, -1.5 + t * 0.8],
-      fov: 50,
-    }),
+    camera: (t, s) => {
+      const [round, up] = [-0.75 + s * 0.5, ease(0.3, 0.8, t) * (1 - ease(1.2, 1.7, t))];
+      return {
+        from: [Math.sin(round) * 2.8, 0.35 + up * 0.7, 2.4 + t * 2.5],
+        at: [0, 1.1 + up * 1.1, -4.4 + t * 5],
+        fov: 56,
+        roll: 0.1 - s * 0.07,
+      };
+    },
   },
   // Wings overhead, the others racing under them.
   {
@@ -199,16 +252,21 @@ const SHOTS: Shot[] = [
       runner("zephyr", running(0.5, -7.6, 5.4), 0),
       runner("warden", running(-2.1, -8.4, 5.4), 0),
     ],
-    camera: (t) => ({ from: [0.4, 0.5, 2.6], at: [-0.1, 1.7 + t * 0.35, -5 + t * 3.4], fov: 48 }),
+    camera: (t) => ({
+      from: [2.8 - t * 2, 0.4 + t * 0.6, -0.8 + t * 4.5],
+      at: [0, 1.8 + t * 0.35, -7.4 + t * 6.1],
+      fov: 58,
+      roll: -0.14 + t * 0.14,
+    }),
   },
   relay(
     [
-      { id: "alva", angle: (l) => ({ from: [2.2 - l * 0.6, 0.5, 1.6], at: [0, 1.1, 0], fov: 50 }) },
-      { id: "necromancer", angle: (l) => ({ from: [0.2 + l * 0.7, 0.35, 2.2], at: [0.1, 1.05, 0], fov: 52 }) },
-      { id: "auric", angle: (l) => ({ from: [2.5 - l * 0.6, 0.8, 1.1], at: [0, 1.2, 0], fov: 46 }) },
-      { id: "themis", angle: (l) => ({ from: [1.2 - l * 0.8, 0.4, 2.1], at: [0.1, 1.05, 0], fov: 50 }) },
-      { id: "cronos", angle: (l) => ({ from: [2.4 - l * 0.7, 0.6, 1.3], at: [0, 1.15, 0], fov: 48 }) },
-      { id: "vinicius", angle: (l) => ({ from: [0.9 - l * 0.4, 0.5, 2.2], at: [0.1, 1.0, 0], fov: 50 }) },
+      { id: "alva", swing: { turn: [125, 45], far: [2.5, 2.1], high: [0.3, 0.9], fov: 56 } },
+      { id: "necromancer", swing: { turn: [30, 105], far: [2.5, 2.2], high: [1.4, 0.4], fov: 56 } },
+      { id: "auric", swing: { turn: [120, 35], far: [2.6, 2.2], high: [0.3, 1.0], fov: 54 } },
+      { id: "themis", swing: { turn: [25, 100], far: [2.5, 2.2], high: [0.4, 1.4], fov: 56 } },
+      { id: "cronos", swing: { turn: [125, 40], far: [2.6, 2.1], high: [0.3, 0.8], fov: 56 } },
+      { id: "vinicius", swing: { turn: [30, 110], far: [2.4, 2.4], high: [1.2, 0.4], fov: 56 } },
     ],
     2,
   ),
@@ -217,11 +275,12 @@ const SHOTS: Shot[] = [
     seconds: 12 * BEAT,
     actors: horde,
     camera: (t) => {
-      const climb = ease(0.6, 5, t);
+      const climb = ease(0.5, 4.2, t);
       return {
-        from: [2.4 - climb * 1.6, 0.7 + climb * 3.6, 9 - t * RUN * 0.55],
-        at: [0.3, 1.3 + climb * 2.4, -4 - t * RUN * 0.8],
-        fov: 46,
+        from: [5.4 - climb * 4.8, 0.45 + climb * 4, 10.5 - t * RUN * 0.83],
+        at: [0.4, 1.2 + climb * 0.9, -5 - t * RUN * 0.95],
+        fov: 58 - climb * 8,
+        roll: 0.12 - climb * 0.12,
       };
     },
   },
@@ -251,10 +310,11 @@ shoot(
     ),
     haze: { color: DESERT_HAZE, near: 16, far: 150 },
     sun: DESERT_SUN,
-    sunColor: "#ffb27a",
+    sunColor: "#ffa766",
+    sunPower: 3.4,
     sky: "#7f93cf",
     ground: "#a8683f",
-    fill: 2,
+    fill: 3,
   },
   (at) => {
     const shown = ease(TITLE, TITLE + 0.5, at);

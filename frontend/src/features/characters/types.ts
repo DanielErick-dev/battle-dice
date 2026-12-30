@@ -117,7 +117,7 @@ export interface CharacterDefinition {
   castPropSeconds?: number;
   /** Seconds into the intro when the held vial is tipped over and poured out, bursting into smoke. */
   introPourSeconds?: number;
-  /** Her staff, out in the right hand through her intro and as she uses her ability (see WitchStaff). */
+  /** Her staff, out in the right hand through her intro and as she uses her ability (see MorwenStaff). */
   holdsStaff?: boolean;
   /** Hovers on the menu stage in the lotus with his Convergence aura (Tenzai), no staff. */
   meditates?: boolean;
@@ -255,7 +255,7 @@ export type SceneryId =
   | "grove"
   | "peak"
   | "temple"
-  | "witchHollow"
+  | "morwenHollow"
   | "alchemyLab"
   | "cardTable"
   | "sakuraCourtyard"

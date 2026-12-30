@@ -21,7 +21,7 @@ const THEIR_OWN: Partial<Record<CharacterId, readonly EmoteChoice[]>> = {
     { id: "refuse", label: "Dizer que não" },
   ],
   zarek: [{ id: "signature", label: "Esmagar na mão" }],
-  witch: [{ id: "signature", label: "Tirar o chapéu" }],
+  morwen: [{ id: "signature", label: "Tirar o chapéu" }],
   alchemist: [{ id: "signature", label: "Ouvir o frasco" }],
   monk: [{ id: "signature", label: "Reverência" }],
   archer: [{ id: "signature", label: "Fazer mira" }],

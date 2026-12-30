@@ -8,7 +8,7 @@ from tests.helpers import account, guest, new_room, open_screen, play_out, start
 def test_each_screen_gets_its_own_seat_and_secrets(api: TestClient) -> None:
     code, (ana, bia) = start_duel(api)
     with open_screen(api, code, "a") as one, open_screen(api, code, "b") as two:
-        assert one.join(token=ana.token)["localPlayerId"] == "p1:witch"
+        assert one.join(token=ana.token)["localPlayerId"] == "p1:morwen"
         assert two.join(token=bia.token)["localPlayerId"] == "p2:archer"
         assert [player["name"] for player in one.state["players"]] == ["Ana", "Bia"]
         assert one.state["players"][0]["hand"] != two.state["players"][0]["hand"]
@@ -88,10 +88,10 @@ def test_a_dropped_player_loses_the_turn_but_not_the_seat(api: TestClient) -> No
         assert two.until("presence")["seats"][0]["controllerName"] is None
         # Ana never connected: after the grace her turn passes and Bia plays.
         events = two.until("update")["events"]
-        assert events[0] == {"type": "turnTimedOut", "playerId": "p1:witch"}
+        assert events[0] == {"type": "turnTimedOut", "playerId": "p1:morwen"}
         assert two.roll() == {"ok": True}
         with open_screen(api, code, "a") as one:
-            assert one.join(token=ana.token)["localPlayerId"] == "p1:witch"
+            assert one.join(token=ana.token)["localPlayerId"] == "p1:morwen"
 
 
 def test_resync_replays_what_was_missed(api: TestClient) -> None:
@@ -129,12 +129,12 @@ def test_a_whole_match_against_a_bot_is_recorded(api: TestClient, db) -> None:
         (match,) = ana.call("GET", "/me/matches")
         assert match["winner_id"] == winner
         assert [(p["is_me"], p["is_bot"]) for p in match["players"]] == [(True, False), (False, True)]
-        won = winner == "p1:witch"
+        won = winner == "p1:morwen"
         record = ana.call("GET", "/me/stats")
         assert record == {
             "played": 1,
             "won": int(won),
-            "characters": [{"character": "witch", "played": 1, "won": int(won)}],
+            "characters": [{"character": "morwen", "played": 1, "won": int(won)}],
         }
         # Beating a bot is practice.
         assert api.get("/ranking").json() == []
@@ -163,7 +163,7 @@ def test_a_gesture_reaches_every_screen_but_not_a_flood_of_them(api: TestClient)
         for screen in (one, two):
             seen = [screen.until("emoted") for _ in range(2)]
             assert sorted((e["playerId"], e["emote"]) for e in seen) == [
-                ("p1:witch", "wave"),
+                ("p1:morwen", "wave"),
                 ("p2:archer", "signature"),
             ]
 
@@ -193,7 +193,7 @@ def test_walking_out_hands_the_seat_to_the_computer(api: TestClient, db) -> None
         ana.call("POST", f"/rooms/{code}/leave")
         while not two.presence.get("seats", [{}])[0].get("computer"):
             two.read()
-        assert two.until("update")["events"][0].get("playerId") == "p1:witch"
+        assert two.until("update")["events"][0].get("playerId") == "p1:morwen"
         assert bia.call("GET", f"/rooms/{code}")["is_host"]
     assert ana.call("GET", "/me/room") is None
     with open_screen(api, code) as screen:
@@ -213,10 +213,10 @@ def test_giving_up_a_duel_hands_the_win_over_at_once(api: TestClient, db) -> Non
         screen.join(token=bia.token)
         # On Ana's turn: nobody has to wait for theirs to leave.
         assert screen.play({"type": "giveUp", "playerId": "p2:archer"}) == {"ok": True}
-        assert screen.state["winnerId"] == "p1:witch"
+        assert screen.state["winnerId"] == "p1:morwen"
         room = ana.call("POST", f"/rooms/{code}/lobby")
         assert len(room["seats"]) == 2
-    assert db.execute("SELECT status, winner_id FROM matches").fetchone() == ("finished", "p1:witch")
+    assert db.execute("SELECT status, winner_id FROM matches").fetchone() == ("finished", "p1:morwen")
 
 
 def test_giving_up_never_ends_the_match_of_those_who_play_on(api: TestClient) -> None:

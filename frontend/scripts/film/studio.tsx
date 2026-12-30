@@ -15,7 +15,7 @@ import { CharacterModel } from "@/features/characters/core/CharacterModel";
 import { LimbLightning } from "@/features/characters/monk/LimbLightning";
 import { BendingBurst } from "@/features/characters/tenzai/BendingBurst";
 import { HandTrails } from "@/features/characters/tenzai/HandTrails";
-import { WitchStaff } from "@/features/characters/witch/WitchStaff";
+import { MorwenStaff } from "@/features/characters/morwen/MorwenStaff";
 import { FrostWand } from "@/features/characters/fairy/FrostWand";
 import { EnergyBlades } from "@/features/characters/zarek/EnergyBlades";
 import { ImpactBurst } from "@/features/match/scene/vfx/ImpactBurst";
@@ -47,7 +47,7 @@ export interface Shot {
   actors: Actor[];
   /** Where a blow lands, and when in the shot's own time. */
   hits?: { at: readonly [number, number, number]; t: number }[];
-  camera: (t: number, s: number) => { from: readonly number[]; at: readonly number[]; fov: number };
+  camera: (t: number, s: number) => { from: readonly number[]; at: readonly number[]; fov: number; roll?: number };
   /** Effects that start at a moment of the shot's own time. */
   cues?: { t: number; effect: ReactNode }[];
   /** How much the hand trembles; 1 by default. */
@@ -63,6 +63,7 @@ export interface Stage {
   /** Where the light comes from, low behind whoever is filmed. */
   sun: readonly [number, number, number];
   sunColor: string;
+  sunPower: number;
   sky: string;
   ground: string;
   /** The light from the camera's side, on their faces. */
@@ -148,7 +149,7 @@ function Extras({ figure, character }: { figure: Object3D; character: CharacterD
   return (
     <>
       {character.energyBlades && <EnergyBlades figure={figure} color={character.color} active={ON} />}
-      {character.holdsStaff && <WitchStaff figure={figure} color={character.color} active={ON} />}
+      {character.holdsStaff && <MorwenStaff figure={figure} color={character.color} active={ON} />}
       {character.wand && <FrostWand figure={figure} active={ON} />}
       {character.bodyEnergy && <BodyEnergy figure={figure} color="#5fd8ff" delaySeconds={0} />}
       {character.limbLightning && <LimbLightning figure={figure} size={SIZE} color={character.color} active={ON} />}
@@ -218,7 +219,7 @@ function Operator({
     const index = starts.findLastIndex((start) => start <= at);
     const shot = shots[index]!;
     const s = at - starts[index]!;
-    const { from, at: look, fov } = shot.camera(ownTime(shot, s), s);
+    const { from, at: look, fov, roll = 0 } = shot.camera(ownTime(shot, s), s);
     const { shake: tremble = 1 } = shot;
     const shake = (seed: number) =>
       (Math.sin(at * 2.1 + seed) * 0.012 + Math.sin(at * 5.3 + seed * 3) * 0.006) * tremble +
@@ -226,6 +227,7 @@ function Operator({
     camera.position.set(from[0]! + shake(1), from[1]! + shake(2), from[2]! + shake(4));
     target.set(look[0]!, look[1]!, look[2]!);
     camera.lookAt(target);
+    camera.rotateZ(roll);
     const lens = camera as PerspectiveCamera;
     lens.fov = fov;
     lens.updateProjectionMatrix();
@@ -258,7 +260,7 @@ function Film({ reel }: { reel: Reel }) {
       <hemisphereLight args={[stage.sky, stage.ground, 1.15]} />
       <directionalLight
         ref={sun}
-        intensity={4.6}
+        intensity={stage.sunPower}
         color={stage.sunColor}
         castShadow
         shadow-mapSize={[4096, 4096]}

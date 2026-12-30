@@ -8,11 +8,11 @@ import { effectNote, tileOptions } from "./tileOptions";
 
 const PLAYERS = [
   { id: "p1:scribe", name: "Escriba" },
-  { id: "p2:witch", name: "Bruxa" },
+  { id: "p2:morwen", name: "Bruxa" },
 ];
 
 function table() {
-  const state = withPlayer(createGame(TRAINING_BOARD, PLAYERS, { seed: 1 }), "p2:witch", { position: 8 });
+  const state = withPlayer(createGame(TRAINING_BOARD, PLAYERS, { seed: 1 }), "p2:morwen", { position: 8 });
   return { board: state.board, view: createInitialView(state) };
 }
 
@@ -42,10 +42,10 @@ describe("tileOptions", () => {
       ...view,
       seals: [
         { tile: 4, owner: "p1:scribe", kind: "flesh" as const },
-        { tile: 4, owner: "p2:witch", kind: HIDDEN as typeof HIDDEN },
+        { tile: 4, owner: "p2:morwen", kind: HIDDEN as typeof HIDDEN },
       ],
-      specters: [{ tile: 4, owner: "p2:witch", kind: "shadow" as const }],
-      blackFlames: [{ tile: 4, owner: "p2:witch", turnsLeft: 2, burnsLeft: 2 }],
+      specters: [{ tile: 4, owner: "p2:morwen", kind: "shadow" as const }],
+      blackFlames: [{ tile: 4, owner: "p2:morwen", turnsLeft: 2, burnsLeft: 2 }],
       destroyedTraps: [4],
     };
     const [option] = tileOptions([4], board, covered, "p1:scribe");

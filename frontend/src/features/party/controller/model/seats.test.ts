@@ -15,7 +15,7 @@ describe("seatOptions", () => {
   it("shows each seat with its character and who holds it", () => {
     const seats = seatOptions({
       seats: [
-        { playerId: "p1:witch", playerName: "Bruxa", controllerName: "Ana", character: null },
+        { playerId: "p1:morwen", playerName: "Bruxa", controllerName: "Ana", character: null },
         { playerId: "p2", playerName: "Bran", controllerName: null, character: null, team: 1 },
       ],
       spectators: 1,
