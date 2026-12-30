@@ -9,7 +9,7 @@ import type { CharacterClip, CharacterDefinition, ClipLengths } from "@/features
 import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { CharacterModel } from "@/features/characters/core/CharacterModel";
 import { EFFECT_SCALE, FIGURE_HEIGHT, LEVITATE_HEIGHT } from "@/features/characters/core/figure";
-import { levitationLift, stepLevitation } from "@/features/characters/morwen/levitation";
+import { levitationLift, stepLevitation } from "@/features/characters/tenzai/levitation";
 import { BEAST_MS } from "@/features/characters/morwen/beastTiming";
 import { NameTag } from "@/features/characters/shared/NameTag";
 import { RestChair } from "@/features/characters/accessories/RestChair";

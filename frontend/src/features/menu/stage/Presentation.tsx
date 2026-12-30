@@ -19,7 +19,7 @@ import { PlantedHoe } from "@/features/characters/vinicius/HeldHoe";
 import { SCREEN_KISS_LANDS } from "@/features/characters/enchantress/kissToScreen";
 import { DESCENT_SECONDS, HeavenDescent, descentHeight } from "@/features/characters/seraphiel/HeavenDescent";
 import { ConvergenceAura } from "@/features/characters/tenzai/ElementalVfx";
-import { levitationLift, stepLevitation } from "@/features/characters/morwen/levitation";
+import { levitationLift, stepLevitation } from "@/features/characters/tenzai/levitation";
 import { useAge } from "@/features/shared/three/useAge";
 import type { SamplePlayback } from "@/features/shared/audio/audioEngine";
 import type { StageSounds } from "../audio/stageSounds";

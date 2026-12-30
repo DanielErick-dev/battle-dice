@@ -1,6 +1,6 @@
 // Shoots the loading film (film.tsx) and writes public/videos/charge.{webm,mp4,webp}.
 //   CHROME=/path/to/chrome node scripts/film/render.mjs [width] [height]
-// FILM=race shoots another film of this folder instead, once through with the march under it, into OUT (a folder).
+// FILM=<name> shoots another film of this folder instead, once through with the march under it, into OUT (a folder).
 // STILLS=<seconds> only takes a picture at each of those steps, to check the shots before the long render.
 import { spawn } from "node:child_process";
 import { createReadStream, existsSync, mkdirSync, mkdtempSync, statSync, writeFileSync } from "node:fs";

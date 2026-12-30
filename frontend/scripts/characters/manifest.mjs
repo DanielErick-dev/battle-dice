@@ -129,7 +129,13 @@ const MODELS = {
   },
   // Ends on the arrow's follow-through: the export's last half second slumps into a stiff wide-legged rest pose.
   // Her cast is the same shot, bent over so the arrow goes up into the sky (the volley rains down from it).
-  archer: { sequences: { intro: ["shoot@0-3.05"], cast: ["shoot@0-3.05:skyward"] } },
+  // The shot was made on her first body.
+  archer: {
+    sequences: { intro: ["shoot@0-3.05"], cast: ["shoot@0-3.05:skyward"] },
+    retargetParts: true,
+    vertices: 21_000,
+    liftShadows: 1,
+  },
   jester: {},
   // His entrance is made in Blender (casts.py, "raising"); the export he had stays in his folder as intro.glb.
   necromancer: { sequences: { intro: ["raising"] } },
@@ -202,4 +208,9 @@ export const HAIR = {
   // Hair and bodice share their blue: only the distance tells them apart.
   fairy: { looks: () => true, off: 0.05 },
   archer: { looks: ({ saturation, light }) => light > 0.45 && saturation < 0.2, off: 0.03, above: "elbow" },
+};
+
+/** Long cloth hanging between the legs, by how far from their bones it starts (see skirt.mjs). */
+export const SKIRTS = {
+  archer: { off: 0.04 },
 };

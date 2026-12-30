@@ -84,7 +84,7 @@ export function smoothOver(values, indices, same, rounds) {
 }
 
 /** Vertices at the same place, by the first of them: exports double them along texture seams. */
-function weldedTo(positions) {
+export function weldedTo(positions) {
   const first = new Map();
   return Int32Array.from({ length: positions.length / 3 }, (_, vertex) => {
     const key = [0, 1, 2].map((axis) => positions[vertex * 3 + axis].toFixed(5)).join();
@@ -114,7 +114,7 @@ function withoutCrumbs(indices, same, cut) {
 }
 
 /** A joint's place in the bind pose, out of its inverse bind matrix. */
-function bindPlace(inverse, joint) {
+export function bindPlace(inverse, joint) {
   const m = inverse.slice(joint * 16, joint * 16 + 16);
   const scale = m[0] ** 2 + m[1] ** 2 + m[2] ** 2;
   return [0, 1, 2].map((row) => -(m[row * 4] * m[12] + m[row * 4 + 1] * m[13] + m[row * 4 + 2] * m[14]) / scale);

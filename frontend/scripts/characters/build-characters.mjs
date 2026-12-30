@@ -28,8 +28,10 @@ import {
   OPTIONAL_CLIPS,
   REQUIRED_CLIPS,
   SHARED_CLIPS,
+  SKIRTS,
 } from "./manifest.mjs";
 import { freeHair } from "./hair.mjs";
+import { drapeSkirt } from "./skirt.mjs";
 import { grounded, handsOnLap, rerolled, restHipsHeight, skyward } from "./pose.mjs";
 
 /** A clip shorter than this is a rest pose an export brought along, not the move. */
@@ -70,6 +72,7 @@ async function buildCharacter(model, output) {
   const document = await io.read(basePath);
   const root = document.getRoot();
   if (HAIR[folder]) console.log(`  ${await freeHair(document, HAIR[folder])} vertices of hair freed from the arms`);
+  if (SKIRTS[folder]) console.log(`  ${drapeSkirt(document, SKIRTS[folder])} vertices of skirt shared by both legs`);
   // Meshy adds a one-frame ".001" rest pose next to each clip; the clips are copied in below.
   root.listAnimations().forEach((animation) => animation.dispose());
   // A body may lack a bone another body's clips move (a fingertip): those channels are dropped, not fatal.

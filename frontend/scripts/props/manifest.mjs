@@ -19,9 +19,7 @@ export const PROPS = {
   voidWraith: { file: "zarek/props/wraith-rigged.glb", vertices: 12_000, texture: 1024, skinned: true },
   // The hand of Hell's Drag, sculpted and rigged in Blender (scripts/blender/hell-hand.py).
   hellHand: { file: "seraphiel/props/hell-hand.glb", vertices: 8_000, skinned: true },
-  // Themis's scales of justice, hanging from her hand.
-  justiceScale: { file: "themis/props/scale.glb", vertices: 8_000, texture: 1024 },
-  // Her sword, held point down at her right side.
+  // Themis's sword, held point down at her right side.
   justiceSword: { file: "themis/props/sword.glb", vertices: 6_000, texture: 1024 },
   // Ivy-crowned Greek column, one either side of her in her intro.
   greekColumn: { file: "themis/props/column.glb", vertices: 30_000, texture: 1024, sloppy: true },
@@ -164,14 +162,11 @@ export const PROPS = {
   enchantressHandbag: { file: "enchantress/props/handbag.glb", vertices: 6_000, texture: 1024 },
   // Kage Rubra's Susanoo towers over the tile: more detail than the small props.
   susanoo: { file: "kage/props/susanoo.glb", vertices: 16_000, texture: 1024 },
-  // The island's path furniture: lamp posts along the trail, benches and a wooden bridge.
+  // The island's path furniture: lamp posts along the trail and benches.
   lanternPost: { file: "island/props/lantern-post.glb", vertices: 2_200, texture: 512 },
   islandBench: { file: "island/props/bench.glb", vertices: 6_000, texture: 1024, sloppy: true },
-  woodenBridge: { file: "island/props/bridge.glb", vertices: 12_000, texture: 1024, sloppy: true },
   // Floats over every lost-turn tile.
   hourglass: { file: "board/props/hourglass.glb", vertices: 5_000, texture: 1024 },
-  // The Crystal Fairy's snow heaped on a tile.
-  snowPile: { file: "fairy/props/snow.glb", vertices: 5_000, texture: 1024 },
   // The Shadow Warden's three apparitions, one model (moved in code).
   wardenSpecters: { file: "warden/props/specters.glb", vertices: 18_000, texture: 1024, sloppy: true },
   // More island furniture: a stone windmill, a bamboo boat by the shore, a hanging sign and campfires by the tents.
