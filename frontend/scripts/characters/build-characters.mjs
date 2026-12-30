@@ -63,7 +63,7 @@ for (const [id, model] of Object.entries(CHARACTER_MODELS)) {
 // Borrowed clips keep only bone rotations, so they don't take on the lender's proportions; shared
 // ones (SHARED_CLIPS) also keep the hips' height, scaled to this body, so a fall reaches the floor.
 async function buildCharacter(model, output) {
-  const { id: folder, fallbacks = {}, sequences = {} } = model;
+  const { id: folder, fallbacks = {}, sequences = {}, vertices: target = TARGET_VERTICES, liftShadows } = model;
   const ownExport = (clip) => exportOf(model, clip);
   const basePath = await bodyOf(model);
   if (!basePath) throw new Error(`No export of ${folder} itself to take the mesh from`);
@@ -107,6 +107,7 @@ async function buildCharacter(model, output) {
     else console.warn(`  (no ${folder}/${name}.glb: "${name}" clip left out)`);
   }
 
+  if (liftShadows) await liftDarks(root, liftShadows);
   const vertices = root.listMeshes()[0].listPrimitives()[0].getAttribute("POSITION").getCount();
   await document.transform(
     dedup(),
@@ -114,7 +115,7 @@ async function buildCharacter(model, output) {
     weld(),
     simplify({
       simplifier: MeshoptSimplifier,
-      ratio: Math.min(1, TARGET_VERTICES / vertices),
+      ratio: Math.min(1, target / vertices),
       error: 0.001,
     }),
     textureCompress({
@@ -127,6 +128,21 @@ async function buildCharacter(model, output) {
   );
   await encodeKtx2(document, output);
   await io.write(output, document);
+}
+
+/** Dark cloth lightened by `amount`, light skin left as it is: for a body painted too dark for the game's stages. */
+async function liftDarks(root, amount) {
+  for (const texture of new Set(root.listMaterials().map((material) => material.getBaseColorTexture()))) {
+    if (!texture) continue;
+    const { data, info } = await sharp(texture.getImage()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    for (let at = 0; at < data.length; at += 3) {
+      const light = Math.max(data[at], data[at + 1], data[at + 2]) / 255;
+      const lifted = 1 + amount * (1 - light) ** 2;
+      for (let channel = at; channel < at + 3; channel++) data[channel] = Math.min(255, data[channel] * lifted);
+    }
+    const image = await sharp(data, { raw: info }).png().toBuffer();
+    texture.setImage(new Uint8Array(image)).setMimeType("image/png");
+  }
 }
 
 /** The export the mesh comes from: the manifest's `body` file, else the first required clip found. */

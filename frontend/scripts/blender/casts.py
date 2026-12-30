@@ -19,8 +19,8 @@ OUT, WIDE, DOWN = (0.7, 0.3, -1), (1, 0.2, -0.4), (0.3, 0.6, -1)
 
 def morwen():
     """Lifts her staff, bangs it on the ground, and with the other hand draws a beast up out of nowhere."""
-    held, raised, struck = (0.1, 0.34, -0.2), (0.12, 0.36, 0.06), (0.1, 0.36, -0.24)
-    low, claw = (0.16, 0.3, -0.34), (0.28, 0.36, 0.06)
+    held, raised, struck = (0.1, 0.34, -0.2), (0.16, 0.34, 0.26), (0.1, 0.36, -0.24)
+    low, claw = (0.16, 0.3, -0.34), (0.32, 0.26, 0.38)
     return act(
         76,
         R={12: held, 26: raised, 31: struck, 34: (0.1, 0.36, -0.215), 38: struck, 62: struck},
