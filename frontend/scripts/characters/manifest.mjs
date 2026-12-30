@@ -113,7 +113,7 @@ const MODELS = {
     sequences: { knocked: ["fall@0-1.3:grounded", "stand-up@1.5-6.4*1.4:grounded"] },
   },
   // Enchantress: her intro walks on with her handbag and ends on the blown kiss made in Blender, the same as in game.
-  // Both dances are made in Blender (ball.py), in place of Meshy's pop routines (cast.glb and dance.glb, kept).
+  // Both dances are made in Blender (ball.py), in place of Meshy's pop routines.
   enchantress: {
     sequences: {
       intro: ["handbag-walk", "blown-kiss"],
@@ -137,12 +137,12 @@ const MODELS = {
     liftShadows: 1,
   },
   jester: {},
-  // His entrance is made in Blender (casts.py, "raising"); the export he had stays in his folder as intro.glb.
+  // His entrance is made in Blender (casts.py, "raising").
   necromancer: { sequences: { intro: ["raising"] } },
   scribe: { sequences: { intro: ["write@0-3.85", "arms-up"] } },
   warden: {},
   kage: {},
-  // Her intro and cast hold the wand (made in Blender); the exports she had stay in her folder as intro.glb and cast.glb.
+  // Her intro and cast hold the wand (made in Blender).
   fairy: { sequences: { intro: ["wand-intro"], cast: ["wand-point"] } },
   // Tenzai: he sits down into the lotus, then breathes in it (lotus) while he floats in his Convergence.
   zephyr: {
@@ -159,7 +159,7 @@ const MODELS = {
       intro: ["intro"],
       float: ["lotus-breath"],
       quake: ["quake*1.15"],
-      // Made in Blender; the exports they replaced (tide, flare, gust, meditate) stay in parts/.
+      // Made in Blender.
       tide: ["water-push"],
       flare: ["fire-strikes"],
       gust: ["air-spiral"],
