@@ -7,7 +7,7 @@ const WORN_PROPS: Partial<Record<CharacterId, readonly PropId[]>> = {
   // Worn on the head of everyone she charms.
   enchantress: ["crimsonRose"],
   fairy: ["frostWand", "fairyWings"],
-  kage: ["susanoo"],
+  kage: ["susanoo", "kunai"],
   seraphiel: ["seraphCrown", "fallenCrown", "seraphWings", "fallenWings"],
   themis: ["justiceSword"],
   vinicius: ["viniciusHoe"],
@@ -30,7 +30,6 @@ function propsOf(table: typeof WORN_PROPS, characters: readonly CharacterId[]): 
   return [...new Set(characters.flatMap((character) => table[character] ?? []))];
 }
 
-/** Black fire (also the Void's) loads for every match on its own. */
 export function rosterProps(characters: readonly CharacterId[]): PropId[] {
   return [...new Set([...wornProps(characters), ...rareProps(characters)])];
 }

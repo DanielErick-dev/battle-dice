@@ -26,6 +26,8 @@ export interface TokenSignals {
   isResting: boolean;
   /** A fresh id per trample this figure acts out as Bjorn. */
   shove: number | null;
+  /** A fresh id each time this figure's Susanoo throws someone back. */
+  repels: number | null;
   /** A fresh id per trample (or Susanoo) that sends this figure flying. */
   knocked: number | null;
   /** A fresh id per hop on the Crystal Fairy's own snow. */

@@ -206,23 +206,6 @@ def warden():
     )
 
 
-def kage():
-    """Covers her face with a spread hand, head low, and throws it aside: the eyes are open."""
-    face, aside = (-0.13, 0.24, 0.16), (0.46, 0.2, 0.0)
-    return act(
-        62,
-        R={12: face, 23: face, 28: aside, 46: aside},
-        RE={12: WIDE, 23: WIDE, 28: (0.4, 0.8, -0.5), 46: (0.4, 0.8, -0.5)},
-        RH={12: (-0.5, 0.2, 1, 0, -1, 0), 23: (-0.5, 0.2, 1, 0, -1, 0), 28: (1, 0.4, 0.1, 0, 0, -1), 46: (1, 0.4, 0.1, 0, 0, -1)},
-        RF={12: 0.12, 23: 0.2, 28: 0.05, 46: 0.1},
-        L={12: (0.2, 0.02, -0.4), 28: (0.24, -0.12, -0.36), 46: (0.24, -0.12, -0.36)},
-        LF={12: 0.8, 46: 0.9},
-        spine={12: (0.2, 0, 0.08), 23: (0.24, 0, 0.1), 28: (-0.1, 0, -0.14), 46: (-0.06, 0, -0.12)},
-        head={12: (0.3, 0, 0.05), 23: (0.36, 0, 0.05), 28: (-0.1, 0, 0.12), 46: (-0.02, 0, 0.1)},
-        lift={23: -0.03, 28: 0.0},
-    )
-
-
 def seraphiel():
     """Gathers a light between his palms at the chest and lifts it, opening his arms over the road ahead."""
     cupped, risen, open_ = (-0.12, 0.28, -0.12), (-0.06, 0.32, 0.16), (0.36, 0.3, 0.16)
@@ -294,27 +277,6 @@ def apparition():
         head={14: (0.4, 0, 0), 30: (0.42, 0, 0), 54: (-0.06, 0, 0), 62: (0.06, 0.42, 0), 78: (0.06, 0.42, 0), 88: (0, 0, 0)},
         lift={14: -0.12, 30: -0.12, 54: 0.0},
         extra=beat(54, 84, 7, R=(0.004, 0, 0.006), L=(-0.004, 0, 0.006)),
-    )
-
-
-def ember():
-    """Kage's entrance: a hand seal at the lips, eyes down; it breaks, a hand sweeps the hair aside, and she looks up."""
-    seal, brow, back = (-0.15, 0.26, 0.0), (-0.1, 0.22, 0.2), (0.3, 0.06, 0.16)
-    return act(
-        96,
-        R={16: seal, 40: seal, 52: brow, 62: back, 74: (0.26, 0.02, -0.2)},
-        L={16: seal, 40: seal, 52: (0.16, 0.06, -0.38), 74: (0.2, -0.06, -0.38)},
-        RE={16: OUT, 40: OUT, 52: WIDE, 62: WIDE, 74: OUT},
-        LE={16: OUT, 40: OUT, 52: OUT},
-        RH={16: (-0.2, 0.2, 1, -1, 0, 0), 40: (-0.2, 0.2, 1, -1, 0, 0), 52: (-0.6, 0.2, 0.8, 0, -1, 0), 62: (0.6, 0, 0.8, 0, -1, 0)},
-        LH={16: (-0.2, 0.2, 1, -1, 0, 0), 40: (-0.2, 0.2, 1, -1, 0, 0)},
-        RF={16: 0.9, 40: 0.9, 52: 0.15, 74: 0.7},
-        LF={16: 0.9, 40: 0.9, 52: 0.6, 74: 0.8},
-        RI={16: 0.0, 40: 0.0},
-        LI={16: 0.0, 40: 0.0},
-        spine={16: (0.12, 0, 0), 40: (0.14, 0, 0), 62: (-0.06, 0, -0.16), 80: (-0.02, 0, -0.1)},
-        head={16: (0.3, 0, 0), 40: (0.34, 0, 0), 52: (0.24, 0, 0.1), 62: (-0.08, 0.08, 0.14), 80: (-0.04, 0, 0.08)},
-        lift={40: -0.02, 62: 0.0},
     )
 
 
@@ -390,7 +352,7 @@ def firstArrow():
 
 
 GESTURES = {f.__name__: f for f in (
-    morwen, necromancer, alva, jester, scribe, themis, auric, warden, kage, seraphiel, seraphielFallen, archer,
+    morwen, necromancer, alva, jester, scribe, themis, auric, warden, seraphiel, seraphielFallen, archer,
 )}
 # An entrance of their own, where it isn't the same gesture.
 ENTRANCES = {
@@ -398,7 +360,6 @@ ENTRANCES = {
     "necromancer": raising,
     "auric": tideCaller,
     "warden": apparition,
-    "kage": ember,
     "seraphiel": landing,
     "seraphielFallen": unchained,
 }

@@ -2,20 +2,11 @@
 
 import { useGLTF } from "@react-three/drei";
 import { useEffect, useMemo } from "react";
-import {
-  AnimationMixer,
-  Color,
-  LoopOnce,
-  LoopRepeat,
-  Mesh,
-  MeshStandardMaterial,
-  type AnimationAction,
-  type AnimationClip,
-  type Object3D,
-} from "three";
+import { Color, Mesh, MeshStandardMaterial, type AnimationClip, type Object3D } from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type { BeastKind } from "@/game/domain/characters/morwen/types";
 import { boundLoosely } from "@/features/shared/three/looseBounds";
+import { clipPlayer, type ClipPlayer } from "../core/clipPlayer";
 import { PROPS, type PropId } from "../core/props";
 
 const MODELS: Record<BeastKind, PropId> = { wolf: "beastWolf", spider: "beastSpider", frog: "beastFrog" };
@@ -24,23 +15,13 @@ const MODELS: Record<BeastKind, PropId> = { wolf: "beastWolf", spider: "beastSpi
 export type BeastClip =
   "idle" | "love" | "run" | "walk" | "haul" | "attack" | "howl" | "hang" | "spit" | "tongue" | "leap";
 
-interface PlayOptions {
-  once?: boolean;
-  speed?: number;
-  fade?: number;
-}
-
 /** One beast's own copy of its model, played and tinted from its frame loop. */
-export interface BeastRig {
+export interface BeastRig extends ClipPlayer<BeastClip> {
   model: Object3D;
-  /** Switches to `clip` (asked every frame: only a change restarts it). `key` replays a one-shot. */
-  play(clip: BeastClip, options?: PlayOptions, key?: unknown): void;
   /** The light in its eyes. */
   eyes(color: Color, delta: number): void;
   /** Lit from within by `amount` of `color`: something being born out of the dark. */
   glow(color: Color, amount: number): void;
-  update(delta: number): void;
-  release(): void;
 }
 
 /** Eyes are modelled white; full white burns out under the bloom. */
@@ -59,27 +40,11 @@ function buildRig(scene: Object3D, animations: readonly AnimationClip[]): BeastR
     node.castShadow = true;
     boundLoosely(node);
   });
-  const mixer = new AnimationMixer(model);
-  let playing: AnimationAction | null = null;
-  let known: { clip: BeastClip; key: unknown } | null = null;
+  const player = clipPlayer<BeastClip>(model, animations);
   const lit = new Color("#ffffff");
   return {
     model,
-    play(clip, { once = false, speed = 1, fade = 0.22 } = {}, key = null) {
-      if (known?.clip === clip && known.key === key) {
-        playing?.setEffectiveTimeScale(speed);
-        return;
-      }
-      const animation = animations.find(({ name }) => name === clip);
-      if (!animation) return;
-      const next = mixer.clipAction(animation);
-      next.reset().setLoop(once ? LoopOnce : LoopRepeat, once ? 1 : Infinity);
-      next.clampWhenFinished = once;
-      next.setEffectiveTimeScale(speed).setEffectiveWeight(1).play();
-      if (playing && playing !== next) playing.crossFadeTo(next, fade, false);
-      playing = next;
-      known = { clip, key };
-    },
+    play: player.play,
     eyes(color, delta) {
       lit.lerp(color, Math.min(1, delta * 5));
       for (const material of eyes) material.emissive.copy(lit);
@@ -87,14 +52,11 @@ function buildRig(scene: Object3D, animations: readonly AnimationClip[]): BeastR
     glow(color, amount) {
       for (const material of hides) material.emissive.copy(color).multiplyScalar(amount);
     },
-    update: (delta) => void mixer.update(delta),
+    update: player.update,
     release() {
-      mixer.stopAllAction();
-      mixer.uncacheRoot(model);
+      player.release();
       // Three uploads them again if the same beast mounts again.
       for (const material of [...hides, ...eyes]) material.dispose();
-      playing = null;
-      known = null;
     },
   };
 }

@@ -34,6 +34,11 @@ import { freeHair } from "./hair.mjs";
 import { simplifyKeepingFace } from "./face.mjs";
 import { giveFaceItsOwnPaint, STRIP } from "./facePaint.mjs";
 import { twinEyes } from "./twinEyes.mjs";
+import { sharingan } from "./sharingan.mjs";
+import { darkenTips } from "./hairTips.mjs";
+import { freeSleeves } from "./sleeves.mjs";
+import { hangHair } from "./hairFall.mjs";
+import { hangCoat } from "./coat.mjs";
 import { drapeSkirt } from "./skirt.mjs";
 import { grounded, handsOnLap, rerolled, restHipsHeight } from "./pose.mjs";
 
@@ -76,8 +81,15 @@ async function buildCharacter(model, output) {
     sequences = {},
     vertices: target = TARGET_VERTICES,
     liftShadows,
+    weave,
     keepFace,
     eyes,
+    sharingan: irises,
+    hairTips,
+    stainedEdge,
+    sleeves,
+    coat,
+    hairFall,
   } = model;
   const ownExport = (clip) => exportOf(model, clip);
   const basePath = await bodyOf(model);
@@ -85,6 +97,9 @@ async function buildCharacter(model, output) {
   const document = await io.read(basePath);
   const root = document.getRoot();
   if (HAIR[folder]) console.log(`  ${await freeHair(document, HAIR[folder])} vertices of hair freed from the arms`);
+  if (sleeves) await document.transform(freeSleeves(sleeves));
+  if (hairFall) await document.transform(hangHair(hairFall));
+  if (coat) await document.transform(hangCoat(coat));
   if (SKIRTS[folder]) console.log(`  ${drapeSkirt(document, SKIRTS[folder])} vertices of skirt shared by both legs`);
   // Meshy adds a one-frame ".001" rest pose next to each clip; the clips are copied in below.
   root.listAnimations().forEach((animation) => animation.dispose());
@@ -124,17 +139,19 @@ async function buildCharacter(model, output) {
   }
 
   const sizeOf = (height) => [height * (keepFace ? 1 + STRIP : 1), height];
-  if (liftShadows) await liftDarks(root, liftShadows);
+  if (liftShadows) await liftDarks(root, liftShadows, weave);
   const vertices = root.listMeshes()[0].listPrimitives()[0].getAttribute("POSITION").getCount();
   await document.transform(
     dedup(),
     resample(),
     weld(),
+    ...(hairTips ? [darkenTips(hairTips)] : []),
     keepFace
       ? simplifyKeepingFace(target)
       : simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, target / vertices), error: 0.001 }),
-    ...(keepFace ? [giveFaceItsOwnPaint()] : []),
+    ...(keepFace ? [giveFaceItsOwnPaint(stainedEdge)] : []),
     ...(eyes ? [twinEyes(eyes)] : []),
+    ...(irises ? [sharingan(irises)] : []),
     textureCompress({
       encoder: sharp,
       targetFormat: "webp",
@@ -155,13 +172,20 @@ async function buildCharacter(model, output) {
 }
 
 /** Dark cloth lightened by `amount`, light skin left as it is: for a body painted too dark for the game's stages. */
-async function liftDarks(root, amount) {
+async function liftDarks(root, amount, weave = 0) {
   for (const texture of new Set(root.listMaterials().map((material) => material.getBaseColorTexture()))) {
     if (!texture) continue;
     const { data, info } = await sharp(texture.getImage()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const around = weave && (await sharp(data, { raw: info }).blur(6).raw().toBuffer());
     for (let at = 0; at < data.length; at += 3) {
       const light = Math.max(data[at], data[at + 1], data[at + 2]) / 255;
-      const lifted = 1 + amount * (1 - light) ** 2;
+      // With `weave` only what is black: a colour lifted along would turn neon.
+      const colour = weave && light > 0 ? 1 - Math.min(data[at], data[at + 1], data[at + 2]) / 255 / light : 0;
+      let lifted = 1 + amount * (1 - light) ** 2 * (1 - Math.min(1, colour * 1.5));
+      if (weave) {
+        const near = Math.max(around[at], around[at + 1], around[at + 2]) / 255;
+        lifted *= Math.min(1.8, Math.max(0.5, 1 + ((weave * (light - near)) / (near + 0.04)) * (1 - near) ** 4));
+      }
       for (let channel = at; channel < at + 3; channel++) data[channel] = Math.min(255, data[channel] * lifted);
     }
     const image = await sharp(data, { raw: info }).png().toBuffer();

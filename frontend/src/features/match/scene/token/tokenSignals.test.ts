@@ -86,3 +86,14 @@ describe("the scene's strongest hit", () => {
     expect(strongestHit({ ...base, effect: { kind: "portal", playerId: "p1", from: 3, to: 9 } })).toBeNull();
   });
 });
+
+describe("Kage's jutsu", () => {
+  it("is acted out by her alone", () => {
+    const outburst = (playerId: string) => {
+      const view: MatchView = { ...base, fx: { ...base.fx, conjuring: { id: 1, playerId, clip: "summon" } } };
+      return tokenSignals(view, view.players[0]!).outburst;
+    };
+    expect(outburst("p1")).toEqual({ id: 6001, clip: "summon" });
+    expect(outburst("p2")).toBeNull();
+  });
+});

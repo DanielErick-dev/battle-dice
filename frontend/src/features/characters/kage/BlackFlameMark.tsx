@@ -3,17 +3,40 @@
 import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import { Color, type Group } from "three";
+import { Color, type MeshStandardMaterial } from "three";
 import { TILE_HEIGHT, TILE_SIZE, type Vec3 } from "@/features/shared/board/boardLayout";
 import { SQUARE_SLAB, type SlabOutline } from "@/features/shared/board/slab";
 import { useAge } from "@/features/shared/three/useAge";
-import { PROP_HEIGHT, usePropMesh } from "../core/props";
 import { COVER_HEIGHT, COVER_Y, useCoverGeometry } from "../shared/tileCover";
-import { FIRE_EMBER_GLOW, FIRE_MODEL_BOTTOM, FIRES, FLAME_TIME, useEmberTexture, useFireMaterial } from "./blackFire";
+import { BlackFire, type Fire } from "./BlackFire";
+import { useEmberTexture } from "./embers";
+import { FireLight } from "./FireLight";
 
 const TILE_TOP = TILE_HEIGHT / 2;
+/** Seconds it takes to catch. */
+const CATCH_SECONDS = 0.7;
 
-/** Flares up as it's lit. */
+/** A tall fire in the middle and lower ones out to the edges: x, z, width (shares of the tile) and height. */
+const FIRES: readonly Fire[] = (
+  [
+    [0, -0.05, 1.05, 2.1],
+    [-0.24, -0.26, 0.75, 1.45],
+    [0.26, -0.24, 0.72, 1.35],
+    [-0.12, 0.08, 0.8, 1.7],
+    [0.17, 0.1, 0.75, 1.5],
+    [-0.32, 0.16, 0.6, 1.05],
+    [0.34, 0.2, 0.55, 0.95],
+    [-0.02, 0.26, 0.65, 1.1],
+    [-0.2, 0.35, 0.45, 0.65],
+    [0.2, 0.36, 0.45, 0.6],
+  ] as const
+).map(([x, z, width, height]) => ({
+  at: [x * TILE_SIZE, COVER_HEIGHT - 0.05, z * TILE_SIZE],
+  width: width * TILE_SIZE,
+  height,
+}));
+
+/** Amaterasu on a tile; flares up as it's lit. */
 export function BlackFlameMark({
   position,
   color,
@@ -25,66 +48,43 @@ export function BlackFlameMark({
   outline?: SlabOutline;
 }) {
   const cover = useCoverGeometry(outline);
-  const root = useRef<Group>(null);
-  const fires = useRef<(Group | null)[]>([]);
+  const power = useRef(0);
+  const ground = useRef<MeshStandardMaterial>(null);
   const age = useAge();
   const rim = useMemo(() => new Color(color), [color]);
   const embers = useEmberTexture();
-  const { geometry } = usePropMesh("blackFlame");
-  const fire = useFireMaterial();
 
   useFrame(({ clock }) => {
-    const t = age(clock.elapsedTime);
     const now = clock.elapsedTime;
-    root.current?.scale.set(1, Math.min(1, 0.1 + t * 2.5), 1);
-    FLAME_TIME.value = now;
-    // Breathing: each fire rises and settles slowly, out of step with the others.
-    fires.current.forEach((node, index) => {
-      if (!node) return;
-      const phase = now + index * 1.7;
-      const jump = Math.sin(phase * 2.3) * 0.05 + Math.sin(phase * 3.9) * 0.025;
-      node.scale.set(1 - jump * 0.3, 1 + jump, 1 - jump * 0.3);
-    });
-    fire.setValues({
-      emissiveIntensity: FIRE_EMBER_GLOW * (1 + Math.sin(now * 2.6) * 0.25 + Math.sin(now * 4.1) * 0.15),
-    });
+    power.current = Math.min(1, age(now) / CATCH_SECONDS);
+    // The cracks breathe as the fire draws air through them.
+    if (ground.current)
+      ground.current.emissiveIntensity =
+        (0.32 + Math.sin(now * 2.2) * 0.12 + Math.sin(now * 5.1) * 0.08) * power.current;
   });
 
   return (
-    <group ref={root} position={[position[0], position[1] + TILE_TOP, position[2]]}>
-      <mesh geometry={cover} position-y={COVER_Y - COVER_HEIGHT / 2}>
+    <group position={[position[0], position[1] + TILE_TOP, position[2]]}>
+      <mesh geometry={cover} position-y={COVER_Y - COVER_HEIGHT / 2} receiveShadow>
         <meshStandardMaterial
+          ref={ground}
           color="#0b0507"
           map={embers}
           emissive={rim}
           emissiveMap={embers}
-          emissiveIntensity={0.45}
           roughness={1}
         />
       </mesh>
-      {FIRES.map(({ x, z, height, turn }, index) => (
-        <group
-          key={index}
-          ref={(node) => {
-            fires.current[index] = node;
-          }}
-          position={[x * TILE_SIZE, COVER_HEIGHT - 0.03, z * TILE_SIZE]}
-          rotation-y={turn}
-        >
-          <mesh
-            geometry={geometry}
-            material={fire}
-            scale={height / PROP_HEIGHT}
-            position-y={(FIRE_MODEL_BOTTOM * height) / PROP_HEIGHT}
-          />
-        </group>
-      ))}
+      <group position-y={COVER_HEIGHT - 0.01}>
+        <FireLight radius={TILE_SIZE * 1.15} power={power} />
+      </group>
+      <BlackFire fires={FIRES} power={power} renderOrder={2} />
       <Sparkles
-        count={18}
-        scale={[TILE_SIZE * 0.9, 1.6, TILE_SIZE * 0.9]}
-        position-y={0.9}
-        size={3}
-        speed={1.2}
+        count={14}
+        scale={[TILE_SIZE * 0.8, 1.7, TILE_SIZE * 0.8]}
+        position-y={1}
+        size={2.2}
+        speed={1.4}
         color={color}
       />
     </group>

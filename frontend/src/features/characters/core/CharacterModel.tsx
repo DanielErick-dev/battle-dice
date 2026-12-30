@@ -20,6 +20,7 @@ import type { CharacterClip, ClipLengths } from "..";
 import { CHARACTER_CLIPS, CLIP_PLAYBACK, clipToPlay, crossfadeSeconds, shownSeconds } from "./clipPlayback";
 import { ClipBlend } from "./clipBlend";
 import { prepareFigure } from "./figureMaterials";
+import { strandsOf } from "./strands";
 import { enableKtx2 } from "@/features/shared/three/ktx2";
 
 interface CharacterModelProps {
@@ -66,6 +67,7 @@ export function CharacterModel({
   const playing = useRef<CharacterClip | null>(null);
   // Emptied with the mixer whenever the figure changes (see the cleanup below).
   const blend = useMemo(() => new ClipBlend<AnimationAction>(), []);
+  const strands = useMemo(() => strandsOf(figure), [figure]);
   const flashing = useMemo(() => flashable(figure), [figure]);
   const flashShown = useRef(0);
 
@@ -128,6 +130,7 @@ export function CharacterModel({
     const step = delta * (speed?.current ?? 1);
     blend.step(step);
     mixer.update(step);
+    strands?.step(step);
     const glow = flash?.current ?? 0;
     if (glow !== flashShown.current) {
       flashShown.current = glow;

@@ -90,6 +90,14 @@ export interface PlaybackTimings {
   fireThrowMs: number;
   /** Akane striking the ground (Hot Blood, the Impetus): the blow lands at 1 s, the fire bursts out after it. */
   fireStrikeMs: number;
+  /** Kage's Ocular Awakening: her hand signs, up to the last one held. */
+  signsMs: number;
+  /** Her hand comes off her eye and the black fire catches (22 frames into her ignite clip). */
+  kindleMs: number;
+  /** She sinks and pulls the Susanoo out of the ground (18 frames into her summon clip). */
+  summonMs: number;
+  /** The Susanoo climbs over her and roars. */
+  susanooMs: number;
   /** Fairy Bloom: the snow streams from her wand to one tile, and lands. */
   frostStreamMs: number;
   /** Zarek's Void surfaces as a rift on a tile and does its work there. */
@@ -152,6 +160,10 @@ export const DEFAULT_TIMINGS: PlaybackTimings = {
   frostAimMs: 1500,
   fireThrowMs: 1700,
   fireStrikeMs: 1800,
+  signsMs: 1800,
+  kindleMs: 920,
+  summonMs: 750,
+  susanooMs: 2600,
   frostStreamMs: 2300,
   voidRiftMs: 1800,
 };

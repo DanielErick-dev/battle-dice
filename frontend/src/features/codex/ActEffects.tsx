@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
 import { Vector3, type Group, type Object3D } from "three";
 import { CLASSIC_BOARD } from "@/game/domain/board/presets";
 import { createGame } from "@/game/domain/core/engine";
@@ -15,6 +15,8 @@ import { EFFECT_SCALE, FIGURE_HEIGHT } from "@/features/characters/core/figure";
 import type { Acting } from "@/features/characters/core/acting";
 import type { Act } from "@/features/characters/core/playAct";
 import { BallCircle } from "@/features/characters/enchantress/BallCircle";
+import { BlackFlameMark } from "@/features/characters/kage/BlackFlameMark";
+import { Susanoo } from "@/features/characters/kage/Susanoo";
 import { FrostStream } from "@/features/characters/fairy/FrostStream";
 import { BendingBurst } from "@/features/characters/tenzai/ElementalVfx";
 import { AbilityFlash } from "@/features/match/scene/effects/abilities";
@@ -50,6 +52,7 @@ const VOLLEY_AT: readonly Vec3[] = [
 const SNOW_AT: Vec3 = [1.6, DOWN, 1.1];
 /** He throws side-on (castTurn), so on the stage his fire goes off to the side he faces. */
 const FIRE_AT: Vec3 = [2.4, DOWN, 0];
+const ORIGIN: Vec3 = [0, 0, 0];
 /** The Ball's circle follows figures by id: hers stands at the middle of the stage. */
 const DANCER = "dancer";
 const DANCERS = { positions: new Map([[DANCER, new Vector3()]]), joints: new Map() };
@@ -100,6 +103,7 @@ function useStageToken({ character, act, acting }: ActShow): TokenFx | null {
     isResting: false,
     shove: during("shove"),
     shoveAt: during("shove"),
+    repels: null,
     hasShoveClip: true,
     knocked: during("knocked"),
     hop: during("hop"),
@@ -163,6 +167,18 @@ function Each({ effects, token }: { effects: readonly ComponentType<{ token: Tok
   return effects.map((Effect, index) => <Effect key={index} token={token} />);
 }
 
+/** Seconds into the summoning: it rises, throws someone back, and leaves. */
+const SUSANOO_BEATS = [DEFAULT_TIMINGS.summonMs / 1000, 5.2, 9] as const;
+
+function SusanooVisit() {
+  const [beat, setBeat] = useState(0);
+  useEffect(() => {
+    const timers = SUSANOO_BEATS.map((seconds, index) => window.setTimeout(() => setBeat(index + 1), seconds * 1000));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, []);
+  return <Susanoo active={beat === 1 || beat === 2} strike={beat >= 2 ? 1 : null} />;
+}
+
 /** What the clip does to the board around the figure. */
 function Spell({
   character,
@@ -184,6 +200,16 @@ function Spell({
     );
   }
   if (clip === "strike") return <FireRing delay={STRIKE_IMPACT} />;
+  if (clip === "ignite")
+    return (
+      <Delayed seconds={DEFAULT_TIMINGS.kindleMs / 1000}>
+        {/* Nearer and smaller than on the board, clear of the panel beside the stage. */}
+        <group position={[1.35, DOWN, 0.7]} scale={0.55}>
+          <BlackFlameMark position={ORIGIN} color={character.color} />
+        </group>
+      </Delayed>
+    );
+  if (clip === "summon") return <SusanooVisit />;
   if (clip !== "cast") return null;
   switch (character.ability) {
     case "arrowRain":

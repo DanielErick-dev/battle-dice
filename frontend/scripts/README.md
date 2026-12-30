@@ -13,6 +13,12 @@ Scripts Node que pegam os arquivos baixados do Meshy e geram os GLBs leves que o
 | `characters/facePaint.mjs`        | Dá ao rosto uma faixa própria da pintura, com margem de pele, para a roupa vizinha não vazar (`keepFace`)                  |
 | `characters/twinEyes.mjs`         | Copia o olho bom, espelhado, sobre o que a Meshy pintou em pedaços (`eyes` no manifest)                                    |
 | `characters/skirt.mjs`            | Pano comprido na frente das pernas, repartido entre as duas sem esticar (`SKIRTS` no manifest)                             |
+| `characters/parting.mjs`          | Separa o que a Meshy fundiu: acha as pontes mais finas entre dois lados da malha, corta e tapa os buracos                  |
+| `characters/sleeves.mjs`          | Manga larga solta do corpo e das pernas, para não rasgar quando o braço sobe (`sleeves` no manifest)                       |
+| `characters/coat.mjs`             | Casaco comprido solto das pernas, pendurado em tiras de ossos próprios que o jogo balança (`coat` no manifest)             |
+| `characters/hairFall.mjs`         | Cabelo comprido preso numa corrente de ossos própria (`hairFall` no manifest)                                              |
+| `characters/hairTips.mjs`         | Escurece as pontas de mecha que a Meshy pintou de pele (`hairTips` no manifest)                                            |
+| `characters/sharingan.mjs`        | Pinta o Sharingan nos olhos da Kage (`sharingan` no manifest)                                                              |
 | `props/build-props.mjs`           | Encolhe os objetos estáticos (tronos, varinha, asas, caveira…)                                                             |
 | `props/manifest.mjs`              | Cada prop: arquivo de origem, vértices, tamanho da textura e ajustes (`sloppy`, `cropZ`, `emissive`…)                      |
 | `props/meshOps.mjs`               | Consertos de malha dos props: tira o rig, corta o fundo, normais zeradas, simplificação solta                              |

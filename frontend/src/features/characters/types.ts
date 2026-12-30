@@ -36,6 +36,8 @@ export type CharacterClip =
   | "dance"
   | "kiss"
   | "refuse"
+  | "ignite"
+  | "summon"
   | "signature"
   | "victory"
   | "triumph"
@@ -93,6 +95,8 @@ export interface CharacterDefinition {
   bow?: BowShots;
   /** Seconds into their own gesture (`signature`) while their hand prop is out. */
   signatureProp?: { from: number; to: number };
+  /** Kunai hang from her sash (see SashKunai); one is in her hand between these seconds of her own gesture. */
+  sashKunai?: { from: number; to: number };
   /** Juggles through their own gesture between these seconds (see JugglingBalls). */
   juggles?: { from: number; to: number };
   /** Holds the frost wand (see FrostWand) through the intro and while using the ability, instead of leaping. */

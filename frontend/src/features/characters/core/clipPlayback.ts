@@ -40,6 +40,8 @@ export const CLIP_PLAYBACK: Readonly<Record<CharacterClip, ClipPlayback>> = {
   dance: { speed: 1, once: true },
   kiss: { speed: 1, once: true },
   refuse: { speed: 1, once: true },
+  ignite: { speed: 1, once: true },
+  summon: { speed: 1, once: true },
   signature: { speed: 1, once: true },
   victory: { speed: 1, once: true },
   triumph: { speed: 1, once: false },

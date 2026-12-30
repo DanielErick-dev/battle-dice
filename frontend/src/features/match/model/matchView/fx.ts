@@ -132,6 +132,8 @@ export interface MatchFx {
   voidRift: VoidRiftView | null;
   verdict: VerdictView | null;
   blaze: BlazeView | null;
+  /** Kage's jutsu after her signs: throwing the black fire, or calling up the Susanoo. */
+  conjuring: { id: number; playerId: PlayerId; clip: "ignite" | "summon" } | null;
   /** Blind Justice under way: the camera follows each walker in turn. */
   march: { playerId: PlayerId } | null;
   /** Tenzai bending: a burst of the element at his figure (or at `tile`), `targetId` for a bond or a heist. */
@@ -185,6 +187,7 @@ export const NO_FX: MatchFx = {
   voidRift: null,
   verdict: null,
   blaze: null,
+  conjuring: null,
   march: null,
   bending: null,
   whirlpool: null,

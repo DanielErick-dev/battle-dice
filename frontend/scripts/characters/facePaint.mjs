@@ -96,8 +96,8 @@ export function grown(colours, mask, width) {
   return colours;
 }
 
-/** Widens every picture of the body by STRIP and moves its face there. */
-export function giveFaceItsOwnPaint() {
+/** Widens every picture of the body by STRIP and moves its face there; `stained`: the texels of edge each piece loses. */
+export function giveFaceItsOwnPaint(stained = STAINED) {
   return async (document) => {
     const root = document.getRoot();
     const joints = root.listSkins()[0].listJoints();
@@ -149,7 +149,7 @@ export function giveFaceItsOwnPaint() {
         box.width,
         box.height,
       );
-      return trimmed(mask, box.width, Math.round(STAINED * scale));
+      return trimmed(mask, box.width, Math.round(stained * scale));
     });
 
     for (const [slot, texture] of textures.entries()) {

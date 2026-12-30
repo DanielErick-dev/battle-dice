@@ -168,24 +168,6 @@ def warden():
     )
 
 
-def kage():
-    """The bow of the warriors, a hand already on the hilt, then half a step into the draw."""
-    hilt = (-0.2, 0.24, -0.4)
-    return act(
-        108,
-        R={16: hilt, 58: hilt, 64: (0.34, 0.42, -0.08), 84: (0.36, 0.36, -0.2)},
-        RE={16: (0.7, 0.2, -0.6), 58: (0.7, 0.2, -0.6), 64: OUT, 84: OUT},
-        RF={14: 1.2, 86: 1.2},
-        L={16: (-0.02, 0.12, -0.44), 84: (-0.02, 0.12, -0.44)},
-        LE={16: (0.8, 0.8, 0), 84: (0.8, 0.8, 0)},
-        LF={14: 1.1, 86: 1.1},
-        spine={16: (0, 0, 0), 30: (0.45, 0, 0), 42: (0.45, 0, 0), 56: (0.16, 0, 0.35), 64: (0.12, 0, -0.4), 84: (0.08, 0, -0.3)},
-        hips={30: (0.2, 0, 0), 42: (0.2, 0, 0), 56: (0.05, 0, 0)},
-        head={30: (0.15, 0, 0), 42: (0.1, 0, 0), 56: (-0.08, 0, -0.3), 64: (-0.05, 0, 0.35), 84: (0, 0, 0.25)},
-        lift={42: 0, 56: -0.11, 64: -0.09, 84: -0.07},
-    )
-
-
 def fairy():
     """A curtsy: the skirt held out on both sides, one foot behind, and a tilt of the head."""
     skirt = (0.3, 0.12, -0.36)
@@ -362,7 +344,7 @@ def vinicius():
 
 
 GESTURES = {f.__name__: f for f in (
-    zarek, morwen, alchemist, monk, archer, jester, necromancer, scribe, warden, kage, fairy, zephyr, themis, akane, bjorn,
+    zarek, morwen, alchemist, monk, archer, jester, necromancer, scribe, warden, fairy, zephyr, themis, akane, bjorn,
     auric, seraphiel, cronos, alva, vinicius,
 )}
 GESTURES["seraphielFallen"] = seraphiel

@@ -36,6 +36,8 @@ const CLIP_LABEL: Readonly<Record<CharacterClip, string>> = {
   dance: "Dança",
   kiss: "Beijo",
   refuse: "Dedo dizendo não",
+  ignite: "Fogo negro",
+  summon: "Invocando o Susanoo",
   signature: "Gesto próprio",
   victory: "Pulo da vitória",
   triumph: "Comemorando",

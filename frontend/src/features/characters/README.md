@@ -14,28 +14,37 @@ Personagem novo = uma ficha em `sheets/` e uma linha em `CHARACTERS`.
 
 Os clipes (`CharacterClip` em `types.ts`) saem do `scripts/characters/build-characters.mjs`. Todo modelo tem `idle` e `run`; os outros são opcionais:
 
-| Clipe             | Quando toca                                                                                                |
-| ----------------- | ---------------------------------------------------------------------------------------------------------- |
-| `intro`           | uma vez no menu, quando o personagem é escolhido                                                           |
-| `showcase`        | em loop no menu depois da intro (sem ele, `idle`)                                                          |
-| `cast`            | uma vez ao usar a habilidade                                                                               |
-| `float`           | em loop enquanto levita (sem ele, `idle`)                                                                  |
-| `dash` / `land`   | ao se jogar no avanço relâmpago e ao pousar dele                                                           |
-| `shove`           | quando o Bjorn empurra quem atropelou                                                                      |
-| `knocked`         | quando alguém é arremessado; todos pegam emprestado de um modelo (`SHARED_CLIPS` no manifest do build)     |
-| `rest` / `sit`    | `rest` em loop, sentado na cadeira, enquanto perde turnos; `sit` ao se sentar antes (compartilhados igual) |
-| `brake`           | ao parar depois de correr, desacelerando até andar                                                         |
-| `hop`             | quando a Fada para na própria neve, antes dela a levar adiante                                             |
-| `victory`         | o pulo de quem venceu, uma vez só, no pódio; também é um gesto (compartilhado como o `knocked`)            |
-| `triumph`         | em loop no pódio, depois do pulo, com os pés no chão (sem ele, `showcase` ou `idle`); compartilhado        |
-| `defeat`          | em loop no pódio, para quem perdeu; também é um gesto (compartilhado)                                      |
-| `laugh` / `wave`  | gestos de todo mundo, no acampamento e na partida (compartilhados)                                         |
-| `signature`       | o gesto só daquele personagem, feito no corpo dele (`emotes.ts` tem os nomes)                              |
-| `help`            | arrastado para o inferno: braços para o alto, pedindo socorro (compartilhado)                              |
-| `leap`            | o salto para dentro do Portal Místico (compartilhado)                                                      |
-| `warm` / `chat`   | no acampamento: mãos no fogo e conversa com quem está ao lado (compartilhados)                             |
-| `guard` / `scoff` | da Têmis: ao dar o veredito ela se guarda, aponta (`cast`) para o julgado e debocha quando volta nele      |
-| `strike` / `fume` | do Akane: golpeia o chão quando o fogo explode (Sangue Quente, Ímpeto) e bate o pé de raiva num dado baixo |
+| Clipe               | Quando toca                                                                                                |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `intro`             | uma vez no menu, quando o personagem é escolhido                                                           |
+| `showcase`          | em loop no menu depois da intro (sem ele, `idle`)                                                          |
+| `cast`              | uma vez ao usar a habilidade                                                                               |
+| `float`             | em loop enquanto levita (sem ele, `idle`)                                                                  |
+| `dash` / `land`     | ao se jogar no avanço relâmpago e ao pousar dele                                                           |
+| `shove`             | quando o Bjorn empurra quem atropelou                                                                      |
+| `knocked`           | quando alguém é arremessado; todos pegam emprestado de um modelo (`SHARED_CLIPS` no manifest do build)     |
+| `rest` / `sit`      | `rest` em loop, sentado na cadeira, enquanto perde turnos; `sit` ao se sentar antes (compartilhados igual) |
+| `brake`             | ao parar depois de correr, desacelerando até andar                                                         |
+| `hop`               | quando a Fada para na própria neve, antes dela a levar adiante                                             |
+| `victory`           | o pulo de quem venceu, uma vez só, no pódio; também é um gesto (compartilhado como o `knocked`)            |
+| `triumph`           | em loop no pódio, depois do pulo, com os pés no chão (sem ele, `showcase` ou `idle`); compartilhado        |
+| `defeat`            | em loop no pódio, para quem perdeu; também é um gesto (compartilhado)                                      |
+| `laugh` / `wave`    | gestos de todo mundo, no acampamento e na partida (compartilhados)                                         |
+| `signature`         | o gesto só daquele personagem, feito no corpo dele (`emotes.ts` tem os nomes)                              |
+| `help`              | arrastado para o inferno: braços para o alto, pedindo socorro (compartilhado)                              |
+| `leap`              | o salto para dentro do Portal Místico (compartilhado)                                                      |
+| `warm` / `chat`     | no acampamento: mãos no fogo e conversa com quem está ao lado (compartilhados)                             |
+| `guard` / `scoff`   | da Têmis: ao dar o veredito ela se guarda, aponta (`cast`) para o julgado e debocha quando volta nele      |
+| `ignite` / `summon` | da Kage: tira a mão do olho e lança o fogo negro; afunda e puxa o Susanoo do chão                          |
+| `strike` / `fume`   | do Akane: golpeia o chão quando o fogo explode (Sangue Quente, Ímpeto) e bate o pé de raiva num dado baixo |
+
+## Casaco e cabelo com molas (`core/strands.ts`)
+
+O modelo que tem ossos `Coat_<tira>_<junta>` ou `Hair_<mecha>_<junta>` ganha molas: depois que o clipe posa o corpo, cada corrente segue o corpo com atraso, mantém o comprimento e é empurrada para fora das pernas (casaco) ou das costas e dos braços (cabelo). Quem não tem esses ossos não paga nada.
+
+## Jutsus da Kage (`kage/`)
+
+O Despertar Ocular toca os selos (`cast`) e depois o gesto do que ela escolheu: `ignite` acende o fogo negro quando a mão sai do olho, `summon` puxa o Susanoo do chão. Os tempos (`kindleMs`, `summonMs`) ficam em `shared/config.ts` e seguem os quadros marcados em `scripts/blender/kage.py`: mudou um, mude o outro. O `withJutsu` (`match/model/playback/kage.ts`) só encena quando o efeito vem da habilidade; carta que acende fogo ou dá armadura segue direto. O Susanoo (`Susanoo.tsx`) tem clipes próprios e golpeia quem ele repele. O fogo negro (`BlackFire.tsx`) é um shader em cartões instanciados, sem modelo. As kunais (`SashKunai.tsx`) são pêndulos presos aos ganchos `Sash_<n>` da faixa, e a do meio vai para a mão no gesto dela.
 
 ## Como o `CharacterModel` troca de clipe
 
@@ -67,7 +76,7 @@ Na intro, onde o punho dele bate no altar brotam dois cristais do Meshy (`frostC
 
 ## Carregar só o que a partida usa
 
-- **Props do elenco** (`core/rosterProps.ts`): cada personagem lista os props só dele (arco, Susanoo, coroas, balança…). A partida e a TV chamam `preloadRosterProps` com o elenco, como as cadeiras. Não coloque `preloadProps` no topo de um módulo de personagem: ele roda no import e baixa para toda partida. Ficam globais só as asas (qualquer um ganha a bênção) e o fogo negro (o Vazio do Zarek também lança).
+- **Props do elenco** (`core/rosterProps.ts`): cada personagem lista os props só dele (arco, Susanoo, coroas, balança…). A partida e a TV chamam `preloadRosterProps` com o elenco, como as cadeiras. Não coloque `preloadProps` no topo de um módulo de personagem: ele roda no import e baixa para toda partida. Ficam globais só as asas (qualquer um ganha a bênção).
 - **Geometria compartilhada** (`core/sharedDerived.ts`): o que é derivado de um modelo (a cópia encaixada do `useFittedProp`, a tampa do baú) é feito uma vez por modelo e liberado quando a última instância desmonta. Nunca altere essa geometria no lugar: clone antes.
 
 ## Pastas

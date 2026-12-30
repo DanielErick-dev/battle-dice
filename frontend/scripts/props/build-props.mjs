@@ -46,8 +46,14 @@ for (const [
   const root = document.getRoot();
   // Made in Blender at the size they ship: only packed, their clips, materials and vertex colours kept as they are.
   if (animated) {
-    await document.transform(resample(), dedup(), prune(), meshopt({ encoder: MeshoptEncoder, level: "medium" }));
-    await write(id, document, file.replace("/props/", "/"));
+    await document.transform(
+      resample(),
+      dedup(),
+      prune(),
+      textureCompress({ encoder: sharp, targetFormat: "webp", resize: [texture, texture] }),
+      meshopt({ encoder: MeshoptEncoder, level: "medium" }),
+    );
+    await write(id, document, out ?? file.replace("/props/", "/"));
     continue;
   }
   // Only the colour is worth its bytes at this size; normal and roughness maps go.

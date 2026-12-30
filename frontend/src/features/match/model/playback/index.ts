@@ -12,7 +12,7 @@ import { alliesSteps } from "./allies";
 import { hellDebtSteps } from "./hellDebt";
 import { abilitiesSteps } from "./abilities";
 import { bjornSteps } from "./bjorn";
-import { kageSteps } from "./kage";
+import { kageSteps, withJutsu } from "./kage";
 import { fairySteps } from "./fairy";
 import { seraphielSteps } from "./seraphiel";
 import { wardenSteps } from "./warden";
@@ -92,7 +92,12 @@ export function updateSteps(events: readonly GameEvent[], state: GameState, timi
     const played =
       together.length > 1
         ? pushSteps(together, timings)
-        : withHeldFrame(event, eventToSteps(event, pacedFor(event, events[index - 1], timings)), timings);
+        : withJutsu(
+            event,
+            events[index - 1],
+            withHeldFrame(event, eventToSteps(event, pacedFor(event, events[index - 1], timings)), timings),
+            timings,
+          );
     if (event.type === "playerMoved" && watched !== null && event.playerId !== watched)
       played.unshift(lookAt(event.playerId, timings));
     // The camera stays on the one danced back: the tile they stopped on acts next.

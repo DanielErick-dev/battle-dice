@@ -20,6 +20,7 @@ export function abilityUsedMs(ability: AbilityId, timings: PlaybackTimings): num
   if (ability === "grandInversion") return timings.vialThrowMs;
   if (ability === "arrowRain") return timings.arrowAimMs;
   if (LONG_CASTS.has(ability)) return timings.longCastMs;
+  if (ability === "ocularAwakening") return timings.signsMs;
   if (ability === "hellsDrag") return timings.dragCastMs;
   if (ability === "fairyBloom") return timings.frostAimMs;
   if (ability === "fireZone") return timings.fireThrowMs;

@@ -42,7 +42,6 @@ export const PROPS = {
   fairyWings: { file: "fairy/props/wings.glb", vertices: 8_000, texture: 1024 },
   seraphWings: { file: "seraphiel/props/wings.glb", vertices: 8_000, texture: 1024 },
   fallenWings: { file: "seraphielFallen/props/wings.glb", vertices: 8_000, texture: 1024 },
-  blackFlame: { file: "kage/props/flame.glb", vertices: 9_000 },
   // Chairs sat on after losing turns (see RestChair); error 0.03 halves most with no visible change (checked side by side).
   frostThrone: { file: "fairy/props/chair.glb", vertices: 4_000, error: 0.03 },
   infernalThrone: { file: "akane/props/chair.glb", vertices: 4_000, error: 0.03 },
@@ -160,8 +159,9 @@ export const PROPS = {
   crimsonSanctuary: { file: "enchantress/props/sanctuary.glb", vertices: 40_000, texture: 2048 },
   // Her handbag on the crook of her right arm through the intro walk (see Handbag).
   enchantressHandbag: { file: "enchantress/props/handbag.glb", vertices: 6_000, texture: 1024 },
-  // Kage Rubra's Susanoo towers over the tile: more detail than the small props.
-  susanoo: { file: "kage/props/susanoo.glb", vertices: 16_000, texture: 1024 },
+  // Kage Rubra's Susanoo, rigged and animated by scripts/blender/beasts/susanoo.py; and the kunai on her sash.
+  susanoo: { file: "kage/props/susanoo-rigged.glb", out: "kage/susanoo.glb", animated: true, texture: 1024 },
+  kunai: { file: "kage/props/kunai.glb", animated: true },
   // The island's path furniture: lamp posts along the trail and benches.
   lanternPost: { file: "island/props/lantern-post.glb", vertices: 2_200, texture: 512 },
   islandBench: { file: "island/props/bench.glb", vertices: 6_000, texture: 1024, sloppy: true },

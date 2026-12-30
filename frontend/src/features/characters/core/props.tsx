@@ -46,7 +46,7 @@ export const PROPS = {
   fairyWings: "/models/props/fairy/wings.glb",
   seraphWings: "/models/props/seraphiel/wings.glb",
   fallenWings: "/models/props/seraphielFallen/wings.glb",
-  blackFlame: "/models/props/kage/flame.glb",
+  kunai: "/models/props/kage/kunai.glb",
   frostThrone: "/models/props/fairy/chair.glb",
   infernalThrone: "/models/props/akane/chair.glb",
   wolfThrone: "/models/props/bjorn/chair.glb",

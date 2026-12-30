@@ -8,10 +8,11 @@ export const kage = {
   model: model("kage"),
   chair: "obsidianThrone",
   ability: "ocularAwakening",
-  castBeatSeconds: 1.1,
+  castBeatSeconds: 1.5,
   playable: true,
   stage: "burningShrine",
   shieldColor: "#ff4d2e",
   armourLook: "susanoo",
+  sashKunai: { from: 0.8, to: 4.3 },
   introVoice: { src: "/audio/voices/kage/kage-intro.mp3", seconds: 0.6 },
 } as const satisfies CharacterDefinition;

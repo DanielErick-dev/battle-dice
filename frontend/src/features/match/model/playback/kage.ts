@@ -1,7 +1,9 @@
 /** Kage Rubra: black fire and the Susanoo. */
 import { FLAME_HITS, FLAME_TURNS } from "@/game/domain/characters/kage/flames";
 import { nextFxId, withFx, withPlayer, withPlayerAt } from "../matchView";
-import type { StepHandlers } from "./types";
+import type { GameEvent } from "@/game/domain/core/events";
+import type { PlaybackTimings } from "@/features/shared/config";
+import type { PlaybackStep, StepHandlers } from "./types";
 
 export const kageSteps: StepHandlers<
   "susanooRepelled" | "flamesLit" | "flamesScorched" | "flamesRenewed" | "flamesFaded"
@@ -100,3 +102,30 @@ export const kageSteps: StepHandlers<
     ];
   },
 };
+
+/**
+ * Her Ocular Awakening after the signs: she acts out the jutsu she chose, and it takes hold part way into the gesture.
+ * Black fire or an armour out of a card (`previous` is not her ability) goes on as it is.
+ */
+export function withJutsu(
+  event: GameEvent,
+  previous: GameEvent | undefined,
+  steps: PlaybackStep[],
+  timings: PlaybackTimings,
+): PlaybackStep[] {
+  if (event.type !== "flamesLit" && event.type !== "armourRaised") return steps;
+  const { playerId } = event;
+  if (previous?.type !== "abilityUsed" || previous.ability !== "ocularAwakening" || previous.playerId !== playerId)
+    return steps;
+  const summons = event.type === "armourRaised";
+  const gesture: PlaybackStep = {
+    apply: (view) =>
+      withFx(view, {
+        conjuring: { id: nextFxId(view.fx.conjuring), playerId, clip: summons ? "summon" : "ignite" },
+      }),
+    durationMs: summons ? timings.summonMs : timings.kindleMs,
+  };
+  const [taking, ...rest] = steps;
+  if (!taking) return steps;
+  return [gesture, summons ? { ...taking, durationMs: timings.susanooMs } : taking, ...rest];
+}

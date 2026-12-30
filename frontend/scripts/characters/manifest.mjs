@@ -47,6 +47,9 @@ export const OPTIONAL_CLIPS = [
   // Dragged into hell, arms up; and diving into a portal (match_clips.py, as are Tenzai's bendings and the Fairy's wand).
   "help",
   "leap",
+  // Kage Rubra after her signs: throwing the black fire, and calling up the Susanoo (kage.py).
+  "ignite",
+  "summon",
   // Waiting round the camp's fire: warming their hands, talking to whoever is beside them (match_clips.py).
   "warm",
   "chat",
@@ -108,6 +111,15 @@ export const IN_PLACE_CLIPS = [
 export const KEPT_TRAVEL = { dash: 0.4 };
 
 // `sequences` build a clip from files in parts/, played back to back (syntax: docs/assets.md).
+/** The edge of Kage's right upper lid, from the pupil, as shares of her height. */
+const LID = [
+  [-0.0075, 0.0022],
+  [-0.004, 0.0033],
+  [0, 0.0031],
+  [0.003, 0.0024],
+  [0.006, 0.0006],
+];
+
 const MODELS = {
   zarek: {
     sequences: { knocked: ["fall@0-1.3:grounded", "stand-up@1.5-6.4*1.4:grounded"] },
@@ -133,7 +145,42 @@ const MODELS = {
   necromancer: { sequences: { intro: ["raising"] } },
   scribe: { sequences: { intro: ["write@0-3.85", "arms-up"] } },
   warden: {},
-  kage: {},
+  // Her coat, hair and sleeves are all black: the paint tells the locks over her face by how thin they are.
+  kage: {
+    vertices: 27_000,
+    // The art's washed black: its worn cloth shows in the game's night.
+    liftShadows: 2.4,
+    weave: 1.2,
+    keepFace: true,
+    stainedEdge: 0,
+    sleeves: { below: 0.7, body: 0.06 },
+    // Hollow up to 0.4 of her height; its slit opens a little to her right.
+    coat: {
+      cut: 0.4,
+      top: 0.49,
+      hem: 0.17,
+      opening: -0.28,
+      strips: 10,
+      hooks: [
+        [0.02, 1.13, 0.19],
+        [0.075, 1.125, 0.178],
+        [0.125, 1.13, 0.15],
+      ],
+    },
+    // Meshy's own chain down her hair, root to tip.
+    hairFall: {
+      chain: ["Bone_026", "Bone_025", "Bone_024", "Bone_023", "Bone_022", "Bone_021", "Bone_020"],
+      below: 0.88,
+    },
+    hairTips: { thin: 0.006, low: 0.83, high: 0.965, back: 0.0, mouth: 0.012, colour: [24, 23, 25] },
+    sharingan: {
+      front: 0.0685,
+      eyes: [
+        { x: -0.0189, y: 0.91105, r: 0.0043, lid: LID },
+        { x: 0.0203, y: 0.91095, r: 0.0043, lid: LID.map(([x, y]) => [-x, y]).reverse() },
+      ],
+    },
+  },
   // Her intro and cast hold the wand (made in Blender).
   fairy: { sequences: { intro: ["wand-intro"], cast: ["wand-point"] } },
   // Tenzai: he sits down into the lotus, then breathes in it (lotus) while he floats in his Convergence.
@@ -196,7 +243,6 @@ export const HAIR = {
     off: 0.012,
     above: "elbow",
   },
-  kage: { looks: ({ light }) => light < 0.22, off: 0.045 },
   // Hair and bodice share their blue: only the distance tells them apart.
   fairy: { looks: () => true, off: 0.05 },
   archer: { looks: ({ saturation, light }) => light > 0.45 && saturation < 0.2, off: 0.03, above: "elbow" },

@@ -135,13 +135,13 @@ ARM = ((head("RightForeArm") - head("RightArm")).length + (head("RightHand") - h
 
 def act(last, extra=None, loop=False, **tracks):
     """A gesture out of standing at rest and back to it (a `loop` just runs from its first key to its last). Each track is {frame: value}, `None` for the resting one:
-    R/L wrists, RE/LE elbows, RH/LH hands (see `point`), RF/LF fists, RI/LI index fingers apart, fR/fL feet, and the trunk's."""
+    R/L wrists, RE/LE elbows, RH/LH hands (see `point`), RF/LF fists, RI/LI index fingers apart, RM/LM middle ones, fR/fL feet, and the trunk's."""
     arms = {"R": HUNG, "L": HUNG, "RE": tuple(HANGING), "LE": tuple(HANGING)}
     rest = {
         **arms, "RH": (0,) * 6, "LH": (0,) * 6, "RF": 0.4, "LF": 0.4, "fR": (0, 0, 0), "fL": (0, 0, 0),
         "hips": (0, 0, 0), "spine": (0, 0, 0), "head": (0, 0, 0), "lift": 0.0, "shoulder": 0.0, "toes": 0.0, "seat": 0.0,
     }
-    pointing = {side: tracks.pop(f"{side[0]}I", None) for side in SIDES}
+    apart = {(side, finger): tracks.pop(side[0] + finger[0], None) for side in SIDES for finger in ("Index", "Middle")}
     keyed = {
         name: {
             **({} if loop and name in tracks else {0: still, last: still}),
@@ -158,8 +158,9 @@ def act(last, extra=None, loop=False, **tracks):
         for side in SIDES:
             fist = now[f"{side[0]}F"]
             fingers[side] = dict.fromkeys(("Index", "Middle", "Ring", "Pinky"), fist)
-            if pointing[side]:
-                fingers[side]["Index"] = key({0: 0.4, last: 0.4, **pointing[side]}, f)
+            for finger in ("Index", "Middle"):
+                if apart[side, finger]:
+                    fingers[side][finger] = key({0: 0.4, last: 0.4, **apart[side, finger]}, f)
         return {
             "lift": now["lift"],
             "hips": now["hips"],
@@ -197,6 +198,10 @@ def beat(start, end, times, **sway):
 def bake(shape, last):
     """Poses the body by `shape(frame)` for every frame up to `last`, and writes it as the clip."""
     tracks, report = {}, []
+    # Out of sight, or every pose set would bend the whole body too: minutes a clip on a 290k-face export.
+    bodies = [o for o in scene.objects if o.type == "MESH"]
+    for body in bodies:
+        body.hide_viewport = True
     hips_rest = bones[b("Hips")].matrix_local
     for frame in range(last + 1):
         now = shape(frame)
@@ -272,6 +277,8 @@ def bake(shape, last):
                     curve.keyframe_points.insert(frame, value[axis]).interpolation = "LINEAR"
     bpy.data.actions.remove(idle)
     scene.frame_start, scene.frame_end = 0, last
+    for body in bodies:
+        body.hide_viewport = False
     for frame, bends in report[::6]:
         print(f"{clip} f{frame} knee/elbow L {bends[0]:.0f}/{bends[1]:.0f} R {bends[2]:.0f}/{bends[3]:.0f}")
     bpy.ops.export_scene.gltf(
