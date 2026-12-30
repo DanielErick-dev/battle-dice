@@ -14,6 +14,8 @@ export const alchemist = {
   // The vial leaves her belt at 0.9 s and her hand at 2.3 s, when the swing is fastest.
   castPropSeconds: 0.9,
   castImpactSeconds: 2.3,
+  // Shaken by her ear.
+  signatureProp: { from: 0.4, to: 3.3 },
   // Her arm is out in front of her by then (tune by eye on the menu).
   introPourSeconds: 2.0,
 } as const satisfies CharacterDefinition;

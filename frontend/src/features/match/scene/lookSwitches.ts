@@ -8,8 +8,6 @@ export interface LookSwitches {
   ao: boolean;
   /** Light rays from the sun and moon. */
   rays: boolean;
-  /** Depth of field in close-ups. */
-  focus: boolean;
   /** Cloud shadows, low mist and distant haze. */
   air: boolean;
   /** Film grading and grain. */
@@ -24,7 +22,6 @@ let switches: LookSwitches = {
   agx: true,
   ao: true,
   rays: true,
-  focus: true,
   air: true,
   film: true,
   blur: true,

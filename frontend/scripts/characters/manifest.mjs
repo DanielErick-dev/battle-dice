@@ -127,15 +127,7 @@ const MODELS = {
   monk: {
     sequences: { intro: ["sway", "spin"], dash: ["lunge@0.4"], land: ["landing@0.85"] },
   },
-  // Ends on the arrow's follow-through: the export's last half second slumps into a stiff wide-legged rest pose.
-  // Her cast is the same shot, bent over so the arrow goes up into the sky (the volley rains down from it).
-  // The shot was made on her first body.
-  archer: {
-    sequences: { intro: ["shoot@0-3.05"], cast: ["shoot@0-3.05:skyward"] },
-    retargetParts: true,
-    vertices: 21_000,
-    liftShadows: 1,
-  },
+  archer: { vertices: 27_000, liftShadows: 1, keepFace: true, eyes: { good: -1, x: 0.0187, y: 0.9255, reach: 0.0175 } },
   jester: {},
   // His entrance is made in Blender (casts.py, "raising").
   necromancer: { sequences: { intro: ["raising"] } },

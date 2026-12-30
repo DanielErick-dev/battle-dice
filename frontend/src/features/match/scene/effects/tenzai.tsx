@@ -85,7 +85,7 @@ export function Bending({ fx: { view, layout } }: { fx: BoardFx }) {
 }
 
 /** Seconds into each bending's clip that his hands (or his foot) let the element go. */
-const RELEASE_SECONDS = { earth: 0.9, water: 1.4, fire: 0.88, wind: 1.3 } as const;
+export const RELEASE_SECONDS = { earth: 0.9, water: 1.4, fire: 0.88, wind: 1.3 } as const;
 
 /** Mounts what it holds `seconds` after itself. */
 function After({ seconds, children }: { seconds: number; children: ReactNode }) {
@@ -111,7 +111,7 @@ export function Combustion({ token }: { token: TokenFx }) {
   return token.player.tenzai.combustion !== null && <CombustionHands />;
 }
 
-const CLIP_ELEMENTS = { quake: "earth", tide: "water", flare: "fire", gust: "wind" } as const;
+export const CLIP_ELEMENTS = { quake: "earth", tide: "water", flare: "fire", gust: "wind" } as const;
 
 /** His hands trail the element he's bending. */
 export function BendingHands({ token, figure }: { token: TokenFx; figure: Object3D }) {

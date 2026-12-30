@@ -5,6 +5,8 @@ import { playerColor } from "@/features/characters";
 import { ArrowVolley } from "@/features/characters/archer/ArrowVolley";
 import { PinnedTrapMark } from "@/features/characters/archer/PinnedTrapMark";
 import { BackBow } from "@/features/characters/archer/BackBow";
+import { DrawnBow } from "@/features/characters/archer/DrawnBow";
+import { FIGURE_HEIGHT } from "@/features/characters/core/figure";
 import type { BoardFx, TokenFx } from "./types";
 
 /** The leaf green of the archer who shot them. */
@@ -31,6 +33,15 @@ export function Volley({ fx: { view, layout } }: { fx: BoardFx }) {
   );
 }
 
+/** On her back, and in her hands for a shot. */
 export function SlungBow({ token, figure }: { token: TokenFx; figure: Object3D }) {
-  return token.character?.bow && <BackBow figure={figure} cast={token.abilityCast} seated={token.live.seated} />;
+  const shots = token.character?.bow;
+  if (!shots) return null;
+  const { acting, seated } = token.live;
+  return (
+    <>
+      <BackBow figure={figure} seated={seated} shots={shots} acting={acting} />
+      <DrawnBow figure={figure} size={FIGURE_HEIGHT} shots={shots} acting={acting} />
+    </>
+  );
 }

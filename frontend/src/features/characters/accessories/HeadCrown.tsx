@@ -21,7 +21,7 @@ const CROWNS = {
   // His crown of black-red thorns once fallen: a slimmer band, sitting lower.
   fallen: { prop: "fallenCrown", size: 0.2, offset: [0, -0.035, -0.005] },
   // The Enchantress's rose on whoever she charms, tucked above the left ear.
-  rose: { prop: "crimsonRose", size: 0.12, offset: [0.075, -0.06, 0.01] },
+  rose: { prop: "crimsonRose", size: 0.14, offset: [0.085, -0.05, -0.05] },
 } as const satisfies Record<string, CrownLook>;
 export type CrownId = keyof typeof CROWNS;
 

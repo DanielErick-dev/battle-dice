@@ -12,8 +12,6 @@ export interface QualityStep {
   godRays: number | null;
   /** Shadow edges blurred over this many shadow-map texels (1 is a hard edge). */
   shadowSoftness: number;
-  /** Close-ups blur what's far behind the figure in focus. */
-  depthOfField: boolean;
   /** The picture smears while the camera swings fast (an extra full-screen pass). */
   motionBlur: boolean;
   /** Noise octaves in the cloud shadows and mist, the costliest per-pixel work left on the cheap rungs. */
@@ -22,7 +20,7 @@ export interface QualityStep {
   sparseScenery: boolean;
 }
 
-/** Cheapest-visible first: resolution, then depth of field, contact shadows, light rays, antialiasing, bloom detail. */
+/** Cheapest-visible first: resolution, then contact shadows, light rays, antialiasing, bloom detail. */
 export const QUALITY_STEPS: readonly QualityStep[] = [
   {
     dpr: [1, 1.5],
@@ -32,7 +30,6 @@ export const QUALITY_STEPS: readonly QualityStep[] = [
     ao: "high",
     godRays: 60,
     shadowSoftness: 3,
-    depthOfField: true,
     motionBlur: true,
     atmosphereOctaves: 4,
     sparseScenery: false,
@@ -45,7 +42,6 @@ export const QUALITY_STEPS: readonly QualityStep[] = [
     ao: "light",
     godRays: 36,
     shadowSoftness: 2.5,
-    depthOfField: false,
     motionBlur: true,
     atmosphereOctaves: 4,
     sparseScenery: false,
@@ -58,7 +54,6 @@ export const QUALITY_STEPS: readonly QualityStep[] = [
     ao: null,
     godRays: null,
     shadowSoftness: 2,
-    depthOfField: false,
     motionBlur: false,
     atmosphereOctaves: 3,
     sparseScenery: false,
@@ -71,7 +66,6 @@ export const QUALITY_STEPS: readonly QualityStep[] = [
     ao: null,
     godRays: null,
     shadowSoftness: 1,
-    depthOfField: false,
     motionBlur: false,
     atmosphereOctaves: 2,
     sparseScenery: true,

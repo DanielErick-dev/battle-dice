@@ -89,8 +89,12 @@ export interface CharacterDefinition {
   introKiss?: { seconds: number };
   /** Walks onto the menu stage over the intro's first `seconds`, from `distance` figure heights back (an in-place walk). */
   introWalk?: { distance: number; seconds: number };
-  /** Carries her bow slung on her back, drawn for her ability (see BackBow). */
-  bow?: boolean;
+  /** Carries her bow slung on her back (see BackBow), and her shot in each clip that has one (see DrawnBow). */
+  bow?: BowShots;
+  /** Seconds into their own gesture (`signature`) while their hand prop is out. */
+  signatureProp?: { from: number; to: number };
+  /** Juggles through their own gesture between these seconds (see JugglingBalls). */
+  juggles?: { from: number; to: number };
   /** Holds the frost wand (see FrostWand) through the intro and while using the ability, instead of leaping. */
   wand?: boolean;
   /** Seconds into their hop clip when the feet leave the ground (a burst of snow round them). */
@@ -127,8 +131,6 @@ export interface CharacterDefinition {
   introBurstSeconds?: number;
   /** Playing cards circle them through the intro and gather into their raised hand (see JesterCards). */
   introCards?: IntroCardBeats;
-  /** A bow of light is drawn and an arrow loosed into the sky through the intro (see ArcherIntro). */
-  introArrows?: IntroArrowBeats;
   /** She plants her sword in the ground through the intro and calls it back to her hand (see ThemisIntro). */
   introSword?: IntroSwordBeats;
   /** A line they say through their intro on the menu stage, `seconds` into it (a file in public/audio/voices/<character>/). */
@@ -199,13 +201,19 @@ export interface IntroSwordBeats {
   catchSeconds: number;
 }
 
-/** Beats of an intro the bow of light follows (see CharacterDefinition.introArrows). */
-export interface IntroArrowBeats {
-  /** Seconds into the intro when the bow comes up and the string is drawn. */
-  drawSeconds: number;
-  /** Seconds into the intro when the arrow is loosed. */
+/** Beats of the archer's shot in a clip, in its own seconds. */
+export interface ShotBeats {
+  /** The bow is in her hand. */
+  takeSeconds: number;
+  /** The arrow is on the string. */
+  nockSeconds: number;
+  /** It's loosed. */
   releaseSeconds: number;
+  /** The bow goes back over her shoulder. */
+  lowerSeconds: number;
 }
+
+export type BowShots = Readonly<Partial<Record<"intro" | "cast" | "signature", ShotBeats>>>;
 
 /** Beats of an intro the rising bones follow (see CharacterDefinition.introBones). */
 export interface IntroBoneBeats {

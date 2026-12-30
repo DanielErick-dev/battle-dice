@@ -119,7 +119,7 @@ Já existem bloom, vinheta e tone mapping (`scene/PostEffects.tsx`). Cada item n
 - [x] **Tone mapping AgX** no lugar do ACES (2026-11-29): cores mais naturais. F9 + `T` alterna entre os dois; falta o Daniel escolher.
 - [x] **Raios de luz** do sol e da lua (2026-11-29): saem do disco no céu e as montanhas e árvores cortam os raios. Na chuva o disco escurece e os raios quase somem. Só nos dois degraus mais altos. F9 + `G` liga e desliga.
 - [x] **Sombras suaves** (2026-11-29): a borda da sombra é desfocada pelo próprio filtro do three.js (mais macia sob a lua e na chuva, mais firme no sol do meio-dia). Não é PCSS de verdade (a sombra não fica mais dura perto do pé), mas não custa quase nada.
-- [x] **Profundidade de campo nos close-ups** (2026-11-29): o fundo desfoca só quando a câmera chega mais perto que o "Perto" (efeitos, vitória, holofote). Só no degrau mais alto. F9 + `F` liga e desliga.
+- [x] **Profundidade de campo nos close-ups** (2026-11-29): tirada em 2026-12-30, porque borrava o personagem no zoom.
 - [ ] **Profundidade de campo nas intros** do menu: o palco do menu não tem pós-processamento; precisaria de um só para ele.
 
 ## Grama menos genérica

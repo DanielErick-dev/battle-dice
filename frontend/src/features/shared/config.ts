@@ -125,7 +125,7 @@ export const DEFAULT_TIMINGS: PlaybackTimings = {
   dashStrikeMs: 550,
   dashStepMs: 45,
   dashArriveMs: 700,
-  arrowAimMs: 2650,
+  arrowAimMs: 2500,
   arrowVolleyMs: 1500,
   arrowImpactMs: 450,
   tideMs: 2300,

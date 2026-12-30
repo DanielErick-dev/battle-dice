@@ -19,10 +19,13 @@ import { JusticeSword } from "@/features/characters/themis/JusticeSword";
 import { ThemisIntro } from "@/features/characters/themis/ThemisIntro";
 import { BodyEnergy } from "@/features/characters/alva/BodyEnergy";
 import { EnergyBlades } from "@/features/characters/zarek/EnergyBlades";
+import { DrawnBow } from "@/features/characters/archer/DrawnBow";
+import type { Acting } from "@/features/characters/core/acting";
 import { ArcherIntro } from "@/features/characters/archer/ArcherIntro";
 import { BoneRise } from "@/features/characters/necromancer/BoneRise";
 import { FrostSlam } from "@/features/characters/bjorn/FrostSlam";
 import { ScribeIntro } from "@/features/characters/scribe/ScribeIntro";
+import { JugglingBalls } from "@/features/characters/jester/JugglingBalls";
 import { JesterCards } from "@/features/characters/jester/JesterCards";
 import { LimbLightning } from "@/features/characters/monk/LimbLightning";
 import { MorwenStaff } from "@/features/characters/morwen/MorwenStaff";
@@ -34,6 +37,9 @@ export function FigureAttachments({
   figure,
   character,
   inIntro,
+  acting,
+  hands,
+  seated,
   strolling,
   hovering,
   stroke,
@@ -47,6 +53,12 @@ export function FigureAttachments({
   figure: Object3D;
   character: CharacterDefinition;
   inIntro: RefObject<boolean>;
+  /** The clip under way, for the props whose beats follow it. */
+  acting: RefObject<Acting | null>;
+  /** What it brings out: the blades, the wand or staff, the lightning on the limbs. */
+  hands: Readonly<Record<"blades" | "wand" | "lightning", RefObject<boolean>>>;
+  /** On its chair: the wings fold and the bow goes, or they would cut through it. */
+  seated: RefObject<boolean>;
   /** Still walking onto the stage (introWalk): her handbag is out only then. */
   strolling: RefObject<boolean>;
   hovering: RefObject<boolean>;
@@ -61,8 +73,8 @@ export function FigureAttachments({
 }) {
   return (
     <>
-      {character.energyBlades && <EnergyBlades figure={figure} color={character.color} active={inIntro} />}
-      {character.holdsStaff && <MorwenStaff figure={figure} color={character.color} active={inIntro} />}
+      {character.energyBlades && <EnergyBlades figure={figure} color={character.color} active={hands.blades} />}
+      {character.holdsStaff && <MorwenStaff figure={figure} color={character.color} active={hands.wand} />}
       {character.meditates && (
         <WhileHovering hovering={hovering}>
           <ConvergenceEyes figure={figure} />
@@ -77,14 +89,23 @@ export function FigureAttachments({
           active={inIntro}
         />
       )}
-      {character.introArrows && (
+      {character.bow && (
+        <>
+          <BackBow figure={figure} seated={seated} shots={character.bow} acting={acting} />
+          <DrawnBow figure={figure} size={FIGURE_HEIGHT} shots={character.bow} acting={acting} />
+        </>
+      )}
+      {character.bow?.intro && (
         <ArcherIntro
           figure={figure}
           size={FIGURE_HEIGHT}
           color={character.color}
-          beats={character.introArrows}
-          active={inIntro}
+          beats={character.bow.intro}
+          acting={acting}
         />
+      )}
+      {character.juggles && (
+        <JugglingBalls figure={figure} size={FIGURE_HEIGHT} beats={character.juggles} acting={acting} />
       )}
       {character.introSeals && (
         <ScribeIntro figure={figure} size={FIGURE_HEIGHT} beats={character.introSeals} active={inIntro} />
@@ -100,7 +121,7 @@ export function FigureAttachments({
           figure={figure}
           size={FIGURE_HEIGHT}
           color={character.color}
-          active={inIntro}
+          active={hands.lightning}
           strikeSeconds={
             character.introStrikeSeconds === undefined
               ? undefined
@@ -109,9 +130,14 @@ export function FigureAttachments({
         />
       )}
       {character.wand && (
-        <FrostWand figure={figure} active={inIntro} hand={character.introWand?.hand} flourish={character.introWand} />
+        <FrostWand
+          figure={figure}
+          active={hands.wand}
+          hand={character.introWand?.hand}
+          flourish={character.introWand}
+        />
       )}
-      {character.wings && <Wings figure={figure} wings={character.wings} stroke={stroke} tips={tips} />}
+      {character.wings && <Wings figure={figure} wings={character.wings} stroke={stroke} tips={tips} folded={seated} />}
       {character.crown && <HeadCrown figure={figure} crown={character.crown} />}
       {character.bodyEnergy && (
         <BodyEnergy figure={figure} color="#5fd8ff" delaySeconds={character.bodyEnergy.delaySeconds} />
@@ -120,8 +146,6 @@ export function FigureAttachments({
       {character.handFlame && <BodyFlames figure={figure} igniteAt={character.introChair?.snapSeconds} />}
       {character.handFlame && <ClothFire figure={figure} igniteAt={character.introChair?.snapSeconds} />}
       {character.introChair && <SnapFlare figure={figure} snapSeconds={character.introChair.snapSeconds} />}
-      {/* Slung on her back as in the match, folded away while her intro's bow is out. */}
-      {character.bow && <BackBow figure={figure} cast={null} seated={inIntro} />}
       {character.holdsSword && <JusticeSword figure={figure} away={swordAway} />}
       {character.introSword && (
         <ThemisIntro figure={figure} size={FIGURE_HEIGHT} beats={character.introSword} speed={character.introSpeed} />

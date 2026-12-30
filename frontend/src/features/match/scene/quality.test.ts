@@ -22,7 +22,6 @@ describe("adaptive rendering quality", () => {
       expect(rung.godRays ?? 0).toBeLessThanOrEqual(before.godRays ?? 0);
       expect(rung.shadowSoftness).toBeLessThanOrEqual(before.shadowSoftness);
       expect(rung.atmosphereOctaves).toBeLessThanOrEqual(before.atmosphereOctaves);
-      if (rung.depthOfField) expect(before.depthOfField).toBe(true);
     });
   });
 

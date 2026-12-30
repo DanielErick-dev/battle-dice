@@ -3,7 +3,7 @@
 import { OrbitControls } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, type ComponentRef } from "react";
-import { MOUSE, PerspectiveCamera, TOUCH, Vector3 } from "three";
+import { MOUSE, PerspectiveCamera, TOUCH, Vector3, Raycaster, Vector2 } from "three";
 import type { CardCastView, TileEffectView } from "../../model/matchView";
 import type { BoardLayout, Vec3 } from "@/features/shared/board/boardLayout";
 import {
@@ -25,10 +25,14 @@ import {
   SPOT_HEIGHT,
   SPOT_RATE,
   VICTORY_DISTANCE,
+  closeUpLift,
+  LIFT_RATE,
   MIN_ZOOM,
+  ZOOM_PULL,
 } from "./rigTuning";
 import { CAST_SHOTS, shotOf, type Shot } from "./shots";
 import { decayTrauma, shakeOffset } from "./shake";
+import { zoomAim, type ZoomAim } from "./zoomAim";
 import { figurePositions } from "../token/figureTrack";
 import type { CameraChase, CameraFraming, CameraSpotlight } from "./types";
 
@@ -89,6 +93,7 @@ export function CameraRig({
   /** The viewer is dragging the camera (between OrbitControls' start and end). */
   const dragging = useRef(false);
   const lastGoalDistance = useRef(0);
+  const wasFree = useRef(false);
   const lastEffect = useRef<TileEffectView | null>(null);
   const lastCast = useRef<CardCastView | null>(null);
   const chased = useRef({ key: -1, until: 0 });
@@ -100,6 +105,10 @@ export function CameraRig({
   });
   const lean = useRef({ zoom: 0, at: 0 });
   const appliedShake = useRef(new Vector3());
+  /** What the wheel is zooming in on, and the distance it left the camera at. */
+  const wheel = useRef<{ aim: ZoomAim | null; distance: number }>({ aim: null, distance: 0 });
+  /** How far the aim is raised to the face right now (see closeUpLift). */
+  const lift = useRef(0);
   /** The front shot under way (until `until`), and the orbit direction to come back to after it. */
   const spot = useRef({
     key: null as string | null,
@@ -133,6 +142,22 @@ export function CameraRig({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [camera]);
 
+  const canvas = useThree((state) => state.gl.domElement);
+  useEffect(() => {
+    const ray = new Raycaster();
+    const onWheel = (event: WheelEvent) => {
+      if (event.deltaY >= 0) return void (wheel.current.aim = null);
+      const box = canvas.getBoundingClientRect();
+      const x = ((event.clientX - box.left) / box.width) * 2 - 1;
+      const y = 1 - ((event.clientY - box.top) / box.height) * 2;
+      ray.setFromCamera(new Vector2(x, y), camera);
+      wheel.current.aim = zoomAim(ray.ray, figurePositions, controls.current?.target.y ?? 0);
+    };
+    // Before the controls' own listener, which already moves the camera.
+    canvas.addEventListener("wheel", onWheel, { passive: true, capture: true });
+    return () => canvas.removeEventListener("wheel", onWheel, { capture: true });
+  }, [canvas, camera]);
+
   // eslint-disable-next-line react-hooks/immutability -- R3F mutates scene objects per frame, outside render
   useFrame(({ clock }, delta) => {
     const orbit = controls.current;
@@ -142,6 +167,9 @@ export function CameraRig({
 
     // Undo last frame's shake so it never accumulates into the orbit.
     camera.position.sub(appliedShake.current);
+    // The same for the lift, so the framing below keeps working from the ground.
+    camera.position.setY(camera.position.y - lift.current);
+    orbit.target.setY(orbit.target.y - lift.current);
 
     const film = ({ closeUp, trauma, fovKick }: Shot) => {
       if (closeUp) {
@@ -171,6 +199,9 @@ export function CameraRig({
           ? midDistance
           : overviewDistance;
     if (Math.abs(goalDistance - lastGoalDistance.current) > 0.01) zooming.current = true;
+    // Handed back to the framing: from wherever the viewer had zoomed to.
+    if (wasFree.current && !free) zooming.current = true;
+    wasFree.current = free;
     lastGoalDistance.current = goalDistance;
 
     const { goal, offset, step, beforeUpdate } = scratch.current;
@@ -231,10 +262,28 @@ export function CameraRig({
         if (direction.angleTo(front.restore) < 0.01) front.restore = null;
       } else if (free) front.restore = null;
     }
+    const reach = camera.position.distanceTo(orbit.target);
+    const { aim, distance: from } = wheel.current;
+    // Following someone, the wheel comes in on them unless it points at someone else.
+    if (aim && reach < from - 0.001 && !spotting && (free || !follow || (aim.figure && aim.figure !== focusFigure))) {
+      step.subVectors(aim.at, orbit.target).multiplyScalar(Math.min(1, (1 - reach / from) * ZOOM_PULL));
+      step.y = 0;
+      orbit.target.add(step);
+      camera.position.add(step);
+      if (!free) onFreeLook();
+    }
     beforeUpdate.copy(orbit.target);
     orbit.update();
+    wheel.current.aim = null;
+    wheel.current.distance = camera.position.distanceTo(orbit.target);
     // Only the viewer's own drag moves the target inside the update (a pan): they're looking around.
     if (!free && dragging.current && orbit.target.distanceTo(beforeUpdate) > 0.01) onFreeLook();
+
+    // A front shot already aims at the chest.
+    const wanted = spotting ? 0 : closeUpLift(camera.position.distanceTo(orbit.target), followDistance);
+    lift.current += (wanted - lift.current) * (1 - Math.exp(-delta * LIFT_RATE));
+    camera.position.setY(camera.position.y + lift.current);
+    orbit.target.setY(orbit.target.y + lift.current);
 
     state.trauma = decayTrauma(state.trauma, delta);
     appliedShake.current.set(...shakeOffset(now, state.trauma, shakeScale));

@@ -36,7 +36,7 @@ Regras:
 | ----------------- | --------------------------------------- |
 | `zarek`           | Zarek, o Cavaleiro do Vazio             |
 | `enchantress`     | Encantadora Carmesim                    |
-| `morwen`           | Morwen (a Bruxa Carmesim)               |
+| `morwen`          | Morwen (a Bruxa Carmesim)               |
 | `alchemist`       | Alquimista Esmeralda                    |
 | `monk`            | Monge Ancião                            |
 | `archer`          | Arqueira Élfica                         |
@@ -75,14 +75,14 @@ node scripts/props/build-props.mjs --source $S [--only frostThrone]
 
 Montam um clipe a partir de pedaços em `parts/`, tocados em sequência:
 
-| Sintaxe        | Significado                   |
-| -------------- | ----------------------------- |
-| `fall`         | toca `parts/fall.glb` inteiro |
-| `lunge@0.4`    | começa em 0,4 s               |
-| `write@0-3.85` | só de 0 a 3,85 s              |
-| `stand-up*1.4` | 1,4× mais rápido              |
-| `:reverse`     | de trás para frente           |
-| `:grounded`    | mantém o corpo no chão        |
+| Sintaxe        | Significado                                             |
+| -------------- | ------------------------------------------------------- |
+| `fall`         | toca `parts/fall.glb` inteiro                           |
+| `lunge@0.4`    | começa em 0,4 s                                         |
+| `write@0-3.85` | só de 0 a 3,85 s                                        |
+| `stand-up*1.4` | 1,4× mais rápido                                        |
+| `:reverse`     | de trás para frente                                     |
+| `:grounded`    | mantém o corpo no chão                                  |
 | `:soft`        | tira os trancos do movimento (as danças da Encantadora) |
 
 Exemplo: `knocked: ["fall@0-1.3:grounded", "stand-up@1.5-6.4*1.4:grounded"]`.
@@ -111,6 +111,7 @@ PYTHONPATH=~/.local/share/blender-py blender -b --python script.py -- <argumento
 - **Gestos de habilidade e entradas:** `scripts/blender/casts.py` faz o `cast` (e a entrada) de quem não veio com um do Meshy: Morwen, Necromante, Alva, Coringa, Escriba, Têmis, Auric, Guardião, Kage e Seraphiel (as duas formas). Uso: `casts.py -- <idle.glb> <saída.glb> cast|intro <id>`. A saída vai para `<id>/cast.glb` ou `<id>/intro.glb`; a entrada do Necromante vai para `necromancer/parts/raising.glb`, e a antiga continua em `necromancer/intro.glb`.
 - **Cabelo solto dos braços:** o esqueleto da Meshy prende o cabelo comprido nos braços, e ele abria feito asa quando eles subiam. `scripts/characters/hair.mjs` acha o cabelo pela cor e pela distância do braço e o devolve ao peito e à cabeça na montagem. Quem precisa disso está em `HAIR`, no `manifest.mjs` (Encantadora, Kage, Fada e Arqueira).
 - **Saia comprida:** o esqueleto da Meshy prende cada metade do pano da frente numa perna, e ele esticava no meio quando elas abriam. `scripts/characters/skirt.mjs` reparte esse pano suavemente entre as duas. Quem precisa disso está em `SKIRTS`, no `manifest.mjs` (Arqueira).
+- **Rosto deformado:** a redução de vértices corta por igual no corpo todo e entorta a pintura dos olhos, da boca e da testa. Com `keepFace: true` no `manifest.mjs`, o rosto fica como veio da Meshy e só o resto do corpo é reduzido (`scripts/characters/face.mjs`). A mesma opção dá ao rosto um pedaço próprio da pintura, com pele em volta (`facePaint.mjs`): sem isso a roupa escura vizinha vaza e aparece um risco na bochecha. Se a Meshy pintou um olho inteiro e cortou o outro em pedaços, `eyes` no manifest copia o olho bom, espelhado, para o outro lado (`twinEyes.mjs`). Use em todo corpo realista, com `vertices` um pouco maior.
 - **Corpo escuro ou detalhado demais:** no `manifest.mjs`, `liftShadows` clareia só os tons escuros da textura e `vertices` muda o limite de vértices do personagem.
 - **Feras da Morwen:** `scripts/blender/beasts/` esculpe, pinta, põe esqueleto e anima o lobo (`wolf.py`), a aranha (`spider.py`) e o sapo (`frog.py`). O corpo do lobo parte do "3D wolf" do OpenGameArt (CC0), guardado em `morwen/reference/`; a aranha e o sapo são feitos do zero. Os GLBs vão para `morwen/props/` e entram no jogo por `scripts/props/build-props.mjs` com `animated: true`, que guarda os clipes.
 

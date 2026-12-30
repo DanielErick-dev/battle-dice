@@ -60,7 +60,7 @@ const GROUPS = [
   { shared: true, label: "De todos" },
 ] as const;
 
-/** Every clip of a character, to watch on the stage without a match; the body alone, no effects. */
+/** Every clip of a character, to watch on the stage without a match; with its props and effects (see ActEffects). */
 export function AnimationList({ clips, playing, onPlay }: AnimationListProps) {
   const [shared, setShared] = useState(false);
   const had = CHARACTER_CLIPS.filter((clip) => clips[clip] !== undefined);
@@ -84,7 +84,7 @@ export function AnimationList({ clips, playing, onPlay }: AnimationListProps) {
         ))}
       </div>
       <p className="text-sm text-zinc-300">
-        Clique para ver no palco. Os efeitos de luz e magia só aparecem na partida.
+        Clique para ver no palco, com as armas, os objetos e as magias da partida.
       </p>
       <ul className="grid grid-cols-2 gap-2">
         {had

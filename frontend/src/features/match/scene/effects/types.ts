@@ -2,6 +2,7 @@ import type { ComponentType, RefObject } from "react";
 import type { Object3D, Vector3 } from "three";
 import type { Board, Player, PlayerId, TileId } from "@/game/domain/types";
 import type { CharacterClip, CharacterDefinition } from "@/features/characters";
+import type { Acting } from "@/features/characters/core/acting";
 import type { CardCastView, MatchView } from "../../model/matchView";
 import type { BoardLayout } from "@/features/shared/board/boardLayout";
 import type { Footing } from "../environment/shared/footing";
@@ -75,6 +76,8 @@ interface TokenLive {
   /** The hand prop is held, before the cast throws it. */
   propHeld: RefObject<boolean>;
   wandOut: RefObject<boolean>;
+  /** Its cast or a gesture under way, null otherwise. */
+  acting: RefObject<Acting | null>;
   /** Running on foot: the legs' pace (0 when not running), for the dust at its feet. */
   stride: RefObject<number>;
   /** 1 while the body is drawn, fading as it sinks, 0 while it's hidden, gone or a bolt of lightning. */

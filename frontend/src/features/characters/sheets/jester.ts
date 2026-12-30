@@ -10,6 +10,7 @@ export const jester = {
   ability: "cardGamble",
   castBeatSeconds: 1.3,
   playable: true,
+  juggles: { from: 0.4, to: 2.75 },
   shieldColor: "#dc143c",
   stage: "cardTable",
   // Her intro: a crouch, a pirouette from 1.5 s, then a pose with a hand held up from about 2.7 s.

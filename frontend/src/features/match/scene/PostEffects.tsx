@@ -1,23 +1,16 @@
 "use client";
 
-import { useFrame, useThree } from "@react-three/fiber";
-import { Bloom, DepthOfField, EffectComposer, GodRays, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useThree } from "@react-three/fiber";
+import { Bloom, EffectComposer, GodRays, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { useEffect, useLayoutEffect, useMemo } from "react";
 import { AtmosphereEffect } from "./atmosphere/AtmosphereEffect";
 import { atmosphere } from "./atmosphere/atmosphereState";
 import { GradeEffect } from "./atmosphere/GradeEffect";
 import { MotionBlurEffect } from "./atmosphere/MotionBlurEffect";
 import { ExposureEffect } from "./atmosphere/ExposureEffect";
-import {
-  KernelSize,
-  ToneMappingMode,
-  type BloomEffect,
-  type DepthOfFieldEffect,
-  type GodRaysEffect,
-} from "postprocessing";
-import { Vector3 as Point, type Camera, type Mesh, type Scene, type Vector3 } from "three";
+import { KernelSize, ToneMappingMode, type BloomEffect, type GodRaysEffect } from "postprocessing";
+import { Vector3 as Point, type Camera, type Mesh, type Scene } from "three";
 import { guardBloom } from "./bloomGuard";
-import { closeUpBlur, MIN_ZOOM } from "./camera/rigTuning";
 import { useLookSwitches } from "./lookSwitches";
 import type { QualityStep } from "./quality";
 import { useSkyOrb } from "./skyOrb";
@@ -32,13 +25,6 @@ const RAYS_DENSITY = 0.94;
 const RAYS_DECAY = 0.93;
 const RAYS_WEIGHT = 0.32;
 const RAYS_EXPOSURE = 0.5;
-
-/** Close-up blur at its strongest, and the depth around the figure kept sharp (as a share of the camera's distance). */
-const MAX_BOKEH = 3;
-const SHARP_SHARE = 0.45;
-/** At any framing, a lens's faint blur on the far distance: everything within this share of the distance stays sharp. */
-const BASE_BOKEH = 0.9;
-const BASE_SHARP_SHARE = 1.6;
 
 /** Leaves see-through materials out of N8AO, which would re-render the scene twice a frame for them (see README). */
 function skipTransparency(
@@ -59,7 +45,6 @@ export function PostEffects({ step, scale }: { step: QualityStep; scale: number 
   const orb = useSkyOrb();
   const ao = look.ao ? step.ao : null;
   const rays = look.rays && orb ? step.godRays : null;
-  const focus = look.focus && step.depthOfField;
   return (
     // The rays' extra pass tests the orb against the scene's depth, which clearing between passes would lose.
     <EffectComposer multisampling={step.multisampling} autoClear={rays === null}>
@@ -95,7 +80,6 @@ export function PostEffects({ step, scale }: { step: QualityStep; scale: number 
       )}
       {look.air ? <Atmosphere scale={scale} octaves={step.atmosphereOctaves} /> : <></>}
       {look.blur && step.motionBlur ? <MotionBlur /> : <></>}
-      {focus ? <CloseUpFocus /> : <></>}
       <Bloom
         ref={guarded}
         mipmapBlur
@@ -152,41 +136,6 @@ function Grade() {
   useEffect(() => () => effect.dispose(), [effect]);
   return <primitive object={effect} />;
 }
-
-/** Depth of field on the camera's target: a faint blur far off at any framing, growing as a close-up comes in. */
-function CloseUpFocus() {
-  const effect = useRef<DepthOfFieldEffect>(null);
-  const attach = useMemo(() => idleWhenHidden(effect), []);
-  const controls = useThree((state) => state.controls) as unknown as { target: Vector3; minDistance: number } | null;
-
-  useFrame(({ camera }) => {
-    const dof = effect.current;
-    if (!dof?.target || !controls) return;
-    const distance = camera.position.distanceTo(controls.target);
-    const blur = closeUpBlur(distance, controls.minDistance / MIN_ZOOM);
-    dof.blendMode.opacity.value = 1;
-    dof.target.copy(controls.target);
-    dof.bokehScale = Math.max(BASE_BOKEH, MAX_BOKEH * blur);
-    dof.cocMaterial.focusRange = distance * (BASE_SHARP_SHARE + (SHARP_SHARE - BASE_SHARP_SHARE) * blur);
-  });
-
-  return <DepthOfField ref={attach} target={[0, 0, 0]} bokehScale={0} opacity={0} />;
-}
-
-/** Skips the effect's offscreen passes while it's faded out (a blend switch instead would recompile the shader). */
-function idleWhenHidden(holder: { current: DepthOfFieldEffect | null }) {
-  return (dof: DepthOfFieldEffect | null) => {
-    holder.current = dof;
-    if (!dof || IDLE_PATCHED.has(dof)) return;
-    IDLE_PATCHED.add(dof);
-    const update = dof.update.bind(dof);
-    dof.update = (...args) => {
-      if (dof.blendMode.opacity.value > 0) update(...args);
-    };
-  };
-}
-
-const IDLE_PATCHED = new WeakSet<DepthOfFieldEffect>();
 
 /** Beyond this, in screen units from the centre, the orb's rays no longer reach into the picture. */
 const RAYS_REACH = 1.6;

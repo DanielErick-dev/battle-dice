@@ -109,10 +109,21 @@ describe("the clip a figure plays", () => {
     const lengths: ClipLengths = { cast: 1 };
     const casting = signals({ abilityCast: 7 });
     const start = stepPose(acts, input(10, { signals: casting, lengths }));
-    expect(start).toMatchObject({ clip: "cast", bladesOut: true, wandOut: true, spin: 0 });
+    expect(start).toMatchObject({ clip: "cast", acting: { clip: "cast", seconds: 0 }, spin: 0 });
     const held = stepPose(acts, input(11.2, { signals: casting, lengths }));
-    expect(held).toMatchObject({ clip: "cast", bladesOut: false });
+    expect(held).toMatchObject({ clip: "cast", acting: { clip: "cast" } });
     expect(stepPose(acts, input(11 + CAST_HOLD_SECONDS, { signals: casting, lengths })).clip).toBe("idle");
+  });
+
+  it("tells what a gesture is up to, for the props in its hands, until the figure moves off", () => {
+    const acts = createTokenActs();
+    const lengths: ClipLengths = { signature: 2 };
+    stepPose(acts, input(9, { lengths }));
+    const gesture = signals({ emote: { id: 3, clip: "signature" } });
+    stepPose(acts, input(10, { signals: gesture, lengths }));
+    const pose = stepPose(acts, input(10.5, { signals: gesture, lengths }));
+    expect(pose.acting).toEqual({ clip: "signature", seconds: 0.5 });
+    expect(stepPose(acts, input(10.6, { signals: gesture, lengths, motion: run(false) })).acting).toBeNull();
   });
 
   it("stands still to cast when the character casts still", () => {
@@ -121,7 +132,7 @@ describe("the clip a figure plays", () => {
       createTokenActs(),
       input(0, { signals: signals({ abilityCast: 1 }), lengths: { cast: 1 }, traits }),
     );
-    expect(pose).toMatchObject({ clip: "idle", wandOut: true });
+    expect(pose).toMatchObject({ clip: "idle", acting: { clip: "cast" } });
   });
 
   it("leaps with a spin for an ability without a cast clip, unless holding a wand", () => {

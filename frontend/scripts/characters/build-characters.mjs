@@ -31,14 +31,19 @@ import {
   SKIRTS,
 } from "./manifest.mjs";
 import { freeHair } from "./hair.mjs";
+import { simplifyKeepingFace } from "./face.mjs";
+import { giveFaceItsOwnPaint, STRIP } from "./facePaint.mjs";
+import { twinEyes } from "./twinEyes.mjs";
 import { drapeSkirt } from "./skirt.mjs";
-import { grounded, handsOnLap, rerolled, restHipsHeight, skyward } from "./pose.mjs";
+import { grounded, handsOnLap, rerolled, restHipsHeight } from "./pose.mjs";
 
 /** A clip shorter than this is a rest pose an export brought along, not the move. */
 const SHORTEST_CLIP_SECONDS = 0.2;
 /** Plenty for a figure that fills a fraction of the screen; the heaviest export has ~100k. */
 const TARGET_VERTICES = 24_000;
 const TEXTURE_SIZE = 1024;
+/** A body whose face is kept also keeps its paint's full detail; its pictures are wider (see facePaint.mjs). */
+const FACE_PAINT_SIZE = 2048;
 
 const { values } = parseArgs({
   options: { source: { type: "string" }, only: { type: "string" }, out: { type: "string" } },
@@ -65,7 +70,15 @@ for (const [id, model] of Object.entries(CHARACTER_MODELS)) {
 // Borrowed clips keep only bone rotations, so they don't take on the lender's proportions; shared
 // ones (SHARED_CLIPS) also keep the hips' height, scaled to this body, so a fall reaches the floor.
 async function buildCharacter(model, output) {
-  const { id: folder, fallbacks = {}, sequences = {}, vertices: target = TARGET_VERTICES, liftShadows } = model;
+  const {
+    id: folder,
+    fallbacks = {},
+    sequences = {},
+    vertices: target = TARGET_VERTICES,
+    liftShadows,
+    keepFace,
+    eyes,
+  } = model;
   const ownExport = (clip) => exportOf(model, clip);
   const basePath = await bodyOf(model);
   if (!basePath) throw new Error(`No export of ${folder} itself to take the mesh from`);
@@ -110,21 +123,29 @@ async function buildCharacter(model, output) {
     else console.warn(`  (no ${folder}/${name}.glb: "${name}" clip left out)`);
   }
 
+  const sizeOf = (height) => [height * (keepFace ? 1 + STRIP : 1), height];
   if (liftShadows) await liftDarks(root, liftShadows);
   const vertices = root.listMeshes()[0].listPrimitives()[0].getAttribute("POSITION").getCount();
   await document.transform(
     dedup(),
     resample(),
     weld(),
-    simplify({
-      simplifier: MeshoptSimplifier,
-      ratio: Math.min(1, target / vertices),
-      error: 0.001,
+    keepFace
+      ? simplifyKeepingFace(target)
+      : simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, target / vertices), error: 0.001 }),
+    ...(keepFace ? [giveFaceItsOwnPaint()] : []),
+    ...(eyes ? [twinEyes(eyes)] : []),
+    textureCompress({
+      encoder: sharp,
+      targetFormat: "webp",
+      slots: /^baseColorTexture$/,
+      resize: sizeOf(keepFace ? FACE_PAINT_SIZE : TEXTURE_SIZE),
     }),
     textureCompress({
       encoder: sharp,
       targetFormat: "webp",
-      resize: [TEXTURE_SIZE, TEXTURE_SIZE],
+      slots: /^(?!baseColorTexture$)/,
+      resize: sizeOf(TEXTURE_SIZE),
     }),
     prune(),
     meshopt({ encoder: MeshoptEncoder, level: "medium" }),
@@ -190,7 +211,6 @@ async function sequenceChannels(model, name) {
     let channels = channelsOf(animationIn(clip, `${file}.glb`));
     if (mode === "grounded") channels = grounded(channels, clip);
     if (mode === "soft") channels = softened(channels);
-    if (mode === "skyward") channels = skyward(channels, clip);
     if (bodyHips) channels = borrowed(channels, { hipsScale: bodyHips / restHipsHeight(clip) });
     if (to) channels = trimEnd(channels, to);
     if (from) channels = trimStart(channels, from);

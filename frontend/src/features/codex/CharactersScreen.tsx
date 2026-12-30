@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { LazyCharacterStage as CharacterStage } from "@/features/menu/stage/LazyCharacterStage";
 import { FormToggle } from "@/features/menu/ui/FormToggle";
 import { MenuPage } from "@/features/menu/ui/MenuShell";
+import { ACT_EFFECTS } from "./ActEffects";
 import { AnimationList } from "./AnimationList";
 
 type Tab = "style" | "ability" | "cards" | "tips" | "clips";
@@ -106,6 +107,7 @@ export function CharactersScreen({ initial }: { initial?: string }) {
             calm={tab === "clips"}
             onActEnd={onActEnd}
             onClips={onClips}
+            effects={ACT_EFFECTS}
             className="h-80 w-72 sm:h-[28rem] sm:w-96 xl:h-[36rem] xl:w-[32rem] 2xl:h-[42rem] 2xl:w-[38rem]"
           />
           <p className="relative z-10 mt-20 text-2xl font-black tracking-[0.2em] uppercase xl:mt-28 2xl:mt-36">

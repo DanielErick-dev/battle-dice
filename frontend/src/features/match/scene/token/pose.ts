@@ -141,14 +141,14 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
     heading = headingOf([tx - px, 0, tz - pz]) ?? heading;
   }
 
-  // Sheathed as soon as the figure runs off (a roll can cut the cast short).
-  const bladesOut = castClip !== undefined && castElapsed < castClip && !moving;
-  const propHeld =
-    castClip !== undefined &&
-    castElapsed >= traits.castPropSeconds &&
-    castElapsed < (traits.castImpactSeconds ?? castClip) &&
-    !moving;
-  const wandOut = casting && !moving;
+  // Let go of as soon as the figure runs off (a roll can cut the cast short).
+  const acting = moving
+    ? null
+    : casting
+      ? { clip: "cast" as const, seconds: castElapsed }
+      : reactClip !== null && acts.reaction !== null
+        ? { clip: reactClip, seconds: now - acts.reaction.startedAt }
+        : null;
 
   const resting = input.canRest && signals.isResting && !levitating && !moving && !casting && !reeling && !gone;
   // With a sit clip they sit down once the brake is over, and the chair grows in as they do.
@@ -225,9 +225,7 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
         : 0,
     seated,
     crackling,
-    bladesOut,
-    propHeld,
-    wandOut,
+    acting,
     landingAt,
     shoveAt,
     hopBurst,

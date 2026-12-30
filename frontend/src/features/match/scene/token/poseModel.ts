@@ -1,4 +1,5 @@
 import type { CharacterClip, CharacterDefinition, ClipLengths } from "@/features/characters";
+import type { Acting } from "@/features/characters/core/acting";
 import type { Vec3 } from "@/features/shared/board/boardLayout";
 import type { TokenSignals } from "../effects/types";
 import type { GateDive } from "./gateDive";
@@ -48,8 +49,6 @@ interface ActTraits {
   /** Without a cast clip, the ability is a leap with a full spin (not for prop or wand holders). */
   spinsToCast: boolean;
   landImpactSeconds: number;
-  castImpactSeconds: number | null;
-  castPropSeconds: number;
   castTurn: number;
 }
 
@@ -114,9 +113,8 @@ export interface Pose {
   reel: number;
   seated: boolean;
   crackling: boolean;
-  bladesOut: boolean;
-  propHeld: boolean;
-  wandOut: boolean;
+  /** Its cast or a gesture, for what it holds meanwhile (see handsFull). */
+  acting: Acting | null;
   /** Set on the frame each act starts, so its burst fires once and outlives the signal. */
   landingAt: number | null;
   shoveAt: number | null;
@@ -150,10 +148,7 @@ export function createTokenActs(): TokenActs {
   };
 }
 
-type TraitSheet = Pick<
-  CharacterDefinition,
-  "castsStill" | "handProp" | "wand" | "landImpactSeconds" | "castImpactSeconds" | "castPropSeconds" | "castTurn"
->;
+type TraitSheet = Pick<CharacterDefinition, "castsStill" | "handProp" | "wand" | "landImpactSeconds" | "castTurn">;
 
 export function actTraits(character: TraitSheet | null): ActTraits {
   const castsStill = character?.castsStill ?? false;
@@ -161,8 +156,6 @@ export function actTraits(character: TraitSheet | null): ActTraits {
     castsStill,
     spinsToCast: !character?.handProp && !(character?.wand ?? false) && !castsStill,
     landImpactSeconds: character?.landImpactSeconds ?? 0,
-    castImpactSeconds: character?.castImpactSeconds ?? null,
-    castPropSeconds: character?.castPropSeconds ?? 0,
     castTurn: character?.castTurn ?? 0,
   };
 }

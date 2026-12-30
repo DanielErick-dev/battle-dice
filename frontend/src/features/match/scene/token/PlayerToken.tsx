@@ -7,6 +7,7 @@ import { isFallen } from "@/game/domain/characters/seraphiel/seraph";
 import type { Player } from "@/game/domain/types";
 import type { CharacterClip, CharacterDefinition, ClipLengths } from "@/features/characters";
 import type { Vec3 } from "@/features/shared/board/boardLayout";
+import { handsFull, type Acting } from "@/features/characters/core/acting";
 import { CharacterModel } from "@/features/characters/core/CharacterModel";
 import { EFFECT_SCALE, FIGURE_HEIGHT, LEVITATE_HEIGHT } from "@/features/characters/core/figure";
 import { levitationLift, stepLevitation } from "@/features/characters/tenzai/levitation";
@@ -139,6 +140,7 @@ export function PlayerToken({
   const charged = useRef(false);
   const propHeld = useRef(false);
   const wandOut = useRef(false);
+  const acting = useRef<Acting | null>(null);
   const stride = useRef(0);
   const shown = useRef(1);
   const untilFootfall = useRef(FOOTFALL_SECONDS / 2);
@@ -229,9 +231,11 @@ export function PlayerToken({
     seatTile.current = pose.seated ? (seatTile.current ?? player.position) : null;
     crackling.current = pose.crackling;
     charged.current = isFuryAwake;
-    bladesOut.current = pose.bladesOut;
-    propHeld.current = pose.propHeld;
-    wandOut.current = pose.wandOut;
+    acting.current = pose.acting;
+    const hands = handsFull(character, pose.acting, clipLengths.current);
+    bladesOut.current = hands.blades;
+    propHeld.current = hands.vial;
+    wandOut.current = hands.wand;
     if (body.current) body.current.visible = !pose.hidden && !pose.gone && gulping.through > 0;
     shown.current = pose.hidden || pose.gone || isDashing ? 0 : Math.min(1 - pose.sunk, pose.through, gulping.through);
     if (ring.current) ring.current.visible = !pose.hidden;
@@ -297,7 +301,7 @@ export function PlayerToken({
     color,
     charred: fallen && !character?.fallenModel,
     wandTip,
-    live: { rise, levitating, seated, bladesOut, crackling, charged, propHeld, wandOut, stride, shown },
+    live: { rise, levitating, seated, bladesOut, crackling, charged, propHeld, wandOut, acting, stride, shown },
     hopBurst,
     shoveAt,
     landing,

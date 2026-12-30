@@ -174,6 +174,7 @@ def act(last, extra=None, loop=False, **tracks):
             "hand": {side: now[f"{side[0]}H"] for side in SIDES},
             "fist": 0.4,
             "fingers": fingers,
+            "held": now.get("held", {}),
         }
 
     return shape, last
@@ -235,6 +236,10 @@ def bake(shape, last):
             turn(f"{side}Shoulder", roll=-now["shoulder"] * x)
             out_, ahead, up = now["wrist"][side]
             goal = pose[b(f"{side}Arm")].head + Vector((out_ * x, -ahead, up)) * ARM
+            if side in now.get("held", {}):
+                # Held against the head instead of the shoulder: how firmly, then to the left, ahead and up of it.
+                firm, across, ahead, up = now["held"][side]
+                goal = goal.lerp(pose[b("Head")].head + Vector((across, -ahead, up)) * ARM, firm)
             pole = now["elbow"][side]
             bends.append(reach(f"{side}Arm", f"{side}ForeArm", f"{side}Hand", goal, Vector((pole.x * x, pole.y, pole.z)), FORWARD))
             if side in now.get("hand", {}):

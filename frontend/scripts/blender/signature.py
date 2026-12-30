@@ -5,6 +5,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from archery import shot
 from gesture import act, bake, beat
 
 who = sys.argv[-1]
@@ -88,19 +89,8 @@ def monk():
 
 
 def archer():
-    """Draws a bow that isn't there at whoever is watching, holds the aim, lets go and lowers it with a nod."""
-    bow, nocked, drawn, loosed = (0.02, 0.56, 0.0), (-0.12, 0.44, 0.0), (0.12, 0.08, 0.05), (0.3, -0.1, 0.02)
-    return act(
-        92,
-        L={14: bow, 62: bow},
-        LE={14: (1, 0.2, -0.3), 62: (1, 0.2, -0.3)},
-        LF={14: 1.2, 62: 1.2},
-        R={14: nocked, 32: drawn, 50: drawn, 53: loosed, 62: loosed},
-        RE={14: WIDE, 32: (1, 0.8, 0.1), 62: (1, 0.8, 0.1)},
-        RF={14: 0.8, 50: 0.95, 53: 0.05, 62: 0.1},
-        spine={14: (0, 0, 0.1), 32: (-0.04, 0, -0.35), 53: (-0.04, 0, -0.4), 62: (0, 0, -0.35)},
-        head={14: (0, 0, -0.05), 32: (0.04, 0.06, 0.32), 62: (0.04, 0.06, 0.32), 74: (0.2, 0, 0), 82: (-0.05, 0, 0)},
-    )
+    """Draws on whoever is watching, holds the aim, lets go and lowers the bow with a nod."""
+    return shot(nock=30, drawn=44, loosed=62, held=74, last=100, nod=True)
 
 
 def jester():

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { useStageSounds } from "../audio/useStageSounds";
 import { GreekColumns } from "@/features/characters/themis/GreekColumns";
 import { FIGURE_HEIGHT, FLOOR_Y } from "./layout";
-import { Presentation } from "./Presentation";
+import { Presentation, type ActEffects } from "./Presentation";
 import { RisingMotes } from "./RisingMotes";
 import { RunePedestal } from "./RunePedestal";
 import { SCENERY, type Scenery } from "./scenery";
@@ -44,6 +44,7 @@ export function CharacterStage({
   calm = false,
   onActEnd,
   onClips,
+  effects,
 }: {
   characterId: CharacterId;
   /** In their second form, on its own stage (see formOf). */
@@ -59,6 +60,8 @@ export function CharacterStage({
   onActEnd?: (id: number) => void;
   /** Told which clips the character has (keep it stable: a new one replays the entrance). */
   onClips?: (lengths: ClipLengths) => void;
+  /** What each clip shows besides the body and what it holds (see ActEffects). */
+  effects?: ActEffects;
 }) {
   const {
     color: accent,
@@ -140,6 +143,7 @@ export function CharacterStage({
                 calm={calm}
                 onActEnd={onActEnd}
                 onClips={onClips}
+                effects={effects}
               />
             </Turntable>
           </Suspense>

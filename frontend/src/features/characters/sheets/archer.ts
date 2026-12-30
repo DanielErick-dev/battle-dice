@@ -8,12 +8,14 @@ export const archer = {
   model: model("archer"),
   chair: "elderwoodThrone",
   ability: "arrowRain",
-  bow: true,
-  // Her cast is her intro's shot bent up at the sky (see the manifest's skyward): the arrow flies at 2.65 s.
-  castImpactSeconds: 2.65,
+  // The beats of each shot made in scripts/blender/archery.py (24 frames a second).
+  bow: {
+    intro: { takeSeconds: 0.57, nockSeconds: 1.5, releaseSeconds: 3.16, lowerSeconds: 3.98 },
+    cast: { takeSeconds: 0.42, nockSeconds: 1.25, releaseSeconds: 2.5, lowerSeconds: 3.25 },
+    signature: { takeSeconds: 0.42, nockSeconds: 1.25, releaseSeconds: 2.58, lowerSeconds: 3.6 },
+  },
+  castImpactSeconds: 2.5,
   playable: true,
   shieldColor: "#84cc16",
-  // Her intro: the bow comes up from 0.6 s, drawn and held, the arrow loosed at 2.65 s.
-  introArrows: { drawSeconds: 0.6, releaseSeconds: 2.65 },
   stage: "glade",
 } as const satisfies CharacterDefinition;

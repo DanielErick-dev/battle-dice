@@ -5,6 +5,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from archery import shot
 from gesture import act, bake, beat
 
 who = sys.argv[-1]
@@ -378,11 +379,22 @@ def unchained():
     )
 
 
+def archer():
+    """Leans back and looses high over the road: the volley comes down out of the sky."""
+    return shot(nock=30, drawn=46, loosed=60, held=72, last=92, rise=0.88)
+
+
+def firstArrow():
+    """The archer's entrance: the same shot, slower and a little above whoever is watching."""
+    return shot(nock=36, drawn=56, loosed=76, held=90, last=112, rise=0.3)
+
+
 GESTURES = {f.__name__: f for f in (
-    morwen, necromancer, alva, jester, scribe, themis, auric, warden, kage, seraphiel, seraphielFallen,
+    morwen, necromancer, alva, jester, scribe, themis, auric, warden, kage, seraphiel, seraphielFallen, archer,
 )}
 # An entrance of their own, where it isn't the same gesture.
 ENTRANCES = {
+    "archer": firstArrow,
     "necromancer": raising,
     "auric": tideCaller,
     "warden": apparition,
