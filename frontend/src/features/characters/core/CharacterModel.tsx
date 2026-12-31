@@ -7,7 +7,6 @@ import {
   AnimationMixer,
   type AnimationClip,
   Box3,
-  Color,
   LoopOnce,
   Mesh,
   MeshStandardMaterial,
@@ -20,6 +19,7 @@ import type { CharacterClip, ClipLengths } from "..";
 import { CHARACTER_CLIPS, CLIP_PLAYBACK, clipToPlay, crossfadeSeconds, shownSeconds } from "./clipPlayback";
 import { ClipBlend } from "./clipBlend";
 import { prepareFigure } from "./figureMaterials";
+import { withStruckLight } from "./struckLight";
 import { strandsOf } from "./strands";
 import { enableKtx2 } from "@/features/shared/three/ktx2";
 
@@ -39,7 +39,7 @@ interface CharacterModelProps {
   fallen?: boolean;
   /** Animation speed on top of each clip's own, read every frame (a hit's freeze, a run slowing to a stop). */
   speed?: RefObject<number>;
-  /** White flash over the figure (0 to 1), read every frame: a hit landing. */
+  /** The light a hit throws on the figure (0 to 1), read every frame. */
   flash?: RefObject<number>;
   /** Extras bound to the figure's own skeleton (e.g. EnergyBlades in its hands). */
   children?: (figure: Object3D) => ReactNode;
@@ -134,10 +134,8 @@ export function CharacterModel({
     const glow = flash?.current ?? 0;
     if (glow !== flashShown.current) {
       flashShown.current = glow;
-      flashing.forEach(({ material, emissive, intensity }) => {
-        if (glow === 0) material.emissive.copy(emissive);
-        else material.emissive.copy(emissive).multiplyScalar(intensity).lerp(FLASH, glow);
-        material.emissiveIntensity = glow === 0 ? intensity : 1;
+      flashing.forEach(({ light }) => {
+        light.value = glow;
       });
     }
   });
@@ -148,8 +146,6 @@ export function CharacterModel({
     </primitive>
   );
 }
-
-const FLASH = new Color(1.6, 1.6, 1.6);
 
 /** A second copy of each one-shot, for playing it again while the first is still fading out (actions are per figure). */
 const TWINS = new WeakMap<AnimationClip, AnimationClip>();
@@ -168,14 +164,14 @@ function fading(action: AnimationAction): boolean {
   return action.isScheduled() && action.getEffectiveWeight() > 0.01;
 }
 
-/** The figure's lit materials with their own glow, to flash and put back. */
+/** The figure's lit materials, each with the light a hit throws on it. */
 function flashable(figure: Object3D) {
-  const found: { material: MeshStandardMaterial; emissive: Color; intensity: number }[] = [];
+  const found: { material: MeshStandardMaterial; light: { value: number } }[] = [];
   figure.traverse((node) => {
     if (!(node instanceof Mesh) || !(node.material instanceof MeshStandardMaterial)) return;
     const material = node.material;
     if (found.some((entry) => entry.material === material)) return;
-    found.push({ material, emissive: material.emissive.clone(), intensity: material.emissiveIntensity });
+    found.push({ material, light: withStruckLight(material) });
   });
   return found;
 }

@@ -47,7 +47,7 @@ export interface Flinch {
   stagger: number;
   /** Sunk into its knees. */
   dip: number;
-  /** White flash over the figure, 0 to 1. */
+  /** The light the hit throws on the figure, 0 to 1. */
   flash: number;
 }
 

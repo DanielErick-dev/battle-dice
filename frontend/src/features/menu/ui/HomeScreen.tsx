@@ -1,6 +1,17 @@
 "use client";
 
-import { Globe, History, Layers, Lock, Play, Settings, ShoppingBag, Users, type LucideIcon } from "lucide-react";
+import {
+  ArrowLeftRight,
+  Globe,
+  History,
+  Layers,
+  Lock,
+  Play,
+  Settings,
+  ShoppingBag,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { formOf, hasFallenForm, parseCharacterList } from "@/features/characters";
@@ -13,11 +24,18 @@ import { FormToggle } from "./FormToggle";
 import { MenuBackdrop } from "@/features/shared/ui/MenuShell";
 import { loadSavedMatch, matchHref } from "@/features/shared/savedMatch";
 
-/** Shown so the menu hints at where the game is going. */
-const COMING_SOON: readonly { label: string; icon: LucideIcon }[] = [{ label: "Loja", icon: ShoppingBag }];
+/** Places to look around, as tiles in one row; without a link, not open yet. A new one goes here, not under Play. */
+const PLACES: readonly { label: string; icon: LucideIcon; href?: string }[] = [
+  { label: "Personagens", icon: Users, href: "/personagens" },
+  { label: "Cartas", icon: Layers, href: "/cartas" },
+  { label: "Loja", icon: ShoppingBag },
+];
 
 const SECONDARY_LINK =
-  "grid h-12 grid-cols-[5.5rem_1fr_5.5rem] items-center rounded-2xl bg-white/5 text-sm font-bold tracking-wider text-zinc-200 uppercase ring-1 ring-white/10 transition hover:bg-white/10 hover:text-white";
+  "flex h-12 items-center sm:flex-1 justify-center gap-2.5 rounded-2xl px-3 text-sm font-bold tracking-wider whitespace-nowrap uppercase ring-1 transition active:scale-[0.98]";
+
+const TILE =
+  "relative flex h-20 flex-col items-center justify-center gap-2 rounded-2xl text-xs font-bold tracking-wider";
 
 /** Main menu: start a match, open the settings, and a peek at the chosen character. */
 export function HomeScreen() {
@@ -35,6 +53,14 @@ export function HomeScreen() {
   return (
     <main className="relative flex min-h-dvh w-full items-center overflow-hidden bg-[#05060b] text-white">
       <MenuBackdrop />
+      <Link
+        href="/configuracoes"
+        aria-label="Configurações"
+        title="Configurações"
+        className="absolute top-4 right-4 z-20 grid size-11 place-items-center rounded-full bg-black/40 text-zinc-200 ring-1 ring-white/15 transition hover:rotate-45 hover:bg-white/10 hover:text-white sm:top-6 sm:right-6"
+      >
+        <Settings className="size-5" />
+      </Link>
 
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-10 sm:px-10 md:grid-cols-[1fr_auto] xl:max-w-[100rem] xl:gap-16 2xl:px-20">
         <section className="flex flex-col gap-8">
@@ -48,54 +74,55 @@ export function HomeScreen() {
             </p>
           </div>
 
-          <nav aria-label="Menu principal" className="flex w-full max-w-sm flex-col gap-3">
+          <nav aria-label="Menu principal" className="flex w-full max-w-md flex-col gap-3">
             <Link
               href="/jogar"
-              className="group grid h-14 grid-cols-[5.5rem_1fr_5.5rem] items-center rounded-2xl bg-orange-700 text-lg font-black tracking-wider uppercase shadow-[0_10px_40px_rgba(234,88,12,0.45)] transition hover:bg-orange-600 active:scale-[0.98]"
+              className="group flex h-16 items-center justify-center gap-3 rounded-2xl bg-orange-700 text-xl font-black tracking-wider uppercase shadow-[0_10px_40px_rgba(234,88,12,0.45)] transition hover:bg-orange-600 active:scale-[0.98]"
             >
-              <Play className="size-5 justify-self-end fill-current transition-transform group-hover:scale-110" />
-              <span className="text-center">Jogar</span>
+              <Play className="size-5 fill-current transition-transform group-hover:scale-110" />
+              Jogar
             </Link>
-            {resumeHref && (
-              <Link
-                href={resumeHref}
-                className="grid h-12 grid-cols-[5.5rem_1fr_5.5rem] items-center rounded-2xl bg-white/10 text-sm font-bold tracking-wider text-white uppercase ring-1 ring-orange-400/40 transition hover:bg-white/15"
-              >
-                <History className="size-5 justify-self-end" />
-                <span className="text-center">Continuar partida</span>
-              </Link>
+            {(resumeHref || HAS_SERVER) && (
+              <div className="flex flex-col gap-3 sm:flex-row">
+                {resumeHref && (
+                  <Link
+                    href={resumeHref}
+                    aria-label="Continuar partida"
+                    className={`${SECONDARY_LINK} bg-white/10 text-white ring-orange-400/40 hover:bg-white/15`}
+                  >
+                    <History className="size-5" />
+                    Continuar
+                  </Link>
+                )}
+                {HAS_SERVER && (
+                  <Link
+                    href="/online"
+                    className={`${SECONDARY_LINK} bg-white/5 text-zinc-200 ring-white/10 hover:bg-white/10 hover:text-white`}
+                  >
+                    <Globe className="size-5" />
+                    Jogar online
+                  </Link>
+                )}
+              </div>
             )}
-            {HAS_SERVER && (
-              <Link href="/online" className={SECONDARY_LINK}>
-                <Globe className="size-5 justify-self-end" />
-                <span className="text-center">Jogar online</span>
-              </Link>
-            )}
-            <Link href="/configuracoes" className={SECONDARY_LINK}>
-              <Settings className="size-5 justify-self-end" />
-              <span className="text-center">Configurações</span>
-            </Link>
-            <Link href="/personagens" className={SECONDARY_LINK}>
-              <Users className="size-5 justify-self-end" />
-              <span className="text-center">Personagens</span>
-            </Link>
-            <Link href="/cartas" className={SECONDARY_LINK}>
-              <Layers className="size-5 justify-self-end" />
-              <span className="text-center">Cartas</span>
-            </Link>
-
-            <ul className="grid gap-3">
-              {COMING_SOON.map(({ label, icon: Icon }) => (
-                <li
-                  key={label}
-                  title="Em breve"
-                  className="grid h-12 grid-cols-[5.5rem_1fr_5.5rem] items-center rounded-2xl bg-white/[0.03] text-sm font-bold tracking-wider text-zinc-400 uppercase ring-1 ring-white/5"
-                >
-                  <Icon className="size-5 justify-self-end" />
-                  <span className="text-center">{label}</span>
-                  <span className="flex items-center gap-1 text-xs font-semibold tracking-normal normal-case">
-                    <Lock className="size-3" /> Em breve
-                  </span>
+            <ul className="mt-3 grid grid-cols-3 gap-3 border-t border-white/10 pt-6">
+              {PLACES.map(({ label, icon: Icon, href }) => (
+                <li key={label}>
+                  {href ? (
+                    <Link
+                      href={href}
+                      className={`${TILE} bg-white/5 text-zinc-200 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/10 hover:text-white`}
+                    >
+                      <Icon className="size-6 text-amber-300/90" />
+                      {label}
+                    </Link>
+                  ) : (
+                    <span title="Em breve" className={`${TILE} bg-white/[0.03] text-zinc-400 ring-1 ring-white/5`}>
+                      <Icon className="size-6" />
+                      {label}
+                      <Lock aria-label="Em breve" className="absolute top-2 right-2 size-3.5" />
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -112,15 +139,15 @@ export function HomeScreen() {
           {/* The stage draws past its box: the words sit well below it, clear of a habitat's floor. */}
           <div className="relative z-10 flex flex-col items-center [text-shadow:0_2px_8px_rgba(0,0,0,0.9)]">
             <p className="mt-20 text-center text-2xl font-black tracking-[0.2em] uppercase">{character.name}</p>
-            <p className="text-xs font-semibold tracking-widest text-zinc-400 uppercase">{character.epithet}</p>
             <p className="mt-1 text-xs font-bold tracking-wider text-violet-300 uppercase">
               {ABILITY_TEXT[character.ability].name}
             </p>
             {hasFallenForm(characterId) && <FormToggle fallen={fallen} onChange={setFallen} className="mt-3" />}
             <Link
               href="/jogar"
-              className="mt-2 text-xs font-bold tracking-wider text-amber-300/90 uppercase hover:text-amber-200"
+              className="mt-4 flex h-9 items-center gap-2 rounded-full bg-black/40 px-4 text-xs font-bold tracking-wider text-amber-300 uppercase ring-1 ring-amber-300/30 transition hover:bg-amber-300/15 hover:text-amber-200"
             >
+              <ArrowLeftRight className="size-3.5" />
               Trocar personagem
             </Link>
           </div>
