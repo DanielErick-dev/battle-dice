@@ -230,7 +230,6 @@ export const PROPS = {
   // Seraphiel's menu habitat: the Celestial Oracle sanctuary behind his dais.
   oracleSanctuary: { file: "seraphiel/props/oracle-sanctuary.glb", vertices: 40_000, texture: 2048 },
   // Bjorn's and the Flesh Scribe's menu habitats (shown one at a time, so kept whole with a sharp texture).
-  fairyHollow: { file: "fairy/props/crystal-hollow.glb", vertices: 40_000, texture: 2048 },
   frozenAltar: { file: "bjorn/props/frozen-altar.glb", vertices: 40_000, texture: 2048 },
   // Crystals bursting from the altar floor where his fist lands in the intro, and staying there.
   frostCluster: { file: "bjorn/props/crystal-cluster.glb", vertices: 6_000, texture: 1024 },

@@ -19,6 +19,7 @@ export function MirrorDais({
   marble,
   inlay,
   shine = 42,
+  trim = "#c98f3c",
   children,
 }: {
   dais: Dais;
@@ -27,6 +28,8 @@ export function MirrorDais({
   inlay: Material;
   /** How strongly it mirrors. */
   shine?: number;
+  /** The metal band under its edge. */
+  trim?: string;
   /** More of the same stone, given its material. */
   children?: (stone: Material) => ReactNode;
 }) {
@@ -45,9 +48,9 @@ export function MirrorDais({
   const materials = useMemo(
     () => ({
       stone: new MeshStandardMaterial({ map: marble, roughness: 0.28, metalness: 0.2 }),
-      gold: new MeshStandardMaterial({ color: "#c98f3c", roughness: 0.3, metalness: 0.75 }),
+      band: new MeshStandardMaterial({ color: trim, roughness: 0.3, metalness: 0.75 }),
     }),
-    [marble],
+    [marble, trim],
   );
   useDisposal(materials);
 
@@ -72,7 +75,7 @@ export function MirrorDais({
       </mesh>
       <mesh geometry={geometries.inlay} material={inlay} position-y={0.003} />
       <mesh geometry={geometries.rim} material={materials.stone} position-y={-step / 2} />
-      <mesh geometry={geometries.trim} material={materials.gold} position-y={-0.012} />
+      <mesh geometry={geometries.trim} material={materials.band} position-y={-0.012} />
       <mesh geometry={geometries.step} material={materials.stone} position-y={-step * 1.5} />
       {children?.(materials.stone)}
     </>
