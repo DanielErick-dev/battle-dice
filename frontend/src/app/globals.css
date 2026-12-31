@@ -387,6 +387,19 @@
   opacity: 1;
 }
 
+/* Colour dodge at full strength repaints the art (a black sun turns green): over it the foil is only a sheen. */
+.card-foil-art {
+  mix-blend-mode: screen;
+  filter: opacity(0.22);
+}
+
+.card-foil-rim {
+  padding: 4px;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
 /* Epic, legendary and divine foil keeps shimmering on its own. */
 .game-card[data-rarity="epic"]:not([data-hover="on"]) .card-foil,
 .game-card[data-rarity="legendary"]:not([data-hover="on"]) .card-foil,

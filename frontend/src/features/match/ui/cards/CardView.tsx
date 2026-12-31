@@ -26,7 +26,7 @@ interface CardViewProps {
   className?: string;
 }
 
-/** Every card above common gets a holographic foil that follows the pointer. */
+/** Every card above common gets a holographic foil that follows the pointer: strong on the rim, faint over the art. */
 export function CardView({
   cardId,
   surcharge = 0,
@@ -40,6 +40,7 @@ export function CardView({
 }: CardViewProps) {
   const { rarity, relic, infernal, exclusive } = CARD_CATALOG[cardId];
   const stars = RARITY_LEVEL[rarity];
+  const foiled = fused || rarity !== "common";
   const palette = CARD_PALETTE[cardId];
   const text = cardText(cardId, fused);
   const rules = expanded ? text.description : cardBrief(cardId, fused);
@@ -133,6 +134,7 @@ export function CardView({
           style={{ background: `radial-gradient(circle at 50% 40%, ${palette.from}, ${palette.to})` }}
         >
           <CardArt cardId={cardId} />
+          {foiled && <div className="card-foil card-foil-art pointer-events-none absolute inset-0" />}
           <CornerFlourishes />
         </div>
 
@@ -169,7 +171,7 @@ export function CardView({
           </span>
         </footer>
 
-        {(fused || rarity !== "common") && <div className="card-foil pointer-events-none absolute inset-0" />}
+        {foiled && <div className="card-foil card-foil-rim pointer-events-none absolute inset-0 rounded-[inherit]" />}
         {fused && (
           <span className="absolute top-[38%] right-2 rounded-full bg-gradient-to-br from-amber-300 to-fuchsia-600 px-1.5 py-0.5 text-[9px] font-black text-white shadow-[0_0_10px_rgba(251,146,60,0.9)]">
             ×3
