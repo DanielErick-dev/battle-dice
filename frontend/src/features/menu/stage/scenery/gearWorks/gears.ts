@@ -1,5 +1,6 @@
-import { ExtrudeGeometry, Path, Shape, type BufferGeometry } from "three";
+import { CylinderGeometry, ExtrudeGeometry, Path, Shape, TorusGeometry, type BufferGeometry } from "three";
 import { evenAngles } from "../kit/geometry";
+import { joined, turned } from "../kit/turned";
 
 const TAU = Math.PI * 2;
 /** Shares of a tooth's size: how far it stands out of the pitch circle, and how deep the gap beside it goes. */
@@ -55,11 +56,43 @@ export function gear(teeth: number, tooth: number, depth: number, spokes: number
   const axle = new Path();
   axle.absarc(0, 0, hub * 0.36, 0, TAU, true);
   shape.holes.push(axle);
-  return new ExtrudeGeometry(shape, {
+  const plate = new ExtrudeGeometry(shape, {
     depth,
     curveSegments: 10,
     bevelThickness: depth * 0.2,
     bevelSize: tooth * 0.1,
-    bevelSegments: 1,
+    bevelSegments: 2,
   }).translate(0, 0, -depth / 2);
+  return joined([plate, ...fittings({ rim, root, hub, depth, spokes })]);
+}
+
+/** What a real wheel carries on each face: a raised rim, a stepped hub on its axle, and bolts at the head of each arm. */
+function fittings({ rim, root, hub, depth, spokes }: Record<"rim" | "root" | "hub" | "depth" | "spokes", number>) {
+  const face = depth * 0.7;
+  const [middle, broad] = [(rim + root) / 2, (root - rim) / 2];
+  return [1, -1].flatMap((side) => {
+    const parts = [
+      new TorusGeometry(middle + broad * 0.62, broad * 0.16, 8, 72),
+      new TorusGeometry(middle - broad * 0.62, broad * 0.16, 8, 72),
+      turned(
+        [
+          [hub * 0.36, 0],
+          [hub * 0.92, 0],
+          [hub * 0.88, depth * 0.22],
+          [hub * 0.6, depth * 0.3],
+          [hub * 0.56, depth * 0.62],
+          [hub * 0.3, depth * 0.7],
+          [hub * 0.26, depth * 0.95],
+          [0.0001, depth],
+        ],
+        32,
+      ).rotateX(Math.PI / 2),
+      ...evenAngles(Math.max(4, spokes)).map((angle) =>
+        new CylinderGeometry(broad * 0.3, broad * 0.36, depth * 0.24, 6)
+          .rotateX(Math.PI / 2)
+          .translate(Math.cos(angle) * middle, Math.sin(angle) * middle, depth * 0.06),
+      ),
+    ];
+    return parts.map((part) => (side < 0 ? part.rotateY(Math.PI) : part).translate(0, 0, side * face));
+  });
 }

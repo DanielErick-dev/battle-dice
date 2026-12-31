@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { beatAt, pendulumAt, REWIND_BEATS, REWIND_SECONDS } from "./clockwork";
+import { beatAt, pendulumAt, REWIND_BEATS, REWIND_SECONDS, livedAt, puffAt } from "./clockwork";
 import { gear, meshed, pitchRadius } from "./gears";
 
 describe("beatAt", () => {
@@ -47,4 +47,19 @@ it("cuts a gear as wide as its teeth reach", () => {
   const reach = geometry.boundingBox!.max.x;
   expect(reach).toBeGreaterThan(pitchRadius(24, 0.03));
   expect(reach).toBeLessThan(pitchRadius(24, 0.03) + 0.04);
+});
+
+describe("the living things of the works", () => {
+  it("go back through their lives as time does, then on again without a jump", () => {
+    expect(livedAt(null)).toBe(0);
+    expect(livedAt(REWIND_SECONDS / 2)).toBeLessThan(0);
+    expect(livedAt(REWIND_SECONDS)).toBeCloseTo(livedAt(REWIND_SECONDS - 1e-6));
+    expect(livedAt(REWIND_SECONDS + 2) - livedAt(REWIND_SECONDS + 1)).toBeCloseTo(1);
+  });
+
+  it("let steam off only once time runs on", () => {
+    expect(puffAt(null, 3, 0)).toBeNull();
+    expect(puffAt(REWIND_SECONDS - 0.1, 3, 0)).toBeNull();
+    expect(puffAt(REWIND_SECONDS + 4.5, 3, 0)).toBeCloseTo(0.5);
+  });
 });

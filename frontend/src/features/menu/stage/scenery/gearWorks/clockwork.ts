@@ -21,3 +21,16 @@ export function pendulumAt(since: number | null): number {
   const running = (since ?? 0) - REWIND_SECONDS;
   return running < 0 ? 0 : SWING * clamp01(running / 2) * Math.sin(running * Math.PI + Math.PI / 2);
 }
+
+/** Seconds the living things of the works have been through: they lose these as time runs back, then live on. */
+const UNLIVED = 6;
+export function livedAt(since: number | null): number {
+  if (since === null) return 0;
+  return since < REWIND_SECONDS ? -UNLIVED * smoothstep(since / REWIND_SECONDS) : since - REWIND_SECONDS - UNLIVED;
+}
+
+/** How far through its life a puff of steam is, 0 to 1: one leaves the valve every `every` beats, `offset` later. */
+export function puffAt(since: number | null, every: number, offset: number): number | null {
+  const running = (since ?? 0) - REWIND_SECONDS - offset;
+  return running < 0 ? null : (running % every) / every;
+}

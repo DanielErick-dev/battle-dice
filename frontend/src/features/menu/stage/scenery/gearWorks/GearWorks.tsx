@@ -1,20 +1,51 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
-import { MeshStandardMaterial, type PointLight } from "three";
+import { useRef } from "react";
+import type { PointLight } from "three";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
-import { useDisposal } from "../kit/dispose";
 import { ABOVE_FLOOR } from "../kit/geometry";
 import { useInlay } from "../kit/inlay";
 import { MirrorDais } from "../kit/MirrorDais";
 import { useStruck, type Struck } from "../kit/struck";
+import { useWorn } from "../kit/worn";
 import type { SceneryProps } from "../types";
 import { beatAt, REWIND_SECONDS } from "./clockwork";
+import { Dragonflies } from "./Dragonflies";
 import { GreatClock } from "./GreatClock";
 import { CLOCK, DAIS } from "./layout";
 import { BLUED_STEEL, DIAL_INLAY } from "./painting";
+import { Steam } from "./Steam";
 import { SunkenWheels } from "./SunkenWheels";
+
+/** Brass handled for a century, copper gone brown, blued steel. */
+const METALS = {
+  brass: {
+    color: "#d9a04a",
+    roughness: 0.24,
+    metalness: 1,
+    wear: { grime: "#2c1a0a", covered: 0.4, patch: 0.16, grain: 0.035, depth: 0.1, scratched: 0.8, mirrors: 0.75 },
+  },
+  copper: {
+    color: "#b06a42",
+    roughness: 0.3,
+    metalness: 1,
+    wear: { grime: "#2f4a40", covered: 0.42, patch: 0.12, grain: 0.035, depth: 0.14, scratched: 0.6, mirrors: 0.7 },
+  },
+  steel: {
+    color: "#5b86d8",
+    roughness: 0.16,
+    metalness: 1,
+    wear: { grime: "#0a1226", covered: 0.2, patch: 0.2, grain: 0.03, depth: 0.04, scratched: 0.6, mirrors: 1.6 },
+  },
+  sunken: {
+    color: "#a9783c",
+    roughness: 0.34,
+    metalness: 1,
+    clippingPlanes: ABOVE_FLOOR,
+    wear: { grime: "#1d140c", covered: 0.52, patch: 0.22, grain: 0.045, depth: 0.2, scratched: 0.7, mirrors: 0.7 },
+  },
+};
 
 /** The works wake this far into his entrance. */
 const WAKE = 0.35;
@@ -40,21 +71,14 @@ function Works({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
   const steel = useCanvasTexture(BLUED_STEEL);
   const mask = useCanvasTexture(DIAL_INLAY);
   const inlay = useInlay(mask, TICKING, struck);
-  const metals = useMemo(
-    () => ({
-      brass: metal("#cf9445", "#3d2207"),
-      copper: metal("#a5744f", "#22100a"),
-      steel: metal("#5a77ad", "#101f42"),
-      sunken: Object.assign(metal("#a8743a", "#2c1806"), { clippingPlanes: ABOVE_FLOOR }),
-    }),
-    [],
-  );
-  useDisposal(metals);
+  const metals = useWorn(METALS);
   return (
     <>
-      <MirrorDais dais={DAIS} marble={steel} inlay={inlay} shine={6} />
+      <MirrorDais dais={DAIS} marble={steel} inlay={inlay} shine={5} soft={3} />
       <GreatClock {...metals} struck={struck} />
       <SunkenWheels metal={metals.sunken} struck={struck} />
+      <Dragonflies brass={metals.brass} struck={struck} />
+      <Steam struck={struck} />
       <Furnace struck={struck} />
     </>
   );
@@ -76,6 +100,3 @@ function Furnace({ struck }: { struck: Struck }) {
     </>
   );
 }
-
-const metal = (color: string, emissive: string) =>
-  new MeshStandardMaterial({ color, emissive, emissiveIntensity: 0.7, roughness: 0.32, metalness: 0.7 });

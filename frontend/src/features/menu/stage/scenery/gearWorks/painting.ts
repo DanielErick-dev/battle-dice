@@ -124,3 +124,17 @@ export const HOUR_RING: CanvasLook = {
     }
   },
 };
+
+/** A torn puff of steam: thick in its middle, in shreds at its edge. */
+export const STEAM_PUFF: CanvasLook = {
+  size: 256,
+  seed: 23,
+  draw: (context, size, random) => {
+    for (let index = 0; index < 90; index++) {
+      const [turn, far] = [random() * TAU, random() ** 0.8 * 0.3];
+      const reach = size * (0.03 + (0.34 - far) * (0.2 + random() * 0.35));
+      const [x, y] = [size / 2 + Math.cos(turn) * far * size, size / 2 + Math.sin(turn) * far * size];
+      blot(context, x, y, reach, `rgba(255,255,255,${0.1 + random() * 0.16})`);
+    }
+  },
+};

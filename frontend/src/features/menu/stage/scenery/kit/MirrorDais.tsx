@@ -19,6 +19,7 @@ export function MirrorDais({
   marble,
   inlay,
   shine = 42,
+  soft = 0.5,
   trim = "#c98f3c",
   children,
 }: {
@@ -28,6 +29,8 @@ export function MirrorDais({
   inlay: Material;
   /** How strongly it mirrors. */
   shine?: number;
+  /** How blurred the mirrored things are. */
+  soft?: number;
   /** The metal band under its edge. */
   trim?: string;
   /** More of the same stone, given its material. */
@@ -63,7 +66,7 @@ export function MirrorDais({
             map={marble}
             resolution={512}
             blur={[160, 60]}
-            mixBlur={0.5}
+            mixBlur={soft}
             mixStrength={shine}
             mirror={0.5}
             roughness={0.35}
