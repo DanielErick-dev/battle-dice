@@ -11,3 +11,4 @@ export { EYES as BEAST_EYES, useBeastRig, type BeastClip } from "@/features/char
 export { moonStone } from "@/features/characters/morwen/moonStone";
 export { Silk } from "@/features/characters/morwen/strands";
 export { clipPlayer } from "@/features/characters/core/clipPlayer";
+export { BlackFire } from "@/features/characters/kage/BlackFire";

@@ -1,129 +1,107 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo } from "react";
-import { Color, SpriteMaterial, type Sprite } from "three";
-import { seededRandom } from "@/game/domain/core/random";
-import { useDisposal } from "../kit/dispose";
-import { GlowPoints, usePointBuffers } from "../kit/GlowPoints";
-import { preloadProps, useFittedProp, usePropMesh, useSoftDisc } from "../kit/matchAssets";
-import { HOT_GLOW } from "../kit/materials";
-import { flicker, rise, type Flicker } from "../kit/motion";
-import { useRefList } from "../kit/refs";
+import { useMemo, useRef } from "react";
+import { Color, type PointLight } from "three";
+import { preferences, usePreference } from "@/features/settings/preferences";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
-import { paintFlame } from "./textures";
+import { seededRandom } from "@/game/domain/core/random";
+import type { SceneryProps } from "../types";
+import { GlowPoints, usePointBuffers } from "../kit/GlowPoints";
+import { useInlay } from "../kit/inlay";
+import { BlackFire, preloadProps, usePropMesh, useSoftDisc } from "../kit/matchAssets";
+import { MirrorDais } from "../kit/MirrorDais";
+import { rise } from "../kit/motion";
+import { useStruck, type Struck } from "../kit/struck";
+import { Crows } from "./Crows";
+import { fireAt, lidAt } from "./genjutsu";
+import { FIRES, TREES, WATER } from "./layout";
+import { BLACK_BED, SEAL_SCRIPT } from "./painting";
+import { SkyEye } from "./SkyEye";
+import { SpiderLilies } from "./SpiderLilies";
+import { Torii } from "./Torii";
 
-preloadProps(["kageStage", "kageTree"]);
+preloadProps(["kageTree"]);
 
-const EMBER = new Color("#ff7a3c").multiplyScalar(1.8);
-/**
- * The Meshy torii stage: its torii (the model's height) towering behind her, its spread (`spread`, across and in depth)
- * kept narrower so the fence and rocks fit the frame. Its round stone floor is centred a little in front of the
- * model's middle (`circleZ`, in its height) and tops out at `floor` of it: set level with her feet.
- */
-const STAGE = { height: 1.75, spread: 1.15, circleZ: 0.3, floor: 0.137 };
-/** Small crimson trees (a Meshy prop, 2 tall in its export) on the stone circle at her sides. */
-const TREES = [
-  { x: 0.48, z: -0.3, height: 0.8, turn: -0.3 },
-  { x: -0.48, z: -0.34, height: 0.76, turn: 2.6 },
-];
-/** Patches of her black fire still burning; `tongues` is how many flames each has. */
-const BLACK_FIRES = [
-  { x: -0.5, z: -0.8, tongues: 5, size: 0.16 },
-  { x: 0.34, z: -0.56, tongues: 4, size: 0.11 },
-  { x: -0.82, z: 0.16, tongues: 3, size: 0.08 },
-];
-/** Black fire licks slow and tall: it burns what it touches until nothing is left. */
-const LICK: Flicker = { slow: [0.2, 6], fast: [0.1, 15] };
-const EMBERS = 70;
-const EMBER_HEIGHT = 1.9;
+/** Her last hand seal opens. */
+const SEAL_SECONDS = 3.2;
 
-/** Kage Rubra's stage in place of the rune pedestal; origin on the floor, every flame is a sprite. */
-export function BurningShrine() {
-  const flame = useCanvasTexture({ size: 128, draw: paintFlame });
-  const stage = useFittedProp("kageStage");
+/** The script is unseen until the seal; then it's written from her feet outwards, and glows on like coals. */
+const WRITTEN = /* glsl */ `
+  float full = uStruck > 98.0 ? 0.0 : 1.0;
+  float written = full * smoothstep(0.05, -0.02, reach - uStruck * 1.05);
+  float coal = noise(vec2(turn * 6.0, reach * 14.0 - uTime * 0.5));
+  float fresh = exp(-pow((reach - uStruck * 1.05) * 7.0, 2.0)) * full;
+  float heat = 0.025 + written * (0.2 + 0.4 * coal * coal + 0.7 * exp(-uStruck * 0.6));
+  return mix(vec3(0.1, 0.0, 0.004), vec3(1.0, 0.09, 0.03), min(heat, 1.0)) * (0.25 + heat) + vec3(1.0, 0.4, 0.2) * fresh;
+`;
+
+const EMBER = new Color("#ff5a2c").multiplyScalar(1.8);
+const EMBER_HEIGHT = 2.1;
+
+/** Kage Rubra's stage: a torii in black water among red lilies; her last seal scatters the crows and opens the eye. */
+export function BurningShrine({ intro, introSeconds }: SceneryProps) {
+  const sparse = usePreference(preferences.effectsQuality) === "low";
+  const struck = useStruck(introSeconds, SEAL_SECONDS, intro);
+  const bed = useCanvasTexture(BLACK_BED);
+  const script = useCanvasTexture(SEAL_SCRIPT);
   const tree = usePropMesh("kageTree");
-  const materials = useMemo(
-    () => ({
-      blackFire: new SpriteMaterial({ map: flame, color: "#030102", transparent: true, depthWrite: false }),
-      blackRim: new SpriteMaterial({ map: flame, color: "#ff2a12", opacity: 0.55, ...HOT_GLOW }),
-    }),
-    [flame],
-  );
-  useDisposal(materials);
-  const [tongues, bind] = useRefList<Sprite>();
-  const fires = useMemo(() => {
-    const random = seededRandom(83);
-    return BLACK_FIRES.flatMap(({ x, z, tongues, size }) =>
-      Array.from({ length: tongues }, () => ({
-        x: x + (random() - 0.5) * size,
-        z: z + (random() - 0.5) * size * 0.6,
-        size: size * (0.6 + random() * 0.6),
-        phase: random() * Math.PI * 2,
-      })),
-    );
-  }, []);
-
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    fires.forEach(({ size, phase }, index) => {
-      const lick = flicker(t, LICK, phase, phase * 2);
-      for (const layer of [0, 1]) {
-        const sprite = tongues.current[index * 2 + layer];
-        if (!sprite) continue;
-        // The red rim is a size larger, licking round the black core.
-        const grow = layer ? 1.25 : 1;
-        sprite.scale.set(size * 0.55 * grow * (2 - lick), size * 1.5 * grow * lick, 1);
-        sprite.position.y = size * 0.7 * lick;
-      }
-    });
-  });
-
+  const power = useRef(0);
+  useFrame(() => void (power.current = fireAt(struck())));
   return (
     <group>
-      <mesh
-        geometry={stage.geometry}
-        material={stage.material}
-        scale={[STAGE.spread, STAGE.height, STAGE.spread]}
-        position={[0, -STAGE.floor * STAGE.height + 0.004, -STAGE.circleZ * STAGE.spread]}
-        receiveShadow
+      <SkyEye struck={struck} />
+      <MirrorDais
+        dais={WATER}
+        marble={bed}
+        inlay={useInlay(script, WRITTEN, struck)}
+        shine={24}
+        soft={0.3}
+        trim="#4a1512"
       />
+      <Torii struck={struck} />
+      <Crows struck={struck} />
+      <SpiderLilies count={sparse ? 34 : 84} />
       {TREES.map(({ x, z, height, turn }) => (
         <mesh
           key={x}
           geometry={tree.geometry}
           material={tree.material}
           scale={height / 2}
-          position={[x, height / 2, z]}
+          position={[x, height / 2 - 0.02, z]}
           rotation-y={turn}
         />
       ))}
-      {fires.map(({ x, z }, index) => (
-        <group key={index} position={[x, 0, z]}>
-          <sprite ref={bind(index * 2 + 1)} material={materials.blackRim} />
-          <sprite ref={bind(index * 2)} material={materials.blackFire} renderOrder={1} />
-        </group>
-      ))}
-      <Embers />
+      <BlackFire fires={FIRES} power={power} renderOrder={2} />
+      <EyeLight struck={struck} />
+      <Embers count={sparse ? 30 : 70} />
     </group>
   );
 }
 
-/** Sparks rising off the fires, swirling wider the higher they climb. */
-function Embers() {
+/** What the eye casts on everything under it. */
+function EyeLight({ struck }: { struck: Struck }) {
+  const light = useRef<PointLight>(null);
+  useFrame(({ clock }) => {
+    if (light.current) light.current.intensity = 0.4 + 3.2 * lidAt(struck(), clock.elapsedTime);
+  });
+  return <pointLight ref={light} position={[0, 1.3, -1.35]} color="#ff2412" distance={3.6} decay={2} />;
+}
+
+/** Sparks rising off the water, swirling wider the higher they climb. */
+function Embers({ count }: { count: number }) {
   const disc = useSoftDisc();
   const embers = useMemo(() => {
     const random = seededRandom(89);
-    return Array.from({ length: EMBERS }, () => ({
-      x: (random() - 0.5) * 1.7,
-      z: -0.9 + random() * 1.2,
+    return Array.from({ length: count }, () => ({
+      x: (random() - 0.5) * 2.2,
+      z: -0.9 + random() * 1.4,
       height: random() * EMBER_HEIGHT,
       speed: 0.18 + random() * 0.3,
       phase: random() * Math.PI * 2,
     }));
-  }, []);
-  const geometry = usePointBuffers(EMBERS, false);
-
+  }, [count]);
+  const geometry = usePointBuffers(count, false);
   useFrame(({ clock }, delta) => {
     const positions = geometry.getAttribute("position");
     const t = clock.elapsedTime;
@@ -139,6 +117,5 @@ function Embers() {
     });
     positions.needsUpdate = true;
   });
-
-  return <GlowPoints geometry={geometry} map={disc} size={0.03} colour={EMBER} />;
+  return <GlowPoints geometry={geometry} map={disc} size={0.026} colour={EMBER} />;
 }
