@@ -1,5 +1,5 @@
 /** What the bent elements are made of: water you can see through, fire that eats itself up, air drawn in streaks. */
-import { AdditiveBlending, DoubleSide, ShaderMaterial, type IUniform } from "three";
+import { AdditiveBlending, DoubleSide, FrontSide, ShaderMaterial, type IUniform } from "three";
 import type { Element } from "@/game/domain/types";
 import { GLSL_STEADY_NOISE } from "@/features/shared/three/glslNoise";
 
@@ -85,7 +85,7 @@ export function elementMaterial(element: Exclude<Element, "earth">, swell = 0.05
     uniforms: { uTime: { value: 0 }, uBright: { value: 1 }, uSwell: { value: swell } },
     transparent: true,
     depthWrite: false,
-    side: element === "wind" ? DoubleSide : undefined,
+    side: element === "wind" ? DoubleSide : FrontSide,
     toneMapped: element === "water",
     ...(element === "water" ? {} : { blending: AdditiveBlending }),
   }) as ElementMaterial;

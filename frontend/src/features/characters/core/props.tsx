@@ -118,7 +118,6 @@ export const PROPS = {
   frostCluster: "/models/props/bjorn/crystal-cluster.glb",
   frostSpire: "/models/props/bjorn/frostspire.glb",
   voidCitadel: "/models/props/zarek/citadel.glb",
-  elementalCrucible: "/models/props/zephyr/crucible.glb",
   oracleSanctuary: "/models/props/seraphiel/oracle-sanctuary.glb",
   alchemyCauldron: "/models/props/alchemist/cauldron.glb",
   morwenStaff: "/models/props/morwen/staff.glb",

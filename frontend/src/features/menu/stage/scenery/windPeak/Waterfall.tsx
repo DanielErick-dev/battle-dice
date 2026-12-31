@@ -7,11 +7,12 @@ import { useCanvasTexture, type Painter } from "@/features/shared/three/canvasTe
 import { useDisposal } from "../kit/dispose";
 import { useSoftDisc } from "../kit/matchAssets";
 import { wave } from "../kit/motion";
+import { GROUND } from "./layout";
 
-/** Where the water spills over the crucible's rim (stage units, origin on his floor) and how it falls. */
+/** Where the spring spills over the summit's lip (stage units, origin on his floor) and how it falls. */
 const FALLS = [
-  { x: -1.08, z: 0.86, width: 0.34, drop: 0.95 },
-  { x: 1.2, z: 0.55, width: 0.22, drop: 0.85 },
+  { x: -1.1, z: 1.15, width: 0.17, drop: 0.9 },
+  { x: -0.99, z: 1.27, width: 0.3, drop: 1.1 },
 ];
 /** How far the sheet bows out past the rim before it drops, and how fast the water runs down it. */
 const LIP = 0.12;
@@ -52,7 +53,7 @@ function fallGeometry(width: number, drop: number): PlaneGeometry {
   return geometry;
 }
 
-/** Water pouring off the crucible's rim: streaks running down, foam where it tips over and mist below. */
+/** Water pouring off the summit's lip: streaks running down, foam where it tips over and mist below. */
 export function Waterfall() {
   const streaks = useCanvasTexture({ size: 256, draw: paintStreaks, seed: 41, tile: true });
   const disc = useSoftDisc();
@@ -95,7 +96,7 @@ export function Waterfall() {
   return (
     <>
       {FALLS.map(({ x, z, width, drop }, index) => (
-        <group key={index} position={[x, 0.01, z]} rotation-y={Math.atan2(x, z)}>
+        <group key={index} position={[x, GROUND + 0.03, z]} rotation-y={Math.atan2(x, z)}>
           <mesh geometry={parts.geometries[index]} material={parts.sheet} renderOrder={3} />
           <mesh geometry={parts.geometries[index]} material={parts.slow} renderOrder={4} position-z={0.004} />
           <mesh geometry={parts.geometries[index]} material={parts.streaks} renderOrder={5} position-z={0.008} />

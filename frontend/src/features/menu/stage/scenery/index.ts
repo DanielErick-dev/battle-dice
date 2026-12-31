@@ -32,9 +32,7 @@ const StormTemple = habitat(() => import("./stormTemple/StormTemple").then((modu
 const Tribunal = habitat(() => import("./tribunal/Tribunal").then((module) => module.Tribunal));
 const SunkenTemple = habitat(() => import("./sunkenTemple/SunkenTemple").then((module) => module.SunkenTemple));
 const VoidCitadel = habitat(() => import("./voidRift/VoidCitadel").then((module) => module.VoidCitadel));
-const ElementalCrucible = habitat(() =>
-  import("./windPeak/ElementalCrucible").then((module) => module.ElementalCrucible),
-);
+const ElementalPeak = habitat(() => import("./windPeak/ElementalPeak").then((module) => module.ElementalPeak));
 const MorwenHollow = habitat(() => import("./morwenHollow/MorwenHollow").then((module) => module.MorwenHollow));
 
 /** A character's own ground on the menu stage, in place of the rune pedestal (origin on the floor). */
@@ -71,7 +69,7 @@ export const SCENERY = {
   hangar: { component: HangarBay, light: "#8ecbff", motes: "static" },
   glade: { component: ElvenGlade, weather: true },
   grove: { component: CrystalGrove, weather: true },
-  peak: { component: ElementalCrucible, weather: true },
+  peak: { component: ElementalPeak, weather: true },
   temple: { component: StormTemple, motes: "static" },
   morwenHollow: { component: MorwenHollow, motes: "embers" },
   alchemyLab: { component: AlchemyLab, motes: "bubbles" },
