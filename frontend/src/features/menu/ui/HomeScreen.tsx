@@ -67,7 +67,7 @@ export function HomeScreen() {
           <div>
             <p className="text-xs font-bold tracking-[0.4em] text-amber-300/80 uppercase">Tabuleiro arcano</p>
             <h1 className="mt-3 text-5xl leading-none font-black tracking-[0.12em] uppercase drop-shadow-[0_0_30px_rgba(249,115,22,0.35)] sm:text-7xl 2xl:text-8xl">
-              Battle <span className="text-orange-500">Dice</span>
+              Battle <span className="block text-orange-500">Dice</span>
             </h1>
             <p className="mt-4 max-w-md text-sm text-zinc-300 sm:text-base">
               Role os dados, use suas cartas na hora certa e fuja das armadilhas até o fim do caminho.
