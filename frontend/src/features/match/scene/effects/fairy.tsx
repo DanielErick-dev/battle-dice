@@ -12,7 +12,7 @@ import { FrostStream } from "@/features/characters/fairy/FrostStream";
 import { FrostWand } from "@/features/characters/fairy/FrostWand";
 import { SnowBind } from "@/features/characters/fairy/SnowBind";
 import { SnowHopBurst } from "@/features/characters/fairy/SnowHopBurst";
-import { EnchantedTileMark } from "@/features/characters/fairy/EnchantedTileMark";
+import { EnchantedSnow } from "@/features/characters/fairy/EnchantedSnow";
 import { SQUARE_SLAB } from "@/features/shared/board/slab";
 import { WinterIce } from "@/features/characters/fairy/WinterIce";
 import { Delayed } from "../vfx/TrapSmash";
@@ -38,22 +38,22 @@ export function FrostWandProp({ token, figure }: { token: TokenFx; figure: Objec
 }
 
 export function EnchantedTiles({ fx: { view, layout, shown } }: { fx: BoardFx }) {
-  return view.enchantedTiles
-    .filter(({ tile }) => shown(tile))
-    .map(({ tile, owner }) => {
+  const showing = view.enchantedTiles.filter(({ tile }) => shown(tile));
+  return [...new Set(showing.map(({ owner }) => owner))].map((owner) => (
+    <EnchantedSnow
+      key={`enchanted${owner}`}
+      tiles={showing
+        .filter((snow) => snow.owner === owner)
+        .map(({ tile }) => ({
+          tile,
+          position: layout.position(tile),
+          outline: layout.slab(tile)?.outline ?? SQUARE_SLAB,
+        }))}
+      color={playerColor(owner)}
       // Snow Zarek's Void took over turns violet, so nobody mistakes it for the fairy's.
-      const look = view.players.find((player) => player.id === owner)?.ability === "theVoid" ? "void" : "fairy";
-      return (
-        <group key={`enchanted${tile}`}>
-          <EnchantedTileMark
-            position={layout.position(tile)}
-            outline={layout.slab(tile)?.outline}
-            color={playerColor(owner)}
-            look={look}
-          />
-        </group>
-      );
-    });
+      look={view.players.find((player) => player.id === owner)?.ability === "theVoid" ? "void" : "fairy"}
+    />
+  ));
 }
 
 /** Snow on every frozen tile, like her enchanted ones; snowed and burning tiles keep their own look. */
