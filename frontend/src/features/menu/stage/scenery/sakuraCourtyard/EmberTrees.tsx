@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import type { MeshStandardMaterial } from "three";
 import { GLSL_STEADY_NOISE } from "@/features/shared/three/glslNoise";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { usePropMesh } from "../kit/matchAssets";
 import type { Struck } from "../kit/struck";
 import { climbedAt } from "./blaze";
@@ -14,7 +14,7 @@ import { TREES } from "./layout";
 export function EmberTrees({ struck }: { struck: Struck }) {
   const tree = usePropMesh("akaneTree");
   const { material, burn } = useMemo(() => burning(tree.material), [tree.material]);
-  useDisposal(material);
+  useDisposables(material);
   useFrame(({ clock }) => burn(clock.elapsedTime, climbedAt(struck())));
   return TREES.map(({ x, z, height, turn }, index) => (
     <mesh

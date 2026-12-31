@@ -6,7 +6,7 @@ import { BufferAttribute, BufferGeometry, MeshStandardMaterial, ShaderMaterial }
 import { seededRandom } from "@/game/domain/core/random";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import type { Struck } from "../kit/struck";
 import { crackedTo, crackLightAt } from "./breaking";
 import { FLOE, floeOutline, IMPACT } from "./layout";
@@ -65,7 +65,7 @@ export function IceFloe({ struck }: { struck: Struck }) {
     }),
     [snow, cracks],
   );
-  useDisposal(floe);
+  useDisposables(floe);
   useFrame(({ clock }) => {
     const since = struck();
     uniform(floe.light, "uReach").value = crackedTo(since);

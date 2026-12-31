@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { AdditiveBlending, MeshBasicMaterial, PlaneGeometry, SpriteMaterial } from "three";
 import { useCanvasTexture, type Painter } from "@/features/shared/three/canvasTexture";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { useSoftDisc } from "../kit/matchAssets";
 import { wave } from "../kit/motion";
 import { GROUND } from "./layout";
@@ -83,7 +83,7 @@ export function Waterfall() {
       back,
     };
   }, [streaks, disc]);
-  useDisposal(parts);
+  useDisposables(parts);
 
   useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime;

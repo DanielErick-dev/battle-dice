@@ -6,7 +6,7 @@ import { Color, InstancedBufferAttribute, InstancedBufferGeometry, PlaneGeometry
 import { seededRandom } from "@/game/domain/core/random";
 import { GLSL_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import type { Struck } from "../kit/struck";
 import { DAIS } from "./layout";
 import { partedAt } from "./ophanim";
@@ -25,7 +25,7 @@ export function CloudSea({
   light: string;
 }) {
   const parts = useMemo(() => ({ banks: banks(count), cloud: cloudMaterial(shade, light) }), [count, shade, light]);
-  useDisposal(parts);
+  useDisposables(parts);
   useFrame(({ clock }) => {
     uniform(parts.cloud, "uTime").value = clock.elapsedTime;
     uniform(parts.cloud, "uParted").value = partedAt(struck());

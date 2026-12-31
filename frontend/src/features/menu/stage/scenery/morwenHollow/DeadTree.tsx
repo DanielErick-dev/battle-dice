@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { MeshPhysicalMaterial, MeshStandardMaterial, Vector3, type Group, type Material } from "three";
 import { seededRandom } from "@/game/domain/core/random";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { Silk } from "../kit/matchAssets";
 import type { Struck } from "../kit/struck";
 import { useWorn } from "../kit/worn";
@@ -47,7 +47,7 @@ const WEB = {
 export function DeadTree({ struck }: { struck: Struck }) {
   const { bark } = useWorn(LOOKS);
   const tree = useMemo(() => growDeadTree(seededRandom(59)), []);
-  useDisposal(tree);
+  useDisposables(tree);
   const web = useMemo(() => spinWeb(), []);
   useEffect(() => () => web.dispose(), [web]);
   const jars = useMemo(() => {

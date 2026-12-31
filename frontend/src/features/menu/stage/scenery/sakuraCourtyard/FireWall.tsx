@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { CylinderGeometry, DoubleSide, ShaderMaterial } from "three";
 import { GLSL_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import type { Struck } from "../kit/struck";
 import { wallAt } from "./blaze";
 import { DAIS } from "./layout";
@@ -28,7 +28,7 @@ export function FireWall({ struck }: { struck: Struck }) {
       })),
     [],
   );
-  useDisposal(parts);
+  useDisposables(parts);
   useFrame(({ clock }) => {
     const tall = wallAt(struck());
     parts.forEach(({ fire }) => {

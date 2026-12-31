@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { DoubleSide, MeshStandardMaterial, PlaneGeometry, type Group, type Texture } from "three";
 import { clamp01 } from "@/features/characters/shared/easing";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { useRefList } from "../kit/refs";
 import type { Struck } from "../kit/struck";
 import { cardBirdAt } from "./show";
@@ -36,7 +36,7 @@ export function CardFlock({ faces, count, struck }: { faces: Texture[]; count: n
       ),
     };
   }, [faces]);
-  useDisposal(parts);
+  useDisposables(parts);
   const [birds, bind] = useRefList<Group>();
 
   useFrame(({ clock }) => {

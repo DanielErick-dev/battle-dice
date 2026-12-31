@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Color, type Group, type PointLight } from "three";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { moonStone, useSoftDisc } from "../kit/matchAssets";
 import type { Struck } from "../kit/struck";
 import { boilAt, moonAt } from "./calling";
@@ -18,8 +18,8 @@ export function BloodMoon({ struck }: { struck: Struck }) {
     const halo = glowSprite(disc, new Color("#ff1c10"), 0);
     return { stone: moonStone(), halo, shine: (opacity: number) => void (halo.opacity = opacity) };
   }, [disc]);
-  useDisposal(materials.stone);
-  useDisposal(materials.halo);
+  useDisposables(materials.stone);
+  useDisposables(materials.halo);
   const moon = useRef<Group>(null);
   const light = useRef<PointLight>(null);
   useFrame(({ clock }) => {

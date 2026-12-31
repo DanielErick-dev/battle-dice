@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { ConeGeometry, type BufferGeometry, type Group, type MeshBasicMaterial } from "three";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { useSoftDisc } from "../kit/matchAssets";
 import { GLOW } from "../kit/materials";
 import { wave } from "../kit/motion";
@@ -21,7 +21,7 @@ export function GreatSnowflake({ struck }: { struck: Struck }) {
     () => ({ geometry: snowflakeGeometry(FLAKE.reach), ice: iceMaterial("0.02, 0.2, 0.36", "0.62, 0.9, 1.0") }),
     [],
   );
-  useDisposal(flake);
+  useDisposables(flake);
   const hung = useRef<Group>(null);
   const halo = useRef<MeshBasicMaterial>(null);
   useFrame(({ clock }) => {

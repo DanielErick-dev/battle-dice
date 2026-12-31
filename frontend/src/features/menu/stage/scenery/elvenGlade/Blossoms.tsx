@@ -12,7 +12,7 @@ import {
   type InstancedMesh,
 } from "three";
 import { seededRandom } from "@/game/domain/core/random";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { scatterAround } from "../kit/geometry";
 import type { Struck } from "../kit/struck";
 import { DAIS } from "./layout";
@@ -45,8 +45,8 @@ export function Blossoms({ count, struck }: { count: number; struck: Struck }) {
       dummy: new Object3D(),
     };
   }, [count]);
-  useDisposal(flower);
-  useDisposal(petal);
+  useDisposables(flower);
+  useDisposables(petal);
   useFrame(({ clock }) => {
     if (!mesh.current) return;
     const since = struck();

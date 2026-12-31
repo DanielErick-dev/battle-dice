@@ -6,7 +6,7 @@ import { Color, CylinderGeometry, DoubleSide, ShaderMaterial } from "three";
 import { seededRandom } from "@/game/domain/core/random";
 import { GLSL_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { GlowPoints, usePointBuffers } from "../kit/GlowPoints";
 import { useSoftDisc } from "../kit/matchAssets";
 import { GLOW } from "../kit/materials";
@@ -57,7 +57,7 @@ export function SunShaft({ dust }: { dust: number }) {
     }),
     [],
   );
-  useDisposal(shaft);
+  useDisposables(shaft);
   const specks = useMemo(() => {
     const random = seededRandom(9);
     return Array.from({ length: dust }, () => ({

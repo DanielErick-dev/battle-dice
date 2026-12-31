@@ -18,7 +18,7 @@ import {
 } from "three";
 import { noise } from "@/features/characters/shared/hash";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { useRefList } from "../kit/refs";
 import type { Struck } from "../kit/struck";
 import { joined } from "../kit/turned";
@@ -55,7 +55,7 @@ export function Wheels({
     }),
     [broken, gaze],
   );
-  useDisposal(parts);
+  useDisposables(parts);
   const [wheels, bind] = useRefList<Group>();
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;

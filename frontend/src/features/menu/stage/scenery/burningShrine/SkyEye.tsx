@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { PlaneGeometry, ShaderMaterial } from "three";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { GLSL_TOMOE } from "../kit/matchAssets";
 import type { Struck } from "../kit/struck";
 import { lidAt, whirlAt } from "./genjutsu";
@@ -13,7 +13,7 @@ import { EYE } from "./layout";
 /** The eye that opens in the sky behind her: a burning iris, three curled marks chasing one another round it. */
 export function SkyEye({ struck }: { struck: Struck }) {
   const parts = useMemo(() => ({ card: new PlaneGeometry(2, 2), eye: eyeMaterial() }), []);
-  useDisposal(parts);
+  useDisposables(parts);
   useFrame(({ clock }) => {
     const since = struck();
     uniform(parts.eye, "uTime").value = clock.elapsedTime;

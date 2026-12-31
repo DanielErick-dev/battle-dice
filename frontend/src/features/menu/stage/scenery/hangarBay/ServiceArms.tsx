@@ -11,7 +11,7 @@ import {
   type PointLight,
   type Sprite,
 } from "three";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { useSoftDisc } from "../kit/matchAssets";
 import { reachFor, toolAt } from "./arms";
 import type { Finishes } from "./finishes";
@@ -35,7 +35,7 @@ function ServiceArm({
   finishes: Finishes;
 }) {
   const shapes = useMemo(() => armShapes(arm.tool), [arm.tool]);
-  useDisposal(useMemo(() => Object.values(shapes).flatMap((link) => Object.values(link)), [shapes]));
+  useDisposables(useMemo(() => Object.values(shapes).flatMap((link) => Object.values(link)), [shapes]));
   const disc = useSoftDisc();
   const lights = useMemo(() => {
     const eye = new MeshStandardMaterial({ color: "#04141a", emissive: "#5fd8ff", toneMapped: false });
@@ -55,9 +55,9 @@ function ServiceArm({
       see: (level: number) => void (eye.emissiveIntensity = level),
     };
   }, [disc]);
-  useDisposal(lights.eye);
-  useDisposal(lights.flash);
-  useDisposal(lights.spark);
+  useDisposables(lights.eye);
+  useDisposables(lights.flash);
+  useDisposables(lights.spark);
   const [turret, upper, fore, wrist] = [
     useRef<Group>(null),
     useRef<Group>(null),

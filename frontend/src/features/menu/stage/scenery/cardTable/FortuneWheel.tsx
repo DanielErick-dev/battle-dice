@@ -12,7 +12,7 @@ import {
   type Group,
 } from "three";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import type { Struck } from "../kit/struck";
 import { joined, turned } from "../kit/turned";
 import { useRoom, useWorn } from "../kit/worn";
@@ -95,7 +95,7 @@ export function FortuneWheel({ struck }: { struck: Struck }) {
     }),
     [face, room],
   );
-  useDisposal(parts);
+  useDisposables(parts);
   const wheel = useRef<Group>(null);
   const pointer = useRef<Group>(null);
   useFrame(() => {

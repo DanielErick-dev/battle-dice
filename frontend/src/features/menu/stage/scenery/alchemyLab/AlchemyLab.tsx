@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Color, SpriteMaterial, type PointLight, type Sprite } from "three";
 import { CHARACTERS } from "@/features/characters";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { FlickerSprite } from "../kit/FlickerSprite";
 import { preloadProps, useFittedProp, useSoftDisc } from "../kit/matchAssets";
 import { HOT_GLOW } from "../kit/materials";
@@ -59,9 +59,9 @@ export function AlchemyLab({ intro, introSeconds }: SceneryProps) {
       ),
     [disc],
   );
-  useDisposal(glows);
+  useDisposables(glows);
   const candle = useMemo(() => new SpriteMaterial({ map: disc, color: "#ffb24a", ...HOT_GLOW }), [disc]);
-  useDisposal(candle);
+  useDisposables(candle);
   const [bubbles, bindBubble] = useRefList<Sprite>();
   const light = useRef<PointLight>(null);
 

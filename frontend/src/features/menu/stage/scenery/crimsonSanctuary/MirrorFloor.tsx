@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { ShaderMaterial } from "three";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { MirrorDais } from "../kit/MirrorDais";
 import { spike } from "../kit/motion";
 import { DAIS } from "./layout";
@@ -49,7 +49,7 @@ export function MirrorFloor() {
       }),
     [mask],
   );
-  useDisposal(inlay);
+  useDisposables(inlay);
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;

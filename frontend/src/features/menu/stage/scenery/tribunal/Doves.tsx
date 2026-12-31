@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { Vector3 } from "three";
 import { Bird } from "../kit/Bird";
 import { birdParts } from "../kit/birds";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { ABOVE_FLOOR } from "../kit/geometry";
 import type { Struck } from "../kit/struck";
 import { SCALE, TALL } from "./layout";
@@ -26,7 +26,7 @@ export function Doves({ struck }: { struck: Struck }) {
     parts.material.setValues({ emissive: "#3a3430", clippingPlanes: ABOVE_FLOOR });
     return parts;
   }, []);
-  useDisposal(parts);
+  useDisposables(parts);
   return DOVES.map(({ at, turn }, index) => (
     <Bird
       key={index}

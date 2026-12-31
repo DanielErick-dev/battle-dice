@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { BufferAttribute, BufferGeometry, type Color, type Texture } from "three";
-import { useDisposal } from "./dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { HOT_GLOW } from "./materials";
 
 /** A point cloud's buffers: positions (zeros unless given) and, when `coloured`, a colour per point. */
@@ -16,7 +16,7 @@ function pointBuffers(count: number, coloured: boolean, positions = new Float32A
 /** Buffers for `count` points moved every frame, freed with the component. */
 export function usePointBuffers(count: number, coloured: boolean): BufferGeometry {
   const geometry = useMemo(() => pointBuffers(count, coloured), [count, coloured]);
-  useDisposal(geometry);
+  useDisposables(geometry);
   return geometry;
 }
 

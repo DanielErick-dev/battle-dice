@@ -3,7 +3,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, MeshStandardMaterial, type Group } from "three";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 
 /** Each bat's circle round the Warden: radius, height, speed (negative flies the other way), start angle. */
 const FLIGHTS = [
@@ -36,7 +36,7 @@ export function Bats() {
     const material = new MeshStandardMaterial({ color: "#0b0910", roughness: 0.9, side: DoubleSide });
     return { wing, material };
   }, []);
-  useDisposal(parts);
+  useDisposables(parts);
   return (
     <group>
       {FLIGHTS.map((flight, index) => (

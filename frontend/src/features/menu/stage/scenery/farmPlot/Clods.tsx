@@ -11,7 +11,7 @@ import {
   type Sprite,
 } from "three";
 import { seededRandom } from "@/game/domain/core/random";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { useSoftDisc } from "../kit/matchAssets";
 import { useRefList } from "../kit/refs";
 import type { Struck } from "../kit/struck";
@@ -36,7 +36,7 @@ export function Clods({ struck }: { struck: Struck }) {
     }),
     [disc],
   );
-  useDisposal(useMemo(() => [parts.clod, parts.earth, ...parts.dust], [parts]));
+  useDisposables(useMemo(() => [parts.clod, parts.earth, ...parts.dust], [parts]));
   const thrown = useMemo(() => {
     const random = seededRandom(37);
     return Array.from({ length: CLODS }, () => ({

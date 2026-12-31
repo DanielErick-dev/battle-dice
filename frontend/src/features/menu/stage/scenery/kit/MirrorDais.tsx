@@ -4,7 +4,7 @@ import { MeshReflectorMaterial } from "@react-three/drei";
 import { useMemo, type ReactNode } from "react";
 import { CircleGeometry, CylinderGeometry, MeshStandardMaterial, type Material, type Texture } from "three";
 import { preferences, usePreference } from "@/features/settings/preferences";
-import { useDisposal } from "./dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 
 /** A round dais in stage units: its top (on y = 0), the wider step under it, and how tall each is. */
 export interface Dais {
@@ -47,7 +47,7 @@ export function MirrorDais({
     }),
     [radius, lower, step],
   );
-  useDisposal(geometries);
+  useDisposables(geometries);
   const materials = useMemo(
     () => ({
       stone: new MeshStandardMaterial({ map: marble, roughness: 0.28, metalness: 0.2 }),
@@ -55,7 +55,7 @@ export function MirrorDais({
     }),
     [marble, trim],
   );
-  useDisposal(materials);
+  useDisposables(materials);
 
   return (
     <>

@@ -16,7 +16,7 @@ import {
   type Texture,
 } from "three";
 import { useCanvasTexture, type CanvasLook } from "@/features/shared/three/canvasTexture";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import type { Struck } from "../kit/struck";
 import { joined } from "../kit/turned";
 import { useRoom } from "../kit/worn";
@@ -57,9 +57,9 @@ export function Ouroboros({ struck }: { struck: Struck }) {
   const skin = useMemo(() => serpentSkin(scales, room), [scales, room]);
   const eye = useMemo(() => new MeshBasicMaterial({ color: "#ffd84a", toneMapped: false }), []);
   const parts = useMemo(() => ({ body: serpentBody(), ...serpentHead() }), []);
-  useDisposal(skin);
-  useDisposal(eye);
-  useDisposal(parts);
+  useDisposables(skin);
+  useDisposables(eye);
+  useDisposables(parts);
   const head = useRef<Group>(null);
   const jaw = useRef<Group>(null);
   const light = useRef<PointLight>(null);

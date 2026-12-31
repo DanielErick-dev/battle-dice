@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { Color, MeshStandardMaterial, Plane, ShaderMaterial, Vector3 } from "three";
 import { GLSL_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { Dragon } from "../kit/Dragon";
 import type { Struck } from "../kit/struck";
 import { FLOOR_Y } from "../../layout";
@@ -18,7 +18,7 @@ const ABOVE_WATER = [new Plane(new Vector3(0, 1, 0), -(FLOOR_Y + GROUND + 0.03))
 /** The spring on the summit and the serpent of water that lives in it. */
 export function Pool({ struck }: { struck: Struck }) {
   const water = useMemo(() => poolMaterial(), []);
-  useDisposal(water);
+  useDisposables(water);
   useFrame(({ clock }) => {
     uniform(water, "uTime").value = clock.elapsedTime;
     uniform(water, "uSplash").value = sinceSplash(clock.elapsedTime);

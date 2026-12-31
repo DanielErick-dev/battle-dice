@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Vector3, type BufferGeometry, type Group } from "three";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { ABOVE_FLOOR, taperedTube } from "../kit/geometry";
 import { wave } from "../kit/motion";
 import type { Struck } from "../kit/struck";
@@ -33,7 +33,7 @@ export function DeadTree({ struck }: { struck: Struck }) {
     () => joined(LIMBS.map(({ points, radius }) => gnarled(taperedTube(points, radius, 0.95, 48, 14)))),
     [],
   );
-  useDisposal(limbs);
+  useDisposables(limbs);
   const { bark } = useWorn(WOOD);
   const trunk = useRef<Group>(null);
 

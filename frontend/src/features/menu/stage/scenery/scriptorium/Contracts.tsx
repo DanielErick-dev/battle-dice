@@ -16,7 +16,7 @@ import {
 import { drawParchment, drawStrokes, pageStrokes } from "@/features/characters/shared/parchment";
 import { context2d } from "@/features/shared/three/canvasTexture";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { useRefList } from "../kit/refs";
 import type { Struck } from "../kit/struck";
 import { joined } from "../kit/turned";
@@ -41,9 +41,9 @@ export function Contracts({ struck }: { struck: Struck }) {
     }),
     [],
   );
-  useDisposal(shared);
+  useDisposables(shared);
   const pages = useMemo(() => CONTRACTS.map((_, index) => pageOf(index)), []);
-  useDisposal(pages);
+  useDisposables(pages);
   const [rolls, bindRoll] = useRefList<Group>();
   const [quills, bindQuill] = useRefList<Group>();
 

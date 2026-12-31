@@ -5,7 +5,7 @@ import { useMemo, useRef } from "react";
 import { ShaderMaterial, type Mesh } from "three";
 import { GLSL_STEADY_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import type { Struck } from "../kit/struck";
 import { openedAt, surgeAt } from "./collapse";
 
@@ -15,7 +15,7 @@ const HOLE = { y: 1.5, z: -1.7, size: 3.6 };
 /** A black hole torn open behind him: matter winding into it, light bent round its edge, nothing in its middle. */
 export function BlackHole({ struck }: { struck: Struck }) {
   const swirl = useMemo(() => swirlMaterial(), []);
-  useDisposal(swirl);
+  useDisposables(swirl);
   const sheet = useRef<Mesh>(null);
   useFrame(({ clock, camera }) => {
     const since = struck();

@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { DoubleSide, PlaneGeometry, ShaderMaterial } from "three";
 import { GLSL_STEADY_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { GLOW } from "../kit/materials";
 import type { Struck } from "../kit/struck";
 import { auroraAt } from "./breaking";
@@ -64,7 +64,7 @@ export function NorthernLights({ struck }: { struck: Struck }) {
     }),
     [],
   );
-  useDisposal(sky);
+  useDisposables(sky);
   useFrame(({ clock }) => {
     const light = auroraAt(struck());
     for (const material of sky.materials) {

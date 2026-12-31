@@ -5,7 +5,7 @@ import { useMemo, useRef } from "react";
 import { CircleGeometry, Color, MeshStandardMaterial, ShaderMaterial, TorusGeometry, type Group } from "three";
 import { GLSL_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import type { Finishes } from "./finishes";
 import { POWER_OFF_SECONDS, powerAt, RING } from "./layout";
 import { ringShapes } from "./shapes";
@@ -20,13 +20,13 @@ export function ReactorRing({ introSeconds, finishes }: { introSeconds: () => nu
     }),
     [],
   );
-  useDisposal(shapes);
+  useDisposables(shapes);
   const parts = useMemo(() => {
     const lamp = new MeshStandardMaterial({ color: "#04141a", emissive: new Color("#5fd8ff"), toneMapped: false });
     return { lamp, plasma: plasmaMaterial(), shine: (level: number) => void (lamp.emissiveIntensity = level) };
   }, []);
-  useDisposal(parts.lamp);
-  useDisposal(parts.plasma);
+  useDisposables(parts.lamp);
+  useDisposables(parts.plasma);
   const spin = useRef<Group>(null);
   const turned = useRef(0);
   useFrame(({ clock }, delta) => {

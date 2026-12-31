@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { CircleGeometry, MeshStandardMaterial, type Group, type PointLight } from "three";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { GroundDisc } from "../kit/Floor";
 import { GrassTufts } from "../kit/GrassTufts";
 import { ABOVE_FLOOR, dome, GROUND_RADIUS } from "../kit/geometry";
@@ -71,7 +71,7 @@ export function Graveyard({ intro, introSeconds }: SceneryProps) {
     }),
     [soil, mounds, skull.material],
   );
-  useDisposal(pieces);
+  useDisposables(pieces);
 
   return (
     <group>
@@ -105,7 +105,7 @@ function Headstones({ struck }: { struck: Struck }) {
     () => Object.assign(gravestone.material.clone(), { clippingPlanes: ABOVE_FLOOR }),
     [gravestone.material],
   );
-  useDisposal(material);
+  useDisposables(material);
   const [stones, bind] = useRefList<Group>();
 
   useFrame(({ clock }) => {

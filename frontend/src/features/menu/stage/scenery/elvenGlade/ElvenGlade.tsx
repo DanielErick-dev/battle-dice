@@ -8,7 +8,7 @@ import { preferences, usePreference } from "@/features/settings/preferences";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
 import { seededRandom } from "@/game/domain/core/random";
 import type { SceneryProps } from "../types";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { FallingPetals } from "../kit/FallingPetals";
 import { GrassTufts } from "../kit/GrassTufts";
 import { useInlay } from "../kit/inlay";
@@ -100,7 +100,7 @@ function FallingLeaves({ count }: { count: number }) {
       })),
     };
   }, [count]);
-  useDisposal(leaf);
-  useDisposal(green);
+  useDisposables(leaf);
+  useDisposables(green);
   return <FallingPetals geometry={leaf} material={green} petals={leaves} top={2.1} />;
 }

@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { CatmullRomCurve3, SphereGeometry, TubeGeometry, Vector3, type Group, type Material } from "three";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { evenAngles } from "../kit/geometry";
 import { Flames } from "../kit/matchAssets";
 import { joined, turned } from "../kit/turned";
@@ -22,7 +22,7 @@ export function GreatScale({ gold, struck }: { gold: Material; struck: () => num
   const beam = useRef<Group>(null);
   const pans = useRef<Group>(null);
   const geometries = useMemo(() => scaleGeometries(), []);
-  useDisposal(geometries);
+  useDisposables(geometries);
 
   useFrame(({ clock }) => {
     const { tilt, sway } = weighing(clock.elapsedTime, struck());

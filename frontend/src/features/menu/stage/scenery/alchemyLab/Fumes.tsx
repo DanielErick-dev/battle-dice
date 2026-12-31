@@ -5,7 +5,7 @@ import { useMemo, useRef } from "react";
 import { ShaderMaterial, type Mesh } from "three";
 import { GLSL_STEADY_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { GLOW } from "../kit/materials";
 import type { Struck } from "../kit/struck";
 import { BREW_Y, CAULDRON } from "./layout";
@@ -15,7 +15,7 @@ const PLUME = { width: 0.75, height: 1.5 };
 /** Green fumes coiling off the brew, boiling over as the vial goes in. */
 export function Fumes({ struck }: { struck: Struck }) {
   const fumes = useMemo(() => fumeMaterial(), []);
-  useDisposal(fumes);
+  useDisposables(fumes);
   const plume = useRef<Mesh>(null);
   useFrame(({ clock, camera }) => {
     const since = struck();

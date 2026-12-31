@@ -5,7 +5,7 @@ import { useMemo, useRef } from "react";
 import { ShaderMaterial, type PointLight } from "three";
 import { GLSL_STEADY_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { GLOW } from "../kit/materials";
 import type { Struck } from "../kit/struck";
 import { awakeAt } from "./haunting";
@@ -14,7 +14,7 @@ import { GATEWAY } from "./layout";
 /** The veil in the arch behind him: cold light curling in on itself, brightest as the dead come through. */
 export function Gateway({ struck }: { struck: Struck }) {
   const veil = useMemo(() => veilMaterial(), []);
-  useDisposal(veil);
+  useDisposables(veil);
   const light = useRef<PointLight>(null);
   useFrame(({ clock }) => {
     const awake = awakeAt(struck());

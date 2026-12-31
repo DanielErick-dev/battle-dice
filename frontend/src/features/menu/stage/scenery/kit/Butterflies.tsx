@@ -6,7 +6,7 @@ import { DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, PlaneGeo
 import { noise } from "@/features/characters/shared/hash";
 import { GLSL_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "./dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import type { Struck } from "./struck";
 
 const SIZE = 0.105;
@@ -28,7 +28,7 @@ export function Butterflies({
   size?: number;
 }) {
   const parts = useMemo(() => ({ swarm: swarm(count), dust: wingMaterial(wings, size) }), [count, wings, size]);
-  useDisposal(parts);
+  useDisposables(parts);
   useFrame(({ clock }) => {
     uniform(parts.dust, "uTime").value = clock.elapsedTime;
     const since = struck();

@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { MeshStandardMaterial, type Group } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { useCanvasTextures } from "@/features/shared/three/canvasTexture";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { useRefList } from "../kit/refs";
 import type { Struck } from "../kit/struck";
 import { useRoom } from "../kit/worn";
@@ -30,7 +30,7 @@ export function Dice({ struck }: { struck: Struck }) {
     }),
     [pips, room],
   );
-  useDisposal(parts);
+  useDisposables(parts);
   const [dice, bind] = useRefList<Group>();
   useFrame(() => {
     const since = struck();

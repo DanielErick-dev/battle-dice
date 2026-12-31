@@ -10,7 +10,7 @@ import { noise } from "@/features/characters/shared/hash";
 import { GLSL_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
 import { birdParts } from "../kit/birds";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { GlowPoints, usePointBuffers } from "../kit/GlowPoints";
 import { FlameCard, useSoftDisc } from "../kit/matchAssets";
 import type { Struck } from "../kit/struck";
@@ -41,7 +41,7 @@ const EMBER = new Color("#ff8a3d").multiplyScalar(2.4);
 export function Volcano({ struck }: { struck: Struck }) {
   const { slag } = useWorn(BASALT);
   const parts = useMemo(() => ({ cone: cone(0), veins: cone(0.004), lava: lavaMaterial() }), []);
-  useDisposal(parts);
+  useDisposables(parts);
   const mouth = useRef<Group>(null);
   useFrame(({ clock }) => {
     const surge = surgeOf("fire", struck());
@@ -201,7 +201,7 @@ function Firebird({ struck }: { struck: Struck }) {
     material.dispose();
     return { wing, body, material: plumage(), tail: tubeGeometry(TAIL_NODES), fire: elementMaterial("fire", 0.03) };
   }, []);
-  useDisposal(parts);
+  useDisposables(parts);
   const chain = useRef<ReturnType<typeof createChain> | null>(null);
 
   useFrame(({ clock }, delta) => {

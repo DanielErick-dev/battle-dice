@@ -16,7 +16,7 @@ import {
   type PointLight,
 } from "three";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { Prop, usePropMesh } from "../kit/matchAssets";
 import { flicker, wave } from "../kit/motion";
 import { useRefList } from "../kit/refs";
@@ -49,7 +49,7 @@ const TIMBER = {
 /** A temple gate behind him, its gong on ropes and its paper streamers in the storm's wind. */
 export function Gate({ struck }: { struck: Struck }) {
   const geometries = useMemo(() => gateGeometries(), []);
-  useDisposal(geometries);
+  useDisposables(geometries);
   const beaten = useCanvasTexture(BEATEN_BRONZE);
   const materials = useMemo(
     () => ({
@@ -66,7 +66,7 @@ export function Gate({ struck }: { struck: Struck }) {
     }),
     [beaten],
   );
-  useDisposal(materials);
+  useDisposables(materials);
   const { lacquer, gold } = useWorn(TIMBER);
   const gong = useRef<Group>(null);
 
@@ -131,7 +131,7 @@ function Streamers({ struck }: { struck: Struck }) {
     };
   }, [paper]);
   const { uniforms, material, geometry } = cloth;
-  useDisposal(useMemo(() => ({ material, geometry }), [material, geometry]));
+  useDisposables(useMemo(() => ({ material, geometry }), [material, geometry]));
 
   useFrame(({ clock }) => {
     stream(uniforms, clock.elapsedTime, windAt(struck()));

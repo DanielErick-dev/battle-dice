@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { ConeGeometry, CylinderGeometry, type Group } from "three";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { iceMaterial } from "../kit/ice";
 import { useRefList } from "../kit/refs";
 import type { Struck } from "../kit/struck";
@@ -28,7 +28,7 @@ export function IceSpears({ count, struck }: { count: number; struck: Struck }) 
     }),
     [],
   );
-  useDisposal(ice);
+  useDisposables(ice);
   const row = useMemo(() => {
     ice.spear.computeVertexNormals();
     return spears(count);

@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { BufferAttribute, DoubleSide, MeshStandardMaterial, PlaneGeometry } from "three";
 import { seededRandom } from "@/game/domain/core/random";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { Scattered } from "../kit/Scattered";
 import { paintFrond } from "./textures";
 
@@ -34,12 +34,12 @@ export function Ferns() {
     result.computeVertexNormals();
     return result;
   }, []);
-  useDisposal(geometry);
+  useDisposables(geometry);
   const green = useMemo(
     () => new MeshStandardMaterial({ map: texture, alphaTest: 0.4, side: DoubleSide, roughness: 0.9 }),
     [texture],
   );
-  useDisposal(green);
+  useDisposables(green);
   const fronds = useMemo(() => {
     const random = seededRandom(59);
     return FERNS.flatMap(({ x, z, size }, fern) =>

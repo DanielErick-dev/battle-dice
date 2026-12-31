@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { DoubleSide, MeshStandardMaterial, PlaneGeometry, type BufferGeometry, type IUniform } from "three";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { preloadProps, useFittedProp } from "../kit/matchAssets";
 import { joined } from "../kit/turned";
 import { CORALS, KELP } from "./layout";
@@ -17,8 +17,8 @@ export function Reef() {
     const time: IUniform<number> = { value: 0 };
     return { kelp: joined(KELP.map(strand)), weed: weedMaterial(time), time };
   }, []);
-  useDisposal(kelp);
-  useDisposal(weed);
+  useDisposables(kelp);
+  useDisposables(weed);
   useFrame(({ clock }) => tell(time, clock.elapsedTime));
   return (
     <>

@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { BufferAttribute, BufferGeometry, ShaderMaterial } from "three";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { GLOW } from "../kit/materials";
 import type { Struck } from "../kit/struck";
 import { callAt, soulAt, SOULS } from "./waking";
@@ -27,8 +27,8 @@ export function Souls({ struck }: { struck: Struck }) {
     );
     return { geometry, material: beads() };
   }, []);
-  useDisposal(geometry);
-  useDisposal(material);
+  useDisposables(geometry);
+  useDisposables(material);
 
   useFrame(() => {
     const since = struck();

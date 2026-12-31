@@ -16,7 +16,7 @@ import {
 } from "three";
 import { clamp01, easeOutBack } from "@/features/characters/shared/easing";
 import { seededRandom } from "@/game/domain/core/random";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { ABOVE_FLOOR } from "../kit/geometry";
 import type { Struck } from "../kit/struck";
 import { ivyAt } from "./weighing";
@@ -75,7 +75,7 @@ export function Ivy({
       }),
     };
   }, [radius, height, seed]);
-  useDisposal(useMemo(() => [vine, leaf, bark, green], [vine, leaf, bark, green]));
+  useDisposables(useMemo(() => [vine, leaf, bark, green], [vine, leaf, bark, green]));
   const bed = useRef<InstancedMesh>(null);
 
   useFrame(({ clock }) => {

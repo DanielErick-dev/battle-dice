@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Euler, Matrix4, PlaneGeometry, Quaternion, Vector3, type BufferGeometry, type InstancedMesh } from "three";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import type { Struck } from "../kit/struck";
 import { flashAt, openAt } from "./blooming";
 import { iceMaterial } from "../kit/ice";
@@ -30,7 +30,7 @@ export function IceLotuses({ count, struck }: { count: number; struck: Struck })
     () => ({ petal: petalGeometry(), ice: iceMaterial("0.01, 0.09, 0.3", "0.3, 0.68, 1.0", 0.1) }),
     [],
   );
-  useDisposal(lotus);
+  useDisposables(lotus);
   const petals = useMemo(
     () =>
       lotuses(count).flatMap((flower) =>

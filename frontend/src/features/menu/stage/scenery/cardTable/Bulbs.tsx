@@ -4,7 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useMemo } from "react";
 import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, ShaderMaterial } from "three";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import type { Struck } from "../kit/struck";
 
 /** How far one bulb's glow spreads (stage units). */
@@ -24,7 +24,7 @@ export function Bulbs({ places, struck }: { places: readonly (readonly [number, 
     );
     return { geometry, material: bulbMaterial() };
   }, [places]);
-  useDisposal(parts);
+  useDisposables(parts);
   const tall = useThree(({ gl, size }) => size.height * gl.getPixelRatio());
 
   useFrame(({ clock }) => {

@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Color, SpriteMaterial, type Sprite } from "three";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { FlameCard, usePropMesh, useSoftDisc } from "../kit/matchAssets";
 import { GLOW } from "../kit/materials";
 
@@ -51,7 +51,7 @@ function LanternFire({
     () => ({ halo: new SpriteMaterial({ map: disc, color: HALO, opacity: 0.4, ...GLOW, depthTest: false }) }),
     [disc],
   );
-  useDisposal(materials);
+  useDisposables(materials);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime + seed;
     halo.current?.scale.setScalar(width * 7 * (1 + 0.12 * Math.sin(t * 9) + 0.08 * Math.sin(t * 23)));

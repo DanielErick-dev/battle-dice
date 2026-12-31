@@ -5,7 +5,7 @@ import { useMemo, useRef } from "react";
 import { ShaderMaterial, type Group, type Texture } from "three";
 import { GLSL_STEADY_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { preloadProps, useFittedProp } from "../kit/matchAssets";
 import { GLOW } from "../kit/materials";
 import type { Struck } from "../kit/struck";
@@ -20,7 +20,7 @@ const HEIGHT = 1.35;
 export function Shades({ struck }: { struck: Struck }) {
   const { geometry, material: flesh } = useFittedProp("wardenSpecters");
   const smoke = useMemo(() => shadeMaterial(flesh.map), [flesh.map]);
-  useDisposal(smoke);
+  useDisposables(smoke);
   const group = useRef<Group>(null);
   useFrame(({ clock }) => {
     if (!group.current) return;

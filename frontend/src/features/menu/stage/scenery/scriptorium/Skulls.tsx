@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { MeshBasicMaterial, SphereGeometry } from "three";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { preloadProps, Prop, usePropMesh } from "../kit/matchAssets";
 import { HOT_GLOW } from "../kit/materials";
 import type { Struck } from "../kit/struck";
@@ -23,7 +23,7 @@ export function Skulls({ struck }: { struck: Struck }) {
     }),
     [material],
   );
-  useDisposal(pieces);
+  useDisposables(pieces);
   useFrame(({ clock }) => {
     pieces.eyes.setValues({ opacity: burningAt(struck()) * (0.8 + 0.2 * Math.sin(clock.elapsedTime * 11)) });
   });

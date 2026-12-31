@@ -15,7 +15,7 @@ import {
   type Group,
   type PointLight,
 } from "three";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { flicker, wave } from "../kit/motion";
 import { useRefList } from "../kit/refs";
 import type { Struck } from "../kit/struck";
@@ -47,7 +47,7 @@ const SAG = 0.13;
 /** The torii behind her, a straw rope and its paper streamers across it, lanterns that gutter as the eye opens. */
 export function Torii({ struck }: { struck: Struck }) {
   const shapes = useMemo(() => toriiShapes(), []);
-  useDisposal(shapes);
+  useDisposables(shapes);
   const { vermilion, black } = useWorn(TIMBER);
   const materials = useMemo(
     () => ({
@@ -57,7 +57,7 @@ export function Torii({ struck }: { struck: Struck }) {
     }),
     [],
   );
-  useDisposal(materials);
+  useDisposables(materials);
   const [papers, bindPaper] = useRefList<Group>();
   const [hung, bindHung] = useRefList<Group>();
   const [lights, bindLight] = useRefList<PointLight>();

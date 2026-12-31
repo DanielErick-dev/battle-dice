@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { Color, SpriteMaterial, type Sprite } from "three";
 import { seededRandom } from "@/game/domain/core/random";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { wave } from "../kit/motion";
 import { THUNDERHEAD } from "../kit/painting";
 import { useRefList } from "../kit/refs";
@@ -26,7 +26,7 @@ export function StormClouds({ count, struck }: { count: number; struck: Struck }
       Array.from({ length: GROUPS }, () => new SpriteMaterial({ map, color: DARK, opacity: 0.95, depthWrite: false })),
     [map],
   );
-  useDisposal(materials);
+  useDisposables(materials);
   const clouds = useMemo(() => {
     const random = seededRandom(12);
     return Array.from({ length: count }, (_, index) => {

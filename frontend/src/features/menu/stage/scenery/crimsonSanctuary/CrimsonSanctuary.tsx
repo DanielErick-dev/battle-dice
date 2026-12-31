@@ -5,7 +5,7 @@ import { useCallback, useMemo, useRef } from "react";
 import { SpriteMaterial } from "three";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import type { SceneryProps } from "../types";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { useFittedProp, useSoftDisc } from "../kit/matchAssets";
 import { HOT_GLOW } from "../kit/materials";
 import { Candelabra } from "./Candelabra";
@@ -27,7 +27,7 @@ export function CrimsonSanctuary({ intro, introSeconds }: SceneryProps) {
   const disc = useSoftDisc();
   const sparse = usePreference(preferences.effectsQuality) === "low";
   const glow = useMemo(() => new SpriteMaterial({ map: disc, color: "#ff3a52", opacity: 0.34, ...HOT_GLOW }), [disc]);
-  useDisposal(glow);
+  useDisposables(glow);
 
   return (
     <>

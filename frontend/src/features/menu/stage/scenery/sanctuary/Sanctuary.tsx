@@ -10,7 +10,7 @@ import { useCanvasTexture, type CanvasLook } from "@/features/shared/three/canva
 import { noise } from "@/features/characters/shared/hash";
 import { Bird } from "../kit/Bird";
 import { birdParts } from "../kit/birds";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { GlowPoints, usePointBuffers } from "../kit/GlowPoints";
 import { useInlay } from "../kit/inlay";
 import { useSoftDisc } from "../kit/matchAssets";
@@ -152,7 +152,7 @@ function Doves({ struck, colour, glow }: { struck: Struck; colour: string; glow:
     parts.material.setValues({ emissive: glow });
     return parts;
   }, [colour, glow]);
-  useDisposal(parts);
+  useDisposables(parts);
   return PERCHES.map(({ at, turn }, index) => (
     <Bird
       key={index}

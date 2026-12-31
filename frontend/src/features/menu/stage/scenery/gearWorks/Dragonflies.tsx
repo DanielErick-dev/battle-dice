@@ -14,7 +14,7 @@ import {
   type Group,
   type Material,
 } from "three";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import type { Struck } from "../kit/struck";
 import { joined } from "../kit/turned";
 import { livedAt } from "./clockwork";
@@ -32,7 +32,7 @@ const WING_BEAT = 52;
 /** Clockwork dragonflies on their rounds of the works, flying tail first while time runs back. */
 export function Dragonflies({ brass, struck }: { brass: Material; struck: Struck }) {
   const parts = useMemo(() => dragonflyParts(), []);
-  useDisposal(parts);
+  useDisposables(parts);
   return ROUNDS.map((round) => (
     <Dragonfly key={round.from} round={round} brass={brass} parts={parts} struck={struck} />
   ));

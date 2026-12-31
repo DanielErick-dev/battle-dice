@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { DoubleSide, MeshStandardMaterial, Shape, ShapeGeometry, SphereGeometry, type Group } from "three";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { useRefList } from "../kit/refs";
 import type { Struck } from "../kit/struck";
 import { joined } from "../kit/turned";
@@ -36,7 +36,7 @@ export function Butterflies({ count, lotuses: planted, struck }: { count: number
     }),
     [],
   );
-  useDisposal(insect);
+  useDisposables(insect);
   const beds = useMemo(() => lotuses(planted), [planted]);
   const [bodies, bind] = useRefList<Group>();
   const [lefts, bindLeft] = useRefList<Group>();

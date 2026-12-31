@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { AdditiveBlending, Color, CylinderGeometry, MeshStandardMaterial, SphereGeometry, SpriteMaterial } from "three";
 import { seededRandom } from "@/game/domain/core/random";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { Scattered } from "../kit/Scattered";
 import { useSoftDisc } from "../kit/matchAssets";
 import { MUSHROOM_CLUSTERS } from "./layout";
@@ -29,7 +29,7 @@ export function Mushrooms() {
     }),
     [disc],
   );
-  useDisposal(materials);
+  useDisposables(materials);
   const shapes = useMemo(
     () => ({
       stem: new CylinderGeometry(0.24, 0.36, 1, 7).translate(0, 0.5, 0),
@@ -37,7 +37,7 @@ export function Mushrooms() {
     }),
     [],
   );
-  useDisposal(shapes);
+  useDisposables(shapes);
   const { stems, caps } = useMemo(() => {
     const random = seededRandom(43);
     const grown = MUSHROOM_CLUSTERS.flatMap(({ x, z, count }) =>

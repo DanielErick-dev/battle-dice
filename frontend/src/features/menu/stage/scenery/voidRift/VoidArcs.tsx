@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { BufferAttribute, BufferGeometry, DoubleSide, ShaderMaterial, Vector3 } from "three";
 import { noise } from "@/features/characters/shared/hash";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { GLOW } from "../kit/materials";
 import { arcAt } from "./collapse";
 
@@ -15,8 +15,8 @@ const WIDE = 0.03;
 /** Violet lightning leaping from one hanging rock to another; `rocks` are their middles, in the parent's units. */
 export function VoidArcs({ rocks }: { rocks: readonly Vector3[] }) {
   const { geometry, material } = useMemo(() => ({ geometry: ribbons(), material: arcMaterial() }), []);
-  useDisposal(geometry);
-  useDisposal(material);
+  useDisposables(geometry);
+  useDisposables(material);
   useFrame(({ clock }) => {
     if (rocks.length < 2) return;
     const [position, lit] = [geometry.getAttribute("position"), geometry.getAttribute("lit")];

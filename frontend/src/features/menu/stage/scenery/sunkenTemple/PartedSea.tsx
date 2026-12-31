@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { DoubleSide, PlaneGeometry, ShaderMaterial } from "three";
 import { GLSL_STEADY_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import type { Struck } from "../kit/struck";
 import { SEA } from "./layout";
 import { seaAt } from "./parting";
@@ -77,7 +77,7 @@ export function PartedSea({ struck }: { struck: Struck }) {
     }),
     [],
   );
-  useDisposal(sea);
+  useDisposables(sea);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     const { gap, swell } = seaAt(t, struck());

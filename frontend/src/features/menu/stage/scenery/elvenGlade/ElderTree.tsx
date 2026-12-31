@@ -19,7 +19,7 @@ import {
 import { seededRandom } from "@/game/domain/core/random";
 import { GLSL_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import type { Struck } from "../kit/struck";
 import { useWorn } from "../kit/worn";
 import { growElder } from "./elderTree";
@@ -43,11 +43,11 @@ export function ElderTree({ leaves, struck }: { leaves: number; struck: Struck }
     const elder = growElder(random, leaves);
     return { bark: elder.bark, crown: crown(elder.leaves, random), sap: sapMaterial(), core: sapCore() };
   }, [leaves]);
-  useDisposal(parts.bark);
-  useDisposal(parts.sap);
-  useDisposal(parts.core);
-  useDisposal(parts.crown.mesh.geometry);
-  useDisposal(parts.crown.material);
+  useDisposables(parts.bark);
+  useDisposables(parts.sap);
+  useDisposables(parts.core);
+  useDisposables(parts.crown.mesh.geometry);
+  useDisposables(parts.crown.material);
   useFrame(({ clock }) => {
     const since = struck();
     uniform(parts.sap, "uTime").value = clock.elapsedTime;

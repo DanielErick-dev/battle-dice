@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { BufferAttribute, BufferGeometry, ShaderMaterial } from "three";
 import { seededRandom } from "@/game/domain/core/random";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "./dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { GLOW } from "./materials";
 
 const TOP = 2.5;
@@ -49,7 +49,7 @@ export function Snowfall({ count, flash, wind = 0 }: { count: number; flash: () 
     }),
     [count, wind],
   );
-  useDisposal(snow);
+  useDisposables(snow);
   useFrame(({ clock }) => {
     uniform(snow.material, "uTime").value = clock.elapsedTime;
     uniform(snow.material, "uFlash").value = flash();

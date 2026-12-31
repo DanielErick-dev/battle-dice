@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { Color, DoubleSide, MeshStandardMaterial } from "three";
 import { seededRandom } from "@/game/domain/core/random";
-import { useDisposal } from "./dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { grassTuft, scatterAround } from "./geometry";
 import { Scattered } from "./Scattered";
 
@@ -42,8 +42,8 @@ export function GrassTufts({
     return { variants, tufts: variants.map((_, kind) => all.filter(({ variant }) => variant === kind)) };
   }, [count, root, tip, inner, outer, clear]);
   const blades = useMemo(() => new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.9 }), []);
-  useDisposal(variants);
-  useDisposal(blades);
+  useDisposables(variants);
+  useDisposables(blades);
 
   return variants.map((tuft, index) => (
     <Scattered key={index} geometry={tuft} material={blades} things={tufts[index] ?? []} />

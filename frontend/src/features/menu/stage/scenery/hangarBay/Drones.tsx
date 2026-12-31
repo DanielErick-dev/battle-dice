@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { ConeGeometry, DoubleSide, MeshStandardMaterial, ShaderMaterial, type Group } from "three";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { flownAt } from "./arms";
 import type { Finishes } from "./finishes";
 import { POWER_OFF_SECONDS, powerAt } from "./layout";
@@ -27,13 +27,13 @@ export function Drones({ introSeconds, finishes }: { introSeconds: () => number 
     }),
     [],
   );
-  useDisposal(shapes);
+  useDisposables(shapes);
   const parts = useMemo(() => {
     const eye = new MeshStandardMaterial({ color: "#04141a", emissive: "#6fe0ff", toneMapped: false });
     return { eye, beam: beamMaterial(), see: (level: number) => void (eye.emissiveIntensity = level) };
   }, []);
-  useDisposal(parts.eye);
-  useDisposal(parts.beam);
+  useDisposables(parts.eye);
+  useDisposables(parts.beam);
   const drones = useRef<(Group | null)[]>([]);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;

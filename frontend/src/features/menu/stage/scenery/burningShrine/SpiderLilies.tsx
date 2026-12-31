@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, MeshStandardMaterial } from "three";
 import { seededRandom } from "@/game/domain/core/random";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { Scattered } from "../kit/Scattered";
 import { WATER } from "./layout";
 
@@ -22,7 +22,7 @@ export function SpiderLilies({ count }: { count: number }) {
     }),
     [],
   );
-  useDisposal(parts);
+  useDisposables(parts);
   const lilies = useMemo(() => {
     const random = seededRandom(61);
     return Array.from({ length: count }, (_, index) => {

@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { ShaderMaterial, type Texture } from "three";
 import { GLSL_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "./dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import type { Struck } from "./struck";
 
 const VERTEX = /* glsl */ `
@@ -41,7 +41,7 @@ export function useInlay(mask: Texture, light: string, struck: Struck): ShaderMa
       }),
     [mask, light],
   );
-  useDisposal(inlay);
+  useDisposables(inlay);
   useFrame(({ clock }) => {
     uniform(inlay, "uTime").value = clock.elapsedTime;
     uniform(inlay, "uStruck").value = struck() ?? 99;

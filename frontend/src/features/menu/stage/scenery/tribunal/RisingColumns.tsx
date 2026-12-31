@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import type { Group, Material, PointLight } from "three";
 import { clamp01, easeOutCubic } from "@/features/characters/shared/easing";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { Flames } from "../kit/matchAssets";
 import { flicker } from "../kit/motion";
 import { turned } from "../kit/turned";
@@ -59,7 +59,7 @@ export function RisingColumns({
     }),
     [],
   );
-  useDisposal(geometries);
+  useDisposables(geometries);
   const tall = useRef<Group>(null);
   const short = useRef<Group>(null);
   const fires = useRef<(Group | null)[]>([]);

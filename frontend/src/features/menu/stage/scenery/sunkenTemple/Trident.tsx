@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { CylinderGeometry, ExtrudeGeometry, Shape, SphereGeometry, TorusGeometry } from "three";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { useSoftDisc } from "../kit/matchAssets";
 import { GLOW } from "../kit/materials";
 import { joined, turned } from "../kit/turned";
@@ -27,7 +27,7 @@ const METAL = {
 export function Trident() {
   const disc = useSoftDisc();
   const trident = useMemo(() => tridentGeometry(), []);
-  useDisposal(trident);
+  useDisposables(trident);
   const { gold } = useWorn(METAL);
   return (
     <group position-z={TRIDENT.z}>

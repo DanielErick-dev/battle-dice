@@ -15,7 +15,7 @@ import {
   TubeGeometry,
   Vector3,
 } from "three";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import type { Struck } from "../kit/struck";
 import { joined } from "../kit/turned";
 import { useWorn } from "../kit/worn";
@@ -64,7 +64,7 @@ export function Curtain({ struck }: { struck: Struck }) {
       },
     };
   }, []);
-  useDisposal(parts.gpu);
+  useDisposables(parts.gpu);
   useFrame(({ clock }) => {
     parts.move(drawnAt(struck()), clock.elapsedTime);
   });

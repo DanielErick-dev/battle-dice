@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { MeshStandardMaterial, SphereGeometry, type BufferGeometry } from "three";
 import { noise } from "@/features/characters/shared/hash";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { joined } from "../kit/turned";
 import { DRIFTS } from "./layout";
 
@@ -20,7 +20,7 @@ export function Drifts() {
     }),
     [],
   );
-  useDisposal(snow);
+  useDisposables(snow);
   return <mesh geometry={snow.heaps} material={snow.powder} receiveShadow />;
 }
 

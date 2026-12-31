@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { CylinderGeometry, type Group, type Mesh } from "three";
 import { noise } from "@/features/characters/shared/hash";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { useFittedProp } from "../kit/matchAssets";
 import { wave } from "../kit/motion";
 import { useRefList } from "../kit/refs";
@@ -46,7 +46,7 @@ const HONEYCOMB = [-2, -1, 0, 1, 2].flatMap((row) =>
 export function Columns({ struck }: { struck: Struck }) {
   const { basalt } = useWorn(LOOKS);
   const shaft = useMemo(() => new CylinderGeometry(SHAFT * 0.97, SHAFT, TALL, 6, 6).translate(0, -TALL / 2, 0), []);
-  useDisposal(shaft);
+  useDisposables(shaft);
   const boulder = useFittedProp("tenzaiBoulder");
   const [columns, bindColumn] = useRefList<Mesh>();
   const [stones, bindStone] = useRefList<Group>();

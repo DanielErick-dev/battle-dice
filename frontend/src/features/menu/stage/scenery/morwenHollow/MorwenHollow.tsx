@@ -6,7 +6,7 @@ import { Color, CylinderGeometry, MeshStandardMaterial, SphereGeometry, type Spr
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
 import type { SceneryProps } from "../types";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { GrassTufts } from "../kit/GrassTufts";
 import { useInlay } from "../kit/inlay";
 import { MirrorDais } from "../kit/MirrorDais";
@@ -74,7 +74,7 @@ function Toadstools() {
     }),
     [caps, disc],
   );
-  useDisposal(parts);
+  useDisposables(parts);
   const { stems, domes } = useMemo(
     () => ({
       stems: MUSHROOMS.map(({ x, z, cap, height, lean }) => ({ x, z, lean, size: [cap, height, cap] as const })),

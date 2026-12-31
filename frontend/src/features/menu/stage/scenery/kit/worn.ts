@@ -9,7 +9,7 @@ import {
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { SKIN_GRAINS, wornSkin } from "./wornSkin";
-import { useDisposal } from "./dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 
 /** How a surface has aged. Lengths are in the model's own units. */
 export interface Wear {
@@ -60,7 +60,7 @@ export function useWorn<Name extends string>(
       ) as Record<Name, MeshStandardMaterial>,
     [looks, renderer],
   );
-  useDisposal(materials);
+  useDisposables(materials);
   return materials;
 }
 

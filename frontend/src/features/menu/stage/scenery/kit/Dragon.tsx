@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { MeshStandardMaterial, type Group, type Mesh, type Object3D } from "three";
-import { useDisposal } from "./dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { LEVIATHAN_HEAD_TURN, swim, useLeviathans } from "./matchAssets";
 
 /** Where it is at time `t`, `ahead` a little further along its way than then. */
@@ -31,7 +31,7 @@ export function Dragon({
   const [rig] = useLeviathans(1, length, false);
   const body = useRef<Group>(null);
   const scales = useMemo(() => skin(rig ? scalesOf(rig.object) : new MeshStandardMaterial()), [rig, skin]);
-  useDisposal(scales);
+  useDisposables(scales);
   useEffect(() => {
     rig?.object.traverse((node) => {
       if ((node as Mesh).isMesh) (node as Mesh).material = scales;

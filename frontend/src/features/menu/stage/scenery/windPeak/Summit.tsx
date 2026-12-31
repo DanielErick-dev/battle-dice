@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { type BufferGeometry } from "three";
 import { noise } from "@/features/characters/shared/hash";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { preloadProps, useFittedProp } from "../kit/matchAssets";
 import { turned } from "../kit/turned";
 import { useWorn } from "../kit/worn";
@@ -56,7 +56,7 @@ const HEAPS = [
 export function Summit() {
   const { cliff } = useWorn(ROCK);
   const rock = useMemo(() => cragged(), []);
-  useDisposal(rock);
+  useDisposables(rock);
   const heaps = {
     islandMossyRocks: useFittedProp("islandMossyRocks"),
     islandRock: useFittedProp("islandRock"),

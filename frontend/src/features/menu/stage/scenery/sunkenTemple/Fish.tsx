@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { ConeGeometry, MeshStandardMaterial, Object3D, SphereGeometry, type InstancedMesh } from "three";
 import { seededRandom } from "@/game/domain/core/random";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import type { Struck } from "../kit/struck";
 import { joined } from "../kit/turned";
 import { SEA } from "./layout";
@@ -28,7 +28,7 @@ export function Fish({ count, struck }: { count: number; struck: Struck }) {
     }),
     [],
   );
-  useDisposal(fish);
+  useDisposables(fish);
   const swimmers = useMemo(() => {
     const random = seededRandom(44);
     // In loose schools: a few follow each leader a little behind.

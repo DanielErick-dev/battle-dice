@@ -7,7 +7,7 @@ import { Color, Mesh, MeshStandardMaterial } from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { PROPS } from "@/features/characters/core/props";
 import { boundLoosely } from "@/features/shared/three/looseBounds";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { clipPlayer, preloadProps } from "../kit/matchAssets";
 import type { Struck } from "../kit/struck";
 import { STAG } from "./layout";
@@ -42,7 +42,7 @@ export function Stag({ struck }: { struck: Struck }) {
       light: (sap: number) => void (buds.emissiveIntensity = 0.3 + sap * 1.9),
     };
   }, [scene, animations]);
-  useDisposal(materials);
+  useDisposables(materials);
   useEffect(() => () => player.release(), [player]);
   useFrame((_, delta) => {
     const since = struck();

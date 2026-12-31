@@ -16,7 +16,7 @@ import {
   type Material,
 } from "three";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { useSoftDisc } from "../kit/matchAssets";
 import { GLOW } from "../kit/materials";
 import { useRefList } from "../kit/refs";
@@ -43,7 +43,7 @@ export function GreatClock({
   const face = useCanvasTexture(HOUR_RING);
   const disc = useSoftDisc();
   const geometries = useMemo(() => clockGeometries(), []);
-  useDisposal(geometries);
+  useDisposables(geometries);
   const hours = useMemo(
     () =>
       new MeshStandardMaterial({
@@ -57,7 +57,7 @@ export function GreatClock({
       }),
     [face],
   );
-  useDisposal(hours);
+  useDisposables(hours);
   const [wheels, bindWheel] = useRefList<Group>();
   const minute = useRef<Group>(null);
   const hour = useRef<Group>(null);

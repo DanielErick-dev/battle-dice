@@ -5,7 +5,7 @@ import { useMemo, useRef } from "react";
 import { DoubleSide, MeshStandardMaterial, Object3D, type InstancedMesh } from "three";
 import { seededRandom } from "@/game/domain/core/random";
 import { petalGeometry } from "@/features/characters/shared/petal";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { blow, type WindPetal } from "./petalWind";
 
 const TOP = 2.2;
@@ -22,7 +22,7 @@ export function WindPetals({ count, radius }: { count: number; radius: number })
     }),
     [],
   );
-  useDisposal(look);
+  useDisposables(look);
   const petals = useMemo(() => {
     const random = seededRandom(113);
     return Array.from({ length: count }, (_, index): WindPetal => {

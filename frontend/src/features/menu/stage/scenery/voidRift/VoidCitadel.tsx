@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { SpriteMaterial, type Group } from "three";
 import { preloadProps, useFittedProp } from "@/features/characters/core/props";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { useSoftDisc } from "../kit/matchAssets";
 import { HOT_GLOW } from "../kit/materials";
 import { wave } from "../kit/motion";
@@ -36,10 +36,10 @@ export function VoidCitadel({ intro, introSeconds }: SceneryProps) {
     () => splitFloating(citadel.geometry, { above: ROCKS_ABOVE, minTriangles: ROCK_MIN_TRIANGLES }),
     [citadel.geometry],
   );
-  useDisposal(useMemo(() => [split.rest, ...split.pieces.map(({ geometry }) => geometry)], [split]));
+  useDisposables(useMemo(() => [split.rest, ...split.pieces.map(({ geometry }) => geometry)], [split]));
   const disc = useSoftDisc();
   const hold = useMemo(() => new SpriteMaterial({ map: disc, color: VOID_GLOW, opacity: 0.3, ...HOT_GLOW }), [disc]);
-  useDisposal(hold);
+  useDisposables(hold);
   const [rocks, bind] = useRefList<Group>();
 
   useFrame(({ clock }) => {

@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { DoubleSide, MeshStandardMaterial, Object3D, type BufferGeometry, type InstancedMesh } from "three";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import type { Struck } from "../kit/struck";
 import { grownAt } from "./growing";
 import { BITE, CORN, SUNFLOWERS } from "./layout";
@@ -19,7 +19,7 @@ export function Crops({ struck }: { struck: Struck }) {
     }),
     [],
   );
-  useDisposal(parts);
+  useDisposables(parts);
   return (
     <>
       <Row geometry={parts.corn} material={parts.leaf} plants={CORN} struck={struck} />

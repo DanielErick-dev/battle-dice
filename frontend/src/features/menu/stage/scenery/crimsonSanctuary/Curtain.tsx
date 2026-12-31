@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { PlaneGeometry } from "three";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { curtainMaterial, hang } from "./curtainMaterial";
 
 const FOLDS = 5;
@@ -31,7 +31,7 @@ export function Curtain({
     [width, spring, top, side],
   );
   const { geometry, material, uniforms } = cloth;
-  useDisposal(useMemo(() => ({ geometry, material }), [geometry, material]));
+  useDisposables(useMemo(() => ({ geometry, material }), [geometry, material]));
 
   useFrame(({ clock }) => {
     hang(uniforms, clock.elapsedTime, openness());

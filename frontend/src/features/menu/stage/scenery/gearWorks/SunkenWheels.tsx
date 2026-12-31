@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import type { Group, Material } from "three";
 import { easeOutCubic, ramp } from "@/features/characters/shared/easing";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { useRefList } from "../kit/refs";
 import type { Struck } from "../kit/struck";
 import { beatAt, REWIND_SECONDS } from "./clockwork";
@@ -17,7 +17,7 @@ const DEEP = pitchRadius(SUNKEN.teeth, SUNKEN.tooth) * 1.2;
 /** Great wheels that climb half out of the floor either side of him as time runs back, then turn with the clock. */
 export function SunkenWheels({ metal, struck }: { metal: Material; struck: Struck }) {
   const wheel = useMemo(() => gear(SUNKEN.teeth, SUNKEN.tooth, 0.1, SUNKEN.spokes), []);
-  useDisposal(wheel);
+  useDisposables(wheel);
   const pair = useRef<Group>(null);
   const [wheels, bindWheel] = useRefList<Group>();
 

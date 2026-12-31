@@ -7,7 +7,7 @@ import { CHARACTERS } from "@/features/characters";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import type { SceneryProps } from "../types";
 import { Butterflies } from "../kit/Butterflies";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { usePropMesh } from "../kit/matchAssets";
 import { useStruck } from "../kit/struck";
 import { Clods } from "./Clods";
@@ -52,7 +52,7 @@ export function FarmPlot({ intro, introSeconds }: SceneryProps) {
 function Garden() {
   const garden = usePropMesh("viniciusGarden");
   const breezy = useMemo(() => swayingGreens(garden.material as MeshStandardMaterial), [garden.material]);
-  useDisposal(breezy);
+  useDisposables(breezy);
   useFrame(({ clock }) => breezy.blow(clock.elapsedTime));
   return (
     <mesh

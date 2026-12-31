@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { BufferAttribute, BufferGeometry, CylinderGeometry, MeshStandardMaterial, ShaderMaterial } from "three";
 import { GLSL_STEADY_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { GLOW } from "../kit/materials";
 import type { Struck } from "../kit/struck";
 import { joined, turned } from "../kit/turned";
@@ -55,7 +55,7 @@ export function Candles({ count, struck }: { count: number; struck: Struck }) {
       }),
     };
   }, [count]);
-  useDisposal(lit);
+  useDisposables(lit);
   useFrame(({ clock }) => {
     uniform(lit.fire, "uTime").value = clock.elapsedTime;
     uniform(lit.fire, "uLeap").value = burningAt(struck());
