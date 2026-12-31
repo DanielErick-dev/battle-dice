@@ -12,6 +12,8 @@ export const PROPS = {
   // Many at once in an Arrow Rain: kept light.
   elvenArrow: { file: "archer/props/arrow.glb", vertices: 3_000 },
   elvenBow: { file: "archer/props/bow.glb", vertices: 6_000 },
+  // Sculpted and animated by scripts/blender/beasts/stag.py.
+  woodlandStag: { file: "archer/props/stag.glb", animated: true },
   archerTarget: { file: "archer/props/target.glb", vertices: 8_000 },
   frostWand: { file: "fairy/props/wand.glb", vertices: 6_000 },
   // Zarek's Void roaming the board: a wraith of black smoke (moved in code, not rigged).

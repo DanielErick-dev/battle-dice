@@ -14,6 +14,7 @@ export const PROPS = {
   skeleton: "/models/props/necromancer/skeleton.glb",
   elvenArrow: "/models/props/archer/arrow.glb",
   elvenBow: "/models/props/archer/bow.glb",
+  woodlandStag: "/models/props/archer/stag.glb",
   archerTarget: "/models/props/archer/target.glb",
   islandPine: "/models/props/island/pine.glb",
   islandPineLow: "/models/props/island/pine-low.glb",

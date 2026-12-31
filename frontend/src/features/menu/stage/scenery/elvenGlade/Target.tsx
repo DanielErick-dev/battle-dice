@@ -4,7 +4,7 @@ import { ARROW_LENGTH } from "./layout";
 import { Prop, usePropMesh } from "../kit/matchAssets";
 
 /** The target she practises on, turned towards the middle; `height` is the whole easel's. */
-const TARGET = { x: 0.58, z: -0.4, turn: -0.6, height: 0.55 };
+const TARGET = { x: 0.96, z: 0.06, turn: -0.75, height: 0.5 };
 
 /** Arrows in the target's face: offset on it and slant. */
 const TARGET_ARROWS = [

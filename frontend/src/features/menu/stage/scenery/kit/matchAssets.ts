@@ -8,3 +8,4 @@ export { FIGURE_HEIGHT as MATCH_FIGURE_HEIGHT } from "@/features/characters/core
 export { useAge } from "@/features/shared/three/useAge";
 export { LEVIATHAN_HEAD_TURN, swim, useLeviathans } from "@/features/characters/auric/leviathan";
 export { useBeastRig, type BeastClip } from "@/features/characters/morwen/beastRig";
+export { clipPlayer } from "@/features/characters/core/clipPlayer";
