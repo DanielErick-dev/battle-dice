@@ -47,7 +47,10 @@ export const SIGIL_FRAGMENT = /* glsl */ `
     float pulse = 0.85 + 0.15 * sin(uTime * 2.2 - d * 7.0);
     float light = (star * 0.55 + rings + moons * 0.9 + thorns * 0.7) * pulse + exp(-d * 3.5) * 0.35;
     light *= 1.0 - smoothstep(0.96, 1.0, d);
-    gl_FragColor = vec4(mix(vec3(0.85, 0.05, 0.10), vec3(1.0, 0.32, 0.42), rings * 0.5) * light * uPower, 1.0);
+    vec3 color = mix(vec3(0.85, 0.05, 0.10), vec3(1.0, 0.32, 0.42), rings * 0.5) * light * uPower;
+    // Its light goes in the alpha: over the menu's see-through canvas a solid one shows as a black square.
+    float shown = min(1.0, max(color.r, max(color.g, color.b)));
+    gl_FragColor = vec4(color / max(shown, 0.001), shown);
   }
 `;
 

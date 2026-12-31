@@ -1,135 +1,111 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
-import {
-  AdditiveBlending,
-  Color,
-  DodecahedronGeometry,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
-  type Mesh,
-  type Sprite,
-} from "three";
-import { ABOVE_FLOOR, GROUND_RADIUS, taperedTube } from "../kit/geometry";
+import { useMemo, useRef } from "react";
+import { Color, CylinderGeometry, MeshStandardMaterial, SphereGeometry, type Sprite } from "three";
+import { preferences, usePreference } from "@/features/settings/preferences";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
-import { useNoiseTexture } from "../kit/textures";
-import { BARK, paintHollowFloor, paintToadstoolCap, STONE } from "./textures";
+import type { SceneryProps } from "../types";
+import { useDisposal } from "../kit/dispose";
+import { GrassTufts } from "../kit/GrassTufts";
+import { useInlay } from "../kit/inlay";
+import { MirrorDais } from "../kit/MirrorDais";
 import { useSoftDisc } from "../kit/matchAssets";
+import { Scattered } from "../kit/Scattered";
+import { useStruck } from "../kit/struck";
+import { Beasts } from "./Beasts";
+import { BloodMoon } from "./BloodMoon";
 import { Cauldron } from "./Cauldron";
+import { DeadTree } from "./DeadTree";
 import { glowSprite } from "./glow";
-import { MUSHROOMS, ROOTS, SPORE_GLOWS, stoneRing } from "./layout";
+import { DAIS, MUSHROOMS, SPORE_GLOWS } from "./layout";
+import { BLACK_EARTH, VEINS } from "./painting";
+import { paintToadstoolCap } from "./textures";
 
-/** Morwen's stage: a forest clearing, roots, glowing toadstools, a ring of stones and a blood-red brew. */
-export function MorwenHollow() {
-  const soil = useCanvasTexture({ size: 512, draw: paintHollowFloor, seed: 31, fadeFrom: 0.3 });
-  const bark = useNoiseTexture(BARK);
-  const stone = useNoiseTexture(STONE);
+/** Her raised staff comes down on the ground. */
+const STRIKE_SECONDS = 1.35;
+
+/** Blood seeps in the cracks like a slow pulse; at the strike it's driven out to the rim. */
+const BLEEDING = /* glsl */ `
+  float full = uStruck > 98.0 ? 0.0 : 1.0;
+  float reached = full * smoothstep(0.12, -0.05, reach - uStruck * 1.3);
+  float flow = noise(vec2(reach * 12.0 - uTime * 0.9, turn * 4.0));
+  float beat = pow(0.5 + 0.5 * sin(uTime * 1.9 - reach * 5.0), 6.0);
+  float heat = 0.1 + 0.12 * flow + 0.12 * beat + reached * (0.22 + 0.3 * flow + 0.22 * beat + 0.6 * exp(-uStruck * 0.7));
+  return mix(vec3(0.12, 0.0, 0.004), vec3(1.0, 0.05, 0.04), heat) * (0.4 + heat) + vec3(1.0, 0.22, 0.16) * ring(reach) * full;
+`;
+
+/** Morwen's stage: a hollow under the Crimson Moon, a dead tree, a cauldron, and her three beasts at home in it. */
+export function MorwenHollow({ intro, introSeconds }: SceneryProps) {
+  const sparse = usePreference(preferences.effectsQuality) === "low";
+  const struck = useStruck(introSeconds, STRIKE_SECONDS, intro);
+  const earth = useCanvasTexture(BLACK_EARTH);
+  const veins = useCanvasTexture(VEINS);
+  return (
+    <group>
+      <BloodMoon struck={struck} />
+      <MirrorDais dais={DAIS} marble={earth} inlay={useInlay(veins, BLEEDING, struck)} shine={11} trim="#3a1014" />
+      <DeadTree struck={struck} />
+      <Beasts struck={struck} />
+      <Cauldron struck={struck} />
+      <Toadstools />
+      <GrassTufts count={sparse ? 16 : 40} root="#0d0708" tip="#5a1c1e" inner={0.84} outer={DAIS.radius} />
+    </group>
+  );
+}
+
+/** Red toadstools in clumps, a breath of light over each. */
+function Toadstools() {
   const caps = useCanvasTexture({ size: 128, draw: paintToadstoolCap, seed: 5 });
   const disc = useSoftDisc();
-  const materials = useMemo(
+  const parts = useMemo(
     () => ({
-      floor: new MeshStandardMaterial({ map: soil, transparent: true, roughness: 1, depthWrite: false }),
-      root: new MeshStandardMaterial({ map: bark, color: "#6b5444", roughness: 1, clippingPlanes: ABOVE_FLOOR }),
-      stone: new MeshStandardMaterial({ map: stone, roughness: 0.95, flatShading: true }),
-      stem: new MeshStandardMaterial({ color: "#d8cdb8", roughness: 0.8 }),
-      cap: new MeshStandardMaterial({
+      stem: new CylinderGeometry(0.22, 0.32, 1, 8).translate(0, 0.5, 0),
+      dome: new SphereGeometry(1, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2),
+      pale: new MeshStandardMaterial({ color: "#d8cdb8", roughness: 0.8 }),
+      red: new MeshStandardMaterial({
         map: caps,
-        roughness: 0.55,
+        roughness: 0.45,
         emissive: "#ff1f2e",
         emissiveMap: caps,
-        emissiveIntensity: 0.35,
-      }),
-      glow: new MeshBasicMaterial({
-        map: disc,
-        color: "#ff1a2a",
-        transparent: true,
-        opacity: 0.18,
-        depthWrite: false,
-        blending: AdditiveBlending,
+        emissiveIntensity: 0.3,
       }),
       spore: glowSprite(disc, new Color("#ff3040"), 0.14),
     }),
-    [soil, bark, stone, caps, disc],
+    [caps, disc],
   );
-  useEffect(
-    () => () =>
-      Object.values(materials)
-        .flat()
-        .forEach((material) => material.dispose()),
-    [materials],
-  );
-  const geometries = useMemo(
+  useDisposal(parts);
+  const { stems, domes } = useMemo(
     () => ({
-      roots: ROOTS.map(({ points, radius }) => taperedTube(points, radius, 0.85)),
-      stone: new DodecahedronGeometry(1, 0),
+      stems: MUSHROOMS.map(({ x, z, cap, height, lean }) => ({ x, z, lean, size: [cap, height, cap] as const })),
+      domes: MUSHROOMS.map(({ x, z, cap, height, lean }) => ({
+        x: x - Math.sin(lean) * height * 0.92,
+        y: Math.cos(lean) * height * 0.92,
+        z,
+        lean,
+        size: [cap, cap * 0.62, cap] as const,
+      })),
     }),
     [],
   );
-  useEffect(
-    () => () =>
-      Object.values(geometries)
-        .flat()
-        .forEach((geometry) => geometry.dispose()),
-    [geometries],
-  );
-  const stones = useMemo(() => stoneRing(), []);
-  const sigil = useRef<Mesh>(null);
-  const spores = useRef<(Sprite | null)[]>([]);
-
+  const glows = useRef<(Sprite | null)[]>([]);
   useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    if (sigil.current) {
-      (sigil.current.material as MeshBasicMaterial).opacity =
-        0.14 + 0.07 * Math.sin(t * 1.4) + 0.03 * Math.sin(t * 3.7);
-    }
     SPORE_GLOWS.forEach(({ size }, index) =>
-      spores.current[index]?.scale.setScalar(size * (1 + 0.18 * Math.sin(t * 0.9 + index * 1.3))),
+      glows.current[index]?.scale.setScalar(size * (1 + 0.18 * Math.sin(clock.elapsedTime * 0.9 + index * 1.3))),
     );
   });
-
   return (
-    <group>
-      <mesh material={materials.floor} rotation-x={-Math.PI / 2} position-y={0.001} renderOrder={-1}>
-        <circleGeometry args={[GROUND_RADIUS, 64]} />
-      </mesh>
-      <mesh ref={sigil} material={materials.glow} rotation-x={-Math.PI / 2} position-y={0.004} renderOrder={1}>
-        <planeGeometry args={[1.25, 1.25]} />
-      </mesh>
-      {geometries.roots.map((geometry, index) => (
-        <mesh key={index} geometry={geometry} material={materials.root} />
-      ))}
-      {stones.map(({ position, scale, turn }, index) => (
-        <mesh
-          key={index}
-          geometry={geometries.stone}
-          material={materials.stone}
-          position={position}
-          scale={scale}
-          rotation-y={turn}
-        />
-      ))}
-      {MUSHROOMS.map(({ x, z, cap, height, lean }) => (
-        <group key={`${x}:${z}`} position={[x, 0, z]} rotation-z={lean}>
-          <mesh material={materials.stem} position-y={height / 2}>
-            <cylinderGeometry args={[cap * 0.22, cap * 0.32, height, 8]} />
-          </mesh>
-          <mesh material={materials.cap} position-y={height * 0.92} scale={[cap, cap * 0.62, cap]}>
-            <sphereGeometry args={[1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          </mesh>
-        </group>
-      ))}
+    <>
+      <Scattered geometry={parts.stem} material={parts.pale} things={stems} />
+      <Scattered geometry={parts.dome} material={parts.red} things={domes} />
       {SPORE_GLOWS.map(({ x, z }, index) => (
         <sprite
           key={`${x}:${z}`}
-          ref={(sprite) => {
-            spores.current[index] = sprite;
-          }}
-          material={materials.spore}
+          ref={(sprite) => void (glows.current[index] = sprite)}
+          material={parts.spore}
           position={[x, 0.07, z]}
         />
       ))}
-      <Cauldron />
-    </group>
+    </>
   );
 }

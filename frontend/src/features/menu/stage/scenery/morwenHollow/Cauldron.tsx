@@ -4,9 +4,10 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { Color, DoubleSide, MeshBasicMaterial, MeshStandardMaterial, type Mesh, type Sprite } from "three";
 import { usePropMesh, useSoftDisc } from "../kit/matchAssets";
+import type { Struck } from "../kit/struck";
+import { boilAt } from "./calling";
 import { glowSprite } from "./glow";
-
-const CAULDRON = { x: 0.46, z: -0.76 };
+import { CAULDRON } from "./layout";
 
 /** It stands on legs this high. */
 const POT_LIFT = 0.07;
@@ -21,16 +22,16 @@ const BREW_RADIUS = 0.48 * POT_SCALE;
 
 const BUBBLES = 5;
 
-const STEAM = 8;
+const STEAM = 14;
 
-const STEAM_RISE = 0.75;
+const STEAM_RISE = 0.5;
 
 const BREW = new Color("#ff2436").multiplyScalar(1.6);
 
 const FLAME = new Color("#ff9a3a").multiplyScalar(2.2);
 
-/** The cauldron on its iron legs over a log fire, the brew bubbling and steaming red. */
-export function Cauldron() {
+/** The cauldron on its iron legs over a log fire, the brew bubbling and steaming red; it boils over as she calls. */
+export function Cauldron({ struck }: { struck: Struck }) {
   const disc = useSoftDisc();
   const cauldron = usePropMesh("morwenCauldron");
   const materials = useMemo(
@@ -59,28 +60,33 @@ export function Cauldron() {
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
+    const boil = boilAt(struck());
     flames.current.forEach((flame, index) => {
       if (!flame) return;
       const flicker = 1 + 0.15 * Math.sin(t * 12 + index * 2.3) + 0.08 * Math.sin(t * 27 + index);
-      flame.scale.set(0.05 * flicker, 0.09 * (2 - flicker), 1);
+      flame.scale.set(0.05 * flicker, 0.09 * (2 - flicker) * (1 + boil * 0.7), 1);
     });
     bubbles.current.forEach((bubble, index) => {
       if (!bubble) return;
       // Each swells on the surface, then pops and starts over.
       const life = (t * 0.7 + index / BUBBLES) % 1;
-      bubble.scale.setScalar(life < 0.85 ? (life / 0.85) * 0.022 : 0);
+      bubble.scale.setScalar(life < 0.85 ? (life / 0.85) * 0.022 * (1 + boil) : 0);
     });
     steam.current.forEach((puff, index) => {
       if (!puff) return;
       const life = (t * 0.28 + index / STEAM) % 1;
-      puff.position.set(Math.sin(life * 3 + index * 1.7) * 0.07 * life, BREW_Y + life * STEAM_RISE, 0);
-      puff.scale.setScalar(0.1 + life * 0.38);
-      puff.material.opacity = 0.2 * Math.sin(life * Math.PI);
+      puff.position.set(
+        Math.sin(life * 5 + index * 1.7) * 0.08 * life,
+        BREW_Y + life * STEAM_RISE * (1 + boil * 0.4),
+        0,
+      );
+      puff.scale.setScalar(0.05 + life * (0.2 + boil * 0.08));
+      puff.material.opacity = (0.16 + 0.12 * boil) * Math.sin(life * Math.PI);
     });
   });
 
   return (
-    <group position={[CAULDRON.x, 0, CAULDRON.z]} rotation-y={-0.4}>
+    <group position={[CAULDRON.x, 0, CAULDRON.z]} rotation-y={-0.4} scale={CAULDRON.size}>
       {[0, 1, 2].map((leg) => {
         const angle = (leg / 3) * Math.PI * 2;
         return (

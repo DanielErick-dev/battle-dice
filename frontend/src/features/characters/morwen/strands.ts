@@ -52,7 +52,7 @@ export class Silk {
     this.line = this.loop = 0;
   }
 
-  private stick(a: Vector3, b: Vector3, thickness: number): void {
+  stick(a: Vector3, b: Vector3, thickness: number): void {
     if (this.line >= this.lines.instanceMatrix.count) return;
     along.subVectors(b, a);
     const length = along.length();
