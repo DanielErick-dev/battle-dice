@@ -17,6 +17,7 @@ import { Presentation, type ActEffects } from "./Presentation";
 import { RisingMotes } from "./RisingMotes";
 import { RunePedestal } from "./RunePedestal";
 import { SCENERY, type Scenery } from "./scenery";
+import { StagePace } from "./StagePace";
 import { StageShake } from "./StageShake";
 import { Turntable, useDragTurn } from "./Turntable";
 import { reportNanGeometry } from "@/features/shared/three/nanGeometryReport";
@@ -166,6 +167,7 @@ export function CharacterStage({
             <RisingMotes look={scenery?.motes ?? "embers"} color={color} count={quality === "high" ? 48 : 18} />
           )}
           <StageShake gust={gust} />
+          {(!stage || drawn === stage) && <StagePace />}
           <ContactShadows
             position={[0, FLOOR_Y + 0.002, 0]}
             scale={3}

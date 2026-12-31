@@ -94,3 +94,4 @@ Quatro revisões (geral, performance, código e arquitetura) não acharam defeit
 - **Adereços na ficha do personagem:** unir os campos `holds*`/`intro*` de `CharacterDefinition` em listas com `kind`, como `GestureBeats`.
 - **Tempos dos clipes:** copiados à mão do Blender para as fichas; o ideal é o script gravar um JSON que a ficha importa.
 - **Tipos da API REST:** o WebSocket já é gerado do TypeScript; os tipos de `features/online/api.ts` ainda são escritos à mão.
+- **Espelho do piso no menu:** o borrão do `MeshReflectorMaterial` (drei) guarda duas imagens de 512 px que não dá para liberar por fora, uns 4 MB por troca de personagem; o resto já é liberado (`MirrorDais`). Resolver escrevendo o nosso espelho, se um dia incomodar.

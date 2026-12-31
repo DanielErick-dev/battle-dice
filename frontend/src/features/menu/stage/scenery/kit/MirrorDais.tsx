@@ -1,7 +1,7 @@
 "use client";
 
 import { MeshReflectorMaterial } from "@react-three/drei";
-import { useMemo, type ReactNode } from "react";
+import { useMemo, type ComponentRef, type ReactNode } from "react";
 import { CircleGeometry, CylinderGeometry, MeshStandardMaterial, type Material, type Texture } from "three";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { useDisposables } from "@/features/characters/shared/disposal";
@@ -11,6 +11,13 @@ export interface Dais {
   radius: number;
   lower: number;
   step: number;
+}
+
+/** The mirror keeps its pictures when it goes (drei never frees them): they go with it here. */
+function freeMirror(mirror: ComponentRef<typeof MeshReflectorMaterial> | null) {
+  if (!mirror) return;
+  const { tDiffuse, tDiffuseBlur } = mirror as unknown as Record<"tDiffuse" | "tDiffuseBlur", Texture | null>;
+  return () => [tDiffuse, tDiffuseBlur].forEach((picture) => picture?.renderTarget?.dispose());
 }
 
 /** Two steps of polished marble with an inlay set in the top; it mirrors the figure unless effects are low. */
@@ -63,6 +70,7 @@ export function MirrorDais({
       <mesh geometry={geometries.top} rotation-x={-Math.PI / 2} receiveShadow>
         {mirrors ? (
           <MeshReflectorMaterial
+            ref={freeMirror}
             map={marble}
             resolution={512}
             blur={[160, 60]}
