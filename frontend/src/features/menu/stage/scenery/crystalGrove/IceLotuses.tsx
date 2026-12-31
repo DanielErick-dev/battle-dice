@@ -27,7 +27,7 @@ const [place, size] = [new Vector3(), new Vector3()];
 /** Lotuses of ice on the lake, buds until the ring her wand draws passes over them. */
 export function IceLotuses({ count, struck }: { count: number; struck: Struck }) {
   const lotus = useMemo(
-    () => ({ petal: petalGeometry(), ice: iceMaterial("0.01, 0.09, 0.3", "0.62, 0.86, 1.0", 0.25) }),
+    () => ({ petal: petalGeometry(), ice: iceMaterial("0.01, 0.09, 0.3", "0.3, 0.68, 1.0", 0.1) }),
     [],
   );
   useDisposal(lotus);

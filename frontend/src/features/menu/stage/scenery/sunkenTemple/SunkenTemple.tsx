@@ -1,16 +1,19 @@
 "use client";
 
+import type { MeshStandardMaterial } from "three";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
 import { useInlay } from "../kit/inlay";
+import { Dragon } from "../kit/Dragon";
 import { MirrorDais } from "../kit/MirrorDais";
 import { useStruck } from "../kit/struck";
 import type { SceneryProps } from "../types";
 import { Bubbles } from "./Bubbles";
 import { Fish } from "./Fish";
 import { DAIS } from "./layout";
-import { PART_AT } from "./parting";
+import { leviathanAt, PART_AT } from "./parting";
 import { PartedSea } from "./PartedSea";
+import { Reef } from "./Reef";
 import { SEA_MARBLE, TIDE_INLAY } from "./textures";
 import { Trident } from "./Trident";
 
@@ -39,7 +42,22 @@ function Depths({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
       <PartedSea struck={struck} />
       <Fish count={sparse ? 9 : 21} struck={struck} />
       <Bubbles />
+      <Reef />
+      <Dragon length={1.9} curl={0.055} way={leviathanAt} skin={wet} />
       <pointLight position={[0, 1.5, -1]} color="#ffcf73" intensity={2.4} distance={3.5} decay={2} />
     </>
   );
+}
+
+/** The Leviathan's own scales, wet, with a little of the sea's light in them. */
+function wet(scales: MeshStandardMaterial): MeshStandardMaterial {
+  const skin = scales.clone();
+  skin.setValues({
+    roughness: 0.22,
+    metalness: 0.35,
+    emissive: "#8fe8ff",
+    emissiveMap: scales.map,
+    emissiveIntensity: 0.5,
+  });
+  return skin;
 }

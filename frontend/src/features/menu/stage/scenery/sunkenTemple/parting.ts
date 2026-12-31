@@ -42,3 +42,9 @@ export function swimAt({ depth, speed, offset }: Swimmer, t: number, gap: number
     shown: clamp01((SEA.round - Math.abs(angle)) / 0.6),
   };
 }
+
+/** The Leviathan's round: a slow figure behind the trident, seen whole where the sea is parted. */
+export function leviathanAt(t: number, ahead: number): [x: number, y: number, z: number] {
+  const angle = t * 0.4 + ahead;
+  return [Math.cos(angle) * 1.25, 1.12 + Math.sin(angle * 2 + 1) * 0.42, -1.5 - Math.sin(angle) * 0.42];
+}

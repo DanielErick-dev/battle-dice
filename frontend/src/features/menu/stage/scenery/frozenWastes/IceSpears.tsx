@@ -24,7 +24,7 @@ export function IceSpears({ count, struck }: { count: number; struck: Struck }) 
         new CylinderGeometry(GIRTH, GIRTH * 0.8, 0.72, 6, 1, true).translate(0, 0.36, 0),
         new ConeGeometry(GIRTH, 0.28, 6, 1, true).translate(0, 0.86, 0),
       ]).toNonIndexed(),
-      clear: iceMaterial("0.0, 0.03, 0.12", "0.26, 0.64, 1.0", 0.1),
+      clear: iceMaterial("0.0, 0.03, 0.12", "0.1, 0.42, 0.86", 0.1, 1),
     }),
     [],
   );

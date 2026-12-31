@@ -23,3 +23,16 @@ export function flashAt(since: number | null): number {
   const after = (since ?? 0) - RING_SECONDS;
   return after < 0 ? 0 : Math.exp(-after * 1.8);
 }
+
+/** How long a butterfly rests on a lotus, and how long it takes over to the next. */
+const RESTS = 2.6;
+const FLIES = 1.9;
+
+/** A butterfly at time `t`: the lotuses it's between (as counted off by itself), how far across, and how wildly it beats its wings. */
+export function flitAt(t: number, index: number): { stop: number; across: number; beating: number } {
+  const lived = t + index * 1.37;
+  const stop = Math.floor(lived / (RESTS + FLIES));
+  const flown = (lived % (RESTS + FLIES)) - RESTS;
+  const across = flown <= 0 ? 0 : smoothstep(flown / FLIES);
+  return { stop, across, beating: Math.min(1, Math.max(0, Math.sin(Math.PI * across) * 3)) };
+}

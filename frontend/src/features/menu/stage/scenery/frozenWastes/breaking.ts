@@ -28,3 +28,13 @@ export function auroraAt(since: number | null): number {
   if (since === null || roar < 0) return 0.12;
   return 0.12 + 0.55 * smoothstep(clamp01(roar / 0.5)) + 0.55 * smoothstep(clamp01(roar / 0.4)) * Math.exp(-roar * 0.9);
 }
+
+/** Length of the wolves' howl, and seconds from one to the next. */
+const HOWL_SECONDS = 2.05;
+const HOWL_EVERY = 13;
+
+/** Whether a wolf is howling: first `after` seconds from the blow, then again now and then. */
+export function howlingAt(since: number | null, after: number): boolean {
+  const waited = (since ?? -1) - after;
+  return waited >= 0 && waited % HOWL_EVERY < HOWL_SECONDS;
+}

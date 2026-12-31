@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { auroraAt, crackedTo, crackLightAt, risenAt } from "./breaking";
+import { auroraAt, crackedTo, crackLightAt, risenAt, howlingAt } from "./breaking";
 import { FLOE, floeOutline, IMPACT, spears } from "./layout";
 
 describe("the ice under Bjorn's fist", () => {
@@ -30,5 +30,15 @@ describe("where the ice lies", () => {
       expect(z).toBeLessThan(0.1);
       expect(Math.hypot(x, z)).toBeLessThan(FLOE.reach);
     }
+  });
+});
+
+describe("the wolves", () => {
+  it("howl after the blow, stop, and howl again later", () => {
+    expect(howlingAt(null, 0.7)).toBe(false);
+    expect(howlingAt(0.5, 0.7)).toBe(false);
+    expect(howlingAt(1, 0.7)).toBe(true);
+    expect(howlingAt(5, 0.7)).toBe(false);
+    expect(howlingAt(14, 0.7)).toBe(true);
   });
 });

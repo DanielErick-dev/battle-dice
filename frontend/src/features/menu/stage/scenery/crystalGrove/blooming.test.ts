@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { flashAt, frozenAt, openAt, RING_SECONDS } from "./blooming";
+import { flashAt, flitAt, frozenAt, openAt, RING_SECONDS } from "./blooming";
 import { lotuses } from "./layout";
 
 describe("the lake in flower", () => {
@@ -33,5 +33,17 @@ describe("where the lotuses lie", () => {
     }
     const size = (side: number) => Math.max(...all.filter(({ z }) => Math.sign(z) === side).map((lotus) => lotus.size));
     expect(size(-1)).toBeGreaterThan(size(1));
+  });
+});
+
+describe("the butterflies", () => {
+  it("rest on a lotus, then cross to the next without a jump", () => {
+    let last = flitAt(0, 2);
+    for (let t = 0.02; t < 20; t += 0.02) {
+      const now = flitAt(t, 2);
+      expect(Math.abs(now.stop + now.across - last.stop - last.across)).toBeLessThan(0.05);
+      if (now.across === 0) expect(now.beating).toBe(0);
+      last = now;
+    }
   });
 });

@@ -1,34 +1,41 @@
 "use client";
 
 import { useMemo } from "react";
-import { CylinderGeometry, ExtrudeGeometry, MeshStandardMaterial, Shape, SphereGeometry, TorusGeometry } from "three";
+import { CylinderGeometry, ExtrudeGeometry, Shape, SphereGeometry, TorusGeometry } from "three";
 import { useDisposal } from "../kit/dispose";
 import { useSoftDisc } from "../kit/matchAssets";
 import { GLOW } from "../kit/materials";
 import { joined, turned } from "../kit/turned";
+import { useWorn } from "../kit/worn";
 import { TRIDENT } from "./layout";
 
 /** Where the fork leaves the shaft, down from the middle point. */
 const FORK = 0.72;
 
+/** Gold that has lain on the sea bed: verdigris in its hollows. */
+const METAL = {
+  gold: {
+    color: "#f2b548",
+    emissive: "#3a2003",
+    roughness: 0.2,
+    metalness: 1,
+    wear: { grime: "#1f6b5c", covered: 0.42, patch: 0.12, grain: 0.035, depth: 0.12, scratched: 0.6, mirrors: 0.45 },
+  },
+};
+
 /** The great golden trident standing where the sea parts, a light behind it. */
 export function Trident() {
   const disc = useSoftDisc();
-  const trident = useMemo(
-    () => ({
-      geometry: tridentGeometry(),
-      gold: new MeshStandardMaterial({ color: "#f0b144", emissive: "#5c3506", roughness: 0.26, metalness: 0.75 }),
-    }),
-    [],
-  );
+  const trident = useMemo(() => tridentGeometry(), []);
   useDisposal(trident);
+  const { gold } = useWorn(METAL);
   return (
     <group position-z={TRIDENT.z}>
       <mesh position={[0, TRIDENT.height * 0.72, -0.3]} renderOrder={-2}>
         <planeGeometry args={[3, 3]} />
         <meshBasicMaterial map={disc} color="#ffc65a" opacity={0.42} {...GLOW} />
       </mesh>
-      <mesh geometry={trident.geometry} material={trident.gold} />
+      <mesh geometry={trident} material={gold} />
     </group>
   );
 }

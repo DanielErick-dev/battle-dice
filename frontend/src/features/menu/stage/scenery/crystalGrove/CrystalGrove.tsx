@@ -7,6 +7,7 @@ import { MirrorDais } from "../kit/MirrorDais";
 import { useStruck } from "../kit/struck";
 import type { SceneryProps } from "../types";
 import { flashAt, RING_SECONDS, WAND_AT } from "./blooming";
+import { Butterflies } from "./Butterflies";
 import { GreatSnowflake } from "./GreatSnowflake";
 import { IceLotuses } from "./IceLotuses";
 import { DAIS } from "./layout";
@@ -37,6 +38,7 @@ function FrozenLake({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
       <MirrorDais dais={DAIS} marble={ice} inlay={useInlay(mask, FROST, struck)} shine={16} trim="#9fd6ea" />
       <GreatSnowflake struck={struck} />
       <IceLotuses count={sparse ? 10 : 17} struck={struck} />
+      <Butterflies count={sparse ? 4 : 9} lotuses={sparse ? 10 : 17} struck={struck} />
       <Snowfall count={sparse ? 60 : 150} flash={() => flashAt(struck())} />
       <pointLight position={[0, 1.5, -0.6]} color="#7fe3ff" intensity={2} distance={3.2} decay={2} />
     </>

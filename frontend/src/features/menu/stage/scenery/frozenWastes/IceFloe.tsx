@@ -22,7 +22,7 @@ export function IceFloe({ struck }: { struck: Struck }) {
     () => ({
       top: floeTop(),
       sides: floeSides(),
-      packed: new MeshStandardMaterial({ map: snow, roughness: 0.75, metalness: 0 }),
+      packed: new MeshStandardMaterial({ map: snow, bumpMap: snow, bumpScale: 6, roughness: 0.6, metalness: 0 }),
       ice: new MeshStandardMaterial({
         color: "#3a7fae",
         emissive: "#06263f",

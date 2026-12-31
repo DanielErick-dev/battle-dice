@@ -58,3 +58,18 @@ export function floeOutline(corners: number): [number, number][] {
     return [Math.cos(angle) * out, Math.sin(angle) * out];
   });
 }
+
+/** His two wolves, either side of him and a little behind: which way each looks, and seconds after the blow it howls. */
+export const WOLVES = [
+  { x: -0.92, z: -0.3, turn: 0.75, size: 1.15, howls: 1.3 },
+  { x: 0.92, z: -0.26, turn: -0.8, size: 1.25, howls: 0.7 },
+];
+
+/** Snow blown up against the spears' feet. */
+export const DRIFTS = [
+  { x: -1.12, z: -0.5, wide: 0.42, high: 0.13 },
+  { x: -0.62, z: -1.0, wide: 0.5, high: 0.17 },
+  { x: 0.05, z: -1.18, wide: 0.55, high: 0.16 },
+  { x: 0.68, z: -0.96, wide: 0.48, high: 0.18 },
+  { x: 1.15, z: -0.42, wide: 0.4, high: 0.12 },
+];
