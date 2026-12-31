@@ -1,4 +1,5 @@
 /** Tenzai: his walls, bonds and hidden breeze on the board, his orbit and Convergence on him, and each bending's burst. */
+import { After } from "@/features/shared/three/After";
 import { sharesSecrets } from "@/game/domain/core/teams";
 import { ELEMENTS } from "@/game/domain/characters/tenzai/types";
 import {
@@ -15,9 +16,6 @@ import {
   WaterTether,
 } from "@/features/characters/tenzai/ElementalVfx";
 import type { Element } from "@/game/domain/types";
-import { useAge } from "@/features/shared/three/useAge";
-import { useFrame } from "@react-three/fiber";
-import { useState, type ReactNode } from "react";
 import { headingAlong, pathDirection, tokenPosition } from "../token/tokenPlacement";
 import type { Object3D } from "three";
 import type { BoardFx, TokenFx } from "./types";
@@ -82,16 +80,6 @@ export function Bending({ fx: { view, board, layout } }: { fx: BoardFx }) {
       </After>
     </group>
   );
-}
-
-/** Mounts what it holds `seconds` after itself. */
-function After({ seconds, children }: { seconds: number; children: ReactNode }) {
-  const age = useAge();
-  const [due, setDue] = useState(seconds === 0);
-  useFrame(({ clock }) => {
-    if (!due && age(clock.elapsedTime) >= seconds) setDue(true);
-  });
-  return due && children;
 }
 
 export function Orbit({ token }: { token: TokenFx }) {

@@ -82,7 +82,7 @@ export const SHOTS: Record<TileEffectKind, Shot> = {
   judgment: { closeUp: { distance: 0.62, seconds: 1.6 }, trauma: 0.5, fovKick: 1 },
   elementBent: { closeUp: { distance: 0.75, seconds: 1.1 } },
   attuned: {},
-  convergence: { closeUp: { distance: 0.62, seconds: 1.6 }, fovKick: 1, trauma: 0.3 },
+  convergence: { closeUp: { distance: 0.86, seconds: 2.7 }, fovKick: 1, trauma: 0.3 },
   wallRaised: { trauma: 0.45 },
   wallStrengthened: {},
   wallHit: { trauma: 0.4 },

@@ -98,7 +98,7 @@ export function CardChoicePicker({
           <p className="mt-1 text-sm text-zinc-300">{subtitle}</p>
         </div>
 
-        <ul className="grid min-h-0 grid-cols-3 gap-3 overflow-y-auto p-2 sm:grid-cols-4 lg:grid-cols-6">
+        <ul className="flex min-h-0 max-w-96 flex-wrap justify-center gap-3 overflow-y-auto p-2 sm:max-w-[36rem] lg:max-w-[60rem]">
           {cards.map((card) => {
             const selected = picked.includes(card.uid);
             const full = !selected && picked.length >= max;

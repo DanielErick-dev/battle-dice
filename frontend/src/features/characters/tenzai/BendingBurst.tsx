@@ -8,8 +8,11 @@ import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useAge } from "@/features/shared/three/useAge";
 import { FireRing, FlamePillar } from "../akane/Blaze";
+import { After } from "@/features/shared/three/After";
 import { DustPuff } from "./DustPuff";
+import { FourfoldHelix } from "./FourfoldHelix";
 import { GroundMark } from "./GroundMark";
+import { GATHER_SECONDS } from "./helix";
 import { CONVERGENCE, ELEMENT_COLOR } from "./palette";
 import { Spray } from "./Spray";
 import { Vortex } from "./Vortex";
@@ -53,11 +56,17 @@ export function BendingBurst({ kind }: { kind: Element | "explosion" | "converge
     case "convergence":
       return (
         <>
-          <Whirlwind />
-          <GroundMark kind="ripples" size={5} seconds={1.4} />
-          <Spray kind="drops" count={36} reach={1.6} lift={3.6} seed={1} />
-          <Spray kind="embers" count={36} reach={1.6} lift={2.6} seed={2} />
-          <Spray kind="chips" count={16} reach={1.8} lift={3.4} seed={3} />
+          <FourfoldHelix />
+          <GroundMark kind="cracks" size={4} seconds={GATHER_SECONDS + 1} />
+          <After seconds={GATHER_SECONDS}>
+            <GroundMark kind="scorch" size={5.4} seconds={0.9} />
+            <GroundMark kind="ripples" size={6.6} seconds={1.2} />
+            <Spray kind="drops" count={44} reach={3.4} lift={3.4} seed={1} />
+            <Spray kind="embers" count={60} reach={3.2} lift={2.6} seed={2} />
+            <Spray kind="chips" count={24} reach={3.4} lift={3.2} seed={3} />
+            <Spray kind="motes" count={30} reach={2.4} lift={2.4} seed={4} />
+            <DustPuff count={12} radius={1.5} seconds={1.2} />
+          </After>
           <Sparkles count={40} scale={[2, 3, 2]} position-y={1.2} size={7} speed={2} color={CONVERGENCE} />
         </>
       );

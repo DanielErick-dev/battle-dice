@@ -45,6 +45,8 @@ export function CardView({
   const rules = expanded ? text.description : cardBrief(cardId, fused);
   const wordy = !expanded && !compact && rules.length > 90;
   const cost = instanceCost({ cardId, surcharge });
+  // A single long word can't wrap: it has to shrink to clear the cost orbs.
+  const long = text.name.length > 12 || text.name.split(" ").some((word) => word.length > 9);
 
   return (
     <div
@@ -84,18 +86,18 @@ export function CardView({
               // The carved serif runs wide: long names shrink so most stay on one line.
               text.name.length > 17
                 ? "text-[8px] tracking-normal"
-                : text.name.length > 12
+                : long
                   ? "text-[9px] tracking-normal"
                   : "text-[11px]",
               // Lettering follows the card's own width, so a larger card reads larger.
               !compact &&
                 (text.name.length > 17
                   ? "text-[max(8px,5.8cqw)]"
-                  : text.name.length > 12
+                  : long
                     ? "text-[max(9px,6.5cqw)]"
                     : "text-[max(11px,7.6cqw)]"),
               // A phone's narrow card: the longest words clear the cost orbs.
-              !compact && (text.name.length > 12 ? "@max-[130px]:text-[7.5px]" : "@max-[130px]:text-[9px]"),
+              !compact && (long ? "@max-[130px]:text-[7.5px]" : "@max-[130px]:text-[9px]"),
             )}
           >
             {text.name}

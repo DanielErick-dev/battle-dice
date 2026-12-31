@@ -55,7 +55,7 @@ function Banner({ title, subtitle, tone, persistent = false, delayMs = 0 }: Bann
       className={`pointer-events-none flex flex-col items-center ${persistent ? "animate-in zoom-in-75 fade-in duration-500" : "animate-banner"}`}
     >
       <span
-        className={`text-center text-4xl font-black sm:text-6xl tracking-tight italic drop-shadow-[0_0_25px_currentColor] ${tone}`}
+        className={`text-center text-4xl font-black sm:text-6xl tracking-tight italic drop-shadow-[0_0_25px_currentColor] [text-shadow:0_0_3px_rgb(0_0_0/0.9),0_3px_10px_rgb(0_0_0/0.75)] ${tone}`}
       >
         {title}
       </span>

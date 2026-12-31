@@ -65,7 +65,8 @@ export const tenzaiSteps: StepHandlers<
         })),
         effect: { ...playerTileEffect(view, event.playerId, "convergence"), count: event.turns },
       }),
-      durationMs: timings.fireStrikeMs,
+      // Long enough for the four elements to gather and burst.
+      durationMs: timings.fireStrikeMs * 1.6,
     },
   ],
   wallRaised: (event, timings) => [
