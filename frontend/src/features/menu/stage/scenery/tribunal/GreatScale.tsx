@@ -6,7 +6,7 @@ import { CatmullRomCurve3, SphereGeometry, TubeGeometry, Vector3, type Group, ty
 import { useDisposal } from "../kit/dispose";
 import { evenAngles } from "../kit/geometry";
 import { Flames } from "../kit/matchAssets";
-import { joined, turned } from "./columnGeometry";
+import { joined, turned } from "../kit/turned";
 import { SCALE } from "./layout";
 import { weighing } from "./weighing";
 

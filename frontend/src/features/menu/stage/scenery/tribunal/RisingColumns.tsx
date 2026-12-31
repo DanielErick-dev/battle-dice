@@ -7,7 +7,8 @@ import { clamp01, easeOutCubic } from "@/features/characters/shared/easing";
 import { useDisposal } from "../kit/dispose";
 import { Flames } from "../kit/matchAssets";
 import { flicker } from "../kit/motion";
-import { columnGeometries, turned } from "./columnGeometry";
+import { turned } from "../kit/turned";
+import { columnGeometries } from "./columnGeometry";
 import { SHORT, TALL } from "./layout";
 
 const SIDES = [1, -1] as const;

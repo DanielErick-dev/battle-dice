@@ -122,8 +122,6 @@ export const PROPS = {
   voidCitadel: "/models/props/zarek/citadel.glb",
   elementalCrucible: "/models/props/zephyr/crucible.glb",
   auricTemple: "/models/props/auric/sunken-temple.glb",
-  monkShrine: "/models/props/monk/tempest-shrine.glb",
-  cronosObservatory: "/models/props/cronos/observatory.glb",
   fairyHollow: "/models/props/fairy/crystal-hollow.glb",
   arcaneAltar: "/models/props/scribe/arcane-altar.glb",
   oracleSanctuary: "/models/props/seraphiel/oracle-sanctuary.glb",

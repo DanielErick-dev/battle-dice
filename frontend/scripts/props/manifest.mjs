@@ -26,7 +26,6 @@ export const PROPS = {
   // The Silent Verdict's giant scale, in parts so code can tilt the beam and swing the pans.
   scaleBeam: { file: "themis/props/scale-beam.glb", vertices: 8_000, texture: 1024, sloppy: true },
   scalePan: { file: "themis/props/scale-pan.glb", vertices: 8_000, texture: 1024, sloppy: true },
-  // Her menu habitat, the tribunal: a stone arena floor, an ivy archway behind her and an offering basin.
   // Akane's menu habitat: a stone courtyard floor ringed with lanterns, and a stone garden lantern.
   akaneCourtyard: { file: "akane/props/courtyard.glb", vertices: 14_000, texture: 2048, sloppy: true },
   akaneLantern: { file: "akane/props/lantern.glb", vertices: 8_000, texture: 1024, sloppy: true },
@@ -231,9 +230,7 @@ export const PROPS = {
   // Seraphiel's menu habitat: the Celestial Oracle sanctuary behind his dais.
   oracleSanctuary: { file: "seraphiel/props/oracle-sanctuary.glb", vertices: 40_000, texture: 2048 },
   // Bjorn's and the Flesh Scribe's menu habitats (shown one at a time, so kept whole with a sharp texture).
-  cronosObservatory: { file: "cronos/props/observatory.glb", vertices: 40_000, texture: 2048 },
   fairyHollow: { file: "fairy/props/crystal-hollow.glb", vertices: 40_000, texture: 2048 },
-  monkShrine: { file: "monk/props/tempest-shrine.glb", vertices: 40_000, texture: 2048 },
   auricTemple: { file: "auric/props/sunken-temple.glb", vertices: 40_000, texture: 2048 },
   frozenAltar: { file: "bjorn/props/frozen-altar.glb", vertices: 40_000, texture: 2048 },
   // Crystals bursting from the altar floor where his fist lands in the intro, and staying there.

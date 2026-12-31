@@ -1,13 +1,5 @@
-import {
-  BufferGeometry,
-  CatmullRomCurve3,
-  Float32BufferAttribute,
-  LatheGeometry,
-  TubeGeometry,
-  Vector2,
-  Vector3,
-} from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, TubeGeometry, Vector3 } from "three";
+import { joined, turned } from "../kit/turned";
 
 const FLUTES = 20;
 /** Facets across one flute, and rings up the shaft. */
@@ -107,14 +99,6 @@ function flutedShaft(height: number, radius: number): BufferGeometry {
   return geometry;
 }
 
-/** A shape turned on a lathe, its profile given as [out, up]. */
-export function turned(profile: readonly (readonly [number, number])[], sides = 48): BufferGeometry {
-  return new LatheGeometry(
-    profile.map(([out, up]) => new Vector2(out, up)),
-    sides,
-  );
-}
-
 /** One of an Ionic capital's scrolls, winding in from the left. */
 function scroll(radius: number): BufferGeometry {
   const points = Array.from({ length: 34 }, (_, index) => {
@@ -125,10 +109,4 @@ function scroll(radius: number): BufferGeometry {
   });
   points.unshift(new Vector3(0, radius * 0.46, 0));
   return new TubeGeometry(new CatmullRomCurve3(points), 90, radius * 0.075, 6);
-}
-
-export function joined(parts: BufferGeometry[]): BufferGeometry {
-  const whole = mergeGeometries(parts);
-  parts.forEach((part) => part.dispose());
-  return whole;
 }
