@@ -123,6 +123,6 @@ function crowParts() {
         .rotateX(Math.PI / 2 + 0.25)
         .translate(0, -0.004, -0.075),
     ]),
-    material: new MeshStandardMaterial({ color: "#0c0d11", roughness: 0.55, side: DoubleSide }),
+    material: new MeshStandardMaterial({ color: "#050608", roughness: 1, side: DoubleSide }),
   };
 }

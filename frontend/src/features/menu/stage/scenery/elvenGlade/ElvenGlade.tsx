@@ -19,7 +19,7 @@ import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
 import { useNoiseTexture } from "../kit/textures";
 import { Ferns } from "./Ferns";
 import { Fireflies } from "./Fireflies";
-import { GrassTufts } from "./GrassTufts";
+import { GrassTufts } from "../kit/GrassTufts";
 import { Target } from "./Target";
 import { ARROW_LENGTH } from "./layout";
 import { BARK, LICHEN, paintGladeFloor } from "./textures";

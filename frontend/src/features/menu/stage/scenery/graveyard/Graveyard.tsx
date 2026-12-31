@@ -6,6 +6,7 @@ import { CircleGeometry, MeshStandardMaterial, type Group, type PointLight } fro
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
 import { useDisposal } from "../kit/dispose";
 import { GroundDisc } from "../kit/Floor";
+import { GrassTufts } from "../kit/GrassTufts";
 import { ABOVE_FLOOR, dome, GROUND_RADIUS } from "../kit/geometry";
 import { GroundMist, type MistLook, type MistPatch } from "../kit/GroundMist";
 import { useInlay } from "../kit/inlay";
@@ -17,10 +18,12 @@ import type { SceneryProps } from "../types";
 import { Crows } from "./Crows";
 import { DeadTree } from "./DeadTree";
 import { DOWN, HEADSTONES, MOUNDS, UP, WAKE } from "./layout";
+import { SoulLamp } from "./SoulLamp";
+import { Souls } from "./Souls";
 import { CRACKS, MOUND, SOIL } from "./textures";
 import { callAt, heavedAt } from "./waking";
 
-preloadProps(["gravestone"]);
+preloadProps(["gravestone", "lanternPost"]);
 
 /** Dark mist patches on the ground, and pale wisps above them. */
 const SHADOWS = 9;
@@ -81,6 +84,9 @@ function Graves({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
       <DeadTree struck={struck} />
       <Crows struck={struck} />
       <Headstones struck={struck} />
+      <Souls struck={struck} />
+      <SoulLamp struck={struck} />
+      <GrassTufts count={34} root="#14150c" tip="#6d6a48" outer={1.12} />
       {MOUNDS.map(({ x, z, turn }) => (
         <mesh key={x} material={pieces.mound} position={[x, -0.02, z]} rotation-y={turn} scale={[0.11, 0.045, 0.24]}>
           <sphereGeometry args={dome(20, 12)} />

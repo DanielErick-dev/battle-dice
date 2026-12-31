@@ -8,6 +8,7 @@ import {
   MeshBasicMaterial,
   Plane,
   Quaternion,
+  SpriteMaterial,
   Vector3,
   type Group,
   type Object3D,
@@ -30,7 +31,7 @@ const HAND_CLIMB_SECONDS = 1.6;
 /** Skulls hanging round his head, and their size. */
 const SKULLS = 5;
 const SKULL_RADIUS = 0.36;
-const SKULL_HEIGHT = 0.92;
+const SKULL_HEIGHT = 1.07;
 const SKULL_SIZE = 0.13;
 const SKULL_RISE_SECONDS = 1.5;
 /** Skeletons climbing out of the ground behind him, on either side: where they stand, how tall, when they start. */
@@ -96,7 +97,7 @@ export function BoneRise({
         blending: AdditiveBlending,
         toneMapped: false,
       }),
-      smoke: new MeshBasicMaterial({ color: GRAVE_SMOKE, transparent: true, depthWrite: false }),
+      smoke: new SpriteMaterial({ color: GRAVE_SMOKE, map: pool, transparent: true, depthWrite: false }),
       shadow: new MeshBasicMaterial({ color: "#000", map: pool, transparent: true, depthWrite: false }),
     }),
     [skull.material, hand.material, skeleton.material, floor, pool],
@@ -250,9 +251,7 @@ export function BoneRise({
           }}
           visible={false}
         >
-          <mesh material={materials.smoke}>
-            <sphereGeometry args={[1, 16, 12]} />
-          </mesh>
+          <sprite material={materials.smoke} scale={2.6} />
         </group>
       ))}
     </group>

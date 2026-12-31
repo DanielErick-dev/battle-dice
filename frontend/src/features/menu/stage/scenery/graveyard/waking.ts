@@ -42,3 +42,29 @@ export function flightAt(since: number | null, index: number): number | null {
   const through = ((since ?? -1) - UP * 0.6 - index * STARTLE) / FLIGHT_SECONDS;
   return through <= 0 || through >= 1 ? null : through;
 }
+
+/** How many souls come out of the graves, and how long one's round lasts: out, about him, and off past the moon. */
+export const SOULS = 6;
+const SOUL_SECONDS = 6.5;
+
+/** Where a soul is, `behind` seconds back along its way, and how brightly it burns there; null while it lies in its grave. */
+export function soulAt(
+  since: number | null,
+  index: number,
+  behind = 0,
+): { x: number; y: number; z: number; lit: number } | null {
+  const lived = (since ?? -1) - index * 0.42 - behind;
+  if (lived <= 0) return null;
+  const round = Math.floor(lived / SOUL_SECONDS);
+  const through = (lived / SOUL_SECONDS) % 1;
+  const seed = index * 7 + round * 3;
+  const angle = noise(seed) * Math.PI * 2 + through * Math.PI * (index % 2 ? -3 : 3);
+  // Wide of him as it leaves the earth, drawn in towards the moon's light above.
+  const out = 1.15 - 0.55 * through;
+  return {
+    x: Math.cos(angle) * out + Math.sin(lived * 2.1 + seed) * 0.05,
+    y: 0.02 + 2.45 * through ** 1.35 + Math.sin(lived * 2.7 + index) * 0.05,
+    z: Math.sin(angle) * out * 0.8 - 0.35,
+    lit: smoothstepBetween(0, 0.12, through) * (1 - smoothstepBetween(0.72, 1, through)),
+  };
+}

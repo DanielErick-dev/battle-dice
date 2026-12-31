@@ -19,6 +19,9 @@ export const MOUNDS = [
   { x: 0.74, z: 0.42, turn: -0.5 },
 ];
 
+/** A leaning lamp post, and how far up it its flame burns (a share of its height). */
+export const LAMP = { x: 1.02, z: -0.86, height: 1.25, turn: -0.5, lean: -0.05, tilt: -0.11, flame: 0.84 };
+
 /** The moon hung behind his head, what the tree and its crows stand black against. */
 export const MOON = { x: 0.12, y: 1.72, z: -1.75, radius: 0.92 };
 
