@@ -68,7 +68,7 @@ Linhas = código da própria pasta (sem subpastas e sem testes), contadas em 29/
 
 | Pasta | Status | Feito | Falta |
 |---|---|---|---|
-| `frontend/scripts/characters/` | ✅ | 08/12: `build-characters.mjs` 551 → ~200; contas dos quadros-chave em `channels.mjs` (com teste) e pose do esqueleto em `pose.mjs`; clipes parados no lugar foram para o `manifest.mjs`. Saída conferida byte a byte com a versão antiga (zarek, archer, zephyr, monk). | |
+| `frontend/scripts/characters/` | ✅ | 08/12: `build-characters.mjs` 551 → ~200; contas dos quadros-chave em `channels.mjs` (com teste) e pose do esqueleto em `pose.mjs`; clipes parados no lugar foram para o `manifest.mjs`. Saída conferida byte a byte com a versão antiga (zarek, archer, zephyr, monk). 31/12: malha, ossos novos e pesos, que `coat`, `hairFall`, `hairStrands` e `sleeves` repetiam, ficam em `body.mjs`; saída idêntica byte a byte (enchantress e kage). | |
 | `frontend/scripts/props/` | ✅ | A saída segue a pasta de cada personagem (29/10). Passo dos NPCs removido do `build-kits.mjs` (29/10). 08/12: lista dos props em `manifest.mjs`, consertos de malha em `meshOps.mjs`, `ktx2.mjs` e o leitor de GLB comum em `scripts/gltf/`; `--out` nos três builds. Saída idêntica byte a byte (4 props com `cropZ`, `sloppyError`, `out` e `emissive`, e o kit da masmorra). | |
 | `public/models/characters/` | ✅ | Um `.glb` por personagem, com o id do código. Ids renomeados para o nome do personagem (`themis`, `zarek`, `necromancer`…) em 29/10. | |
 | `public/models/props/` | ✅ | Uma pasta por personagem, com os mesmos nomes da fonte (29/10). | |
@@ -87,7 +87,6 @@ Quatro revisões (geral, performance, código e arquitetura) não acharam defeit
 
 - **Aba aberta durante um deploy:** a página não sabe a versão das regras do servidor. As partidas gravadas já sabem (31/12, `RULES_VERSION`), e o protocolo é conferido mensagem a mensagem.
 - **Limite de tentativas atrás do link público:** todos os amigos contam como um só endereço. Depende do proxy escolhido na hospedagem. O WebSocket já limita as mensagens (31/12).
-- **Scripts de personagem:** funções de malha, esqueleto e pintura repetidas entre `coat`, `hairFall`, `hairStrands`, `sleeves` e `velvet`; juntar em módulos comuns, conferindo os GLBs byte a byte.
 - **Adereços na ficha do personagem:** unir os campos `holds*`/`intro*` de `CharacterDefinition` em listas com `kind`, como `GestureBeats`.
-- **Tempos dos clipes:** copiados à mão do Blender para as fichas; o ideal é o script gravar um JSON que a ficha importa.
+- **Tempos dos clipes:** os que o script do Blender chama pelo nome (`PLANTED, RISEN = 32, 78`) têm teste contra a ficha (31/12, `sheets/clipTimes.test.ts`). Os que lá são só números soltos (Afrodite, Cronos, arqueira) continuam conferidos no olho.
 - **Espelho do piso no menu:** o borrão do `MeshReflectorMaterial` (drei) guarda duas imagens de 512 px que não dá para liberar por fora, uns 4 MB por troca de personagem; o resto já é liberado (`MirrorDais`). Resolver escrevendo o nosso espelho, se um dia incomodar.

@@ -1,7 +1,8 @@
 // Long hair Meshy gave no bones: parted from the body, it hangs on chains made here for the game's springs (strands.ts).
 import sharp from "sharp";
+import { bodyOf, edgesOf, holdAgain, NewJoints, piecesOf } from "./body.mjs";
 import { between } from "./coat.mjs";
-import { bindPlace, hsl, weldedTo } from "./hair.mjs";
+import { hsl, weldedTo } from "./hair.mjs";
 import { cutApart, thinnestParting } from "./parting.mjs";
 
 /**
@@ -26,41 +27,18 @@ const isSkin = ({ saturation, light }) => light > 0.5 && saturation < 0.75;
  */
 export function strandHair({ strands, links, wide, top, end, loose, free, bare, looks }) {
   return async (document) => {
-    const root = document.getRoot();
-    const skin = root.listSkins()[0];
-    const joints = skin.listJoints();
-    const inverse = skin.getInverseBindMatrices();
-    const matrices = inverse.getArray();
+    const figure = bodyOf(document);
+    const { skin, joints, primitive, places, count, indices, tall, height, heldBy } = figure;
+    const uv = primitive.getAttribute("TEXCOORD_0");
     const head = joints.findIndex((joint) => /(^|:)Head$/.test(joint.getName()));
-    const primitive = root.listMeshes()[0].listPrimitives()[0];
-    const [position, bones, weights, uv] = ["POSITION", "JOINTS_0", "WEIGHTS_0", "TEXCOORD_0"].map((name) =>
-      primitive.getAttribute(name),
-    );
-    const places = position.getArray();
-    const count = position.getCount();
-    const indices = primitive.getIndices().getArray();
-    let tall = 0;
-    for (let at = 1; at < places.length; at += 3) tall = Math.max(tall, places[at]);
-    const height = (vertex) => places[vertex * 3 + 1] / tall;
 
     // Under `loose` every piece but the one standing on the floor and the arms is hair; over it, the colour tells.
     const same = weldedTo(places);
-    const parent = Int32Array.from(same);
-    const find = (vertex) => {
-      while (parent[vertex] !== vertex) vertex = parent[vertex] = parent[parent[vertex]];
-      return vertex;
-    };
-    for (let at = 0; at < indices.length; at += 3) {
-      const corners = [indices[at], indices[at + 1], indices[at + 2]];
-      if (corners.some((vertex) => height(vertex) > loose)) continue;
-      parent[find(corners[1])] = find(corners[0]);
-      parent[find(corners[2])] = find(corners[0]);
-    }
+    const find = piecesOf(indices, same, (vertex) => height(vertex) <= loose);
     const body = new Set();
     const hands = new Set(joints.flatMap((joint, index) => (/Hand$/.test(joint.getName()) ? [index] : [])));
     for (let vertex = 0; vertex < count; vertex++) {
-      const [held, shares] = [bones.getElement(vertex, []), weights.getElement(vertex, [])];
-      const gripped = held.some((joint, slot) => hands.has(joint) && shares[slot] > HAND);
+      const gripped = heldBy(vertex).some(([joint, weight]) => hands.has(joint) && weight > HAND);
       if (height(vertex) < 0.02 || gripped) body.add(find(vertex));
     }
     const picture = primitive.getMaterial().getBaseColorTexture().getImage();
@@ -84,12 +62,7 @@ export function strandHair({ strands, links, wide, top, end, loose, free, bare, 
       else if (own) seed[same[vertex]] = 1;
       else if (isSkin(colour) && seed[same[vertex]] === 0) seed[same[vertex]] = -1;
     }
-    const edges = [];
-    for (let at = 0; at < indices.length; at += 3)
-      for (let corner = 0; corner < 3; corner++) {
-        const [a, b] = [same[indices[at + corner]], same[indices[at + ((corner + 1) % 3)]]];
-        if (a < b) edges.push([a, b]);
-      }
+    const edges = edgesOf(indices, same);
     const side = thinnestParting(
       count,
       edges.filter(([a, b]) => height(a) < free && height(b) < free),
@@ -122,45 +95,28 @@ export function strandHair({ strands, links, wide, top, end, loose, free, bare, 
       row.sum += places[vertex * 3 + 2];
       row.n++;
     }
-    const inHead = ([x, y, z]) =>
-      [0, 1, 2].map((row) => {
-        const m = (column) => matrices[head * 16 + column * 4 + row];
-        return m(0) * x + m(1) * y + m(2) * z + m(3);
-      });
     // The hair on the head itself moves with it, on a joint of its own: the face is told by the head's (face.mjs).
     const crown = joints.length;
-    const crownNode = document.createNode("Crown");
-    joints[head].addChild(crownNode);
-    skin.addJoint(crownNode);
-    const added = [...matrices.slice(head * 16, head * 16 + 16)];
+    const grown = new NewJoints(document, skin, head);
+    grown.add("Crown", joints[head], [0, 0, 0]);
     rows.forEach((row, strand) => {
       let above = joints[head];
       let from = [0, 0, 0];
-      let depth = bindPlace(matrices, head)[2];
+      let depth = grown.place()[2];
       row.forEach(({ sum, n }, link) => {
         if (n > 0) depth = sum / n;
         const x = strands === 1 ? 0 : -wide + (2 * wide * strand) / (strands - 1);
-        const local = inHead([x, (top - ((top - end) * link) / (links - 1)) * tall, depth]);
-        const node = document
-          .createNode(`Hair_${strand}_${link}`)
-          .setTranslation(local.map((value, axis) => value - from[axis]));
-        above.addChild(node);
-        skin.addJoint(node);
-        const bind = matrices.slice(head * 16, head * 16 + 16);
-        for (const axis of [0, 1, 2]) bind[12 + axis] -= local[axis];
-        added.push(...bind);
-        [above, from] = [node, local];
+        const local = grown.local([x, (top - ((top - end) * link) / (links - 1)) * tall, depth]);
+        above = grown.add(`Hair_${strand}_${link}`, above, local, from);
+        from = local;
       });
     });
-    inverse.setArray(Float32Array.from([...matrices, ...added]));
+    grown.done();
 
-    const nextJoints = new Uint16Array(count * 4);
-    const nextWeights = new Float32Array(count * 4);
     const first = crown + 1;
     let hung = 0;
-    for (let vertex = 0; vertex < count; vertex++) {
-      const [own, shares] = [bones.getElement(vertex, []), weights.getElement(vertex, [])];
-      let held = own.map((joint, slot) => [joint, shares[slot]]);
+    holdAgain(figure, (vertex) => {
+      let held = heldBy(vertex);
       if (hair[vertex]) {
         hung++;
         held = downChain(down(vertex), links).flatMap(([link, along]) =>
@@ -169,13 +125,8 @@ export function strandHair({ strands, links, wide, top, end, loose, free, bare, 
             : between(across(vertex), strands).map(([strand, share]) => [first + strand * links + link, along * share]),
         );
       }
-      held.forEach(([joint, weight], slot) => {
-        nextJoints[vertex * 4 + slot] = joint;
-        nextWeights[vertex * 4 + slot] = Math.min(1, weight);
-      });
-    }
-    bones.setArray(nextJoints);
-    weights.setNormalized(false).setArray(nextWeights);
+      return held;
+    });
     const cut = cutApart(
       primitive,
       same,

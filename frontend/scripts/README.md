@@ -15,6 +15,7 @@ Scripts Node que pegam os arquivos baixados do Meshy e geram os GLBs leves que o
 | `characters/twinEyes.mjs`                    | Copia o olho bom, espelhado, sobre o que a Meshy pintou em pedaços (`eyes` no manifest)                                                                 |
 | `characters/skirt.mjs`                       | Pano comprido na frente das pernas, repartido entre as duas sem esticar (`legSkirt` no manifest)                                                        |
 | `characters/parting.mjs`                     | Separa o que a Meshy fundiu: acha as pontes mais finas entre dois lados da malha, corta e tapa os buracos                                               |
+| `characters/body.mjs`                        | O que os quatro abaixo leem do corpo (malha, ossos, pesos) e como devolvem os pesos novos                                                               |
 | `characters/sleeves.mjs`                     | Manga larga solta do corpo e das pernas, para não rasgar quando o braço sobe (`sleeves` no manifest)                                                    |
 | `characters/coat.mjs`                        | Casaco comprido solto das pernas, pendurado em tiras de ossos próprios que o jogo balança (`coat` no manifest)                                          |
 | `characters/hairFall.mjs`                    | Cabelo comprido preso numa corrente de ossos própria (`hairFall` no manifest)                                                                           |
