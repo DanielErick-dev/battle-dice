@@ -7,7 +7,7 @@ import { uniform } from "@/features/shared/three/uniform";
 import { useDisposal } from "../kit/dispose";
 import type { Struck } from "../kit/struck";
 import { flashAt, openAt } from "./blooming";
-import { iceMaterial } from "./ice";
+import { iceMaterial } from "../kit/ice";
 import { lotuses } from "./layout";
 
 /** A lotus's petals from the outside in: how many, how long, and how far each lies back once open (radians from upright). */

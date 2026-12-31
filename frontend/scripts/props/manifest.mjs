@@ -230,7 +230,6 @@ export const PROPS = {
   // Seraphiel's menu habitat: the Celestial Oracle sanctuary behind his dais.
   oracleSanctuary: { file: "seraphiel/props/oracle-sanctuary.glb", vertices: 40_000, texture: 2048 },
   // Bjorn's and the Flesh Scribe's menu habitats (shown one at a time, so kept whole with a sharp texture).
-  frozenAltar: { file: "bjorn/props/frozen-altar.glb", vertices: 40_000, texture: 2048 },
   // Crystals bursting from the altar floor where his fist lands in the intro, and staying there.
   frostCluster: { file: "bjorn/props/crystal-cluster.glb", vertices: 6_000, texture: 1024 },
   frostSpire: { file: "bjorn/props/frostspire.glb", vertices: 2_000, texture: 1024 },
@@ -238,7 +237,6 @@ export const PROPS = {
   voidCitadel: { file: "zarek/props/citadel.glb", vertices: 40_000, texture: 2048, emissive: 512 },
   // Tenzai's menu habitat: a round crucible of the four elements, its floating crystals bobbed in code.
   elementalCrucible: { file: "zephyr/props/crucible.glb", vertices: 13_000, texture: 2048 },
-  arcaneAltar: { file: "scribe/props/arcane-altar.glb", vertices: 40_000, texture: 2048 },
   graveyardPortal: { file: "warden/props/graveyard-portal.glb", vertices: 40_000, texture: 2048 },
   alchemyCauldron: { file: "alchemist/props/cauldron.glb", vertices: 14_000, texture: 1024, sloppy: true },
   alchemyCounter: { file: "alchemist/props/counter.glb", vertices: 9_000, texture: 1024, sloppy: true },

@@ -11,7 +11,7 @@ import { wave } from "../kit/motion";
 import type { Struck } from "../kit/struck";
 import { joined } from "../kit/turned";
 import { flashAt, frozenAt } from "./blooming";
-import { iceMaterial } from "./ice";
+import { iceMaterial } from "../kit/ice";
 import { FLAKE } from "./layout";
 
 /** A great snowflake of clear ice hanging behind her, freezing outwards as her wand goes round. */

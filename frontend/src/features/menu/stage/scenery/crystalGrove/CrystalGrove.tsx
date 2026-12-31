@@ -6,11 +6,11 @@ import { useInlay } from "../kit/inlay";
 import { MirrorDais } from "../kit/MirrorDais";
 import { useStruck } from "../kit/struck";
 import type { SceneryProps } from "../types";
-import { RING_SECONDS, WAND_AT } from "./blooming";
+import { flashAt, RING_SECONDS, WAND_AT } from "./blooming";
 import { GreatSnowflake } from "./GreatSnowflake";
 import { IceLotuses } from "./IceLotuses";
 import { DAIS } from "./layout";
-import { Snowfall } from "./Snowfall";
+import { Snowfall } from "../kit/Snowfall";
 import { FROST_FERNS, LAKE_ICE } from "./textures";
 
 /** Frost running out over the lake from her feet as her wand goes round, then glinting where it lies. */
@@ -37,7 +37,7 @@ function FrozenLake({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
       <MirrorDais dais={DAIS} marble={ice} inlay={useInlay(mask, FROST, struck)} shine={16} trim="#9fd6ea" />
       <GreatSnowflake struck={struck} />
       <IceLotuses count={sparse ? 10 : 17} struck={struck} />
-      <Snowfall count={sparse ? 60 : 150} struck={struck} />
+      <Snowfall count={sparse ? 60 : 150} flash={() => flashAt(struck())} />
       <pointLight position={[0, 1.5, -0.6]} color="#7fe3ff" intensity={2} distance={3.2} decay={2} />
     </>
   );

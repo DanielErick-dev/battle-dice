@@ -1,23 +1,29 @@
 "use client";
 
-import { preloadProps, useFittedProp } from "@/features/characters/core/props";
+import { bjorn } from "@/features/characters/sheets/bjorn";
+import { preferences, usePreference } from "@/features/settings/preferences";
+import { Snowfall } from "../kit/Snowfall";
+import { useStruck } from "../kit/struck";
+import type { SceneryProps } from "../types";
+import { IceFloe } from "./IceFloe";
+import { IceSpears } from "./IceSpears";
+import { NorthernLights } from "./NorthernLights";
 
-/** The Meshy frozen rune altar, the whole stage: its open floor (half way up) under his feet, its circle's middle at his. */
-const ALTAR = { height: 1.9, floor: 0.52, centreX: 0.05, centreZ: -0.13 };
+/** Bjorn's stage: a floe under the northern lights that his fist breaks open. */
+export function FrozenWastes({ intro, introSeconds }: SceneryProps) {
+  return <Floe key={intro} introSeconds={introSeconds} />;
+}
 
-preloadProps(["frozenAltar"]);
-
-/** Bjorn's stage in place of the rune pedestal; origin on the floor. */
-export function FrozenWastes() {
-  const altar = useFittedProp("frozenAltar");
+function Floe({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
+  const sparse = usePreference(preferences.effectsQuality) === "low";
+  const struck = useStruck(introSeconds, bjorn.introFrost.impactSeconds);
   return (
-    <mesh
-      geometry={altar.geometry}
-      material={altar.material}
-      position={[-ALTAR.height * ALTAR.centreX, -ALTAR.height * ALTAR.floor, -ALTAR.height * ALTAR.centreZ]}
-      scale={ALTAR.height}
-      castShadow
-      receiveShadow
-    />
+    <>
+      <NorthernLights struck={struck} />
+      <IceFloe struck={struck} />
+      <IceSpears count={sparse ? 12 : 24} struck={struck} />
+      <Snowfall count={sparse ? 70 : 190} flash={() => 0} wind={0.8} />
+      <pointLight position={[0, 1.4, -1.2]} color="#6fd0ff" intensity={2.2} distance={3.2} decay={2} />
+    </>
   );
 }
