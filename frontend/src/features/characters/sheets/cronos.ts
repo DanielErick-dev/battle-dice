@@ -6,6 +6,8 @@ export const cronos = {
   color: "#b45309",
   model: model("cronos"),
   ability: "timeWarp",
+  // The unseen wheel he heaves round gives (scripts/blender/cronos.py).
+  castBeatSeconds: 46 / 24,
   playable: true,
   shieldColor: "#d97706",
   chair: "clockworkThrone",

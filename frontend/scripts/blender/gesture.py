@@ -52,6 +52,50 @@ def key(keys, t):
     return keys[frames[-1]]
 
 
+def flowing(keys, t):
+    """Like `key`, but moving on through each key instead of stopping at it: only a turning point or a hold is still."""
+    frames = sorted(keys)
+    if t <= frames[0]:
+        return keys[frames[0]]
+    if t >= frames[-1]:
+        return keys[frames[-1]]
+    if isinstance(keys[frames[0]], tuple):
+        return tuple(flowing({f: keys[f][axis] for f in frames}, t) for axis in range(len(keys[frames[0]])))
+    slopes = [(keys[z] - keys[a]) / (z - a) for a, z in zip(frames, frames[1:])]
+    at = next(i for i, end in enumerate(frames[1:]) if t <= end)
+
+    def tangent(i):
+        # Fritsch and Carlson's: never past either key, so a hold holds and nothing overshoots into the body.
+        if i in (0, len(frames) - 1) or slopes[i - 1] * slopes[i] <= 0:
+            return 0.0
+        return 2 * slopes[i - 1] * slopes[i] / (slopes[i - 1] + slopes[i])
+
+    start, end = frames[at], frames[at + 1]
+    span, s = end - start, (t - start) / (end - start)
+    return (
+        keys[start] * (2 * s**3 - 3 * s**2 + 1)
+        + keys[end] * (3 * s**2 - 2 * s**3)
+        + tangent(at) * span * (s**3 - 2 * s**2 + s)
+        + tangent(at + 1) * span * (s**3 - s**2)
+    )
+
+
+# In a living gesture the hips start it and the rest follows, frames ahead of (or behind) the wrists.
+LEADS = {"hips": 2.5, "lift": 2, "spine": 1.5, "shoulder": 1, "RE": 1, "LE": 1, "head": -1, "RH": -1.5, "LH": -1.5, "RF": -2.5, "LF": -2.5}
+
+
+def breathe(f, last, now):
+    """Nobody holds a pose dead still: a slow breath in the trunk and a drift in the wrists, none at either end."""
+    edge = min(1.0, f / 10, (last - f) / 10)
+    t = f / FPS
+    pitch, roll, yaw = now["spine"]
+    now["spine"] = (pitch - 0.014 * edge * math.sin(t * 2.6), roll + 0.008 * edge * math.sin(t * 1.7), yaw)
+    now["shoulder"] += 0.014 * edge * math.sin(t * 2.6 + 0.3)
+    for side, phase in (("R", 0.0), ("L", 1.4)):
+        out_, ahead, up = now[side]
+        now[side] = (out_, ahead + 0.006 * edge * math.sin(t * 2.1 + phase), up + 0.009 * edge * math.sin(t * 2.6 + phase))
+
+
 def aim(name, along, hinge, folds):
     """Turns a limb's bone so it runs `along`, its joint folding about `hinge` (`folds`: which way it bends at rest)."""
     bone = bones[b(name)]
@@ -148,9 +192,9 @@ ZAREK_ARM = 0.42706
 ARM = ((head("RightForeArm") - head("RightArm")).length + (head("RightHand") - head("RightForeArm")).length) / ZAREK_ARM
 
 
-def act(last, extra=None, loop=False, **tracks):
+def act(last, extra=None, loop=False, living=False, **tracks):
     """A gesture out of standing at rest and back to it (a `loop` just runs from its first key to its last). Each track is {frame: value}, `None` for the resting one:
-    R/L wrists, RE/LE elbows, RH/LH hands (see `point`), RF/LF fists, RI/LI index fingers apart, RM/LM middle ones, fR/fL feet, and the trunk's."""
+    R/L wrists, RE/LE elbows, RH/LH hands (see `point`), RF/LF fists, RI/LI index fingers apart, RM/LM middle ones, fR/fL feet, and the trunk's. A `living` one flows through its keys, led by the hips, and breathes."""
     arms = {"R": HUNG, "L": HUNG, "RE": tuple(HANGING), "LE": tuple(HANGING)}
     rest = {
         **arms, "RH": (0,) * 6, "LH": (0,) * 6, "RF": 0.4, "LF": 0.4, "fR": (0, 0, 0), "fL": (0, 0, 0),
@@ -166,7 +210,11 @@ def act(last, extra=None, loop=False, **tracks):
     }
 
     def shape(f):
-        now = {name: key(track, f) for name, track in keyed.items()}
+        if living:
+            now = {name: flowing(track, min(last, max(0, f + LEADS.get(name, 0)))) for name, track in keyed.items()}
+            breathe(f, last, now)
+        else:
+            now = {name: key(track, f) for name, track in keyed.items()}
         if extra:
             extra(f, now)
         fingers = {}

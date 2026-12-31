@@ -73,6 +73,7 @@ def monk():
     joined = (-0.15, 0.25, -0.12)
     return act(
         100,
+        living=True,
         R={18: joined, 78: joined},
         L={18: joined, 78: joined},
         RE={18: (1, 0.1, -0.5), 78: (1, 0.1, -0.5)},
@@ -119,6 +120,7 @@ def necromancer():
     low, high = (0.18, 0.4, -0.42), (0.3, 0.34, 0.28)
     return act(
         104,
+        living=True,
         R={16: low, 24: low, 58: high, 78: high},
         L={16: low, 24: low, 58: high, 78: high},
         RE={16: OUT, 78: WIDE},
@@ -232,6 +234,7 @@ def cronos():
     watch, tap, clear = (-0.1, 0.32, -0.12), (-0.14, 0.33, -0.08), (-0.02, 0.32, -0.02)
     return act(
         108,
+        living=True,
         L={16: watch, 84: watch},
         LE={16: (1, 0.1, -0.4), 84: (1, 0.1, -0.4)},
         LF={16: 1.0, 84: 1.0},

@@ -68,7 +68,13 @@ function Furnace({ struck }: { struck: Struck }) {
     const beat = beatAt(struck());
     light.current.intensity = 2.6 + 0.9 * (Math.ceil(beat) - beat);
   });
-  return <pointLight ref={light} position={[0, CLOCK.y, CLOCK.z + 0.35]} color="#ffa24d" distance={3.2} decay={2} />;
+  return (
+    <>
+      <pointLight ref={light} position={[0, CLOCK.y, CLOCK.z + 0.35]} color="#ffa24d" distance={3.2} decay={2} />
+      {/* On him from in front, or his brass is a silhouette against the works. */}
+      <pointLight position={[0.7, 1.9, 1.5]} color="#ffe2b8" intensity={5} distance={3.4} decay={2} />
+    </>
+  );
 }
 
 const metal = (color: string, emissive: string) =>

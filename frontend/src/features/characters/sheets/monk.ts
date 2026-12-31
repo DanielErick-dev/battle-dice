@@ -15,6 +15,7 @@ export const monk = {
   // Touchdown is 4.8 s into the clip (2.8 s ginga, 2 s jump), which plays a third faster.
   introSpeed: 1.35,
   introStrikeSeconds: 4.8,
-  castsStill: true,
+  // His palm lands (STRUCK in scripts/blender/monk.py).
+  castBeatSeconds: 62 / 24,
   landImpactSeconds: 0.4,
 } as const satisfies CharacterDefinition;

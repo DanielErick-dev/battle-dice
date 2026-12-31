@@ -27,6 +27,7 @@ def cast():
     over, under, high, broken = (0.12, 0.36, -0.36), (0.02, 0.4, -0.42), (0.26, 0.14, 0.46), (0.07, 0.52, 0.02)
     return act(
         88,
+        living=True,
         **both(
             at={10: over, 20: under, RISEN: high, 47: high, 55: broken, 68: broken},
             elbow={10: WIDE, 20: WIDE, RISEN: WIDE, 47: WIDE, 55: OUT, 68: OUT},
@@ -43,26 +44,35 @@ def cast():
     )
 
 
+# When the sea begins to give, in frames (PART_AT in his menu scenery).
+PARTED = 46
+
+
 def intro():
-    """A fist over his heart, head bowed; then he opens the whole horizon with one arm, and the other."""
-    heart, open_, lifted = (-0.16, 0.2, -0.1), (0.46, 0.2, 0.0), (0.36, 0.2, 0.14)
-    pressed, offered = (-1, 0.15, 0.25, 0, -1, 0), (1, 0.5, 0.15, 0, 0.1, 1)
+    """Drives both hands into the closed sea, strains against it, tears it open with his whole back and raises it."""
+    joined, driven, strained = (-0.1, 0.24, -0.16), (-0.12, 0.5, -0.06), (-0.1, 0.51, -0.04)
+    torn, wide, high = (0.3, 0.4, -0.02), (0.5, 0.06, -0.04), (0.36, 0.14, 0.4)
+    # Palms together, then back to back with the thumbs down as he digs in, turning up once it gives.
+    praying, digging, throwing = (-0.35, 0.6, 0.7, -1, 0.2, 0), (0.1, 1, 0.05, 1, 0.1, -0.35), (0.9, 0.45, 0.2, 0.5, 0.5, 0.35)
+    offered, raised = (1, 0.2, 0.25, 0, 0.35, 1), (0.45, 0.15, 1, -0.3, 0.6, 0.5)
     return act(
-        128,
-        R={16: heart, 36: heart, 58: open_, 74: open_, 88: lifted, 104: lifted},
-        RE={16: (1, -0.1, -0.5), 36: (1, -0.1, -0.5), 58: DOWN, 104: DOWN},
-        RH={16: pressed, 36: pressed, 46: (0.2, 1, 0.1, 0, 0, 1), 58: offered, 104: offered, 118: FREE},
-        RF={14: 1.4, 36: 1.4, 50: 0.1, 104: 0.15},
-        L={16: (0.08, -0.12, -0.42), 46: (0.08, -0.12, -0.42), 70: open_, 88: lifted, 104: lifted},
-        LE={16: (1, 0.7, 0), 46: (1, 0.7, 0), 70: DOWN, 104: DOWN},
-        LH={48: FREE, 70: offered, 104: offered, 118: FREE},
-        LF={16: 0.9, 46: 0.9, 66: 0.1, 104: 0.15},
-        spine={16: (0.12, 0, 0.08), 36: (0.16, 0, 0.1), 58: (-0.06, 0, -0.3), 74: (-0.06, 0, 0.1), 88: (-0.18, 0, 0), 104: (-0.18, 0, 0)},
-        head={16: (0.32, 0, 0), 36: (0.36, 0, 0), 58: (-0.04, 0, -0.34), 74: (-0.04, 0, 0.2), 88: (-0.12, 0, 0), 104: (-0.12, 0, 0)},
-        shoulder={74: 0, 88: 0.08, 104: 0.08},
-        lift={16: -0.02, 36: -0.03, 58: -0.02, 88: 0.01},
-        fR={40: None, 54: (0.1, -0.06, 0), 106: (0.1, -0.06, 0), 120: None},
-        fL={16: (0.04, 0.05, 0), 106: (0.04, 0.05, 0)},
+        140,
+        living=True,
+        **both(
+            at={15: joined, 20: joined, 31: driven, PARTED: strained, 55: torn, 66: wide, 74: wide, 92: high, 110: high, 126: (0.24, 0.12, -0.36)},
+            elbow={15: (1, 0.1, -0.5), 31: (1, 0.1, -0.35), PARTED: (1, 0.1, -0.2), 55: (1, 0.3, -0.5), 66: DOWN, 92: OUT, 110: OUT},
+            hand={14: praying, 21: praying, 32: digging, PARTED: digging, 56: throwing, 67: offered, 76: offered, 92: raised, 110: raised, 124: FREE},
+            fist={14: 0.12, 31: 0.15, 38: 0.55, PARTED: 0.6, 58: 0.05, 76: 0.12, 92: 0.3, 110: 0.35},
+        ),
+        # The strain of it shaking down his arms.
+        extra=beat(35, PARTED + 4, 5, R=(0.004, 0.003, 0.004), L=(-0.004, 0.003, -0.004), spine=(0.006, 0.006, 0)),
+        hips={18: (0.05, 0, 0), 32: (0.12, 0, 0.1), PARTED: (0.14, 0, 0.1), 60: (-0.05, 0, 0), 74: (-0.03, 0, 0), 92: (-0.05, 0, 0), 110: (-0.05, 0, 0)},
+        spine={16: (0.16, 0, 0), 32: (0.3, 0, 0.06), PARTED: (0.36, 0, 0.06), 60: (-0.2, 0, 0), 74: (-0.12, 0, 0), 92: (-0.24, 0, 0), 110: (-0.22, 0, 0)},
+        head={15: (0.34, 0, 0), 22: (0.3, 0, 0), 32: (-0.14, 0, -0.06), PARTED: (-0.16, 0, -0.06), 60: (-0.02, 0, 0), 76: (0.02, 0, 0), 94: (-0.2, 0, 0), 112: (-0.16, 0, 0)},
+        shoulder={16: 0.0, 34: 0.1, PARTED: 0.14, 62: -0.04, 76: 0, 92: 0.16, 110: 0.14},
+        lift={16: -0.05, 32: -0.12, PARTED: -0.14, 60: -0.05, 74: -0.06, 92: -0.01, 110: -0.01},
+        fR={20: None, 30: (0.04, -0.24, 0), 112: (0.04, -0.24, 0), 119: (0.02, -0.12, 0.04), 127: None},
+        fL={18: (0.06, 0.1, 0), 118: (0.06, 0.1, 0), 128: None},
     )
 
 
@@ -77,6 +87,7 @@ def signature():
     thumb_up = (-0.25, 1, 0.1, -1, 0, 0.15)
     return act(
         112,
+        living=True,
         R={14: ready, 22: ready, 25: dip, FLICKED: up, 34: ready, 44: (0.0, 0.38, -0.1), CAUGHT: snatched, 54: (0.0, 0.36, -0.2), 62: chest, SHOWN: shown, 92: shown},
         RE={14: DOWN, 54: DOWN, 62: OUT, SHOWN: DOWN, 92: DOWN},
         RH={14: thumb_up, 34: thumb_up, 44: PALM_UP, CAUGHT: (0, 0.8, 0.5, -0.4, 0.4, 0.9), 54: (0, 1, 0, -0.3, 0, -1), 62: (-0.8, 0.5, 0.2, 0, -1, 0.1), 66: thumb_up, SHOWN: OFFERED, 92: OFFERED, 104: FREE},

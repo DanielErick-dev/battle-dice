@@ -192,6 +192,10 @@ const MODELS = {
   morwen: { vertices: 16_000, liftShadows: 1 },
   alchemist: {},
   monk: {
+    vertices: 30_000,
+    keepFace: true,
+    stainedEdge: 0,
+    retargetParts: true,
     sequences: { intro: ["sway", "spin"], dash: ["lunge@0.4"], land: ["landing@0.85"] },
   },
   archer: {
@@ -206,7 +210,13 @@ const MODELS = {
   },
   jester: {},
   // His entrance is made in Blender (casts.py, "raising").
-  necromancer: { sequences: { intro: ["raising"] } },
+  necromancer: {
+    vertices: 30_000,
+    liftShadows: 1.6,
+    keepFace: true,
+    stainedEdge: 0,
+    sequences: { intro: ["raising"] },
+  },
   scribe: { sequences: { intro: ["write@0-3.85", "arms-up"] } },
   warden: {},
   // Her coat, hair and sleeves are all black: the paint tells the locks over her face by how thin they are.
@@ -362,7 +372,8 @@ const MODELS = {
   seraphiel: {},
   // Seraphiel after the Fall (CharacterDefinition.fallenModel), not a playable character.
   seraphielFallen: {},
-  cronos: {},
+  // His plates are stiff metal: the fine rivets and gears need the triangles more than any cloth does.
+  cronos: { vertices: 30_000, keepFace: true, stainedEdge: 0 },
   // Unidade Alva: switched off, head bowed. Only the bowed stretch of the export (it bows from 0 to 0.87 s and lifts
   // back after 2.1), slowed into a ~1.5 s hold; the intro's crossfade then lifts the neck straight into the idle.
   alva: { sequences: { intro: ["power-on@0.9-1.7*0.45"] } },
