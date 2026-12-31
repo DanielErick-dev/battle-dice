@@ -2,7 +2,7 @@ import { at } from "./invariant";
 import { chargeAbility } from "../abilities/charge";
 import { blessingCount, isBlessed, SPRING_ENERGY, wearBlessings } from "../board/blessings";
 import { MAX_ENERGY, TURNS_PER_ENERGY } from "./energy";
-import type { Draft } from "./draft";
+import { playerIn, type Draft } from "./draft";
 import { drainSnow } from "../characters/fairy/snow";
 import { spreadWinter } from "../characters/fairy/winter";
 import { burnDown } from "../characters/kage/flames";
@@ -57,7 +57,7 @@ export function endTurn(draft: Draft, earnedExtraTurn: boolean): number {
   payHellDebt(draft, ending.id);
 
   // Stuck by this very turn, the extra turn still owed is spent as the first lost one.
-  const passes = !extraTurn || ending.skipTurns > 0;
+  const passes = !extraTurn || playerIn(draft, ending.id).skipTurns > 0;
   if (passes) {
     // The wolves wait for the whole turn, extra ones included.
     if (extraTurn) loseTurn(draft, currentPlayerIndex);

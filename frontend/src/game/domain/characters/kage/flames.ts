@@ -104,8 +104,8 @@ export function scorch(draft: Draft, playerId: PlayerId, tile: TileId): void {
   if (becameReady && charged.ability) {
     draft.events.push({ type: "abilityReady", playerId: flame.owner, ability: charged.ability });
   }
-  const from = playerIn(draft, playerId).position;
-  const pushed = pushPath(draft.state.board, from, FLAME_PUSH);
+  const { position: from, realmEntry } = playerIn(draft, playerId);
+  const pushed = pushPath(draft.state.board, from, FLAME_PUSH, realmEntry);
   draft.events.push({ type: "playerPushed", playerId, by: flame.owner, path: pushed });
   updatePlayer(draft, playerId, () => ({ position: pushed.at(-1) ?? from }));
   if (burnsLeft <= 0) draft.events.push({ type: "flamesFaded", owner: flame.owner, tiles: [flame.tile] });

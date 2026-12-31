@@ -190,7 +190,7 @@ function prophesy(state: GameState, me: Player): GameCommand | null {
 /** Clears Unidade Alva's spyware while the hand is heavy enough for her Overload, giving up its commonest card. */
 function purge(state: GameState, me: Player): GameCommand | null {
   if (me.corrupted === 0 || !isOverloaded(me)) return null;
-  const [cheapest] = [...me.hand].sort((a, b) => rarityLevel(a.cardId) - rarityLevel(b.cardId));
+  const [cheapest] = looseCards(me.hand).sort((a, b) => rarityLevel(a.cardId) - rarityLevel(b.cardId));
   if (!cheapest) return null;
   const command: GameCommand = { type: "purgeCorrupted", playerId: me.id, cardUid: cheapest.uid };
   return accepted(state, command) ? command : null;

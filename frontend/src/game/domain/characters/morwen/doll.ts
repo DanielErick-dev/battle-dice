@@ -84,8 +84,10 @@ function pinnable(draft: Draft, playerId: PlayerId, ground: Ground): Player[] {
 export function morwenLanding(draft: Draft, playerId: PlayerId, tile: TileId, asked: boolean): boolean {
   const her = playerIn(draft, playerId);
   if (her.morwen.moon > 0) return shrugOff(draft, playerId, tile);
-  if (asked || !isMorwen(her) || her.morwen.doll > 0 || isUntouchable(her) || !isOwnTurn(draft, playerId)) return false;
+  if (asked || !isMorwen(her) || her.morwen.doll > 0 || !isOwnTurn(draft, playerId)) return false;
   const ground = badGround(draft, playerId, tile);
+  // Her armour turns away what the others do to her, not the board's own traps.
+  if (ground?.owner && isUntouchable(her)) return false;
   const targetIds = ground ? pinnable(draft, playerId, ground).map(({ id }) => id) : [];
   if (!ground || targetIds.length === 0) return false;
   askOmen(draft, { kind: "doll", playerId, tile, harm: ground.harm, targetIds });

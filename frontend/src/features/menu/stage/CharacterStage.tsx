@@ -17,7 +17,8 @@ import { Presentation, type ActEffects } from "./Presentation";
 import { RisingMotes } from "./RisingMotes";
 import { RunePedestal } from "./RunePedestal";
 import { SCENERY, type Scenery } from "./scenery";
-import { StagePace } from "./StagePace";
+import { sharpest } from "./sharpness";
+import { StagePace, useStagePace } from "./StagePace";
 import { StageShake } from "./StageShake";
 import { Turntable, useDragTurn } from "./Turntable";
 import { reportNanGeometry } from "@/features/shared/three/nanGeometryReport";
@@ -73,6 +74,7 @@ export function CharacterStage({
   const color = scenery?.light ?? accent;
   const quality = usePreference(preferences.effectsQuality);
   const sounds = useStageSounds(silent);
+  const pace = useStagePace();
   // Replaying with sound works now that the page has had a click.
   const [encore, setEncore] = useState(0);
   const turn = useDragTurn(() => setEncore((count) => count + 1));
@@ -121,7 +123,7 @@ export function CharacterStage({
         }}
       >
         <Canvas
-          dpr={[1, 1.5]}
+          dpr={sharpest(pace.step, window.devicePixelRatio)}
           camera={{ position: [0, 1.25, 4.4], fov: CAMERA_FOV }}
           gl={{ alpha: true, powerPreference: "high-performance" }}
           // The Necromancer's dead are cut at the floor as they climb out of it (see BoneRise).
@@ -167,7 +169,7 @@ export function CharacterStage({
             <RisingMotes look={scenery?.motes ?? "embers"} color={color} count={quality === "high" ? 48 : 18} />
           )}
           <StageShake gust={gust} />
-          {(!stage || drawn === stage) && <StagePace />}
+          {(!stage || drawn === stage) && <StagePace {...pace} />}
           <ContactShadows
             position={[0, FLOOR_Y + 0.002, 0]}
             scale={3}

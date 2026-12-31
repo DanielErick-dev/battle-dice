@@ -74,13 +74,12 @@ export function harmGround(state: SpellBoard): TileId[] {
   return [...riftAnchors(state.board), ...hell.map(({ id }) => id)];
 }
 
-/** Tiles holding a spell the idle Void may take over: fire, snow, the fairy's picked ice, seals, apparitions. */
+/** Tiles holding a spell in plain sight. Refusing one over a hidden shadow trap would give the trap away. */
 function spellTiles(state: Omit<SpellBoard, "board">) {
   return [
     ...state.blackFlames.map(({ tile }) => tile),
     ...state.enchantedTiles.map(({ tile }) => tile),
     ...(state.winter?.iced ?? []),
     ...state.seals.map(({ tile }) => tile),
-    ...state.specters.map(({ tile }) => tile),
   ];
 }

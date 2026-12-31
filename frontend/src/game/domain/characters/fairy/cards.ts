@@ -1,10 +1,10 @@
 import { rivalsOf } from "../../core/teams";
 import { chargeAbility } from "../../abilities/charge";
 import { getTile } from "../../board/board";
-import { pushPath, walkPath } from "../../board/paths";
+import { entryOn, pushPath, walkPath } from "../../board/paths";
 import { isRegularMainTile, isSpellGround } from "../../board/tileGround";
 import { handOverCards, looseCards } from "../../cards/hand";
-import { MAX_ENERGY } from "../../core/energy";
+import { gainEnergy } from "../../core/energy";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { isUntouchable } from "../../core/playerStatus";
 import { ENCHANT_FREEZE, stirEnchantment } from "./snow";
@@ -84,7 +84,10 @@ export function slipperyTrack(draft: Draft, playerId: PlayerId, targetId: Player
   const tile = slideTile(snowTable(draft), playerId, target);
   if (tile === null) return;
   draft.events.push({ type: "cardTeleported", playerId: targetId, from: target.position, to: tile });
-  updatePlayer(draft, targetId, () => ({ position: tile, realmEntry: null }));
+  updatePlayer(draft, targetId, () => ({
+    position: tile,
+    realmEntry: entryOn(draft.state.board, tile, target.realmEntry),
+  }));
   stirEnchantment(draft, targetId, tile);
 }
 
@@ -121,7 +124,7 @@ export function glacialHarvest(draft: Draft, playerId: PlayerId): void {
     const taken = Math.min(HARVEST_DRAIN, victim.energy);
     if (taken === 0) continue;
     updatePlayer(draft, victim.id, (player) => ({ energy: player.energy - taken }));
-    updatePlayer(draft, playerId, (player) => ({ energy: Math.min(MAX_ENERGY, player.energy + taken) }));
+    gainEnergy(draft, playerId, taken);
     draft.events.push({ type: "snowDrained", playerId: victim.id, owner: playerId, energy: taken });
   }
 }

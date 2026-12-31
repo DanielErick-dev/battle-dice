@@ -2,6 +2,7 @@ import { at } from "../core/invariant";
 import { randomId } from "../core/random";
 import { announceReady, chargeInDraft } from "../abilities/charge";
 import { BLESSING_ENERGY } from "./realms";
+import { cutAtCrystal, shatterCrystal } from "../characters/bjorn/crystals";
 import { crossSpecters } from "../characters/warden/specters";
 import { DIVINE_CHAINS_ROUNDS, isFallen, isSeraph, offerGrace } from "../characters/seraphiel/seraph";
 import { CARD_CATALOG } from "../cards/catalog";
@@ -77,15 +78,16 @@ export function applyTileEffect(
       // Tenzai's walls stop the advance like any walk.
       const way = walkPath(board, landed, stepsTo(board, landed, effect.to));
       const { path: open, frog, rest } = cutAtFrog(draft, playerId, way);
-      const { path } = clipAtWalls(draft, playerId, open);
+      const { path, crystal } = cutAtCrystal(draft, playerId, clipAtWalls(draft, playerId, open).path);
       draft.events.push(
         { type: "advanceTriggered", playerId, from: landed, to: effect.to },
         { type: "playerMoved", playerId, path },
       );
       crossSpecters(draft, playerId, path);
-      moveTo(draft, playerId, path.at(-1) ?? landed);
+      if (crystal === null) moveTo(draft, playerId, path.at(-1) ?? landed);
+      else shatterCrystal(draft, playerId, crystal);
       unpinPassed(draft, path);
-      if (frog && path.at(-1) === frog.tile) meetFrog(draft, playerId, frog, rest);
+      if (frog && crystal === null && path.at(-1) === frog.tile) meetFrog(draft, playerId, frog, rest);
       break;
     }
     case "extraTurn":

@@ -209,9 +209,7 @@ export function clausesMet(
     cleanGround: !marked(draft, board, player.position),
     approach:
       tally.approach ||
-      draft.players.some(
-        (other) => other.id !== player.id && Math.abs(other.position - player.position) <= APPROACH_REACH,
-      ),
+      draft.players.some((other) => other.id !== player.id && within(board, player.position, other.position)),
   };
   return clauses.filter((clause): clause is Clause => clause !== HIDDEN && met[clause]);
 }

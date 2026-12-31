@@ -4,7 +4,7 @@ import type { DanceStep } from "../characters/enchantress/types";
 import type { BeastKind } from "../characters/morwen/types";
 import type { RouletteColour } from "../characters/jester/types";
 import { sapMovement } from "../characters/alva/systems";
-import { MAX_ENERGY } from "../core/energy";
+import { gainEnergy, MAX_ENERGY } from "../core/energy";
 import { announceReady, chargeInDraft, fillAbility } from "../abilities/charge";
 import { unpinPassed } from "../characters/archer/arrowRain";
 import { VERDICT_MULTIPLIER } from "../characters/themis/verdict";
@@ -217,7 +217,7 @@ export function applyCardEffect(
       battleCry(draft, playerId);
       break;
     case "celestialLight":
-      updatePlayer(draft, playerId, () => ({ energy: MAX_ENERGY }));
+      gainEnergy(draft, playerId, MAX_ENERGY);
       // Fused (Divine Dawn): the ability ready too, and free of lost turns and snow.
       if (card.fused) {
         updatePlayer(draft, playerId, () => ({

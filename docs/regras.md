@@ -488,7 +488,7 @@ _O Cavaleiro do Vazio_
 
 **Absorver (botão da habilidade)**
 
-- Com o Vazio pronto e com espaço, o botão **absorve** o feitiço de outro jogador numa casa: **fogo negro, neve, gelo da Fada, selo ou aparição** (a carga zera). Vale no caminho principal e no inferno.
+- Com o Vazio pronto e com espaço, o botão **absorve** o feitiço de outro jogador numa casa: **fogo negro, neve, gelo que a Fada escolheu ou selo** (a carga zera). Vale no caminho principal e no inferno. As armadilhas das sombras ele não enxerga.
 - O feitiço **sai da casa e vai para o Vazio** (conta no limite de 4). Na sua vez você o **solta onde quiser**, quantos quiser, e ele passa a ser seu. O gelo da Fada entra como neve.
 - A casa de onde ele saiu vira uma **armadilha roxa sua** (marca do Vazio): quem para nela volta **4** casas; ela **nunca te atinge**. O Escudo Arcano a bloqueia; a água do Auric a lava.
 
@@ -544,7 +544,7 @@ _A Bruxa Carmesim_
 
 **Chamado das Feras (ativa):** ela bate o cajado e chama **uma** espécie por ativação: lobo, aranha ou sapo. As feras vivem no caminho principal e nunca entram no céu nem no inferno; ela também só chama de lá. Não há limite de feras (só de sapos: 2). Chamar uma espécie que já está em campo traz **outra**.
 
-**Boneco de Vodu (passiva):** quando ela para numa casa ruim, o jogo pergunta se outro personagem sofre no lugar dela. Vale para armadilha (também a escondida), maldição, perde a vez, neve, fogo e água dos rivais, fendas, cicatrizes e selos. **Não** vale para o portal do inferno nem para as casas de dentro dele. Se o escolhido está protegido, ela sofre e o boneco se gasta do mesmo jeito. Ele volta depois de **2** ativações da habilidade.
+**Boneco de Vodu (passiva):** quando ela para numa casa ruim, o jogo pergunta se outro personagem sofre no lugar dela. Vale para armadilha (também a escondida), maldição, perde a vez, neve, fogo e água dos rivais, fendas, cicatrizes e selos. **Não** vale para o portal do inferno nem para as casas de dentro dele. A armadura dela barra o que é dos rivais, mas não as casas do tabuleiro: nessas, o jogo pergunta do mesmo jeito. Se o escolhido está protegido, ela sofre e o boneco se gasta do mesmo jeito. Ele volta depois de **2** ativações da habilidade.
 
 **Lobo**
 
@@ -1033,7 +1033,7 @@ _Quem fica no caminho, voa_
 
 **Cristais de Gelo** (das cartas)
 
-- Duram 3 turnos do Bjorn. O oponente que **entra ou para** numa casa com cristal tem a caminhada cortada ali e é arremessado **10** casas para trás (sem efeito na casa onde cai). O cristal se quebra. O Bjorn e os protegidos passam ilesos.
+- Duram 3 turnos do Bjorn. O oponente que **entra ou para** numa casa com cristal (na rolagem, numa carta, numa casa de avanço ou numa casa invertida) tem a caminhada cortada ali e é arremessado **10** casas para trás (sem efeito na casa onde cai). O cristal se quebra. O Bjorn e os protegidos passam ilesos.
 
 **Cartas exclusivas**
 

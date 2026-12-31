@@ -53,8 +53,11 @@ export function glacialHunt(draft: Draft, playerId: PlayerId): void {
   unleash(draft, playerId, playerIn(draft, playerId).untamed > 0);
   const hit = new Set(advance(draft, playerId, HUNT_STEP, HUNT_PUSH));
   const { board } = draft.state;
-  const stop = playerIn(draft, playerId).position;
-  const near = new Set([...walkPath(board, stop, HUNT_BLAST), ...pushPath(board, stop, HUNT_BLAST)]);
+  const { position: stop, realmEntry } = playerIn(draft, playerId);
+  const near = new Set([
+    ...walkPath(board, stop, HUNT_BLAST, realmEntry),
+    ...pushPath(board, stop, HUNT_BLAST, realmEntry),
+  ]);
   for (const victim of rivalsOf(draft.players, playerId)) {
     if (hit.has(victim.id) || !near.has(victim.position) || isUntouchable(victim)) continue;
     const path = pushPath(board, victim.position, HUNT_PUSH, victim.realmEntry);

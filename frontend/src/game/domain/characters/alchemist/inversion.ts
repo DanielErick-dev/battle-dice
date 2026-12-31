@@ -8,7 +8,11 @@ import { drawCard, discardRandom } from "../../cards/hand";
 import { gainEnergy } from "../../core/energy";
 import { moveTo, playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { isUntouchable } from "../../core/playerStatus";
+import { cutAtCrystal, shatterCrystal } from "../bjorn/crystals";
+import { cutAtFrog, meetFrog } from "../morwen/frog";
 import { walkThroughWalls } from "../tenzai/elements";
+import { crossSpecters } from "../warden/specters";
+import { stepsBack } from "../zarek/void";
 import type { Blessing, Board, RealmKind, TileId, TrapCurse } from "../../board/types";
 import type { Player, PlayerId } from "../../core/state";
 import type { InvertedOutcome } from "./types";
@@ -124,7 +128,7 @@ export function turnInHerFavour(draft: Draft, playerId: PlayerId, tile: TileId):
     return true;
   }
   if (threat === "trap" && effect.kind === "trap") {
-    advance(draft, playerId, tile, Math.max(1, tile - effect.to));
+    advance(draft, playerId, tile, stepsBack(board, tile, effect.to));
     if (effect.curse) for (let n = 0; n < times; n++) blessInstead(draft, playerId, tile, effect.curse);
     return true;
   }
@@ -219,7 +223,8 @@ function blessInstead(draft: Draft, playerId: PlayerId, tile: TileId, curse: Tra
  */
 function advance(draft: Draft, playerId: PlayerId, tile: TileId, tiles: number): void {
   const player = playerIn(draft, playerId);
-  const way = walkPath(draft.state.board, player.position, tiles, player.realmEntry);
+  const mouth = cutAtFrog(draft, playerId, walkPath(draft.state.board, player.position, tiles, player.realmEntry));
+  const { path: way, crystal } = cutAtCrystal(draft, playerId, mouth.path);
   const announceAt = draft.events.length;
   const walked = walkThroughWalls(draft, playerId, way, (stretch) =>
     draft.events.push({ type: "playerMoved", playerId, path: [...stretch] }),
@@ -232,7 +237,10 @@ function advance(draft: Draft, playerId: PlayerId, tile: TileId, tiles: number):
     outcome: "advance",
     amount: walked.length,
   });
-  if (walked.length > 0) moveTo(draft, playerId, walked.at(-1) ?? player.position);
+  crossSpecters(draft, playerId, walked);
+  if (crystal !== null && walked.at(-1) === crystal) shatterCrystal(draft, playerId, crystal);
+  else if (mouth.frog && walked.at(-1) === mouth.frog.tile) meetFrog(draft, playerId, mouth.frog, mouth.rest);
+  else if (walked.length > 0) moveTo(draft, playerId, walked.at(-1) ?? player.position);
 }
 
 /** Into the first tile of `realm`, coming back out where they were taken from; false without that realm. */

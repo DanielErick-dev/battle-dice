@@ -1,6 +1,6 @@
 import { isRival, rivalsOf } from "../../core/teams";
 import { announceReady, chargeInDraft } from "../../abilities/charge";
-import { getTile } from "../../board/board";
+import { getTile, pathReached } from "../../board/board";
 import { relocateHiddenTrap } from "../../board/hiddenTraps";
 import { pushPath, walkPath } from "../../board/paths";
 import { gainEnergy, loseEnergy } from "../../core/energy";
@@ -253,7 +253,7 @@ export function leviathanLeap(draft: Draft, playerId: PlayerId): void {
   const victims = opponents.filter((player) => !isUntouchable(player));
   const leader = opponents
     .filter((player) => !getTile(board, player.position).track)
-    .sort((a, b) => b.position - a.position)[0];
+    .sort((a, b) => pathReached(board, b.position, b.realmEntry) - pathReached(board, a.position, a.realmEntry))[0];
   const wave = leader ? [leader.position, ...walkPath(board, leader.position, LEVIATHAN_WAVE - 1)] : [];
   const tiles = wave.filter((tile) => floodable(board, tile));
   draft.events.push({ type: "leviathanLeapt", playerId, victims: victims.map((victim) => victim.id), tiles });

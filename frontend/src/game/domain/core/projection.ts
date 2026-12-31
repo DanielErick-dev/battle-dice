@@ -68,8 +68,9 @@ function veiled(state: GameState, player: Player, shared: boolean): Player {
   if (!isUnseen(player) || shared) return player;
   const { clone } = player.warden;
   // Behind a decoy he's targetable through it, so the decoy shows as a plain Warden (no shadow) to keep the aim legal.
-  if (clone !== null) return { ...player, position: clone, warden: { ...player.warden, clone: null, shadow: 0 } };
-  return { ...player, position: state.board.startTile };
+  if (clone !== null)
+    return { ...player, position: clone, realmEntry: null, warden: { ...player.warden, clone: null, shadow: 0 } };
+  return { ...player, position: state.board.startTile, realmEntry: null };
 }
 
 function projectPlayer(state: GameState, player: Player, eyes: readonly PlayerId[]): Player {

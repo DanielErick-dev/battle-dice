@@ -99,7 +99,7 @@ export function purgeCorrupted(draft: Draft, playerId: PlayerId, cardUid: string
   if (player.corrupted === 0) throw new GameRuleError("NO_CORRUPTED");
   if (player.silencedTurns > 0) throw new GameRuleError("SILENCED");
   if (isBlackedOut(player)) throw new GameRuleError("BLACKED_OUT");
-  const card = player.hand.find((held) => held.uid === cardUid);
+  const card = looseCards(player.hand).find((held) => held.uid === cardUid);
   if (!card) throw new GameRuleError("UNKNOWN_CARD");
   updatePlayer(draft, playerId, (current) => ({
     corrupted: current.corrupted - 1,

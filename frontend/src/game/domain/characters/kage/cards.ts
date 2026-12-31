@@ -1,7 +1,7 @@
 import { rivalsOf } from "../../core/teams";
 import { chargeAbility } from "../../abilities/charge";
 import { getTile, pathReached } from "../../board/board";
-import { pushPath, walkPath } from "../../board/paths";
+import { entryOn, pushPath, walkPath } from "../../board/paths";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { inSusanoo, isUntouchable } from "../../core/playerStatus";
 import { advance } from "../../board/march";
@@ -163,7 +163,7 @@ function pullIntoFire(draft: Draft, victimId: PlayerId, tile: TileId): void {
     .map((way) => way.slice(0, way.indexOf(tile) + 1))
     .sort((a, b) => a.length - b.length)[0];
   draft.events.push({ type: "cardTeleported", playerId: victimId, from: victim.position, to: tile, path });
-  updatePlayer(draft, victimId, () => ({ position: tile, realmEntry: null }));
+  updatePlayer(draft, victimId, () => ({ position: tile, realmEntry: entryOn(board, tile, victim.realmEntry) }));
   scorch(draft, victimId, tile);
 }
 

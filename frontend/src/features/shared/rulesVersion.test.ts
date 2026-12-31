@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { CHARACTER_IDS, CHARACTERS, rosterOf } from "@/features/characters";
-import { CLASSIC_BOARD } from "@/game/domain/board/presets";
+import { POWER_TOURNAMENT_BOARD } from "@/game/domain/board/presets";
 import { botMove } from "@/game/domain/bots/simpleBot";
 import { applyCommand, createGame, currentPlayer } from "@/game/domain/core/engine";
 import { promptedPlayer } from "@/game/domain/core/prompt";
@@ -14,8 +14,8 @@ function fingerprint(): string {
   const hash = createHash("sha256");
   for (let seed = 0; seed < PLAYABLE.length; seed++) {
     const cast = [0, 1, 2, 3].map((seat) => PLAYABLE[(seed + seat * 5) % PLAYABLE.length]!);
-    let state = createGame(CLASSIC_BOARD, rosterOf(cast), { seed, chargedAbilities: true });
-    for (let move = 0; move < 300 && state.status !== "finished"; move++) {
+    let state = createGame(POWER_TOURNAMENT_BOARD, rosterOf(cast), { seed, chargedAbilities: true });
+    for (let move = 0; move < 1500 && state.status !== "finished"; move++) {
       const command = botMove(state, promptedPlayer(state) ?? currentPlayer(state).id);
       if (!command) break;
       state = applyCommand(state, command).state;
@@ -30,8 +30,8 @@ describe("RULES_VERSION", () => {
   // Either way, write the new fingerprint here.
   it("is bumped with the rules", () => {
     expect({ version: RULES_VERSION, fingerprint: fingerprint() }).toEqual({
-      version: 6,
-      fingerprint: "903c6e190c7fb9b1",
+      version: 7,
+      fingerprint: "afdf9a4c2636e6ef",
     });
   });
 });
