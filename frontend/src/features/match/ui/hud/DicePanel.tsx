@@ -83,7 +83,7 @@ export function DicePanel({ activePlayerName, waitingName, lastRoll, isRolling, 
             title="Espaço"
             className={cn(ACTION_BUTTON, "bg-orange-700 hover:bg-orange-600")}
           >
-            {isAnimating ? "Movendo…" : "Rolar dado"}
+            {isAnimating ? "Aguarde…" : "Rolar dado"}
           </Button>
         )}
       </div>

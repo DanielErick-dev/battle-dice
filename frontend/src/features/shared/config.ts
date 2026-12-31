@@ -52,6 +52,9 @@ export interface PlaybackTimings {
   leviathanMs: number;
   /** A gesture acted out in full before play goes on (Bjorn's roar, Morwen's staff, the Necromancer's haul). */
   longCastMs: number;
+  /** Cronos winding his gears and the Monk calling the storm down: up to the beat of the gesture, and a moment past it. */
+  gearCastMs: number;
+  stormCastMs: number;
   /** The Crystal Fairy hops on her own snow (crouch, jump, landing) before it carries her on. */
   snowHopMs: number;
   /** Time bent on an opponent: the camera goes over to them and stays (halted, they sit down on their chair). */
@@ -139,6 +142,8 @@ export const DEFAULT_TIMINGS: PlaybackTimings = {
   tideMs: 2300,
   leviathanMs: 3200,
   longCastMs: 2200,
+  gearCastMs: 3100,
+  stormCastMs: 3100,
   timeBentMs: 2800,
   pushFocusMs: 450,
   sitDownMs: 2200,

@@ -1,5 +1,6 @@
 /** Who the camera swings round to film from the front: a figure playing one of its own moves. */
 import { REFUSAL_SECONDS } from "@/features/characters/enchantress/kissTiming";
+import type { AbilityId } from "@/game/domain/types";
 import type { MatchView } from "../../model/matchView";
 import { effectKey } from "../vfx/effectKey";
 
@@ -14,17 +15,29 @@ interface SpotlightShot {
   elevation?: number;
 }
 
+/** Gestures that only peak well into them: watched to the end. */
+const FULL_CASTS: ReadonlySet<AbilityId | undefined> = new Set<AbilityId>(["dormantFury", "timeWarp"]);
+
 /** Ability casts, Themis turning an attack away, Bjorn's shove, the Enchantress's refusal, a lost turn and the Fall. */
 export function spotlightOf(view: MatchView): SpotlightShot | null {
   const { effect } = view;
-  const { trample, verdict } = view.fx;
+  const { trample, verdict, conjuring } = view.fx;
   // Her scale stands beside her: pulled back so it shows too.
   if (verdict && effect?.kind === "verdict")
     return { key: `verdict${verdict.id}`, playerId: verdict.judgeId, distance: 1.4, seconds: 4, elevation: 0.7 };
   if (trample && !trample.susanoo && trample.phase === "shove")
     return { key: `shove${trample.id}`, playerId: trample.by, distance: 0.7, seconds: 1.6 };
+  // Kage pulling the Susanoo out of the ground: far enough back that it fits as it climbs over her and roars.
+  // Before the cast itself, which is still the effect on show while she acts the jutsu out.
+  if (conjuring?.clip === "summon")
+    return { key: `summon${conjuring.id}`, playerId: conjuring.playerId, distance: 0.95, seconds: 3.6, elevation: 0.3 };
   if (effect?.kind === "abilityUsed")
-    return { key: `cast${effectKey(effect)}`, playerId: effect.playerId, distance: 0.6, seconds: 2.6 };
+    return {
+      key: `cast${effectKey(effect)}`,
+      playerId: effect.playerId,
+      distance: 0.6,
+      seconds: FULL_CASTS.has(effect.ability?.id) ? 3.3 : 2.7,
+    };
   // A lost turn (a tile, a card, Cronos halting time): seen from the front as they sit down to wait.
   if (effect?.kind === "skipTurn" || (effect?.kind === "timeBent" && effect.time === "halt"))
     return { key: `benched${effectKey(effect)}`, playerId: effect.playerId, distance: 0.7, seconds: 2.6 };

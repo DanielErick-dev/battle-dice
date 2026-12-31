@@ -11,16 +11,16 @@ export function glslValueNoise(prefix: string, seed: readonly [number, number]):
 /** Plain `hash(vec2)` and `noise(vec2)` for shaders that own their whole program (effects, auras, flames). */
 export const GLSL_NOISE = noiseCode("hash", "noise", [127.1, 311.7]);
 
-/** `steadyNoise(vec2)`: the same noise off a hash without a sine, whose rounding tears wide, slow patterns into blocks on some GPUs. */
-export const GLSL_STEADY_NOISE = `float steadyHash(vec2 p) {
-  vec3 q = fract(vec3(p.xyx) * 0.1031);
+/** `steadyNoise(vec2)`: the same noise under its own name, for shaders laid over a material that has a `noise` already. */
+export const GLSL_STEADY_NOISE = noiseCode("steadyHash", "steadyNoise", [0, 0]);
+
+/** Without a sine: its rounding tears wide, slow patterns (mist, clouds) into blocks on some GPUs. */
+function hashCode(name: string, [a, b]: readonly [number, number]): string {
+  return `float ${name}(vec2 p) {
+  vec3 q = fract(vec3(p.xyx + vec3(${glslFloat(a)}, ${glslFloat(b)}, ${glslFloat(a)})) * 0.1031);
   q += dot(q, q.yzx + 33.33);
   return fract((q.x + q.y) * q.z);
-}
-${latticeCode("steadyHash", "steadyNoise")}`;
-
-function hashCode(name: string, [a, b]: readonly [number, number]): string {
-  return `float ${name}(vec2 p) { return fract(sin(dot(p, vec2(${glslFloat(a)}, ${glslFloat(b)}))) * 43758.5453); }`;
+}`;
 }
 
 function noiseCode(hash: string, noise: string, seed: readonly [number, number]): string {

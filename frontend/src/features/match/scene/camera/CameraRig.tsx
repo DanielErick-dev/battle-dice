@@ -30,6 +30,7 @@ import {
   MIN_ZOOM,
   ZOOM_PULL,
 } from "./rigTuning";
+import { clearTurn } from "./clearView";
 import { CAST_SHOTS, shotOf, type Shot } from "./shots";
 import { decayTrauma, shakeOffset } from "./shake";
 import { zoomAim, type ZoomAim } from "./zoomAim";
@@ -214,13 +215,17 @@ export function CameraRig({
         // Chained moves come back to where the viewer had the camera before the first.
         front.restore ??= new Vector3().subVectors(camera.position, orbit.target).normalize();
         front.target.set(spotlight.position[0], spotlight.position[1] + SPOT_HEIGHT, spotlight.position[2]);
-        const [fx, , fz] = spotlight.facing;
-        const flat = Math.hypot(fx, fz) || 1;
+        const [wayX, , wayZ] = spotlight.facing;
+        front.distance = followDistance * spotlight.distance;
+        const flat = Math.hypot(wayX, wayZ) || 1;
+        const others = [...figurePositions].filter(([id]) => id !== spotlight.playerId).map(([, place]) => place);
+        const turn = clearTurn(front.target, { x: wayX / flat, z: wayZ / flat }, front.distance, others);
+        const fx = wayX * Math.cos(turn) + wayZ * Math.sin(turn);
+        const fz = wayZ * Math.cos(turn) - wayX * Math.sin(turn);
         const elevation = spotlight.elevation ?? SPOT_ELEVATION;
         front.direction
           .set((fx / flat) * Math.cos(elevation), Math.sin(elevation), (fz / flat) * Math.cos(elevation))
           .normalize();
-        front.distance = followDistance * spotlight.distance;
       }
     }
     const spotting = now < front.until && !free && !celebrating;

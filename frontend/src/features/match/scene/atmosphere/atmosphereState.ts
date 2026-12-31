@@ -31,13 +31,13 @@ export type AtmosphereState = typeof atmosphere;
 
 /** How thick low mist lies at an hour: heavy at night and dawn, thin by day, thicker in and after rain. */
 export function mistFor(daylight: number, twilight: number, wetness: number): number {
-  return Math.min(1, 0.55 - daylight * 0.35 + twilight * 0.35 + wetness * 0.3);
+  return Math.min(1, 0.55 - daylight * 0.35 + twilight * 0.15 + wetness * 0.3);
 }
 
 /** Sea mist at an hour: rising off the water at dawn, a little all night, burnt off by the day. */
 export function seaMistFor(hour: number, daylight: number, twilight: number): number {
   const dawn = hour < 12 ? twilight : 0;
-  return Math.min(1, dawn + (1 - daylight) * 0.35);
+  return Math.min(1, dawn * 0.6 + (1 - daylight) * 0.35);
 }
 
 /** How hazy the distance looks: most by day (the air lit up), more in rain. */

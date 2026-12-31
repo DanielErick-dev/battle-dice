@@ -82,7 +82,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     float gap = 1.0 - cloudCoverN(aloft, uTime, uOvercast, uOctaves) * min(uCloud * 2.0, 1.0);
     float forward = pow(max(dot(direction, uOrbDirection), 0.0), 4.0);
     vec3 glow = uSunColor * uSunGlow * (0.12 + forward * 0.9) * gap;
-    color = mix(color, uFogColor * 1.05 + glow, clamp(mist, 0.0, 0.75));
+    color = mix(color, uFogColor * 1.05 + glow, clamp(mist, 0.0, 0.5));
   }
 
   // Veils of sea mist: torn, streaky sheets drifting over the water just above its surface.
@@ -91,7 +91,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     vec2 flow = world.xz * vec2(0.09, 0.2) / uScale + vec2(uTime * 0.05, uTime * 0.018);
     float veils = smoothstep(0.42, 0.8, cloudFbmN(flow + cloudNoise(world.xz * 0.05 + uTime * 0.01) * 1.5, uOctaves));
     float sea = overSea * veils * uSeaMist * smoothstep(4.0, 16.0, reach);
-    color = mix(color, uFogColor * 1.15 + uSunColor * uSunGlow * 0.08, clamp(sea, 0.0, 0.7));
+    color = mix(color, uFogColor * 1.15 + uSunColor * uSunGlow * 0.08, clamp(sea, 0.0, 0.42));
   }
 
   // Distant haze: the far hills and sea wash out to the horizon colour, glowing round the sun.

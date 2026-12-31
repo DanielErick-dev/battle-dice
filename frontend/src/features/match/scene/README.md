@@ -105,6 +105,10 @@ O `effects/index.ts` junta tudo em listas, por lugar:
 
 O `PlayerToken` e a `BoardScene` não mudam.
 
+### Tomada de frente
+
+`spotlight.ts` diz quem é filmado de frente e por quanto tempo. Quando a tomada começa, `clearView.ts` testa a frente e alguns ângulos de até 60° para cada lado e fica com o que tem menos bonecos entre a lente e quem está agindo. A duração da pausa de cada habilidade (`abilityUsedMs`, em `model/playback/helpers.ts`) precisa cobrir o tempo do gesto até o golpe; senão a câmera vai embora antes.
+
 ### Olhada da câmera
 
 `fx.glance` leva a câmera depressa (`QUICK_RATE`) até uma casa e a segura lá: a muralha do Tenzai é vista subindo onde ele a ergueu, depois do gesto dele. A reprodução põe a olhada um instante antes (`GLANCE_MS`) e a tira no fim.

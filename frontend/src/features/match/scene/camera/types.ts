@@ -4,6 +4,8 @@ import type { Vec3 } from "@/features/shared/board/boardLayout";
 /** A figure playing one of its own moves, filmed from the front (see spotlightOf). */
 export interface CameraSpotlight {
   key: string;
+  /** Whose move it is. */
+  playerId: string;
   /** Where the figure stands. */
   position: Vec3;
   /** The way it faces: the camera comes round to stand in front of it. */

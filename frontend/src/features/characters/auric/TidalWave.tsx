@@ -82,7 +82,7 @@ const VERTEX = /* glsl */ `
   }
 `;
 
-/** Kept under 1.0 so the bloom leaves the water alone. */
+/** Kept under 1.0 so the bloom leaves the water alone; the foam is lace over dark water, never a sheet of white. */
 const FRAGMENT = /* glsl */ `
   uniform float uTime;
   uniform float uOpacity;
@@ -92,30 +92,36 @@ const FRAGMENT = /* glsl */ `
   varying vec3 vNormalW;
   varying vec3 vViewW;
   ${NOISE}
+  float swell(vec2 p) { return noise(p) * 0.6 + noise(p * 2.7 + 5.0) * 0.3 + noise(p * 6.1) * 0.1; }
+  // Bubbles' edges: bright where two patches of noise meet.
+  float lace(vec2 p) { return pow(1.0 - abs(noise(p) * 2.0 - 1.0), 5.0) * 0.6 + pow(1.0 - abs(noise(p * 2.3 + 9.0) * 2.0 - 1.0), 6.0) * 0.5; }
   void main() {
     float s = vUv.y;
     float u = vUv.x;
-    vec3 n = normalize(vNormalW);
+    // Water drawn up the face: everything in it streams towards the lip.
+    vec2 flow = vec2(u * 9.0, s * 7.0 - uTime * 2.6);
+    float h = swell(flow);
+    vec3 n = normalize(vNormalW + vec3(swell(flow + vec2(0.15, 0.0)) - h, 0.0, swell(flow + vec2(0.0, 0.15)) - h) * 2.4);
     if (!gl_FrontFacing) n = -n;
     vec3 v = normalize(vViewW);
     float fres = pow(max(1.0 - abs(dot(n, v)), 0.0), 3.0);
 
-    float thin = smoothstep(0.4, 0.88, s);
-    vec3 color = mix(uDeep, uShallow, thin * 0.85);
-    color += vec3(0.5, 0.7, 0.85) * fres * 0.35;
+    // Light comes through where the wave is thin, just under the lip.
+    float thin = smoothstep(0.4, 0.86, s);
+    vec3 color = mix(uDeep, uShallow, thin * (0.35 + 0.5 * h));
+    color += vec3(0.22, 0.42, 0.5) * fres * 0.5;
     vec3 sun = normalize(vec3(0.35, 0.85, 0.4));
-    float glint = pow(max(dot(reflect(-v, n), sun), 0.0), 48.0);
-    color += vec3(0.9) * glint * 0.55;
+    color += vec3(0.75, 0.9, 0.95) * pow(max(dot(reflect(-v, n), sun), 0.0), 40.0) * 0.5;
 
-    float streaks = noise(vec2(u * 26.0, s * 5.0 - uTime * 1.8));
-    float lipFoam = smoothstep(0.8, 0.93, s) * (0.65 + 0.35 * noise(vec2(u * 34.0 + uTime * 2.0, s * 12.0)));
-    float faceFoam = smoothstep(0.64, 0.82, streaks) * smoothstep(0.35, 0.8, s) * 0.75;
-    float footFoam = (1.0 - smoothstep(0.0, 0.14, s)) * (0.45 + 0.55 * noise(vec2(u * 20.0 - uTime * 2.5, uTime * 1.3)));
-    float foam = clamp(lipFoam + faceFoam + footFoam, 0.0, 1.0);
-    color = mix(color, vec3(0.93, 0.97, 0.99), foam);
+    float bubbles = lace(vec2(u * 16.0, s * 9.0 - uTime * 3.0));
+    float lip = smoothstep(0.76, 0.95, s + (h - 0.5) * 0.12);
+    float veins = smoothstep(0.35, 0.8, s) * smoothstep(0.5, 0.95, lace(vec2(u * 11.0 + h, s * 2.6 - uTime * 1.5)));
+    float foot = (1.0 - smoothstep(0.0, 0.16, s)) * (0.3 + bubbles);
+    float foam = clamp(lip * (0.45 + bubbles * 0.8) + veins * 0.55 + foot * 0.7, 0.0, 1.0);
+    color = mix(color, vec3(0.62, 0.76, 0.8) * (0.7 + 0.4 * h), foam * 0.88);
 
-    float edge = smoothstep(0.0, 0.1, u) * smoothstep(1.0, 0.9, u);
-    float alpha = mix(0.8 + fres * 0.15, 0.97, foam) * edge * uOpacity;
+    float edge = smoothstep(0.0, 0.14, u + (h - 0.5) * 0.1) * smoothstep(1.0, 0.86, u + (h - 0.5) * 0.1);
+    float alpha = mix(0.84 + fres * 0.12, 0.96, foam) * edge * uOpacity;
     gl_FragColor = vec4(color, alpha);
   }
 `;
@@ -141,9 +147,9 @@ export function TidalWave({ path, color }: { path: readonly Vec3[]; color: strin
           uTime: { value: 0 },
           uCurl: { value: 0 },
           uOpacity: { value: 0 },
-          uDeep: { value: new Color("#06283f").lerp(new Color(color), 0.12) },
+          uDeep: { value: new Color("#042034") },
           uShallow: {
-            value: new Color("#2fb8c9").lerp(new Color(color), 0.15),
+            value: new Color("#1f9aa8").lerp(new Color(color), 0.08),
           },
         },
         transparent: true,
@@ -264,7 +270,7 @@ export function TidalWave({ path, color }: { path: readonly Vec3[]; color: strin
           ref={sprayMaterial}
           map={disc}
           color="#eef8ff"
-          size={0.13}
+          size={0.09}
           transparent
           opacity={0}
           depthWrite={false}
@@ -272,11 +278,12 @@ export function TidalWave({ path, color }: { path: readonly Vec3[]; color: strin
       </points>
       {path.map(([px, py, pz], tile) => (
         <mesh key={tile} rotation-x={-Math.PI / 2} position={[px, py + TILE_TOP + 0.03, pz]}>
-          <planeGeometry args={[TILE_SIZE * 0.92, TILE_SIZE * 0.92]} />
+          <planeGeometry args={[TILE_SIZE * 1.25, TILE_SIZE * 1.25]} />
           <meshBasicMaterial
             ref={(wetMaterial) => {
               wet.current[tile] = wetMaterial;
             }}
+            map={disc}
             color="#7dd3fc"
             transparent
             opacity={0}

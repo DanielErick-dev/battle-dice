@@ -36,7 +36,7 @@ export const enchantressLines: LogLines<
         : "o ataque";
     return line(
       event.targetId,
-      `🌹 "Você não pode atacar quem ama": ${thrown} de ${who(event.playerId)} se perdeu, e ${who(event.targetId)} ganhou ${event.energyGained} de energia`,
+      `🌹 "Você não pode atacar quem ama": ${thrown} de ${who(event.playerId)} se perdeu${event.energyGained > 0 ? `, e ${who(event.targetId)} ganhou ${event.energyGained} de energia` : ""}`,
     );
   },
   loveShieldSet: () => null,

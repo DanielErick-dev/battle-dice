@@ -22,7 +22,7 @@ function copyOf({ beast }: TileEffectView): Copy {
         () => `A presa é ${otherName}`,
       );
     case "wolfBit":
-      return say("MORDIDA!", (name) => `${name} é arrastado ${tiles(count)} para trás`);
+      return say("MORDIDA!", (name) => `O lobo arrasta ${name} ${tiles(count)} para trás`);
     case "wolfRepelled":
       return say("BLOQUEADO!", (name) => `O lobo não conseguiu morder ${name}`, "text-sky-300");
     case "wolfSated":

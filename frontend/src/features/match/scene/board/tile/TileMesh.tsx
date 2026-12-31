@@ -17,6 +17,7 @@ import { useSlabGeometry } from "./useSlabGeometry";
 import { CragSlab } from "./CragSlab";
 import { MarbleSlab } from "./MarbleSlab";
 import { PathSlab } from "./PathSlab";
+import { PickRim } from "./PickRim";
 import { SlabMaskContext } from "./slabMask";
 
 const HIGHLIGHT_FALLBACK = "#f97316";
@@ -249,6 +250,7 @@ export const TileMesh = memo(function TileMesh({
                 meshRef={ownSlab}
                 merged={slabMask !== null}
               />
+              {onPick && <PickRim outline={walkway} seed={tile.id} />}
             </>
           ) : (
             <>

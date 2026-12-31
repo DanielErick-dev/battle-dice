@@ -20,27 +20,40 @@ const DETAIL: Readonly<Record<BeastKind, string>> = {
 /** Morwen's call: the beast first, then whom the web ties or (on the board) where the frogs sit. */
 function BeastPicker({ ctx }: { ctx: AbilityContext }) {
   const [weaving, setWeaving] = useState(false);
+  const [first, setFirst] = useState<string | null>(null);
   const { board, view, player } = ctx;
   if (weaving) {
     const pairs = webPairs(board, view.players, player.id);
+    const prey = huntable(board, view.players, player.id);
+    const partnersOf = (id: string) =>
+      pairs.flatMap(([one, other]) => (one.id === id ? [other] : other.id === id ? [one] : []));
+    const tied = prey.find(({ id }) => id === first);
     return (
       <TargetPicker
         title="Aranha"
         tone="text-red-400"
         subtitle={
-          pairs.length > 0
-            ? `Quem ela amarra? Os dois nunca ficam a mais de ${WEB_SLACK} casas um do outro.`
-            : "Quem ela prende? Sozinho na teia: nada de portais e 1 casa a menos em cada dado."
+          tied
+            ? `${tied.name} e quem mais? Os dois nunca ficam a mais de ${WEB_SLACK} casas um do outro.`
+            : pairs.length > 0
+              ? "Quem ela amarra? Escolha a primeira ponta do fio."
+              : "Quem ela prende? Sozinho na teia: nada de portais e 1 casa a menos em cada dado."
         }
-        alternatives={pairs.map(([first, second]) => ({
-          label: `${first.name} + ${second.name}`,
-          detail: `casas ${first.position} e ${second.position} · ${distanceBetween(board, first, second)} de distância`,
-          onPick: () => ctx.use({ beast: "spider", targetIds: [first.id, second.id] }),
-        }))}
-        targets={pairs.length > 0 ? [] : seated(view, huntable(board, view.players, player.id))}
-        detail={(target) => <span className="font-mono">{target.position}</span>}
-        onPick={(targetId) => ctx.use({ beast: "spider", targetIds: [targetId] })}
-        onCancel={ctx.cancel}
+        targets={seated(view, tied ? partnersOf(tied.id) : prey)}
+        unavailable={({ id }) =>
+          !tied && pairs.length > 0 && partnersOf(id).length === 0 ? "Ninguém perto o bastante" : undefined
+        }
+        detail={(target) => (
+          <span className="font-mono">
+            {tied ? `a ${distanceBetween(board, tied, target)} de distância` : `casa ${target.position}`}
+          </span>
+        )}
+        onPick={(targetId) => {
+          if (pairs.length > 0 && !tied) setFirst(targetId);
+          else ctx.use({ beast: "spider", targetIds: tied ? [tied.id, targetId] : [targetId] });
+        }}
+        onCancel={tied ? () => setFirst(null) : ctx.cancel}
+        cancelLabel={tied ? "Voltar" : undefined}
       />
     );
   }

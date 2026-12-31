@@ -4,6 +4,7 @@ import { Blaze, Burning, EmberFeet, FuelFire, HandFlame, InnerFlame, PitchFire, 
 import { PinnedTraps, SlungBow, Volley } from "./arrowRain";
 import { KnockedBurst, ShoveImpact, UntamedAura, IceCrystals } from "./bjorn";
 import { ArcaneBlastFx, DiceSwirl, HealingHerbFx, PoweredAura, RedAura, ShieldFx, WindStepFx } from "./cards";
+import { BentTime, GearClock } from "./cronos";
 import { Tide } from "./cleansingTide";
 import { DashBolt, DashLanding, FuryField, LimbBolts } from "./dormantFury";
 import { EnchantedTiles, EternalWinter, FrostWandProp, Snowbound, SnowHop, SnowStream } from "./fairy";
@@ -65,6 +66,7 @@ export const TOKEN_EFFECTS: {
     Moon,
     Presence,
     Resurrection,
+    GearClock,
     AbilityFlash,
   ],
   ground: [FuryField, DashLanding, JusticeMark, HitBurst, FootDust, FootShadow],
@@ -125,6 +127,7 @@ export const BOARD_EFFECTS: readonly BoardEffect[] = [
   Seals,
   Volley,
   Tide,
+  BentTime,
   HellsDrag,
   Verdict,
   Blaze,
