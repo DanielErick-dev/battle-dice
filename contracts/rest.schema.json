@@ -1,0 +1,1214 @@
+{
+  "schemas": {
+    "BotPatch": {
+      "properties": {
+        "character": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 40,
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Character"
+        },
+        "team": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0.0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Team"
+        }
+      },
+      "type": "object",
+      "title": "BotPatch"
+    },
+    "CharacterRecord": {
+      "properties": {
+        "character": {
+          "type": "string",
+          "title": "Character"
+        },
+        "played": {
+          "type": "integer",
+          "title": "Played"
+        },
+        "won": {
+          "type": "integer",
+          "title": "Won"
+        }
+      },
+      "type": "object",
+      "required": [
+        "character",
+        "played",
+        "won"
+      ],
+      "title": "CharacterRecord"
+    },
+    "CompanionIn": {
+      "properties": {
+        "character": {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Character"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 20,
+          "minLength": 2,
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$",
+          "title": "Name"
+        }
+      },
+      "type": "object",
+      "required": [
+        "character",
+        "name"
+      ],
+      "title": "CompanionIn"
+    },
+    "ConsentOut": {
+      "properties": {
+        "url": {
+          "type": "string",
+          "title": "Url"
+        }
+      },
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "title": "ConsentOut",
+      "description": "Where the browser goes to log in."
+    },
+    "Emote": {
+      "type": "string",
+      "enum": [
+        "wave",
+        "laugh",
+        "victory",
+        "defeat",
+        "kiss",
+        "refuse",
+        "signature"
+      ],
+      "title": "Emote"
+    },
+    "FriendIn": {
+      "properties": {
+        "username": {
+          "type": "string",
+          "pattern": "^@?[a-zA-Z0-9_]{3,20}$",
+          "title": "Username"
+        }
+      },
+      "type": "object",
+      "required": [
+        "username"
+      ],
+      "title": "FriendIn"
+    },
+    "FriendOut": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "title": "Id"
+        },
+        "name": {
+          "type": "string",
+          "title": "Name"
+        },
+        "username": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Username"
+        },
+        "presence": {
+          "$ref": "#/components/schemas/Presence"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "username",
+        "presence"
+      ],
+      "title": "FriendOut"
+    },
+    "FriendProfileOut": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "title": "Id"
+        },
+        "name": {
+          "type": "string",
+          "title": "Name"
+        },
+        "username": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Username"
+        },
+        "since": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Since"
+        },
+        "stats": {
+          "$ref": "#/components/schemas/StatsOut"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "username",
+        "since",
+        "stats"
+      ],
+      "title": "FriendProfileOut"
+    },
+    "FriendsOut": {
+      "properties": {
+        "friends": {
+          "items": {
+            "$ref": "#/components/schemas/FriendOut"
+          },
+          "type": "array",
+          "title": "Friends"
+        },
+        "received": {
+          "items": {
+            "$ref": "#/components/schemas/PersonOut"
+          },
+          "type": "array",
+          "title": "Received"
+        },
+        "sent": {
+          "items": {
+            "$ref": "#/components/schemas/PersonOut"
+          },
+          "type": "array",
+          "title": "Sent"
+        },
+        "invites": {
+          "items": {
+            "$ref": "#/components/schemas/InviteOut"
+          },
+          "type": "array",
+          "title": "Invites"
+        }
+      },
+      "type": "object",
+      "required": [
+        "friends",
+        "received",
+        "sent",
+        "invites"
+      ],
+      "title": "FriendsOut",
+      "description": "`received` waits for my answer, `sent` for theirs."
+    },
+    "GuestIn": {
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 20,
+          "minLength": 2,
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$",
+          "title": "Name"
+        }
+      },
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "title": "GuestIn"
+    },
+    "InviteIn": {
+      "properties": {
+        "friend_id": {
+          "type": "string",
+          "format": "uuid",
+          "title": "Friend Id"
+        }
+      },
+      "type": "object",
+      "required": [
+        "friend_id"
+      ],
+      "title": "InviteIn"
+    },
+    "InviteOut": {
+      "properties": {
+        "code": {
+          "type": "string",
+          "title": "Code"
+        },
+        "from_name": {
+          "type": "string",
+          "title": "From Name"
+        }
+      },
+      "type": "object",
+      "required": [
+        "code",
+        "from_name"
+      ],
+      "title": "InviteOut"
+    },
+    "JoinIn": {
+      "properties": {
+        "character": {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Character"
+        }
+      },
+      "type": "object",
+      "required": [
+        "character"
+      ],
+      "title": "JoinIn"
+    },
+    "Json": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "LoginIn": {
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "title": "Email"
+        },
+        "password": {
+          "type": "string",
+          "maxLength": 128,
+          "title": "Password"
+        }
+      },
+      "type": "object",
+      "required": [
+        "email",
+        "password"
+      ],
+      "title": "LoginIn"
+    },
+    "MatchOut": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "title": "Id"
+        },
+        "board": {
+          "type": "string",
+          "title": "Board"
+        },
+        "map": {
+          "type": "string",
+          "title": "Map"
+        },
+        "finished_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Finished At"
+        },
+        "winner_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Winner Id"
+        },
+        "players": {
+          "items": {
+            "$ref": "#/components/schemas/MatchPlayerOut"
+          },
+          "type": "array",
+          "title": "Players"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "board",
+        "map",
+        "finished_at",
+        "winner_id",
+        "players"
+      ],
+      "title": "MatchOut"
+    },
+    "MatchPlayerOut": {
+      "properties": {
+        "player_id": {
+          "type": "string",
+          "title": "Player Id"
+        },
+        "name": {
+          "type": "string",
+          "title": "Name"
+        },
+        "character": {
+          "type": "string",
+          "title": "Character"
+        },
+        "is_bot": {
+          "type": "boolean",
+          "title": "Is Bot"
+        },
+        "team": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Team"
+        },
+        "is_me": {
+          "type": "boolean",
+          "title": "Is Me"
+        },
+        "won": {
+          "type": "boolean",
+          "title": "Won"
+        }
+      },
+      "type": "object",
+      "required": [
+        "player_id",
+        "name",
+        "character",
+        "is_bot",
+        "team",
+        "is_me",
+        "won"
+      ],
+      "title": "MatchPlayerOut"
+    },
+    "OrganizadorIn": {
+      "properties": {
+        "code": {
+          "type": "string",
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Code"
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "State"
+        }
+      },
+      "type": "object",
+      "required": [
+        "code",
+        "state"
+      ],
+      "title": "OrganizadorIn"
+    },
+    "PartyIn": {
+      "properties": {
+        "code": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-HJ-KMNPR-TW-Za-hj-kmnpr-tw-z]{4,5}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Code"
+        },
+        "board": {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Board"
+        },
+        "map": {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Map"
+        },
+        "characters": {
+          "items": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          },
+          "type": "array",
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Characters"
+        },
+        "bots": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array",
+          "title": "Bots",
+          "default": []
+        },
+        "charged_abilities": {
+          "type": "boolean",
+          "title": "Charged Abilities",
+          "default": false
+        },
+        "team_size": {
+          "type": "integer",
+          "enum": [
+            0,
+            2,
+            3
+          ],
+          "title": "Team Size",
+          "default": 0
+        }
+      },
+      "type": "object",
+      "required": [
+        "board",
+        "map",
+        "characters"
+      ],
+      "title": "PartyIn"
+    },
+    "PartySeatIn": {
+      "properties": {
+        "bot": {
+          "type": "boolean",
+          "title": "Bot"
+        }
+      },
+      "type": "object",
+      "required": [
+        "bot"
+      ],
+      "title": "PartySeatIn"
+    },
+    "PersonOut": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "title": "Id"
+        },
+        "name": {
+          "type": "string",
+          "title": "Name"
+        },
+        "username": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Username"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "username"
+      ],
+      "title": "PersonOut",
+      "description": "What one player may know of another: never the e-mail."
+    },
+    "Presence": {
+      "type": "string",
+      "enum": [
+        "online",
+        "playing",
+        "offline"
+      ],
+      "title": "Presence"
+    },
+    "ProgressOut": {
+      "properties": {
+        "level": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Level"
+        }
+      },
+      "type": "object",
+      "required": [
+        "level"
+      ],
+      "title": "ProgressOut",
+      "description": "`level` opens the locked characters for whoever asks; null means nothing is locked."
+    },
+    "RankingEntry": {
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Name"
+        },
+        "played": {
+          "type": "integer",
+          "title": "Played"
+        },
+        "won": {
+          "type": "integer",
+          "title": "Won"
+        },
+        "is_me": {
+          "type": "boolean",
+          "title": "Is Me"
+        }
+      },
+      "type": "object",
+      "required": [
+        "name",
+        "played",
+        "won",
+        "is_me"
+      ],
+      "title": "RankingEntry"
+    },
+    "RecordingOut": {
+      "properties": {
+        "opening": {
+          "$ref": "#/components/schemas/Json"
+        },
+        "commands": {
+          "items": {
+            "$ref": "#/components/schemas/Json"
+          },
+          "type": "array",
+          "title": "Commands"
+        }
+      },
+      "type": "object",
+      "required": [
+        "opening",
+        "commands"
+      ],
+      "title": "RecordingOut"
+    },
+    "RegisterIn": {
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 20,
+          "minLength": 2,
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$",
+          "title": "Name"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "title": "Email"
+        },
+        "password": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 8,
+          "title": "Password"
+        }
+      },
+      "type": "object",
+      "required": [
+        "name",
+        "email",
+        "password"
+      ],
+      "title": "RegisterIn"
+    },
+    "ReplayOut": {
+      "properties": {
+        "match": {
+          "$ref": "#/components/schemas/MatchOut"
+        },
+        "recording": {
+          "$ref": "#/components/schemas/RecordingOut"
+        }
+      },
+      "type": "object",
+      "required": [
+        "match",
+        "recording"
+      ],
+      "title": "ReplayOut"
+    },
+    "RoomIn": {
+      "properties": {
+        "board": {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Board"
+        },
+        "map": {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Map"
+        },
+        "character": {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Character"
+        },
+        "is_public": {
+          "type": "boolean",
+          "title": "Is Public",
+          "default": false
+        },
+        "hourglass": {
+          "type": "boolean",
+          "title": "Hourglass",
+          "default": true
+        }
+      },
+      "type": "object",
+      "required": [
+        "board",
+        "map",
+        "character"
+      ],
+      "title": "RoomIn"
+    },
+    "RoomKind": {
+      "type": "string",
+      "enum": [
+        "online",
+        "party"
+      ],
+      "title": "RoomKind"
+    },
+    "RoomListing": {
+      "properties": {
+        "code": {
+          "type": "string",
+          "title": "Code"
+        },
+        "board": {
+          "type": "string",
+          "title": "Board"
+        },
+        "map": {
+          "type": "string",
+          "title": "Map"
+        },
+        "host_name": {
+          "type": "string",
+          "title": "Host Name"
+        },
+        "characters": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Characters"
+        },
+        "max_players": {
+          "type": "integer",
+          "title": "Max Players"
+        },
+        "team_size": {
+          "type": "integer",
+          "title": "Team Size"
+        }
+      },
+      "type": "object",
+      "required": [
+        "code",
+        "board",
+        "map",
+        "host_name",
+        "characters",
+        "max_players",
+        "team_size"
+      ],
+      "title": "RoomListing"
+    },
+    "RoomOut": {
+      "properties": {
+        "code": {
+          "type": "string",
+          "title": "Code"
+        },
+        "kind": {
+          "$ref": "#/components/schemas/RoomKind"
+        },
+        "status": {
+          "$ref": "#/components/schemas/RoomStatus"
+        },
+        "board": {
+          "type": "string",
+          "title": "Board"
+        },
+        "map": {
+          "type": "string",
+          "title": "Map"
+        },
+        "is_public": {
+          "type": "boolean",
+          "title": "Is Public"
+        },
+        "hourglass": {
+          "type": "boolean",
+          "title": "Hourglass"
+        },
+        "team_size": {
+          "type": "integer",
+          "title": "Team Size"
+        },
+        "is_host": {
+          "type": "boolean",
+          "title": "Is Host"
+        },
+        "is_member": {
+          "type": "boolean",
+          "title": "Is Member"
+        },
+        "seats": {
+          "items": {
+            "$ref": "#/components/schemas/SeatOut"
+          },
+          "type": "array",
+          "title": "Seats"
+        }
+      },
+      "type": "object",
+      "required": [
+        "code",
+        "kind",
+        "status",
+        "board",
+        "map",
+        "is_public",
+        "hourglass",
+        "team_size",
+        "is_host",
+        "is_member",
+        "seats"
+      ],
+      "title": "RoomOut"
+    },
+    "RoomPatch": {
+      "properties": {
+        "board": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 40,
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Board"
+        },
+        "map": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 40,
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Map"
+        },
+        "is_public": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Is Public"
+        },
+        "hourglass": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Hourglass"
+        },
+        "team_size": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "enum": [
+                0,
+                2,
+                3
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Team Size"
+        }
+      },
+      "type": "object",
+      "title": "RoomPatch"
+    },
+    "RoomStatus": {
+      "type": "string",
+      "enum": [
+        "lobby",
+        "playing",
+        "closed"
+      ],
+      "title": "RoomStatus"
+    },
+    "SeatOut": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "title": "Id"
+        },
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "User Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Name"
+        },
+        "character": {
+          "type": "string",
+          "title": "Character"
+        },
+        "is_bot": {
+          "type": "boolean",
+          "title": "Is Bot"
+        },
+        "is_host": {
+          "type": "boolean",
+          "title": "Is Host"
+        },
+        "is_me": {
+          "type": "boolean",
+          "title": "Is Me"
+        },
+        "is_mine": {
+          "type": "boolean",
+          "title": "Is Mine"
+        },
+        "companion_of": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Companion Of"
+        },
+        "ready": {
+          "type": "boolean",
+          "title": "Ready"
+        },
+        "team": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Team"
+        },
+        "emote": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Emote"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "emote_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Emote At"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "user_id",
+        "name",
+        "character",
+        "is_bot",
+        "is_host",
+        "is_me",
+        "is_mine",
+        "companion_of",
+        "ready",
+        "team",
+        "emote",
+        "emote_at"
+      ],
+      "title": "SeatOut"
+    },
+    "SeatPatch": {
+      "properties": {
+        "character": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 40,
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Character"
+        },
+        "team": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0.0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Team"
+        },
+        "ready": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ready"
+        },
+        "emote": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Emote"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "title": "SeatPatch"
+    },
+    "StatsOut": {
+      "properties": {
+        "played": {
+          "type": "integer",
+          "title": "Played"
+        },
+        "won": {
+          "type": "integer",
+          "title": "Won"
+        },
+        "characters": {
+          "items": {
+            "$ref": "#/components/schemas/CharacterRecord"
+          },
+          "type": "array",
+          "title": "Characters"
+        }
+      },
+      "type": "object",
+      "required": [
+        "played",
+        "won",
+        "characters"
+      ],
+      "title": "StatsOut"
+    },
+    "TokenOut": {
+      "properties": {
+        "access_token": {
+          "type": "string",
+          "title": "Access Token"
+        },
+        "user": {
+          "$ref": "#/components/schemas/UserOut"
+        }
+      },
+      "type": "object",
+      "required": [
+        "access_token",
+        "user"
+      ],
+      "title": "TokenOut"
+    },
+    "UserOut": {
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "title": "Id"
+        },
+        "name": {
+          "type": "string",
+          "title": "Name"
+        },
+        "username": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Username"
+        },
+        "email": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Email"
+        },
+        "is_guest": {
+          "type": "boolean",
+          "title": "Is Guest"
+        },
+        "has_organizador": {
+          "type": "boolean",
+          "title": "Has Organizador"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "username",
+        "email",
+        "is_guest",
+        "has_organizador"
+      ],
+      "title": "UserOut"
+    },
+    "UsernameIn": {
+      "properties": {
+        "username": {
+          "type": "string",
+          "pattern": "^@?[a-zA-Z0-9_]{3,20}$",
+          "title": "Username"
+        }
+      },
+      "type": "object",
+      "required": [
+        "username"
+      ],
+      "title": "UsernameIn"
+    },
+    "WaysIn": {
+      "properties": {
+        "organizador": {
+          "type": "boolean",
+          "title": "Organizador"
+        }
+      },
+      "type": "object",
+      "required": [
+        "organizador"
+      ],
+      "title": "WaysIn",
+      "description": "`organizador`: accounts are made there, and e-mail and password only let the old ones back in."
+    }
+  }
+}

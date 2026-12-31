@@ -1,3 +1,4 @@
+import type { RoomOut } from "@/lib/api/rest";
 import { session } from "@/features/account/session";
 import { joinRoom } from "@/features/shared/party/joinRoom";
 import type { ServerTable } from "./serverRoom";
@@ -27,7 +28,7 @@ export function serverTable({
     open: async () => {
       await session.restore();
       if (session.getState().kind !== "in") await session.playAsGuest("TV");
-      const room = await api.request<{ code: string }>("POST", "/parties", {
+      const room = await api.request<RoomOut>("POST", "/parties", {
         code,
         board: boardId,
         map: mapId,

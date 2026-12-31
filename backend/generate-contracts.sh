@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rebuilds app/contracts/game.py from the schema the TypeScript generates (npm run schema).
+# Rebuilds app/contracts/game.py from the schema the TypeScript generates (npm run schema), and the REST one it reads.
 set -e
 cd "$(dirname "$0")"
 uv run datamodel-codegen \
@@ -8,3 +8,4 @@ uv run datamodel-codegen \
   --preset standard-py312-20261106 \
   --use-tag-as-union-variant-name \
   --output app/contracts/game.py
+uv run python -m app.contracts.rest

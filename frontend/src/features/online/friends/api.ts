@@ -1,46 +1,21 @@
 import { session } from "@/features/account/session";
 import type { Method } from "@/lib/api/http";
-import type { Record } from "../api";
+import type { FriendIn, FriendProfileOut, FriendsOut, InviteIn } from "@/lib/api/rest";
 
-// Mirrors backend/app/modules/friends/schemas.py, so in snake_case.
-export interface Person {
-  id: string;
-  name: string;
-  username: string | null;
-}
-
-export type Presence = "online" | "playing" | "offline";
-
-export interface Friend extends Person {
-  presence: Presence;
-}
-
-export interface Friends {
-  friends: Friend[];
-  /** Waiting for my answer. */
-  received: Person[];
-  /** Waiting for theirs. */
-  sent: Person[];
-  invites: { code: string; from_name: string }[];
-}
-
-export interface FriendProfile extends Person {
-  since: string;
-  stats: Record;
-}
+export type { FriendOut as Friend, FriendsOut as Friends, PersonOut as Person, Presence } from "@/lib/api/rest";
 
 const call = <T>(method: Method, path: string, body?: unknown) => session.api.request<T>(method, path, body);
 const one = (id: string) => `/me/friends/${encodeURIComponent(id)}`;
 
 export const friendsApi = {
-  all: () => call<Friends>("GET", "/me/friends"),
-  ask: (username: string) => call<void>("POST", "/me/friends", { username }),
+  all: () => call<FriendsOut>("GET", "/me/friends"),
+  ask: (username: string) => call<void>("POST", "/me/friends", { username } satisfies FriendIn),
   accept: (id: string) => call<void>("POST", `${one(id)}/accept`),
   /** Unfriends, refuses or takes a request back. */
   remove: (id: string) => call<void>("DELETE", one(id)),
-  profile: (id: string) => call<FriendProfile>("GET", one(id)),
+  profile: (id: string) => call<FriendProfileOut>("GET", one(id)),
   invite: (code: string, friendId: string) =>
-    call<void>("POST", `/rooms/${encodeURIComponent(code)}/invites`, { friend_id: friendId }),
+    call<void>("POST", `/rooms/${encodeURIComponent(code)}/invites`, { friend_id: friendId } satisfies InviteIn),
   dismiss: (code: string) => call<void>("DELETE", `/me/invites/${encodeURIComponent(code)}`),
 };
 

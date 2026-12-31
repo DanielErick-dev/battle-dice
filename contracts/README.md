@@ -1,5 +1,14 @@
 # contracts: o que o frontend e o backend trocam
 
+Dois contratos, cada um gerado de quem é dono dele:
+
+| Arquivo | Fonte | Quem lê |
+|---|---|---|
+| `game.schema.json` | os tipos do TypeScript | o backend (`app/contracts/game.py`) |
+| `rest.schema.json` | os `schemas.py` do backend | o frontend (`src/lib/api/rest.ts`) |
+
+**Mudou um `schemas.py`?** Rode `./generate-contracts.sh` em `backend/` e `npm run rest-types` em `frontend/`, e commite os dois arquivos. Um teste do backend e o CI falham se algum ficar velho.
+
 `game.schema.json` é o **contrato** entre o TypeScript e o Python, em JSON Schema. Ele é **gerado**, nunca editado na mão: a fonte única são os tipos do TS.
 
 ## Por que na raiz
@@ -15,7 +24,6 @@ O contrato não é do frontend nem do backend, é dos dois. Na raiz, `frontend/`
 | `GameErrorCode` | `game/domain/core/errors.ts` | Os códigos de recusa (`NOT_YOUR_TURN`…) |
 | `SnapshotMessage` | `Snapshot` do `gameClient.ts` | Estado completo ao entrar/reentrar na sala |
 | `GameUpdateMessage` | `GameUpdate` do `gameClient.ts` | Cada jogada aceita, com `seq` |
-
 | `ControllerMessage` | `game/application/party/protocol.ts` | Modo festa: o que cada controle (celular ou TV) manda à sala: `join`, `command`, `resync`, `leave` |
 | `PartyHostMessage` | `HostMessage` do `party/protocol.ts` | Modo festa: o que a sala manda a cada controle: `snapshot`, `joinRefused`, `update`, `commandResult`, `presence`, `closed` |
 | `HostErrorCode`, `JoinRefusal` | `party/protocol.ts` | Recusas da sala antes das regras (`NOT_YOUR_SEAT`…) e da entrada (`ROOM_FULL`…) |

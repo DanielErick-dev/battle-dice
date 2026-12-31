@@ -1,5 +1,6 @@
 "use client";
 
+import type { ProgressOut } from "@/lib/api/rest";
 import { useEffect } from "react";
 import { session, useSession } from "@/features/account/session";
 import { CHARACTERS, DEFAULT_CHARACTER_ID, type CharacterDefinition, type CharacterId } from "@/features/characters";
@@ -40,7 +41,7 @@ function refreshLevel(player: string): void {
   if (asking === player) return;
   asking = player;
   session.api
-    .request<{ level: Level }>("GET", "/progress")
+    .request<ProgressOut>("GET", "/progress")
     .then(({ level }) => {
       if (asking === player) preferences.level.set(level);
     })

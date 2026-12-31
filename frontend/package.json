@@ -15,6 +15,8 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx,js,mjs}\" \"scripts/**/*.{ts,js,mjs}\" \"*.{ts,mjs}\"",
     "schema": "node scripts/contract/generate-schema.mjs",
     "schema:check": "node scripts/contract/generate-schema.mjs --check",
+    "rest-types": "node scripts/contract/generate-rest-types.mjs",
+    "rest-types:check": "node scripts/contract/generate-rest-types.mjs --check",
     "balance": "BALANCE=1 vitest run src/game/domain/bots/balance.sim.test.ts --silent=false"
   },
   "dependencies": {

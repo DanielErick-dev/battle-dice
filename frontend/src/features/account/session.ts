@@ -2,24 +2,11 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { ApiClient, ApiError } from "@/lib/api/http";
+import type { ConsentOut, TokenOut, UserOut } from "@/lib/api/rest";
 import { HAS_SERVER } from "@/lib/api/url";
 
-export interface Account {
-  id: string;
-  name: string;
-  /** The @ friends find them by; null until they pick one. */
-  username: string | null;
-  email: string | null;
-  /** Playing without an account: only this browser's cookie leads back to them. */
-  is_guest: boolean;
-  /** Linked to the Organizador, whose level opens their characters. */
-  has_organizador: boolean;
-}
-
-interface Login {
-  access_token: string;
-  user: Account;
-}
+/** Without an account (`is_guest`), only this browser's cookie leads back to them. */
+export type Account = UserOut;
 
 export type SessionState =
   /** Still asking the server whether the cookie is good. */
@@ -61,25 +48,24 @@ export class AccountSession {
   };
 
   login = async (data: Credentials): Promise<void> =>
-    this.enter(await this.api.request<Login>("POST", "/auth/login", data));
+    this.enter(await this.api.request<TokenOut>("POST", "/auth/login", data));
 
   /** A guest who registers keeps their matches: the server turns the same user into an account. */
   register = async (data: Credentials & { name: string }): Promise<void> =>
-    this.enter(await this.api.request<Login>("POST", "/auth/register", data));
+    this.enter(await this.api.request<TokenOut>("POST", "/auth/register", data));
 
   /** The Organizador's address to log in at; the server keeps this browser's half of the answer in a cookie. */
-  askOrganizador = async (): Promise<string> =>
-    (await this.api.request<{ url: string }>("POST", "/auth/organizador")).url;
+  askOrganizador = async (): Promise<string> => (await this.api.request<ConsentOut>("POST", "/auth/organizador")).url;
 
   /** Whoever was playing here (a guest, an old account) keeps their matches, now linked to the Organizador. */
   finishOrganizador = async (answer: { code: string; state: string }): Promise<void> => {
     // The page has just loaded: without the login from the cookie, the server would take them for someone new.
     await this.restore();
-    this.enter(await this.api.request<Login>("POST", "/auth/organizador/finish", answer));
+    this.enter(await this.api.request<TokenOut>("POST", "/auth/organizador/finish", answer));
   };
 
   playAsGuest = async (name: string): Promise<void> =>
-    this.enter(await this.api.request<Login>("POST", "/auth/guest", { name }));
+    this.enter(await this.api.request<TokenOut>("POST", "/auth/guest", { name }));
 
   rename = async (name: string): Promise<void> => {
     this.set({ kind: "in", user: await this.api.request<Account>("PATCH", "/me", { name }) });
@@ -96,16 +82,16 @@ export class AccountSession {
   };
 
   /** Null when the cookie is missing or over; throws when nobody answered, which doesn't log anyone out. */
-  private async refresh(client: ApiClient): Promise<Login | null> {
+  private async refresh(client: ApiClient): Promise<TokenOut | null> {
     try {
-      return await client.byCookie<Login>("POST", "/auth/refresh");
+      return await client.byCookie<TokenOut>("POST", "/auth/refresh");
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) return null;
       throw error;
     }
   }
 
-  private enter({ access_token, user }: Login): void {
+  private enter({ access_token, user }: TokenOut): void {
     this.api.setToken(access_token);
     this.set({ kind: "in", user });
   }

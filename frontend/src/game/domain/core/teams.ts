@@ -2,6 +2,8 @@ import type { Player, PlayerId } from "./state";
 
 /** Players per team a match can be split into. */
 export const TEAM_SIZES = [2, 3] as const;
+/** 0 when everyone plays alone. */
+export type TeamSize = 0 | (typeof TEAM_SIZES)[number];
 
 type Member = Pick<Player, "id" | "team">;
 

@@ -2,12 +2,12 @@ import { ArrowLeftRight, Minus, Plus, X } from "lucide-react";
 import type { KeyboardEvent } from "react";
 import { CHARACTERS, MAX_LOCAL_PLAYERS } from "@/features/characters";
 import { teamLook } from "@/features/shared/teams";
-import { seatTeams } from "@/game/domain/core/teams";
+import { seatTeams, type TeamSize } from "@/game/domain/core/teams";
 import { cn } from "@/lib/utils";
 import { ColorDot } from "./SetupControls";
 import type { SetupSeat } from "./seatSetup";
 
-const GROUPS: readonly { size: number; label: string }[] = [
+const GROUPS: readonly { size: TeamSize; label: string }[] = [
   { size: 0, label: "Cada um por si" },
   { size: 2, label: "Duplas" },
   { size: 3, label: "Trios" },
@@ -28,7 +28,7 @@ const ADD =
   "flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold tracking-wide text-zinc-300 uppercase ring-1 ring-white/10 hover:bg-white/[0.08] hover:text-white";
 
 /** Everyone for themselves, or in duos or trios. */
-export function TeamSizePicker({ size, onPick }: { size: number; onPick: (size: number) => void }) {
+export function TeamSizePicker({ size, onPick }: { size: number; onPick: (size: TeamSize) => void }) {
   return (
     <div
       role="radiogroup"

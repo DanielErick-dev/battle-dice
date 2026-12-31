@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field, StringConstraints
 
 from app.contracts.game import Emote
 from app.modules.auth.schemas import PlayerName
+from app.modules.rooms.models import RoomKind, RoomStatus
 
 Id = Annotated[str, StringConstraints(min_length=1, max_length=40)]
 # The letters that read alike across a room are left out (frontend: shared/party/roomCode.ts).
@@ -85,14 +86,14 @@ class SeatOut(BaseModel):
     companion_of: str | None
     ready: bool
     team: int | None
-    emote: str | None
+    emote: Emote | None
     emote_at: datetime | None
 
 
 class RoomOut(BaseModel):
     code: str
-    kind: str
-    status: str
+    kind: RoomKind
+    status: RoomStatus
     board: str
     map: str
     is_public: bool
