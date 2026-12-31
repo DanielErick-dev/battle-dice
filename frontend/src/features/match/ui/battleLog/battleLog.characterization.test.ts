@@ -309,7 +309,7 @@ const CASES: Readonly<Record<GameEvent["type"], readonly Fields[]>> = {
     { by: "p1", path: [1] },
     { by: "p2", path: [1, 2] },
   ],
-  cardTeleported: [{ to: 9 }],
+  cardTeleported: [{ to: 9 }, { to: 9, path: [8, 9] }],
   playerWon: none,
   turnChanged: none,
   charmed: [{ by: "p2", rounds: 3, gained: 2, cause: "near" }],

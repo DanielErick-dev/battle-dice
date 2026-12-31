@@ -3,9 +3,9 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { PlaneGeometry, ShaderMaterial } from "three";
-import { GLSL_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
 import { useDisposal } from "../kit/dispose";
+import { GLSL_TOMOE } from "../kit/matchAssets";
 import type { Struck } from "../kit/struck";
 import { lidAt, whirlAt } from "./genjutsu";
 import { EYE } from "./layout";
@@ -44,17 +44,7 @@ function eyeMaterial(): ShaderMaterial {
     fragmentShader: /* glsl */ `
       uniform float uTime, uLid, uWhirl;
       varying vec2 vAt;
-      ${GLSL_NOISE}
-      vec2 turned(vec2 p, float a) { return vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a)); }
-      /** One curled mark: a round head on the ring, its tail thinning back along it. */
-      float mark(vec2 p) {
-        float head = 0.125 - length(p - vec2(0.0, 0.53));
-        float turn = atan(p.x, p.y);
-        float back = clamp(turn / 1.25, 0.0, 1.0);
-        float path = 0.53 + 0.11 * sin(back * 2.2);
-        float tail = 0.115 * pow(1.0 - back, 0.85) - abs(length(p) - path);
-        return max(head, turn > 0.0 && turn < 1.25 ? tail : -1.0);
-      }
+      ${GLSL_TOMOE}
       void main() {
         float reach = length(vAt);
         float turn = atan(vAt.y, vAt.x);
@@ -71,7 +61,7 @@ function eyeMaterial(): ShaderMaterial {
         // The thin ring the marks run on.
         iris *= 1.0 - 0.75 * smoothstep(0.022, 0.008, abs(reach - 0.53));
         float black = smoothstep(0.2, 0.19, reach);
-        for (int each = 0; each < 3; each++) black = max(black, smoothstep(-0.006, 0.008, mark(turned(vAt, uWhirl + float(each) * 2.09440))));
+        black = max(black, smoothstep(-0.006, 0.008, marks(vAt, uWhirl)));
         black = max(black, smoothstep(0.9, 0.975, reach));
         iris = mix(iris, vec3(0.008, 0.0, 0.004), black);
         // A wet light over it, and shade under the lid.

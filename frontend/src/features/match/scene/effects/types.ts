@@ -28,6 +28,10 @@ export interface TokenSignals {
   shove: number | null;
   /** A fresh id each time this figure's Susanoo throws someone back. */
   repels: number | null;
+  /** The Eternal Eclipse hanging over her, by its id. */
+  eclipsed: number | null;
+  /** Walking into Kage's black fire in a trance. */
+  entranced: boolean;
   /** A fresh id per trample (or Susanoo) that sends this figure flying. */
   knocked: number | null;
   /** A fresh id per hop on the Crystal Fairy's own snow. */

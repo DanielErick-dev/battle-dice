@@ -1,6 +1,7 @@
 /** Kage Rubra: black fire and the Susanoo. */
 import { FLAME_HITS, FLAME_TURNS } from "@/game/domain/characters/kage/flames";
-import { nextFxId, withFx, withPlayer, withPlayerAt } from "../matchView";
+import type { PlayerId, TileId } from "@/game/domain/types";
+import { nextFxId, withFx, withPlayer, withPlayerAt, type MatchView } from "../matchView";
 import type { GameEvent } from "@/game/domain/core/events";
 import type { PlaybackTimings } from "@/features/shared/config";
 import type { PlaybackStep, StepHandlers } from "./types";
@@ -103,9 +104,33 @@ export const kageSteps: StepHandlers<
   },
 };
 
+/** Whoever the Eternal Eclipse hypnotised walks into the black fire by themselves, her marks turning over them. */
+export function tranceSteps(
+  playerId: PlayerId,
+  from: TileId,
+  path: readonly TileId[],
+  timings: PlaybackTimings,
+): PlaybackStep[] {
+  return [
+    {
+      apply: (view) => ({
+        ...withFx(view, { entranced: { playerId } }),
+        movingPlayerId: playerId,
+        effect: { kind: "entranced", playerId, from, to: path.at(-1) ?? from },
+      }),
+      durationMs: timings.noticeMs * 0.75,
+    },
+    ...path.map((tile, index) => ({
+      apply: (view: MatchView) => withPlayerAt(view, playerId, tile),
+      durationMs: index === path.length - 1 ? timings.arriveMs : timings.stepMs,
+    })),
+    { apply: (view) => withFx(view, { entranced: null }), durationMs: 0 },
+  ];
+}
+
 /**
- * Her Ocular Awakening after the signs: she acts out the jutsu she chose, and it takes hold part way into the gesture.
- * Black fire or an armour out of a card (`previous` is not her ability) goes on as it is.
+ * Her Ocular Awakening after the signs, or her Eternal Eclipse: she acts the jutsu out, and it takes hold part way
+ * into the gesture. Black fire or an armour out of any other card goes on as it is.
  */
 export function withJutsu(
   event: GameEvent,
@@ -115,14 +140,22 @@ export function withJutsu(
 ): PlaybackStep[] {
   if (event.type !== "flamesLit" && event.type !== "armourRaised") return steps;
   const { playerId } = event;
-  if (previous?.type !== "abilityUsed" || previous.ability !== "ocularAwakening" || previous.playerId !== playerId)
-    return steps;
   const summons = event.type === "armourRaised";
+  const eclipse = summons && previous?.type === "cardPlayed" && previous.card.cardId === "eternalEclipse";
+  const awakened = previous?.type === "abilityUsed" && previous.ability === "ocularAwakening";
+  if (!(eclipse || awakened) || previous.playerId !== playerId) return steps;
   const gesture: PlaybackStep = {
-    apply: (view) =>
-      withFx(view, {
+    apply: (view) => {
+      const acting = withFx(view, {
         conjuring: { id: nextFxId(view.fx.conjuring), playerId, clip: summons ? "summon" : "ignite" },
-      }),
+      });
+      if (!eclipse) return acting;
+      const tile = view.players.find(({ id }) => id === playerId)?.position ?? 0;
+      return {
+        ...withFx(acting, { eclipse: { id: nextFxId(view.fx.eclipse), playerId } }),
+        effect: { kind: "eternalEclipse", playerId, from: tile, to: tile },
+      };
+    },
     durationMs: summons ? timings.summonMs : timings.kindleMs,
   };
   // Told once: left on, it would speak over whatever else she does. The id stays, for the next jutsu's to differ.
@@ -132,5 +165,10 @@ export function withJutsu(
   };
   const [taking, ...rest] = steps;
   if (!taking) return steps;
-  return [gesture, summons ? { ...taking, durationMs: timings.susanooMs } : taking, ...rest, told];
+  return [
+    gesture,
+    summons ? { ...taking, durationMs: timings.susanooMs * (eclipse ? 1.3 : 1) } : taking,
+    ...rest,
+    told,
+  ];
 }

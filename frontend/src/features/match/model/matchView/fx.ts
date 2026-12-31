@@ -134,6 +134,10 @@ export interface MatchFx {
   blaze: BlazeView | null;
   /** Kage's jutsu after her signs: throwing the black fire, or calling up the Susanoo. */
   conjuring: { id: number; playerId: PlayerId; clip: "ignite" | "summon" | null } | null;
+  /** Her Eternal Eclipse: hangs over her for as long as the Susanoo it brought. */
+  eclipse: { id: number; playerId: PlayerId } | null;
+  /** Walking into her black fire in a trance. */
+  entranced: { playerId: PlayerId } | null;
   /** Blind Justice under way: the camera follows each walker in turn. */
   march: { playerId: PlayerId } | null;
   /** Tenzai bending: a burst of the element at his figure (or at `tile`), `targetId` for a bond or a heist. */
@@ -188,6 +192,8 @@ export const NO_FX: MatchFx = {
   verdict: null,
   blaze: null,
   conjuring: null,
+  eclipse: null,
+  entranced: null,
   march: null,
   bending: null,
   whirlpool: null,

@@ -104,6 +104,8 @@ function useStageToken({ character, act, acting }: ActShow): TokenFx | null {
     shove: during("shove"),
     shoveAt: during("shove"),
     repels: null,
+    eclipsed: null,
+    entranced: false,
     hasShoveClip: true,
     knocked: during("knocked"),
     hop: during("hop"),

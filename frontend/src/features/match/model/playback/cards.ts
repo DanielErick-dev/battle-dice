@@ -1,4 +1,5 @@
 /** Drawing, playing, discarding and fusing cards. */
+import { tranceSteps } from "./kage";
 import { instanceCost } from "@/game/domain/cards/catalog";
 import { isHiddenCard } from "@/game/domain/core/hidden";
 import { throwOnPile } from "@/game/domain/cards/decks";
@@ -85,6 +86,7 @@ export const cardsSteps: StepHandlers<
     },
   ],
   cardTeleported: (event, timings) => {
+    if (event.path) return tranceSteps(event.playerId, event.from, event.path, timings);
     return [
       {
         apply: (view) => ({ ...view, effect: { kind: "teleport", ...event } }),

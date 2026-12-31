@@ -14,4 +14,14 @@ export const kageCopy = {
     tone: "text-red-500",
     subtitle: ({ flames }, name) => `${name} perde ${flames?.energyLost ?? 0} de energia e volta ${FLAME_PUSH} casas`,
   },
+  eternalEclipse: {
+    title: "ECLIPSE ETERNO!",
+    tone: "text-red-500",
+    subtitle: (_, name) => `O sol negro de ${name} engole a lua`,
+  },
+  entranced: {
+    title: "HIPNOSE!",
+    tone: "text-red-400",
+    subtitle: ({ to }, name) => `${name} caminha sozinho para o fogo negro da casa ${to}`,
+  },
 } satisfies CopyEntries;

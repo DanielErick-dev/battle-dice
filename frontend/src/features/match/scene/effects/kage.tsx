@@ -4,6 +4,8 @@ import { playerColor } from "@/features/characters";
 import { ShieldBubble } from "../vfx/CardEffects";
 import { hasGreatWings } from "./cards";
 import { SashKunai } from "@/features/characters/kage/SashKunai";
+import { EternalEclipse } from "@/features/characters/kage/EternalEclipse";
+import { TranceEye } from "@/features/characters/kage/TranceEye";
 import { Susanoo } from "@/features/characters/kage/Susanoo";
 import { BlackFlameMark } from "@/features/characters/kage/BlackFlameMark";
 import type { BoardFx, TokenFx } from "./types";
@@ -46,4 +48,14 @@ export function BlackFlames({ fx: { view, layout, shown } }: { fx: BoardFx }) {
 export function HungKunai({ token, figure }: { token: TokenFx; figure: Object3D }) {
   const beats = token.character?.sashKunai;
   return beats && <SashKunai figure={figure} beats={beats} acting={token.live.acting} />;
+}
+
+/** Over her while the Susanoo the eclipse brought still stands. */
+export function Eclipse({ token }: { token: TokenFx }) {
+  const eclipse = token.eclipsed;
+  return eclipse !== null && token.player.spectralArmour > 0 && <EternalEclipse key={eclipse} />;
+}
+
+export function Trance({ token }: { token: TokenFx }) {
+  return token.entranced && <TranceEye />;
 }

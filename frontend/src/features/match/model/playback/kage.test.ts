@@ -48,3 +48,30 @@ describe("Kage's Ocular Awakening", () => {
     expect(played([armour]).every(({ clip }) => clip === null)).toBe(true);
   });
 });
+
+describe("Kage's Eternal Eclipse", () => {
+  const card = { uid: "c0", cardId: "eternalEclipse" } as const;
+  const cast = { type: "cardPlayed", playerId: "p1", card } as GameEvent;
+
+  it("is acted out like the summoning, under the eclipse", () => {
+    let view = createInitialView(game);
+    const seen = updateSteps([cast, armour], game, DEFAULT_TIMINGS).map((step) => {
+      view = step.apply(view);
+      return { clip: view.fx.conjuring?.clip ?? null, over: view.fx.eclipse?.playerId, banner: view.effect?.kind };
+    });
+    expect(seen).toContainEqual({ clip: "summon", over: "p1", banner: "eternalEclipse" });
+    expect(seen.at(-1)!.clip).toBeNull();
+  });
+
+  it("walks the hypnotised tile by tile, with no portal", () => {
+    const pulled: GameEvent = { type: "cardTeleported", playerId: "p1", from: 3, to: 5, path: [4, 5] };
+    let view = createInitialView(game);
+    const seen = updateSteps([pulled], game, DEFAULT_TIMINGS).map((step) => {
+      view = step.apply(view);
+      return [view.players[0]!.position, view.effect?.kind, view.fx.entranced !== null];
+    });
+    expect(seen).toContainEqual([4, "entranced", true]);
+    expect(seen).toContainEqual([5, "entranced", true]);
+    expect(view.fx.entranced).toBeNull();
+  });
+});

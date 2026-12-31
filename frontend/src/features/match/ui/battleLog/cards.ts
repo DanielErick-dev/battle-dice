@@ -26,7 +26,12 @@ export const cardsLines: LogLines<
   cardDiscarded: (event, { who, line }) =>
     line(event.playerId, `${who(event.playerId)} descartou ${cardText(event.card.cardId, event.card.fused).name}`),
   cardTeleported: (event, { who, line }) =>
-    line(event.playerId, `${who(event.playerId)} se teletransportou para a casa ${event.to}`),
+    line(
+      event.playerId,
+      event.path
+        ? `${who(event.playerId)} caminhou hipnotizado até a casa ${event.to}`
+        : `${who(event.playerId)} se teletransportou para a casa ${event.to}`,
+    ),
   cardsFused: (event, { who, line }) =>
     line(event.playerId, `${who(event.playerId)} fundiu cartas em ${cardText(event.card.cardId, true).name}`),
   cardsResurrected: (event, { who, line }) =>

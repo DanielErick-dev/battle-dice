@@ -52,6 +52,8 @@ export const SHOTS: Record<TileEffectKind, Shot> = {
   cleansed: { fovKick: 0.9, trauma: 0.3 },
   trampled: { trauma: 0.7 },
   repelled: { trauma: 0.6 },
+  eternalEclipse: { fovKick: 0.8 },
+  entranced: { closeUp: { distance: 0.75, seconds: 2 } },
   timeBent: { closeUp: { distance: 0.7, seconds: 2.6 }, fovKick: 0.8 },
   fallen: { closeUp: { distance: 0.5, seconds: 2.4 }, trauma: 0.6, fovKick: 1 },
   crown: { closeUp: { distance: 0.62, seconds: 1.2 }, fovKick: 0.5 },

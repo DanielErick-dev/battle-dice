@@ -67,6 +67,10 @@ export type TileEffectKind =
   | "trampled"
   /** Kage Rubra's Susanoo threw someone back; shown over the one thrown. */
   | "repelled"
+  /** Kage Rubra's trump. */
+  | "eternalEclipse"
+  /** Shown over whoever her eclipse walks into the black fire. */
+  | "entranced"
   | "timeBent"
   | "specter"
   /** Seraphiel set foot in hell. */

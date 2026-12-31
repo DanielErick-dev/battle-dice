@@ -152,11 +152,17 @@ export function eternalEclipse(draft: Draft, playerId: PlayerId): void {
   }
 }
 
-/** Moved straight onto the fire, which burns them as if they had stopped there; those it spares aren't moved. */
+/** Walked straight onto the fire, which burns them as if they had stopped there; those it spares aren't moved. */
 function pullIntoFire(draft: Draft, victimId: PlayerId, tile: TileId): void {
   const victim = playerIn(draft, victimId);
   if (victim.ability === "ocularAwakening") return;
-  draft.events.push({ type: "cardTeleported", playerId: victimId, from: victim.position, to: tile });
+  const { board } = draft.state;
+  const ways = [walkPath, pushPath].map((way) => way(board, victim.position, board.tiles.length, victim.realmEntry));
+  const path = ways
+    .filter((way) => way.includes(tile))
+    .map((way) => way.slice(0, way.indexOf(tile) + 1))
+    .sort((a, b) => a.length - b.length)[0];
+  draft.events.push({ type: "cardTeleported", playerId: victimId, from: victim.position, to: tile, path });
   updatePlayer(draft, victimId, () => ({ position: tile, realmEntry: null }));
   scorch(draft, victimId, tile);
 }

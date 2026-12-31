@@ -9,7 +9,7 @@ import { Tide } from "./cleansingTide";
 import { DashBolt, DashLanding, FuryField, LimbBolts } from "./dormantFury";
 import { EnchantedTiles, EternalWinter, FrostWandProp, Snowbound, SnowHop, SnowStream } from "./fairy";
 import { AegisFx, HeavenCastFx } from "./heaven";
-import { ArmourShell, BlackFlames, HungKunai, SusanooArmour } from "./kage";
+import { ArmourShell, BlackFlames, Eclipse, HungKunai, SusanooArmour, Trance } from "./kage";
 import { Beasts, Doll, Moon, Presence, Shapes } from "./morwen";
 import { Juggling, OwnGesture } from "./gestures";
 import { SummonStaff } from "./summonStaff";
@@ -64,6 +64,8 @@ export const TOKEN_EFFECTS: {
     Orbit,
     Combustion,
     Moon,
+    Eclipse,
+    Trance,
     Presence,
     Resurrection,
     GearClock,

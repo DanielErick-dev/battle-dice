@@ -29,6 +29,9 @@ export function spotlightOf(view: MatchView): SpotlightShot | null {
     return { key: `shove${trample.id}`, playerId: trample.by, distance: 0.7, seconds: 1.6 };
   // Kage pulling the Susanoo out of the ground: far enough back that it fits as it climbs over her and roars.
   // Before the cast itself, which is still the effect on show while she acts the jutsu out.
+  // For the eclipse too, from lower down: the sky behind her is the show.
+  if (conjuring?.clip === "summon" && effect?.kind === "eternalEclipse")
+    return { key: `eclipse${conjuring.id}`, playerId: conjuring.playerId, distance: 1.05, seconds: 4, elevation: 0.12 };
   if (conjuring?.clip === "summon")
     return { key: `summon${conjuring.id}`, playerId: conjuring.playerId, distance: 0.95, seconds: 3.6, elevation: 0.3 };
   if (effect?.kind === "abilityUsed")

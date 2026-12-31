@@ -40,7 +40,8 @@ export type CardEvent =
       cardId: CardId;
       ward: AimWard;
     }
-  | { type: "cardTeleported"; playerId: PlayerId; from: TileId; to: TileId }
+  /** With a `path` they walked there in a trance (Kage's Eternal Eclipse), through no portal. */
+  | { type: "cardTeleported"; playerId: PlayerId; from: TileId; to: TileId; path?: readonly TileId[] }
   /** Random cards from `from`'s hand to `playerId`'s; `discarded` found the hand full. */
   | {
       type: "cardsStolen";

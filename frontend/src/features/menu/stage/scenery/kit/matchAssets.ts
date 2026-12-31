@@ -12,3 +12,4 @@ export { moonStone } from "@/features/characters/morwen/moonStone";
 export { Silk } from "@/features/characters/morwen/strands";
 export { clipPlayer } from "@/features/characters/core/clipPlayer";
 export { BlackFire } from "@/features/characters/kage/BlackFire";
+export { GLSL_TOMOE } from "@/features/characters/kage/tomoe";
