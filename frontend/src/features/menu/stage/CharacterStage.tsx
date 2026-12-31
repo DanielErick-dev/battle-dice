@@ -2,13 +2,15 @@
 
 import { ContactShadows } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Suspense, useCallback, useRef, useState, type RefObject } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { AmbientLight, DirectionalLight, SpotLight } from "three";
 import { formOf, type CharacterDefinition, type CharacterId, type ClipLengths } from "@/features/characters";
+import { preloadCharacterModel } from "@/features/characters/core/CharacterModel";
 import type { Act } from "@/features/characters/core/playAct";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { cn } from "@/lib/utils";
 import { useStageSounds } from "../audio/useStageSounds";
+import { Drawn } from "./Drawn";
 import { FLOOR_Y } from "./layout";
 import { Presentation, type ActEffects } from "./Presentation";
 import { RisingMotes } from "./RisingMotes";
@@ -62,7 +64,7 @@ export function CharacterStage({
   /** What each clip shows besides the body and what it holds (see ActEffects). */
   effects?: ActEffects;
 }) {
-  const { color: accent, stage, descends, meditates }: CharacterDefinition = formOf(characterId, fallen);
+  const { color: accent, model, stage, descends, meditates }: CharacterDefinition = formOf(characterId, fallen);
   const scenery: Scenery | undefined = stage && SCENERY[stage];
   const dim = scenery?.dim ?? false;
   const color = scenery?.light ?? accent;
@@ -74,6 +76,10 @@ export function CharacterStage({
   const [introAct, setIntroAct] = useState(0);
   if (act?.clip === "intro" && act.id !== introAct) setIntroAct(act.id);
   const introKey = `${characterId}:${fallen}:${encore}:${introAct}`;
+  // The figure waits for its scenery: building one stalls the page, and the entrance would play unseen.
+  const [drawn, setDrawn] = useState<string | null>(null);
+  const onDrawn = useCallback(() => setDrawn(stage ?? null), [stage]);
+  useEffect(() => preloadCharacterModel(model), [model]);
   /** How hard the wind blows through the stage (0 to 1): Seraphiel's wingbeats. */
   const gust = useRef(0);
   /** Share of the light that's on, for scenery that switches it (see SceneryProps.lights). */
@@ -123,26 +129,29 @@ export function CharacterStage({
           <Ktx2Support />
           <StageLights dim={dim} color={color} level={lights} />
           <Suspense fallback={null}>
-            <Turntable angleRef={turn.angle} draggingRef={turn.dragging}>
-              <Presentation
-                key={introKey}
-                characterId={characterId}
-                fallen={fallen}
-                sounds={sounds}
-                gustRef={gust}
-                onIntro={onIntro}
-                act={act}
-                calm={calm}
-                onActEnd={onActEnd}
-                onClips={onClips}
-                effects={effects}
-              />
-            </Turntable>
+            {(!stage || drawn === stage) && (
+              <Turntable angleRef={turn.angle} draggingRef={turn.dragging}>
+                <Presentation
+                  key={introKey}
+                  characterId={characterId}
+                  fallen={fallen}
+                  sounds={sounds}
+                  gustRef={gust}
+                  onIntro={onIntro}
+                  act={act}
+                  calm={calm}
+                  onActEnd={onActEnd}
+                  onClips={onClips}
+                  effects={effects}
+                />
+              </Turntable>
+            )}
           </Suspense>
           {scenery ? (
             <group position-y={FLOOR_Y}>
               <Suspense fallback={null}>
                 <scenery.component gust={gust} intro={introKey} setLights={setLights} introSeconds={introSeconds} />
+                <Drawn key={stage} onDrawn={onDrawn} />
               </Suspense>
             </group>
           ) : (

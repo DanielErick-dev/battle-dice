@@ -7,10 +7,10 @@ import { seededRandom } from "@/game/domain/core/random";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
 import { useDisposal } from "../kit/dispose";
 import { wave } from "../kit/motion";
+import { THUNDERHEAD } from "../kit/painting";
 import { useRefList } from "../kit/refs";
 import type { Struck } from "../kit/struck";
 import { CLOUDS } from "./layout";
-import { THUNDERHEAD } from "./painting";
 import { flashAt, thrownBack, windAt } from "./storm";
 
 const DARK = new Color("#7484a8");

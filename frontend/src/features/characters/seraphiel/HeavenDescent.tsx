@@ -9,12 +9,15 @@ import {
   CanvasTexture,
   Color,
   DoubleSide,
+  ShaderMaterial,
   type Group,
   type Mesh,
   type MeshBasicMaterial,
   type PointsMaterial,
 } from "three";
 import { useSoftDisc } from "../shared/softDisc";
+import { uniform } from "@/features/shared/three/uniform";
+import { useDisposable } from "../shared/disposal";
 import { useAge } from "@/features/shared/three/useAge";
 import { context2d } from "@/features/shared/three/canvasTexture";
 
@@ -60,6 +63,38 @@ const SPRAY_MOTES = Array.from({ length: SPRAY }, (_, index) => ({
   lift: 0.15 + scatter(index + 0.7) * 0.5,
 }));
 
+/** The column's light: soft at its sides and where it meets the ground, so it has no edge. */
+function shaftMaterial(beam: CanvasTexture, color: Color): ShaderMaterial {
+  return new ShaderMaterial({
+    transparent: true,
+    blending: AdditiveBlending,
+    depthWrite: false,
+    side: DoubleSide,
+    toneMapped: false,
+    uniforms: { uBeam: { value: beam }, uColor: { value: color }, uLit: { value: 0 } },
+    vertexShader: /* glsl */ `
+      varying vec2 vAt;
+      varying float vFacing;
+      void main() {
+        vAt = uv;
+        vec4 seen = modelViewMatrix * vec4(position, 1.0);
+        vFacing = abs(dot(normalize(normalMatrix * normal), normalize(-seen.xyz)));
+        gl_Position = projectionMatrix * seen;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uBeam;
+      uniform vec3 uColor;
+      uniform float uLit;
+      varying vec2 vAt;
+      varying float vFacing;
+      void main() {
+        vec4 beam = texture2D(uBeam, vAt);
+        float soft = pow(vFacing, 1.6) * smoothstep(0.0, 0.3, vAt.y);
+        gl_FragColor = vec4(uColor * beam.rgb, beam.a * soft * uLit);
+      }`,
+  });
+}
+
 /** On the ground, sized by the figure's height; additive glow only, no lights. */
 export function HeavenDescent({ size, color }: { size: number; color: string }) {
   const beam = useBeamTexture();
@@ -67,8 +102,8 @@ export function HeavenDescent({ size, color }: { size: number; color: string }) 
   const disc = useSoftDisc();
   const age = useAge();
   const glow = useMemo(() => new Color(color).lerp(new Color("#fff4c2"), 0.5).multiplyScalar(1.8), [color]);
+  const shaft = useDisposable(useMemo(() => shaftMaterial(beam, glow), [beam, glow]));
   const column = useRef<Mesh>(null);
-  const columnMaterial = useRef<MeshBasicMaterial>(null);
   const feathers = useRef<(Mesh | null)[]>([]);
   const featherMaterials = useRef<(MeshBasicMaterial | null)[]>([]);
   const landing = useRef<Group>(null);
@@ -94,7 +129,7 @@ export function HeavenDescent({ size, color }: { size: number; color: string }) 
       column.current.visible = fadeOut > 0;
       column.current.rotation.y += delta * 0.4;
     }
-    if (columnMaterial.current) columnMaterial.current.opacity = 0.55 * fadeIn * fadeOut;
+    uniform(shaft, "uLit").value = 0.75 * fadeIn * fadeOut;
 
     // Feathers drift down from above the frame, swaying, and fade out on the ground.
     DRIFT.forEach((drift, index) => {
@@ -117,7 +152,7 @@ export function HeavenDescent({ size, color }: { size: number; color: string }) 
     if (landing.current) landing.current.visible = l >= 0 && l < 1;
     if (l < 0 || l >= 1) return;
     const out = 1 - (1 - l) ** 3;
-    ring.current?.scale.setScalar(0.15 + out * 1.1 * size);
+    ring.current?.scale.setScalar(0.15 + out * 0.55 * size);
     if (ringMaterial.current) ringMaterial.current.opacity = 0.9 * (1 - l);
     flash.current?.scale.setScalar(size * (0.6 + l * 0.6));
     if (flashMaterial.current) flashMaterial.current.opacity = 0.8 * (1 - l) ** 2;
@@ -137,17 +172,7 @@ export function HeavenDescent({ size, color }: { size: number; color: string }) 
           the stage, which hides the rest of the way up (see CharacterStage's fadeTop). */}
       <mesh ref={column} position-y={size * 0.6}>
         <cylinderGeometry args={[size * 0.3, size * 0.36, size * 1.2, 32, 1, true]} />
-        <meshBasicMaterial
-          ref={columnMaterial}
-          map={beam}
-          color={glow}
-          transparent
-          opacity={0}
-          blending={AdditiveBlending}
-          depthWrite={false}
-          side={DoubleSide}
-          toneMapped={false}
-        />
+        <primitive object={shaft} attach="material" />
       </mesh>
       {DRIFT.map((_, index) => (
         <mesh key={index} ref={(mesh) => void (feathers.current[index] = mesh)} visible={false}>
@@ -166,7 +191,7 @@ export function HeavenDescent({ size, color }: { size: number; color: string }) 
       ))}
       <group ref={landing} visible={false}>
         <mesh ref={ring} rotation-x={-Math.PI / 2} position-y={0.012}>
-          <ringGeometry args={[0.8, 1, 64]} />
+          <ringGeometry args={[0.92, 1, 96]} />
           <meshBasicMaterial
             ref={ringMaterial}
             color={glow}
