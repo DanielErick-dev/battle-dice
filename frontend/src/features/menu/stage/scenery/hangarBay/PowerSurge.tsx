@@ -175,6 +175,7 @@ export function PowerSurge({ introSeconds }: { introSeconds: () => number | null
     // A jolt follows the lights' stutter, then fades out as they settle.
     const jolt = since < 0 ? 0 : (0.35 + powerAt(since + POWER_OFF_SECONDS)) * Math.max(0, 1 - since / FLARE_SECONDS);
     const settled = since >= ARC_SECONDS;
+    if (!settled) crackle.current = { next: ARC_SECONDS + 0.6, until: -1 };
     // Settled, the chest glow breathes unevenly (two slow waves out of step).
     const idle = settled ? IDLE_FLARE * (0.6 + 0.25 * Math.sin(since * 1.3) + 0.15 * Math.sin(since * 3.7 + 1)) : 0;
     if (flare.current) flare.current.intensity = Math.max(FLARE_INTENSITY * jolt, idle);

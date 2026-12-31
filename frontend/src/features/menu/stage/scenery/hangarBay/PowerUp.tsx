@@ -41,16 +41,14 @@ const ON_SIGN = powerSign("#4ade80", "ON");
 
 /**
  * Unidade Alva switched off and powering up through her intro: the bay's lights down, an OFF sign over her, then
- * a flicker, the lights up and the sign turned ON. `onPower` gets the level (0 off, 1 on) every frame.
+ * a flicker, the lights up and the sign turned ON.
  */
 export function PowerUp({
   setLights,
   introSeconds,
-  onPower,
 }: {
   setLights: (level: number) => void;
   introSeconds: () => number | null;
-  onPower: (level: number) => void;
 }) {
   const offTexture = useCanvasTexture(OFF_SIGN);
   const onTexture = useCanvasTexture(ON_SIGN);
@@ -76,7 +74,6 @@ export function PowerUp({
     // Dark until her intro starts, timed from it so the lights come up as she lifts her head.
     const since = introSeconds() ?? 0;
     const level = powerAt(since);
-    onPower(level);
     setLights(DARK_LIGHT + (1 - DARK_LIGHT) * level);
     // The OFF sign blinks slowly while she's dark, then gives way to ON, which fades after a moment.
     if (offSign.current) {

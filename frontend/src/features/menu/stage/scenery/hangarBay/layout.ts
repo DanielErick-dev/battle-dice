@@ -27,3 +27,17 @@ export function powerAt(seconds: number): number {
   const ramp = Math.min(1, (since - POWER_FLICKER_SECONDS) / POWER_RAMP_SECONDS);
   return RAMP_FROM + (1 - RAMP_FROM) * ramp * ramp * (3 - 2 * ramp);
 }
+
+/** The bay, in stage units (she stands 1.7 tall at its middle, on y = 0). */
+export const DAIS = { radius: 1.22, lower: 1.44, step: 0.1 };
+
+/** The reactor ring standing behind her: its middle, and how wide its opening is. */
+export const RING = { y: 1.12, z: -0.92, radius: 0.98 };
+
+/** The two arms that service her: where each is bolted down, and its links' lengths. */
+export const ARMS = [
+  { x: -0.9, z: -0.28, tool: "torch" },
+  { x: 0.9, z: -0.28, tool: "claw" },
+] as const;
+export type Tool = (typeof ARMS)[number]["tool"];
+export const ARM = { shoulder: 0.3, upper: 0.66, fore: 0.6 };
