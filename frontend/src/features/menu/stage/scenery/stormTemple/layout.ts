@@ -8,7 +8,9 @@ export const GATE = { x: 1.06, z: -0.82, post: 0.075, tie: 1.8, lintel: 2.05, re
 export const GONG = { y: 1.12, radius: 0.6 };
 
 /** Paper streamers along the tie beam, clear of the gong. */
-export const STREAMERS = [-0.88, -0.77, 0.77, 0.88, -1.24, 1.24];
+export const STREAMERS = [-0.88, -0.77, 0.77, 0.88];
+/** Lanterns hung from the ends of the tie beam. */
+export const LANTERNS = [-1.22, 1.22];
 export const STREAMER = { width: 0.085, length: 0.42 };
 
 /** Storm clouds banked round the dais. */

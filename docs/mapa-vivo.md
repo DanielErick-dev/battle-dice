@@ -80,7 +80,7 @@ Marque `[x]` quando fizer.
 - [x] Dragão com coluna procedural (abaixo).
 
 ### Dragão com coluna procedural
-*Resolvido de outro jeito (2026-11-22): o Leviatã novo (Tidewyrm) já veio com esqueleto; a cauda de 12 ossos e o pescoço ondulam por código (`island/leviathan.ts`).*
+*Resolvido de outro jeito (2026-11-22): o Leviatã novo (Tidewyrm) já veio com esqueleto; a cauda de 12 ossos e o pescoço ondulam por código (`characters/auric/leviathan.ts`).*
 - [ ] No build, gerar ~12 ossos em fila ao longo do corpo do modelo do Meshy e pintar cada vértice no osso mais próximo (pesos suaves entre dois ossos).
 - [ ] No jogo, a cabeça segue a trajetória e cada osso segue o da frente com atraso (o corpo serpenteia).
 - [ ] Onda passando pelo corpo enquanto nada; cauda chicoteando no salto.

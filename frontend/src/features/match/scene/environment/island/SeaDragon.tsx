@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { type Group, Vector3 } from "three";
 import { splashWater } from "../shared/waterSplash";
-import { LEVIATHAN_HEAD_TURN, swim as swayBody, useLeviathans } from "./leviathan";
+import { LEVIATHAN_HEAD_TURN, swim as swayBody, useLeviathans } from "@/features/characters/auric/leviathan";
 import { seededRandom } from "@/game/domain/core/random";
 import { shoreline } from "./coast";
 import { riverX, WATER_LEVEL, type IslandShape } from "./terrain";

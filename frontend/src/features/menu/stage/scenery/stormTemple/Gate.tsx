@@ -13,17 +13,38 @@ import {
   type BufferGeometry,
   type Group,
   type IUniform,
+  type PointLight,
 } from "three";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
 import { useDisposal } from "../kit/dispose";
+import { Prop, usePropMesh } from "../kit/matchAssets";
+import { flicker, wave } from "../kit/motion";
+import { useRefList } from "../kit/refs";
 import type { Struck } from "../kit/struck";
 import { joined, turned } from "../kit/turned";
-import { GATE, GONG, STREAMER, STREAMERS } from "./layout";
+import { useWorn } from "../kit/worn";
+import { GATE, GONG, LANTERNS, STREAMER, STREAMERS } from "./layout";
 import { BEATEN_BRONZE, PAPER } from "./painting";
 import { gongAt, windAt } from "./storm";
 
 /** The gong's trembling as it rings: times a second, and radians. */
 const TREMBLE = { rate: 55, reach: 0.012 };
+
+/** Lacquer flaking off old cypress, and gilding rubbed thin. */
+const TIMBER = {
+  lacquer: {
+    color: "#142250",
+    roughness: 0.3,
+    metalness: 0.1,
+    wear: { grime: "#3a2415", covered: 0.26, patch: 0.17, grain: 0.05, depth: 0.07, scratched: 0.5, mirrors: 0.5 },
+  },
+  gold: {
+    color: "#e2aa45",
+    roughness: 0.24,
+    metalness: 1,
+    wear: { grime: "#3a2208", covered: 0.35, patch: 0.1, grain: 0.03, depth: 0.12, scratched: 0.7, mirrors: 0.8 },
+  },
+};
 
 /** A temple gate behind him, its gong on ropes and its paper streamers in the storm's wind. */
 export function Gate({ struck }: { struck: Struck }) {
@@ -32,8 +53,6 @@ export function Gate({ struck }: { struck: Struck }) {
   const beaten = useCanvasTexture(BEATEN_BRONZE);
   const materials = useMemo(
     () => ({
-      lacquer: new MeshStandardMaterial({ color: "#1d2c55", roughness: 0.38, metalness: 0.15 }),
-      gold: new MeshStandardMaterial({ color: "#d9a13f", emissive: "#432804", roughness: 0.3, metalness: 0.7 }),
       rope: new MeshStandardMaterial({ color: "#c9b183", roughness: 0.95 }),
       gong: new MeshStandardMaterial({
         color: "#b57d38",
@@ -48,6 +67,7 @@ export function Gate({ struck }: { struck: Struck }) {
     [beaten],
   );
   useDisposal(materials);
+  const { lacquer, gold } = useWorn(TIMBER);
   const gong = useRef<Group>(null);
 
   useFrame(({ clock }) => {
@@ -59,8 +79,8 @@ export function Gate({ struck }: { struck: Struck }) {
 
   return (
     <group position-z={GATE.z}>
-      <mesh geometry={geometries.wood} material={materials.lacquer} />
-      <mesh geometry={geometries.fittings} material={materials.gold} />
+      <mesh geometry={geometries.wood} material={lacquer} />
+      <mesh geometry={geometries.fittings} material={gold} />
       <group ref={gong} position-y={GATE.tie}>
         <mesh geometry={geometries.ropes} material={materials.rope} />
         <group position-y={GONG.y - GATE.tie} rotation-x={Math.PI / 2}>
@@ -68,6 +88,7 @@ export function Gate({ struck }: { struck: Struck }) {
         </group>
       </group>
       <Streamers struck={struck} />
+      <Lanterns struck={struck} />
     </group>
   );
 }
@@ -118,6 +139,35 @@ function Streamers({ struck }: { struck: Struck }) {
 
   return STREAMERS.map((x) => (
     <mesh key={x} geometry={geometry} material={material} position={[x, GATE.tie - 0.05, 0.07]} frustumCulled={false} />
+  ));
+}
+
+/** Lanterns hung from the ends of the tie beam, thrown about by the gale. */
+function Lanterns({ struck }: { struck: Struck }) {
+  const { geometry, material } = usePropMesh("akaneLantern");
+  const [hung, bind] = useRefList<Group>();
+  const [lights, bindLight] = useRefList<PointLight>();
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    const wind = windAt(struck());
+    LANTERNS.forEach((_, index) => {
+      const at = t + index * 1.7;
+      hung.current[index]?.rotation.set(
+        wave(at, 0.05 + 0.12 * wind, 2.3),
+        wave(at, 0.2, 0.7),
+        0.3 * wind + wave(at, 0.03 + 0.16 * wind, 2.9),
+      );
+      const light = lights.current[index];
+      if (light) light.intensity = flicker(at, { slow: [0.14, 5], fast: [0.1, 17] }) * 1.1;
+    });
+  });
+  return LANTERNS.map((x, index) => (
+    <group key={x} ref={bind(index)} position={[x, GATE.tie - 0.04, 0]}>
+      <group position-y={-0.24}>
+        <Prop geometry={geometry} material={material} height={0.36} />
+        <pointLight ref={bindLight(index)} color="#ff9a45" distance={1.5} decay={2} />
+      </group>
+    </group>
   ));
 }
 

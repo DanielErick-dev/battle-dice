@@ -14,6 +14,7 @@ import { Gate } from "./Gate";
 import { DAIS } from "./layout";
 import { SLATE, STORM_INLAY } from "./painting";
 import { StormClouds } from "./StormClouds";
+import { StormDragon } from "./StormDragon";
 
 /** The bolt comes down on him this far into his intro. */
 const { introStrikeSeconds, introSpeed } = CHARACTERS.monk;
@@ -45,6 +46,7 @@ function Storm({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
       <MirrorDais dais={DAIS} marble={slate} inlay={useInlay(mask, CHARGED, struck)} shine={26} />
       <Gate struck={struck} />
       <StormClouds count={sparse ? 12 : 26} struck={struck} />
+      <StormDragon struck={struck} />
       <Thunder struck={struck} />
     </>
   );

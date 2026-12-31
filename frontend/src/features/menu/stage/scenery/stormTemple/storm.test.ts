@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { flashAt, gongAt, thrownBack, windAt } from "./storm";
+import { dragonAt, flashAt, gongAt, thrownBack, windAt } from "./storm";
 
 describe("the storm round the Monk", () => {
   it("blows hard until the bolt, then settles into his calm", () => {
@@ -27,5 +27,17 @@ describe("the storm round the Monk", () => {
     const lit = Array.from({ length: 1000 }, (_, step) => flashAt(step * 0.02, 4)).filter((flash) => flash > 0.05);
     expect(lit.length).toBeGreaterThan(10);
     expect(lit.length).toBeLessThan(200);
+  });
+});
+
+describe("the storm dragon", () => {
+  it("stays behind him, all the way round", () => {
+    for (let t = 0; t < 40; t += 0.5) expect(dragonAt(t, null)[2]).toBeLessThan(-0.35);
+  });
+
+  it("is hurled on by the bolt without a jump", () => {
+    const [before, after] = [dragonAt(5, null), dragonAt(5, 0)];
+    after.forEach((value, axis) => expect(value).toBeCloseTo(before[axis]!));
+    expect(dragonAt(5, 2)).not.toEqual(dragonAt(5, 0));
   });
 });

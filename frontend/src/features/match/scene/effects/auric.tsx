@@ -6,7 +6,7 @@ import { FloodWater } from "@/features/characters/auric/FloodWater";
 import { Whirlpool } from "@/features/characters/auric/Whirlpool";
 import { DEFAULT_TIMINGS } from "@/features/shared/config";
 import { useAge } from "@/features/shared/three/useAge";
-import { LEVIATHAN_HEAD_TURN, swim, useLeviathans } from "../environment/island/leviathan";
+import { LEVIATHAN_HEAD_TURN, swim, useLeviathans } from "@/features/characters/auric/leviathan";
 import type { BoardFx } from "./types";
 
 export function Flooding({ fx: { view, layout, shown } }: { fx: BoardFx }) {

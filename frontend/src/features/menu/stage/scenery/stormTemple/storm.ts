@@ -38,3 +38,18 @@ export function flashAt(t: number, seed: number): number {
   const into = (t + seed * 1.31) % every;
   return into > 0.5 ? 0 : (1 - into / 0.5) * Math.max(0, Math.sin(into * 38 + seed)) ** 2;
 }
+
+/** The storm dragon's round of the gate: how far to each side and back, about where, and how much it climbs and dips. */
+const ROUND = { wide: 1.3, deep: 0.5, z: -0.92, y: 1.35, climb: 0.62, pace: 0.42 };
+/** How far round the bolt hurls it (radians), before it settles to its pace. */
+const HURLED = 3.4;
+
+/** Where the dragon is, `ahead` radians further along its round than now. */
+export function dragonAt(t: number, since: number | null, ahead = 0): [x: number, y: number, z: number] {
+  const angle = t * ROUND.pace + (since === null ? 0 : HURLED * (1 - Math.exp(-since * 0.9))) + ahead;
+  return [
+    Math.cos(angle) * ROUND.wide,
+    ROUND.y + Math.sin(angle * 1.5 + 0.6) * ROUND.climb,
+    ROUND.z - Math.sin(angle) * ROUND.deep,
+  ];
+}

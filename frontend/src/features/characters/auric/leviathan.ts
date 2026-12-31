@@ -52,8 +52,8 @@ export function useLeviathans(count: number, length: number, shadows = true): Le
   );
 }
 
-/** A swimming wave running down its body from neck to tail tip, `strength` 0 (still) to 1. */
-export function swim(rig: LeviathanRig, time: number, strength: number): void {
-  rig.neck.forEach((bone, index) => bend(bone, Y, Math.sin(time * 2.4 + index * 0.5) * 0.06 * strength));
-  rig.tail.forEach((bone, index) => bend(bone, Y, Math.sin(time * 3 - index * 0.6) * 0.16 * strength));
+/** A swimming wave running down its body from neck to tail tip, `strength` 0 (still) to 1; `curl` bends every joint its way. */
+export function swim(rig: LeviathanRig, time: number, strength: number, curl = 0): void {
+  rig.neck.forEach((bone, index) => bend(bone, Y, Math.sin(time * 2.4 + index * 0.5) * 0.06 * strength + curl));
+  rig.tail.forEach((bone, index) => bend(bone, Y, Math.sin(time * 3 - index * 0.6) * 0.16 * strength - curl));
 }
