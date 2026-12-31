@@ -64,6 +64,7 @@ Dentro de `frontend/`:
 ```bash
 S=/mnt/c/Users/danzz/Downloads/battle-dice-personagens
 node scripts/characters/build-characters.mjs --source $S [--only zarek]
+node scripts/characters/far-bodies.mjs [--only zarek]   # os triângulos para longe: rode sempre depois do de cima
 node scripts/props/build-props.mjs --source $S [--only frostThrone]
 # --out <pasta> grava fora de public/models (para comparar um build sem sobrescrever)
 ```

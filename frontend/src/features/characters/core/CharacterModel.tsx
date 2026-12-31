@@ -18,6 +18,7 @@ import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js
 import type { CharacterClip, ClipLengths } from "..";
 import { CHARACTER_CLIPS, CLIP_PLAYBACK, clipToPlay, crossfadeSeconds, shownSeconds } from "./clipPlayback";
 import { ClipBlend } from "./clipBlend";
+import { bodyOf, FarBody, farTriangles } from "./farBody";
 import { prepareFigure } from "./figureMaterials";
 import { withStruckLight } from "./struckLight";
 import { strandsOf } from "./strands";
@@ -111,7 +112,23 @@ export function CharacterModel({
     [mixer, figure, flashing, blend],
   );
 
-  useFrame((_, delta) => {
+  // Found before its props hang on the figure too.
+  const body = useMemo(() => bodyOf(figure), [figure]);
+  const farBody = useRef<FarBody | null>(null);
+  useEffect(() => {
+    let gone = false;
+    if (body)
+      void farTriangles(url).then((triangles) => {
+        if (triangles && !gone) farBody.current = new FarBody(body, triangles);
+      });
+    return () => {
+      gone = true;
+      farBody.current = null;
+    };
+  }, [body, url]);
+
+  useFrame(({ camera, size, viewport }, delta) => {
+    farBody.current?.step(figure, height, camera, size.height * viewport.dpr);
     const wanted = clipToPlay(clip.current, (name) => clips.has(name), playing.current);
     if (wanted !== playing.current) {
       const next = actionFor(wanted);
@@ -206,4 +223,5 @@ function soleLift(source: Object3D, animations: readonly AnimationClip[]): numbe
 export function preloadCharacterModel(url: string): void {
   enableKtx2();
   useGLTF.preload(url);
+  void farTriangles(url);
 }
