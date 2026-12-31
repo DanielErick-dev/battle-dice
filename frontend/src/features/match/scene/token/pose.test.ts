@@ -32,7 +32,6 @@ const IDLE_SIGNALS: PoseInput["signals"] = {
   emote: null,
   overWall: false,
   meditating: false,
-  limping: false,
   hauled: false,
   gulped: false,
 };
@@ -262,22 +261,7 @@ describe("a sequence of clips", () => {
   });
 });
 
-describe("knocked back by a trap", () => {
-  it("limps back facing the way it goes, not the way ahead", () => {
-    const pose = stepPose(
-      createTokenActs(),
-      input(0, {
-        signals: signals({ limping: true }),
-        lengths: { limp: 1 },
-        motion: run(false),
-        heading: Math.PI,
-        path: [0, 0, 1],
-      }),
-    );
-    expect(pose.clip).toBe("limp");
-    expect(pose.heading).toBe(Math.PI);
-  });
-
+describe("gestures", () => {
   it("makes a gesture once, only standing free, and never one from before it came in", () => {
     const lengths = { wave: 1, idle: 2 };
     const waving = (id: number) => signals({ emote: { id, clip: "wave" } });

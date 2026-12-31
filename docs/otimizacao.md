@@ -41,7 +41,7 @@ O Daniel sentiu travadas quando o personagem corre e umas piscadas na tela no ma
 - **Medição do Daniel (2026-11-22, ilha, degrau 0):** 40 FPS, 25 ms por quadro, pior quadro 209 ms, 281 desenhos, **3,1 milhões de triângulos**, 111 shaders, 1079 geometrias, 132 texturas.
 - **LOD por distância (2026-11-22):** os blocos de cenário longe da câmera (mais de 30 unidades) trocam para versões leves feitas no build (`*Low` em `scripts/props/manifest.mjs`: pinheiro 16k → ~1,5k triângulos, casas 70k → ~6k, pedras, arbustos, árvores mortas e a grama de lâminas). Troca em `environment/shared/lod.ts`, com folga para não piscar na borda. Medir de novo no F9.
 
-- **Levantamento de 06/12/2026** (detalhes em `levantamento-2026-12-06.md`):
+- **Levantamento de 06/12/2026**:
   - Faíscas (`Sparkles`) com divisão por zero viravam quadrados pretos e manchas brancas na câmera de tabuleiro: protegidas em `shared/three/Sparkles.tsx`.
   - Menu carrega só o habitat na tela (eram ~18 MB de todos); a partida baixa só os props do elenco (`characters/core/rosterProps.ts`) e os bichos só na ilha.
   - O céu (SkyLight) reaproveita a mesma textura de ambiente: antes, a cada ~1,5 s todo material recalculava o programa.
@@ -55,7 +55,7 @@ O Daniel sentiu travadas quando o personagem corre e umas piscadas na tela no ma
   - Atmosfera com oitavas por degrau (uniform, sem recompilar) e cenário esparso no degrau automático mais barato.
   - Cadeiras ~17 mil → ~7 mil triângulos e torii 110 mil → 55 mil (`error: 0.03` no `scripts/props/manifest.mjs`).
   - Na primeira troca para a câmera de tabuleiro ainda compilam 9 programas (materiais com vento de outros valores e 3 que desenham num alvo linear). Testado e descartado: compilar o aquecimento num alvo fora da tela (pior: o desenho real usa a variante da tela) e compilar cópias das versões de longe (sem efeito).
-  - **Falta:** piscina de partículas e KTX2 (precisa instalar o conversor; ver o levantamento).
+  - **Falta:** piscina de partículas e KTX2 (precisa instalar o conversor).
 
 - **Passada de 07/12/2026 (itens abertos):**
   - **Piscina de efeitos:** os efeitos de uso repetido ficam montados e escondidos a partida toda e só recomeçam quando chega um gatilho novo (`useTriggerAge` em `shared/three/useAge.ts`, lógica em `triggerClock.ts`, testada): impacto de golpe (`ImpactBurst`), explosão de habilidade (`AbilityBurst` + `SwordImpact`, também no atropelo do Bjorn, no arremesso e na aterrissagem do Monge), espinhos da armadilha escondida (`HiddenTrapBurst`, cone único escalado) e portal dos reinos (`RealmGate`, um por reino do tabuleiro). Antes, cada uso criava geometrias, materiais e (no `SwordImpact`) uma textura de canvas 256² nova, e o `WarmGroup` chamava `compileAsync` a cada montagem; agora são compilados no carregamento. A textura de rachaduras é uma só para todos. O `WarmGroup` e o `SceneWarmup` usam `compileWithHidden` (`scene/compileHidden.ts`): o escondido também compila. Visual igual (as lascas do impacto continuam sorteadas a cada uso).

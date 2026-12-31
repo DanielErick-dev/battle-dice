@@ -16,7 +16,6 @@ const CLIP_LABEL: Readonly<Record<CharacterClip, string>> = {
   shove: "Empurrão",
   knocked: "Derrubado",
   ouch: "Levando dano",
-  limp: "Mancando",
   rest: "Sentado",
   sit: "Sentando",
   hop: "Salto",

@@ -36,7 +36,6 @@ export type CharacterClip =
   | "vault"
   | "punch"
   | "ouch"
-  | "limp"
   | "dance"
   | "kiss"
   | "refuse"

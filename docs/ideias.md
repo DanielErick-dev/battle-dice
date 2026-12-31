@@ -105,3 +105,10 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
 
 - _(feito em 25/12)_ **Animações no pódio** (feitas no Blender): o primeiro lugar pula de alegria, o segundo fica com cara de tristeza.
 - _(feito em 25/12)_ **Emotes na partida:** alguns por personagem, para provocar os outros. Exemplo: a Afrodite manda alguém para o Inferno e, enquanto a pessoa olha para ela, manda um beijinho.
+
+## Ficou em aberto das listas antigas (apagadas em 31/12/2026)
+
+- **Filme da tela de carregamento** (`public/videos/charge`): o Daniel acha o atual abaixo do nível e sente falta de som. Direção dele (25/12): gerar em pedaços com IA e juntar num vídeo só, com trilha; ele começou os clipes no Gemini.
+- **Conjuração em código** para quem não tem gesto de carta: braço à frente, leve inclinação e brilho na mão.
+- **Profundidade de campo nas entradas do menu**; pés nas ladeiras e capa/cabelo com física leve estão em [mapa-vivo.md](mapa-vivo.md).
+- **`game/` como pacote** (npm workspace com tsconfig sem DOM e testes próprios): deixar por último, porque mexe em todos os imports.

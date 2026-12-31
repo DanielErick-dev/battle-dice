@@ -71,7 +71,6 @@ export const PROPS = {
   roseThrone: "/models/props/enchantress/chair.glb",
   seraphCrown: "/models/props/seraphiel/crown.glb",
   fallenCrown: "/models/props/seraphielFallen/crown.glb",
-  kageStage: "/models/props/kage/torii-stage.glb",
   kageStageLow: "/models/props/kage/torii-stage-low.glb",
   morwenCauldron: "/models/props/morwen/cauldron.glb",
   kageTree: "/models/props/kage/tree.glb",

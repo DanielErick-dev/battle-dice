@@ -71,7 +71,6 @@ export interface PoseInput {
     | "emote"
     | "overWall"
     | "meditating"
-    | "limping"
     | "hauled"
     | "gulped"
   >;

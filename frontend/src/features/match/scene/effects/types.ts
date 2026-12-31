@@ -60,8 +60,6 @@ export interface TokenSignals {
   overWall: boolean;
   /** Tenzai in his Convergence: sits into the lotus and floats. */
   meditating: boolean;
-  /** Knocked back by a trap: walks back hurt, still facing the way ahead. */
-  limping: boolean;
   /** Dragged along by one of Morwen's beasts: off their feet, not running. */
   hauled: boolean;
   /** That beast is a frog, and they are going down its throat. */

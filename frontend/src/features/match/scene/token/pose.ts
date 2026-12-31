@@ -170,7 +170,6 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
     heading = headingOf(input.path) ?? heading;
     acts.runLinger = 0;
   }
-  const limping = signals.limping && moving && lengths.limp !== undefined;
   // The Convergence: sits down into the lotus once, then holds it while floating.
   if (!signals.meditating) acts.meditateStartedAt = null;
   else acts.meditateStartedAt ??= now;
@@ -188,7 +187,6 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
   else if (gate.dive?.stage === "emerging") clip = "run";
   else if (reeling && lengths.knocked !== undefined) clip = "knocked";
   else if (vaulting) clip = "vault";
-  else if (limping) clip = "limp";
   else if (hopping && !motion.travelling) clip = "hop";
   else if (shoving && !moving) clip = "shove";
   else if (launching) clip = "dash";

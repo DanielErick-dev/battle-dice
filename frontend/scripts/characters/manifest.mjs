@@ -29,7 +29,6 @@ export const OPTIONAL_CLIPS = [
   "vault",
   "punch",
   "ouch",
-  "limp",
   // The Enchantress's Grand Ball (her Crimson Ball is her cast).
   "dance",
   // Her blown kiss, made in Blender (scripts/blender/enchantress.py).
@@ -62,7 +61,6 @@ export const SHARED_CLIPS = {
   vault: "zephyr",
   punch: "zephyr",
   ouch: "zephyr",
-  limp: "zephyr",
   victory: "zarek",
   triumph: "zarek",
   defeat: "zarek",
@@ -290,7 +288,6 @@ const MODELS = {
     sequences: {
       punch: ["punch"],
       ouch: ["ouch"],
-      limp: ["limp"],
       intro: ["intro"],
       float: ["lotus-breath"],
       meditate: ["lotus-sit"],

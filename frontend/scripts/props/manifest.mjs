@@ -28,8 +28,7 @@ export const PROPS = {
   // The Silent Verdict's giant scale, in parts so code can tilt the beam and swing the pans.
   scaleBeam: { file: "themis/props/scale-beam.glb", vertices: 8_000, texture: 1024, sloppy: true },
   scalePan: { file: "themis/props/scale-pan.glb", vertices: 8_000, texture: 1024, sloppy: true },
-  // Akane's menu habitat: a stone courtyard floor ringed with lanterns, and a stone garden lantern.
-  akaneCourtyard: { file: "akane/props/courtyard.glb", vertices: 14_000, texture: 2048, sloppy: true },
+  // Akane's menu habitat: a stone garden lantern and a cherry tree.
   akaneLantern: { file: "akane/props/lantern.glb", vertices: 8_000, texture: 1024, sloppy: true },
   // 6.5M vertices of loose blossoms from Meshy (its remesh lost the pink): squeezed hard, the leaves kept apart.
   akaneTree: { file: "akane/props/tree.glb", vertices: 40_000, texture: 2048, sloppy: true },
@@ -52,17 +51,8 @@ export const PROPS = {
   ashenThrone: { file: "seraphielFallen/props/chair.glb", vertices: 4_000, error: 0.03 },
   clockworkThrone: { file: "cronos/props/chair.glb", vertices: 4_000, error: 0.03 },
   cyberThrone: { file: "alva/props/chair.glb", vertices: 4_000, error: 0.03 },
-  // Unidade Alva's menu habitat, the hangar: machines round the back, a drone hovering over it.
-  // Flattened in code to a thin disc under her: the bay's floor.
-  hangarPad: { file: "alva/props/landing-pad.glb", vertices: 20_000, texture: 2048, sloppy: true },
-  // A braided power cable, flange at one end (-Z, on the floor) and a clamp raised at the other (+Z).
-  hangarCable: { file: "alva/props/power-cable.glb", vertices: 12_000, texture: 1024, sloppy: true },
-  hangarReactor: { file: "alva/props/alien-reactor.glb", vertices: 12_000, texture: 1024, sloppy: true },
-  hangarGenerator: { file: "alva/props/power-generator.glb", vertices: 14_000, texture: 1024, sloppy: true },
-  hangarCapsule: { file: "alva/props/crystal-capsule.glb", vertices: 5_500, texture: 1024 },
-  hangarRack: { file: "alva/props/server-rack.glb", vertices: 5_300, texture: 1024 },
+  // Unidade Alva's landmark on the island.
   hangarCore: { file: "alva/props/hypergate-core.glb", vertices: 4_000, texture: 1024 },
-  hangarDrone: { file: "alva/props/sentinel-drone.glb", vertices: 12_000, texture: 1024, sloppy: true },
   obsidianThrone: { file: "kage/props/chair.glb", vertices: 4_000, error: 0.03 },
   elderwoodThrone: { file: "archer/props/chair.glb", vertices: 4_000, error: 0.03 },
   tideThrone: { file: "auric/props/chair.glb", vertices: 4_000, error: 0.03 },
@@ -82,9 +72,7 @@ export const PROPS = {
   // Sloppy simplify scrambles its UVs (silver leaves lost), and the plain one stops at its seams: kept as is.
   fallenCrown: { file: "seraphielFallen/props/crown.glb", vertices: 6_000 },
   // Habitat pieces on the menu stages (see features/menu/stage/scenery): stand behind the figure, so kept light.
-  // Her menu habitat: a round stone stage under a torii, lanterns and a fence round it.
-  kageStage: { file: "kage/props/torii-stage.glb", vertices: 30_000, texture: 2048, error: 0.03 },
-  // The same stage as her landmark on the island: seen from the board camera, so a fraction of the detail.
+  // Kage's landmark on the island, a torii over a round stage: seen from the board camera, so light.
   kageStageLow: {
     file: "kage/props/torii-stage.glb",
     vertices: 5_000,
@@ -219,8 +207,7 @@ export const PROPS = {
   // The trail's slab, warped onto every tile of the road (about 200 of them), so kept light; only its front
   // part (walkway, kerbs, grass): its back holds two bushes that would hide the figures.
   pathSlab: { file: "board/props/path-slab.glb", vertices: 2_200, texture: 1024, sloppy: true, cropZ: 0.45 },
-  // Tenzai's fire and earth: his orbit charms, the flame in his hand and the stones of his wall.
-  tenzaiFlame: { file: "zephyr/props/flame.glb", vertices: 3_000, texture: 512 },
+  // Tenzai's earth: his orbit's stone, those he throws and those of his wall.
   tenzaiBoulder: { file: "zephyr/props/boulder.glb", vertices: 2_500, texture: 512 },
   // The counter beside the Alchemist in her habitat.
   // Her menu habitat: an emerald ritual circle as the floor, an alchemist's sanctuary behind her, a cauldron.
@@ -233,16 +220,12 @@ export const PROPS = {
   },
   alchemySanctuary: { file: "alchemist/props/sanctuary.glb", vertices: 14_000, texture: 1024, sloppy: true },
   // The Shadow Warden's menu habitat: a graveyard portal behind him in the mist.
-  // Seraphiel's menu habitat: the Celestial Oracle sanctuary behind his dais.
-  oracleSanctuary: { file: "seraphiel/props/oracle-sanctuary.glb", vertices: 40_000, texture: 2048 },
   // Bjorn's and the Flesh Scribe's menu habitats (shown one at a time, so kept whole with a sharp texture).
   // Crystals bursting from the altar floor where his fist lands in the intro, and staying there.
   frostCluster: { file: "bjorn/props/crystal-cluster.glb", vertices: 6_000, texture: 1024 },
   frostSpire: { file: "bjorn/props/frostspire.glb", vertices: 2_000, texture: 1024 },
   // Zarek's menu habitat, kept whole: UV seams lock the simplifier (see VoidCitadel).
   voidCitadel: { file: "zarek/props/citadel.glb", vertices: 40_000, texture: 2048, emissive: 512 },
-  // Tenzai's menu habitat: a round crucible of the four elements, its floating crystals bobbed in code.
-  elementalCrucible: { file: "zephyr/props/crucible.glb", vertices: 13_000, texture: 2048 },
   graveyardPortal: { file: "warden/props/graveyard-portal.glb", vertices: 40_000, texture: 2048 },
   alchemyCauldron: { file: "alchemist/props/cauldron.glb", vertices: 14_000, texture: 1024, sloppy: true },
   alchemyCounter: { file: "alchemist/props/counter.glb", vertices: 9_000, texture: 1024, sloppy: true },

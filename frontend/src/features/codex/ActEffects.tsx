@@ -123,7 +123,6 @@ function useStageToken({ character, act, acting }: ActShow): TokenFx | null {
     weeded: null,
     overWall: false,
     meditating: false,
-    limping: false,
     hauled: false,
     gulped: false,
     hit: hurt === null || act?.clip === "punch" ? null : { id: hurt, strength: 0.7, recoil: true },
