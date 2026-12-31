@@ -11,7 +11,12 @@ describe("shared GLSL noise", () => {
   it("names the noise after the prefix and builds it on that hash", () => {
     const code = glslValueNoise("stone", [269.5, 183.3]);
     expect(code).toContain("float stoneNoise(vec2 p)");
-    expect(code.match(/stoneHash\(i/g)).toHaveLength(4);
+    // Its own definition, and the four corners.
+    expect(code.match(/stoneHash\(/g)).toHaveLength(5);
+  });
+
+  it("never adds to a corner inside the hash: folded together they round apart, and the pattern tears", () => {
+    expect(glslValueNoise("stone", [269.5, 183.3])).not.toMatch(/stoneHash\([^)]*\+/);
   });
 
   it("never hashes through a sine: on some GPUs that breaks slow patterns into blocks", () => {
