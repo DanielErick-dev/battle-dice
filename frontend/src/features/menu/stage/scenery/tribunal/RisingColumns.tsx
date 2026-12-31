@@ -9,6 +9,8 @@ import { Flames } from "../kit/matchAssets";
 import { flicker } from "../kit/motion";
 import { turned } from "../kit/turned";
 import { columnGeometries } from "./columnGeometry";
+import { Doves } from "./Doves";
+import { Ivy } from "./Ivy";
 import { SHORT, TALL } from "./layout";
 
 const SIDES = [1, -1] as const;
@@ -84,8 +86,10 @@ export function RisingColumns({
           <group key={side} position={[side * TALL.x, 0, TALL.z]}>
             <mesh geometry={geometries.tall.marble} material={marble} castShadow receiveShadow />
             <mesh geometry={geometries.tall.gold} material={gold} />
+            <Ivy radius={TALL.radius} height={TALL.height * 0.86} seed={side > 0 ? 7 : 12} struck={struck} />
           </group>
         ))}
+        <Doves struck={struck} />
       </group>
       <group ref={short}>
         {SIDES.map((side, index) => (

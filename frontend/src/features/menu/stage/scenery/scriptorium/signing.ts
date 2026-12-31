@@ -1,5 +1,6 @@
 import { clamp01, easeOutCubic, smoothstep } from "@/features/characters/shared/easing";
 import { scribe } from "@/features/characters/sheets/scribe";
+import { CONTRACT, LINES, type Contract } from "./layout";
 
 const { writeSeconds, writtenSeconds, raiseSeconds } = scribe.introSeals;
 
@@ -34,4 +35,25 @@ export function burningAt(since: number | null): number {
   if (raised < 0) return 0;
   const lit = smoothstep(clamp01(raised / 0.3));
   return lit * (0.25 + 0.75 * Math.exp(-raised * 0.55));
+}
+
+/** A contract's quill (from its rod, in stage units): waiting over the page, on the letter it's writing, then drawn back to hang. */
+export function quillAt({ long, turn }: Pick<Contract, "long" | "turn">, since: number | null, t: number) {
+  const written = linesAt(since, turn);
+  const line = Math.min(LINES - 1, Math.floor(written * LINES));
+  const through = written * LINES - line;
+  // A short contract runs out of page before it runs out of lines.
+  const down = Math.min(long - 0.03, ((line + 0.6) / LINES) * CONTRACT.long);
+  // The hand's own quick strokes, only while there's something to write.
+  const writing = written > 0 && written < 1 ? 1 : 0;
+  const signed = since === null ? 0 : smoothstep(clamp01((since - (turn * (1 - EACH) + EACH) * WRITING_SECONDS) / 0.9));
+  const away = written <= 0 ? 1 : signed;
+  const [x, y] = [(through - 0.5) * CONTRACT.wide * 0.86, -down + writing * 0.012 * Math.sin(t * 38)];
+  return {
+    x: x + (0.13 - x) * away,
+    y: y + (-long * 0.42 + 0.03 * Math.sin(t * 1.2) - y) * away,
+    z: 0.02 + 0.14 * away,
+    lean: -0.5 + 0.12 * Math.sin(t * 19) * writing + 0.12 * Math.sin(t * 0.9) * away,
+    tilt: 0.3 + 0.08 * Math.sin(t * 27) * writing,
+  };
 }

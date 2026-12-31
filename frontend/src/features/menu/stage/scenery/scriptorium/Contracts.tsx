@@ -20,8 +20,9 @@ import { useDisposal } from "../kit/dispose";
 import { useRefList } from "../kit/refs";
 import type { Struck } from "../kit/struck";
 import { joined } from "../kit/turned";
-import { CONTRACT, CONTRACTS } from "./layout";
-import { burningAt, linesAt, unrolledAt } from "./signing";
+import { CONTRACT, CONTRACTS, LINES } from "./layout";
+import { quillGeometry, quillMaterial } from "./quill";
+import { burningAt, linesAt, quillAt, unrolledAt } from "./signing";
 
 /** The page's pixels. */
 const PAGE = { width: 256, height: 768 };
@@ -34,6 +35,8 @@ export function Contracts({ struck }: { struck: Struck }) {
       rod: rodGeometry(),
       roll: new CylinderGeometry(1, 1, CONTRACT.wide * 1.02, 20).rotateZ(Math.PI / 2),
       bone: new MeshStandardMaterial({ color: "#d9c8a6", emissive: "#2a1408", roughness: 0.55 }),
+      quill: quillGeometry(),
+      feather: quillMaterial(),
       skin: new MeshStandardMaterial({ color: "#6b5638", emissive: "#120903", roughness: 0.9 }),
     }),
     [],
@@ -42,11 +45,19 @@ export function Contracts({ struck }: { struck: Struck }) {
   const pages = useMemo(() => CONTRACTS.map((_, index) => pageOf(index)), []);
   useDisposal(pages);
   const [rolls, bindRoll] = useRefList<Group>();
+  const [quills, bindQuill] = useRefList<Group>();
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     const since = struck();
-    CONTRACTS.forEach(({ long, turn }, index) => {
+    CONTRACTS.forEach((contract, index) => {
+      const { long, turn } = contract;
+      const quill = quills.current[index];
+      if (quill) {
+        const { x, y, z, lean, tilt } = quillAt(contract, since, t + index * 2.3);
+        quill.position.set(x, y, z);
+        quill.rotation.set(tilt, 0, lean);
+      }
       const page = pages[index];
       const open = 0.06 + 0.94 * unrolledAt(since, turn);
       if (page) {
@@ -72,6 +83,9 @@ export function Contracts({ struck }: { struck: Struck }) {
       <mesh geometry={shared.sheet} material={pages[index]?.look} frustumCulled={false} />
       <group ref={bindRoll(index)}>
         <mesh geometry={shared.roll} material={shared.skin} />
+      </group>
+      <group ref={bindQuill(index)}>
+        <mesh geometry={shared.quill} material={shared.feather} />
       </group>
     </group>
   ));
@@ -145,8 +159,8 @@ function pageOf(index: number) {
           vec3 skin = texture2D(uSkin, vUv).rgb;
           float ink = texture2D(uInk, vUv).r;
           // Each line fills from left to right before the next begins.
-          float line = floor((1.0 - vUv.y) * 24.0);
-          float order = (line + vUv.x) / 24.0;
+          float line = floor((1.0 - vUv.y) * ${LINES}.0);
+          float order = (line + vUv.x) / ${LINES}.0;
           float there = smoothstep(0.0, 0.006, uWritten * 1.02 - order);
           float wet = exp(-max(0.0, uWritten * 1.02 - order) * 16.0) * there * step(uWritten, 0.999);
           float pulse = 0.75 + 0.25 * sin(uTime * 2.2 - vUv.y * 9.0);

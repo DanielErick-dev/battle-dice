@@ -13,6 +13,7 @@ import { Candles } from "./Candles";
 import { Contracts } from "./Contracts";
 import { DAIS } from "./layout";
 import { burningAt, PEN_AT, RAISED_AFTER, WRITING_SECONDS } from "./signing";
+import { Skulls } from "./Skulls";
 import { BLACK_MARBLE, BLOOD_CHANNELS } from "./textures";
 
 /** Blood filling the channels as he writes: once round for each row of runes, then in to the star; it blazes with his arms. */
@@ -49,6 +50,7 @@ function Contracted({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
       <MirrorDais dais={DAIS} marble={marble} inlay={useInlay(mask, BLOOD, struck)} shine={30} trim="#5e1a24" />
       <Contracts struck={struck} />
       <Candles count={sparse ? 12 : 24} struck={struck} />
+      <Skulls struck={struck} />
       <pointLight ref={blaze} position={[0, 1.3, -0.7]} color="#ff3a5c" intensity={1.6} distance={3.2} decay={2} />
     </>
   );

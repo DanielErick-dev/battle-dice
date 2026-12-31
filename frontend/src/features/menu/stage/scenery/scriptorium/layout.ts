@@ -6,6 +6,9 @@ export const DAIS = { radius: 1.45, lower: 1.68, step: 0.09 };
 /** The size of a contract's sheet, and how high the tallest hangs. */
 export const CONTRACT = { wide: 0.46, long: 1.42, top: 2.12 };
 
+/** Lines of writing on a full sheet. */
+export const LINES = 24;
+
 /** A contract hanging behind him: where its rod is, which way it faces, how long it is, and when it's written (0 to 1). */
 export interface Contract {
   x: number;
@@ -53,3 +56,11 @@ export function candles(count: number): Candle[] {
     };
   });
 }
+
+/** Skulls that keep the candles company, clear of the front. */
+export const SKULLS = [
+  { x: -0.94, z: 0.44, height: 0.17, turn: 0.75, tilt: 0.06 },
+  { x: 0.92, z: 0.48, height: 0.16, turn: -0.8, tilt: -0.08 },
+  { x: -1.02, z: -0.02, height: 0.15, turn: 1.1, tilt: -0.1 },
+  { x: 1.03, z: 0.02, height: 0.17, turn: -1.1, tilt: 0.05 },
+];

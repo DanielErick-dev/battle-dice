@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { Vector3 } from "three";
+import { flightOf } from "../kit/birds";
 import { DOWN, UP } from "./layout";
-import { callAt, flightAt, flightOf, heavedAt, SOULS, soulAt } from "./waking";
+import { callAt, flightAt, heavedAt, SOULS, soulAt } from "./waking";
 
 describe("the graveyard waking", () => {
   it("answers his arms: silent before, loudest while they are up, a murmur after", () => {

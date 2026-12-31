@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { candles, CONTRACTS, DAIS } from "./layout";
-import { burningAt, linesAt, RAISED_AFTER, unrolledAt, writtenAt } from "./signing";
+import { burningAt, linesAt, RAISED_AFTER, unrolledAt, writtenAt, quillAt } from "./signing";
 
 describe("what the Scribe writes", () => {
   it("is blank and rolled up until his pen moves", () => {
@@ -31,5 +31,19 @@ describe("the candles", () => {
       expect(Math.hypot(x, z)).toBeLessThan(DAIS.radius);
       expect(z).toBeLessThan(1.1);
     }
+  });
+});
+
+describe("the quills", () => {
+  const contract = { long: 1.2, turn: 0 };
+
+  it("are on the page while it's written, and off it before and after", () => {
+    expect(quillAt(contract, null, 0).z).toBeGreaterThan(0.1);
+    expect(quillAt(contract, 0.3, 0).z).toBeLessThan(0.03);
+    expect(quillAt(contract, 60, 0).z).toBeGreaterThan(0.1);
+  });
+
+  it("never leave the sheet's foot", () => {
+    for (let since = 0; since < 8; since += 0.05) expect(quillAt(contract, since, 0).y).toBeGreaterThan(-contract.long);
   });
 });
