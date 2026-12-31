@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { Suspense, useMemo, useRef, type RefObject } from "react";
 import { Vector3, type Group, type Mesh, type Object3D, type Sprite } from "three";
 import type { IntroFrostBeats } from "..";
+import { cycle } from "@/features/shared/collections/items";
 import { useAge } from "@/features/shared/three/useAge";
 import { useBone } from "../core/bones";
 import { placeInWorld } from "../core/worldPlacement";
@@ -23,7 +24,7 @@ const WAVE_RADIUS = 0.75;
 const SPREAD_SECONDS = 0.35;
 const WAVE_SECONDS = 0.6;
 const FLASH_SECONDS = 0.25;
-/** The pull bringing the dust and the snow chunks back down (shares of his height per s²), and how long the dust hangs. */
+/** The pull bringing the dust and the ice back down (shares of his height per s²), and how long the dust hangs. */
 const DUST_GRAVITY = 1.6;
 const DUST_SECONDS = 1.3;
 const CHUNK_GRAVITY = 2.6;
@@ -57,6 +58,7 @@ export function FrostSlam({
   const hand = useBone(figure, "LeftHand");
   const jolt = useCameraJolt();
   const materials = useFrostSlamMaterials();
+  const pieces = [materials.chunkA, materials.chunkB, materials.chunkC];
   /** Where the fist hit the floor, fixed at the blow. */
   const struck = useRef<Vector3 | null>(null);
 
@@ -124,7 +126,7 @@ export function FrostSlam({
       positions.needsUpdate = true;
       materials.dust.setValues({ opacity: 1 - clamp01(since / DUST_SECONDS) });
 
-      // Snow chunks fly out in arcs, tumbling, and lie where they land until it all melts.
+      // Lumps of ice fly out in arcs, tumbling, and lie where they land until it all melts.
       chunkPlan.forEach(({ velocity, size: chunk, spin }, index) => {
         const piece = chunks.current[index];
         if (!piece) return;
@@ -135,7 +137,7 @@ export function FrostSlam({
         piece.scale.setScalar(chunk);
         piece.visible = true;
       });
-      materials.snow.setValues({ opacity: Math.min(1, fade * 1.5) });
+      materials.ice.setValues({ opacity: Math.min(1, fade * 1.5) });
 
       // A hard jolt with the blow, quickly settling.
       jolt(since);
@@ -160,8 +162,8 @@ export function FrostSlam({
             ref={(mesh) => {
               chunks.current[index] = mesh;
             }}
-            geometry={materials.chunk}
-            material={materials.snow}
+            geometry={cycle(pieces, index)}
+            material={materials.ice}
             visible={false}
           />
         ))}

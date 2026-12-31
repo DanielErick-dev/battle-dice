@@ -3,6 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type RefObject } from "react";
 import { Quaternion, Vector3, type Group, type MeshBasicMaterial, type Object3D } from "three";
+import { useConjured } from "../core/conjured";
 import { figureTurnInHand, InHand } from "../core/inHand";
 import { AdditiveMaterial } from "../shared/additive";
 import { growOrFade } from "../shared/easing";
@@ -56,6 +57,7 @@ function Staff({
   const halo = useRef<MeshBasicMaterial>(null);
   const strength = useRef(0);
   const glow = useGlowColor(color, 1.7);
+  const { material, form } = useConjured(staff.material, useGlowColor(color, 4), 1);
   const scratch = useMemo(
     () => ({
       figure: new Quaternion(),
@@ -88,7 +90,9 @@ function Staff({
       .add(hand.getWorldPosition(node.position));
     node.position.copy(hand.worldToLocal(scratch.hold));
     figureTurnInHand(hand, figure, node.quaternion, scratch.turn).multiply(scratch.lean);
-    node.scale.setScalar((amount * scratch.figureScale.x) / scratch.handScale.x);
+    node.scale.setScalar(scratch.figureScale.x / scratch.handScale.x);
+    form(amount);
+    crystal.current?.scale.setScalar(Math.max(0.001, amount));
 
     if (crystal.current) {
       crystal.current.rotation.y = time * 1.2;
@@ -103,7 +107,7 @@ function Staff({
       {/* The Meshy staff, gripped below its middle. */}
       <mesh
         geometry={staff.geometry}
-        material={staff.material}
+        material={material}
         scale={STAFF_LENGTH}
         position-y={-STAFF_LENGTH * GRIP}
         castShadow

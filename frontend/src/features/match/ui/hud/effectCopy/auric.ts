@@ -4,7 +4,11 @@ const tiles = (count: number | undefined) => (count === 1 ? "1 casa" : `${count 
 
 /** Auric: the water, its whirlpools and the Sea Dragon. */
 export const auricCopy = {
-  flooded: { title: "CASAS ALAGADAS!", tone: "text-cyan-300", subtitle: ({ count }) => `${tiles(count)} viraram água` },
+  flooded: {
+    title: "CASAS ALAGADAS!",
+    tone: "text-cyan-300",
+    subtitle: ({ count }) => `${tiles(count)} ${count === 1 ? "virou" : "viraram"} água`,
+  },
   whirlpool: {
     title: "REDEMOINHO!",
     tone: "text-cyan-300",
@@ -39,11 +43,12 @@ export const auricCopy = {
   leviathan: {
     title: "O DRAGÃO MARINHO SALTOU!",
     tone: "text-teal-300",
-    subtitle: ({ count }) => `${count ?? 0} rivais ficam 1 rodada sem jogar`,
+    subtitle: ({ count }) =>
+      count === 1 ? "1 rival fica 1 rodada sem jogar" : `${count ?? 0} rivais ficam 1 rodada sem jogar`,
   },
   deluge: {
     title: "DILÚVIO DO REINO SUBMERSO!",
     tone: "text-amber-300",
-    subtitle: ({ count }) => `${tiles(count)} lavadas no tabuleiro inteiro`,
+    subtitle: ({ count }) => `${tiles(count)} ${count === 1 ? "lavada" : "lavadas"} no tabuleiro inteiro`,
   },
 } satisfies CopyEntries;

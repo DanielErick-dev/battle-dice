@@ -17,8 +17,8 @@ export const ocularAwakening: AbilityFlow = {
           onPick: () => ctx.place("flames"),
         },
         {
-          label: "Armadura Espectral",
-          detail: `imune aos outros por ${ARMOUR_TURNS} rodadas`,
+          label: "Susanoo",
+          detail: `nem oponentes, nem armadilhas, nem maldições te atingem por ${ARMOUR_TURNS} rodadas`,
           onPick: () => ctx.use({ power: "armour" }),
         },
       ]}

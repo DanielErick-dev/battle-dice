@@ -9,6 +9,7 @@ import { AdditiveMaterial } from "@/features/characters/shared/additive";
 import { beamTexture } from "@/features/characters/shared/beamTexture";
 import { useCanvasTexture } from "@/features/characters/shared/canvas";
 import type { EffectsQuality } from "@/features/shared/config";
+import { addLightOnly } from "@/features/shared/three/clearGlow";
 import { Ktx2Support } from "@/features/shared/three/ktx2";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { cn } from "@/lib/utils";
@@ -51,6 +52,7 @@ export default function PodiumScene({
         dpr={quality === "high" ? [1, 1.5] : 1}
         camera={{ fov: CAMERA_FOV }}
         gl={{ alpha: true, powerPreference: "high-performance" }}
+        onCreated={({ gl }) => addLightOnly(gl)}
       >
         <Ktx2Support />
         <PodiumCamera spots={spots} still={reducedMotion} />

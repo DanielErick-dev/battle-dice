@@ -2,7 +2,8 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type RefObject } from "react";
-import { Color, DoubleSide, Vector3, type Group, type Object3D } from "three";
+import { Color, DoubleSide, Quaternion, Vector3, type Group, type Object3D } from "three";
+import { readBone, unbindTurn } from "../core/bindTurn";
 import { useBone } from "../core/bones";
 import { PROP_HEIGHT, usePropMesh } from "../core/props";
 import { useDisposable, useDisposables } from "../shared/disposal";
@@ -16,7 +17,7 @@ const SMOOTHING = 12;
 const FOLD_RATE = 4;
 
 /** A little lean back, so the wings fan out from the shoulder blades instead of standing upright. */
-const LEAN = 0.18;
+const LEANING = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.18);
 
 /** Separate from the figure because Meshy's rig binds wings to the arms; split in two and beaten in code. */
 export function Wings({
@@ -57,7 +58,8 @@ export function Wings({
   const root = useRef<Group>(null);
   const left = useRef<Group>(null);
   const right = useRef<Group>(null);
-  const scratch = useMemo(() => new Vector3(), []);
+  const unbind = useMemo(() => (spine ? unbindTurn(figure, spine) : null), [figure, spine]);
+  const scratch = useMemo(() => ({ turn: new Quaternion(), lift: new Vector3() }), []);
   const offset = useMemo(() => new Vector3(...look.root), [look.root]);
   /** 0 spread, 1 folded away. */
   const fold = useRef(0);
@@ -65,11 +67,14 @@ export function Wings({
   const shown = useRef(0);
 
   useFrame(({ clock }, delta) => {
-    if (!root.current || !spine) return;
+    if (!root.current || !spine || !unbind) return;
     fold.current = approach(fold.current, folded?.current ? 1 : 0, FOLD_RATE, delta);
     root.current.visible = fold.current < 0.98;
     root.current.scale.setScalar(Math.max(0.001, 1 - fold.current));
-    root.current.position.copy(figure.worldToLocal(spine.getWorldPosition(scratch))).add(offset);
+    // Turned with the back, or a somersault leaves them standing in the air.
+    readBone(figure, spine, unbind, root.current.position, scratch.turn);
+    root.current.position.add(scratch.lift.copy(offset).applyQuaternion(scratch.turn));
+    root.current.quaternion.copy(scratch.turn).multiply(LEANING);
     // The two wings turn opposite ways about the spine, so one sign drives both.
     const driven = stroke?.current ?? null;
     const wanted = (driven ?? Math.sin(clock.elapsedTime * look.beatRate) * look.idle) * (1 - fold.current);
@@ -92,7 +97,7 @@ export function Wings({
   if (!spine) return null;
   const scale = look.height / PROP_HEIGHT;
   return (
-    <group ref={root} rotation-x={-LEAN}>
+    <group ref={root}>
       {/* Each turning on its own shoulder blade. */}
       <group ref={left} position-x={-look.hinge}>
         <mesh geometry={halves.left} material={worn} scale={scale} position-x={look.hinge} renderOrder={1} />

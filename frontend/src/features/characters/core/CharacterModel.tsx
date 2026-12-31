@@ -21,6 +21,7 @@ import { ClipBlend } from "./clipBlend";
 import { bodyOf, FarBody, farTriangles } from "./farBody";
 import { prepareFigure } from "./figureMaterials";
 import { withStruckLight } from "./struckLight";
+import { steadyNeck } from "./steadyNeck";
 import { strandsOf } from "./strands";
 import { enableKtx2 } from "@/features/shared/three/ktx2";
 
@@ -64,7 +65,10 @@ export function CharacterModel({
   const scale = useMemo(() => height / modelHeight(source), [source, height]);
   const lift = useMemo(() => soleLift(source, animations), [source, animations]);
   const mixer = useMemo(() => new AnimationMixer(figure), [figure]);
-  const clips = useMemo(() => new Map(animations.map((animation) => [animation.name, animation])), [animations]);
+  const clips = useMemo(
+    () => new Map(animations.map((clip) => [clip.name, clip.name === "ouch" ? steadyNeck(clip) : clip])),
+    [animations],
+  );
   const playing = useRef<CharacterClip | null>(null);
   // Emptied with the mixer whenever the figure changes (see the cleanup below).
   const blend = useMemo(() => new ClipBlend<AnimationAction>(), []);
@@ -155,7 +159,8 @@ export function CharacterModel({
         light.value = glow;
       });
     }
-  });
+    // Ahead of everything worn or held, which would otherwise follow the pose of the frame before.
+  }, POSE_FIRST);
 
   return (
     <primitive object={figure} scale={scale} position-y={lift * scale} name="personagem">
@@ -163,6 +168,9 @@ export function CharacterModel({
     </primitive>
   );
 }
+
+/** Before the hooks without a priority; below zero React Three Fiber still draws by itself. */
+const POSE_FIRST = -1;
 
 /** A second copy of each one-shot, for playing it again while the first is still fading out (actions are per figure). */
 const TWINS = new WeakMap<AnimationClip, AnimationClip>();

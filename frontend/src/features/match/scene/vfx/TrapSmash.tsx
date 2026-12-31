@@ -1,12 +1,22 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef, useState, type ReactNode } from "react";
-import { AdditiveBlending, CanvasTexture, Color, type Group, type Mesh, type MeshBasicMaterial } from "three";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  AdditiveBlending,
+  CanvasTexture,
+  Color,
+  MeshStandardMaterial,
+  type Group,
+  type Mesh,
+  type MeshBasicMaterial,
+} from "three";
 import { TILE_HEIGHT, TILE_SIZE, type Vec3 } from "@/features/shared/board/boardLayout";
 import { useAge, useTriggerAge } from "@/features/shared/three/useAge";
 import { context2d } from "@/features/shared/three/canvasTexture";
+import { useDisposables } from "@/features/characters/shared/disposal";
 import { parkMiller } from "@/features/characters/shared/hash";
+import { brokenStone } from "@/features/characters/shared/brokenStone";
 
 const IMPACT_SECONDS = 1.2;
 const SHARD_COUNT = 14;
@@ -34,6 +44,15 @@ export function SwordImpact({ color, trigger, delay = 0 }: { color: string; trig
   if (thrown.trigger !== trigger) setThrown({ trigger, shards: launchShards() });
   const shards = thrown.shards;
   const cracks = useCrackTexture();
+  const stones = useMemo(() => [brokenStone(1), brokenStone(2), brokenStone(3)], []);
+  const stone = useMemo(
+    () => new MeshStandardMaterial({ color: "#6d6675", vertexColors: true, flatShading: true, roughness: 0.95 }),
+    [],
+  );
+  useDisposables(stones);
+  useDisposables(stone);
+  // Only lit by what broke it: a hint of its colour, the stone still a stone.
+  useEffect(() => void stone.setValues({ emissive: color, emissiveIntensity: 0.1 }), [stone, color]);
   const glow = useMemo(() => new Color(color).multiplyScalar(2.4), [color]);
   const age = useTriggerAge(trigger, delay);
 
@@ -88,13 +107,12 @@ export function SwordImpact({ color, trigger, delay = 0 }: { color: string; trig
       {shards.map((shard, index) => (
         <mesh
           key={index}
+          geometry={stones[index % stones.length]}
+          material={stone}
           ref={(mesh) => {
             shardRefs.current[index] = mesh;
           }}
-        >
-          <tetrahedronGeometry args={[1, 0]} />
-          <meshStandardMaterial color="#21152e" emissive={color} emissiveIntensity={0.35} roughness={0.6} />
-        </mesh>
+        ></mesh>
       ))}
     </group>
   );

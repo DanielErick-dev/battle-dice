@@ -25,10 +25,16 @@ const FRAGMENT = /* glsl */ `
 
 ${GLSL_NOISE}
 
+  // The same all the way round: over the last stretch it turns into what the first one starts from.
+  float around(float x, float y, float wide) {
+    float seam = smoothstep(0.75, 1.0, x);
+    return mix(noise(vec2(x * wide + 40.0, y)), noise(vec2((x - 1.0) * wide + 40.0, y)), seam);
+  }
+
   void main() {
     // Tongues of energy scrolling upwards, wrapped seamlessly around the cylinder.
-    vec2 p = vec2(vUv.x * 8.0, vUv.y * 3.0 - uTime * 2.6);
-    float flames = noise(p) * 0.6 + noise(p * 2.3 + 4.0) * 0.4;
+    float up = vUv.y * 3.0 - uTime * 2.6;
+    float flames = around(vUv.x, up, 8.0) * 0.6 + around(vUv.x, up * 2.3 + 4.0, 18.4) * 0.4;
     float shape = smoothstep(0.0, 0.12, vUv.y) * pow(max(1.0 - vUv.y, 0.0), 1.3);
     float body = smoothstep(0.35, 0.85, flames * shape * 1.8);
 

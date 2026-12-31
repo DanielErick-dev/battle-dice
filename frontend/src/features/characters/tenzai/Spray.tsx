@@ -34,6 +34,24 @@ const LOOKS: Readonly<Record<SprayKind, SprayLook>> = {
   chips: { color: new Color("#6b5a48"), size: 0.06, gravity: 7, swirl: 0, lit: true, seconds: 1.1 },
 };
 
+/** A spark's glow, dying towards its rim: a flat disc would show its corners up close. */
+function softBall(color: Color): MeshBasicMaterial {
+  const glow = new MeshBasicMaterial({ color, toneMapped: false, transparent: true, depthWrite: false });
+  glow.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying float vFacing;")
+      .replace(
+        "#include <project_vertex>",
+        `#include <project_vertex>
+        vFacing = abs(dot(normalize(normalMatrix * mat3(instanceMatrix) * position), normalize(mvPosition.xyz)));`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying float vFacing;")
+      .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.a *= vFacing * vFacing;");
+  };
+  return glow;
+}
+
 const dummy = new Object3D();
 
 /** One burst thrown out from `radius` round the middle: `reach` outwards and `lift` upwards (units a second). */
@@ -54,9 +72,7 @@ export function Spray({
 }) {
   const look = LOOKS[kind];
   const mesh = useRef<InstancedMesh>(null);
-  const geometry = useDisposable(
-    useMemo(() => new IcosahedronGeometry(1, look.lit && kind !== "chips" ? 1 : 0), [look, kind]),
-  );
+  const geometry = useDisposable(useMemo(() => new IcosahedronGeometry(1, kind === "chips" ? 0 : 1), [kind]));
   const material = useDisposable(
     useMemo(
       () =>
@@ -66,7 +82,7 @@ export function Spray({
               roughness: kind === "drops" ? 0.08 : 0.9,
               flatShading: kind === "chips",
             })
-          : new MeshBasicMaterial({ color: look.color, toneMapped: false }),
+          : softBall(look.color),
       [look, kind],
     ),
   );

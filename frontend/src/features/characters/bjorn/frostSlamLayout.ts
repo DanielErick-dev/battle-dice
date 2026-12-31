@@ -3,7 +3,7 @@ import { seededRandom } from "@/game/domain/core/random";
 
 /** Ice dust thrown up by the blow (shares of his height). */
 export const DUST = 70;
-/** Chunks of packed snow knocked flying by the blow: how many and how big. */
+/** Lumps of broken ice knocked flying by the blow: how many and how big. */
 const CHUNKS = 16;
 const CHUNK_SIZE = [0.018, 0.04] as const;
 
@@ -23,12 +23,13 @@ interface Chunk {
   spin: Vector3;
 }
 
-/** How each chunk of snow is knocked flying: its speed, size and tumble. */
+/** How each lump of ice is knocked flying: its speed, size and tumble. */
 export function chunkLayout(): Chunk[] {
   const random = seededRandom(41);
   return Array.from({ length: CHUNKS }, () => {
     const angle = random() * Math.PI * 2;
-    const out = 0.35 + random() * 0.6;
+    // Short of the stage's edge, or a piece comes to rest on thin air.
+    const out = 0.2 + random() * 0.35;
     return {
       velocity: new Vector3(Math.cos(angle) * out, 0.9 + random() * 0.8, Math.sin(angle) * out),
       size: CHUNK_SIZE[0] + random() * (CHUNK_SIZE[1] - CHUNK_SIZE[0]),

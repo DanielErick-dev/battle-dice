@@ -54,6 +54,9 @@ const FIERCE_GROWTH = 1.35;
 const BURNING = wrappedIn(1, 1);
 const FIERCE = wrappedIn(FIERCE_GROWTH, 1.3);
 
+/** Its glow stands on the ground: reaching under it, the ground would cut it in a straight line. */
+const GLOW_HEIGHT = 1.9;
+
 /** Someone on Akane's fire; `fierce` is Akane under his own Impetus, a wider, brighter blaze. */
 export function BurningAura({ fierce = false }: { fierce?: boolean }) {
   const disc = useSoftDisc();
@@ -69,7 +72,7 @@ export function BurningAura({ fierce = false }: { fierce?: boolean }) {
 
   return (
     <group>
-      <sprite ref={glow} position-y={0.6} scale={[1.8 * grow, 2.4 * grow, 1]}>
+      <sprite ref={glow} position-y={GLOW_HEIGHT * grow * 0.5} scale={[1.8 * grow, GLOW_HEIGHT * grow, 1]}>
         <spriteMaterial
           map={disc}
           color={fierce ? "#ffb347" : "#ff5a1a"}

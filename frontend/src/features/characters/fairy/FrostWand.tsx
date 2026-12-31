@@ -3,23 +3,15 @@
 import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type RefObject } from "react";
-import {
-  Color,
-  IcosahedronGeometry,
-  MeshBasicMaterial,
-  Object3D as Dummy,
-  Vector3,
-  type Group,
-  type InstancedMesh,
-  type Object3D,
-} from "three";
+import { Color, Object3D as Dummy, Vector3, type Group, type InstancedMesh, type Object3D } from "three";
 import { useAge } from "@/features/shared/three/useAge";
 import { useFist } from "../core/fist";
 import { handUnit, InHand } from "../core/inHand";
-import { Prop, usePropMesh } from "../core/props";
+import { useConjured } from "../core/conjured";
+import { Prop, PROP_HEIGHT, usePropMesh } from "../core/props";
 import { AdditiveMaterial } from "../shared/additive";
-import { useDisposable } from "../shared/disposal";
 import { approach, growOrFade } from "../shared/easing";
+import { useSnowCrystals } from "./snowCrystals";
 
 /** The wand's length, in model units (Meshy figures stand 1.7), and how much of it is below the grip. */
 const WAND_LENGTH = 0.95;
@@ -30,6 +22,7 @@ const FADE_RATE = 4;
 /** The frosty glow round its snowflake head, past 1.0 so it blooms; and the snow glittering off it. */
 const TIP_GLOW = new Color("#bdf3ff").multiplyScalar(2.2);
 const TIP_SNOW = "#eafaff";
+const SWIRL_SNOW = new Color(TIP_SNOW).multiplyScalar(1.8);
 /** Her flourish: snowflakes spiralling up off the wand, how far out, how high, and how fast they turn. */
 const SWIRL_FLAKES = 40;
 const SWIRL_RADIUS = 0.15;
@@ -59,7 +52,9 @@ export function FrostWand(props: FrostWandProps) {
 }
 
 function Held({ figure, hand, active, tip, flourish }: FrostWandProps & { hand: Object3D }) {
-  const { geometry, material } = usePropMesh("frostWand");
+  const wand = usePropMesh("frostWand");
+  const { material, form } = useConjured(wand.material, DUST, PROP_HEIGHT);
+  const head = useRef<Group>(null);
   const group = useRef<Group>(null);
   const strength = useRef(0);
   const readFist = useFist(figure);
@@ -79,7 +74,9 @@ function Held({ figure, hand, active, tip, flourish }: FrostWandProps & { hand: 
       // Out between her fingers and her thumb: her wand clips (scripts/blender/fairy.py) are aimed for this.
       node.quaternion.setFromUnitVectors(UP, fist.fingers.add(fist.thumb).normalize());
     }
-    node.scale.setScalar(strength.current * unit);
+    node.scale.setScalar(unit);
+    form(strength.current);
+    head.current?.scale.setScalar(Math.max(0.001, strength.current));
     if (tip) {
       node.updateWorldMatrix(true, false);
       node.localToWorld(tip.set(0, WAND_LENGTH * (1 - GRIP), 0));
@@ -90,10 +87,10 @@ function Held({ figure, hand, active, tip, flourish }: FrostWandProps & { hand: 
     <group ref={group} visible={false}>
       {/* Gripped low on the shaft, the snowflake head out past the fingers. */}
       <group position-y={WAND_LENGTH * (0.5 - GRIP)}>
-        <Prop geometry={geometry} material={material} height={WAND_LENGTH} />
+        <Prop geometry={wand.geometry} material={material} height={WAND_LENGTH} />
       </group>
       {/* Its head glows, and snow glitters off it. */}
-      <group position-y={WAND_LENGTH * (1 - GRIP) * 0.9}>
+      <group ref={head} position-y={WAND_LENGTH * (1 - GRIP) * 0.9}>
         <mesh>
           <sphereGeometry args={[0.035, 12, 12]} />
           <AdditiveMaterial color={TIP_GLOW} opacity={0.8} />
@@ -111,10 +108,7 @@ function Flourish({ from, to }: { from: number; to: number }) {
   const swirl = useRef<InstancedMesh>(null);
   const strength = useRef(0);
   const age = useAge();
-  const flakes = useDisposable(useMemo(() => new IcosahedronGeometry(0.016, 0), []));
-  const snow = useDisposable(
-    useMemo(() => new MeshBasicMaterial({ color: new Color(TIP_SNOW).multiplyScalar(1.8), toneMapped: false }), []),
-  );
+  const snow = useSnowCrystals(0.06, SWIRL_SNOW);
   const dummy = useMemo(() => new Dummy(), []);
 
   useFrame(({ clock }, delta) => {
@@ -148,7 +142,7 @@ function Flourish({ from, to }: { from: number; to: number }) {
         <sphereGeometry args={[0.11, 16, 16]} />
         <AdditiveMaterial color={DUST} opacity={0.45} />
       </mesh>
-      <instancedMesh ref={swirl} args={[flakes, snow, SWIRL_FLAKES]} frustumCulled={false} />
+      <instancedMesh ref={swirl} args={[snow.geometry, snow.material, SWIRL_FLAKES]} frustumCulled={false} />
       <Sparkles
         count={70}
         scale={[0.35, 0.6, 0.35]}

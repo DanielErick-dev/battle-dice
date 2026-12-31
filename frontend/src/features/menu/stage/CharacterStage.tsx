@@ -22,6 +22,7 @@ import { StagePace, useStagePace } from "./StagePace";
 import { StageShake } from "./StageShake";
 import { Turntable, useDragTurn } from "./Turntable";
 import { reportNanGeometry } from "@/features/shared/three/nanGeometryReport";
+import { addLightOnly } from "@/features/shared/three/clearGlow";
 import { Ktx2Support } from "@/features/shared/three/ktx2";
 
 reportNanGeometry();
@@ -129,6 +130,7 @@ export function CharacterStage({
           // The Necromancer's dead are cut at the floor as they climb out of it (see BoneRise).
           onCreated={({ gl }) => {
             gl.localClippingEnabled = true;
+            addLightOnly(gl);
           }}
         >
           <Ktx2Support />

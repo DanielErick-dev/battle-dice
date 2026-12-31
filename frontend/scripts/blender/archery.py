@@ -6,6 +6,7 @@ from gesture import act, key
 
 # Her knuckles to the front of a closed grip, fingers across the string.
 WIDE, HIGH = (1, 0.2, -0.4), (0.8, -0.2, 0.9)
+HOOKED = (-0.62, 0.78, 0, -0.78, -0.62, 0)
 
 
 def shot(nock, drawn, loosed, held, last, rise=0.0, nod=False):
@@ -44,6 +45,9 @@ def shot(nock, drawn, loosed, held, last, rise=0.0, nod=False):
         LF={before(14): 1.15, held + 6: 1.15},
         R={before(9): (0.05, -0.05, 0.2), before(7): (0.05, -0.05, 0.2), nock: (0.0, 0.36, 0.0)},
         RE={before(9): HIGH, before(7): HIGH, nock: WIDE, drawn: (0.7, 0.8, 0.35 - 0.5 * rise), held: (0.7, 0.8, 0.35 - 0.5 * rise)},
+        # Palm in, so the bow stands across it; the other's fingers hook the string from beside her jaw.
+        LH={before(14): (0,) * 6, before(8): (0, 1, 0, -1, 0, 0), nock: (0, ahead, up, -1, 0, 0), held + 4: (0, ahead, up, -1, 0, 0), held + 12: (0,) * 6},
+        RH={before(5): (0,) * 6, nock: HOOKED, loosed: HOOKED, loosed + 3: (-0.3, 0.9, 0.3, -0.9, -0.3, 0), held: (-0.3, 0.9, 0.3, -0.9, -0.3, 0), held + 10: (0,) * 6},
         RF={before(10): 0.2, before(7): 1.0, loosed: 1.0, loosed + 2: 0.1, held: 0.2},
         hips={nock: (0, 0, side_on * 0.5), drawn: (lean * 0.3, 0, side_on), held: (lean * 0.3, 0, side_on)},
         spine={before(8): (0, 0, 0.12), nock: (0, 0, side_on * 0.4), drawn: (lean, roll, side_on), loosed + 3: (lean * 1.12, roll, side_on * 1.05), held: (lean, roll, side_on)},

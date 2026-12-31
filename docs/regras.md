@@ -512,7 +512,7 @@ _A Encantadora Carmesim_
 **Encanto (passiva)**
 
 1. Quem **termina o movimento a até 2 casas dela** (para frente ou para trás) fica **encantado por 2 rodadas**. Só passar perto não conta.
-2. Quem **mira nela** com carta ou habilidade, sem estar encantado: o ataque passa normalmente, e quem atacou fica encantado por 2 rodadas. Vale também para o que **escolhe o alvo sozinho** e cai nela (Febre Escarlate, Chicote da Correnteza, Convergência dos Quatro, Eclipse Eterno, a profecia do Grimório Vivo).
+2. Quem **mira nela** com carta ou habilidade, sem estar encantado: o ataque passa normalmente, e quem atacou fica encantado por 2 rodadas. Vale também para o que **escolhe o alvo sozinho** e cai nela (Febre Escarlate, Chicote de Ressaca, Convergência dos Quatro, Eclipse Eterno, a profecia do Grimório Vivo).
 3. **"Você não pode atacar quem ama":** um encantado pode mirar nela, mas o ataque se perde, ela balança o dedo dizendo "não" e ganha **+2 de energia**.
 4. Cada vez que um encantado rola o dado, ela ganha **+1 de carga**.
 

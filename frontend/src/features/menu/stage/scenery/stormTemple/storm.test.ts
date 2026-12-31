@@ -32,7 +32,11 @@ describe("the storm round the Monk", () => {
 
 describe("the storm dragon", () => {
   it("stays behind him, all the way round", () => {
-    for (let t = 0; t < 40; t += 0.5) expect(dragonAt(t, null)[2]).toBeLessThan(-0.35);
+    for (let t = 0; t < 40; t += 0.5) {
+      const [x, , z] = dragonAt(t, null);
+      // Behind the gate where he stands; round its posts only out to the sides.
+      expect(z).toBeLessThan(Math.abs(x) < 1.2 ? -1.05 : -0.7);
+    }
   });
 
   it("is hurled on by the bolt without a jump", () => {

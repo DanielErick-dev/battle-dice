@@ -5,6 +5,7 @@ import math
 import sys
 
 import bpy
+import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
 src, out, clip = sys.argv[sys.argv.index("--") + 1 :][:3]
@@ -131,12 +132,32 @@ def turn(name, pitch=0.0, roll=0.0, yaw=0.0):
     bpy.context.view_layer.update()
 
 
+def modelled_palm(side):
+    """The palm of a hand without finger bones, off its own shape: the way it is thinnest, on the side a palm can face."""
+    bone, wrist = bones[b(f"{side}Hand")], head(f"{side}Hand")
+    line = bone.tail_local - wrist
+    spots = []
+    for body in (o for o in scene.objects if o.type == "MESH" and bone.name in o.vertex_groups):
+        group, place = body.vertex_groups[bone.name].index, arm.matrix_world.inverted() @ body.matrix_world
+        for vertex in body.data.vertices:
+            if any(held.group == group and held.weight > 0.5 for held in vertex.groups):
+                spot = place @ vertex.co - wrist
+                # From the knuckles on: the thumb and the cuff stick out.
+                if spot.dot(line) > 0.55 * line.length_squared:
+                    spots.append(spot[:])
+    if len(spots) < 40:
+        return None
+    spots = np.array(spots)
+    thinnest = Vector(np.linalg.svd(spots - spots.mean(axis=0), full_matrices=False)[2][2])
+    return thinnest * (1 if thinnest.dot(Vector((-SIDES[side], 0, 0)) + FORWARD * 0.9) > 0 else -1)
+
+
 def resting_palm(side):
-    """Where the palm looks at rest: read off the knuckles (a rig's arms may hang any way round), or towards the body."""
+    """Where the palm looks at rest: read off the knuckles (a rig's arms may hang any way round), or off the hand's shape."""
     x, wrist = SIDES[side], head(f"{side}Hand")
     index, pinky = (b(f"{side}Hand{finger}1") for finger in ("Index", "Pinky"))
     if index not in bones or pinky not in bones:
-        return (bones[b(f"{side}Hand")].tail_local - wrist).cross(FORWARD) * x
+        return modelled_palm(side) or (bones[b(f"{side}Hand")].tail_local - wrist).cross(FORWARD) * x
     index, pinky = bones[index].head_local, bones[pinky].head_local
     return (index - pinky).cross(index + pinky - wrist * 2) * -x
 

@@ -1,13 +1,7 @@
 import { useMemo } from "react";
-import {
-  AdditiveBlending,
-  DodecahedronGeometry,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
-  PointsMaterial,
-  SpriteMaterial,
-} from "three";
+import { AdditiveBlending, MeshBasicMaterial, MeshStandardMaterial, PointsMaterial, SpriteMaterial } from "three";
 import { additiveMaterial } from "../shared/additive";
+import { brokenStone } from "../shared/brokenStone";
 import { useDisposable, useDisposables } from "../shared/disposal";
 import { GLACIER, ICE, useCrackTexture } from "../shared/ice";
 import { useSoftDisc } from "../shared/softDisc";
@@ -18,10 +12,15 @@ export function useFrostSlamMaterials() {
   const cracks = useCrackTexture();
   const materials = useMemo(
     () => ({
-      chunk: new DodecahedronGeometry(1, 0),
-      snow: new MeshStandardMaterial({
-        color: "#f2f8ff",
-        roughness: 0.9,
+      chunkA: brokenStone(3),
+      chunkB: brokenStone(8),
+      chunkC: brokenStone(14),
+      ice: new MeshStandardMaterial({
+        color: "#c4e2f6",
+        emissive: "#2f6f9e",
+        emissiveIntensity: 0.18,
+        roughness: 0.28,
+        vertexColors: true,
         flatShading: true,
         transparent: true,
       }),

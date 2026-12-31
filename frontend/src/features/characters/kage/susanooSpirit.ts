@@ -83,7 +83,9 @@ const SHADE = /* glsl */ `
   totalEmissiveRadiance += painted * vein * mix(1.5 * pulse, 0.7 + 1.5 * flow * flow, vCloak) * uHeat;
   totalEmissiveRadiance += vec3(1.0, 0.07, 0.09) * rim * 0.75 * uHeat;
   totalEmissiveRadiance += vec3(0.6, 0.025, 0.03) * below * 0.55 * uHeat;
-  totalEmissiveRadiance += vec3(2.4, 0.4, 0.16) * smoothstep(0.1, 0.0, formLine - vBody.y) * step(uFormed, 0.995);
+  // The line it forms along smoulders: embers in it, or a wide bright band would look like molten wax.
+  float ember = 0.25 + 0.75 * smoothstep(0.35, 0.8, spiritNoise(vBody.xy * 26.0 - vec2(0.0, uTime * 4.0)));
+  totalEmissiveRadiance += vec3(1.5, 0.11, 0.03) * smoothstep(0.055, 0.0, formLine - vBody.y) * ember * step(uFormed, 0.995);
   diffuseColor.rgb = mix(painted * 1.5 + vec3(0.012, 0.007, 0.011), painted * 0.6, vCloak);
   diffuseColor.a *= mix(0.8, 0.5, vCloak) * root + rim * 0.3;
 `;

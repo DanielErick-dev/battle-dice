@@ -2,8 +2,9 @@
 
 import { createPortal, useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type RefObject } from "react";
-import { Quaternion, Vector3, type Group, type Object3D } from "three";
+import { Color, Quaternion, Vector3, type Group, type Object3D } from "three";
 import { findBone } from "../core/bones";
+import { useConjured } from "../core/conjured";
 import { PROP_HEIGHT, usePropMesh } from "../core/props";
 
 const GROW_RATE = 8;
@@ -15,6 +16,8 @@ const CROOK = 0.3;
 const UNDER = 0.045;
 /** Turned towards her, so her arm goes through the handle and not beside it. */
 const TURNED = -0.85;
+/** What it forms out of, and burns away into: rose light. */
+const EMBER = new Color("#ff3d6e").multiplyScalar(3);
 
 /** Her handbag in the crook of her left arm through the intro; hangs straight down whatever the arm does. */
 export function Handbag({ figure, active }: { figure: Object3D; active: RefObject<boolean> }) {
@@ -37,6 +40,7 @@ function Hung({
 }) {
   const bag = usePropMesh("enchantressHandbag");
   const group = useRef<Group>(null);
+  const { material, form } = useConjured(bag.material, EMBER, PROP_HEIGHT);
   const strength = useRef(0);
   const scratch = useMemo(
     () => ({
@@ -66,7 +70,8 @@ function Hung({
     // Upright in the figure's frame, with a little sway from her step.
     node.quaternion.copy(scratch.bone.invert()).multiply(scratch.figure);
     node.rotateZ(Math.sin(state.clock.elapsedTime * 5.2) * 0.08);
-    node.scale.setScalar(strength.current * unscale);
+    node.scale.setScalar(unscale);
+    form(strength.current);
   });
 
   return (
@@ -74,7 +79,7 @@ function Hung({
       {/* Hung by its handle (the top of the model) from the crook of her arm, half its front to whoever watches. */}
       <mesh
         geometry={bag.geometry}
-        material={bag.material}
+        material={material}
         scale={BAG_SIZE / PROP_HEIGHT}
         position-y={-BAG_SIZE * 0.46 + UNDER}
         rotation-y={TURNED}

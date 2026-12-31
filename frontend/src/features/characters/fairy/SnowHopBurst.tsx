@@ -3,20 +3,13 @@
 import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import {
-  Color,
-  IcosahedronGeometry,
-  MeshBasicMaterial,
-  Object3D,
-  type Group,
-  type InstancedMesh,
-  type Mesh,
-} from "three";
+import { Color, Object3D, type Group, type InstancedMesh, type Mesh } from "three";
 import { seededRandom } from "@/game/domain/core/random";
 import { useAge } from "@/features/shared/three/useAge";
 import { additiveMaterial } from "../shared/additive";
-import { useDisposable, useDisposables } from "../shared/disposal";
+import { useDisposable } from "../shared/disposal";
 import { clamp01, easeOutCubic } from "../shared/easing";
+import { useSnowCrystals } from "./snowCrystals";
 
 /** How long the burst lasts, from the moment the feet leave the ground. */
 const BURST_SECONDS = 2.4;
@@ -41,15 +34,8 @@ export function SnowHopBurst() {
       delay: random() * 0.35,
     }));
   }, []);
-  const geometry = useDisposable(useMemo(() => new IcosahedronGeometry(0.035, 0), []));
-  const materials = useMemo(
-    () => ({
-      snow: new MeshBasicMaterial({ color: SNOW, transparent: true, depthWrite: false, toneMapped: false }),
-      ring: additiveMaterial({ color: DUST }),
-    }),
-    [],
-  );
-  useDisposables(materials);
+  const crystals = useSnowCrystals(0.12, SNOW);
+  const halo = useDisposable(useMemo(() => additiveMaterial({ color: DUST }), []));
 
   const root = useRef<Group>(null);
   const snow = useRef<InstancedMesh>(null);
@@ -80,14 +66,14 @@ export function SnowHopBurst() {
       mesh.instanceMatrix.needsUpdate = true;
     }
     if (ring.current) ring.current.scale.setScalar(0.3 + easeOutCubic(Math.min(1, life * 2)) * 2.2);
-    materials.ring.setValues({ opacity: 0.85 * Math.max(0, 1 - life * 2) });
-    materials.snow.setValues({ opacity: 1 - life ** 4 });
+    halo.setValues({ opacity: 0.85 * Math.max(0, 1 - life * 2) });
+    crystals.material.setValues({ opacity: 1 - life ** 4 });
   });
 
   return (
     <group ref={root}>
-      <instancedMesh ref={snow} args={[geometry, materials.snow, FLAKES]} frustumCulled={false} />
-      <mesh ref={ring} rotation-x={-Math.PI / 2} position-y={0.04} material={materials.ring}>
+      <instancedMesh ref={snow} args={[crystals.geometry, crystals.material, FLAKES]} frustumCulled={false} />
+      <mesh ref={ring} rotation-x={-Math.PI / 2} position-y={0.04} material={halo}>
         <ringGeometry args={[0.45, 0.6, 48]} />
       </mesh>
       <Sparkles count={120} scale={[2.6, 2.6, 2.6]} position-y={1.1} size={7} speed={1.4} noise={1.2} color={DUST} />

@@ -199,6 +199,8 @@ const MODELS = {
     armHair: { looks: ({ saturation, light }) => light > 0.45 && saturation < 0.2, off: 0.03, above: "elbow" },
     // Long cloth hanging between the legs, by how far from their bones it starts (see skirt.mjs).
     legSkirt: { off: 0.04 },
+    // Fingers to close round the bow: her rig has none (see mittens.mjs).
+    mittens: { knuckles: 0.095, middle: 0.135, thumb: { from: 0.043, beyond: 0.034 } },
     vertices: 27_000,
     liftShadows: 1,
     keepFace: true,

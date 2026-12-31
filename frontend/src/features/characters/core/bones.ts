@@ -28,6 +28,8 @@ export type BoneName =
   | "RightHandPinky1"
   | "RightHandRing1"
   | "RightHandRing2"
+  | `${"Left" | "Right"}Fingers_${0 | 1}`
+  | `${"Left" | "Right"}Thumb`
   | "LeftFoot"
   | "RightFoot";
 

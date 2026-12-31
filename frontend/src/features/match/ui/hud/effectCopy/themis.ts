@@ -1,6 +1,7 @@
 import { MARKS_TO_JUDGE } from "@/game/domain/characters/themis/verdict";
 import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
 import { cardName } from "../../cards/cardText";
+import { plural } from "../../battleLog/lines";
 import type { CopyEntries } from "./types";
 
 /** Themis's verdicts, marks and decrees. */
@@ -28,7 +29,7 @@ export const themisCopy = {
         ? `${name} escapou do julgamento: as marcas se apagaram`
         : count < MARKS_TO_JUDGE
           ? `${name} foi marcado (${count} de ${MARKS_TO_JUDGE})`
-          : `${name} tem ${count} marcas: o próximo ataque dele vai a julgamento`,
+          : `${name} tem ${plural(count, "marca", "marcas")}: seu próximo ataque vai a julgamento`,
   },
   marched: {
     title: "JUSTIÇA CEGA!",

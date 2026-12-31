@@ -2,8 +2,9 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import { Matrix4, Quaternion, Vector3, type Group, type Object3D, type SkinnedMesh } from "three";
+import { Quaternion, Vector3, type Group, type Object3D } from "three";
 import { PROP_HEIGHT, usePropMesh, type PropId } from "../core/props";
+import { readBone, unbindTurn } from "../core/bindTurn";
 import { findBone } from "../core/bones";
 
 /** A crown worn on the head: which model, how big, and where it sits on the skull. */
@@ -37,36 +38,20 @@ export function HeadCrown({ figure, crown }: { figure: Object3D; crown: CrownId 
     // Some rigs end at the head: its top is then taken a head's height above it.
     const top = findBone(figure, "HeadTop_End");
     if (!head) return null;
-    // The head's bind orientation, from the skin that binds it.
-    const unbind = new Quaternion();
-    figure.traverse((node) => {
-      const skin = node as SkinnedMesh;
-      const index = skin.isSkinnedMesh ? skin.skeleton.bones.indexOf(head as never) : -1;
-      const inverse = index < 0 ? undefined : skin.skeleton.boneInverses[index];
-      if (!inverse) return;
-      const bind = inverse.clone().invert();
-      bind.decompose(new Vector3(), unbind, new Vector3());
-      unbind.invert();
-    });
-    return { head, top, unbind };
+    return { head, top, unbind: unbindTurn(figure, head) };
   }, [figure]);
 
   const root = useRef<Group>(null);
-  const scratch = useMemo(
-    () => ({ matrix: new Matrix4(), turn: new Quaternion(), place: new Vector3(), lift: new Vector3() }),
-    [],
-  );
+  const scratch = useMemo(() => ({ turn: new Quaternion(), place: new Vector3(), lift: new Vector3() }), []);
   const offset = useMemo(() => new Vector3(...look.offset), [look.offset]);
 
   useFrame(() => {
     if (!root.current || !bones) return;
-    const { matrix, turn, place, lift } = scratch;
-    matrix.copy(figure.matrixWorld).invert().multiply(bones.head.matrixWorld);
-    matrix.decompose(place, turn, lift);
-    turn.multiply(bones.unbind);
+    const { turn, place, lift } = scratch;
+    readBone(figure, bones.head, bones.unbind, place, turn);
     root.current.quaternion.copy(turn);
     if (bones.top) root.current.position.copy(figure.worldToLocal(bones.top.getWorldPosition(place)));
-    else root.current.position.copy(figure.worldToLocal(bones.head.getWorldPosition(place))).add(HEAD_TOP);
+    else root.current.position.copy(place).add(lift.copy(HEAD_TOP).applyQuaternion(turn));
     root.current.position.add(lift.copy(offset).applyQuaternion(turn));
   });
 

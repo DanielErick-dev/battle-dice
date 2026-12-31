@@ -42,6 +42,7 @@ import { hangHair } from "./hairFall.mjs";
 import { strandHair } from "./hairStrands.mjs";
 import { dyeVelvet } from "./velvet.mjs";
 import { hangCoat } from "./coat.mjs";
+import { jointHands } from "./mittens.mjs";
 import { drapeSkirt } from "./skirt.mjs";
 import { grounded, handsOnLap, refitted, restHipsHeight } from "./pose.mjs";
 
@@ -99,6 +100,7 @@ async function buildCharacter(model, output) {
     hairStrands,
     velvet,
     handSkin,
+    mittens,
     bodyTop,
     grip,
   } = model;
@@ -112,6 +114,7 @@ async function buildCharacter(model, output) {
   if (hairFall) await document.transform(hangHair(hairFall));
   if (hairStrands) await document.transform(strandHair(hairStrands));
   if (coat) await document.transform(hangCoat(coat));
+  if (mittens) await document.transform(jointHands(mittens));
   if (handSkin) await document.transform(matchHands());
   if (velvet) await document.transform(dyeVelvet(velvet));
   if (legSkirt) console.log(`  ${drapeSkirt(document, legSkirt)} vertices of skirt shared by both legs`);

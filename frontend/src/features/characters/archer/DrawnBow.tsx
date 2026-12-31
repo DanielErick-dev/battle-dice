@@ -14,7 +14,7 @@ import {
 } from "three";
 import type { BowShots, ShotBeats } from "..";
 import type { Acting } from "../core/acting";
-import { findBone } from "../core/bones";
+import { useMitten } from "../core/mitten";
 import { fadingMaterial, PROP_HEIGHT, usePropMesh } from "../core/props";
 import { placeInWorld } from "../core/worldPlacement";
 import { useDisposable } from "../shared/disposal";
@@ -28,9 +28,14 @@ export const ARROW_SCALE = 0.42;
 const BOW_LENGTH = 1.05 / 1.7;
 /** Where the string is tied, in the bow model's own units: it has none of its own. */
 const TIPS = [new Vector3(0.1, 0.93, 0), new Vector3(0.31, -0.93, 0)] as const;
-/** From her wrists to the palm round the bow and to the fingers on the string, as shares of her height. */
-const PALM = 0.05;
-const FINGERS = 0.04;
+/** Where the bow is gripped, in its own units: its wood bellies out ahead of the string. */
+const GRIP = -0.1;
+/** Where each hand holds, ahead of its knuckles and out of its palm (see Mitten): the bow, and the string. */
+const ROUND_BOW = [0.05, 0.3] as const;
+const ON_STRING = [0.42, 0.16] as const;
+/** How far each hand closes: round the wood, and hooked on the string or the arrow's end. */
+const GRASP = 0.75;
+const HOOK = 0.7;
 const FADE_RATE = 9;
 /** The loosed arrow: how long it's seen and how far it gets, in her heights. */
 const FLIGHT_SECONDS = 0.45;
@@ -61,7 +66,9 @@ export function DrawnBow({
   const arrows = useArrowMaterials();
   const thread = useDisposable(useMemo(() => new CylinderGeometry(0.0025, 0.0025, 1, 5), []));
   const silk = useDisposable(useMemo(() => new MeshBasicMaterial({ color: "#d9f2b4", transparent: true }), []));
-  const hands = useMemo(() => ({ left: findBone(figure, "LeftHand"), right: findBone(figure, "RightHand") }), [figure]);
+  const left = useMitten(figure, "Left");
+  const right = useMitten(figure, "Right");
+  const hooked = useRef(0);
   const presence = useRef(0);
   /** The last shot's beats: the bow is still fading once it's over. */
   const last = useRef<{ beats: ShotBeats; at: number } | null>(null);
@@ -85,26 +92,30 @@ export function DrawnBow({
 
   useFrame((_, delta) => {
     const group = root.current;
-    const { left, right } = hands;
     if (!group || !left || !right) return;
     const shot = bowShot(shots, acting.current);
     if (shot) last.current = shot;
     presence.current = approachLinear(presence.current, shot ? 1 : 0, FADE_RATE, delta);
+    const hooking = shot !== null && shot.at < shot.beats.releaseSeconds;
+    hooked.current = approachLinear(hooked.current, hooking ? 1 : 0, FADE_RATE * (hooking ? 1 : 2), delta);
+    left.close(GRASP * presence.current);
+    right.close(HOOK * hooked.current);
     group.visible = presence.current > 0.01;
     if (!group.visible || !last.current) return;
     const { beats, at } = last.current;
     const s = scratch;
-    left.getWorldPosition(s.left);
-    right.getWorldPosition(s.right);
+    left.palmAt(s.left, ...ROUND_BOW);
+    right.palmAt(s.right, ...ON_STRING);
     s.aim.subVectors(s.left, s.right).normalize();
     s.side.crossVectors(s.aim, UP).normalize();
     s.up.crossVectors(s.side, s.aim).normalize();
     s.back.copy(s.aim).negate();
 
+    const unit = BOW_LENGTH / PROP_HEIGHT;
     if (bow.current) {
       s.basis.makeBasis(s.back, s.up, s.side.negate());
       s.turn.setFromRotationMatrix(s.basis);
-      placeInWorld(bow.current, group, s.at.copy(s.left).addScaledVector(s.aim, PALM * size), size, s.turn);
+      placeInWorld(bow.current, group, s.at.copy(s.left).addScaledVector(s.aim, GRIP * unit * size), size, s.turn);
       bow.current.updateWorldMatrix(true, false);
     }
     wood.setValues({ opacity: presence.current });
@@ -112,11 +123,10 @@ export function DrawnBow({
 
     const nocked = at >= beats.nockSeconds && at < beats.releaseSeconds && shot !== null;
     // The string runs to her fingers while they hold it; let go, it trembles back to straight.
-    const unit = BOW_LENGTH / PROP_HEIGHT;
     const [top, bottom] = TIPS;
     s.nock.addVectors(top, bottom).multiplyScalar(unit / 2);
     const since = at - beats.releaseSeconds;
-    if (nocked) bow.current?.worldToLocal(s.nock.copy(s.right).addScaledVector(s.aim, FINGERS * size));
+    if (nocked) bow.current?.worldToLocal(s.nock.copy(s.right));
     else if (since > 0 && since < TWANG_SECONDS)
       s.nock.setX(s.nock.x + Math.sin(since * 90) * 0.02 * (1 - since / TWANG_SECONDS));
     TIPS.forEach((tip, index) => {
@@ -132,7 +142,7 @@ export function DrawnBow({
     if (!arrow.current) return;
     const half = (ARROW_LENGTH * ARROW_SCALE * size) / 2;
     if (nocked) {
-      s.at.copy(s.right).addScaledVector(s.aim, FINGERS * size + half);
+      s.at.copy(s.right).addScaledVector(s.aim, half);
       loosed.current ??= { from: new Vector3(), aim: new Vector3() };
       loosed.current.from.copy(s.at);
       loosed.current.aim.copy(s.aim);

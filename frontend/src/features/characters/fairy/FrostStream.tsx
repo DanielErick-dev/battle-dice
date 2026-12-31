@@ -3,24 +3,15 @@
 import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import {
-  Color,
-  IcosahedronGeometry,
-  MeshBasicMaterial,
-  Object3D,
-  QuadraticBezierCurve3,
-  Vector3,
-  type Group,
-  type InstancedMesh,
-  type Mesh,
-} from "three";
+import { Color, Object3D, QuadraticBezierCurve3, Vector3, type Group, type InstancedMesh, type Mesh } from "three";
 import { seededRandom } from "@/game/domain/core/random";
 import { DEFAULT_TIMINGS } from "@/features/shared/config";
 import { TILE_HEIGHT, TILE_SIZE, type Vec3 } from "@/features/shared/board/boardLayout";
 import { useAge } from "@/features/shared/three/useAge";
 import { additiveMaterial } from "../shared/additive";
-import { useDisposable, useDisposables } from "../shared/disposal";
+import { useDisposable } from "../shared/disposal";
 import { easeOutCubic } from "../shared/easing";
+import { useSnowCrystals } from "./snowCrystals";
 
 /** Snowflakes and fairy dust in the stream, and how long the first takes to reach the tile. */
 const FLAKES = 200;
@@ -59,16 +50,9 @@ export function FrostStream({ from, to }: { from: Vector3; to: Vec3 }) {
       dust: index % 3 === 0,
     }));
   }, [curve]);
-  const geometry = useDisposable(useMemo(() => new IcosahedronGeometry(0.045, 0), []));
-  const materials = useMemo(
-    () => ({
-      snow: new MeshBasicMaterial({ color: SNOW, transparent: true, depthWrite: false, toneMapped: false }),
-      dust: additiveMaterial({ color: DUST }),
-      puff: additiveMaterial({ color: DUST }),
-    }),
-    [],
-  );
-  useDisposables(materials);
+  const flakesOfSnow = useSnowCrystals(0.15, SNOW);
+  const flakesOfDust = useSnowCrystals(0.12, DUST, true);
+  const puffed = useDisposable(useMemo(() => additiveMaterial({ color: DUST }), []));
 
   const snow = useRef<InstancedMesh>(null);
   const dust = useRef<InstancedMesh>(null);
@@ -87,7 +71,6 @@ export function FrostStream({ from, to }: { from: Vector3; to: Vec3 }) {
     [],
   );
 
-  // eslint-disable-next-line react-hooks/immutability -- R3F mutates scene objects per frame, outside render
   useFrame(({ clock }) => {
     const t = age(clock.elapsedTime);
     const { point, tangent, side, up, dummy } = scratch;
@@ -132,22 +115,22 @@ export function FrostStream({ from, to }: { from: Vector3; to: Vec3 }) {
     if (puff.current) puff.current.visible = landed > 0 && landed < 1;
     if (landed > 0 && landed < 1) {
       ring.current?.scale.setScalar(0.3 + easeOutCubic(landed) * 1.2);
-      // eslint-disable-next-line react-hooks/immutability -- R3F mutates scene objects per frame, outside render
-      materials.puff.opacity = 0.8 * (1 - landed);
+      puffed.setValues({ opacity: 0.8 * (1 - landed) });
     }
-    materials.snow.opacity = t < TRAVEL_SECONDS + SPREAD_SECONDS ? 0.95 : 0;
-    materials.dust.opacity = materials.snow.opacity;
+    const opacity = t < TRAVEL_SECONDS + SPREAD_SECONDS ? 0.95 : 0;
+    flakesOfSnow.material.setValues({ opacity });
+    flakesOfDust.material.setValues({ opacity });
   });
 
   return (
     <group>
-      <instancedMesh ref={snow} args={[geometry, materials.snow, FLAKES]} frustumCulled={false} />
-      <instancedMesh ref={dust} args={[geometry, materials.dust, FLAKES]} frustumCulled={false} />
+      <instancedMesh ref={snow} args={[flakesOfSnow.geometry, flakesOfSnow.material, FLAKES]} frustumCulled={false} />
+      <instancedMesh ref={dust} args={[flakesOfDust.geometry, flakesOfDust.material, FLAKES]} frustumCulled={false} />
       <group ref={head}>
         <Sparkles count={60} scale={0.8} size={6} speed={1.2} color="#eafaff" />
       </group>
       <group ref={puff} position={curve.v2} visible={false}>
-        <mesh ref={ring} rotation-x={-Math.PI / 2} material={materials.puff}>
+        <mesh ref={ring} rotation-x={-Math.PI / 2} material={puffed}>
           <ringGeometry args={[TILE_SIZE * 0.3, TILE_SIZE * 0.42, 40]} />
         </mesh>
         <Sparkles
