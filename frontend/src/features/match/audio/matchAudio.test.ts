@@ -192,4 +192,21 @@ describe("recorded lines", () => {
     show(scorched("ocularAwakening"));
     expect(lines).toEqual([KAGE_VOICES.scorched]);
   });
+
+  it("has Kage name each jutsu once, and speak over her own gesture", async () => {
+    const { base, lines, show } = await voiced();
+    const owner = { ...base.players[0]!, ability: "ocularAwakening" as const };
+    const kage = (fx: Partial<MatchView["fx"]>): MatchView => ({
+      ...base,
+      players: [owner],
+      fx: { ...base.fx, ...fx },
+    });
+    show(kage({ conjuring: { id: 1, playerId: owner.id, clip: "summon" } }));
+    show(kage({ conjuring: { id: 1, playerId: owner.id, clip: null } }));
+    show(kage({ conjuring: { id: 2, playerId: owner.id, clip: "ignite" } }));
+    expect(lines).toEqual([KAGE_VOICES.summon, KAGE_VOICES.ignite]);
+    show(kage({ emotes: { [owner.id]: { id: 1, emote: "wave" } } }));
+    show(kage({ emotes: { [owner.id]: { id: 2, emote: "signature" } } }));
+    expect(lines.slice(2)).toEqual([KAGE_VOICES.gesture]);
+  });
 });

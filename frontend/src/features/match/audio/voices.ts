@@ -12,7 +12,6 @@ export interface VoiceLine {
 export const ABILITY_VOICES: Partial<Record<AbilityId, VoiceLine>> = {
   // A roar into "Indomável!" or "Nada me detém!", over the chest beats of Bjorn's cast.
   untamed: { src: takes("bjorn/bjorn-untamed", 2), delay: 0.3 },
-  ocularAwakening: { src: takes("kage/kage-awaken", 3), delay: 0.3 },
   // One of the Fairy's lines as her snow settles on the traps ahead.
   fairyBloom: { src: takes("fairy/fairy-bloom", 3), delay: 0.3 },
   // One of Themis's two cold lines, as the giant scale fades in (verdictTimeline's appear).
@@ -62,8 +61,14 @@ export const SNOW_VOICES = {
   caught: { src: takes("fairy/fairy-caught", 2), delay: 0.3 },
 } as const satisfies Record<string, VoiceLine>;
 
-/** Kage Rubra over her black flame burning someone, and her Susanoo turning something away. */
+/**
+ * Kage Rubra: silent through the hand signs, then the name of the jutsu as she acts it out; her black flame burning
+ * someone, her Susanoo turning something away, and the kunai drawn in her own gesture.
+ */
 export const KAGE_VOICES = {
+  summon: { src: takes("kage/kage-summon", 2), delay: 0 },
+  ignite: { src: takes("kage/kage-ignite", 2), delay: 0 },
+  gesture: { src: "/audio/voices/kage/kage-gesture.mp3", delay: 0.8 },
   scorched: { src: "/audio/voices/kage/kage-scorched.mp3", delay: 0.3 },
   repelled: { src: "/audio/voices/kage/kage-repelled.mp3", delay: 0.2 },
 } as const satisfies Record<string, VoiceLine>;

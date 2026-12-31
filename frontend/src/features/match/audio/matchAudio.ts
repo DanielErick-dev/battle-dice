@@ -246,6 +246,17 @@ function playMorwen(previous: MatchView, next: MatchView, sounds: MatchSounds): 
   if (next.effect !== previous.effect && next.effect?.beast?.act === "crimsonMoonRose") sounds.morwen("moon");
 }
 
+function playKage(previous: MatchView, next: MatchView, sounds: MatchSounds, rate: number): void {
+  const { conjuring, emotes } = next.fx;
+  if (conjuring?.clip && conjuring.id !== previous.fx.conjuring?.id) sounds.voice(KAGE_VOICES[conjuring.clip], rate);
+  if (emotes === previous.fx.emotes) return;
+  for (const { id: playerId, ability } of next.players) {
+    const made = emotes[playerId];
+    if (ability === "ocularAwakening" && made?.emote === "signature" && made.id !== previous.fx.emotes[playerId]?.id)
+      sounds.voice(KAGE_VOICES.gesture, rate);
+  }
+}
+
 function playTransition(previous: MatchView, next: MatchView, sounds: MatchSounds, rate: number): void {
   // Die impacts come from the 3D throw itself (see DiceThrow), in sync with each bounce.
   if (!previous.isRolling && next.isRolling) sounds.diceShake();
@@ -259,6 +270,7 @@ function playTransition(previous: MatchView, next: MatchView, sounds: MatchSound
   if (next.fx.dash?.arrived && !previous.fx.dash?.arrived) sounds.thunder();
   if (next.fx.held && !previous.fx.held) sounds.heldFrame();
   playMorwen(previous, next, sounds);
+  playKage(previous, next, sounds, rate);
   if (next.fx.drag && next.fx.drag.id !== previous.fx.drag?.id) sounds.hellGrasp();
   if (next.fx.volley && next.fx.volley.id !== previous.fx.volley?.id)
     sounds.arrowVolley(DEFAULT_TIMINGS.arrowVolleyMs / 1000 / rate);
