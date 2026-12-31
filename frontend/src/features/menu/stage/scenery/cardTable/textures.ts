@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { CanvasTexture } from "three";
-import { withDressing, type GroundDressing } from "../kit/groundDressing";
 import { paintTexture, type CanvasLook, type Painter } from "@/features/shared/three/canvasTexture";
-import { FACES, Suit } from "./layout";
+import { blot } from "../kit/painting";
+import { FACES, WHEEL, type Suit } from "./layout";
 
 /** A chip's rim (white edge spots) or its face (a ring of white dashes round an inlay). */
 export function useChipTexture(colour: string, part: "side" | "face"): CanvasTexture {
@@ -206,50 +206,154 @@ export const DIE_LOOKS: CanvasLook[] = [1, 6, 2, 5, 3, 4].map((pips) => ({
   },
 }));
 
-/** Crimson and black diamonds edged in gold, scuffed, fading out towards the rim. */
-const paintHarlequin: Painter = (context, size, random) => {
-  context.fillStyle = "#0c080a";
-  context.fillRect(0, 0, size, size);
-  context.save();
-  context.translate(size / 2, size / 2);
-  context.rotate(Math.PI / 4);
-  const cell = 52;
-  const reach = size;
-  for (let row = -reach; row < reach; row += cell) {
-    for (let column = -reach; column < reach; column += cell) {
-      const crimson = (Math.round(row / cell) + Math.round(column / cell)) % 2 === 0;
-      const shade = 0.85 + random() * 0.25;
-      context.fillStyle = crimson
-        ? `rgb(${Math.round(128 * shade)},${Math.round(14 * shade)},${Math.round(34 * shade)})`
-        : `rgb(${Math.round(22 * shade)},${Math.round(16 * shade)},${Math.round(20 * shade)})`;
-      context.fillRect(column, row, cell, cell);
+/** The dais: crimson and black lacquer in a harlequin's lozenges, clouded and scratched. */
+export const HARLEQUIN: CanvasLook = {
+  size: 1024,
+  seed: 17,
+  draw: (context, size, random) => {
+    context.fillStyle = "#0b0608";
+    context.fillRect(0, 0, size, size);
+    const [wide, tall] = [size / 12, size / 8];
+    for (let row = -1; row <= 17; row++)
+      for (let column = -1; column <= 13; column++) {
+        if ((row + column) % 2) continue;
+        const [x, y] = [column * wide, row * tall];
+        const tone = 0.8 + random() * 0.35;
+        context.fillStyle = `rgb(${Math.round(104 * tone)},${Math.round(7 * tone)},${Math.round(22 * tone)})`;
+        context.beginPath();
+        for (const [dx, dy] of [
+          [0, -tall],
+          [wide, 0],
+          [0, tall],
+          [-wide, 0],
+        ] as const)
+          context.lineTo(x + dx, y + dy);
+        context.fill();
+      }
+    for (let cloud = 0; cloud < 70; cloud++)
+      blot(
+        context,
+        random() * size,
+        random() * size,
+        size * (0.03 + random() * 0.12),
+        random() < 0.6 ? "rgba(0,0,0,0.22)" : "rgba(255,150,120,0.05)",
+      );
+    for (let scratch = 0; scratch < 240; scratch++) {
+      const [x, y, turn] = [random() * size, random() * size, random() * Math.PI];
+      const length = 8 + random() * 60;
+      context.strokeStyle = random() < 0.5 ? "rgba(0,0,0,0.35)" : "rgba(255,220,190,0.1)";
+      context.lineWidth = 0.6 + random();
+      context.beginPath();
+      context.moveTo(x, y);
+      context.lineTo(x + Math.cos(turn) * length, y + Math.sin(turn) * length);
+      context.stroke();
     }
-  }
-  context.strokeStyle = "rgba(201,160,67,0.6)";
-  context.lineWidth = 2;
-  for (let line = -reach; line < reach; line += cell) {
+  },
+};
+
+const SUITS: Suit[] = ["hearts", "spades", "diamonds", "clubs"];
+
+/** The mask of the dais's gold: a star of eight points in the middle and the four suits marching round the rim. */
+export const SUIT_INLAY: CanvasLook = {
+  size: 1024,
+  linear: true,
+  draw: (context, size) => {
+    const half = size / 2;
+    context.fillStyle = "#000";
+    context.fillRect(0, 0, size, size);
+    context.translate(half, half);
+    context.fillStyle = context.strokeStyle = "#fff";
+    for (const [radius, width] of [
+      [0.97, 9],
+      [0.8, 5],
+      [0.77, 2],
+      [0.42, 5],
+    ] as const) {
+      context.lineWidth = width;
+      context.beginPath();
+      context.arc(0, 0, half * radius, 0, Math.PI * 2);
+      context.stroke();
+    }
+    for (let place = 0; place < 24; place++) {
+      context.save();
+      context.rotate((place / 24) * Math.PI * 2);
+      drawSuit(context, SUITS[place % 4]!, 0, -half * 0.885, half * 0.05);
+      context.restore();
+    }
+    context.lineWidth = 4;
+    for (const [points, reach, waist] of [
+      [16, 0.4, 0.2],
+      [8, 0.33, 0.11],
+    ] as const) {
+      context.beginPath();
+      for (let point = 0; point <= points * 2; point++) {
+        const angle = (point / points) * Math.PI;
+        const out = half * (point % 2 ? waist : reach);
+        context.lineTo(Math.sin(angle) * out, -Math.cos(angle) * out);
+      }
+      context.stroke();
+    }
+    for (let place = 0; place < 8; place++) {
+      context.save();
+      context.rotate(((place + 0.5) / 8) * Math.PI * 2);
+      context.lineWidth = 4;
+      context.beginPath();
+      for (const [x, y] of [
+        [0, -0.74],
+        [0.09, -0.59],
+        [0, -0.45],
+        [-0.09, -0.59],
+        [0, -0.74],
+      ] as const)
+        context.lineTo(x * half, y * half);
+      context.stroke();
+      drawSuit(context, SUITS[place % 4]!, 0, -half * 0.59, half * 0.045);
+      context.restore();
+    }
+  },
+};
+
+/** The wheel of fortune's face: old paint in wedges, a suit in each, and a jester's star in the hub. */
+export const WHEEL_FACE: CanvasLook = {
+  size: 1024,
+  seed: 23,
+  draw: (context, size, random) => {
+    const half = size / 2;
+    context.save();
+    context.translate(half, half);
+    const wedge = (Math.PI * 2) / WHEEL.wedges;
+    const paints = ["#8c0d20", "#141012", "#c08a2e", "#141012"];
+    for (let index = 0; index < WHEEL.wedges; index++) {
+      context.save();
+      context.rotate((index + 0.5) * wedge);
+      context.fillStyle = paints[index % 4]!;
+      context.beginPath();
+      context.moveTo(0, 0);
+      context.arc(0, 0, half, -Math.PI / 2 - wedge / 2, -Math.PI / 2 + wedge / 2);
+      context.fill();
+      context.strokeStyle = "#d9a94a";
+      context.lineWidth = 5;
+      context.stroke();
+      context.fillStyle = index % 4 === 2 ? "#2a0a0c" : "#e8c987";
+      drawSuit(context, SUITS[index % 4]!, 0, -half * 0.72, half * 0.085);
+      context.beginPath();
+      context.arc(0, -half * 0.5, half * 0.022, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+    }
+    context.fillStyle = "#3a0610";
     context.beginPath();
-    context.moveTo(line, -reach);
-    context.lineTo(line, reach);
-    context.moveTo(-reach, line);
-    context.lineTo(reach, line);
-    context.stroke();
-  }
-  context.restore();
-  for (let scuff = 0; scuff < 2600; scuff++) {
-    context.fillStyle = random() < 0.6 ? "rgba(0,0,0,0.3)" : "rgba(255,230,200,0.08)";
-    context.fillRect(random() * size, random() * size, 1 + random() * 2, 1 + random() * 2);
-  }
+    context.arc(0, 0, half * 0.37, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#d9a94a";
+    drawStar(context, 0, 0, half * 0.34);
+    context.restore();
+    // Years of hands and smoke.
+    for (let stain = 0; stain < 90; stain++)
+      blot(context, random() * size, random() * size, size * (0.02 + random() * 0.1), "rgba(20,8,2,0.16)");
+    for (let chip = 0; chip < 260; chip++) {
+      context.fillStyle = random() < 0.7 ? "rgba(16,6,4,0.55)" : "rgba(255,225,170,0.2)";
+      context.fillRect(random() * size, random() * size, 1 + random() * 5, 1 + random() * 2.5);
+    }
+  },
 };
-
-/** A red casino carpet down the middle, dropped cards and chips. */
-const CASINO_GROUND: GroundDressing = {
-  wash: { colour: "#dc2626", alpha: 0.25 },
-  path: { kind: "runner", colour: "#6e0d1c", edge: "#e8c46a", width: [0.22, 0.22] },
-  litter: [
-    { shape: "speck", colours: ["rgba(245,240,228,0.95)"], count: 26, size: 9 },
-    { shape: "coin", colours: ["#b3122e", "#1a1416", "#e9e4da"], count: 30, size: 5 },
-  ],
-};
-
-export const paintCasinoFloor = withDressing(paintHarlequin, CASINO_GROUND);

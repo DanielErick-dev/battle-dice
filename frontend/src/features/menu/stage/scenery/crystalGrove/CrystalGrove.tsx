@@ -25,12 +25,8 @@ const FROST = /* glsl */ `
 
 /** The Crystal Fairy's stage: a frozen lake that comes into flower as her wand goes round. */
 export function CrystalGrove({ intro, introSeconds }: SceneryProps) {
-  return <FrozenLake key={intro} introSeconds={introSeconds} />;
-}
-
-function FrozenLake({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
   const sparse = usePreference(preferences.effectsQuality) === "low";
-  const struck = useStruck(introSeconds, WAND_AT);
+  const struck = useStruck(introSeconds, WAND_AT, intro);
   const ice = useCanvasTexture(LAKE_ICE);
   const mask = useCanvasTexture(FROST_FERNS);
   return (

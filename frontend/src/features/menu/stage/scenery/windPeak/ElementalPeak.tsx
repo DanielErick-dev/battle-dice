@@ -46,11 +46,7 @@ const QUARTERS = /* glsl */ `
 
 /** Tenzai's stage: a mountain top where each element has a corner of its own, and wakes in turn as he calls. */
 export function ElementalPeak({ intro, introSeconds }: SceneryProps) {
-  return <Peak key={intro} introSeconds={introSeconds} />;
-}
-
-function Peak({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
-  const struck = useStruck(introSeconds, FIRST_WAKES);
+  const struck = useStruck(introSeconds, FIRST_WAKES, intro);
   const jade = useCanvasTexture(JADE);
   const signs = useCanvasTexture(FOUR_SIGNS);
   return (

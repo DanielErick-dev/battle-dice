@@ -35,10 +35,6 @@ const GOLD = {
 
 /** Themis's stage: a golden sun set in night-blue marble, a great scale always weighing, and columns her sword calls up. */
 export function Tribunal({ intro, introSeconds }: SceneryProps) {
-  return <Court key={intro} introSeconds={introSeconds} />;
-}
-
-function Court({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
   const sparse = usePreference(preferences.effectsQuality) === "low";
   const veins = useCanvasTexture(WHITE_MARBLE);
   const looks = useMemo(
@@ -50,7 +46,7 @@ function Court({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
     [veins],
   );
   const materials = useWorn(looks);
-  const struck = useStruck(introSeconds, STRIKE);
+  const struck = useStruck(introSeconds, STRIKE, intro);
 
   return (
     <>

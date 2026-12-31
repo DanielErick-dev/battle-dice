@@ -30,11 +30,7 @@ preloadProps(["voidCitadel"]);
 
 /** Zarek's stage in place of the rune pedestal: a citadel in the storm, its loose rocks drifting; origin on the floor. */
 export function VoidCitadel({ intro, introSeconds }: SceneryProps) {
-  return <Citadel key={intro} introSeconds={introSeconds} />;
-}
-
-function Citadel({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
-  const struck = useStruck(introSeconds, TORN_AT);
+  const struck = useStruck(introSeconds, TORN_AT, intro);
   const citadel = useFittedProp("voidCitadel");
   const split = useMemo(
     () => splitFloating(citadel.geometry, { above: ROCKS_ABOVE, minTriangles: ROCK_MIN_TRIANGLES }),

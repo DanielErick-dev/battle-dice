@@ -33,12 +33,8 @@ const CHARGED = /* glsl */ `
 
 /** The Elder Monk's stage: slate inlaid with gold, a gate and its gong, and a storm he brings down and then stills. */
 export function StormTemple({ intro, introSeconds }: SceneryProps) {
-  return <Storm key={intro} introSeconds={introSeconds} />;
-}
-
-function Storm({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
   const sparse = usePreference(preferences.effectsQuality) === "low";
-  const struck = useStruck(introSeconds, STRIKE);
+  const struck = useStruck(introSeconds, STRIKE, intro);
   const slate = useCanvasTexture(SLATE);
   const mask = useCanvasTexture(STORM_INLAY);
   return (

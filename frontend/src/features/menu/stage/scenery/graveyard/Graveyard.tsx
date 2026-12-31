@@ -56,11 +56,7 @@ const SOULS = /* glsl */ `
 
 /** The Necromancer's stage: graves under a moon, whose earth, stones, tree and crows all answer his raised arms. */
 export function Graveyard({ intro, introSeconds }: SceneryProps) {
-  return <Graves key={intro} introSeconds={introSeconds} />;
-}
-
-function Graves({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
-  const struck = useStruck(introSeconds, WAKE);
+  const struck = useStruck(introSeconds, WAKE, intro);
   const soil = useNoiseTexture(SOIL);
   // The mounds take the bare grain: the track and its litter belong on the ground.
   const mounds = useNoiseTexture(MOUND);

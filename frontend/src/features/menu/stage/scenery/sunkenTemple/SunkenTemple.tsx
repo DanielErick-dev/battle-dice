@@ -27,12 +27,8 @@ const UNDER_WATER = /* glsl */ `
 
 /** Auric's stage: gold set in sea-blue marble, and the sea itself standing behind him until he parts it. */
 export function SunkenTemple({ intro, introSeconds }: SceneryProps) {
-  return <Depths key={intro} introSeconds={introSeconds} />;
-}
-
-function Depths({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
   const sparse = usePreference(preferences.effectsQuality) === "low";
-  const struck = useStruck(introSeconds, PART_AT);
+  const struck = useStruck(introSeconds, PART_AT, intro);
   const marble = useCanvasTexture(SEA_MARBLE);
   const mask = useCanvasTexture(TIDE_INLAY);
   return (

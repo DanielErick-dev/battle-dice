@@ -13,12 +13,8 @@ import { Wolves } from "./Wolves";
 
 /** Bjorn's stage: a floe under the northern lights that his fist breaks open. */
 export function FrozenWastes({ intro, introSeconds }: SceneryProps) {
-  return <Floe key={intro} introSeconds={introSeconds} />;
-}
-
-function Floe({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
   const sparse = usePreference(preferences.effectsQuality) === "low";
-  const struck = useStruck(introSeconds, bjorn.introFrost.impactSeconds);
+  const struck = useStruck(introSeconds, bjorn.introFrost.impactSeconds, intro);
   return (
     <>
       <NorthernLights struck={struck} />

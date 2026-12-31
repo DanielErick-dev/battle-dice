@@ -16,11 +16,7 @@ preloadProps(["graveyardPortal"]);
 
 /** The Shadow Warden's stage in place of the rune pedestal; origin on the floor. */
 export function MistRuins({ intro, introSeconds }: SceneryProps) {
-  return <Ruins key={intro} introSeconds={introSeconds} />;
-}
-
-function Ruins({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
-  const struck = useStruck(introSeconds, WAKES_AT);
+  const struck = useStruck(introSeconds, WAKES_AT, intro);
   const portal = useFittedProp("graveyardPortal");
   return (
     <>

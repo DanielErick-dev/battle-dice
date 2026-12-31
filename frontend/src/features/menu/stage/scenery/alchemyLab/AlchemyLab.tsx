@@ -36,11 +36,7 @@ const BUBBLE_SECONDS = 1.8;
 
 /** The Emerald Alchemist's stage: a ritual circle, her counter, her sanctuary, and a cauldron with a serpent in its brew. */
 export function AlchemyLab({ intro, introSeconds }: SceneryProps) {
-  return <Lab key={intro} introSeconds={introSeconds} />;
-}
-
-function Lab({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
-  const struck = useStruck(introSeconds, POURED);
+  const struck = useStruck(introSeconds, POURED, intro);
   const glowcaps = useFittedProp("islandGlowcaps");
   const circle = useFittedProp("alchemyCircle");
   const counter = useFittedProp("alchemyCounter");

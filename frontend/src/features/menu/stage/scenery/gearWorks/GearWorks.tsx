@@ -63,11 +63,7 @@ const TICKING = /* glsl */ `
 
 /** Cronos's stage: a clock's face in blued steel, the works of a great clock behind him, and time running back as he arrives. */
 export function GearWorks({ intro, introSeconds }: SceneryProps) {
-  return <Works key={intro} introSeconds={introSeconds} />;
-}
-
-function Works({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
-  const struck = useStruck(introSeconds, WAKE);
+  const struck = useStruck(introSeconds, WAKE, intro);
   const steel = useCanvasTexture(BLUED_STEEL);
   const mask = useCanvasTexture(DIAL_INLAY);
   const inlay = useInlay(mask, TICKING, struck);

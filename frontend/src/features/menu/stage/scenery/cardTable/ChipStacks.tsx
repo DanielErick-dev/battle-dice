@@ -5,9 +5,9 @@ import { CylinderGeometry, MeshStandardMaterial, Object3D, type InstancedMesh } 
 import { seededRandom } from "@/game/domain/core/random";
 import { useChipTexture } from "./textures";
 
-const CHIP_RADIUS = 0.034;
+const CHIP_RADIUS = 0.062;
 
-const CHIP_HEIGHT = 0.009;
+const CHIP_HEIGHT = 0.017;
 
 /** Every chip of one colour, a little askew in its stack, as one instanced mesh. */
 export function ChipStacks({ colour, stacks }: { colour: string; stacks: { x: number; z: number; count: number }[] }) {
@@ -39,7 +39,7 @@ export function ChipStacks({ colour, stacks }: { colour: string; stacks: { x: nu
     let index = 0;
     for (const { x, z, count: chips } of stacks) {
       for (let level = 0; level < chips; level++) {
-        dummy.position.set(x + (random() - 0.5) * 0.008, CHIP_HEIGHT * (level + 0.5), z + (random() - 0.5) * 0.008);
+        dummy.position.set(x + (random() - 0.5) * 0.014, CHIP_HEIGHT * (level + 0.5), z + (random() - 0.5) * 0.014);
         dummy.rotation.set(0, random() * Math.PI * 2, 0);
         dummy.updateMatrix();
         mesh.current.setMatrixAt(index++, dummy.matrix);

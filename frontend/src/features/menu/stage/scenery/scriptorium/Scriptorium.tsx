@@ -33,12 +33,8 @@ const BLOOD = /* glsl */ `
 
 /** The Flesh Scribe's stage: contracts that write themselves behind him, and pay out in blood round his feet. */
 export function Scriptorium({ intro, introSeconds }: SceneryProps) {
-  return <Contracted key={intro} introSeconds={introSeconds} />;
-}
-
-function Contracted({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
   const sparse = usePreference(preferences.effectsQuality) === "low";
-  const struck = useStruck(introSeconds, PEN_AT);
+  const struck = useStruck(introSeconds, PEN_AT, intro);
   const marble = useCanvasTexture(BLACK_MARBLE);
   const mask = useCanvasTexture(BLOOD_CHANNELS);
   const blaze = useRef<PointLight>(null);
