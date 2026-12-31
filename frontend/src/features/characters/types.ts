@@ -2,6 +2,9 @@ import type { AbilityId } from "@/game/domain/abilities/ability";
 import type { CrownId } from "./accessories/HeadCrown";
 import type { ChairId } from "./accessories/chairs";
 import type { WingsId } from "./accessories/wingLooks";
+import type { FingerFlameBeats } from "./akane/FingerFlame";
+import type { CoinBeats } from "./auric/coinToss";
+import type { SnowBreathBeats } from "./fairy/SnowBreath";
 
 /** Animation clips a model may carry; what each one is for is in this folder's README. */
 export type CharacterClip =
@@ -97,14 +100,16 @@ export interface CharacterDefinition {
   signatureProp?: { from: number; to: number };
   /** Kunai hang from her sash (see SashKunai); one is in her hand between these seconds of her own gesture. */
   sashKunai?: { from: number; to: number };
+  /** What they bring out only in their own gesture (see GestureProp). */
+  gesture?: GestureBeats;
   /** Juggles through their own gesture between these seconds (see JugglingBalls). */
   juggles?: { from: number; to: number };
   /** Holds the frost wand (see FrostWand) through the intro and while using the ability, instead of leaping. */
   wand?: boolean;
   /** Seconds into their hop clip when the feet leave the ground (a burst of snow round them). */
   hopTakeoffSeconds?: number;
-  /** Her intro: the hand that holds the wand up, and when snow and fairy dust pour off it (seconds). */
-  introWand?: { hand: "LeftHand" | "RightHand"; from: number; to: number };
+  /** Her intro: when snow and fairy dust pour off the wand (seconds). */
+  introWand?: { from: number; to: number };
   /** Wears wings on the back (see Wings): the models are made without them. */
   wings?: WingsId;
   /** Seraphiel's wings once he has fallen (with fallenModel). */
@@ -145,7 +150,6 @@ export interface CharacterDefinition {
   introBones?: IntroBoneBeats;
   /** Frost gathers on their fist and the floor freezes over where it slams down in the intro (see FrostSlam). */
   introFrost?: IntroFrostBeats;
-  /** Their intro gets up off their own chair, which bursts into flames at the snap of their fingers (see ChairIntro). */
   /** Their intro gets up off a school chair that burns away as they rise, then snaps their fingers (see ChairIntro). */
   introChair?: { riseSeconds: number; snapSeconds: number };
   /** The ground they stand on in the menu, in place of the rune pedestal (see menu/stage/scenery). */
@@ -184,6 +188,12 @@ export interface CharacterDefinition {
     Pick<CharacterDefinition, "name" | "epithet" | "color" | "stage" | "introVoice" | "introBurstSeconds" | "descends">
   >;
 }
+
+/** A gesture's own prop and its beats, in the clip's seconds. */
+export type GestureBeats =
+  | ({ kind: "coin" } & CoinBeats)
+  | ({ kind: "fingerFlame" } & FingerFlameBeats)
+  | ({ kind: "snowBreath" } & SnowBreathBeats);
 
 /** Beats of an intro the cards follow (see CharacterDefinition.introCards). */
 export interface IntroCardBeats {

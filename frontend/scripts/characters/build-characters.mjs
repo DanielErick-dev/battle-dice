@@ -19,6 +19,7 @@ import {
   stillPose,
   trimEnd,
   trimStart,
+  withFingers,
 } from "./channels.mjs";
 import {
   CHARACTER_MODELS,
@@ -34,6 +35,7 @@ import { freeHair } from "./hair.mjs";
 import { simplifyKeepingFace } from "./face.mjs";
 import { giveFaceItsOwnPaint, STRIP } from "./facePaint.mjs";
 import { twinEyes } from "./twinEyes.mjs";
+import { matchHands } from "./handSkin.mjs";
 import { closeUps } from "./closeUps.mjs";
 import { darkenTips } from "./hairTips.mjs";
 import { freeSleeves } from "./sleeves.mjs";
@@ -42,7 +44,7 @@ import { strandHair } from "./hairStrands.mjs";
 import { dyeVelvet } from "./velvet.mjs";
 import { hangCoat } from "./coat.mjs";
 import { drapeSkirt } from "./skirt.mjs";
-import { grounded, handsOnLap, rerolled, restHipsHeight } from "./pose.mjs";
+import { grounded, handsOnLap, refitted, restHipsHeight } from "./pose.mjs";
 
 /** A clip shorter than this is a rest pose an export brought along, not the move. */
 const SHORTEST_CLIP_SECONDS = 0.2;
@@ -89,11 +91,13 @@ async function buildCharacter(model, output) {
     closeUps: closeUp,
     hairTips,
     stainedEdge,
+    fringe,
     sleeves,
     coat,
     hairFall,
     hairStrands,
     velvet,
+    handSkin,
   } = model;
   const ownExport = (clip) => exportOf(model, clip);
   const basePath = await bodyOf(model);
@@ -105,17 +109,19 @@ async function buildCharacter(model, output) {
   if (hairFall) await document.transform(hangHair(hairFall));
   if (hairStrands) await document.transform(strandHair(hairStrands));
   if (coat) await document.transform(hangCoat(coat));
+  if (handSkin) await document.transform(matchHands());
   if (velvet) await document.transform(dyeVelvet(velvet));
   if (SKIRTS[folder]) console.log(`  ${drapeSkirt(document, SKIRTS[folder])} vertices of skirt shared by both legs`);
   // Meshy adds a one-frame ".001" rest pose next to each clip; the clips are copied in below.
   root.listAnimations().forEach((animation) => animation.dispose());
   // A body may lack a bone another body's clips move (a fingertip): those channels are dropped, not fatal.
   const bones = new Set(root.listNodes().map((node) => node.getName()));
+  const relaxed = await relaxedHands(model);
   const add = (name, channels) =>
     addAnimation(
       document,
       name,
-      channels.filter((channel) => bones.has(channel.bone)),
+      withFingers(channels, relaxed).filter((channel) => bones.has(channel.bone)),
     );
 
   for (const name of REQUIRED_CLIPS) {
@@ -138,7 +144,7 @@ async function buildCharacter(model, output) {
       }
       const lenderBody = await io.read(await bodyOf(lender));
       const hipsScale = restHipsHeight(document) / restHipsHeight(lenderBody);
-      const own = rerolled(borrowed(channels, { hipsScale }), lenderBody, document);
+      const own = refitted(channels, lenderBody, document, { hipsScale });
       add(name, name === "rest" ? handsOnLap(stillPose(own), document) : own);
     } else if (await exists(ownExport(name))) add(name, await exportChannels(ownExport(name)));
     else console.warn(`  (no ${folder}/${name}.glb: "${name}" clip left out)`);
@@ -155,7 +161,7 @@ async function buildCharacter(model, output) {
     keepFace
       ? simplifyKeepingFace(target)
       : simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, target / vertices), error: 0.001 }),
-    ...(keepFace ? [giveFaceItsOwnPaint(stainedEdge)] : []),
+    ...(keepFace ? [giveFaceItsOwnPaint(stainedEdge, fringe)] : []),
     ...(eyes ? [twinEyes(eyes)] : []),
     ...(closeUp ? [closeUps(closeUp)] : []),
     textureCompress({
@@ -215,6 +221,12 @@ async function clipChannels(model, name) {
   return (await exists(exportOf(model, name))) ? exportChannels(exportOf(model, name)) : null;
 }
 
+/** The standing clip, whose hands are the ones to have when a clip says nothing of the fingers. */
+async function relaxedHands(model) {
+  const file = await bodyOf(model);
+  return channelsOf(animationIn(await io.read(file), file));
+}
+
 /** The one named after the file (Blender's exports may carry others), else the first. */
 function animationIn(document, file) {
   const animations = document.getRoot().listAnimations();
@@ -233,18 +245,20 @@ async function exportChannels(file) {
 /** A clip from parts played back to back, each `file@from-to*speed:mode` (syntax: docs/assets.md). */
 async function sequenceChannels(model, name) {
   const played = [];
-  // Parts made on an earlier body (`retargetParts`) keep only rotations and the hips, scaled to this one.
-  const bodyHips = model.retargetParts && restHipsHeight(await io.read(await bodyOf(model)));
+  // Parts made on an earlier body (`retargetParts`) are fitted to this one.
+  const body = model.retargetParts && (await io.read(await bodyOf(model)));
+  const relaxed = await relaxedHands(model);
   for (const part of model.sequences[name]) {
     const { file, from, to, speed, mode } = parsePart(part);
     const clip = await io.read(path.join(values.source, model.id, "parts", `${file}.glb`));
     let channels = channelsOf(animationIn(clip, `${file}.glb`));
     if (mode === "grounded") channels = grounded(channels, clip);
     if (mode === "soft") channels = softened(channels);
-    if (bodyHips) channels = borrowed(channels, { hipsScale: bodyHips / restHipsHeight(clip) });
+    if (body) channels = refitted(channels, clip, body, { hipsScale: restHipsHeight(body) / restHipsHeight(clip) });
     if (to) channels = trimEnd(channels, to);
     if (from) channels = trimStart(channels, from);
     if (speed) channels = speedUp(channels, speed);
+    if (body) channels = withFingers(channels, relaxed);
     played.push({ channels, reverse: mode === "reverse" });
   }
   return joinParts(played, name);

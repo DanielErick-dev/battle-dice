@@ -2,6 +2,7 @@
 // cloth, which bleeds across the seams once the picture is shrunk for the game or for the distance (its mipmaps).
 import sharp from "sharp";
 import { faceOf } from "./face.mjs";
+import { hsl } from "./hair.mjs";
 
 /** The strip added on the right, as a share of the picture's width. */
 export const STRIP = 0.25;
@@ -96,8 +97,11 @@ export function grown(colours, mask, width) {
   return colours;
 }
 
-/** Widens every picture of the body by STRIP and moves its face there; `stained`: the texels of edge each piece loses. */
-export function giveFaceItsOwnPaint(stained = STAINED) {
+/**
+ * Widens every picture of the body by STRIP and moves its face there; `stained`: the texels of edge each piece loses;
+ * `fringe`: the colour of hair falling over the face, whose pieces stay where they are.
+ */
+export function giveFaceItsOwnPaint(stained = STAINED, fringe = null) {
   return async (document) => {
     const root = document.getRoot();
     const joints = root.listSkins()[0].listJoints();
@@ -105,7 +109,7 @@ export function giveFaceItsOwnPaint(stained = STAINED) {
     const indices = primitive.getIndices().getArray();
     const uv = primitive.getAttribute("TEXCOORD_0");
     const spots = new Float32Array(uv.getArray());
-    const pieces = facePieces(indices, faceOf(primitive, joints)).map((triangles) => {
+    const found = facePieces(indices, faceOf(primitive, joints)).map((triangles) => {
       const vertices = [...new Set(triangles.flatMap((at) => [...indices.slice(at, at + 3)]))];
       const [us, vs] = [vertices.map((vertex) => spots[vertex * 2]), vertices.map((vertex) => spots[vertex * 2 + 1])];
       return {
@@ -131,6 +135,15 @@ export function giveFaceItsOwnPaint(stained = STAINED) {
     const { width, height } = pictures[0].info;
     if (pictures.some(({ info }) => info.width !== width || info.height !== height))
       throw new Error("The body's pictures differ in size");
+
+    const isFringe = ({ vertices }) => {
+      const like = vertices.filter((vertex) => {
+        const texel = Math.floor(spots[vertex * 2 + 1] * height) * width + Math.floor(spots[vertex * 2] * width);
+        return fringe(hsl(...pictures[0].data.subarray(texel * 3, texel * 3 + 3)));
+      });
+      return like.length > vertices.length / 2;
+    };
+    const pieces = fringe ? found.filter((piece) => !isFringe(piece)) : found;
 
     const scale = width / 2048;
     const margin = Math.ceil(MARGIN * scale);

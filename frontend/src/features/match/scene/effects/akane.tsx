@@ -31,7 +31,7 @@ export function HandFlame({ token, figure }: { token: TokenFx; figure: Object3D 
     token.character?.handFlame &&
     !buried && (
       <>
-        <BodyFlames figure={figure} />
+        <BodyFlames figure={figure} acting={token.live.acting} />
         <ClothFire figure={figure} />
       </>
     )

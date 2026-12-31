@@ -4,10 +4,9 @@ import { createPortal, useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type RefObject } from "react";
 import { Quaternion, Vector3, type Group, type Object3D } from "three";
 import { findBone } from "../core/bones";
+import { useFist } from "../core/fist";
 import { PROP_HEIGHT, usePropMesh } from "../core/props";
 
-/** The joints her closed fingers curl round: their middle is where the handle runs. */
-const CURL = ["RightHandIndex1", "RightHandIndex2", "RightHandRing1", "RightHandRing2"] as const;
 const GROW_RATE = 8;
 const FADE_RATE = 5;
 /** Its longest side, in model units (Meshy figures stand 1.7). */
@@ -22,7 +21,7 @@ export function Handbag({ figure, active }: { figure: Object3D; active: RefObjec
 function Hung({ figure, hand, active }: { figure: Object3D; hand: Object3D; active: RefObject<boolean> }) {
   const bag = usePropMesh("enchantressHandbag");
   const group = useRef<Group>(null);
-  const curl = useMemo(() => CURL.flatMap((name) => findBone(figure, name) ?? []), [figure]);
+  const readFist = useFist(figure);
   const strength = useRef(0);
   const scratch = useMemo(
     () => ({
@@ -30,7 +29,6 @@ function Hung({ figure, hand, active }: { figure: Object3D; hand: Object3D; acti
       figure: new Quaternion(),
       boneScale: new Vector3(),
       figureScale: new Vector3(),
-      joint: new Vector3(),
     }),
     [],
   );
@@ -48,9 +46,8 @@ function Hung({ figure, hand, active }: { figure: Object3D; hand: Object3D; acti
     hand.getWorldScale(scratch.boneScale);
     figure.getWorldScale(scratch.figureScale);
     const unscale = scratch.figureScale.x / scratch.boneScale.x;
-    node.position.set(0, 0, 0);
-    for (const joint of curl) node.position.addScaledVector(joint.getWorldPosition(scratch.joint), 1 / curl.length);
-    hand.worldToLocal(node.position);
+    const fist = readFist();
+    if (fist) node.position.copy(fist.grip);
     // Upright in the figure's frame, with a little sway from her step.
     node.quaternion.copy(scratch.bone.invert()).multiply(scratch.figure);
     node.rotateZ(Math.sin(state.clock.elapsedTime * 5.2) * 0.08);

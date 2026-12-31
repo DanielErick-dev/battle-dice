@@ -42,6 +42,12 @@ Os clipes (`CharacterClip` em `types.ts`) saem do `scripts/characters/build-char
 
 O modelo que tem ossos `Coat_<tira>_<junta>` ou `Hair_<mecha>_<junta>` ganha molas: depois que o clipe posa o corpo, cada corrente segue o corpo com atraso, mantém o comprimento e é empurrada para fora das pernas (casaco) ou das costas e dos braços (cabelo). Quem não tem esses ossos não paga nada.
 
+## O que cada um segura no próprio gesto (`accessories/GestureProp.tsx`)
+
+`gesture`, na ficha do personagem, diz o que aparece só no `signature` dele e em que segundos: a moeda de ouro do Auric (`auric/GoldCoin.tsx`, com a conta do voo em `coinToss.ts`), a chama na ponta do dedo do Akane (`akane/FingerFlame.tsx`) e a neve nas mãos da Fada (`fairy/SnowBreath.tsx`). O sopro dos dois últimos é o mesmo `shared/Breath.tsx`. O visualizador e a partida montam o mesmo componente.
+
+Quem segura algo num corpo com dedos lê a mão com `useFist` (`core/fist.ts`): o meio do punho, para onde vão os dedos, o polegar e a palma, tudo tirado das juntas. Não use posições fixas no osso da mão, porque cada esqueleto gira esse osso de um jeito.
+
 ## Jutsus da Kage (`kage/`)
 
 O Despertar Ocular toca os selos (`cast`) e depois o gesto do que ela escolheu: `ignite` acende o fogo negro quando a mão sai do olho, `summon` puxa o Susanoo do chão. Os tempos (`kindleMs`, `summonMs`) ficam em `shared/config.ts` e seguem os quadros marcados em `scripts/blender/kage.py`: mudou um, mude o outro. O `withJutsu` (`match/model/playback/kage.ts`) só encena quando o efeito vem da habilidade; carta que acende fogo ou dá armadura segue direto. O Susanoo (`Susanoo.tsx`) tem clipes próprios e golpeia quem ele repele. O fogo negro (`BlackFire.tsx`) é um shader em cartões instanciados, sem modelo. As kunais (`SashKunai.tsx`) são pêndulos presos aos ganchos `Sash_<n>` da faixa, e a do meio vai para a mão no gesto dela.

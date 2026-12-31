@@ -60,6 +60,16 @@ export function stillPose(channels) {
   }));
 }
 
+const FINGER = /Hand(Thumb|Index|Middle|Ring|Pinky)\d$/;
+
+/** A clip from a rig without fingers, its hands left as `relaxed` holds them in its first frame: at rest they'd splay. */
+export function withFingers(channels, relaxed) {
+  const moved = new Set(channels.map(({ bone }) => bone));
+  const last = Math.max(...channels.map(({ times }) => times.at(-1)));
+  const still = relaxed.filter(({ bone, path }) => path === "rotation" && FINGER.test(bone) && !moved.has(bone));
+  return [...channels, ...stillPose(still).map((channel) => ({ ...channel, times: [0, last] }))];
+}
+
 /** Channels keyed by `bone/path`. */
 export function channelMap(channels) {
   return new Map(channels.map((channel) => [`${channel.bone}/${channel.path}`, channel]));

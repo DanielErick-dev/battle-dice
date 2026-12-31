@@ -168,26 +168,6 @@ def themis():
     )
 
 
-def auric():
-    """Gathers the sea in one low sweep from side to side, then lifts it with both arms."""
-    return act(
-        74,
-        R={10: (-0.2, 0.36, -0.26), 22: (0.34, 0.32, -0.28), 28: (0.24, 0.34, -0.34), 40: (0.32, 0.26, 0.3), 56: (0.32, 0.26, 0.3)},
-        L={10: (0.36, 0.28, -0.24), 22: (-0.16, 0.36, -0.26), 28: (0.24, 0.34, -0.34), 40: (0.32, 0.26, 0.3), 56: (0.32, 0.26, 0.3)},
-        RE={10: OUT, 28: OUT, 40: WIDE, 56: WIDE},
-        LE={10: OUT, 28: OUT, 40: WIDE, 56: WIDE},
-        RH={10: PALM_DOWN, 22: PALM_DOWN, 28: PALM_UP, 40: (0.3, 0.6, 0.5, 0, -0.3, 1), 56: (0.3, 0.6, 0.5, 0, -0.3, 1)},
-        LH={10: PALM_DOWN, 22: PALM_DOWN, 28: PALM_UP, 40: (0.3, 0.6, 0.5, 0, -0.3, 1), 56: (0.3, 0.6, 0.5, 0, -0.3, 1)},
-        RF={10: 0.12, 40: 0.25, 56: 0.25},
-        LF={10: 0.12, 40: 0.25, 56: 0.25},
-        spine={10: (0.18, 0, 0.34), 22: (0.18, 0, -0.34), 28: (0.26, 0, 0), 40: (-0.2, 0, 0), 56: (-0.18, 0, 0)},
-        head={10: (0.1, 0, 0.1), 22: (0.1, 0, -0.1), 28: (0.1, 0, 0), 40: (-0.26, 0, 0), 56: (-0.2, 0, 0)},
-        lift={10: -0.05, 22: -0.05, 28: -0.1, 40: 0.0},
-        fR={22: (0.08, 0, 0), 56: (0.08, 0, 0)},
-        fL={10: (0.08, 0, 0), 56: (0.08, 0, 0)},
-    )
-
-
 def warden():
     """Reaches for a face, tears it off the air, and draws it down over his own."""
     far, torn, brow, chin = (0.04, 0.6, 0.06), (0.14, 0.3, 0.02), (-0.14, 0.22, 0.24), (-0.14, 0.24, 0.04)
@@ -241,24 +221,6 @@ def seraphielFallen():
         fR={34: (0.04, 0.12, 0), 52: (0.04, 0.12, 0)},
         fL={34: (0.04, -0.1, 0), 52: (0.04, -0.1, 0)},
         extra=beat(34, 52, 5, R=(0.006, 0, 0.008)),
-    )
-
-
-def tideCaller():
-    """Auric's entrance: a hand laid on the water, turned over, and the sea drawn up in it until his fist closes on it."""
-    low, up, fist = (0.24, 0.32, -0.32), (0.22, 0.34, 0.12), (0.24, 0.24, 0.2)
-    return act(
-        96,
-        R={14: (0.3, 0.3, -0.2), 26: low, 52: up, 62: fist, 78: fist},
-        RE={14: OUT, 26: OUT, 52: OUT, 62: WIDE, 78: WIDE},
-        RH={14: PALM_DOWN, 26: PALM_DOWN, 34: PALM_UP, 52: PALM_UP, 62: (0, 0.2, 1, 0, -1, 0), 78: (0, 0.2, 1, 0, -1, 0)},
-        RF={14: 0.1, 34: 0.2, 52: 0.35, 60: 1.2, 78: 1.2},
-        L={26: (0.22, -0.06, -0.36), 78: (0.22, -0.08, -0.36)},
-        LF={26: 0.5, 62: 1.0, 78: 1.0},
-        spine={26: (0.24, 0, 0.12), 52: (-0.06, 0, 0), 62: (-0.12, 0, -0.08), 78: (-0.12, 0, -0.08)},
-        head={26: (0.16, 0, -0.12), 52: (-0.06, 0, -0.1), 62: (-0.1, 0, 0.06), 78: (-0.12, 0, 0.06)},
-        lift={26: -0.07, 52: 0.0},
-        extra=beat(34, 60, 8, R=(0.003, 0, 0.01)),
     )
 
 
@@ -352,13 +314,12 @@ def firstArrow():
 
 
 GESTURES = {f.__name__: f for f in (
-    morwen, necromancer, alva, jester, scribe, themis, auric, warden, seraphiel, seraphielFallen, archer,
+    morwen, necromancer, alva, jester, scribe, themis, warden, seraphiel, seraphielFallen, archer,
 )}
 # An entrance of their own, where it isn't the same gesture.
 ENTRANCES = {
     "archer": firstArrow,
     "necromancer": raising,
-    "auric": tideCaller,
     "warden": apparition,
     "seraphiel": landing,
     "seraphielFallen": unchained,

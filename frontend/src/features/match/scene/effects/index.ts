@@ -10,7 +10,7 @@ import { EnchantedTiles, EternalWinter, FrostWandProp, Snowbound, SnowHop, SnowS
 import { AegisFx, HeavenCastFx } from "./heaven";
 import { ArmourShell, BlackFlames, HungKunai, SusanooArmour } from "./kage";
 import { Beasts, Doll, Moon, Presence, Shapes } from "./morwen";
-import { Juggling } from "./jester";
+import { Juggling, OwnGesture } from "./gestures";
 import { SummonStaff } from "./summonStaff";
 import { Resurrection } from "./necromancer";
 import { Seals } from "./seals";
@@ -84,6 +84,7 @@ export const TOKEN_EFFECTS: {
     CharmRose,
     SlungBow,
     Juggling,
+    OwnGesture,
     HungKunai,
     GlowingEyes,
     BendingHands,

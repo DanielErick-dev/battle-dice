@@ -8,6 +8,7 @@ import {
   speedUp,
   trimEnd,
   trimStart,
+  withFingers,
 } from "./channels.mjs";
 
 const hips = (times, values) => ({
@@ -123,5 +124,17 @@ describe("softened", () => {
     const [channel] = softened([arm(times.flatMap((_, index) => turn(0.8).map((v) => (index % 2 ? -v : v))))]);
     expect(Math.abs(channel.values[1])).toBeCloseTo(Math.sin(0.4));
     expect(Math.abs(channel.values[21 * 4 + 3])).toBeCloseTo(Math.cos(0.4));
+  });
+});
+
+describe("a clip without fingers", () => {
+  const finger = (values) => ({ ...spin([0, 1], values), bone: "mixamorig:LeftHandIndex1", size: 4 });
+  it("holds them as they hang at rest, through the whole clip, and leaves the ones it moves", () => {
+    const relaxed = [finger([0, 0, 0.1, 1, 0, 0, 0.3, 1]), spin([0], [0])];
+    const [, held] = withFingers([spin([0, 2], [1, 2])], relaxed);
+    expect(held).toMatchObject({ bone: "mixamorig:LeftHandIndex1", times: [0, 2] });
+    expect(held.values.slice(0, 4)).toEqual([0, 0, 0.1, 1]);
+    const own = [finger([0, 0, 0, 1, 0, 0, 0, 1])];
+    expect(withFingers(own, relaxed)).toEqual(own);
   });
 });

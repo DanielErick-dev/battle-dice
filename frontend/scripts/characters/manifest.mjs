@@ -236,7 +236,27 @@ const MODELS = {
     },
   },
   // Her intro and cast hold the wand (made in Blender).
-  fairy: { sequences: { intro: ["wand-intro"], cast: ["wand-point"] } },
+  fairy: {
+    vertices: 34_000,
+    handSkin: true,
+    keepFace: true,
+    stainedEdge: 0,
+    retargetParts: true,
+    hairStrands: {
+      strands: 3,
+      links: 6,
+      wide: 0.12,
+      top: 0.87,
+      end: 0.575,
+      loose: 0.7,
+      free: 0.86,
+      // Her gown is as white as her hair, which all hangs behind her.
+      bare: [{ across: 1, ahead: -0.02, below: 0.9 }],
+      looks: ({ hue, saturation }) => hue > 170 && hue < 230 && saturation > 0.08,
+    },
+    coat: { cut: 0.42, top: 0.55, hem: 0.405, opening: 0.3, strips: 10 },
+    sequences: { intro: ["wand-intro"], cast: ["wand-point"], hop: ["hop"] },
+  },
   // Tenzai: he sits down into the lotus, then breathes in it (lotus) while he floats in his Convergence.
   zephyr: {
     // The Runebound Acolyte body (body.glb); every clip was made on his first body, so all of them live in parts/.
@@ -274,10 +294,46 @@ const MODELS = {
   },
   // Akane: his intro gets up off his chair (the export sits still until 1.4 s and is up by 3.1) and snaps his fingers
   // (the flick at 0.65 s; cut as the hand comes down, for idle to take over).
-  akane: { sequences: { intro: ["stand-up@1.4-3.1", "snap@0.1-1.35"] } },
+  akane: {
+    vertices: 28_000,
+    keepFace: true,
+    stainedEdge: 0,
+    fringe: ({ hue, saturation }) => (hue < 12 || hue > 345) && saturation > 0.55,
+    retargetParts: true,
+    sequences: {
+      intro: ["stand-up@1.4-3.1", "snap"],
+      cast: ["cast"],
+      strike: ["strike"],
+      fume: ["fume"],
+    },
+  },
   // Only the first thrust: the export walks on into a second push.
   bjorn: { sequences: { shove: ["shove@0.05-0.55"] } },
-  auric: {},
+  auric: {
+    vertices: 30_000,
+    keepFace: true,
+    stainedEdge: 0,
+    retargetParts: true,
+    hairStrands: {
+      strands: 3,
+      links: 4,
+      wide: 0.09,
+      top: 0.915,
+      end: 0.838,
+      loose: 0.8,
+      free: 0.93,
+      // His beard and his collar are as golden as his hair, which hangs behind his ears.
+      bare: [
+        { across: 1, ahead: 0, below: 0.93 },
+        { across: 1, ahead: -1, below: 0.838 },
+        { beyond: 0.125, across: 1, ahead: -1, below: 0.857 },
+      ],
+      looks: ({ hue, saturation, light }) => hue > 25 && hue < 52 && saturation > 0.2 && light > 0.25,
+    },
+    coat: { cut: 0.38, top: 0.56, hem: 0.31, opening: 0.4, strips: 11 },
+    // His sitting, everyone's, was made on his first body.
+    sequences: { rest: ["rest"] },
+  },
   seraphiel: {},
   // Seraphiel after the Fall (CharacterDefinition.fallenModel), not a playable character.
   seraphielFallen: {},
@@ -292,8 +348,6 @@ export const CHARACTER_MODELS = Object.fromEntries(Object.entries(MODELS).map(([
 
 /** Long hair Meshy rigged to the arms, by its colour and how far from them it hangs (see hair.mjs). */
 export const HAIR = {
-  // Hair and bodice share their blue: only the distance tells them apart.
-  fairy: { looks: () => true, off: 0.05 },
   archer: { looks: ({ saturation, light }) => light > 0.45 && saturation < 0.2, off: 0.03, above: "elbow" },
 };
 

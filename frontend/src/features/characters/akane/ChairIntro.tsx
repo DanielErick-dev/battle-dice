@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { AdditiveBlending, Color, MeshStandardMaterial, Vector3, type Group, type Object3D, type Sprite } from "three";
 import { FIGURE_HEIGHT } from "../core/figure";
+import { useFist } from "../core/fist";
 import { handUnit, InHand } from "../core/inHand";
 import { useDisposable } from "../shared/disposal";
 import { useSoftDisc } from "../shared/softDisc";
@@ -110,6 +111,7 @@ function Flare({ hand, figure, snapSeconds }: { hand: Object3D; figure: Object3D
   const flash = useRef<Sprite>(null);
   const core = useRef<Sprite>(null);
   const tongue = useRef<Group>(null);
+  const readFist = useFist(figure);
   const scratch = useMemo(() => ({ hand: new Vector3(), figure: new Vector3() }), []);
   const age = useAge();
 
@@ -119,6 +121,8 @@ function Flare({ hand, figure, snapSeconds }: { hand: Object3D; figure: Object3D
     root.current.visible = t > 0 && t < 1;
     if (!root.current.visible) return;
     root.current.scale.setScalar(handUnit(hand, figure, scratch));
+    const fist = readFist();
+    if (fist) root.current.position.copy(fist.grip);
     const burst = Math.sin(Math.min(1, t * 3) * Math.PI * 0.5) * (1 - t);
     flash.current?.scale.setScalar(0.15 + 0.55 * Math.min(1, t * 3));
     if (flash.current) flash.current.material.opacity = 0.9 * burst;
@@ -129,7 +133,7 @@ function Flare({ hand, figure, snapSeconds }: { hand: Object3D; figure: Object3D
 
   return (
     <group ref={root} visible={false}>
-      <group position={[-0.03, 0.09, 0]}>
+      <group>
         <sprite ref={flash}>
           <spriteMaterial map={disc} color="#ff7a2a" transparent depthWrite={false} blending={AdditiveBlending} />
         </sprite>

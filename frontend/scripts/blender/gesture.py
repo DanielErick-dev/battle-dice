@@ -87,6 +87,19 @@ def turn(name, pitch=0.0, roll=0.0, yaw=0.0):
     bpy.context.view_layer.update()
 
 
+def resting_palm(side):
+    """Where the palm looks at rest: read off the knuckles (a rig's arms may hang any way round), or towards the body."""
+    x, wrist = SIDES[side], head(f"{side}Hand")
+    index, pinky = (b(f"{side}Hand{finger}1") for finger in ("Index", "Pinky"))
+    if index not in bones or pinky not in bones:
+        return (bones[b(f"{side}Hand")].tail_local - wrist).cross(FORWARD) * x
+    index, pinky = bones[index].head_local, bones[pinky].head_local
+    return (index - pinky).cross(index + pinky - wrist * 2) * -x
+
+
+PALM = {side: resting_palm(side) for side in SIDES}
+
+
 def point(side, fingers, palm):
     """Turns a hand so its fingers run along `fingers` with the palm facing `palm` (out to its side, ahead, up); a
     shorter `fingers` only goes part of the way, and none leaves the hand on the forearm's line."""
@@ -96,7 +109,7 @@ def point(side, fingers, palm):
     x, bone = SIDES[side], bones[b(f"{side}Hand")]
     along, faces = (Vector((v[0] * x, -v[1], v[2])) for v in (fingers, palm))
     line = (bone.tail_local - bone.head_local).normalized()
-    aimed = (frame_of(along, faces) @ frame_of(line, line.cross(FORWARD) * x).transposed() @ bone.matrix_local.to_3x3()).to_quaternion()
+    aimed = (frame_of(along, faces) @ frame_of(line, PALM[side]).transposed() @ bone.matrix_local.to_3x3()).to_quaternion()
     joint = pose[b(f"{side}Hand")]
     joint.matrix = Matrix.LocRotScale(joint.matrix.to_translation(), joint.matrix.to_quaternion().slerp(aimed, weight), None)
     bpy.context.view_layer.update()
@@ -110,8 +123,7 @@ def curl(side, amounts):
                 continue
             bent = bones[name].matrix_local.to_3x3()
             line = (bones[name].tail_local - bones[name].head_local).normalized()
-            hand = (bones[b(f"{side}Hand")].tail_local - head(f"{side}Hand")).normalized()
-            axis = bent.inverted() @ line.cross(hand.cross(FORWARD) * SIDES[side])
+            axis = bent.inverted() @ line.cross(PALM[side]).normalized()
             pose[name].rotation_quaternion = Quaternion(axis, amount)
 
 

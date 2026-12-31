@@ -1,6 +1,6 @@
 // Skeleton poses from channels: world matrices per frame, and the fixes built on them (grounding, IK).
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { channelMap, sampleChannel } from "./channels.mjs";
+import { borrowed, channelMap, sampleChannel } from "./channels.mjs";
 
 /** How high a `grounded` part keeps the lowest joint off the floor (joints sit inside the body). */
 const GROUND_CLEARANCE = 0.06;
@@ -159,52 +159,74 @@ export function worldPose(animated, parentOf, time) {
   return worldOf;
 }
 
-/** From this far apart (degrees) two rigs' bones count as rolled differently, not just posed differently. */
-const ROLL_THRESHOLD = 60;
+/** Bones whose way at rest differs with how a body was modelled (arms further down, legs apart), and the next joint. */
+const LIMBS = { Arm: "ForeArm", ForeArm: "Hand", UpLeg: "Leg", Leg: "Foot" };
 
 /**
- * Meshy and Mixamo roll the same bones differently about their own length: played as it is, a clip from the other
- * kind points every bone right but spins the skin round it, and blends into it swing the limbs the long way round.
- * Turns each bone by the roll its bind pose has in `document` and not in the `lender`.
+ * A clip made on `lender` for a body that was modelled in another stance: every limb runs the way the lender's does, and
+ * the trunk, head and feet turn as far from their own rest as the lender's do from theirs. Played as it is, such a clip
+ * pinches the waist and curls the toes. Only the hips move (`hipsScale` times as far).
  */
-export function rerolled(channels, lender, document) {
-  const theirs = bindRotations(lender);
-  const own = bindRotations(document);
-  const parents = new Map([...parentsOf(document.getRoot().listNodes())].map(([a, b]) => [a.getName(), b.getName()]));
-  const rolls = new Map();
-  for (const [bone, rotation] of own) {
-    const from = theirs.get(bone);
-    if (!from) continue;
-    // Bones run along their own y: only the turn about it is roll.
-    const { y, w } = from.clone().invert().multiply(rotation);
-    rolls.set(bone, new Quaternion(0, y, 0, w).normalize());
-  }
-  const still = new Quaternion();
-  const widest = Math.max(0, ...channels.map(({ bone }) => still.angleTo(rolls.get(bone) ?? still)));
-  if ((widest * 180) / Math.PI < ROLL_THRESHOLD) return channels;
-  return channels.map((channel) => {
-    if (channel.path !== "rotation") return channel;
-    const before = (rolls.get(parents.get(channel.bone)) ?? still).clone().invert();
-    const after = rolls.get(channel.bone) ?? still;
-    const values = [];
-    for (let index = 0; index < channel.values.length; index += 4) {
-      const local = new Quaternion().fromArray(channel.values, index);
-      values.push(...before.clone().multiply(local).multiply(after).toArray());
-    }
-    return { ...channel, values };
-  });
-}
-
-function bindRotations(document) {
-  const nodes = document.getRoot().listNodes();
-  const worldOf = worldPose(new Map(), parentsOf(nodes), 0);
-  return new Map(
-    nodes.map((node) => {
-      const rotation = new Quaternion();
-      worldOf(node).decompose(new Vector3(), rotation, new Vector3());
-      return [node.getName(), rotation];
+export function refitted(channels, lender, document, { hipsScale }) {
+  const animated = channelMap(channels);
+  const nodesOf = (from) => from.getRoot().listNodes();
+  const [theirs, own] = [lender, document].map((from) => new Map(nodesOf(from).map((node) => [node.getName(), node])));
+  const [theirParent, ownParent] = [lender, document].map((from) => parentsOf(nodesOf(from)));
+  const [theirRest, ownRest] = [theirParent, ownParent].map((parents) => worldPose(new Map(), parents, 0));
+  const turnOf = (matrix) => {
+    const turn = new Quaternion();
+    matrix.decompose(new Vector3(), turn, new Vector3());
+    return turn;
+  };
+  const way = (bones, rest, name) => {
+    const [, prefix, side, part] = /^(.*?)(Left|Right)(\w+)$/.exec(name) ?? [];
+    const next = LIMBS[part] && bones.get(`${prefix}${side}${LIMBS[part]}`);
+    if (!next) return null;
+    const [from, to] = [bones.get(name), next].map((node) => new Vector3().setFromMatrixPosition(rest(node)));
+    return to.sub(from).normalize();
+  };
+  const turned = [...animated.values()].filter(({ bone, path }) => path === "rotation" && own.has(bone));
+  // What turns this body's bone at rest into the lender's, then out of the lender's rest.
+  const fits = new Map(
+    turned.map(({ bone }) => {
+      const [from, to] = [way(own, ownRest, bone), way(theirs, theirRest, bone)];
+      const fit = from && to ? new Quaternion().setFromUnitVectors(from, to) : new Quaternion();
+      fit.multiply(turnOf(ownRest(own.get(bone)))).premultiply(turnOf(theirRest(theirs.get(bone))).invert());
+      return [bone, fit];
     }),
   );
+  const times = turned.reduce((longest, { times }) => (times.length > longest.length ? times : longest), []);
+  const values = new Map(turned.map(({ bone }) => [bone, []]));
+  for (const time of times) {
+    const theirPose = worldPose(animated, theirParent, time);
+    const placed = new Map();
+    const place = (node) => {
+      const name = node.getName();
+      if (placed.has(name)) return placed.get(name);
+      const parent = ownParent.get(node);
+      const above = parent ? place(parent) : new Quaternion();
+      const turn = fits.has(name)
+        ? turnOf(theirPose(theirs.get(name))).multiply(fits.get(name))
+        : above.clone().multiply(new Quaternion().fromArray(node.getRotation()));
+      if (fits.has(name)) values.get(name).push(...above.clone().invert().multiply(turn).normalize().toArray());
+      placed.set(name, turn);
+      return turn;
+    };
+    for (const bone of fits.keys()) place(own.get(bone));
+  }
+  return [
+    ...turned.map((channel) => ({ ...channel, times: [...times], values: steady(values.get(channel.bone)) })),
+    ...borrowed(channels, { hipsScale }).filter(({ path }) => path === "translation"),
+  ];
+}
+
+/** Each turn on the same side as the one before: a quaternion and its negative are the same, but not to interpolate. */
+function steady(turns) {
+  for (let at = 4; at < turns.length; at += 4) {
+    const dot = [0, 1, 2, 3].reduce((sum, axis) => sum + turns[at + axis] * turns[at - 4 + axis], 0);
+    if (dot < 0) for (const axis of [0, 1, 2, 3]) turns[at + axis] *= -1;
+  }
+  return turns;
 }
 
 /** Hips height in the rest pose, in the rig's units. */

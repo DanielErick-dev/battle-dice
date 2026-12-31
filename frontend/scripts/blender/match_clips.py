@@ -128,53 +128,6 @@ def lotus_breath():
     )
 
 
-# The Fairy's wand leaves her fist halfway between her fingers and her thumb (see FrostWand): these aim it.
-AHEAD, UPRIGHT, UP_AHEAD = (0, 0.72, -0.69, -1, 0, 0), (0, 0.72, 0.69, -1, 0, 0), (0, 1, 0, -1, 0, 0)
-
-
-def wand_point():
-    """The Fairy's cast: the wand up by her ear, then down at what she's enchanting."""
-    cocked, aimed = (0.2, 0.06, 0.24), (0.02, 0.56, 0.02)
-    return act(
-        64,
-        R={10: cocked, 15: (0.2, 0.0, 0.26), 21: aimed, 42: aimed, 50: (0.12, 0.34, -0.24)},
-        RE={10: WIDE, 21: OUT, 42: OUT},
-        RH={10: (0, -0.2, 1, -1, 0, 0), 15: (0, -0.35, 1, -1, 0, 0), 21: AHEAD, 42: AHEAD, 50: UP_AHEAD},
-        RF={6: 1.15, 52: 1.15},
-        L={10: (0.2, 0.34, -0.1), 21: (0.36, -0.16, -0.22), 42: (0.36, -0.14, -0.24)},
-        LE={10: OUT, 21: (0.5, 0.8, -0.4), 42: (0.5, 0.8, -0.4)},
-        LF={10: 0.1, 42: 0.15},
-        spine={10: (-0.1, 0, -0.25), 15: (-0.14, 0, -0.32), 21: (0.14, 0, 0.3), 42: (0.1, 0, 0.26)},
-        hips={15: (0, 0, -0.08), 21: (0.05, 0, 0.1), 42: (0.03, 0, 0.08)},
-        head={10: (0, 0, 0.18), 21: (0.02, 0, -0.28), 42: (0.02, 0.05, -0.24)},
-        lift={15: -0.02, 21: -0.07, 42: -0.05},
-        fL={13: None, 21: (0.02, 0.2, 0), 46: (0.02, 0.2, 0), 56: None},
-        extra=beat(22, 42, 3, R=(0.008, 0, 0.008)),
-    )
-
-
-def wand_intro():
-    """The Fairy's intro: draws a wide ring of snow over her head, then brings the wand before her face, upright."""
-    face, offered = (0.0, 0.34, -0.04), (0.42, 0.12, -0.16)
-    return act(
-        100,
-        R={12: (0.24, 0.3, -0.16), 24: (0.46, 0.14, 0.12), 34: (0.14, 0.1, 0.5), 44: (-0.16, 0.24, 0.36), 56: (0.02, 0.5, 0.04), 68: face, 86: face},
-        RE={12: OUT, 24: WIDE, 44: WIDE, 56: OUT, 86: OUT},
-        RH={12: UP_AHEAD, 24: (0.6, 0.3, 0.6, 0, 0.6, -0.6), 34: (0, -0.3, 1, -0.4, 1, 0), 44: (-0.6, 0.2, 0.7, 0, 1, 0), 56: AHEAD, 68: UPRIGHT, 86: UPRIGHT},
-        RF={8: 1.15, 90: 1.15},
-        L={12: (0.2, 0.1, -0.4), 34: (0.44, 0.06, -0.06), 56: (0.4, -0.08, -0.2), 68: offered, 86: offered},
-        LE={34: DOWN, 56: (0.5, 0.8, -0.4), 68: DOWN, 86: DOWN},
-        LH={34: (1, 0.3, 0.2, 0, 0.3, -1), 56: FREE, 68: (1, 0.4, 0.1, 0, 0, 1), 86: (1, 0.4, 0.1, 0, 0, 1)},
-        LF={20: 0.1, 86: 0.1},
-        spine={12: (0.05, 0, -0.15), 24: (-0.05, -0.1, -0.35), 34: (-0.2, 0, 0), 44: (-0.1, 0.1, 0.35), 56: (0.12, 0, 0.2), 68: (0, 0.04, 0), 86: (0, 0.04, 0)},
-        hips={24: (0, 0, -0.1), 44: (0, 0, 0.1), 56: (0.04, 0, 0.05)},
-        head={12: (0.05, 0, -0.2), 24: (-0.1, 0, -0.1), 34: (-0.34, 0, 0), 44: (-0.25, 0, -0.1), 56: (0.05, 0, -0.18), 68: (0.05, 0.1, 0), 86: (0.02, 0.1, 0)},
-        lift={12: -0.02, 34: 0.02, 56: -0.08, 68: 0.0},
-        toes={24: 0.0, 34: 0.3, 44: 0.1, 54: 0.0},
-        fL={48: None, 56: (0.02, 0.18, 0), 64: (0.02, 0.18, 0), 74: None},
-    )
-
-
 def call_for_help():
     """Going under: both arms flung up, clutching at the air one after the other, face to the sky. A loop."""
     high, low = (0.16, 0.12, 0.54), (0.3, 0.2, 0.36)
@@ -280,8 +233,6 @@ CLIPS = {
     "air-spiral": air_spiral,
     "lotus-sit": lotus_sit,
     "lotus-breath": lotus_breath,
-    "wand-point": wand_point,
-    "wand-intro": wand_intro,
     "help": call_for_help,
     "leap": leap,
     "warm": warm_hands,

@@ -3,6 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { AdditiveBlending, Vector3, type Group, type Object3D, type Sprite } from "three";
+import { useFist } from "../core/fist";
 import { handUnit, InHand } from "../core/inHand";
 import { useSoftDisc } from "../shared/softDisc";
 import { useAge } from "@/features/shared/three/useAge";
@@ -27,6 +28,7 @@ function Ball({ hand, figure, releaseSeconds }: { hand: Object3D; figure: Object
   const disc = useSoftDisc();
   const root = useRef<Group>(null);
   const halo = useRef<Sprite>(null);
+  const readFist = useFist(figure);
   const scratch = useMemo(() => ({ hand: new Vector3(), figure: new Vector3() }), []);
   const age = useAge();
 
@@ -39,7 +41,8 @@ function Ball({ hand, figure, releaseSeconds }: { hand: Object3D; figure: Object
     if (!node.visible) return;
     const unit = handUnit(hand, figure, scratch);
     node.scale.setScalar(unit * (0.3 + 0.7 * grown) * (1 + Math.sin(clock.elapsedTime * 31) * 0.06));
-    node.position.set(-0.04, 0.08, 0).multiplyScalar(unit);
+    const fist = readFist();
+    if (fist) node.position.copy(fist.grip).addScaledVector(fist.palm, 0.03 * unit);
     if (halo.current) halo.current.material.opacity = 0.5 + 0.4 * grown;
   });
 

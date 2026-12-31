@@ -9,6 +9,7 @@ import { HeldVial } from "@/features/characters/alchemist/HeldVial";
 import { Handbag } from "@/features/characters/enchantress/Handbag";
 import { ScreenKiss } from "@/features/characters/enchantress/ScreenKiss";
 import { Wings } from "@/features/characters/accessories/Wings";
+import { GestureProp } from "@/features/characters/accessories/GestureProp";
 import { HeadCrown } from "@/features/characters/accessories/HeadCrown";
 import { FrostWand } from "@/features/characters/fairy/FrostWand";
 import { BodyFlames } from "@/features/characters/akane/BodyFlames";
@@ -109,6 +110,9 @@ export function FigureAttachments({
         <JugglingBalls figure={figure} size={FIGURE_HEIGHT} beats={character.juggles} acting={acting} />
       )}
       {character.sashKunai && <SashKunai figure={figure} beats={character.sashKunai} acting={acting} />}
+      {character.gesture && (
+        <GestureProp gesture={character.gesture} figure={figure} size={FIGURE_HEIGHT} acting={acting} />
+      )}
       {character.introSeals && (
         <ScribeIntro figure={figure} size={FIGURE_HEIGHT} beats={character.introSeals} active={inIntro} />
       )}
@@ -131,21 +135,16 @@ export function FigureAttachments({
           }
         />
       )}
-      {character.wand && (
-        <FrostWand
-          figure={figure}
-          active={hands.wand}
-          hand={character.introWand?.hand}
-          flourish={character.introWand}
-        />
-      )}
+      {character.wand && <FrostWand figure={figure} active={hands.wand} flourish={character.introWand} />}
       {character.wings && <Wings figure={figure} wings={character.wings} stroke={stroke} tips={tips} folded={seated} />}
       {character.crown && <HeadCrown figure={figure} crown={character.crown} />}
       {character.bodyEnergy && (
         <BodyEnergy figure={figure} color="#5fd8ff" delaySeconds={character.bodyEnergy.delaySeconds} />
       )}
       {/* His fire lights at the snap of his fingers in his intro. */}
-      {character.handFlame && <BodyFlames figure={figure} igniteAt={character.introChair?.snapSeconds} />}
+      {character.handFlame && (
+        <BodyFlames figure={figure} igniteAt={character.introChair?.snapSeconds} acting={acting} />
+      )}
       {character.handFlame && <ClothFire figure={figure} igniteAt={character.introChair?.snapSeconds} />}
       {character.introChair && <SnapFlare figure={figure} snapSeconds={character.introChair.snapSeconds} />}
       {character.holdsSword && <JusticeSword figure={figure} away={swordAway} />}

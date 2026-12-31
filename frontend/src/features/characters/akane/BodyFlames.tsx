@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import {
   AdditiveBlending,
   BufferAttribute,
@@ -14,27 +14,17 @@ import {
   type Object3D,
   type Sprite,
 } from "three";
-import type { BoneName } from "../core/bones";
+import type { Acting } from "../core/acting";
+import { useFist } from "../core/fist";
 import { handUnit, InHand } from "../core/inHand";
 import { useSoftDisc } from "../shared/softDisc";
 import { useAge } from "@/features/shared/three/useAge";
 import { createEmberMaterial, createFlameGeometry, createFlameMaterial, setUniforms } from "./flameShader";
 
-interface FlameSpot {
-  bone: BoneName;
-  /** In the bone's own frame, model units (Mixamo: +y runs down the limb; a right palm faces -x, a left one +x). */
-  offset: Vector3;
-  /** Model units wide (the figure is ~1.8 tall). */
-  width: number;
-  /** Sheds embers too (the hands). */
-  embers?: boolean;
-}
-
-/** A flame off each palm (his clothes burn with ClothFire). */
-const SPOTS: readonly FlameSpot[] = [
-  { bone: "RightHand", offset: new Vector3(-0.05, 0.07, 0), width: 0.17, embers: true },
-  { bone: "LeftHand", offset: new Vector3(0.05, 0.07, 0), width: 0.17, embers: true },
-];
+const SIDES = ["Right", "Left"] as const;
+/** Model units: how far off his palm it burns, and how wide (the figure is ~1.8 tall). */
+const OFF_PALM = 0.02;
+const WIDTH = 0.17;
 const EMBERS = 9;
 /** Ember size in world units, turned into pixels each frame. */
 const EMBER_WORLD_SIZE = 0.05;
@@ -43,11 +33,19 @@ const UP = new Vector3(0, 1, 0);
 /** Seconds a flame takes to flare up as it lights. */
 const LIGHT_SECONDS = 0.25;
 
-/** A flame off each palm, kept upright whatever the hand does; `igniteAt` (his intro's snap) delays it. */
-export function BodyFlames({ figure, igniteAt = 0 }: { figure: Object3D; igniteAt?: number }) {
-  return SPOTS.map((spot, index) => (
-    <InHand key={spot.bone} figure={figure} bone={spot.bone}>
-      {(hand) => <Flame figure={figure} hand={hand} spot={spot} seed={index * 4.1} igniteAt={igniteAt} />}
+interface BodyFlamesProps {
+  figure: Object3D;
+  /** Lit only this long after mount (his intro's snap). */
+  igniteAt?: number;
+  /** In his own gesture the right palm's fire makes way for the flame on his fingertip (see FingerFlame). */
+  acting?: RefObject<Acting | null>;
+}
+
+/** A flame off each palm, kept upright whatever the hand does (his clothes burn with ClothFire). */
+export function BodyFlames(props: BodyFlamesProps) {
+  return SIDES.map((side, index) => (
+    <InHand key={side} figure={props.figure} bone={`${side}Hand`}>
+      {(hand) => <Flame {...props} hand={hand} side={side} seed={index * 4.1} />}
     </InHand>
   ));
 }
@@ -55,18 +53,14 @@ export function BodyFlames({ figure, igniteAt = 0 }: { figure: Object3D; igniteA
 function Flame({
   figure,
   hand,
-  spot,
+  side,
   seed,
-  igniteAt,
-}: {
-  figure: Object3D;
-  hand: Object3D;
-  spot: FlameSpot;
-  seed: number;
-  igniteAt: number;
-}) {
+  igniteAt = 0,
+  acting,
+}: BodyFlamesProps & { hand: Object3D; side: (typeof SIDES)[number]; seed: number }) {
   const age = useAge();
-  const { offset, width } = spot;
+  const readFist = useFist(figure, side);
+  const smothered = useRef(0);
   const anchor = useRef<Group>(null);
   const upright = useRef<Group>(null);
   const glow = useRef<Sprite>(null);
@@ -114,10 +108,14 @@ function Flame({
     const card = upright.current;
     if (!node || !card) return;
     const lit = Math.min(1, Math.max(0, (age(clock.elapsedTime) - igniteAt) / LIGHT_SECONDS));
-    node.visible = lit > 0;
+    const away = side === "Right" && acting?.current?.clip === "signature";
+    smothered.current = MathUtils.damp(smothered.current, away ? 1 : 0, 7, delta);
+    const grown = lit * (1 - smothered.current);
+    node.visible = grown > 0.02;
     const unit = handUnit(hand, figure, state.scratch);
-    node.scale.setScalar(unit * lit);
-    node.position.copy(offset).multiplyScalar(unit);
+    node.scale.setScalar(unit * grown);
+    const fist = readFist();
+    if (fist) node.position.copy(fist.grip).addScaledVector(fist.palm, OFF_PALM * unit);
 
     // Stand upright in the world, facing the camera round the vertical only.
     node.getWorldPosition(state.at);
@@ -151,7 +149,7 @@ function Flame({
     });
 
     if (glow.current) {
-      glow.current.scale.setScalar(width * 4.5 * breath);
+      glow.current.scale.setScalar(WIDTH * 4.5 * breath);
       glow.current.material.opacity = 0.42 + Math.sin(t * 7.1) * 0.05 + Math.sin(t * 11.3) * 0.03;
     }
   });
@@ -159,14 +157,12 @@ function Flame({
   return (
     <group ref={anchor}>
       <group ref={upright}>
-        <sprite ref={glow} position-y={width * 0.45}>
+        <sprite ref={glow} position-y={WIDTH * 0.45}>
           <spriteMaterial map={disc} color="#ff6a1a" transparent depthWrite={false} blending={AdditiveBlending} />
         </sprite>
-        <group scale={width}>
+        <group scale={WIDTH}>
           <mesh geometry={flame.geometry} material={flame.material} renderOrder={2} />
-          {spot.embers && (
-            <points geometry={embers.geometry} material={embers.material} renderOrder={3} frustumCulled={false} />
-          )}
+          <points geometry={embers.geometry} material={embers.material} renderOrder={3} frustumCulled={false} />
         </group>
       </group>
     </group>

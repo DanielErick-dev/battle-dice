@@ -1,6 +1,5 @@
 # Each character's own gesture (the `signature` emote), made on their own body: something only they would do.
 #   signature.py -- <idle.glb> <out.glb> signature <character id>   (see gesture.py)
-import math
 import os
 import sys
 
@@ -168,24 +167,6 @@ def warden():
     )
 
 
-def fairy():
-    """A curtsy: the skirt held out on both sides, one foot behind, and a tilt of the head."""
-    skirt = (0.3, 0.12, -0.36)
-    return act(
-        84,
-        R={14: skirt, 62: skirt},
-        L={14: skirt, 62: skirt},
-        RE={14: (1, 0.4, -0.2), 62: (1, 0.4, -0.2)},
-        LE={14: (1, 0.4, -0.2), 62: (1, 0.4, -0.2)},
-        RF={14: 0.8, 62: 0.8},
-        LF={14: 0.8, 62: 0.8},
-        fR={14: (0.0, 0.0, 0.0), 26: (-0.16, 0.2, 0.03), 54: (-0.16, 0.2, 0.03), 66: (0, 0, 0)},
-        lift={16: 0, 34: -0.13, 46: -0.13, 62: 0},
-        spine={34: (0.24, 0, 0), 46: (0.24, 0, 0), 64: (0, 0, 0)},
-        head={18: (0, 0, 0), 34: (0.22, 0.05, 0), 46: (0.16, 0.05, 0), 62: (-0.08, 0.22, 0), 72: (-0.05, 0.2, 0)},
-    )
-
-
 def zephyr():
     """Turns a ball of air between his hands, sinking into the stance, and pushes it out with one palm."""
     top, under = (-0.12, 0.34, -0.06), (-0.12, 0.34, -0.34)
@@ -226,24 +207,6 @@ def themis():
     )
 
 
-def akane():
-    """A fist driven into his palm, twice, then a hand held out: come on, then."""
-    palm, cocked, called = (-0.1, 0.32, -0.14), (0.22, 0.16, -0.08), (0.1, 0.48, -0.1)
-    return act(
-        108,
-        L={12: (-0.14, 0.34, -0.16), 48: (-0.14, 0.34, -0.16), 62: None},
-        LE={12: OUT, 48: OUT},
-        LF={12: 0.25, 48: 0.25},
-        R={12: cocked, 18: palm, 26: cocked, 32: palm, 44: palm, 58: called, 88: called},
-        RE={12: WIDE, 44: WIDE, 58: DOWN, 88: DOWN},
-        RH={48: FREE, 58: PALM_UP, 88: PALM_UP},
-        RF={10: 1.5, 44: 1.5, 58: 0.15, 64: 0.15, 70: 1.2, 76: 0.15, 82: 1.2, 88: 0.2},
-        spine={12: (0.05, 0, -0.2), 18: (0.14, 0, 0.1), 26: (0.06, 0, -0.18), 32: (0.16, 0, 0.1), 58: (0.06, 0, 0.1), 88: (0.06, 0, 0.1)},
-        head={18: (0.16, 0, 0), 32: (0.18, 0, 0), 58: (-0.14, 0.1, 0), 88: (-0.14, 0.1, 0)},
-        lift={12: 0, 18: -0.03, 26: 0, 32: -0.04, 58: -0.02, 88: -0.02},
-    )
-
-
 def bjorn():
     """Beats his chest, one fist and the other, then roars with his arms thrown wide."""
     chest, back, wide = (-0.1, 0.24, -0.12), (0.18, 0.34, -0.08), (0.46, 0.16, -0.12)
@@ -261,22 +224,6 @@ def bjorn():
         fL={6: (0, 0, 0), 14: (0.08, 0, 0), 92: (0.08, 0, 0), 102: (0, 0, 0)},
         fR={6: (0, 0, 0), 14: (0.08, 0, 0), 92: (0.08, 0, 0), 102: (0, 0, 0)},
         extra=beat(60, 86, 7, head=(0.05, 0.03, 0), spine=(0.02, 0, 0)),
-    )
-
-
-def auric():
-    """Lifts a hand to the tide, then brings it down: on your knees."""
-    risen, lowered = (0.2, 0.36, 0.34), (0.16, 0.5, -0.24)
-    return act(
-        96,
-        R={20: risen, 38: risen, 52: lowered, 74: lowered},
-        RE={20: OUT, 74: OUT},
-        RH={20: (0, 0.5, 1, 0, -1, 0.5), 38: (0, 0.5, 1, 0, -1, 0.5), 52: PALM_DOWN, 74: PALM_DOWN},
-        RF={20: 0.15, 74: 0.1},
-        L={20: (0.06, -0.16, -0.38), 74: (0.06, -0.16, -0.38)},
-        LE={20: (1, 0.6, 0), 74: (1, 0.6, 0)},
-        spine={20: (-0.12, 0, -0.1), 38: (-0.12, 0, -0.1), 52: (0.05, 0, 0.1), 74: (0.05, 0, 0.1)},
-        head={20: (-0.2, 0, 0), 38: (-0.2, 0, 0), 52: (0.08, 0, 0), 74: (0.08, 0.05, 0)},
     )
 
 
@@ -344,8 +291,8 @@ def vinicius():
 
 
 GESTURES = {f.__name__: f for f in (
-    zarek, morwen, alchemist, monk, archer, jester, necromancer, scribe, warden, fairy, zephyr, themis, akane, bjorn,
-    auric, seraphiel, cronos, alva, vinicius,
+    zarek, morwen, alchemist, monk, archer, jester, necromancer, scribe, warden, zephyr, themis, bjorn,
+    seraphiel, cronos, alva, vinicius,
 )}
 GESTURES["seraphielFallen"] = seraphiel
 bake(*GESTURES[who]())

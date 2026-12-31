@@ -12,14 +12,17 @@ export function downChain(down, links) {
   return between((down * (links - 1) + 0.5) / (links - 1), links).map(([stop, share]) => [stop - 1, share]);
 }
 
+/** Held this much by a hand's bone, it is the hand: Meshy ties some hair beside it to it as well, but less. */
+const HAND = 0.95;
+
 const isSkin = ({ saturation, light }) => light > 0.5 && saturation < 0.75;
 
 /**
  * `strands` chains of `links` joints side by side over `wide` (metres, from the middle), from `top` to `end`; `loose`:
  * the height under which the hair touches nothing, `free`: up to where it is parted from the shoulders; all heights are
  * shares of the figure's. `looks`: its colour;
- * `bare`: [{ across, ahead, below }], where nothing is hair, however red (straps, lips): up to how far from the middle,
- * from how far ahead (metres) and up to which height.
+ * `bare`: [{ beyond, across, ahead, below }], where nothing is hair, whatever its colour (straps, lips): between how far
+ * from the middle, from how far ahead (metres) and up to which height.
  */
 export function strandHair({ strands, links, wide, top, end, loose, free, bare, looks }) {
   return async (document) => {
@@ -40,7 +43,7 @@ export function strandHair({ strands, links, wide, top, end, loose, free, bare, 
     for (let at = 1; at < places.length; at += 3) tall = Math.max(tall, places[at]);
     const height = (vertex) => places[vertex * 3 + 1] / tall;
 
-    // Under `loose` every piece but the one standing on the floor is hair; over it, the colour tells.
+    // Under `loose` every piece but the one standing on the floor and the arms is hair; over it, the colour tells.
     const same = weldedTo(places);
     const parent = Int32Array.from(same);
     const find = (vertex) => {
@@ -54,7 +57,12 @@ export function strandHair({ strands, links, wide, top, end, loose, free, bare, 
       parent[find(corners[2])] = find(corners[0]);
     }
     const body = new Set();
-    for (let vertex = 0; vertex < count; vertex++) if (height(vertex) < 0.02) body.add(find(vertex));
+    const hands = new Set(joints.flatMap((joint, index) => (/Hand$/.test(joint.getName()) ? [index] : [])));
+    for (let vertex = 0; vertex < count; vertex++) {
+      const [held, shares] = [bones.getElement(vertex, []), weights.getElement(vertex, [])];
+      const gripped = held.some((joint, slot) => hands.has(joint) && shares[slot] > HAND);
+      if (height(vertex) < 0.02 || gripped) body.add(find(vertex));
+    }
     const picture = primitive.getMaterial().getBaseColorTexture().getImage();
     const { data, info } = await sharp(picture).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     // Between `loose` and `free` locks and shoulders touch: parted where the bridges are thinnest.
@@ -65,8 +73,11 @@ export function strandHair({ strands, links, wide, top, end, loose, free, bare, 
       const colour = hsl(data[texel], data[texel + 1], data[texel + 2]);
       const own = looks(colour);
       const never = bare.some(
-        ({ across, ahead, below }) =>
-          height(vertex) < below && Math.abs(places[vertex * 3]) < across && places[vertex * 3 + 2] > ahead,
+        ({ beyond = 0, across, ahead, below }) =>
+          height(vertex) < below &&
+          Math.abs(places[vertex * 3]) >= beyond &&
+          Math.abs(places[vertex * 3]) < across &&
+          places[vertex * 3 + 2] > ahead,
       );
       if (height(vertex) <= loose) seed[same[vertex]] = body.has(find(vertex)) ? -1 : 1;
       else if (never) seed[same[vertex]] = -1;
