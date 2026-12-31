@@ -34,7 +34,7 @@ def armed(last, **tracks):
     """`act`, the sword held from its first frame to its last."""
     tracks["RF"] = {0: FIST, last: FIST, **tracks.get("RF", {})}
     tracks["RH"] = {0: CARRIED, last: CARRIED, **tracks["RH"]}
-    return act(last, **tracks)
+    return act(last, living=True, **tracks)
 
 
 def cast():

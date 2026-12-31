@@ -47,6 +47,7 @@ def cast():
     made = signs([(7, 12, SNAKE), (15, 19, BOAR), (22, 25, RAM), (29, 48, TIGER)])
     return act(
         48,
+        living=True,
         **then(
             made,
             spine={7: (0.08, 0, 0), 25: (0.14, 0, 0), 32: (0.16, 0, 0), 40: (0.02, 0, 0), 48: (0.02, 0, 0)},
@@ -68,6 +69,7 @@ def ignite():
     over, thrown = (-0.5, 0.2, 1, 0, -1, 0), (1, 0.5, 0.1, 0, 0.3, -1)
     return act(
         60,
+        living=True,
         **then(
             signs([(0, 3, TIGER)]),
             R={9: face, 17: face, IGNITED: aside, 42: aside},
@@ -103,6 +105,7 @@ def summon():
             arms[side + finger] = {9: 1.1, 16: 1.35, 27: spread, 62: spread + 0.1}
     return act(
         84,
+        living=True,
         extra=beat(9, 19, 4, R=(0.006, 0, 0.006), L=(-0.006, 0, 0.006)),
         **then(
             signs([(0, 3, TIGER)]),
@@ -124,6 +127,7 @@ def intro():
     made = signs([(12, 17, BIRD), (21, 26, SNAKE), (30, 34, RAM), (39, 62, TIGER)])
     return act(
         122,
+        living=True,
         **then(
             made,
             R={74: brow, 86: back, 98: (0.26, 0.02, -0.2)},
@@ -152,6 +156,7 @@ def signature():
     seal = (-0.05, 0.24, -0.06)
     return act(
         122,
+        living=True,
         R={14: sash, 20: sash, 32: guard, 60: guard, 67: cut, 86: cut, 102: sash, 108: sash},
         RE={14: back, 20: back, 32: (1, -0.1, 0.1), 60: (1, -0.1, 0.1), 67: OUT, 86: OUT, 102: back, 108: back},
         RH={32: crossed, 60: crossed, 67: away, 86: away, 100: FREE},

@@ -172,9 +172,10 @@ def curl(side, amounts):
 
 
 FOOT = {side: head(f"{side}Foot").copy() for side in SIDES}
-# A body modelled with its legs wide apart still stands with them under it.
-for side, x in SIDES.items():
-    FOOT[side].x = min(abs(FOOT[side].x), 0.13) * x
+# Set as wide as they stand at rest, not as modelled: a gesture starts and ends without the feet sliding.
+scene.frame_set(int(idle.frame_range[0]))
+for side in SIDES:
+    FOOT[side].x = pose[b(f"{side}Foot")].head.x
 
 
 # Where the elbow of an arm hanging down points: behind, a little out.

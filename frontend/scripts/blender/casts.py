@@ -24,6 +24,7 @@ def morwen():
     low, claw = (0.16, 0.3, -0.34), (0.32, 0.26, 0.38)
     return act(
         76,
+        living=True,
         R={12: held, 26: raised, 31: struck, 34: (0.1, 0.36, -0.215), 38: struck, 62: struck},
         RE={12: OUT, 62: OUT},
         RH={8: GRIP, 64: GRIP},
@@ -99,6 +100,7 @@ def alva():
     folded, burst = (-0.12, 0.28, -0.1), (0.44, 0.02, -0.12)
     return act(
         62,
+        living=True,
         **both(
             arm={14: folded, 22: (-0.14, 0.25, -0.12), 26: burst, 42: burst},
             elbow={14: (1, 0.2, -0.5), 22: (1, 0.2, -0.5), 26: (0.6, 1, -0.2), 42: (0.6, 1, -0.2)},
@@ -118,6 +120,7 @@ def jester():
     left, right, pick, flick = (-0.2, 0.36, -0.12), (0.4, 0.3, -0.06), (0.16, 0.38, -0.1), (0.24, 0.16, 0.34)
     return act(
         64,
+        living=True,
         R={9: left, 19: right, 25: pick, 28: (0.16, 0.36, -0.16), 33: flick, 48: flick},
         RE={9: OUT, 28: OUT, 33: WIDE, 48: WIDE},
         RH={9: PALM_DOWN, 19: PALM_DOWN, 25: PALM_UP, 33: (0.2, 0.2, 1, 0, 1, 0), 48: (0.2, 0.2, 1, 0, 1, 0)},
@@ -136,6 +139,7 @@ def scribe():
     palm, over, signed, pushed = (0.02, 0.4, -0.14), (0.2, 0.36, 0.1), (-0.12, 0.4, -0.06), (0.04, 0.6, -0.02)
     return act(
         66,
+        living=True,
         L={10: palm, 28: palm, 36: pushed, 50: pushed},
         LE={10: OUT, 50: OUT},
         LH={10: PALM_UP, 28: PALM_UP, 36: STOP, 50: STOP},
@@ -155,6 +159,7 @@ def warden():
     far, torn, brow, chin = (0.04, 0.6, 0.06), (0.14, 0.3, 0.02), (-0.14, 0.22, 0.24), (-0.14, 0.24, 0.04)
     return act(
         72,
+        living=True,
         R={12: far, 17: (0.03, 0.62, 0.05), 24: torn, 34: brow, 46: chin, 54: (0.1, 0.3, -0.24)},
         RE={12: OUT, 24: OUT, 34: WIDE, 46: WIDE, 54: OUT},
         RH={12: STOP, 17: STOP, 24: (0, 0.6, 0.6, -1, 0, 0), 34: (-0.7, 0.2, 0.7, 0, -1, 0), 46: (-0.8, 0.2, 0.4, 0, -1, 0)},
@@ -173,6 +178,7 @@ def seraphiel():
     cupped, risen, open_ = (-0.12, 0.28, -0.12), (-0.06, 0.32, 0.16), (0.36, 0.3, 0.16)
     return act(
         72,
+        living=True,
         **both(
             arm={14: cupped, 20: (-0.12, 0.27, -0.14), 30: risen, 40: open_, 56: open_},
             elbow={14: (1, 0.2, -0.6), 30: OUT, 40: OUT, 56: OUT},
@@ -190,6 +196,7 @@ def seraphielFallen():
     high, shut, down = (0.14, 0.4, 0.3), (0.12, 0.36, 0.26), (0.18, 0.34, -0.42)
     return act(
         74,
+        living=True,
         R={14: high, 24: shut, 28: (0.14, 0.34, 0.32), 34: down, 52: down},
         RE={14: WIDE, 28: WIDE, 34: WIDE, 52: WIDE},
         RH={14: SPREAD, 24: SPREAD, 34: (0, 1, -0.5, 0, 0, -1), 52: (0, 1, -0.5, 0, 0, -1)},
@@ -211,6 +218,7 @@ def apparition():
     hung, claw = (0.18, 0.26, -0.46), (0.36, 0.2, -0.06)
     return act(
         104,
+        living=True,
         **both(
             arm={14: hung, 30: hung, 54: claw, 82: claw},
             elbow={14: OUT, 54: (1, 0.3, 0), 82: (1, 0.3, 0)},
@@ -270,6 +278,7 @@ def unchained():
     curled, thrown = (0.1, 0.24, -0.3), (0.42, -0.02, -0.16)
     return act(
         90,
+        living=True,
         **both(
             arm={14: curled, 34: (0.09, 0.22, -0.28), 41: thrown, 66: thrown},
             elbow={14: (1, 0, 0), 34: (1, 0, 0), 41: WIDE, 66: WIDE},
