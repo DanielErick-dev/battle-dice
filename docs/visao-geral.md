@@ -294,7 +294,7 @@ Os personagens são modelos 3D gerados no **Meshy AI**, com esqueleto e animaç�
 | `knocked`         | Ao ser empurrado ou atingido              | Cai e se levanta. **Compartilhado por todos** (feito com o do Zarek)         |
 | `rest`            | Enquanto perde a vez                      | Sentado no próprio trono. **Compartilhado por todos** (feito com o do Auric) |
 | `hop`             | Ao parar na própria neve                  | Salto antes de ser levado. Só a Fada                                         |
-| `guard`           | Antes de apontar no Veredito              | Defesa. Só a Têmis                                                           |
+| `guard`           | Antes de apontar no Veredito              | Defesa com a espada; depois dispensa o julgado (`scoff`). Só a Têmis         |
 | `strike` / `fume` | Quando o fogo explode / em fúria          | Golpe no chão e pisada furiosa. Só o Akane                                   |
 
 **Quem não tem um clipe `cast`** faz o gesto padrão ao usar a habilidade: um **salto com giro e uma explosão de luz** na cor dele. O Monge usa a habilidade **parado** de propósito (`castsStill`), porque o efeito já é o espetáculo.
@@ -318,7 +318,7 @@ Conferido nos arquivos dos modelos em 07/11/2026.
 | Kage Rubra           |       |      |               | (animação prevista)             |
 | Fada Cristalina      | ✅    | ✅   | hop           |                                 |
 | Tenzai               |       |      |               |                                 |
-| Têmis                | ✅    |      | guard         |                                 |
+| Têmis                | ✅    | ✅   | guard, scoff  |                                 |
 | Akane                | ✅    | ✅   | strike, fume  |                                 |
 | Bjorn Presa-Gélida   | ✅    | ✅   | shove         |                                 |
 | Auric                |       |      |               |                                 |

@@ -34,7 +34,7 @@ Os clipes (`CharacterClip` em `types.ts`) saem do `scripts/characters/build-char
 | `help`              | arrastado para o inferno: braços para o alto, pedindo socorro (compartilhado)                              |
 | `leap`              | o salto para dentro do Portal Místico (compartilhado)                                                      |
 | `warm` / `chat`     | no acampamento: mãos no fogo e conversa com quem está ao lado (compartilhados)                             |
-| `guard` / `scoff`   | da Têmis: ao dar o veredito ela se guarda, aponta (`cast`) para o julgado e debocha quando volta nele      |
+| `guard` / `scoff`   | da Têmis: ao dar o veredito ela se guarda, aponta a espada (`cast`) para o julgado e o dispensa com a mão  |
 | `ignite` / `summon` | da Kage: tira a mão do olho e lança o fogo negro; afunda e puxa o Susanoo do chão                          |
 | `strike` / `fume`   | do Akane: golpeia o chão quando o fogo explode (Sangue Quente, Ímpeto) e bate o pé de raiva num dado baixo |
 
@@ -44,7 +44,7 @@ O modelo que tem ossos `Coat_<tira>_<junta>` ou `Hair_<mecha>_<junta>` ganha mol
 
 ## O que cada um segura no próprio gesto (`accessories/GestureProp.tsx`)
 
-`gesture`, na ficha do personagem, diz o que aparece só no `signature` dele e em que segundos: a moeda de ouro do Auric (`auric/GoldCoin.tsx`, com a conta do voo em `coinToss.ts`), a chama na ponta do dedo do Akane (`akane/FingerFlame.tsx`) e a neve nas mãos da Fada (`fairy/SnowBreath.tsx`). O sopro dos dois últimos é o mesmo `shared/Breath.tsx`. O visualizador e a partida montam o mesmo componente.
+`gesture`, na ficha do personagem, diz o que aparece só no `signature` dele e em que segundos: a moeda de ouro do Auric (`auric/GoldCoin.tsx`, com a conta do voo em `coinToss.ts`), a chama na ponta do dedo do Akane (`akane/FingerFlame.tsx`) a neve nas mãos da Fada (`fairy/SnowBreath.tsx`) e a balança na mão da Têmis (`themis/HandScale.tsx`, com a conta em `scaleSway.ts`). O sopro da chama e da neve é o mesmo `shared/Breath.tsx`. O visualizador e a partida montam o mesmo componente.
 
 Quem segura algo num corpo com dedos lê a mão com `useFist` (`core/fist.ts`): o meio do punho, para onde vão os dedos, o polegar e a palma, tudo tirado das juntas. Não use posições fixas no osso da mão, porque cada esqueleto gira esse osso de um jeito.
 

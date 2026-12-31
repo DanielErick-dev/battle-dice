@@ -11,10 +11,11 @@ export const themis = {
   holdsSword: true,
   shieldColor: "#d4af37", // tribunal gold
   chair: "moonThrone",
-  // Her intro at a stately pace; the beats follow the clip (fist on the floor at 0.75 s, coming down to her side by 3 s).
-  introSpeed: 0.85,
-  introSword: { plantSeconds: 0.75, trembleSeconds: 1.6, riseSeconds: 2.45, catchSeconds: 3.0 },
+  // Her intro at a stately pace; the beats are those of scripts/blender/themis.py.
+  introSpeed: 0.95,
+  introSword: { plantSeconds: 32 / 24, trembleSeconds: 60 / 24, riseSeconds: 78 / 24, catchSeconds: 90 / 24 },
   // Her intro line, as the sword strikes the ground.
-  introVoice: { src: "/audio/voices/themis/themis-intro.mp3", seconds: 0.75 },
+  introVoice: { src: "/audio/voices/themis/themis-intro.mp3", seconds: 32 / 24 },
+  gesture: { kind: "handScale", outSeconds: 0.7, weighSeconds: 1.3, levelSeconds: 3.3, awaySeconds: 4.4 },
   stage: "tribunal",
 } as const satisfies CharacterDefinition;

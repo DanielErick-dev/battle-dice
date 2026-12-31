@@ -20,6 +20,7 @@ import {
   trimEnd,
   trimStart,
   withFingers,
+  withGrip,
 } from "./channels.mjs";
 import {
   CHARACTER_MODELS,
@@ -98,6 +99,8 @@ async function buildCharacter(model, output) {
     hairStrands,
     velvet,
     handSkin,
+    bodyTop,
+    grip,
   } = model;
   const ownExport = (clip) => exportOf(model, clip);
   const basePath = await bodyOf(model);
@@ -112,17 +115,21 @@ async function buildCharacter(model, output) {
   if (handSkin) await document.transform(matchHands());
   if (velvet) await document.transform(dyeVelvet(velvet));
   if (SKIRTS[folder]) console.log(`  ${drapeSkirt(document, SKIRTS[folder])} vertices of skirt shared by both legs`);
+  if (bodyTop) root.getDefaultScene().setExtras({ bodyHeight: bodyTop * restTop(root) });
   // Meshy adds a one-frame ".001" rest pose next to each clip; the clips are copied in below.
   root.listAnimations().forEach((animation) => animation.dispose());
   // A body may lack a bone another body's clips move (a fingertip): those channels are dropped, not fatal.
   const bones = new Set(root.listNodes().map((node) => node.getName()));
   const relaxed = await relaxedHands(model);
-  const add = (name, channels) =>
+  const closed = grip && (await sequenceChannels(model, grip));
+  const add = (name, channels) => {
+    const held = closed && !sequences[name] ? withGrip(channels, closed) : channels;
     addAnimation(
       document,
       name,
-      withFingers(channels, relaxed).filter((channel) => bones.has(channel.bone)),
+      withFingers(held, relaxed).filter((channel) => bones.has(channel.bone)),
     );
+  };
 
   for (const name of REQUIRED_CLIPS) {
     if (sequences[name]) add(name, await sequenceChannels(model, name));
@@ -219,6 +226,15 @@ function exportOf(model, clip) {
 async function clipChannels(model, name) {
   if (model.sequences?.[name]) return sequenceChannels(model, name);
   return (await exists(exportOf(model, name))) ? exportChannels(exportOf(model, name)) : null;
+}
+
+/** The highest point of the body as it was modelled. */
+function restTop(root) {
+  return Math.max(
+    ...root
+      .listMeshes()
+      .flatMap((mesh) => mesh.listPrimitives().map((one) => one.getAttribute("POSITION").getMax([])[1])),
+  );
 }
 
 /** The standing clip, whose hands are the ones to have when a clip says nothing of the fingers. */

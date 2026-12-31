@@ -189,24 +189,6 @@ def zephyr():
     )
 
 
-def themis():
-    """Her arms are the scale: one pan sinks, the other, and they come level."""
-    level, up, low = (0.46, 0.2, -0.02), (0.44, 0.2, 0.18), (0.42, 0.2, -0.24)
-    return act(
-        116,
-        R={16: level, 34: low, 54: up, 74: level, 94: level},
-        L={16: level, 34: up, 54: low, 74: level, 94: level},
-        RE={16: DOWN, 94: DOWN},
-        LE={16: DOWN, 94: DOWN},
-        RH={16: (1, 0.4, 0, 0, 0, 1), 94: (1, 0.4, 0, 0, 0, 1)},
-        LH={16: (1, 0.4, 0, 0, 0, 1), 94: (1, 0.4, 0, 0, 0, 1)},
-        RF={16: 0.2, 94: 0.2},
-        LF={16: 0.2, 94: 0.2},
-        spine={34: (0, -0.1, 0), 54: (0, 0.1, 0), 74: (0, 0, 0)},
-        head={16: (-0.05, 0, 0), 34: (0.05, -0.14, 0), 54: (0.05, 0.14, 0), 76: (-0.08, 0, 0), 94: (0.05, 0, 0)},
-    )
-
-
 def bjorn():
     """Beats his chest, one fist and the other, then roars with his arms thrown wide."""
     chest, back, wide = (-0.1, 0.24, -0.12), (0.18, 0.34, -0.08), (0.46, 0.16, -0.12)
@@ -291,7 +273,7 @@ def vinicius():
 
 
 GESTURES = {f.__name__: f for f in (
-    zarek, morwen, alchemist, monk, archer, jester, necromancer, scribe, warden, zephyr, themis, bjorn,
+    zarek, morwen, alchemist, monk, archer, jester, necromancer, scribe, warden, zephyr, bjorn,
     seraphiel, cronos, alva, vinicius,
 )}
 GESTURES["seraphielFallen"] = seraphiel

@@ -36,6 +36,19 @@ export function merged(held) {
   return [...shares];
 }
 
+/** The row a joint is placed by: its own, or the closest with cloth in it (up or down its strip first), where it has none. */
+export function nearestCloth(rows, strip, joint) {
+  let best = null;
+  let least = Infinity;
+  rows.forEach((row, across) =>
+    row.forEach((spot, down) => {
+      const away = Math.abs(across - strip) * row.length + Math.abs(down - joint);
+      if (spot.n > 0 && away < least) [best, least] = [spot, away];
+    }),
+  );
+  return best;
+}
+
 /** Round the hips from the coat's opening back to it, 0 to 1. */
 export const roundFrom = (opening, x, z) => ((((Math.atan2(x, z) - opening) / (2 * Math.PI)) % 1) + 1) % 1;
 
@@ -147,8 +160,7 @@ export function hangCoat({ cut, top, hem, opening, strips, edge = null, hooks = 
       let above = joints[hips];
       let from = [0, 0, 0];
       for (let joint = 0; joint < JOINTS; joint++) {
-        const { sum, n } =
-          rows[strip][joint].n > 0 ? rows[strip][joint] : (rows[strip][joint - 1] ?? rows[strip][joint + 1]);
+        const { sum, n } = nearestCloth(rows, strip, joint);
         const place = [sum[0] / n, (top - ((top - hem) * joint) / (JOINTS - 1)) * tall, sum[1] / n];
         const local = inHips(place);
         const node = document

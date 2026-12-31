@@ -148,26 +148,6 @@ def scribe():
     )
 
 
-def themis():
-    """Brings her sword up before her, then points a whole arm at the one judged and holds it there."""
-    raised, pointing = (0.02, 0.34, -0.06), (0.02, 0.62, 0.02)
-    return act(
-        68,
-        R={14: raised, 22: raised, 52: (0.16, 0.24, -0.2)},
-        RE={14: WIDE, 52: OUT},
-        RF={6: 1.0, 60: 1.0},
-        L={14: (0.12, 0.1, -0.4), 24: pointing, 50: pointing},
-        LE={14: OUT, 50: OUT},
-        LH={24: PALM_DOWN, 50: PALM_DOWN},
-        LF={18: 0.9, 50: 0.9},
-        LI={18: 0.6, 24: 0.0, 50: 0.0},
-        spine={14: (-0.04, 0, 0), 24: (0.06, 0, -0.26), 50: (0.05, 0, -0.24)},
-        head={14: (0.14, 0, 0), 24: (0.0, 0, 0.22), 50: (-0.04, 0, 0.2)},
-        fL={24: (0, -0.1, 0), 50: (0, -0.1, 0)},
-        lift={24: -0.02, 50: -0.02},
-    )
-
-
 def warden():
     """Reaches for a face, tears it off the air, and draws it down over his own."""
     far, torn, brow, chin = (0.04, 0.6, 0.06), (0.14, 0.3, 0.02), (-0.14, 0.22, 0.24), (-0.14, 0.24, 0.04)
@@ -314,7 +294,7 @@ def firstArrow():
 
 
 GESTURES = {f.__name__: f for f in (
-    morwen, necromancer, alva, jester, scribe, themis, warden, seraphiel, seraphielFallen, archer,
+    morwen, necromancer, alva, jester, scribe, warden, seraphiel, seraphielFallen, archer,
 )}
 # An entrance of their own, where it isn't the same gesture.
 ENTRANCES = {

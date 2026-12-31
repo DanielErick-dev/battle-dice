@@ -283,14 +283,28 @@ const MODELS = {
       vault: ["vault@0.25-1.5*1.6"],
     },
   },
-  // Themis: her intro plants the sword in the ground, kneeling, then rises and gestures (the scale appears in
-  // her hand, see ThemisIntro); her verdict sweeps the attack aside with her arm. She sits and falls with the
-  // shared clips.
+  // Themis: every gesture is made in Blender (themis.py), her fist closed round the sword.
   themis: {
-    // Her parts were made on the Blindfolded Oracle body; her idle and run are the Lady Justice one's.
+    vertices: 30_000,
+    keepFace: true,
+    stainedEdge: 0,
     retargetParts: true,
-    // The sweep runs 0.4–2.1 s; the rest of the export just stands.
-    sequences: { intro: ["sword-plant"], guard: ["negation@0.3-2.4"] },
+    hairStrands: {
+      strands: 5,
+      links: 4,
+      wide: 0.12,
+      top: 0.84,
+      end: 0.69,
+      loose: 0.78,
+      free: 0.86,
+      bare: [],
+      looks: ({ hue, light }) => light < 0.3 && (hue < 45 || hue > 330),
+    },
+    coat: { cut: 0.36, top: 0.49, hem: 0.115, opening: 0.95, strips: 12 },
+    // Her crown's rays stand over her: she is as tall as anyone without them.
+    bodyTop: 0.895,
+    grip: "guard",
+    sequences: { intro: ["intro"], cast: ["cast"], guard: ["guard"], scoff: ["scoff"] },
   },
   // Akane: his intro gets up off his chair (the export sits still until 1.4 s and is up by 3.1) and snaps his fingers
   // (the flick at 0.65 s; cut as the hand comes down, for idle to take over).

@@ -5,6 +5,7 @@ import type { WingsId } from "./accessories/wingLooks";
 import type { FingerFlameBeats } from "./akane/FingerFlame";
 import type { CoinBeats } from "./auric/coinToss";
 import type { SnowBreathBeats } from "./fairy/SnowBreath";
+import type { HandScaleBeats } from "./themis/scaleSway";
 
 /** Animation clips a model may carry; what each one is for is in this folder's README. */
 export type CharacterClip =
@@ -193,7 +194,8 @@ export interface CharacterDefinition {
 export type GestureBeats =
   | ({ kind: "coin" } & CoinBeats)
   | ({ kind: "fingerFlame" } & FingerFlameBeats)
-  | ({ kind: "snowBreath" } & SnowBreathBeats);
+  | ({ kind: "snowBreath" } & SnowBreathBeats)
+  | ({ kind: "handScale" } & HandScaleBeats);
 
 /** Beats of an intro the cards follow (see CharacterDefinition.introCards). */
 export interface IntroCardBeats {

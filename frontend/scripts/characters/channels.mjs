@@ -70,6 +70,14 @@ export function withFingers(channels, relaxed) {
   return [...channels, ...stillPose(still).map((channel) => ({ ...channel, times: [0, last] }))];
 }
 
+/** The right hand kept closed round what it holds, as in the first frame of `closed`, whatever the clip did with it. */
+export function withGrip(channels, closed) {
+  const grips = ({ bone, path }) => path === "rotation" && FINGER.test(bone) && bone.includes("Right");
+  const last = Math.max(...channels.map(({ times }) => times.at(-1)));
+  const still = stillPose(closed.filter(grips)).map((channel) => ({ ...channel, times: [0, last] }));
+  return [...channels.filter((channel) => !grips(channel)), ...still];
+}
+
 /** Channels keyed by `bone/path`. */
 export function channelMap(channels) {
   return new Map(channels.map((channel) => [`${channel.bone}/${channel.path}`, channel]));

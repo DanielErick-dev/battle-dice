@@ -9,6 +9,7 @@ import {
   trimEnd,
   trimStart,
   withFingers,
+  withGrip,
 } from "./channels.mjs";
 
 const hips = (times, values) => ({
@@ -136,5 +137,22 @@ describe("a clip without fingers", () => {
     expect(held.values.slice(0, 4)).toEqual([0, 0, 0.1, 1]);
     const own = [finger([0, 0, 0, 1, 0, 0, 0, 1])];
     expect(withFingers(own, relaxed)).toEqual(own);
+  });
+});
+
+describe("a hand that holds something", () => {
+  it("stays closed round it through a clip that opens it, the other hand free", () => {
+    const joint = (bone, times, values) => ({ ...spin(times, values), bone, size: 4 });
+    const open = [0, 0, 0, 1, 0, 0, 0, 1];
+    const [left, right] = ["mixamorig:LeftHandIndex1", "mixamorig:RightHandIndex1"];
+    const clip = [joint(left, [0, 2], open), joint(right, [0, 2], open)];
+    const held = withGrip(clip, [
+      joint(left, [0, 1], [1, 0, 0, 0, 0, 0, 0, 1]),
+      joint(right, [0, 1], [1, 0, 0, 0, 0, 0, 0, 1]),
+    ]);
+    expect(held.map(({ bone }) => bone)).toEqual([left, right]);
+    expect(held[0].values).toEqual(open);
+    expect(held[1].times).toEqual([0, 2]);
+    expect(held[1].values.slice(0, 4)).toEqual([1, 0, 0, 0]);
   });
 });

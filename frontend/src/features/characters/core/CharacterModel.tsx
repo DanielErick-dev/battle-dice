@@ -180,8 +180,10 @@ function flashable(figure: Object3D) {
   return found;
 }
 
-/** Height of the model in its own units (Meshy exports stand 1.7 tall). */
+/** Height of the model in its own units (Meshy exports stand 1.7 tall), without a crown over it (manifest.mjs, `bodyTop`). */
 function modelHeight(source: Object3D): number {
+  const body: unknown = source.userData.bodyHeight;
+  if (typeof body === "number") return body;
   return new Box3().setFromObject(source).getSize(new Vector3()).y || 1;
 }
 

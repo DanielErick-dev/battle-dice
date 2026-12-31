@@ -18,7 +18,8 @@ import type { IntroSwordBeats } from "..";
 import { useAge } from "@/features/shared/three/useAge";
 import { useBone } from "../core/bones";
 import { InHand } from "../core/inHand";
-import { Prop, usePropMesh } from "../core/props";
+import { Prop } from "../core/props";
+import { useGilded } from "./gilded";
 import { placeInWorld } from "../core/worldPlacement";
 import { AdditiveMaterial } from "../shared/additive";
 import { clamp01, easeOutCubic, smoothstep } from "../shared/easing";
@@ -44,8 +45,8 @@ const LIGHT = "#fff0c4";
 const BURST_SECONDS = 1.3;
 const BURST_RAYS = fanDirections(14, 0.12, 1.15);
 const STAR_RAYS = starDirections(9);
-/** Seconds after the strike her hand starts to glow, and how long it takes to fill. */
-const HAND_GLOW_DELAY = 0.35;
+/** Seconds after the strike her hand starts to glow (once it lets go of the hilt), and how long it takes to fill. */
+const HAND_GLOW_DELAY = 0.8;
 const HAND_GLOW_SECONDS = 0.6;
 const ORB_LOOK = { transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false, opacity: 0 };
 const UP = new Vector3(0, 1, 0);
@@ -71,7 +72,7 @@ export function ThemisIntro({
   const rippleMaterial = useRef<MeshBasicMaterial>(null);
   const spot = useRef<Vector3 | null>(null);
   const glow = useGlowColor(GOLD, 2);
-  const sword = usePropMesh("justiceSword");
+  const sword = useGilded("justiceSword");
   const light = useGlowColor(LIGHT, 2.4);
   const burstRays = useRayParts(light);
   const starRays = useRayParts(light);
