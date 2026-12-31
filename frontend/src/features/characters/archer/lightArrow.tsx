@@ -21,12 +21,13 @@ export function useArrowMaterials(): ArrowMaterials {
   const solid = useDisposable(
     useMemo(() => {
       const copy = fadingMaterial(material);
-      copy.depthWrite = false;
+      // A see-through two-sided material is drawn twice, and these come by the dozen.
+      copy.forceSinglePass = true;
       return copy;
     }, [material]),
   );
   return useMemo(
-    () => ({ geometry, solid, fade: (opacity: number) => solid.setValues({ opacity }) }),
+    () => ({ geometry, solid, fade: (opacity: number) => solid.setValues({ opacity, depthWrite: opacity > 0.5 }) }),
     [geometry, solid],
   );
 }
