@@ -1,14 +1,20 @@
 "use client";
 
 import { Hourglass as HourglassIcon, Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import { TURN_SECONDS } from "@/features/shared/config";
 
 /** Under this the sand runs red. */
 const HURRY_SECONDS = 10;
 
-/** Seconds left of turn `turnKey`, ticking only while the player is thinking (`running`); times out once. */
+/** The seconds left, watched only by the panel that writes them: the table doesn't render with every one. */
+export interface Sand {
+  left: () => number;
+  subscribe: (listener: () => void) => () => void;
+}
+
+/** Turn `turnKey`'s sand, falling only while the player is thinking (`running`); times out once. */
 export function useHourglass({
   enabled,
   running,
@@ -19,51 +25,69 @@ export function useHourglass({
   running: boolean;
   turnKey: string;
   onTimeout: () => void;
-}): number {
-  // Kept with the turn it belongs to: a new turn reads as a full glass without resetting anything.
-  const [shown, setShown] = useState({ turnKey, left: TURN_SECONDS });
-  const clock = useRef({ turnKey, remaining: TURN_SECONDS * 1000, timedOut: false });
+}): Sand {
+  const [glass] = useState(() => {
+    const listeners = new Set<() => void>();
+    let left = TURN_SECONDS;
+    return {
+      left: () => left,
+      subscribe: (listener: () => void) => {
+        listeners.add(listener);
+        return () => void listeners.delete(listener);
+      },
+      show: (seconds: number) => {
+        if (seconds === left) return;
+        left = seconds;
+        listeners.forEach((listener) => listener());
+      },
+    };
+  });
+  const clock = useRef({ remaining: TURN_SECONDS * 1000, timedOut: false });
   const timeout = useRef(onTimeout);
   useEffect(() => {
     timeout.current = onTimeout;
   }, [onTimeout]);
 
+  // Before paint, or a new turn would open on the last one's seconds.
+  useLayoutEffect(() => {
+    clock.current = { remaining: TURN_SECONDS * 1000, timedOut: false };
+    glass.show(TURN_SECONDS);
+  }, [glass, turnKey]);
+
   useEffect(() => {
     if (!enabled || !running) return;
-    if (clock.current.turnKey !== turnKey) clock.current = { turnKey, remaining: TURN_SECONDS * 1000, timedOut: false };
     let last = performance.now();
     const tick = setInterval(() => {
       const now = performance.now();
       const current = clock.current;
       current.remaining -= now - last;
       last = now;
-      const left = Math.max(0, Math.ceil(current.remaining / 1000));
-      // The same object while the second lasts: the whole table renders with it.
-      setShown((before) => (before.turnKey === turnKey && before.left === left ? before : { turnKey, left }));
+      glass.show(Math.max(0, Math.ceil(current.remaining / 1000)));
       if (current.remaining <= 0 && !current.timedOut) {
         current.timedOut = true;
         timeout.current();
       }
     }, 200);
     return () => clearInterval(tick);
-  }, [enabled, running, turnKey]);
+  }, [enabled, running, turnKey, glass]);
 
-  return shown.turnKey === turnKey ? shown.left : TURN_SECONDS;
+  return glass;
 }
 
 /** The turn's sand, and the button that stops the match (with how many pauses the player has left). */
 export function HourglassPanel({
-  seconds,
+  sand,
   running,
   pausesLeft,
   onPause,
 }: {
-  seconds: number;
+  sand: Sand;
   running: boolean;
   pausesLeft: number;
   /** Null where the match can't be stopped. */
   onPause: (() => void) | null;
 }) {
+  const seconds = useSyncExternalStore(sand.subscribe, sand.left, sand.left);
   const hurry = seconds <= HURRY_SECONDS;
   return (
     <div className="hud-panel pointer-events-auto flex items-center gap-3 px-3 py-2">

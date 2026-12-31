@@ -17,7 +17,7 @@ export function useMatchClock(
   const [pausesUsed, setPausesUsed] = useState<Readonly<Record<string, number>>>({});
   const pausesLeft = (id: string) => PAUSES_PER_PLAYER - (pausesUsed[id] ?? 0);
   const clockRunning = hourglass && ready && pausedBy === null && controls.canRoll;
-  const seconds = useHourglass({
+  const sand = useHourglass({
     enabled: hourglass,
     running: clockRunning,
     turnKey: `${view.turnCount}:${view.activePlayerId}`,
@@ -30,5 +30,5 @@ export function useMatchClock(
     setPausedBy(id);
   };
   const resume = () => setPausedBy(null);
-  return { seconds, clockRunning, pausedBy, pausesLeft, pause, resume };
+  return { sand, clockRunning, pausedBy, pausesLeft, pause, resume };
 }

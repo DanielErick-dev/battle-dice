@@ -154,7 +154,7 @@ export function MatchTable({
     undoPick,
     stopPlacing,
   } = useAbilityUse(store, view, controls, board, activePlayer);
-  const { seconds, clockRunning, pausedBy, pausesLeft, pause, resume } = useMatchClock(
+  const { sand, clockRunning, pausedBy, pausesLeft, pause, resume } = useMatchClock(
     store,
     view,
     controls,
@@ -163,9 +163,9 @@ export function MatchTable({
   );
 
   // A pinned seat sees no sand on someone else's turn: only the active screen counts down.
-  const sand = hourglass && view.winnerId === null && controls.ownsTurn && (
+  const hourglassPanel = hourglass && view.winnerId === null && controls.ownsTurn && (
     <HourglassPanel
-      seconds={seconds}
+      sand={sand}
       running={clockRunning}
       pausesLeft={pausesLeft(view.activePlayerId)}
       onPause={canPause ? pause : null}
@@ -209,7 +209,7 @@ export function MatchTable({
             doubleSpeed={doubleSpeed}
             toggleSpeed={toggleSpeed}
           />
-          {sand && <div className="max-sm:hidden">{sand}</div>}
+          {hourglassPanel && <div className="max-sm:hidden">{hourglassPanel}</div>}
           {/* Beside the board on the left, so the right column stays free for the hand. */}
           {view.players.length > 1 && (
             <div className="pointer-events-auto max-sm:hidden">
@@ -282,7 +282,7 @@ export function MatchTable({
               />
             )}
             {/* On a phone the hand covers the top left corner, so the sand sits by the die. */}
-            {sand && <div className="sm:hidden">{sand}</div>}
+            {hourglassPanel && <div className="sm:hidden">{hourglassPanel}</div>}
           </CameraControls>
           <div className="pointer-events-auto relative w-full max-w-sm">
             {store.canSkip && <SkipButton onSkip={store.skipAnimation} />}
