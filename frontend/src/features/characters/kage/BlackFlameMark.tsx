@@ -2,7 +2,7 @@
 
 import { Sparkles } from "@/features/shared/three/Sparkles";
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Color, type MeshStandardMaterial } from "three";
 import { TILE_HEIGHT, TILE_SIZE, type Vec3 } from "@/features/shared/board/boardLayout";
 import { SQUARE_SLAB, type SlabOutline } from "@/features/shared/board/slab";
@@ -58,12 +58,16 @@ export function BlackFlameMark({
   const ground = useRef<MeshStandardMaterial>(null);
   const age = useAge();
   const blown = useTriggerAge(breeze);
+  // Lit after a breeze, it was never blown by it.
+  const [before] = useState(breeze);
   const rim = useMemo(() => new Color(color), [color]);
   const embers = useEmberTexture();
 
   useFrame(({ clock }) => {
     const now = clock.elapsedTime;
-    power.current = Math.min(1, age(now) / CATCH_SECONDS) * (1 + SWELL * (breeze === null ? 0 : swellAt(blown(now))));
+    power.current =
+      Math.min(1, age(now) / CATCH_SECONDS) *
+      (1 + SWELL * (breeze === null || breeze === before ? 0 : swellAt(blown(now))));
     // The cracks breathe as the fire draws air through them.
     if (ground.current)
       ground.current.emissiveIntensity =

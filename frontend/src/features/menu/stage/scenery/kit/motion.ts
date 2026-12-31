@@ -56,11 +56,6 @@ export function fall(height: number, step: number, top: number): number {
   return next < 0 ? next + top : next;
 }
 
-/** 1 in the middle of a climb of `span`, fading to 0 over its first 1/`fadeIn` and last 1/`fadeOut`. */
-export function fadeAtEnds(height: number, span: number, fadeIn: number, fadeOut: number): number {
-  return Math.min(1, height * fadeIn, (span - height) * fadeOut);
-}
-
 export function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }

@@ -1,7 +1,6 @@
 import type { RandomSource } from "@/game/domain/core/random";
 import { paintPath, type PathLook } from "./groundPath";
 import { blot } from "./painting";
-import type { Painter } from "@/features/shared/three/canvasTexture";
 import { cycle } from "@/features/shared/collections/items";
 
 /** Bits scattered over the ground: petals, leaves, shards… */
@@ -131,12 +130,4 @@ function glowingCracks(
     context.stroke();
   }
   context.restore();
-}
-
-/** `paint`, then the dressing over it: a floor painter for useCanvasTexture. Call it at module level, once. */
-export function withDressing(paint: Painter, look: GroundDressing): Painter {
-  return (context, size, random) => {
-    paint(context, size, random);
-    dressGround(context, size, random, look);
-  };
 }

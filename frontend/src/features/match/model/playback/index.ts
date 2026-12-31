@@ -12,7 +12,7 @@ import { alliesSteps } from "./allies";
 import { hellDebtSteps } from "./hellDebt";
 import { abilitiesSteps } from "./abilities";
 import { bjornSteps } from "./bjorn";
-import { kageSteps, withJutsu } from "./kage";
+import { causeOf, kageSteps, withJutsu } from "./kage";
 import { fairySteps } from "./fairy";
 import { seraphielSteps } from "./seraphiel";
 import { wardenSteps } from "./warden";
@@ -94,7 +94,7 @@ export function updateSteps(events: readonly GameEvent[], state: GameState, timi
         ? pushSteps(together, timings)
         : withJutsu(
             event,
-            events[index - 1],
+            causeOf(events, index),
             withHeldFrame(event, eventToSteps(event, pacedFor(event, events[index - 1], timings)), timings),
             timings,
           );
@@ -179,6 +179,13 @@ function logEvent(view: MatchView, event: GameEvent): MatchView {
   return { ...view, log: [...view.log, { id: (view.log.at(-1)?.id ?? 0) + 1, event }].slice(-LOG_LIMIT) };
 }
 
+/** Morwen's shape lasts as far as she goes and the eclipse as long as its armour; the rest finishes on its own. */
+function settledFx({ fx }: MatchView, { players }: GameState): MatchView["fx"] {
+  const { shift, eclipse } = fx;
+  const over = eclipse && !players.some(({ id, spectralArmour }) => id === eclipse.playerId && spectralArmour > 0);
+  return shift || over ? { ...fx, shift: null, eclipse: over ? null : eclipse } : fx;
+}
+
 /** Final step of every update: snaps the view onto the authoritative state; `fx` is left to finish playing. */
 function syncStep(state: GameState): PlaybackStep {
   return {
@@ -216,8 +223,7 @@ function syncStep(state: GameState): PlaybackStep {
       inversion: state.inversion,
       elementals: state.elementals,
       walkEnd: null,
-      // Her shape lasts as far as she goes; the rest of `fx` finishes on its own.
-      fx: view.fx.shift ? { ...view.fx, shift: null } : view.fx,
+      fx: settledFx(view, state),
     }),
     durationMs: 0,
   };

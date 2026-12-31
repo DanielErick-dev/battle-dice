@@ -82,6 +82,9 @@ O Daniel sentiu travadas quando o personagem corre e umas piscadas na tela no ma
 8. ~~**Resolução:**~~ (feito: primeiro degrau a cair) `dpr` vai até 1,5 no "alto". Em tela grande isso é 2,25× os pixels. Baixar para 1,25 ou usar `PerformanceMonitor` do drei para ajustar sozinho.
 9. **Texturas e memória:** cada casa ainda cria a sua textura de face nos outros mapas (512 px até 120 casas, 256 acima). Num tabuleiro grande dá para usar um atlas, como nas plaquinhas.
 
+- **Palco do menu (31/12):** cada quadro desenha o palco três vezes: a tela, o reflexo do `MirrorDais` e a sombra de contato. Os corpos novos têm de 41 a 56 mil triângulos. Falta medir e baixar a qualidade sozinho em placa fraca, como a partida já faz. O espelho do drei também não libera os 4 alvos de 512×512 ao trocar de personagem.
+- **Enfeites pesados (31/12):** cidadela do Zarek (78,7 mil triângulos), coroa do Seraphiel caído (45,9 mil, entra na partida), cervo da Arqueira (45,6 mil) e árvore do Akane (39,5 mil, duas em cena).
+
 ## Como medir
 
 - `__battleDiceGl.info.render.calls` e `.triangles` no console, parado e correndo.

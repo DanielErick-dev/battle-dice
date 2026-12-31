@@ -194,6 +194,7 @@ export const turnSteps: StepHandlers<
             tide: null,
             drag: null,
             held: null,
+            eclipse: null,
           }),
           lastRoll: null,
           effect: null,

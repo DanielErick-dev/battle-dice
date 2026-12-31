@@ -163,24 +163,32 @@ export function tranceSteps(
   ];
 }
 
+/** Told between a card and what it does: the Alchemist's and the Scribe's passives, fed by anyone's card. */
+const PASSIVES: ReadonlySet<GameEvent["type"]> = new Set(["condenserFed", "inkGained"]);
+
+/** The event that brought on the one at `index`, looking past the passives told in between. */
+export function causeOf(events: readonly GameEvent[], index: number): GameEvent | undefined {
+  return events.slice(0, index).findLast(({ type }) => !PASSIVES.has(type));
+}
+
 /**
  * Her Ocular Awakening after the signs, her Eternal Eclipse or the Susanoo's Sword: she acts the jutsu out, and it takes
  * hold part way into the gesture. Black fire or an armour out of any other card goes on as it is.
  */
 export function withJutsu(
   event: GameEvent,
-  previous: GameEvent | undefined,
+  cause: GameEvent | undefined,
   steps: PlaybackStep[],
   timings: PlaybackTimings,
 ): PlaybackStep[] {
-  if (event.type === "playerMoved" && previous?.type === "cardPlayed" && previous.card.cardId === "susanooSword")
+  if (event.type === "playerMoved" && cause?.type === "cardPlayed" && cause.card.cardId === "susanooSword")
     return [...swordSteps(event.playerId, timings), ...steps];
   if (event.type !== "flamesLit" && event.type !== "armourRaised") return steps;
   const { playerId } = event;
   const summons = event.type === "armourRaised";
-  const eclipse = summons && previous?.type === "cardPlayed" && previous.card.cardId === "eternalEclipse";
-  const awakened = previous?.type === "abilityUsed" && previous.ability === "ocularAwakening";
-  if (!(eclipse || awakened) || previous.playerId !== playerId) return steps;
+  const eclipse = summons && cause?.type === "cardPlayed" && cause.card.cardId === "eternalEclipse";
+  const awakened = cause?.type === "abilityUsed" && cause.ability === "ocularAwakening";
+  if (!(eclipse || awakened) || cause.playerId !== playerId) return steps;
   const calling = actOut(playerId, "summon", "eternalEclipse", timings.summonMs);
   const gesture: PlaybackStep = eclipse
     ? {

@@ -301,34 +301,34 @@ Os personagens são modelos 3D gerados no **Meshy AI**, com esqueleto e animaç�
 
 ### Quem tem o quê
 
-Conferido nos arquivos dos modelos em 07/11/2026.
+Conferido nos arquivos dos modelos em 31/12/2026.
 
-| Personagem           | intro | cast | outros clipes | Observação                      |
-| -------------------- | ----- | ---- | ------------- | ------------------------------- |
-| Zarek                | ✅    | ✅   |               |                                 |
-| Afrodite             |       |      |               |                                 |
-| Morwen               |       |      | cast          | bate o cajado e chama as feras  |
-| Alquimista Esmeralda | ✅    | ✅   |               |                                 |
-| Monge Ancião         | ✅    |      | dash, land    | usa a habilidade parado         |
-| Arqueira Élfica      | ✅    | ✅   |               |                                 |
-| Coringa Carmesim     | ✅    |      |               |                                 |
-| Necromante           | ✅    |      |               |                                 |
-| Escriba da Carne     | ✅    |      |               |                                 |
-| Guardião das Sombras |       |      |               |                                 |
-| Kage Rubra           |       |      |               | (animação prevista)             |
-| Fada Cristalina      | ✅    | ✅   | hop           |                                 |
-| Tenzai               |       |      |               |                                 |
-| Têmis                | ✅    | ✅   | guard, scoff  |                                 |
-| Akane                | ✅    | ✅   | strike, fume  |                                 |
-| Bjorn Presa-Gélida   | ✅    | ✅   | shove         |                                 |
-| Auric                |       |      |               |                                 |
-| Seraphiel            |       |      |               | intro em código: descida do céu |
-| Seraphiel caído      |       |      |               | (só existe dentro da partida)   |
-| Cronos               |       |      |               |                                 |
-| Unidade Alva         |       |      |               |                                 |
-| Vinicius             |       |      |               |                                 |
+| Personagem           | intro | cast | só dele                                                     |
+| -------------------- | ----- | ---- | ----------------------------------------------------------- |
+| Zarek                | ✅    | ✅   | limp, signature                                             |
+| Afrodite             | ✅    | ✅   | dance, kiss, limp, refuse                                   |
+| Morwen               | ✅    | ✅   | signature                                                   |
+| Alquimista Esmeralda | ✅    | ✅   | limp, signature                                             |
+| Monge Ancião         | ✅    | ✅   | dash, land, limp, signature                                 |
+| Arqueira Élfica      | ✅    | ✅   | limp, signature                                             |
+| Coringa Carmesim     | ✅    | ✅   | signature                                                   |
+| Necromante           | ✅    | ✅   | limp, signature                                             |
+| Escriba da Carne     | ✅    | ✅   | signature                                                   |
+| Guardião das Sombras | ✅    | ✅   | signature                                                   |
+| Kage Rubra           | ✅    | ✅   | ignite, signature, summon                                   |
+| Fada Cristalina      | ✅    | ✅   | hop, signature                                              |
+| Tenzai               | ✅    |      | flare, float, gust, lotus, meditate, quake, signature, tide |
+| Têmis                | ✅    | ✅   | guard, scoff, signature                                     |
+| Akane                | ✅    | ✅   | fume, signature, strike                                     |
+| Bjorn Presa-Gélida   | ✅    | ✅   | limp, shove, signature                                      |
+| Auric                | ✅    | ✅   | limp, signature                                             |
+| Seraphiel            | ✅    | ✅   | signature                                                   |
+| Seraphiel caído      | ✅    | ✅   | signature                                                   |
+| Cronos               | ✅    | ✅   | limp, signature                                             |
+| Unidade Alva         | ✅    | ✅   | signature                                                   |
+| Vinicius             | ✅    |      | limp, signature                                             |
 
-Todos têm `idle`, `run`, `knocked` e `rest`. **Só idle e run próprios** (sem intro nem cast): Afrodite, Guardião, Kage, Tenzai, Auric, Seraphiel, Cronos, Unidade Alva e Vinicius.
+Todos têm `chat`, `defeat`, `help`, `idle`, `intro`, `knocked`, `laugh`, `leap`, `ouch`, `punch`, `rest`, `run`, `triumph`, `vault`, `victory`, `warm`, `wave`.
 
 ## 9. Os 21 personagens
 
@@ -582,8 +582,6 @@ O autor pediu que os poderes "sigam uma lógica". Hoje:
 
 ### Animações e modelos aguardados
 
-- Animação da Kage Rubra.
-- Intro e cast para quem só tem idle e run: Afrodite, Guardião, Kage, Tenzai, Auric, Seraphiel (e Caído), Cronos, Unidade Alva e Vinicius.
 - Clipe `showcase` (pose de vitrine no menu) para todos.
 - Espada celestial e pouso de super-herói do Seraphiel.
 - Relógio pendurado do Cronos; árvore redonda para a ilha; cristais naturais para o Bjorn.

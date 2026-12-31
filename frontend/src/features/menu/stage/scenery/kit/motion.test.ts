@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { circlingAt, clamp, cycle, fadeAtEnds, fall, flameScale, flicker, rise, spike, wave } from "./motion";
+import { circlingAt, clamp, cycle, fall, flameScale, flicker, rise, spike, wave } from "./motion";
 
 describe("wave", () => {
   it("swings by its amplitude about zero", () => {
@@ -70,17 +70,6 @@ describe("rise and fall", () => {
   it("start over at the other end, keeping the overshoot", () => {
     expect(rise(1.9, 0.3, 2)).toBeCloseTo(0.2);
     expect(fall(0.1, 0.3, 2)).toBeCloseTo(1.8);
-  });
-});
-
-describe("fadeAtEnds", () => {
-  it("is full in the middle of the climb", () => {
-    expect(fadeAtEnds(1, 2, 4, 2)).toBe(1);
-  });
-
-  it("fades in at the bottom and out at the top", () => {
-    expect(fadeAtEnds(0.1, 2, 4, 2)).toBeCloseTo(0.4);
-    expect(fadeAtEnds(1.9, 2, 4, 2)).toBeCloseTo(0.2);
   });
 });
 

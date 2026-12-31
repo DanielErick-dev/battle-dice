@@ -22,6 +22,7 @@ const RARE_PROPS: Partial<Record<CharacterId, readonly PropId[]>> = {
   seraphiel: ["fallenCrown", "fallenWings", "hellHand"],
   themis: ["greekColumn"],
   morwen: ["beastWolf", "beastSpider", "beastFrog"],
+  warden: ["wardenSpecters"],
   zarek: ["voidWraith"],
   zephyr: ["tenzaiBoulder"],
 };

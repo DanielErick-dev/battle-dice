@@ -1,6 +1,6 @@
 # Arquitetura do Battle Dice
 
-Visão geral de como o jogo é montado hoje (novembro de 2026). Atualize este arquivo sempre que uma camada mudar.
+Visão geral de como o jogo é montado hoje (dezembro de 2026). Atualize este arquivo sempre que uma camada mudar.
 
 ## Camadas
 

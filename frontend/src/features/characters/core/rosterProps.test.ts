@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CHARACTER_IDS } from "..";
 import { rareProps, rosterProps, wornProps } from "./rosterProps";
 import { PROPS } from "./props";
 
@@ -9,19 +10,7 @@ describe("the roster's props", () => {
   });
 
   it("names props that exist", () => {
-    const all = rosterProps([
-      "archer",
-      "bjorn",
-      "fairy",
-      "kage",
-      "necromancer",
-      "seraphiel",
-      "themis",
-      "vinicius",
-      "morwen",
-      "zarek",
-      "zephyr",
-    ]);
+    const all = rosterProps(CHARACTER_IDS);
     for (const prop of all) expect(PROPS[prop]).toBeTruthy();
   });
 });
@@ -33,20 +22,7 @@ describe("staged roster props", () => {
   });
 
   it("never lists a prop in both stages", () => {
-    const everyone = [
-      "archer",
-      "bjorn",
-      "fairy",
-      "kage",
-      "necromancer",
-      "seraphiel",
-      "themis",
-      "vinicius",
-      "morwen",
-      "zarek",
-      "zephyr",
-    ] as const;
-    const worn = new Set(wornProps(everyone));
-    expect(rareProps(everyone).filter((prop) => worn.has(prop))).toEqual([]);
+    const worn = new Set(wornProps(CHARACTER_IDS));
+    expect(rareProps(CHARACTER_IDS).filter((prop) => worn.has(prop))).toEqual([]);
   });
 });

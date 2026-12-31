@@ -5,6 +5,7 @@ import type { GameEvent } from "@/game/domain/core/events";
 import { DEFAULT_TIMINGS } from "@/features/shared/config";
 import { createInitialView } from "../matchView";
 import { updateSteps } from "./index";
+import { causeOf } from "./kage";
 
 const game = createGame(CLASSIC_BOARD, [{ id: "p1", name: "Kage" }], { seed: 1 });
 const awakening: GameEvent = { type: "abilityUsed", playerId: "p1", ability: "ocularAwakening" };
@@ -61,6 +62,23 @@ describe("Kage's Eternal Eclipse", () => {
     });
     expect(seen).toContainEqual({ clip: "summon", over: "p1", banner: "eternalEclipse" });
     expect(seen.at(-1)!.clip).toBeNull();
+  });
+
+  it("is acted out with the Alchemist or the Scribe at the table, their passives told in between", () => {
+    const passives = [{ type: "condenserFed" }, { type: "inkGained" }] as GameEvent[];
+    const events = [cast, ...passives, armour];
+    expect(causeOf(events, 3)).toBe(cast);
+  });
+
+  it("ends with its armour, and never outlives the match", () => {
+    const armoured = { ...game, players: game.players.map((player) => ({ ...player, spectralArmour: 3 })) };
+    const after = (events: GameEvent[], state: typeof game, from = createInitialView(game)) =>
+      updateSteps(events, state, DEFAULT_TIMINGS).reduce((view, step) => step.apply(view), from);
+    const up = after([cast, armour], armoured);
+    expect(up.fx.eclipse?.playerId).toBe("p1");
+    expect(after([], armoured, up).fx.eclipse).not.toBeNull();
+    expect(after([], game, up).fx.eclipse).toBeNull();
+    expect(after([{ type: "gameRestarted" }], armoured, up).fx.eclipse).toBeNull();
   });
 
   it("walks the hypnotised tile by tile, with no portal", () => {
