@@ -484,7 +484,7 @@ Todos são jogáveis. Cada um tem: uma **cor** (anel no chão, HUD, menus, cor d
 - **Habilidade, Veredito Silencioso (carga 4, reativa e secreta):** armado, o próximo ataque mirado nela se volta contra quem mirou. Na partida, uma **balança gigante** desce entre os dois, pesa e pende para o lado do culpado, e o castigo cai sobre ele.
 - **Passiva, Marca da Justiça:** quem ataca outro jogador ganha 1 marca; o 2º ataque vai a julgamento (volta dobrado se o veredito estiver armado, ou apaga as marcas se não estiver). Com o veredito desarmado, ela sofre tudo normalmente.
 - **Animações:** intro e defesa (`guard`, antes de o veredito julgar).
-- **Cenário:** Tribunal grego (arena, arcos, colunas, bacia de oferendas). **Trono:** trono da lua.
+- **Cenário:** Tribunal grego (sol de ouro no mármore negro, grande balança com fogo, colunas que sobem com a espada dela). **Trono:** trono da lua.
 
 ### 15. Akane
 

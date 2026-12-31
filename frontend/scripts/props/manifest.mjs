@@ -27,9 +27,6 @@ export const PROPS = {
   scaleBeam: { file: "themis/props/scale-beam.glb", vertices: 8_000, texture: 1024, sloppy: true },
   scalePan: { file: "themis/props/scale-pan.glb", vertices: 8_000, texture: 1024, sloppy: true },
   // Her menu habitat, the tribunal: a stone arena floor, an ivy archway behind her and an offering basin.
-  tribunalArena: { file: "themis/props/arena.glb", vertices: 12_000, texture: 2048, sloppy: true },
-  tribunalArch: { file: "themis/props/archway.glb", vertices: 14_000, texture: 1024, sloppy: true },
-  offeringBasin: { file: "themis/props/basin.glb", vertices: 8_000, texture: 1024, sloppy: true },
   // Akane's menu habitat: a stone courtyard floor ringed with lanterns, and a stone garden lantern.
   akaneCourtyard: { file: "akane/props/courtyard.glb", vertices: 14_000, texture: 2048, sloppy: true },
   akaneLantern: { file: "akane/props/lantern.glb", vertices: 8_000, texture: 1024, sloppy: true },

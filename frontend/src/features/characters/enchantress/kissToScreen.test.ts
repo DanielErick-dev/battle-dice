@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approach, beatingSize, cracking, SCREEN_KISS, SCREEN_KISS_LANDS } from "./kissToScreen";
+import { approach, beatingSize, SCREEN_KISS, SCREEN_KISS_LANDS } from "./kissToScreen";
 
 describe("the kiss blown at the screen", () => {
   it("waits on her lips, then only ever comes closer until it lands", () => {
@@ -18,10 +18,5 @@ describe("the kiss blown at the screen", () => {
       expect(beatingSize(age)).toBeGreaterThanOrEqual(1);
       expect(beatingSize(age)).toBeLessThan(1.3);
     }
-  });
-
-  it("looks whole as it leaves her and is cracked through as it lands", () => {
-    expect(cracking(SCREEN_KISS.swell)).toBe(0);
-    expect(cracking(SCREEN_KISS_LANDS)).toBeCloseTo(1);
   });
 });

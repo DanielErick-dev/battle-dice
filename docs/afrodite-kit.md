@@ -58,7 +58,7 @@ Como a raridade e o custo foram medidos: o Beijo é um encanto longo à distânc
 - Fios: em código. Saem da mão direita dela (o osso da mão, acompanhando os gestos) até o peito de cada encantado, do lado virado para ela; ficam frouxos e balançando, e esticam e brilham durante o Baile.
 - Magia: no Baile, um círculo de runas gira no chão sob ela e pétalas sobem em espiral (douradas no Grande Baile); dos encantados sobem coraçõezinhos de vez em quando; o Coração Emprestado corre como contas de luz do encantado até a mão dela. O beijo tem brilho, rastro de faíscas e uma onda que se abre no peito do alvo, e o letreiro "ENCANTADO!" só aparece quando o coração chega.
 - Arte das cartas: o Daniel vai gerar no Gemini (`public/cards/<id>.webp`, 500×350).
-- Beijo soprado: feito no Blender (`frontend/scripts/blender/enchantress.py`: as pontas dos dedos tocam os lábios e depois a mão abre para a frente com a palma para cima). Toca no fim da intro, no Beijo Encantado e quando um encantado tenta atacá-la. Ela se vira para o alvo, um coração voa da mão dela até ele e uma chuva de corações sobe dele. A câmera acompanha: nela durante o gesto, depois seguindo o coração, e no alvo enquanto os corações sobem.
+- Beijo soprado: feito no Blender (`frontend/scripts/blender/enchantress.py`: as pontas dos dedos tocam os lábios e depois a mão abre para a frente com a palma para cima). Toca no fim da intro, no Beijo Encantado e quando um encantado tenta atacá-la. Ela se vira para o alvo, um coração de rubi com aro de ouro (`rubyHeart.ts`) voa dos lábios dela até ele e se desfaz em pétalas. A câmera acompanha: nela durante o gesto, depois seguindo o coração, e no alvo enquanto os corações sobem.
 - ElevenLabs: lista de falas em `docs/afrodite-vozes.md`.
 
 ## Implementação

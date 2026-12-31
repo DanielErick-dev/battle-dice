@@ -18,7 +18,6 @@ export type IntroCue =
   | "voice"
   | "kiss"
   | "swordPlant"
-  | "swordCatch"
   | "tip"
   | "pour"
   | "smoke"
@@ -58,10 +57,7 @@ export function introSchedule(character: IntroBeats, introSeconds: number, float
   if (character.introVoice) beats.push({ at: (character.introVoice.seconds / speed) * 1000, cue: "voice" });
   if (character.introKiss) beats.push({ at: (character.introKiss.seconds / speed) * 1000, cue: "kiss" });
   if (character.introSword) {
-    beats.push(
-      { at: (character.introSword.plantSeconds / speed) * 1000, cue: "swordPlant" },
-      { at: (character.introSword.catchSeconds / speed) * 1000, cue: "swordCatch" },
-    );
+    beats.push({ at: (character.introSword.plantSeconds / speed) * 1000, cue: "swordPlant" });
   }
   const pourAt = (character.introPourSeconds ?? Infinity) * 1000;
   if (pourAt < introMs) {

@@ -2,30 +2,21 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import {
-  Color,
-  DoubleSide,
-  MeshStandardMaterial,
-  Object3D as Dummy,
-  PlaneGeometry,
-  Vector3,
-  type InstancedMesh,
-  type Mesh,
-} from "three";
+import { Color, Object3D as Dummy, PlaneGeometry, Vector3, type InstancedMesh, type Mesh } from "three";
 import { uniform } from "@/features/shared/three/uniform";
 import { useDisposable, useDisposables } from "../shared/disposal";
-import { petalGeometry } from "../shared/petal";
 import { handOf, heartOf, type FigureAnchors } from "./anchors";
-import { cursedHeartMaterial } from "./cursedHeart";
+import { cuppedPetal, petalVelvet } from "./kissPetals";
 import { KISS } from "./kissTiming";
 import { ritualCircleMaterial } from "./ritualCircle";
+import { rubyHeartMaterial } from "./rubyHeart";
 import { lipsOf, solidHeart } from "./solidHeart";
 
 const HEART_SIZE = 0.34;
-/** Dark petals trailing the heart, then climbing slowly round whoever it caught. */
+/** Petals trailing the heart, then climbing slowly round whoever it caught. */
 const PETALS = 12;
 const TRAIL_STEP = 0.05;
-/** The heart breaking against their chest. */
+/** The heart coming undone against their chest. */
 const SHATTER_SECONDS = 0.7;
 /** The rune circle closing on them as the charm takes. */
 const SEAL_SECONDS = 1.3;
@@ -41,33 +32,18 @@ export interface Kiss {
   to: string;
 }
 
-/** Her gesture first, then a heart of blood crystal flies off her lips, shatters on their chest and seals them in runes. */
+/** Her gesture first, then a ruby heart flies off her lips, comes undone on their chest and seals them in runes. */
 export function BlownKiss({ kiss, figures }: { kiss: Kiss | null; figures: FigureAnchors }) {
   const heart = useRef<Mesh>(null);
   const circle = useRef<Mesh>(null);
   const petals = useRef<InstancedMesh>(null);
   const started = useRef<{ key: number; at: number | null } | null>(null);
   const scratch = useMemo(() => ({ from: new Vector3(), to: new Vector3(), dummy: new Dummy() }), []);
-  const geometries = useMemo(
-    () => ({ heart: solidHeart(), plane: new PlaneGeometry(2, 2), petal: petalGeometry() }),
-    [],
-  );
+  const geometries = useMemo(() => ({ heart: solidHeart(), plane: new PlaneGeometry(2, 2), petal: cuppedPetal() }), []);
   useDisposables(geometries);
-  const materials = useMemo(() => ({ heart: cursedHeartMaterial(), circle: ritualCircleMaterial(CIRCLE) }), []);
+  const materials = useMemo(() => ({ heart: rubyHeartMaterial(), circle: ritualCircleMaterial(CIRCLE) }), []);
   useDisposables(materials);
-  const petalMaterial = useDisposable(
-    useMemo(
-      () =>
-        new MeshStandardMaterial({
-          color: "#7f0d26",
-          emissive: "#9f1239",
-          emissiveIntensity: 0.45,
-          roughness: 0.55,
-          side: DoubleSide,
-        }),
-      [],
-    ),
-  );
+  const petalMaterial = useDisposable(useMemo(() => petalVelvet(), []));
 
   useFrame(({ clock, camera }) => {
     const now = clock.elapsedTime;
@@ -95,7 +71,7 @@ export function BlownKiss({ kiss, figures }: { kiss: Kiss | null; figures: Figur
         heart.current.rotateY(along * Math.PI * 2);
         heart.current.scale.setScalar(HEART_SIZE * Math.min(1, flying * 6));
         uniform(materials.heart, "uBeat").value = 0.5 + 0.5 * Math.sin(now * 9);
-        uniform(materials.heart, "uCracks").value = along ** 2;
+        uniform(materials.heart, "uTime").value = now;
         uniform(materials.heart, "uBurst").value = Math.max(0, landed / SHATTER_SECONDS);
       }
     }

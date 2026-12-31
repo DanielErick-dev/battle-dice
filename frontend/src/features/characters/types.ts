@@ -93,8 +93,9 @@ export interface CharacterDefinition {
   introBag?: boolean;
   /** Blows a kiss at the screen `seconds` into the intro: a heart flies there off her lips (see ScreenKiss). */
   introKiss?: { seconds: number };
-  /** Walks onto the menu stage over the intro's first `seconds`, from `distance` figure heights back (an in-place walk). */
-  introWalk?: { distance: number; seconds: number };
+  /** Walks onto the menu stage over the intro's first `seconds`, from `distance` figure heights back (an in-place walk),
+   * at one pace for the `steady` share of that time and then slowing to a stop. */
+  introWalk?: { distance: number; seconds: number; steady: number };
   /** Carries her bow slung on her back (see BackBow), and her shot in each clip that has one (see DrawnBow). */
   bow?: BowShots;
   /** Seconds into their own gesture (`signature`) while their hand prop is out. */

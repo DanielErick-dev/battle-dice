@@ -210,8 +210,28 @@ def beat(start, end, times, **sway):
     return shake
 
 
+def sampled(path):
+    """A Meshy clip made on this same skeleton: a function giving each joint's turn, and where the hips are, at a frame."""
+    known = set(bpy.data.objects), set(bpy.data.actions)
+    bpy.ops.import_scene.gltf(filepath=path)
+    action = next(a for a in bpy.data.actions if a not in known[1])
+    curves = {(c.data_path, c.array_index): c for c in action.fcurves}
+    for extra in [o for o in bpy.data.objects if o not in known[0]]:
+        bpy.data.objects.remove(extra)
+
+    def at(name, f):
+        path = f'pose.bones["{name}"].'
+        found = [curves.get((path + "rotation_quaternion", axis)) for axis in range(4)]
+        turned = Quaternion([c.evaluate(f) for c in found]).normalized() if all(found) else Quaternion()
+        moved = [curves.get((path + "location", axis)) for axis in range(3)]
+        return turned, Vector([c.evaluate(f) for c in moved]) if all(moved) else Vector()
+
+    return at
+
+
 def bake(shape, last):
-    """Poses the body by `shape(frame)` for every frame up to `last`, and writes it as the clip."""
+    """Poses the body by `shape(frame)` for every frame up to `last`, and writes it as the clip. An `over` in the shape
+    is called once the body is posed, to change it."""
     tracks, report = {}, []
     # Out of sight, or every pose set would bend the whole body too: minutes a clip on a 290k-face export.
     bodies = [o for o in scene.objects if o.type == "MESH"]
@@ -272,6 +292,8 @@ def bake(shape, last):
             carried = Matrix.Translation((across, along, 0)) @ Matrix.Rotation(heading, 4, "Z")
             pose[b("Hips")].matrix = carried @ pose[b("Hips")].matrix
         bpy.context.view_layer.update()
+        if "over" in now:
+            now["over"]()
         report.append((frame, bends))
         for joint in pose:
             if joint.name.startswith("mixamorig"):

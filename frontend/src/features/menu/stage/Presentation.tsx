@@ -29,6 +29,7 @@ import type { StageSounds } from "../audio/stageSounds";
 import { FigureAttachments, WhileHovering } from "./FigureAttachments";
 import { FIGURE_HEIGHT, FLOOR_Y } from "./layout";
 import { GUSTS, gustAt, wingStroke } from "./seraphielEntrance";
+import { walked } from "./walked";
 import { WindGusts, type WingTips } from "./WindGusts";
 import { unchainedGust, unchainedStroke } from "./fallenEntrance";
 import { introSchedule, type IntroCue } from "./introSchedule";
@@ -203,10 +204,9 @@ export function Presentation({
     const started = walk.current;
     const progress =
       started && started.seconds > 0 ? Math.min(1, (performance.now() / 1000 - started.from) / started.seconds) : 0;
-    // Slowing into her spot over the walk's last stretch.
-    const eased = 1 - (1 - progress) ** 1.6;
     strolling.current = started !== null && progress < 1;
-    node.position.z = -character.introWalk.distance * FIGURE_HEIGHT * (1 - eased);
+    node.position.z =
+      -character.introWalk.distance * FIGURE_HEIGHT * (1 - walked(progress, character.introWalk.steady));
   });
   /** Themis's sword, planted in the ground through her intro instead of in her hand. */
   const swordAway = useRef(false);
@@ -266,11 +266,7 @@ export function Presentation({
           kissedAt.current = performance.now() / 1000;
           sounds.blownKiss(SCREEN_KISS_LANDS);
         },
-        swordPlant: () => {
-          swordAway.current = true;
-          sounds.groundBreak();
-        },
-        swordCatch: () => (swordAway.current = false),
+        swordPlant: sounds.groundBreak,
         tip: () => (tipped.current = true),
         pour: () => (pouring.current = true),
         smoke: () => setSmoke(performance.now()),

@@ -13,19 +13,15 @@ describe("the solid heart", () => {
     expect(size.z).toBeCloseTo(0.6);
   });
 
-  it("breaks off whole faces: a face's three corners share one shard", () => {
-    const shard = geometry.getAttribute("aShard");
-    const shards = new Set<string>();
-    for (let first = 0; first < position.count; first += 3) {
-      const corners = [0, 1, 2].map((index) =>
-        new Vector3()
-          .fromBufferAttribute(shard, first + index)
-          .toArray()
-          .join(),
-      );
-      expect(new Set(corners).size).toBe(1);
-      shards.add(corners[0]!);
+  it("faces outwards everywhere, so no side of it is culled or lit from within", () => {
+    const normal = geometry.getAttribute("normal");
+    const at = new Vector3();
+    const out = new Vector3();
+    for (let index = 0; index < position.count; index++) {
+      at.fromBufferAttribute(position, index);
+      out.fromBufferAttribute(normal, index);
+      expect(out.length()).toBeCloseTo(1, 3);
+      if (Math.abs(at.z) > 0.05) expect(Math.sign(out.z)).toBe(Math.sign(at.z));
     }
-    expect(shards.size).toBeGreaterThan(12);
   });
 });

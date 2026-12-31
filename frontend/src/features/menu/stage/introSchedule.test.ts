@@ -38,7 +38,6 @@ describe("the menu intro's schedule", () => {
       { at: 500, cue: "voice" },
       { at: 1000, cue: "kiss" },
       { at: 1500, cue: "swordPlant" },
-      { at: 2000, cue: "swordCatch" },
     ]);
   });
 

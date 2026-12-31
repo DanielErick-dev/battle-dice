@@ -13,7 +13,7 @@ function rayTexture(): CanvasTexture {
   const { canvas, context } = createCanvas(width, height);
   const image = context.createImageData(width, height);
   for (let y = 0; y < height; y++) {
-    const along = 1 - y / height;
+    const along = y / height;
     for (let x = 0; x < width; x++) {
       const across = Math.abs(x / (width - 1) - 0.5) * 2;
       const core = Math.max(0, 1 - across / (0.25 + 0.75 * (1 - along))) ** 2;
@@ -23,6 +23,21 @@ function rayTexture(): CanvasTexture {
     }
   }
   context.putImageData(image, 0, 0);
+  return canvasTexture(canvas);
+}
+
+/** A ring of light washing outwards: sharp at its front, trailing off behind it towards the middle. */
+export function washTexture(): CanvasTexture {
+  const size = 256;
+  const { canvas, context } = createCanvas(size);
+  const half = size / 2;
+  const wash = context.createRadialGradient(half, half, 0, half, half, half);
+  wash.addColorStop(0.45, "rgba(255,255,255,0)");
+  wash.addColorStop(0.8, "rgba(255,255,255,0.16)");
+  wash.addColorStop(0.93, "rgba(255,255,255,0.75)");
+  wash.addColorStop(1, "rgba(255,255,255,0)");
+  context.fillStyle = wash;
+  context.fillRect(0, 0, size, size);
   return canvasTexture(canvas);
 }
 

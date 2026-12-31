@@ -1,13 +1,12 @@
 "use client";
 
-import { MeshReflectorMaterial } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
-import { CircleGeometry, CylinderGeometry, MeshStandardMaterial, ShaderMaterial } from "three";
-import { preferences, usePreference } from "@/features/settings/preferences";
+import { ShaderMaterial } from "three";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
 import { uniform } from "@/features/shared/three/uniform";
 import { useDisposal } from "../kit/dispose";
+import { MirrorDais } from "../kit/MirrorDais";
 import { spike } from "../kit/motion";
 import { DAIS } from "./layout";
 import { INLAY, MARBLE } from "./painting";
@@ -35,72 +34,38 @@ const INLAY_FRAGMENT = /* glsl */ `
   }
 `;
 
-/** Her dais of polished black marble: two steps and the way in behind the arch; it mirrors her unless effects are low. */
+/** Her dais of polished black marble, and the way in behind the arch. */
 export function MirrorFloor() {
-  const mirrors = usePreference(preferences.effectsQuality) === "high";
   const marble = useCanvasTexture(MARBLE);
   const mask = useCanvasTexture(INLAY);
-  const geometries = useMemo(
-    () => ({
-      top: new CircleGeometry(DAIS.radius, 96),
-      inlay: new CircleGeometry(DAIS.radius * 0.97, 96).rotateX(-Math.PI / 2),
-      rim: new CylinderGeometry(DAIS.radius, DAIS.radius, DAIS.step, 96, 1, true),
-      trim: new CylinderGeometry(DAIS.radius + 0.004, DAIS.radius + 0.004, 0.014, 96, 1, true),
-      step: new CylinderGeometry(DAIS.lower, DAIS.lower, DAIS.step, 96),
-    }),
-    [],
-  );
-  useDisposal(geometries);
-  const materials = useMemo(
-    () => ({
-      stone: new MeshStandardMaterial({ map: marble, roughness: 0.28, metalness: 0.2 }),
-      gold: new MeshStandardMaterial({ color: "#c98f3c", roughness: 0.3, metalness: 0.75 }),
-      inlay: new ShaderMaterial({
+  const inlay = useMemo(
+    () =>
+      new ShaderMaterial({
         uniforms: { uMask: { value: mask }, uTime: { value: 0 }, uBeat: { value: 0 } },
         vertexShader: INLAY_VERTEX,
         fragmentShader: INLAY_FRAGMENT,
         transparent: true,
         depthWrite: false,
       }),
-    }),
-    [marble, mask],
+    [mask],
   );
-  useDisposal(materials);
+  useDisposal(inlay);
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
-    uniform(materials.inlay, "uTime").value = t;
+    uniform(inlay, "uTime").value = t;
     // Two quick throbs, then rest.
-    uniform(materials.inlay, "uBeat").value = spike(t, 2.4, 0, 6) + 0.6 * spike(t, 2.4, -0.9, 6);
+    uniform(inlay, "uBeat").value = spike(t, 2.4, 0, 6) + 0.6 * spike(t, 2.4, -0.9, 6);
   });
 
   return (
-    <>
-      {/* Laid flat by the mesh: the reflector takes the geometry's +Z for its normal. */}
-      <mesh geometry={geometries.top} rotation-x={-Math.PI / 2} receiveShadow>
-        {mirrors ? (
-          <MeshReflectorMaterial
-            map={marble}
-            resolution={512}
-            blur={[160, 60]}
-            mixBlur={0.5}
-            mixStrength={42}
-            mirror={0.5}
-            roughness={0.35}
-            metalness={0.3}
-          />
-        ) : (
-          <primitive object={materials.stone} attach="material" />
-        )}
-      </mesh>
-      <mesh geometry={geometries.inlay} material={materials.inlay} position-y={0.003} />
-      <mesh geometry={geometries.rim} material={materials.stone} position-y={-DAIS.step / 2} />
-      <mesh geometry={geometries.trim} material={materials.gold} position-y={-0.012} />
-      <mesh geometry={geometries.step} material={materials.stone} position-y={-DAIS.step * 1.5} />
-      {/* Where she stands before the curtains open. */}
-      <mesh material={materials.stone} position={[0, -DAIS.step / 2 - 0.002, -1.75]}>
-        <boxGeometry args={[1.1, DAIS.step, 0.9]} />
-      </mesh>
-    </>
+    <MirrorDais dais={DAIS} marble={marble} inlay={inlay}>
+      {(stone) => (
+        // Where she stands before the curtains open.
+        <mesh material={stone} position={[0, -DAIS.step / 2 - 0.002, -1.75]}>
+          <boxGeometry args={[1.1, DAIS.step, 0.9]} />
+        </mesh>
+      )}
+    </MirrorDais>
   );
 }

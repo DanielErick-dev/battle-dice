@@ -1,73 +1,63 @@
 "use client";
 
-import { useMemo } from "react";
-import { Color, SpriteMaterial } from "three";
+import { useFrame } from "@react-three/fiber";
+import { useCallback, useMemo, useRef } from "react";
+import { MeshStandardMaterial } from "three";
+import { CHARACTERS } from "@/features/characters";
+import { preferences, usePreference } from "@/features/settings/preferences";
+import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
+import { ABOVE_FLOOR } from "../kit/geometry";
 import { useDisposal } from "../kit/dispose";
-import { FlickerSprite } from "../kit/FlickerSprite";
-import { usePropMesh, useSoftDisc } from "../kit/matchAssets";
-import { GLOW, HOT_GLOW } from "../kit/materials";
-import type { FlameShape, Flicker } from "../kit/motion";
+import type { SceneryProps } from "../types";
+import { GreatScale } from "./GreatScale";
+import { WHITE_MARBLE } from "./painting";
+import { RisingColumns } from "./RisingColumns";
+import { SunFloor } from "./SunFloor";
+import { SunShaft } from "./SunShaft";
 
-/** Meshy exports come out ±1 on their longest side, so these surface heights are in those units. */
-const ARENA_FLOOR = -0.066;
-const BASIN_MOUTH = 1;
-const BASIN_RIM = 0.65;
+/** Her sword strikes the floor this far into her intro. */
+const { introSword, introSpeed } = CHARACTERS.themis;
+const STRIKE = introSword.plantSeconds / introSpeed;
+/** Without an intro to wait for (her model not in yet) the columns rise by themselves after this long. */
+const PATIENCE = 2.5;
 
-/** The stone arena is her floor, centred under her, wide enough for the columns, the arch and the basin. */
-const ARENA_RADIUS = 1.45;
-/** Behind her at the back of the arena, kept in proportion: its sides pass behind the columns. Its model leans
- * left (legs at x -0.78 and +0.55), so it's nudged right to centre its opening on her. */
-const ARCH = { x: 0.15, z: -1.12, height: 2.25 };
-/** The offering basin in front of her, off to her left, its sacred fire burning gold. */
-const BASIN = { x: 0.6, z: 0.35, height: 0.5 };
+/** Themis's stage: a golden sun set in night-blue marble, a great scale always weighing, and columns her sword calls up. */
+export function Tribunal({ intro, introSeconds }: SceneryProps) {
+  return <Court key={intro} introSeconds={introSeconds} />;
+}
 
-const FIRE = new Color("#ffc55a").multiplyScalar(2.6);
-const FIRE_FLICKER: Flicker = { slow: [0.12, 7], fast: [0.08, 19] };
-const FIRE_HEIGHT = 0.26;
-const FIRE_FLAME: FlameShape = { kind: "stretch", width: 0.16, height: FIRE_HEIGHT };
-
-/** Themis's stage in place of the rune pedestal; her Greek columns rise into it at her intro. Origin on the floor. */
-export function Tribunal() {
-  const arena = usePropMesh("tribunalArena");
-  const arch = usePropMesh("tribunalArch");
-  const basin = usePropMesh("offeringBasin");
-  const disc = useSoftDisc();
+function Court({ introSeconds }: Pick<SceneryProps, "introSeconds">) {
+  const sparse = usePreference(preferences.effectsQuality) === "low";
+  const veins = useCanvasTexture(WHITE_MARBLE);
   const materials = useMemo(
     () => ({
-      fire: new SpriteMaterial({ map: disc, color: FIRE, ...HOT_GLOW }),
-      halo: new SpriteMaterial({ map: disc, color: "#ffb347", opacity: 0.25, ...GLOW }),
+      // Cut at the floor while they rise through it.
+      marble: new MeshStandardMaterial({ map: veins, roughness: 0.42, clippingPlanes: ABOVE_FLOOR }),
+      gold: new MeshStandardMaterial({
+        color: "#e0a94e",
+        roughness: 0.28,
+        metalness: 0.7,
+        emissive: "#4a2c08",
+        emissiveIntensity: 0.6,
+        clippingPlanes: ABOVE_FLOOR,
+      }),
     }),
-    [disc],
+    [veins],
   );
   useDisposal(materials);
-  const basinScale = BASIN.height / 2;
-  const mouth = BASIN.height / 2 + BASIN_MOUTH * basinScale;
+  const waited = useRef(0);
+  useFrame((_, delta) => void (waited.current += delta));
+  const struck = useCallback(() => {
+    const since = (introSeconds() ?? waited.current - PATIENCE) - STRIKE;
+    return since < 0 ? null : since;
+  }, [introSeconds]);
 
   return (
-    <group>
-      <mesh
-        geometry={arena.geometry}
-        material={arena.material}
-        scale={ARENA_RADIUS}
-        position-y={-ARENA_FLOOR * ARENA_RADIUS}
-        receiveShadow
-      />
-      <mesh
-        geometry={arch.geometry}
-        material={arch.material}
-        scale={ARCH.height / 2}
-        position={[ARCH.x, ARCH.height / 2, ARCH.z]}
-      />
-      <group position={[BASIN.x, 0, BASIN.z]}>
-        <mesh geometry={basin.geometry} material={basin.material} scale={basinScale} position-y={BASIN.height / 2} />
-        <FlickerSprite
-          material={materials.fire}
-          look={FIRE_FLICKER}
-          shape={FIRE_FLAME}
-          position={[0, mouth + FIRE_HEIGHT * 0.35, 0]}
-        />
-        <sprite material={materials.halo} position-y={mouth + 0.1} scale={BASIN_RIM * basinScale * 4} />
-      </group>
-    </group>
+    <>
+      <SunFloor struck={struck} />
+      <GreatScale gold={materials.gold} struck={struck} />
+      <RisingColumns marble={materials.marble} gold={materials.gold} struck={struck} />
+      <SunShaft dust={sparse ? 24 : 70} />
+    </>
   );
 }

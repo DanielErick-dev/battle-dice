@@ -9,7 +9,10 @@ import sys
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gesture import ARM, FOOT, HANGING, HUNG, SIDES, act, bake, beat, clip, head
+import bpy
+from gesture import (
+    ARM, BACK, FOOT, FORWARD, HANGING, HUNG, SIDES, act, b, bake, beat, bones, clip, curl, head, point, pose, reach, sampled,
+)
 
 TURN = 2 * math.pi
 # The ball of the foot, which a dancer turns and rises on, from the ankle.
@@ -97,9 +100,8 @@ class Footwork:
         return (ankle.x * SIDES[side], -ankle.y, ankle.z), tip
 
 
-def dance(last, root, stances, rise, air=None, grips=(), **tracks):
-    """A clip out of standing at rest and back: `tracks` as in gesture's act, but flowing; the feet by Footwork. A hand
-    in `grips` closes all its fingers alike, round what it holds."""
+def dance(last, root, stances, rise, air=None, **tracks):
+    """A clip out of standing at rest and back: `tracks` as in gesture's act, but flowing; the feet by Footwork."""""
     feet = Footwork(root, stances, air or {}, rise)
     rest = {
         "R": HUNG, "L": HUNG, "RE": tuple(HANGING), "LE": tuple(HANGING), "RH": (0.0,) * 6, "LH": (0.0,) * 6,
@@ -123,7 +125,7 @@ def dance(last, root, stances, rise, air=None, grips=(), **tracks):
             "fist": 0.3,
             # The little finger leads and the index stays long, as a dancer's hand.
             "fingers": {
-                side: dict.fromkeys(("Index", "Middle", "Ring", "Pinky"), curled[side]) if side in grips else {"Index": curled[side] * 0.35, "Middle": curled[side], "Ring": curled[side] * 0.9, "Pinky": curled[side] * 0.6}
+                side: {"Index": curled[side] * 0.35, "Middle": curled[side], "Ring": curled[side] * 0.9, "Pinky": curled[side] * 0.6}
                 for side in SIDES
             },
         }
@@ -196,66 +198,132 @@ def ball_cast():
     )
 
 
-# The stage carries her this far in, slowing into her spot (introWalk in her sheet, Presentation.tsx): her feet match it.
-WALKED, WALK = 1.05 * 1.9015, 88
+# The stage carries her this far in: steadily until STEADY of the walk, then braking evenly (introWalk in her sheet,
+# walked.ts). Her feet match it.
+WALKED, WALK, STEADY = 1.05 * 1.9015, 76, 0.68
+# Meshy's "Hot walk" (action 106): the frame she comes in at, as her right foot lands, and the ones her feet leave at.
+CAME_IN, PACE = 35.0, 0.94
+LANDS, LEAVES = {"Left": (50, 84), "Right": (33, 67)}, {"Left": (39, 72), "Right": (56, 90)}
 
 
 def travelled(f):
-    return WALKED * (1 - (1 - min(1.0, f / WALK)) ** 1.6)
+    t, speed = min(1.0, max(0.0, f / WALK)), 2 / (1 + STEADY)
+    return WALKED * (speed * t if t < STEADY else 1 - speed * (1 - t) ** 2 / (2 * (1 - STEADY)))
 
 
-def at_distance(s):
-    return WALK * (1 - (1 - min(1.0, max(0.0, s / WALKED))) ** 0.625)
-
-
-# Hanging down, its palm to her thigh: the handle runs fore and aft through the closed fingers.
-BAG_HAND = (0, 0.05, -1, -1, 0, 0)
+def smooth(start, end, f):
+    s = min(1.0, max(0.0, (f - start) / (end - start)))
+    return s * s * (3 - 2 * s)
 
 
 def handbag_walk():
-    """A slow catwalk: each foot set on the line of the other, the hip rising over the leg she stands on and the
-    shoulders answering it, the bag swinging from her right hand, the other on her hip."""
-    steps = {
-        "Left": [(-1, 0, 0.3), (0.87, 0.62, 1.1), (1.6, 1.38, 1.8), (WALKED, 1.93, 9)],
-        "Right": [(-1, 0, 0.03), (0.47, 0.2, 0.7), (1.25, 1.0, 1.5), (WALKED, 1.74, 9)],
-    }
-    stances, standing, landing = {}, {}, {}
-    for side, places in steps.items():
-        stances[side] = []
-        for index, (middle, on, off) in enumerate(places):
-            first, last = at_distance(on) if index else 0, at_distance(off)
-            still = index in (0, len(places) - 1)
-            goal = 0 if index == 0 else middle
-            stances[side].append((first, last, 0 if still else -0.145, goal - travelled((first + last) / 2)))
-            if index:
-                landing[round(first)] = SIDES[side]
-            if not still:
-                standing[round((first + last) / 2)] = SIDES[side]
-    settled = WALK - 12
-    rolls = {0: 0.0, **{f: float(x) for f, x in standing.items()}, settled: -0.6, WALK: 0.0}
-    yaws = {0: 0.0, **{f: float(x) for f, x in landing.items() if f < settled}, WALK: 0.0}
-    frames = range(WALK + 1)
-    roll, yaw = ({f: flow(track, f) for f in frames} for track in (rolls, yaws))
-    hip, away = (0.13, -0.05, -0.36), (0.17, 0.02, -0.455)
-    return dance(
-        WALK,
-        root={f: (0.03 * roll[f], -travelled(f), 0) for f in frames},
-        stances=stances,
-        rise={0: 0, 8: 0.12, 60: 0.1, WALK: 0},
-        lift={f: -0.03 * min(1, f / 8, (WALK - f) / 14) + 0.016 * abs(roll[f]) for f in frames},
-        hips={f: (0, -0.15 * roll[f], -0.17 * yaw[f]) for f in frames},
-        spine={f: (-0.07 * min(1, f / 10, (WALK - f) / 10), 0.17 * roll[f], 0.27 * yaw[f]) for f in frames},
-        head={f: (0.02, 0.03 * roll[f], -0.09 * yaw[f]) for f in frames},
-        R={**{f: (away[0], away[1] + 0.15 * yaw[f], away[2]) for f in frames if 6 <= f <= settled}},
-        RE={8: (0.35, 1, 0), settled: (0.35, 1, 0)},
-        RH={6: BAG_HAND, settled: BAG_HAND},
-        RF={0: 1.35, WALK - 4: 1.35},
-        L={8: hip, settled: hip},
-        LE={8: (1, 0.55, 0), settled: (1, 0.55, 0)},
-        LH={8: (-0.5, 0.6, -0.5, -1, 0.1, 0), settled: (-0.5, 0.6, -0.5, -1, 0.1, 0)},
-        LF={8: 0.5, settled: 0.5},
-        grips=("Right",),
-    )
+    """Meshy's catwalk with her left hand on her hip, the right one left to hang and carry the bag. Every foot stays
+    where it lands, and the last two steps bring her to her stand."""
+    borrowed = sampled(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("--") + 1])), "parts", "hot-walk.glb"))
+    last = WALK + 4
+    theirs = lambda f: CAME_IN + f * PACE
+    when = lambda p: (p - CAME_IN) / PACE
+    joints = [joint for joint in pose if not joint.name.startswith("mixamorig:RightHand")]
+    stand = {side: head(f"{side}Foot").copy() for side in SIDES}
+    for side in SIDES:
+        stand[side].x = FOOT[side].x
+
+    def borrow(f, weight):
+        for joint in joints:
+            turned, moved = borrowed(joint.name, theirs(f))
+            joint.rotation_quaternion = joint.rotation_quaternion.slerp(turned, weight)
+            if joint.name == b("Hips"):
+                joint.location = joint.location.lerp(moved, weight)
+        bpy.context.view_layer.update()
+
+    def ankles(f):
+        """Where Meshy's clip has the ankles and how the feet are turned, seen from her hips' own ground."""
+        for joint in pose:
+            joint.matrix_basis.identity()
+        borrow(f, 1.0)
+        return {side: pose[b(f"{side}Foot")].matrix.copy() for side in SIDES}
+
+    clip_feet = [ankles(f) for f in range(last + 1)]
+    ahead = lambda f: Vector((0, -travelled(f), 0))
+
+    def planted(side, on, off):
+        """The one place on the floor a foot keeps from landing to leaving: where the clip has it halfway."""
+        middle = int(round(min(max((on + off) / 2, 0), last)))
+        return clip_feet[middle][side].to_translation() + ahead(middle)
+
+    stops = {}
+    for side in SIDES:
+        lands, leaves = [when(p) for p in LANDS[side]], [when(p) for p in LEAVES[side]]
+        final = stand[side] + ahead(last)
+        if side == "Right":
+            stops[side] = [(lands[0], leaves[0], planted(side, max(0, lands[0]), leaves[0])), (lands[1], leaves[1], planted(side, lands[1], leaves[1])), (leaves[1] + 15, 999, final)]
+        else:
+            stops[side] = [(-99, leaves[0], planted(side, 0, leaves[0])), (lands[0], leaves[1], planted(side, lands[0], leaves[1])), (lands[1] + 1, 999, final)]
+        print("steps", side, [(round(a), round(z), round(-at.y, 2)) for a, z, at in stops[side]])
+
+    def foot(side, f):
+        """The ankle on the floor plan: the clip's own path, bent so that it leaves and lands on the planned places."""
+        clip = lambda t: clip_feet[int(min(max(round(t), 0), last))][side].to_translation() + ahead(t)
+        now = clip(f)
+        for on, off, at in stops[side]:
+            if on <= f <= off:
+                return Vector((at.x, at.y, max(now.z, 0.0) if off < 999 else stand[side].z)) if off < 999 else at.copy()
+        before = max((s for s in stops[side] if s[1] < f), key=lambda s: s[1])
+        after = min((s for s in stops[side] if s[0] > f), key=lambda s: s[0])
+        along = smooth(before[1], after[0], f)
+        if after[1] >= 999 and side == "Right":
+            # The closing step is the script's own: a short one, low over the floor.
+            place = before[2].lerp(after[2], along)
+            lift = clip(before[1]).z
+            place.z = lift + (stand[side].z - lift) * along + 0.05 * math.sin(math.pi * along)
+            return place
+        slip = (before[2] - clip(before[1])).lerp(after[2] - clip(after[0]), along)
+        slip.z = 0
+        return now + slip
+
+    base, _ = act(last)
+
+    def shape(f):
+        now = base(f)
+
+        def over():
+            own = 1 - smooth(when(80), WALK, f)
+            settle = {side: pose[b(f"{side}Foot")].matrix.to_quaternion() for side in SIDES}
+            borrow(f, own)
+            # Her eyes on whoever watches, whatever Meshy's looks at.
+            for name, share in (("Neck", 0.35), ("Head", 0.8)):
+                joint = pose[b(name)]
+                level = bones[b(name)].matrix_local.to_quaternion()
+                joint.matrix = Matrix.LocRotScale(joint.matrix.to_translation(), joint.matrix.to_quaternion().slerp(level, share * own), None)
+                bpy.context.view_layer.update()
+            for side, x in SIDES.items():
+                flat = smooth(when(LANDS["Left"][1]) - 2, when(LANDS["Left"][1]) + 5, f) if side == "Left" else smooth(when(LEAVES["Right"][1]), when(LEAVES["Right"][1]) + 13, f)
+                knee = pose[b(f"{side}Leg")].head - (pose[b(f"{side}UpLeg")].head + pose[b(f"{side}Foot")].head) / 2
+                toe = Vector((0.25 * x, -1, 0))
+                pole = knee.normalized().lerp(toe.normalized(), max(flat, 0.35)) if knee.length > 0.02 else toe
+                reach(f"{side}UpLeg", f"{side}Leg", f"{side}Foot", foot(side, f) - ahead(f), pole, BACK)
+                joint = pose[b(f"{side}Foot")]
+                turned = clip_feet[f][side].to_quaternion().slerp(settle[side], flat)
+                joint.matrix = Matrix.LocRotScale(joint.matrix.to_translation(), turned, None)
+                bpy.context.view_layer.update()
+            # The bag's arm hangs nearly straight, swinging a little against the right leg, the hand in its own line.
+            step = max(-1.0, min(1.0, (pose[b("RightFoot")].head.y - pose[b("LeftFoot")].head.y) / 0.6))
+            shoulder = pose[b("RightArm")].head
+            carried = Vector(HUNG).lerp(Vector((0.2, 0.03 + 0.13 * step, -0.475)), own)
+            goal = shoulder + Vector((-carried.x, -carried.y, carried.z)) * ARM
+            reach("RightArm", "RightForeArm", "RightHand", goal, Vector((-0.5, 1, 0)), FORWARD)
+            line = (pose[b("RightHand")].head - pose[b("RightForeArm")].head).normalized()
+            firm = own * 0.999
+            if firm > 0.02:
+                # Along the forearm, a touch towards the floor: the weight of the bag.
+                along = (line + Vector((0, 0, -0.35))).normalized() * firm
+                point("Right", (-along.x, -along.y, along.z), (-1, 0.12, 0))
+            curl("Right", dict.fromkeys(("Index", "Middle", "Ring", "Pinky"), 0.4 + 0.95 * own))
+
+        now["over"] = over
+        return now
+
+    return shape, last
 
 
 # Her lips from the head's joint, out in front of it and up, in metres (MOUTH in solidHeart.ts); a hand's length.

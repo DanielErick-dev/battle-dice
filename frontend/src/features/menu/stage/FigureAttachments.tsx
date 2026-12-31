@@ -147,10 +147,17 @@ export function FigureAttachments({
       )}
       {character.handFlame && <ClothFire figure={figure} igniteAt={character.introChair?.snapSeconds} />}
       {character.introChair && <SnapFlare figure={figure} snapSeconds={character.introChair.snapSeconds} />}
-      {character.holdsSword && <JusticeSword figure={figure} away={swordAway} />}
       {character.introSword && (
-        <ThemisIntro figure={figure} size={FIGURE_HEIGHT} beats={character.introSword} speed={character.introSpeed} />
+        <ThemisIntro
+          figure={figure}
+          size={FIGURE_HEIGHT}
+          beats={character.introSword}
+          speed={character.introSpeed}
+          awayRef={swordAway}
+        />
       )}
+      {/* After the intro, which says each frame whether the sword is out of her hand: never both at once. */}
+      {character.holdsSword && <JusticeSword figure={figure} away={swordAway} />}
       {character.introBag && <Handbag figure={figure} active={strolling} />}
       {character.introKiss && <ScreenKiss figure={figure} kissedAt={kissedAt} />}
       {character.handProp === "vial" && (

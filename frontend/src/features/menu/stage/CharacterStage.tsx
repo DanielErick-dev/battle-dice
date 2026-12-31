@@ -9,8 +9,7 @@ import type { Act } from "@/features/characters/core/playAct";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { cn } from "@/lib/utils";
 import { useStageSounds } from "../audio/useStageSounds";
-import { GreekColumns } from "@/features/characters/themis/GreekColumns";
-import { FIGURE_HEIGHT, FLOOR_Y } from "./layout";
+import { FLOOR_Y } from "./layout";
 import { Presentation, type ActEffects } from "./Presentation";
 import { RisingMotes } from "./RisingMotes";
 import { RunePedestal } from "./RunePedestal";
@@ -63,14 +62,7 @@ export function CharacterStage({
   /** What each clip shows besides the body and what it holds (see ActEffects). */
   effects?: ActEffects;
 }) {
-  const {
-    color: accent,
-    stage,
-    descends,
-    introSword,
-    introSpeed,
-    meditates,
-  }: CharacterDefinition = formOf(characterId, fallen);
+  const { color: accent, stage, descends, meditates }: CharacterDefinition = formOf(characterId, fallen);
   const scenery: Scenery | undefined = stage && SCENERY[stage];
   const dim = scenery?.dim ?? false;
   const color = scenery?.light ?? accent;
@@ -151,14 +143,6 @@ export function CharacterStage({
             <group position-y={FLOOR_Y}>
               <Suspense fallback={null}>
                 <scenery.component gust={gust} intro={introKey} setLights={setLights} introSeconds={introSeconds} />
-                {/* Part of the ground, so they stay put while the figure is turned; replayed with each intro. */}
-                {introSword && (
-                  <GreekColumns
-                    key={introKey}
-                    size={FIGURE_HEIGHT}
-                    riseSeconds={introSword.plantSeconds / (introSpeed ?? 1)}
-                  />
-                )}
               </Suspense>
             </group>
           ) : (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, type RefObject } from "react";
 import {
   AdditiveBlending,
   Euler,
@@ -24,8 +24,9 @@ import { placeInWorld } from "../core/worldPlacement";
 import { AdditiveMaterial } from "../shared/additive";
 import { clamp01, easeOutCubic, smoothstep } from "../shared/easing";
 import { useGlowColor } from "../shared/glowColor";
+import { useCanvasTexture } from "../shared/canvas";
 import { useSoftDisc } from "../shared/softDisc";
-import { fanDirections, LightRays, starDirections, useRayParts } from "./greekLight";
+import { fanDirections, LightRays, starDirections, useRayParts, washTexture } from "./greekLight";
 import { SWORD_LEAN, SWORD_LENGTH, SwordGrip } from "./JusticeSword";
 
 /** Meshy figures stand this tall in their own units (the sword's length is given in them). */
@@ -57,11 +58,14 @@ export function ThemisIntro({
   size,
   beats,
   speed = 1,
+  awayRef,
 }: {
   figure: Object3D;
   size: number;
   beats: IntroSwordBeats;
   speed?: number;
+  /** Set here while the sword is out of her hand, by the same clock that shows it in the ground. */
+  awayRef: RefObject<boolean>;
 }) {
   const age = useAge();
   const hand = useBone(figure, "RightHand");
@@ -71,6 +75,7 @@ export function ThemisIntro({
   const ripple = useRef<Mesh>(null);
   const rippleMaterial = useRef<MeshBasicMaterial>(null);
   const spot = useRef<Vector3 | null>(null);
+  const wash = useCanvasTexture(washTexture);
   const glow = useGlowColor(GOLD, 2);
   const sword = useGilded("justiceSword");
   const light = useGlowColor(LIGHT, 2.4);
@@ -120,6 +125,7 @@ export function ThemisIntro({
     }
     const out = spot.current !== null && t < beats.catchSeconds;
     blade.visible = out;
+    awayRef.current = out;
     if (spot.current && out) {
       const length = (size * SWORD_LENGTH) / MODEL_HEIGHT;
       // Planted, shaking harder and harder until it tears free, then lifting out of the ground.
@@ -229,8 +235,8 @@ export function ThemisIntro({
           </group>
         </group>
         <mesh ref={ripple} visible={false}>
-          <ringGeometry args={[0.75, 1, 48]} />
-          <AdditiveMaterial ref={rippleMaterial} color={glow} />
+          <planeGeometry args={[2, 2]} />
+          <AdditiveMaterial ref={rippleMaterial} map={wash} color={glow} />
         </mesh>
       </group>
       {/* Where the sword sits in her fist, for it to fly back to. */}
