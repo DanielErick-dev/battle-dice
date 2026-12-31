@@ -1,58 +1,47 @@
 "use client";
 
-import { useFittedProp } from "@/features/characters/core/props";
+import { useFrame } from "@react-three/fiber";
+import { useMemo } from "react";
+import { uniform } from "@/features/shared/three/uniform";
+import { useFittedProp } from "../core/props";
+import { FlameCard } from "../akane/FlameCard";
+import { useDisposable } from "../shared/disposal";
+import type { Element } from "@/game/domain/types";
+import { elementMaterial } from "./elementMaterials";
+import { Vortex } from "./Vortex";
 
-/** A Meshy charm `height` tall, resting on its centre. */
-export function PropCharm({
-  id,
-  height,
-  glow,
-}: {
-  id: "tenzaiFlame" | "tenzaiBoulder";
-  height: number;
-  glow?: number;
-}) {
-  const prop = useFittedProp(id);
-  return (
-    <mesh geometry={prop.geometry} scale={height} position-y={-height / 2}>
-      <meshStandardMaterial
-        map={prop.material.map}
-        emissiveMap={prop.material.map}
-        emissive="#ffffff"
-        emissiveIntensity={glow ?? 0}
-        transparent={glow !== undefined}
-        depthWrite={glow === undefined}
-      />
-    </mesh>
-  );
+/** A handful of the element, `size` across, floating: a stone, a ball of water, a flame, a small whirl of air. */
+export function ElementCharm({ element, size, bright = false }: { element: Element; size: number; bright?: boolean }) {
+  switch (element) {
+    case "earth":
+      return <Stone size={size} />;
+    case "water":
+      return <WaterOrb size={size} />;
+    case "fire":
+      return <FlameCard width={size * 1.15} position={[0, -size * 0.6, 0]} glow={bright ? 1.6 : 1.1} />;
+    case "wind":
+      return (
+        <group position-y={-size * 0.6}>
+          <Vortex height={size * 1.3} radius={size * 0.62} speed={bright ? 10 : 6} />
+        </group>
+      );
+  }
 }
 
-/** A water drop: a sphere pulled into a point at the top. */
-export function WaterDrop({ color, glow }: { color: string; glow: number }) {
+function Stone({ size }: { size: number }) {
+  const { geometry, material } = useFittedProp("tenzaiBoulder");
+  return <mesh geometry={geometry} material={material} scale={size} position-y={-size / 2} castShadow />;
+}
+
+/** Water held together in the air, its skin never still. */
+function WaterOrb({ size }: { size: number }) {
+  const material = useDisposable(useMemo(() => elementMaterial("water", 0.32), []));
+  useFrame(({ clock }) => {
+    uniform(material, "uTime").value = clock.elapsedTime;
+  });
   return (
-    <group scale={0.13}>
-      <mesh position-y={-0.2}>
-        <sphereGeometry args={[0.8, 20, 14]} />
-        <meshStandardMaterial
-          color={color}
-          emissive={color}
-          emissiveIntensity={glow * 0.6}
-          roughness={0.1}
-          transparent
-          opacity={0.9}
-        />
-      </mesh>
-      <mesh position-y={0.62}>
-        <coneGeometry args={[0.69, 1.3, 20, 1, true]} />
-        <meshStandardMaterial
-          color={color}
-          emissive={color}
-          emissiveIntensity={glow * 0.6}
-          roughness={0.1}
-          transparent
-          opacity={0.9}
-        />
-      </mesh>
-    </group>
+    <mesh material={material} scale={size / 2} renderOrder={3}>
+      <icosahedronGeometry args={[1, 5]} />
+    </mesh>
   );
 }

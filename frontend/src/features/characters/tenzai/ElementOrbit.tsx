@@ -5,7 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import { type Group } from "three";
 import type { Element } from "@/game/domain/types";
-import { PropCharm, WaterDrop } from "./ElementCharms";
+import { ElementCharm } from "./ElementCharms";
 import { CONVERGENCE, ELEMENT_COLOR } from "./palette";
 
 /** The elements he has bent since his last Convergence, circling his waist. */
@@ -20,32 +20,12 @@ export function ElementOrbit({ elements, bright = false }: { elements: readonly 
         const angle = (index / Math.max(1, elements.length)) * Math.PI * 2;
         return (
           <group key={element} position={[Math.cos(angle) * 0.62, Math.sin(angle * 2) * 0.08, Math.sin(angle) * 0.62]}>
-            <ElementCharm element={element} bright={bright} />
+            <ElementCharm element={element} size={0.24} bright={bright} />
           </group>
         );
       })}
     </group>
   );
-}
-
-function ElementCharm({ element, bright }: { element: Element; bright: boolean }) {
-  const color = ELEMENT_COLOR[element];
-  const glow = bright ? 2.4 : 1.2;
-  switch (element) {
-    case "earth":
-      return <PropCharm id="tenzaiBoulder" height={0.24} />;
-    case "water":
-      return <WaterDrop color={color} glow={glow} />;
-    case "fire":
-      return <PropCharm id="tenzaiFlame" height={0.34} glow={glow * 0.8} />;
-    case "wind":
-      return (
-        <mesh scale={0.11} rotation-z={0.6}>
-          <torusGeometry args={[1, 0.15, 6, 20, Math.PI * 1.5]} />
-          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={glow} />
-        </mesh>
-      );
-  }
 }
 
 /** The Convergence: all four elements whirling fast round him, with a few sparks. */

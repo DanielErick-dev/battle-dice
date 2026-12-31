@@ -5,4 +5,4 @@ export { WaterTether } from "./WaterTether";
 export { BreezeCoil, CombustionHands, ConvergenceAura, ElementOrbit } from "./ElementOrbit";
 export { BendingBurst, HeistStreak } from "./BendingBurst";
 export { ConvergenceEyes } from "./ConvergenceEyes";
-export { HandTrails } from "./HandTrails";
+export { BentElement, RELEASE_SECONDS } from "./BendingHands";

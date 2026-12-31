@@ -2,10 +2,11 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useContext, useLayoutEffect, useMemo, useRef, useEffect } from "react";
-import { DoubleSide, Object3D, ShaderMaterial, type InstancedMesh } from "three";
+import { DoubleSide, Object3D, ShaderMaterial, Vector2, type InstancedMesh } from "three";
 import { seededRandom } from "@/game/domain/core/random";
 import { uniform } from "@/features/shared/three/uniform";
 import { NOISE_GLSL } from "../../realm/glsl";
+import { figurePositions } from "../../token/figureTrack";
 import { LowDetailContext } from "../shared/detail";
 import type { Placed } from "../shared/Instances";
 
@@ -16,6 +17,9 @@ const SIZE = { least: 7, more: 6 };
 const HOVER = 0.3;
 /** Patches never start closer than this, so overlapping ones don't stack into a white wall. */
 const SPACING = 11;
+/** A sheet this flat would slice through whoever stands in it: it parts round every figure. */
+const FIGURES = 8;
+const AWAY = 1e4;
 
 const VERTEX = /* glsl */ `
   uniform float uTime;
@@ -36,6 +40,7 @@ const VERTEX = /* glsl */ `
 
 const FRAGMENT = /* glsl */ `
   uniform float uTime;
+  uniform vec2 uFigures[${FIGURES}];
   varying vec2 vUv;
   varying vec2 vWorld;
   varying float vBreath;
@@ -45,6 +50,7 @@ const FRAGMENT = /* glsl */ `
     float edge = 1.0 - smoothstep(0.15, 0.5, length(vUv - 0.5));
     float wisps = fbm(vWorld * 0.18 + vec2(uTime * 0.035, uTime * 0.02));
     float alpha = edge * smoothstep(0.3, 0.75, wisps) * 0.3 * vBreath;
+    for (int i = 0; i < ${FIGURES}; i++) alpha *= smoothstep(1.0, 3.2, distance(vWorld, uFigures[i]));
     gl_FragColor = vec4(vec3(0.42, 0.47, 0.55), alpha);
   }
 `;
@@ -58,7 +64,10 @@ export function GroundFog({ spots }: { spots: readonly Placed[] }) {
       new ShaderMaterial({
         vertexShader: VERTEX,
         fragmentShader: FRAGMENT,
-        uniforms: { uTime: { value: 0 } },
+        uniforms: {
+          uTime: { value: 0 },
+          uFigures: { value: Array.from({ length: FIGURES }, () => new Vector2(AWAY, AWAY)) },
+        },
         transparent: true,
         depthWrite: false,
         side: DoubleSide,
@@ -83,6 +92,11 @@ export function GroundFog({ spots }: { spots: readonly Placed[] }) {
   }, [patches]);
   useFrame(({ clock }) => {
     uniform(material, "uTime").value = clock.elapsedTime;
+    const standing = figurePositions.values();
+    for (const spot of uniform(material, "uFigures").value as Vector2[]) {
+      const figure = standing.next().value;
+      spot.set(figure?.x ?? AWAY, figure?.z ?? AWAY);
+    }
   });
   return (
     <instancedMesh ref={mesh} args={[undefined, material, PATCHES]} frustumCulled={false} renderOrder={2}>

@@ -14,7 +14,7 @@ import { BodyEnergy } from "@/features/characters/alva/BodyEnergy";
 import { CharacterModel } from "@/features/characters/core/CharacterModel";
 import { LimbLightning } from "@/features/characters/monk/LimbLightning";
 import { BendingBurst } from "@/features/characters/tenzai/BendingBurst";
-import { HandTrails } from "@/features/characters/tenzai/HandTrails";
+import { BentElement } from "@/features/characters/tenzai/BendingHands";
 import { MorwenStaff } from "@/features/characters/morwen/MorwenStaff";
 import { FrostWand } from "@/features/characters/fairy/FrostWand";
 import { EnergyBlades } from "@/features/characters/zarek/EnergyBlades";
@@ -130,7 +130,7 @@ function Player({ actor, now, pace }: { actor: Actor; now: RefObject<number>; pa
             <>
               <Outfit figure={figure} character={character} />
               <Extras figure={figure} character={character} />
-              {bending && actor.bends && <HandTrails figure={figure} element={actor.bends.element} />}
+              {bending && actor.bends && <BentElement figure={figure} element={actor.bends.element} />}
             </>
           )}
         </CharacterModel>

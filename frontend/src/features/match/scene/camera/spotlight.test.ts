@@ -40,6 +40,10 @@ describe("the camera's spotlight", () => {
     expect(spotlightOf(viewWith({ effect: { ...effect("timeBent", "p3"), time: "halt" } }))?.playerId).toBe("p3");
   });
 
+  it("stays on Tenzai as he bends, after the shot of his ability", () => {
+    expect(spotlightOf(viewWith({ effect: effect("elementBent", "p1") }))?.playerId).toBe("p1");
+  });
+
   it("films the Enchantress as she refuses a charmed one's attack", () => {
     expect(spotlightOf(viewWith({ effect: effect("loveRefused", "her") }))?.playerId).toBe("her");
   });

@@ -38,6 +38,9 @@ export function spotlightOf(view: MatchView): SpotlightShot | null {
       distance: 0.6,
       seconds: FULL_CASTS.has(effect.ability?.id) ? 3.3 : 2.7,
     };
+  // Tenzai bending: held until the element has left his hands and flown.
+  if (effect?.kind === "elementBent")
+    return { key: `bent${effectKey(effect)}`, playerId: effect.playerId, distance: 0.8, seconds: 2.5 };
   // A lost turn (a tile, a card, Cronos halting time): seen from the front as they sit down to wait.
   if (effect?.kind === "skipTurn" || (effect?.kind === "timeBent" && effect.time === "halt"))
     return { key: `benched${effectKey(effect)}`, playerId: effect.playerId, distance: 0.7, seconds: 2.6 };

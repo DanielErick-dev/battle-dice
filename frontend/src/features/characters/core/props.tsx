@@ -110,7 +110,6 @@ export const PROPS = {
   shadowFlower: "/models/props/island/shadow-flower.glb",
   nebulaBloom: "/models/props/island/nebula-bloom.glb",
   leviathan: "/models/props/island/tidewyrm.glb",
-  tenzaiFlame: "/models/props/zephyr/flame.glb",
   tenzaiBoulder: "/models/props/zephyr/boulder.glb",
   alchemyCounter: "/models/props/alchemist/counter.glb",
   alchemyCircle: "/models/props/alchemist/ritual-circle.glb",

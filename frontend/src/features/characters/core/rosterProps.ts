@@ -23,7 +23,7 @@ const RARE_PROPS: Partial<Record<CharacterId, readonly PropId[]>> = {
   themis: ["greekColumn"],
   morwen: ["beastWolf", "beastSpider", "beastFrog"],
   zarek: ["voidWraith"],
-  zephyr: ["tenzaiFlame", "tenzaiBoulder"],
+  zephyr: ["tenzaiBoulder"],
 };
 
 function propsOf(table: typeof WORN_PROPS, characters: readonly CharacterId[]): PropId[] {

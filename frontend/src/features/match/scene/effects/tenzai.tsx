@@ -2,16 +2,18 @@
 import { sharesSecrets } from "@/game/domain/core/teams";
 import {
   BendingBurst,
+  BentElement,
   BreezeCoil,
   CombustionHands,
   ConvergenceAura,
   ConvergenceEyes,
   ElementOrbit,
-  HandTrails,
   HeistStreak,
+  RELEASE_SECONDS,
   StoneWall,
   WaterTether,
 } from "@/features/characters/tenzai/ElementalVfx";
+import type { Element } from "@/game/domain/types";
 import { useAge } from "@/features/shared/three/useAge";
 import { useFrame } from "@react-three/fiber";
 import { useState, type ReactNode } from "react";
@@ -73,19 +75,12 @@ export function Bending({ fx: { view, layout } }: { fx: BoardFx }) {
   const isOwn = bending.tile === undefined && bending.targetId === undefined;
   return (
     <group key={`bending${bending.id}`} position={at}>
-      <After
-        seconds={
-          isOwn && bending.kind in RELEASE_SECONDS ? RELEASE_SECONDS[bending.kind as keyof typeof RELEASE_SECONDS] : 0
-        }
-      >
+      <After seconds={isOwn && bending.kind in RELEASE_SECONDS ? RELEASE_SECONDS[bending.kind as Element] : 0}>
         <BendingBurst kind={bending.kind} />
       </After>
     </group>
   );
 }
-
-/** Seconds into each bending's clip that his hands (or his foot) let the element go. */
-export const RELEASE_SECONDS = { earth: 0.9, water: 1.4, fire: 0.88, wind: 1.3 } as const;
 
 /** Mounts what it holds `seconds` after itself. */
 function After({ seconds, children }: { seconds: number; children: ReactNode }) {
@@ -113,10 +108,10 @@ export function Combustion({ token }: { token: TokenFx }) {
 
 export const CLIP_ELEMENTS = { quake: "earth", tide: "water", flare: "fire", gust: "wind" } as const;
 
-/** His hands trail the element he's bending. */
+/** The element he's bending, following his hands. */
 export function BendingHands({ token, figure }: { token: TokenFx; figure: Object3D }) {
   const clip = token.outburst?.clip;
   if (!clip || !(clip in CLIP_ELEMENTS)) return null;
   const element = CLIP_ELEMENTS[clip as keyof typeof CLIP_ELEMENTS];
-  return <HandTrails key={token.outburst?.id} figure={figure} element={element} />;
+  return <BentElement key={token.outburst?.id} figure={figure} element={element} />;
 }
