@@ -37,6 +37,7 @@ export function tokenSignals(view: MatchView, player: Player): TokenSignals {
         ? trample.id
         : null,
     repels: trample?.susanoo && trample.by === id && trample.phase === "flying" ? trample.id : null,
+    slashes: view.fx.slash?.playerId === id ? view.fx.slash.id : null,
     eclipsed: view.fx.eclipse?.playerId === id ? view.fx.eclipse.id : null,
     entranced: view.fx.entranced?.playerId === id,
     knocked: trample?.victim === id && trample.phase === "flying" ? trample.id : null,

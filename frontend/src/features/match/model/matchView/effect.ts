@@ -69,6 +69,8 @@ export type TileEffectKind =
   | "repelled"
   /** Kage Rubra's trump. */
   | "eternalEclipse"
+  | "susanooSword"
+  | "amaterasuBreeze"
   /** Shown over whoever her eclipse walks into the black fire. */
   | "entranced"
   | "timeBent"

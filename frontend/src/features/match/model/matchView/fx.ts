@@ -132,8 +132,12 @@ export interface MatchFx {
   voidRift: VoidRiftView | null;
   verdict: VerdictView | null;
   blaze: BlazeView | null;
-  /** Kage's jutsu after her signs: throwing the black fire, or calling up the Susanoo. */
-  conjuring: { id: number; playerId: PlayerId; clip: "ignite" | "summon" | null } | null;
+  /** Kage's jutsu after her signs (or out of a `card`): throwing the black fire, or calling up the Susanoo. */
+  conjuring: { id: number; playerId: PlayerId; clip: "ignite" | "summon" | null; card?: true } | null;
+  /** The Susanoo's sword cutting ahead of her. */
+  slash: { id: number; playerId: PlayerId } | null;
+  /** Her breeze over every black fire. */
+  breeze: { id: number } | null;
   /** Her Eternal Eclipse: hangs over her for as long as the Susanoo it brought. */
   eclipse: { id: number; playerId: PlayerId } | null;
   /** Walking into her black fire in a trance. */
@@ -192,6 +196,8 @@ export const NO_FX: MatchFx = {
   verdict: null,
   blaze: null,
   conjuring: null,
+  slash: null,
+  breeze: null,
   eclipse: null,
   entranced: null,
   march: null,

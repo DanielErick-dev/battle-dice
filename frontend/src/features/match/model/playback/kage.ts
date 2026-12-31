@@ -77,9 +77,10 @@ export const kageSteps: StepHandlers<
     ];
   },
   flamesRenewed: (event, timings) => [
+    actOut(event.playerId, "ignite", "amaterasuBreeze", timings.kindleMs),
     {
       apply: (view) => ({
-        ...view,
+        ...withFx(view, { breeze: { id: nextFxId(view.fx.breeze) }, ...actedOut(view) }),
         blackFlames: view.blackFlames.map((flame) =>
           event.tiles.includes(flame.tile)
             ? { ...flame, turnsLeft: flame.turnsLeft + event.turns, burnsLeft: flame.burnsLeft + event.burns }
@@ -103,6 +104,40 @@ export const kageSteps: StepHandlers<
     ];
   },
 };
+
+/** She acts a card's jutsu out, under its banner. */
+function actOut(
+  playerId: PlayerId,
+  clip: "ignite" | "summon",
+  kind: "eternalEclipse" | "susanooSword" | "amaterasuBreeze",
+  durationMs: number,
+): PlaybackStep {
+  return {
+    apply: (view) => {
+      const tile = view.players.find(({ id }) => id === playerId)?.position ?? 0;
+      return {
+        ...withFx(view, { conjuring: { id: nextFxId(view.fx.conjuring), playerId, clip, card: true } }),
+        effect: { kind, playerId, from: tile, to: tile },
+      };
+    },
+    durationMs,
+  };
+}
+
+/** Told once: left on, it would speak over whatever else she does. The id stays, for the next jutsu's to differ. */
+const actedOut = (view: MatchView) => ({ conjuring: view.fx.conjuring && { ...view.fx.conjuring, clip: null } });
+
+/** Susanoo's Sword, before the walk it clears: her gesture, the cuts, and the crescent flying off. */
+function swordSteps(playerId: PlayerId, timings: PlaybackTimings): PlaybackStep[] {
+  return [
+    actOut(playerId, "ignite", "susanooSword", timings.kindleMs * 0.8),
+    {
+      apply: (view) => withFx(view, { slash: { id: nextFxId(view.fx.slash), playerId } }),
+      durationMs: timings.noticeMs,
+    },
+    { apply: (view) => withFx(view, { slash: null, ...actedOut(view) }), durationMs: 0 },
+  ];
+}
 
 /** Whoever the Eternal Eclipse hypnotised walks into the black fire by themselves, her marks turning over them. */
 export function tranceSteps(
@@ -129,8 +164,8 @@ export function tranceSteps(
 }
 
 /**
- * Her Ocular Awakening after the signs, or her Eternal Eclipse: she acts the jutsu out, and it takes hold part way
- * into the gesture. Black fire or an armour out of any other card goes on as it is.
+ * Her Ocular Awakening after the signs, her Eternal Eclipse or the Susanoo's Sword: she acts the jutsu out, and it takes
+ * hold part way into the gesture. Black fire or an armour out of any other card goes on as it is.
  */
 export function withJutsu(
   event: GameEvent,
@@ -138,31 +173,28 @@ export function withJutsu(
   steps: PlaybackStep[],
   timings: PlaybackTimings,
 ): PlaybackStep[] {
+  if (event.type === "playerMoved" && previous?.type === "cardPlayed" && previous.card.cardId === "susanooSword")
+    return [...swordSteps(event.playerId, timings), ...steps];
   if (event.type !== "flamesLit" && event.type !== "armourRaised") return steps;
   const { playerId } = event;
   const summons = event.type === "armourRaised";
   const eclipse = summons && previous?.type === "cardPlayed" && previous.card.cardId === "eternalEclipse";
   const awakened = previous?.type === "abilityUsed" && previous.ability === "ocularAwakening";
   if (!(eclipse || awakened) || previous.playerId !== playerId) return steps;
-  const gesture: PlaybackStep = {
-    apply: (view) => {
-      const acting = withFx(view, {
-        conjuring: { id: nextFxId(view.fx.conjuring), playerId, clip: summons ? "summon" : "ignite" },
-      });
-      if (!eclipse) return acting;
-      const tile = view.players.find(({ id }) => id === playerId)?.position ?? 0;
-      return {
-        ...withFx(acting, { eclipse: { id: nextFxId(view.fx.eclipse), playerId } }),
-        effect: { kind: "eternalEclipse", playerId, from: tile, to: tile },
+  const calling = actOut(playerId, "summon", "eternalEclipse", timings.summonMs);
+  const gesture: PlaybackStep = eclipse
+    ? {
+        ...calling,
+        apply: (view) => withFx(calling.apply(view), { eclipse: { id: nextFxId(view.fx.eclipse), playerId } }),
+      }
+    : {
+        apply: (view) =>
+          withFx(view, {
+            conjuring: { id: nextFxId(view.fx.conjuring), playerId, clip: summons ? "summon" : "ignite" },
+          }),
+        durationMs: summons ? timings.summonMs : timings.kindleMs,
       };
-    },
-    durationMs: summons ? timings.summonMs : timings.kindleMs,
-  };
-  // Told once: left on, it would speak over whatever else she does. The id stays, for the next jutsu's to differ.
-  const told: PlaybackStep = {
-    apply: (view) => withFx(view, { conjuring: view.fx.conjuring && { ...view.fx.conjuring, clip: null } }),
-    durationMs: 0,
-  };
+  const told: PlaybackStep = { apply: (view) => withFx(view, actedOut(view)), durationMs: 0 };
   const [taking, ...rest] = steps;
   if (!taking) return steps;
   return [

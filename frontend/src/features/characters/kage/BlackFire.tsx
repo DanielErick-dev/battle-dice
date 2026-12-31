@@ -79,12 +79,12 @@ const FRAGMENT = /* glsl */ `
     float low = 1.0 - y * 0.55;
     vec3 light = vec3(0.13, 0.002, 0.008) * edge * low + vec3(0.85, 0.09, 0.035) * thread * thread * low
       + vec3(0.018, 0.0005, 0.002) * folds * smoothstep(0.2, 0.6, body);
-    gl_FragColor = vec4((vec3(0.004, 0.001, 0.003) + light) * alpha, alpha * 0.96) * uPower;
+    gl_FragColor = vec4((vec3(0.004, 0.001, 0.003) + light) * alpha, alpha * 0.96) * min(uPower, 1.0);
     #include <colorspace_fragment>
   }
 `;
 
-/** Every flame of a place in one draw. `power` (0 to 1), read every frame, lets it catch and die down. */
+/** Every flame of a place in one draw. `power`, read every frame, lets it catch and die down (0 to 1) or flare up past its height. */
 export function BlackFire({
   fires,
   power,

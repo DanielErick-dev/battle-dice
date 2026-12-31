@@ -75,3 +75,28 @@ describe("Kage's Eternal Eclipse", () => {
     expect(view.fx.entranced).toBeNull();
   });
 });
+
+describe("the Susanoo's Sword and Amaterasu's Breeze", () => {
+  const played = (events: GameEvent[]) => {
+    let view = createInitialView(game);
+    return updateSteps(events, game, DEFAULT_TIMINGS).map((step) => {
+      view = step.apply(view);
+      return { banner: view.effect?.kind, cut: view.fx.slash !== null, at: view.players[0]!.position, fx: view.fx };
+    });
+  };
+
+  it("cuts before she walks", () => {
+    const cast = { type: "cardPlayed", playerId: "p1", card: { uid: "c0", cardId: "susanooSword" } } as GameEvent;
+    const seen = played([cast, { type: "playerMoved", playerId: "p1", path: [2, 3] }]);
+    const cut = seen.findIndex((step) => step.cut);
+    expect(seen[cut]!.banner).toBe("susanooSword");
+    expect(cut).toBeLessThan(seen.findIndex(({ at }) => at === 2));
+    expect(seen.find(({ at }) => at === 3)?.cut).toBe(false);
+  });
+
+  it("blows on every black fire", () => {
+    const seen = played([{ type: "flamesRenewed", playerId: "p1", tiles: [4], turns: 5, burns: 2 }]);
+    expect(seen.some(({ banner, fx }) => banner === "amaterasuBreeze" && fx.breeze !== null)).toBe(true);
+    expect(seen.at(-1)!.fx.conjuring?.clip).toBeNull();
+  });
+});

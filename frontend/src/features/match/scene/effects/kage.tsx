@@ -5,6 +5,7 @@ import { ShieldBubble } from "../vfx/CardEffects";
 import { hasGreatWings } from "./cards";
 import { SashKunai } from "@/features/characters/kage/SashKunai";
 import { EternalEclipse } from "@/features/characters/kage/EternalEclipse";
+import { SusanooSlash } from "@/features/characters/kage/SusanooSlash";
 import { TranceEye } from "@/features/characters/kage/TranceEye";
 import { Susanoo } from "@/features/characters/kage/Susanoo";
 import { BlackFlameMark } from "@/features/characters/kage/BlackFlameMark";
@@ -27,9 +28,14 @@ export function ArmourShell({ token }: { token: TokenFx }) {
 export function SusanooArmour({ token }: { token: TokenFx }) {
   return (
     token.character?.armourLook === "susanoo" && (
-      <Susanoo active={token.player.spectralArmour > 0} strike={token.repels} />
+      <Susanoo active={token.player.spectralArmour > 0} strike={token.repels ?? token.slashes} />
     )
   );
+}
+
+/** In the figure's frame: it cuts the way she faces. */
+export function SwordCuts({ token }: { token: TokenFx }) {
+  return token.slashes !== null && <SusanooSlash key={token.slashes} giant={token.player.spectralArmour > 0} />;
 }
 
 export function BlackFlames({ fx: { view, layout, shown } }: { fx: BoardFx }) {
@@ -41,6 +47,7 @@ export function BlackFlames({ fx: { view, layout, shown } }: { fx: BoardFx }) {
         position={layout.position(tile)}
         outline={layout.slab(tile)?.outline}
         color={playerColor(owner)}
+        breeze={view.fx.breeze?.id ?? null}
       />
     ));
 }

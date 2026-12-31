@@ -32,6 +32,11 @@ export function spotlightOf(view: MatchView): SpotlightShot | null {
   // For the eclipse too, from lower down: the sky behind her is the show.
   if (conjuring?.clip === "summon" && effect?.kind === "eternalEclipse")
     return { key: `eclipse${conjuring.id}`, playerId: conjuring.playerId, distance: 1.05, seconds: 4, elevation: 0.12 };
+  // Past her shoulder height, so the crescent flies out under the camera.
+  if (conjuring?.clip === "ignite" && effect?.kind === "susanooSword")
+    return { key: `sword${conjuring.id}`, playerId: conjuring.playerId, distance: 0.95, seconds: 1.7, elevation: 0.42 };
+  if (conjuring?.clip === "ignite" && effect?.kind === "amaterasuBreeze")
+    return { key: `breeze${conjuring.id}`, playerId: conjuring.playerId, distance: 0.6, seconds: 1.1 };
   if (conjuring?.clip === "summon")
     return { key: `summon${conjuring.id}`, playerId: conjuring.playerId, distance: 0.95, seconds: 3.6, elevation: 0.3 };
   if (effect?.kind === "abilityUsed")

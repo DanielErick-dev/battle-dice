@@ -115,6 +115,8 @@ const CASES: Readonly<Record<TileEffectKind, readonly Details[]>> = {
   trampled: [{ count: 3 }, {}],
   eternalEclipse: [{}],
   entranced: [{ to: 9 }],
+  susanooSword: [{}],
+  amaterasuBreeze: [{}],
   repelled: [{}, { from: 7, to: 3 }, { from: 3, to: 7 }],
   timeBent: [
     { time: "halt", count: 2 },

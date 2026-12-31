@@ -1,3 +1,4 @@
+import { BREEZE_TURNS } from "@/game/domain/characters/kage/cards";
 import { FLAME_PUSH, SUSANOO_PUSH } from "@/game/domain/characters/kage/flames";
 import type { CopyEntries } from "./types";
 
@@ -18,6 +19,16 @@ export const kageCopy = {
     title: "ECLIPSE ETERNO!",
     tone: "text-red-500",
     subtitle: (_, name) => `O sol negro de ${name} engole a lua`,
+  },
+  susanooSword: {
+    title: "ESPADA DO SUSANOO!",
+    tone: "text-red-500",
+    subtitle: (_, name) => `A lâmina espectral abre caminho para ${name}`,
+  },
+  amaterasuBreeze: {
+    title: "BRISA DE AMATERASU!",
+    tone: "text-red-500",
+    subtitle: () => `O fogo negro queima por mais ${BREEZE_TURNS} rodadas e se espalha`,
   },
   entranced: {
     title: "HIPNOSE!",

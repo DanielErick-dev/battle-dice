@@ -6,11 +6,12 @@ import { useMemo, useRef } from "react";
 import { Color, type MeshStandardMaterial } from "three";
 import { TILE_HEIGHT, TILE_SIZE, type Vec3 } from "@/features/shared/board/boardLayout";
 import { SQUARE_SLAB, type SlabOutline } from "@/features/shared/board/slab";
-import { useAge } from "@/features/shared/three/useAge";
+import { useAge, useTriggerAge } from "@/features/shared/three/useAge";
 import { COVER_HEIGHT, COVER_Y, useCoverGeometry } from "../shared/tileCover";
 import { BlackFire, type Fire } from "./BlackFire";
 import { useEmberTexture } from "./embers";
 import { FireLight } from "./FireLight";
+import { swellAt } from "./slash";
 
 const TILE_TOP = TILE_HEIGHT / 2;
 /** Seconds it takes to catch. */
@@ -36,27 +37,33 @@ const FIRES: readonly Fire[] = (
   height,
 }));
 
-/** Amaterasu on a tile; flares up as it's lit. */
+/** How much taller her breeze blows it. */
+const SWELL = 0.85;
+
+/** Amaterasu on a tile; flares up as it's lit, and again at each new `breeze`. */
 export function BlackFlameMark({
   position,
   color,
   outline = SQUARE_SLAB,
+  breeze = null,
 }: {
   position: Vec3;
   color: string;
   /** The slab it burns on (see BoardLayout.slab): the charred cover takes its shape. */
   outline?: SlabOutline;
+  breeze?: number | null;
 }) {
   const cover = useCoverGeometry(outline);
   const power = useRef(0);
   const ground = useRef<MeshStandardMaterial>(null);
   const age = useAge();
+  const blown = useTriggerAge(breeze);
   const rim = useMemo(() => new Color(color), [color]);
   const embers = useEmberTexture();
 
   useFrame(({ clock }) => {
     const now = clock.elapsedTime;
-    power.current = Math.min(1, age(now) / CATCH_SECONDS);
+    power.current = Math.min(1, age(now) / CATCH_SECONDS) * (1 + SWELL * (breeze === null ? 0 : swellAt(blown(now))));
     // The cracks breathe as the fire draws air through them.
     if (ground.current)
       ground.current.emissiveIntensity =

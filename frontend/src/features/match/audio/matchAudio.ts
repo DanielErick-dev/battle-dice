@@ -149,6 +149,8 @@ const EFFECT_SOUNDS: Record<TileEffectKind, EffectSound> = {
   wallCrumbled: (sounds) => sounds.thunder(0.3),
   eternalEclipse: (sounds) => sounds.morwen("moon"),
   entranced: (sounds) => sounds.penalty(),
+  susanooSword: (sounds) => sounds.thunder(0.6),
+  amaterasuBreeze: (sounds) => sounds.powerUp(),
   tetherBound: (sounds) => sounds.boost(),
   tetherPulled: (sounds) => sounds.boost(),
   tetherSwapped: (sounds) => sounds.boost(),
@@ -250,9 +252,8 @@ function playMorwen(previous: MatchView, next: MatchView, sounds: MatchSounds): 
 
 function playKage(previous: MatchView, next: MatchView, sounds: MatchSounds, rate: number): void {
   const { conjuring, emotes } = next.fx;
-  const eclipsed = next.fx.eclipse !== null && next.fx.eclipse.id !== previous.fx.eclipse?.id;
-  // The eclipse's own line is still being spoken since its card was played.
-  if (conjuring?.clip && conjuring.id !== previous.fx.conjuring?.id && !eclipsed)
+  // Out of a card, the card's own line is still being spoken.
+  if (conjuring?.clip && conjuring.id !== previous.fx.conjuring?.id && !conjuring.card)
     sounds.voice(KAGE_VOICES[conjuring.clip], rate);
   if (emotes === previous.fx.emotes) return;
   for (const { id: playerId, ability } of next.players) {

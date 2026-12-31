@@ -9,7 +9,7 @@ import { Tide } from "./cleansingTide";
 import { DashBolt, DashLanding, FuryField, LimbBolts } from "./dormantFury";
 import { EnchantedTiles, EternalWinter, FrostWandProp, Snowbound, SnowHop, SnowStream } from "./fairy";
 import { AegisFx, HeavenCastFx } from "./heaven";
-import { ArmourShell, BlackFlames, Eclipse, HungKunai, SusanooArmour, Trance } from "./kage";
+import { ArmourShell, BlackFlames, Eclipse, HungKunai, SusanooArmour, SwordCuts, Trance } from "./kage";
 import { Beasts, Doll, Moon, Presence, Shapes } from "./morwen";
 import { Juggling, OwnGesture } from "./gestures";
 import { SummonStaff } from "./summonStaff";
@@ -72,7 +72,7 @@ export const TOKEN_EFFECTS: {
     AbilityFlash,
   ],
   ground: [FuryField, DashLanding, JusticeMark, HitBurst, FootDust, FootShadow],
-  body: [SusanooArmour, VialThrow],
+  body: [SusanooArmour, SwordCuts, VialThrow],
   figure: [
     LightBlades,
     LimbBolts,
