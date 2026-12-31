@@ -42,6 +42,12 @@ function roomOf(renderer: WebGLRenderer): Texture {
   return texture;
 }
 
+/** A lit room to set as a shiny material's `envMap`; shared, so never dispose of it. */
+export function useRoom(): Texture {
+  const renderer = useThree(({ gl }) => gl);
+  return useMemo(() => roomOf(renderer), [renderer]);
+}
+
 /** Materials that look used: pitted, scratched, tarnished in patches, mirroring a room. `looks` must be constant. */
 export function useWorn<Name extends string>(
   looks: Record<Name, MeshStandardMaterialParameters & { wear: Wear }>,

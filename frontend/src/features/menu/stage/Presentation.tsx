@@ -336,7 +336,7 @@ export function Presentation({
       {character.handProp === "vial" && (
         <>
           <PourStream size={FIGURE_HEIGHT} color={character.color} mouth={mouth} pouring={pouring} />
-          {smoke !== null && <SmokeCloud key={smoke} size={FIGURE_HEIGHT} color={character.color} />}
+          {smoke !== null && <SmokeCloud key={smoke} size={FIGURE_HEIGHT * 0.45} color={character.color} />}
         </>
       )}
       {character.descends && <HeavenDescent size={FIGURE_HEIGHT} color={character.color} />}
