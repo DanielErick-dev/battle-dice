@@ -42,7 +42,7 @@ export function FigureAttachments({
   acting,
   hands,
   seated,
-  strolling,
+  bagOut,
   hovering,
   stroke,
   tips,
@@ -61,8 +61,8 @@ export function FigureAttachments({
   hands: Readonly<Record<"blades" | "wand" | "lightning", RefObject<boolean>>>;
   /** On its chair: the wings fold and the bow goes, or they would cut through it. */
   seated: RefObject<boolean>;
-  /** Still walking onto the stage (introWalk): her handbag is out only then. */
-  strolling: RefObject<boolean>;
+  /** Her handbag is on her arm (introBag). */
+  bagOut: RefObject<boolean>;
   hovering: RefObject<boolean>;
   stroke: RefObject<number | null>;
   /** Only during a winged entrance, whose gusts fly from them. */
@@ -158,7 +158,7 @@ export function FigureAttachments({
       )}
       {/* After the intro, which says each frame whether the sword is out of her hand: never both at once. */}
       {character.holdsSword && <JusticeSword figure={figure} away={swordAway} />}
-      {character.introBag && <Handbag figure={figure} active={strolling} />}
+      {character.introBag && <Handbag figure={figure} active={bagOut} />}
       {character.introKiss && <ScreenKiss figure={figure} kissedAt={kissedAt} />}
       {character.handProp === "vial" && (
         <HeldVial figure={figure} color={character.color} active={propOut} tilt={tilt} mouth={mouth} />

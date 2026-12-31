@@ -89,8 +89,8 @@ export interface CharacterDefinition {
   handFlame?: boolean;
   /** A prop made in code, held in the right hand in the moves that use it (see HeldVial). */
   handProp?: "vial";
-  /** Carries a handbag on her arm through the menu intro (see Handbag); not a hand prop in the match. */
-  introBag?: boolean;
+  /** Carries a handbag on her arm for the menu intro's first `seconds` (see Handbag); not a hand prop in the match. */
+  introBag?: { seconds: number };
   /** Blows a kiss at the screen `seconds` into the intro: a heart flies there off her lips (see ScreenKiss). */
   introKiss?: { seconds: number };
   /** Walks onto the menu stage over the intro's first `seconds`, from `distance` figure heights back (an in-place walk),

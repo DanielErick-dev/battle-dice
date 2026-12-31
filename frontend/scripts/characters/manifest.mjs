@@ -138,12 +138,14 @@ const MODELS = {
   zarek: {
     sequences: { knocked: ["fall@0-1.3:grounded", "stand-up@1.5-6.4*1.4:grounded"] },
   },
-  // Every clip but Meshy's idle and run is made in Blender (enchantress.py).
+  // Every clip but Meshy's run is made in Blender (enchantress.py).
   enchantress: {
     // Chains, belt and curls: finer than the others.
     vertices: 36_000,
     sequences: {
-      intro: ["handbag-walk", "kiss"],
+      idle: ["idle"],
+      // The walk ends with her fingers on her lips, where the kiss is 17 frames in.
+      intro: ["handbag-walk", "kiss@0.708"],
       kiss: ["kiss"],
       cast: ["ball-cast"],
       dance: ["ball-dance"],

@@ -197,14 +197,14 @@ export function Presentation({
   /** When the intro started and how long it plays (seconds), for one walking onto the stage. */
   const walk = useRef<{ from: number; seconds: number } | null>(null);
   const stroll = useRef<Group>(null);
-  const strolling = useRef(false);
+  const bagOut = useRef(false);
   useFrame(() => {
     const node = stroll.current;
     if (!node || !character.introWalk) return;
     const started = walk.current;
-    const progress =
-      started && started.seconds > 0 ? Math.min(1, (performance.now() / 1000 - started.from) / started.seconds) : 0;
-    strolling.current = started !== null && progress < 1;
+    const since = started ? performance.now() / 1000 - started.from : 0;
+    const progress = started && started.seconds > 0 ? Math.min(1, since / started.seconds) : 0;
+    bagOut.current = started !== null && since < (character.introBag?.seconds ?? 0);
     node.position.z =
       -character.introWalk.distance * FIGURE_HEIGHT * (1 - walked(progress, character.introWalk.steady));
   });
@@ -379,7 +379,7 @@ export function Presentation({
                       acting={acting}
                       hands={hands}
                       seated={seated}
-                      strolling={strolling}
+                      bagOut={bagOut}
                       hovering={hovering}
                       stroke={stroke}
                       tips={entrance ? tips : undefined}

@@ -52,7 +52,7 @@ Como a raridade e o custo foram medidos: o Beijo é um encanto longo à distânc
 ## Visual, animação e voz
 
 - Modelo novo (Crimson Valkyrie, 2026-12-12), com clipes próprios: `idle` (respira e olha para os lados), `run`, `intro` (anda com a bolsa), `cast` (dança rítmica "Not Your Mom", no Baile Carmesim) e `dance` (Cherish Pop Dance, no Grande Baile, tocada como reação). Ela cai, senta e pula a muralha com os clipes compartilhados.
-- Intro no menu: ela sai de baixo dos arcos, de dentro do parapeito, e anda até o centro do círculo com a bolsa do Meshy na mão direita (`introWalk`, `Handbag.tsx`). No fim, manda um beijo.
+- Intro no menu: ela sai de baixo dos arcos, de dentro do parapeito, e anda até o centro do círculo com a bolsa do Meshy no antebraço esquerdo, a mão na cintura e a outra passando pelo cabelo (`introWalk`, `introBag`, `Handbag.tsx`). No fim, manda um beijo.
 - Habitat (`crimsonSanctuary`): um salão à meia-noite. Do santuário do Meshy ficaram só os três arcos góticos; em código: cortinas de veludo que se abrem quando ela entra, piso de mármore preto que a reflete (só com efeitos altos), rosa e runas de ouro com luz carmesim pulsando como um coração, candelabros com chamas vivas e pétalas no chão. A cada 11 s passa uma rajada, que mexe com tudo isso junto (`petalWind.ts`).
 - Rosa: a do Meshy (3 milhões de faces) reduzida no Blender para 16 mil (`props/rose-lite.glb`). Fica na cabeça de cada encantado, acima da orelha.
 - Fios: em código. Saem da mão direita dela (o osso da mão, acompanhando os gestos) até o peito de cada encantado, do lado virado para ela; ficam frouxos e balançando, e esticam e brilham durante o Baile.

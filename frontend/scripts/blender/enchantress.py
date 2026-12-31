@@ -1,4 +1,4 @@
-# The Enchantress's own clips, all but Meshy's idle and run: her two dances, `ball-cast` (the Crimson Ball: one turn, the
+# The Enchantress's own clips, all but Meshy's run (`idle` is Meshy's with the hands put right): her two dances, `ball-cast` (the Crimson Ball: one turn, the
 # spell drawn up it and thrown) and `ball-dance` (the Grand Ball: a curtsy, a waltz, a double pirouette and the final
 # pose), her entrance with the handbag (`handbag-walk`), the blown `kiss` and the finger wagged "no" (`refuse`).
 #   enchantress.py -- <idle.glb> <out.glb> <clip>   (see gesture.py)
@@ -6,12 +6,12 @@ import math
 import os
 import sys
 
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from gesture import (
-    ARM, BACK, FOOT, FORWARD, HANGING, HUNG, SIDES, act, b, bake, beat, bones, clip, curl, head, point, pose, reach, sampled,
+    ARM, BACK, FOOT, HANGING, HUNG, SIDES, act, b, bake, beat, bones, clip, head, point, pose, reach, sampled,
 )
 
 TURN = 2 * math.pi
@@ -202,13 +202,35 @@ def ball_cast():
 # walked.ts). Her feet match it.
 WALKED, WALK, STEADY = 1.05 * 1.9015, 76, 0.68
 # Meshy's "Hot walk" (action 106): the frame she comes in at, as her right foot lands, and the ones her feet leave at.
-CAME_IN, PACE = 35.0, 0.94
-LANDS, LEAVES = {"Left": (50, 84), "Right": (33, 67)}, {"Left": (39, 72), "Right": (56, 90)}
+CAME_IN, PACE = 69.0, 0.94
+LANDS, LEAVES = {"Left": (84, 118), "Right": (67, 101)}, {"Left": (73, 106), "Right": (90, 124)}
+# Her right arm keeps its own time in it: from a hand at her temple, through her hair and down her cheek.
+CARESS, CARESS_PACE = 87.0, 0.6
+# Meshy sways her a little; she sways this much more.
+SWAY = 1.45
+# Where the kiss clip is when the walk hands over to it: fingertips on her lips.
+LIPS_AT = 17
 
 
 def travelled(f):
     t, speed = min(1.0, max(0.0, f / WALK)), 2 / (1 + STEADY)
     return WALKED * (speed * t if t < STEADY else 1 - speed * (1 - t) ** 2 / (2 * (1 - STEADY)))
+
+
+def library():
+    here = os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("--") + 1]))
+    return sampled(os.path.join(here, "parts", "hot-walk.glb"))
+
+
+LEFT_ARM = [joint for joint in pose if "Left" in joint.name and any(part in joint.name for part in ("Shoulder", "Arm", "Hand"))]
+RIGHT_ARM = [joint for joint in pose if "Right" in joint.name and any(part in joint.name for part in ("Shoulder", "Arm", "Hand"))]
+
+
+def hand_on_hip(borrowed, weight):
+    """Her left arm as Meshy's walk holds it, the hand truly resting on her hip."""
+    for joint in LEFT_ARM:
+        joint.rotation_quaternion = joint.rotation_quaternion.slerp(borrowed(joint.name, CAME_IN)[0], weight)
+    bpy.context.view_layer.update()
 
 
 def smooth(start, end, f):
@@ -217,20 +239,19 @@ def smooth(start, end, f):
 
 
 def handbag_walk():
-    """Meshy's catwalk with her left hand on her hip, the right one left to hang and carry the bag. Every foot stays
-    where it lands, and the last two steps bring her to her stand."""
-    borrowed = sampled(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("--") + 1])), "parts", "hot-walk.glb"))
+    """Meshy's catwalk: her left hand on her hip, the bag on that arm, the right one through her hair and down to her
+    lips. Every foot stays where it lands, and the last two steps bring her to where the kiss begins."""
+    borrowed = library()
     last = WALK + 4
     theirs = lambda f: CAME_IN + f * PACE
     when = lambda p: (p - CAME_IN) / PACE
-    joints = [joint for joint in pose if not joint.name.startswith("mixamorig:RightHand")]
     stand = {side: head(f"{side}Foot").copy() for side in SIDES}
     for side in SIDES:
         stand[side].x = FOOT[side].x
 
     def borrow(f, weight):
-        for joint in joints:
-            turned, moved = borrowed(joint.name, theirs(f))
+        for joint in pose:
+            turned, moved = borrowed(joint.name, CARESS + f * CARESS_PACE if joint in RIGHT_ARM else theirs(f))
             joint.rotation_quaternion = joint.rotation_quaternion.slerp(turned, weight)
             if joint.name == b("Hips"):
                 joint.location = joint.location.lerp(moved, weight)
@@ -242,6 +263,19 @@ def handbag_walk():
             joint.matrix_basis.identity()
         borrow(f, 1.0)
         return {side: pose[b(f"{side}Foot")].matrix.copy() for side in SIDES}
+
+    def swing(own):
+        """The hips rolled and turned further than Meshy's, the trunk left as it was above them."""
+        hips, waist = pose[b("Hips")], pose[b("Spine")]
+        above = waist.matrix.to_quaternion()
+        level = bones[b("Hips")].matrix_local.to_quaternion()
+        axis, angle = (hips.matrix.to_quaternion() @ level.inverted()).to_axis_angle()
+        angle = angle - 2 * math.pi if angle > math.pi else angle
+        further = Quaternion(axis, angle * (1 + (SWAY - 1) * own)) @ level
+        hips.matrix = Matrix.LocRotScale(hips.matrix.to_translation(), further, None)
+        bpy.context.view_layer.update()
+        waist.matrix = Matrix.LocRotScale(waist.matrix.to_translation(), above, None)
+        bpy.context.view_layer.update()
 
     clip_feet = [ankles(f) for f in range(last + 1)]
     ahead = lambda f: Vector((0, -travelled(f), 0))
@@ -281,15 +315,18 @@ def handbag_walk():
         slip.z = 0
         return now + slip
 
-    base, _ = act(last)
+    base, _ = kiss()
 
     def shape(f):
-        now = base(f)
+        now = base(LIPS_AT)
+        rest_of = now["over"]
 
         def over():
-            own = 1 - smooth(when(80), WALK, f)
+            rest_of()
+            own = 1 - smooth(when(112), last, f)
             settle = {side: pose[b(f"{side}Foot")].matrix.to_quaternion() for side in SIDES}
             borrow(f, own)
+            swing(own)
             # Her eyes on whoever watches, whatever Meshy's looks at.
             for name, share in (("Neck", 0.35), ("Head", 0.8)):
                 joint = pose[b(name)]
@@ -306,24 +343,33 @@ def handbag_walk():
                 turned = clip_feet[f][side].to_quaternion().slerp(settle[side], flat)
                 joint.matrix = Matrix.LocRotScale(joint.matrix.to_translation(), turned, None)
                 bpy.context.view_layer.update()
-            # The bag's arm hangs nearly straight, swinging a little against the right leg, the hand in its own line.
-            step = max(-1.0, min(1.0, (pose[b("RightFoot")].head.y - pose[b("LeftFoot")].head.y) / 0.6))
-            shoulder = pose[b("RightArm")].head
-            carried = Vector(HUNG).lerp(Vector((0.2, 0.03 + 0.13 * step, -0.475)), own)
-            goal = shoulder + Vector((-carried.x, -carried.y, carried.z)) * ARM
-            reach("RightArm", "RightForeArm", "RightHand", goal, Vector((-0.5, 1, 0)), FORWARD)
-            line = (pose[b("RightHand")].head - pose[b("RightForeArm")].head).normalized()
-            firm = own * 0.999
-            if firm > 0.02:
-                # Along the forearm, a touch towards the floor: the weight of the bag.
-                along = (line + Vector((0, 0, -0.35))).normalized() * firm
-                point("Right", (-along.x, -along.y, along.z), (-1, 0.12, 0))
-            curl("Right", dict.fromkeys(("Index", "Middle", "Ring", "Pinky"), 0.4 + 0.95 * own))
 
         now["over"] = over
         return now
 
     return shape, last
+
+
+# Arms hanging at rest, close to her: the hand in the forearm's own line and its palm to her thigh.
+DOWN, DOWN_HAND = (0.12, 0.05, -0.465), (0.1, 0.14, -1, -1, 0.25, 0)
+
+
+def at_rest(last):
+    """The tracks that start and end a gesture with her arms hanging that way."""
+    ends = lambda value: {0: value, last: value}
+    return {"R": ends(DOWN), "L": ends(DOWN), "RH": ends(DOWN_HAND), "LH": ends(DOWN_HAND)}
+
+
+def hipped(shape, start, on, off, end):
+    """Adds her left hand on her hip to a gesture, there from frame `on` to `off`."""
+    borrowed = library()
+
+    def with_hand(f):
+        now = shape(f)
+        now["over"] = lambda: hand_on_hip(borrowed, smooth(start, on, f) * (1 - smooth(off, end, f)))
+        return now
+
+    return with_hand
 
 
 # Her lips from the head's joint, out in front of it and up, in metres (MOUTH in solidHeart.ts); a hand's length.
@@ -349,49 +395,81 @@ def holding(track):
 def kiss():
     """Fingertips to her lips, and the open hand sends it off (it leaves at KISS.release, kissTiming.ts)."""
     up = Vector((0.34, -0.3, 0.89)).normalized() * HAND
-    lips, sent = by_mouth(-up.x, 0.012 - up.y, -up.z), by_mouth(-0.07, 0.27, -0.13)
-    to_lips, away = (-0.34, -0.3, 0.89, -0.25, -0.95, -0.25), (-0.1, 0.97, 0.25, -0.5, -0.1, 0.85)
-    return act(
-        84,
+    lips, sent = by_mouth(-up.x, 0.012 - up.y, -up.z), by_mouth(-0.1, 0.25, -0.17)
+    # Sent off in the forearm's own line, the palm up: bent back at the wrist it looked broken from the front.
+    to_lips, away = (-0.34, -0.3, 0.89, -0.25, -0.95, -0.25), (0.1, 0.78, 0.6, -0.35, -0.55, 0.75)
+    last, rest = 84, at_rest(84)
+    shape, _ = act(
+        last,
         extra=holding({0: (0, lips), 4: (0, lips), 17: (1, lips), 27: (1, lips), 38: (1, sent), 56: (1, sent), 76: (0, sent), 84: (0, sent)}),
+        R=rest["R"],
+        L=rest["L"],
         RE={0: LOW, 17: (0.55, 0.1, -1), 58: (0.5, 0.2, -1)},
-        RH={5: (0,) * 6, 17: to_lips, 27: to_lips, 38: away, 58: away, 76: (0,) * 6},
+        RH={**rest["RH"], 17: to_lips, 27: to_lips, 38: away, 58: away, 76: DOWN_HAND},
+        LH=rest["LH"],
         RF={17: 0.28, 27: 0.25, 38: 0.05, 58: 0.1},
         RI={17: 0.14, 27: 0.12, 38: 0.02, 58: 0.05},
-        L={18: (0.12, -0.03, -0.37), 60: (0.12, -0.03, -0.37)},
-        LE={18: (1, 0.55, 0), 60: (1, 0.55, 0)},
-        LH={18: (-0.5, 0.6, -0.5, -1, 0.1, 0), 60: (-0.5, 0.6, -0.5, -1, 0.1, 0)},
-        LF={18: 0.5, 60: 0.5},
         hips={18: (0, 0.06, 0), 40: (0, 0.07, 0.05), 60: (0, 0.06, 0)},
         spine={17: (0.05, -0.08, 0), 38: (0.09, -0.08, -0.05), 58: (0.05, -0.07, -0.03)},
         head={17: (0.12, 0.08, 0), 27: (0.12, 0.08, 0), 38: (-0.06, 0.06, 0), 58: (-0.04, 0.08, 0)},
     )
+    return hipped(shape, 2, 17, 60, 82), last
 
 
 def refuse():
     """Her forefinger wagged at a charmed rival whose attack is lost, the head shaken after it: teasing, not stern."""
     beside = by_mouth(-0.24, 0.13, -0.15)
     raised = (0, 0.12, 1, 0.05, 1, 0.05)
-    return act(
-        66,
+    last, rest = 66, at_rest(66)
+    shape, _ = act(
+        last,
         extra=lambda f, now: (
             holding({0: (0, beside), 2: (0, beside), 15: (1, beside), 50: (1, beside), 63: (0, beside), 66: (0, beside)})(f, now),
             beat(12, 50, 3, RH=(0.42, 0, 0, 0, 0, 0))(f, now),
             beat(14, 52, 3, head=(0, 0, 0.14))(f, now),
         ),
+        R=rest["R"],
+        L=rest["L"],
         RE={0: LOW, 15: (0.5, 0.1, -1), 50: (0.5, 0.1, -1)},
-        RH={15: raised, 50: raised},
+        RH={**rest["RH"], 15: raised, 50: raised},
+        LH=rest["LH"],
         RF={12: 1.3, 52: 1.3},
         RI={10: 0.04, 52: 0.04},
-        L={16: (0.12, -0.03, -0.37), 50: (0.12, -0.03, -0.37)},
-        LE={16: (1, 0.55, 0), 50: (1, 0.55, 0)},
-        LH={16: (-0.5, 0.6, -0.5, -1, 0.1, 0), 50: (-0.5, 0.6, -0.5, -1, 0.1, 0)},
-        LF={16: 0.5, 50: 0.5},
         hips={16: (0, 0.06, 0), 50: (0, 0.06, 0)},
         spine={15: (0.02, -0.07, 0), 50: (0.02, -0.07, 0)},
         head={15: (0.05, 0.09, 0), 50: (0.05, 0.09, 0)},
     )
+    return hipped(shape, 2, 16, 50, 65), last
 
 
-CLIPS = {"ball-cast": ball_cast, "ball-dance": ball_dance, "handbag-walk": handbag_walk, "kiss": kiss, "refuse": refuse}
+def idle():
+    """Meshy's breathing and looking around, the hands turned in to her thighs: its own hung bent, palms out."""
+    borrowed = sampled(os.path.abspath(sys.argv[sys.argv.index("--") + 1]))
+    last = 188
+    base, _ = act(last)
+
+    def shape(f):
+        now = base(f)
+
+        def over():
+            for joint in pose:
+                turned, moved = borrowed(joint.name, f)
+                joint.rotation_quaternion = turned
+                if joint.name == b("Hips"):
+                    joint.location = moved
+            bpy.context.view_layer.update()
+            for side, x in SIDES.items():
+                line = (pose[b(f"{side}Hand")].head - pose[b(f"{side}ForeArm")].head).normalized()
+                along = (line + Vector((0, 0, -0.5))).normalized()
+                point(side, (along.x * x, -along.y, along.z), DOWN_HAND[3:])
+
+        now["over"] = over
+        return now
+
+    return shape, last
+
+
+CLIPS = {
+    "ball-cast": ball_cast, "ball-dance": ball_dance, "handbag-walk": handbag_walk, "idle": idle, "kiss": kiss, "refuse": refuse,
+}
 bake(*CLIPS[clip]())
