@@ -18,6 +18,7 @@ interface PhoneControllerProps {
 }
 
 const CLOSED_TEXT: Readonly<Record<Extract<ConnectionStatus, { kind: "closed" }>["reason"], string>> = {
+  RULES_CHANGED: "O jogo foi atualizado e esta partida acabou. Abra a sala de novo na TV.",
   HOST_CLOSED: "A TV encerrou a partida.",
   SEAT_RELEASED: "A TV liberou o seu lugar.",
   SEAT_LOST: "Outro celular pegou o seu lugar enquanto você estava fora.",

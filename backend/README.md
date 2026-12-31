@@ -80,6 +80,7 @@ O segredo tem 32 caracteres ou mais (`openssl rand -hex 32`) e é o mesmo dos do
 - Senha com argon2. Login em dois pedaços: um token de acesso de 15 min (na memória da página) e um cookie `httpOnly` de 30 dias que o renova e pode ser revogado.
 - Cada tela só recebe o que o seu assento pode ver. A semente do dado nunca sai do servidor.
 - **Amigos na mesma tela:** um assento sem conta pode ser o companheiro de alguém (`companion_of`). A tela dessa conta joga por todos eles e recebe a mão de cada um. Ficam prontos, caem e desistem junto com ela, e não entram no histórico nem no ranking.
+- Uma tela que manda mais de 80 mensagens em 10 s é desligada (`BATTLE_DICE_MESSAGES_PER_TEN_SECONDS`).
 - **Amigos:** só contas (convidado não). Achar alguém é pelo @ exato, com limite de 20 tentativas a cada 5 min; o e-mail nunca aparece para os outros. O convite some em 10 min ou quando a partida começa.
 - No online o assento é da **conta**; no modo festa é de quem toca primeiro, como numa mesa.
 - Em produção (`BATTLE_DICE_ENVIRONMENT=production`) ele não liga sem um `BATTLE_DICE_JWT_SECRET` próprio, e o cookie exige HTTPS.
@@ -93,6 +94,7 @@ uv run alembic upgrade head
 uv run uvicorn app.main:app --reload   # em vez do container da API
 ```
 
+- **Mudaram as regras** (`RULES_VERSION`): as partidas em andamento não continuam. A sala volta para a espera com um aviso, e a mesa do modo festa fecha (`LiveMatch._retire`).
 - **Mudou uma tabela:** `uv run alembic revision --autogenerate -m "o que mudou"`, confira o arquivo e aplique. Os testes falham se faltar migração.
 - **Mudou o contrato** (`npm run schema` no frontend): `./generate-contracts.sh`.
 - **Testes:** `uv run pytest`. Usam o Postgres do compose (num banco separado, `battledice_test`) e o engine de verdade; antes, `cd ../engine && npm ci && npm run build`.

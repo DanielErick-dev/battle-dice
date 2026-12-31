@@ -45,6 +45,9 @@ class Settings(BaseSettings):
 
     lobby_silence_seconds: float = 90
 
+    # Far above what a person taps; a screen past it is hung up on.
+    messages_per_ten_seconds: int = 80
+
     @property
     def production(self) -> bool:
         return self.environment == "production"

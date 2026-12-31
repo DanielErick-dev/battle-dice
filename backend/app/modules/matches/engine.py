@@ -40,6 +40,7 @@ class Catalog:
 
 @dataclass(frozen=True)
 class NewMatch:
+    rules: int
     state: Json
     stats: Json
     status: Status
@@ -61,6 +62,13 @@ class Refused:
     code: str
 
 
+class RulesChanged(AppError):
+    """The engine was updated under a match: its state belongs to rules nobody runs any more."""
+
+    def __init__(self) -> None:
+        super().__init__(409, "RULES_CHANGED")
+
+
 class RulesEngine:
     def __init__(self, base_url: str) -> None:
         self._http = httpx.AsyncClient(base_url=base_url, timeout=10)
@@ -72,11 +80,11 @@ class RulesEngine:
 
     async def check(self) -> None:
         """Raises when the service doesn't answer."""
-        await self._call("GET", "/health")
+        await self.call("GET", "/health")
 
     async def catalog(self) -> Catalog:
         if self._catalog is None or time.monotonic() >= self._catalog_until:
-            raw = await self._call("GET", "/catalog")
+            raw = await self.call("GET", "/catalog")
             self._catalog = Catalog(
                 boards=frozenset(raw["boards"]),
                 maps=frozenset(raw["maps"]),
@@ -106,14 +114,38 @@ class RulesEngine:
             "seed": seed,
             "chargedAbilities": charged,
         }
-        raw = await self._call("POST", "/matches", body)
-        return NewMatch(raw["state"], raw["stats"], Status.read(raw["status"]), raw["players"])
+        raw = await self.call("POST", "/matches", body)
+        return NewMatch(raw["rules"], raw["state"], raw["stats"], Status.read(raw["status"]), raw["players"])
+
+    def at(self, rules: int | None) -> "MatchRules":
+        return MatchRules(self, rules)
+
+    async def call(self, method: str, path: str, body: Json | None = None, rules: int | None = None) -> Any:
+        headers = {} if rules is None else {"X-Rules-Version": str(rules)}
+        try:
+            response = await self._http.request(method, path, json=body, headers=headers)
+            if response.status_code == 409:
+                raise RulesChanged
+            response.raise_for_status()
+            return response.json()
+        except httpx.HTTPError as error:
+            raise AppError(503, "ENGINE_UNAVAILABLE") from error
+
+
+class MatchRules:
+    """The engine for one match, which only goes on under the version it was dealt with (None: not known)."""
+
+    def __init__(self, engine: RulesEngine, version: int | None) -> None:
+        self._engine = engine
+        self.version = version
+        # Once refused, always refused: the match can only end.
+        self.outdated = False
 
     async def apply(
         self, state: Json, stats: Json, command: Json, viewers: list[Viewer]
     ) -> Applied | Refused:
-        raw = await self._call(
-            "POST", "/apply", {"state": state, "stats": stats, "command": command, "viewers": viewers}
+        raw = await self._ask(
+            "/apply", {"state": state, "stats": stats, "command": command, "viewers": viewers}
         )
         if not raw["ok"]:
             return Refused(raw["code"])
@@ -127,25 +159,24 @@ class RulesEngine:
         )
 
     async def status(self, state: Json) -> Status:
-        return Status.read(await self._call("POST", "/status", {"state": state}))
+        return Status.read(await self._ask("/status", {"state": state}))
 
     async def project(self, state: Json, events: list[Json], viewer: Viewer) -> Json:
-        raw = await self._call("POST", "/project", {"state": state, "events": events, "viewers": [viewer]})
+        raw = await self._ask("/project", {"state": state, "events": events, "viewers": [viewer]})
         view: Json = raw["views"][0]
         return view
 
     async def bot_command(self, state: Json) -> Json | None:
-        command: Json | None = (await self._call("POST", "/bot", {"state": state}))["command"]
+        command: Json | None = (await self._ask("/bot", {"state": state}))["command"]
         return command
 
     async def timeout_command(self, state: Json) -> Json | None:
-        command: Json | None = (await self._call("POST", "/timeout", {"state": state}))["command"]
+        command: Json | None = (await self._ask("/timeout", {"state": state}))["command"]
         return command
 
-    async def _call(self, method: str, path: str, body: Json | None = None) -> Any:
+    async def _ask(self, path: str, body: Json) -> Any:
         try:
-            response = await self._http.request(method, path, json=body)
-            response.raise_for_status()
-            return response.json()
-        except httpx.HTTPError as error:
-            raise AppError(503, "ENGINE_UNAVAILABLE") from error
+            return await self._engine.call("POST", path, body, self.version)
+        except RulesChanged:
+            self.outdated = True
+            raise

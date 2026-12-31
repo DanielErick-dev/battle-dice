@@ -36,6 +36,8 @@ os.environ |= {
     "BATTLE_DICE_BOT_THINK_SECONDS": "0",
     "BATTLE_DICE_OPENING_SECONDS": "0",
     "BATTLE_DICE_RECONNECT_SECONDS": "0.3",
+    # Whole matches are played in a blink.
+    "BATTLE_DICE_MESSAGES_PER_TEN_SECONDS": "1000000",
     # A developer's .env may hold the real link.
     "BATTLE_DICE_ORGANIZADOR_URL": "",
     "BATTLE_DICE_ORGANIZADOR_TOKEN": "",

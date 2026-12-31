@@ -43,6 +43,7 @@ const REFUSALS: Readonly<Record<JoinRefusal, string>> = {
   SEAT_TAKEN: "Alguém pegou esse lugar antes de você. Escolha outro.",
   UNKNOWN_SEAT: "Esse lugar não existe nesta partida. Escolha outro.",
   UNAUTHORIZED: "Entre na sua conta para jogar nesta sala.",
+  RULES_CHANGED: "O jogo foi atualizado e esta partida acabou. Abra a sala de novo na TV.",
   UNKNOWN_ROOM: "Nenhuma sala aberta com esse código. Confira o código na TV.",
 };
 

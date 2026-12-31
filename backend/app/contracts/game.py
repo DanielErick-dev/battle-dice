@@ -153,24 +153,10 @@ class Clause(StrEnum):
     approach = 'approach'
 
 
-class Reason(StrEnum):
+class CloseReason(StrEnum):
     host_closed = 'HOST_CLOSED'
     seat_released = 'SEAT_RELEASED'
-
-
-class ClosedMessage(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-        populate_by_name=True,
-    )
-    type: Literal['closed']
-    to: str
-    reason: Annotated[
-        Reason,
-        Field(
-            description="HOST_CLOSED: the match ended for everyone; SEAT_RELEASED: the host freed this client's seat."
-        ),
-    ]
+    rules_changed = 'RULES_CHANGED'
 
 
 class CommandResultBoolTrue(BaseModel):
@@ -343,6 +329,7 @@ class JoinRefusal(StrEnum):
     unknown_seat = 'UNKNOWN_SEAT'
     unauthorized = 'UNAUTHORIZED'
     unknown_room = 'UNKNOWN_ROOM'
+    rules_changed = 'RULES_CHANGED'
 
 
 class JoinRefusedMessage(BaseModel):
@@ -469,6 +456,16 @@ class WireCommandResultBoolFalse(BaseModel):
     )
     ok: Literal[False]
     code: GameErrorCode | HostErrorCode
+
+
+class ClosedMessage(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+        populate_by_name=True,
+    )
+    type: Literal['closed']
+    to: str
+    reason: CloseReason
 
 
 class CommandResultBoolFalse(BaseModel):

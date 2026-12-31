@@ -1,4 +1,5 @@
 import type { MatchRecording } from "@/game/application/replayGameClient";
+import { RULES_VERSION } from "@/game/domain/core/rulesVersion";
 import { withCurrentIds } from "./renamed";
 
 /** What the setup screen chose: enough to open the same match again. */
@@ -14,14 +15,12 @@ export interface MatchSetup {
 }
 
 export interface SavedMatch {
-  version: typeof VERSION;
+  version: typeof RULES_VERSION;
   setup: MatchSetup;
   recording: MatchRecording;
   savedAt: number;
 }
 
-/** Bumped whenever the rules change in a way an old recording would replay differently. */
-const VERSION = 6;
 const KEY = "battle-dice:partida-salva";
 
 type Storage = Pick<globalThis.Storage, "getItem" | "setItem" | "removeItem">;
@@ -31,7 +30,7 @@ function browserStorage(): Storage | null {
 }
 
 export function saveMatch(setup: MatchSetup, recording: MatchRecording, storage = browserStorage()): void {
-  const saved: SavedMatch = { version: VERSION, setup, recording, savedAt: Date.now() };
+  const saved: SavedMatch = { version: RULES_VERSION, setup, recording, savedAt: Date.now() };
   try {
     storage?.setItem(KEY, JSON.stringify(saved));
   } catch {
@@ -42,7 +41,7 @@ export function saveMatch(setup: MatchSetup, recording: MatchRecording, storage 
 export function loadSavedMatch(storage = browserStorage()): SavedMatch | null {
   try {
     const saved = JSON.parse(withCurrentIds(storage?.getItem(KEY) ?? "null")) as SavedMatch | null;
-    return saved?.version === VERSION && saved.recording?.opening ? saved : null;
+    return saved?.version === RULES_VERSION && saved.recording?.opening ? saved : null;
   } catch {
     return null;
   }

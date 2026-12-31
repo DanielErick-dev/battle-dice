@@ -31,6 +31,7 @@ const TEXT: Readonly<Record<string, string>> = {
   UNKNOWN_REQUEST: "Esse pedido não existe mais.",
   NOT_FRIENDS: "Vocês não são mais amigos.",
   TOO_MANY_FRIENDS: "Sua lista de amigos está cheia.",
+  RULES_CHANGED: "O jogo foi atualizado e a partida dessa sala acabou. Tente de novo.",
   UNKNOWN_MATCH: "Essa partida não foi encontrada.",
 };
 

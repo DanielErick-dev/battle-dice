@@ -11,7 +11,7 @@ from app.core.config import Settings
 from app.core.errors import AppError
 from app.db.base import Json
 from app.modules.matches.connection import Connection
-from app.modules.matches.engine import Applied, Refused, RulesEngine, Status
+from app.modules.matches.engine import Applied, MatchRules, Refused, RulesChanged, Status
 from app.modules.matches.models import MatchPlayer
 from app.modules.matches.store import MatchStore, build_match
 from app.modules.matches.table import Seat, Table, loop_time
@@ -56,7 +56,7 @@ class LiveMatch:
     seq: int
     table: Table
     store: MatchStore
-    engine: RulesEngine
+    engine: MatchRules
     settings: Settings
     on_closed: Callable[["LiveMatch"], None]
     # Loop time at which the screens have played everything out and the match waits on someone.
@@ -87,7 +87,11 @@ class LiveMatch:
                     return found
                 seat = found
             players = tuple(s.player_id for s in self.table.company(seat)) if seat else ()
-            view = await self.engine.project(self.state, [], players)
+            try:
+                view = await self.engine.project(self.state, [], players)
+            except RulesChanged:
+                self._wake.set()
+                return "RULES_CHANGED"
             if seat:
                 self._welcome_back(seat)
             self.table.sit(connection, seat, name)
@@ -153,6 +157,9 @@ class LiveMatch:
     async def command(self, connection: Connection, request_id: int, command: Json) -> None:
         try:
             code = await self._try_command(connection, command)
+        except RulesChanged:
+            self._wake.set()
+            code = "SERVER_ERROR"
         except Exception:
             log.exception("Command failed in room %s", self.code)
             code = "SERVER_ERROR"
@@ -230,11 +237,11 @@ class LiveMatch:
         async with self._lock:
             await self._close(room_status)
 
-    async def _close(self, room_status: RoomStatus) -> None:
+    async def _close(self, room_status: RoomStatus, reason: str = "HOST_CLOSED") -> None:
         if self.closed:
             return
         await self.store.close(room_status)
-        self._hang_up()
+        self._hang_up(reason)
 
     async def shut_down(self) -> None:
         """The server is going down: screens reconnect and the match resumes from the database."""
@@ -251,9 +258,9 @@ class LiveMatch:
         self.table.connections.clear()
         self._end()
 
-    def _hang_up(self) -> None:
+    def _hang_up(self, reason: str) -> None:
         for connection in self.table.connections:
-            connection.send({"type": "closed", "reason": "HOST_CLOSED"})
+            connection.send({"type": "closed", "reason": reason})
         self._stop()
 
     def _end(self) -> None:
@@ -296,6 +303,7 @@ class LiveMatch:
                 room_id=self.store.room_id,
                 board=self.board,
                 map=self.map,
+                rules=self.engine.version,
                 started=self.started,
                 state=result.state,
                 stats=result.stats,
@@ -335,11 +343,15 @@ class LiveMatch:
                     due = None if self.closed else self._next()
                     if due and due.at <= loop_time():
                         await due.act()
+            except RulesChanged:
+                continue
             except Exception:
                 log.exception("The clock failed in room %s", self.code)
                 await asyncio.sleep(RETRY_SECONDS)
 
     def _next(self) -> Plan | None:
+        if self.engine.outdated:
+            return Plan(0, self._retire)
         if not self.table.watched:
             # Nobody to play for: the match waits for someone to come back, then gives up.
             patience = 0 if self.table.given_up else self.settings.abandon_seconds
@@ -380,6 +392,11 @@ class LiveMatch:
 
     async def _give_up(self) -> None:
         await self._close(RoomStatus.closed)
+
+    async def _retire(self) -> None:
+        """The rules changed under the match, which can't go on: an online table goes back to its lobby."""
+        online = self.table.kind is RoomKind.online
+        await self._close(RoomStatus.lobby if online else RoomStatus.closed, "RULES_CHANGED")
 
     async def _bot_move(self) -> None:
         command = await self.engine.bot_command(self.state)

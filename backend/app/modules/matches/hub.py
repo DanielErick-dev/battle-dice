@@ -9,7 +9,7 @@ from sqlalchemy.orm import selectinload
 from app.core.config import Settings
 from app.db.base import now
 from app.db.session import SessionMaker
-from app.modules.matches.engine import RulesEngine
+from app.modules.matches.engine import RulesChanged, RulesEngine, Status
 from app.modules.matches.live import LiveMatch
 from app.modules.matches.models import Match, MatchStatus
 from app.modules.matches.store import MatchStore
@@ -62,6 +62,12 @@ class MatchHub:
         if match is None:
             return None
         fresh = match.seq == match.first_seq
+        rules = self.engine.at(match.rules)
+        try:
+            status = await rules.status(match.state)
+        except RulesChanged:
+            # Its clock sends the room back to the lobby (see LiveMatch._retire).
+            status = Status(finished=False, winner_id=None, winner_ids=(), waiting_for=None)
         return LiveMatch(
             code=code,
             host_id=room.host_id,
@@ -71,7 +77,7 @@ class MatchHub:
             started=match.started,
             state=match.state,
             stats=match.stats,
-            status=await self.engine.status(match.state),
+            status=status,
             seq=match.seq,
             table=Table(
                 room.kind,
@@ -83,7 +89,7 @@ class MatchHub:
                 ],
             ),
             store=MatchStore(self.sessions, room.id, match.id),
-            engine=self.engine,
+            engine=rules,
             settings=self.settings,
             on_closed=self._forget,
             # The 3D board takes a while to load before the first move can be seen.

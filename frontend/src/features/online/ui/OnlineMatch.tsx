@@ -129,6 +129,7 @@ const ENDED_TEXT: Readonly<Record<string, string>> = {
   SEAT_RELEASED: "Você abriu esta partida em outra aba ou aparelho. Ela continua por lá.",
   SEAT_LOST: "Você não está mais nesta partida.",
   UNKNOWN_SEAT: "Você não está mais nesta partida.",
+  RULES_CHANGED: "O jogo foi atualizado, e esta partida era das regras antigas. A sala continua: é só começar outra.",
   UNAUTHORIZED: "Sua sessão acabou. Entre de novo para voltar à partida.",
 };
 

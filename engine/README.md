@@ -12,6 +12,7 @@ Serviço Node pequeno, **sem estado e sem banco**. O FastAPI manda o estado de u
 | `POST /status`  | Acabou? Quem venceu? Quem deve agir?                                                                                                                               |
 | `GET /catalog`  | Tabuleiros, mapas e personagens que existem, e o nível que abre os bloqueados                                                                                      |
 
+- **Versão das regras:** `POST /matches` devolve a `RULES_VERSION` com que a partida nasceu, e a API a manda de volta no cabeçalho `X-Rules-Version`. Se o engine já for outro, ele responde 409 em vez de jogar um estado que não entende.
 - `src/rules.ts` são as funções; `src/server.ts` é só o HTTP.
 - O `animationMs` vem do próprio playback da tela (`updateSteps`): é assim que o servidor sabe quando o bot pode jogar sem atropelar a animação.
 - O build (`rolldown`) junta tudo num arquivo, `dist/server.mjs`, sem dependências.

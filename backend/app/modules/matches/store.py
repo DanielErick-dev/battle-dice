@@ -9,7 +9,7 @@ from app.db.base import Json, now
 from app.db.session import SessionMaker
 from app.modules.matches.engine import Applied
 from app.modules.matches.models import Match, MatchCommand, MatchPlayer, MatchStatus
-from app.modules.rooms.models import Room, RoomStatus
+from app.modules.rooms.models import Room, RoomSeat, RoomStatus
 
 
 def build_match(
@@ -17,6 +17,7 @@ def build_match(
     room_id: uuid.UUID,
     board: str,
     map: str,
+    rules: int | None,
     started: bool,
     state: Json,
     stats: Json,
@@ -31,6 +32,7 @@ def build_match(
         room_id=room_id,
         board=board,
         map=map,
+        rules=rules,
         started=started,
         opening=state,
         state=state,
@@ -103,6 +105,10 @@ class MatchStore:
         async with self._sessions.begin() as session:
             await session.execute(self._abandon())
             await session.execute(update(Room).where(Room.id == self.room_id).values(**values))
+            # Nobody polled the lobby during the match: without this the first to ask would find it empty.
+            await session.execute(
+                update(RoomSeat).where(RoomSeat.room_id == self.room_id).values(last_seen_at=now())
+            )
 
     def _abandon(self) -> Update:
         return (

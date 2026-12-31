@@ -1,7 +1,15 @@
 import type { GameCommand } from "../../domain/core/commands";
 import type { PlayerId } from "../../domain/core/ids";
 import type { CommandResult, GameClient, GameUpdateListener, Snapshot } from "../gameClient";
-import type { Emote, HostErrorCode, HostMessage, JoinMessage, JoinRefusal, PresenceMessage } from "./protocol";
+import type {
+  CloseReason,
+  Emote,
+  HostErrorCode,
+  HostMessage,
+  JoinMessage,
+  JoinRefusal,
+  PresenceMessage,
+} from "./protocol";
 import type { ControllerTransport } from "./transport";
 
 /** The host turned the join down; `reason` is the wire code. */
@@ -68,7 +76,7 @@ export class RemoteGameClient implements GameClient {
   private joined = false;
   private onScreen = false;
   private latestPresence: Presence | null = null;
-  private onClosedByHost: ((reason: "HOST_CLOSED" | "SEAT_RELEASED") => void) | null = null;
+  private onClosedByHost: ((reason: CloseReason) => void) | null = null;
   private readonly timeoutMs: number;
   private readonly token: (() => Promise<string | null>) | null;
 
@@ -171,7 +179,7 @@ export class RemoteGameClient implements GameClient {
   }
 
   /** The host ended the match or gave this seat away; the screen decides what to show. */
-  onClosed(listener: (reason: "HOST_CLOSED" | "SEAT_RELEASED") => void): void {
+  onClosed(listener: (reason: CloseReason) => void): void {
     this.onClosedByHost = listener;
   }
 

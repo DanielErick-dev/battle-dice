@@ -1,4 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { RULES_VERSION } from "@/game/domain/core/rulesVersion";
 import { apply, BadRequest, botCommand, catalog, newMatch, statusOf, timeoutCommand, viewsFor } from "./rules";
 
 const PORT = Number(process.env.PORT ?? 4100);
@@ -7,7 +8,7 @@ const MAX_BODY_BYTES = 16 * 1024 * 1024;
 
 // Bodies come only from the FastAPI server, which validated whatever a player sent.
 const ROUTES: Record<string, (body: any) => unknown> = {
-  "GET /health": () => ({ ok: true }),
+  "GET /health": () => ({ ok: true, rules: RULES_VERSION }),
   "GET /catalog": catalog,
   "POST /matches": newMatch,
   "POST /apply": apply,
@@ -40,6 +41,9 @@ function reply(response: ServerResponse, status: number, body: unknown): void {
 const server = createServer(async (request, response) => {
   const route = ROUTES[`${request.method} ${request.url}`];
   if (!route) return reply(response, 404, { error: "Unknown route" });
+  const dealtUnder = request.headers["x-rules-version"];
+  if (dealtUnder !== undefined && dealtUnder !== String(RULES_VERSION))
+    return reply(response, 409, { error: "The match was dealt under other rules" });
   try {
     reply(response, 200, route(await readJson(request)));
   } catch (error) {

@@ -2,7 +2,15 @@ import time
 
 from fastapi.testclient import TestClient
 
-from tests.helpers import account, guest, new_room, open_screen, play_out, start_duel
+from tests.helpers import (
+    account,
+    guest,
+    new_room,
+    open_screen,
+    play_out,
+    start_duel,
+    wait_for,
+)
 
 
 def test_each_screen_gets_its_own_seat_and_secrets(api: TestClient) -> None:
@@ -117,6 +125,20 @@ def test_a_server_restart_resumes_the_match(api: TestClient) -> None:
         screen.join(token=ana.token)
         assert screen.seq == seq
         assert screen.state["players"][0]["position"] == position
+
+
+def test_a_match_from_before_a_rules_update_sends_the_table_back_to_its_lobby(api: TestClient, db) -> None:
+    code, (ana, bia) = start_duel(api)
+    db.execute("UPDATE matches SET rules = rules - 1")
+    db.execute("UPDATE room_seats SET last_seen_at = now() - interval '1 hour'")
+    with open_screen(api, code) as screen:
+        assert screen.join(token=ana.token)["reason"] == "RULES_CHANGED"
+    wait_for(lambda: ana.call("GET", f"/rooms/{code}")["status"] == "lobby")
+    assert len(ana.call("GET", f"/rooms/{code}")["seats"]) == 2
+    assert db.execute("SELECT status FROM matches").fetchone() == ("abandoned",)
+    ana.call("POST", f"/rooms/{code}/start")
+    with open_screen(api, code) as screen:
+        assert screen.join(token=bia.token)["type"] == "snapshot"
 
 
 def test_a_whole_match_against_a_bot_is_recorded(api: TestClient, db) -> None:

@@ -9,8 +9,15 @@ import type { GameState } from "../../domain/types";
 export type HostErrorCode =
   "NOT_SEATED" | "NOT_YOUR_SEAT" | "RESTART_NOT_ALLOWED" | "GIVE_UP_NOT_ALLOWED" | "SERVER_ERROR";
 
-/** The last two only come from the room server: a bad or expired login, and no such room. */
-export type JoinRefusal = "ROOM_FULL" | "SEAT_TAKEN" | "UNKNOWN_SEAT" | "UNAUTHORIZED" | "UNKNOWN_ROOM";
+/** The last three only come from the room server: a bad or expired login, no such room, and see CloseReason. */
+export type JoinRefusal =
+  "ROOM_FULL" | "SEAT_TAKEN" | "UNKNOWN_SEAT" | "UNAUTHORIZED" | "UNKNOWN_ROOM" | "RULES_CHANGED";
+
+/**
+ * HOST_CLOSED: the match ended for everyone; SEAT_RELEASED: the host freed this client's seat;
+ * RULES_CHANGED: the server was updated and the match belongs to rules it no longer runs.
+ */
+export type CloseReason = "HOST_CLOSED" | "SEAT_RELEASED" | "RULES_CHANGED";
 
 export type WireCommandResult = { ok: true } | { ok: false; code: GameErrorCode | HostErrorCode };
 
@@ -146,8 +153,7 @@ export interface PresenceMessage {
 export interface ClosedMessage {
   type: "closed";
   to: string;
-  /** HOST_CLOSED: the match ended for everyone; SEAT_RELEASED: the host freed this client's seat. */
-  reason: "HOST_CLOSED" | "SEAT_RELEASED";
+  reason: CloseReason;
 }
 
 /** A player's figure makes a gesture, for every screen. */

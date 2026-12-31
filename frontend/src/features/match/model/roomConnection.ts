@@ -1,5 +1,11 @@
 import type { CommandResult, GameClient, GameUpdateListener, Snapshot } from "@/game/application/gameClient";
-import { HostRefusedError, JoinRefusedError, type JoinRefusal, type RemoteGameClient } from "@/game/application/party";
+import {
+  HostRefusedError,
+  JoinRefusedError,
+  type CloseReason,
+  type JoinRefusal,
+  type RemoteGameClient,
+} from "@/game/application/party";
 import type { GameCommand } from "@/game/domain/core/commands";
 import { MatchStore } from "./matchStore";
 
@@ -12,7 +18,7 @@ export type ConnectionStatus =
   /** The very first join failed: refused (`reason`) or nobody answered (null). */
   | { kind: "failed"; reason: JoinRefusal | null }
   /** Over for this screen: the host ended the match, freed the seat, or someone took it while we were away. */
-  | { kind: "closed"; reason: "HOST_CLOSED" | "SEAT_RELEASED" | "SEAT_LOST" };
+  | { kind: "closed"; reason: CloseReason | "SEAT_LOST" };
 
 export interface RoomConnectionOptions {
   /** Pause between reconnect attempts. */
@@ -116,6 +122,7 @@ export class RoomConnection {
       if (stale()) return;
       const refusal = error instanceof JoinRefusedError ? error.reason : null;
       if (!this.wasLive) return this.setStatus({ kind: "failed", reason: refusal });
+      if (refusal === "RULES_CHANGED") return this.finish(refusal);
       // Our seat went to another phone while we were away: nothing left to rejoin.
       if (refusal) return this.finish("SEAT_LOST");
       this.scheduleRetry();
@@ -138,7 +145,7 @@ export class RoomConnection {
     }, this.retryMs);
   }
 
-  private finish(reason: "HOST_CLOSED" | "SEAT_RELEASED" | "SEAT_LOST"): void {
+  private finish(reason: CloseReason | "SEAT_LOST"): void {
     if (this.disposed) return;
     this.clearRetry();
     this.store.close();

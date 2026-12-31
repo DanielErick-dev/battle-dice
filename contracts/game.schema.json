@@ -162,12 +162,7 @@
           "type": "string"
         },
         "reason": {
-          "type": "string",
-          "enum": [
-            "HOST_CLOSED",
-            "SEAT_RELEASED"
-          ],
-          "description": "HOST_CLOSED: the match ended for everyone; SEAT_RELEASED: the host freed this client's seat."
+          "$ref": "#/definitions/CloseReason"
         }
       },
       "required": [
@@ -176,6 +171,15 @@
         "reason"
       ],
       "additionalProperties": false
+    },
+    "CloseReason": {
+      "type": "string",
+      "enum": [
+        "HOST_CLOSED",
+        "SEAT_RELEASED",
+        "RULES_CHANGED"
+      ],
+      "description": "HOST_CLOSED: the match ended for everyone; SEAT_RELEASED: the host freed this client's seat; RULES_CHANGED: the server was updated and the match belongs to rules it no longer runs."
     },
     "CommandMessage": {
       "type": "object",
@@ -1264,9 +1268,10 @@
         "SEAT_TAKEN",
         "UNKNOWN_SEAT",
         "UNAUTHORIZED",
-        "UNKNOWN_ROOM"
+        "UNKNOWN_ROOM",
+        "RULES_CHANGED"
       ],
-      "description": "The last two only come from the room server: a bad or expired login, and no such room."
+      "description": "The last three only come from the room server: a bad or expired login, no such room, and see CloseReason."
     },
     "JoinRefusedMessage": {
       "type": "object",

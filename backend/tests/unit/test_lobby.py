@@ -128,6 +128,7 @@ def test_a_match_seats_its_players_in_the_order_given() -> None:
         room_id=uuid.uuid4(),
         board="b",
         map="m",
+        rules=6,
         started=True,
         state={"a": 1},
         stats={},

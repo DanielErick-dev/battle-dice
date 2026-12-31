@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from app.core.config import Settings, get_settings
 from app.main import create_app
 from app.modules.matches import live as live_module
+from app.modules.matches.engine import MatchRules
 from tests.helpers import guest, new_room, open_screen, start_duel
 
 SETUP = {"board": "training", "map": "island", "character": "morwen"}
@@ -30,13 +31,13 @@ def test_a_new_character_shows_up_without_a_restart(api: TestClient, monkeypatch
     ana = guest(api, "Ana")
     new_room(ana)
     rules = api.app.state.engine
-    call = rules._call
+    call = rules.call
 
-    async def rebuilt(method, path, body=None):
-        raw = await call(method, path, body)
+    async def rebuilt(method, path, body=None, rules=None):
+        raw = await call(method, path, body, rules)
         return {**raw, "characters": [*raw["characters"], "newcomer"]} if path == "/catalog" else raw
 
-    monkeypatch.setattr(rules, "_call", rebuilt)
+    monkeypatch.setattr(rules, "call", rebuilt)
     newcomer = {**SETUP, "character": "newcomer"}
     assert ana.error("POST", "/rooms", newcomer) == "UNKNOWN_CHARACTER"
     rules._catalog_until = 0
@@ -81,16 +82,15 @@ def test_a_move_the_database_lost_is_announced_to_nobody(api: TestClient, db, mo
 
 def test_the_computer_tries_again_when_the_rules_come_back(api: TestClient, monkeypatch) -> None:
     code, (ana,) = start_duel(api, people=1)
-    rules = api.app.state.engine
-    bot_command, tries = rules.bot_command, []
+    bot_command, tries = MatchRules.bot_command, []
 
-    async def flaky(state):
+    async def flaky(rules, state):
         tries.append(1)
         if len(tries) < 3:
             raise OSError("engine restarting")
-        return await bot_command(state)
+        return await bot_command(rules, state)
 
-    monkeypatch.setattr(rules, "bot_command", flaky)
+    monkeypatch.setattr(MatchRules, "bot_command", flaky)
     with open_screen(api, code) as screen:
         screen.join(token=ana.token)
         while len(tries) < 3:
@@ -102,10 +102,10 @@ def test_the_computer_tries_again_when_the_rules_come_back(api: TestClient, monk
 
 @pytest.mark.parametrize("stuck", [None, {"type": "rollDice", "playerId": "p1:morwen"}])
 def test_a_computer_with_no_legal_move_loses_the_turn(api: TestClient, monkeypatch, stuck) -> None:
-    async def no_move(_state):
+    async def no_move(_rules, _state):
         return stuck
 
-    monkeypatch.setattr(api.app.state.engine, "bot_command", no_move)
+    monkeypatch.setattr(MatchRules, "bot_command", no_move)
     code, (ana,) = start_duel(api, people=1)
     with open_screen(api, code) as screen:
         screen.join(token=ana.token)
@@ -120,6 +120,19 @@ def test_commands_with_the_wrong_kind_of_value_never_reach_the_rules(api: TestCl
         screen.join(token=ana.token)
         screen.send({"type": "command", "requestId": "1", "command": {"type": "rollDice", "playerId": "x"}})
         assert screen.until_closed()
+
+
+def test_a_screen_that_floods_the_room_is_hung_up_on(api: TestClient, tune) -> None:
+    code, (ana, bia) = start_duel(api)
+    tune(messages_per_ten_seconds=5)
+    with open_screen(api, code) as screen, open_screen(api, code, "other") as other:
+        screen.join(token=ana.token)
+        other.join(token=bia.token)
+        for _ in range(7):
+            screen.ready()
+        assert screen.until_closed()
+        # The others play on.
+        assert other.play({"type": "rollDice", "playerId": "nobody"})["code"] == "NOT_YOUR_SEAT"
 
 
 def test_saying_goodbye_frees_the_screen(api: TestClient) -> None:

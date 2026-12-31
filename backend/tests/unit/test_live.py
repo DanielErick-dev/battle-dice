@@ -14,7 +14,7 @@ from app.core.errors import AppError
 from app.db.base import Json
 from app.modules.matches import live as live_module
 from app.modules.matches.connection import Connection
-from app.modules.matches.engine import Applied, Refused, Status
+from app.modules.matches.engine import Applied, Refused, RulesChanged, Status
 from app.modules.matches.live import LiveMatch
 from app.modules.matches.table import Seat, Table
 from app.modules.rooms.models import RoomKind, RoomStatus
@@ -35,6 +35,9 @@ class Screen(Connection):
 
 class Rules:
     """Accepts everything, unless told to refuse."""
+
+    version = 6
+    outdated = False
 
     def __init__(self) -> None:
         self.refusal: str | None = None
@@ -270,3 +273,25 @@ def test_one_screen_plays_for_each_friend_on_it_and_leaves_with_all() -> None:
         ] * 2
 
     run(check)
+
+
+@pytest.mark.parametrize(("kind", "left_as"), [(RoomKind.online, "lobby"), (RoomKind.party, "closed")])
+def test_a_match_the_rules_left_behind_ends_and_says_why(kind: RoomKind, left_as: str) -> None:
+    async def check(live: LiveMatch) -> None:
+        ana = Screen(ANA)
+        await live.join(ana, "spectator" if kind is RoomKind.party else "player", None, None)
+        live.store.close = AsyncMock()
+
+        async def outdated(*_args: object) -> None:
+            live.engine.outdated = True
+            raise RulesChanged
+
+        live.engine.apply = live.engine.project = outdated
+        live.start_clock()
+        assert await live.join(Screen(BIA), "spectator", None, None) == "RULES_CHANGED"
+        assert live._clock
+        await live._clock
+        assert ana.told[-1] == {"type": "closed", "reason": "RULES_CHANGED"}
+        live.store.close.assert_awaited_once_with(RoomStatus(left_as))
+
+    run(check, kind=kind)

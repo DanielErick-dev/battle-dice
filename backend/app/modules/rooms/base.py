@@ -88,6 +88,7 @@ class RoomBase:
                 room_id=room.id,
                 board=room.board,
                 map=room.map,
+                rules=dealt.rules,
                 started=started,
                 state=dealt.state,
                 stats=dealt.stats,

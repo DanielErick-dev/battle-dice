@@ -16,7 +16,9 @@ from app.contracts.game import (
     ReadyMessage,
     ResyncMessage,
 )
+from app.core.config import get_settings
 from app.core.errors import AppError
+from app.core.rate_limit import RateLimit
 from app.core.security import read_access_token
 from app.db.base import Json
 from app.modules.matches.connection import Connection
@@ -37,6 +39,7 @@ type ControllerBody = (
 async def room_socket(socket: WebSocket, code: str) -> None:
     await socket.accept()
     connection = Connection()
+    pace = RateLimit(limit=get_settings().messages_per_ten_seconds, seconds=10)
     pump = asyncio.create_task(connection.pump(socket))
     live: LiveMatch | None = None
     try:
@@ -44,11 +47,14 @@ async def room_socket(socket: WebSocket, code: str) -> None:
         async with asyncio.timeout(JOIN_SECONDS):
             live = await _join(socket, connection, code.upper())
         while live:
-            await _handle(live, connection, await socket.receive_text())
+            text = await socket.receive_text()
+            pace.take(code)
+            await _handle(live, connection, text)
     except (WebSocketDisconnect, TimeoutError, _Hangup):
         pass
     except AppError as error:
-        # The rules are out of reach: the screen hears the line drop and tries again by itself.
+        # The rules are out of reach, or it sends too much: the screen hears
+        # the line drop and tries again by itself.
         log.error("Hung up on a screen of room %s: %s", code, error.code)
     finally:
         if live:

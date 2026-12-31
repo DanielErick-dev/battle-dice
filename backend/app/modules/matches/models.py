@@ -33,6 +33,8 @@ class Match(WithId, Base):
     opening: Mapped[Json]
     state: Mapped[Json]
     stats: Mapped[Json]
+    # The version of the rules it was dealt under (rulesVersion.ts); null for matches older than the column.
+    rules: Mapped[int | None]
     # The wire seq never goes back within a room, so a restarted match opens on a later one.
     first_seq: Mapped[int] = mapped_column(default=0)
     seq: Mapped[int] = mapped_column(default=0)

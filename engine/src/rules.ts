@@ -16,6 +16,7 @@ import { botMove } from "@/game/domain/bots/simpleBot";
 import type { GameCommand } from "@/game/domain/core/commands";
 import { applyCommand, createGame, currentPlayer } from "@/game/domain/core/engine";
 import { GameRuleError, type GameErrorCode } from "@/game/domain/core/errors";
+import { RULES_VERSION } from "@/game/domain/core/rulesVersion";
 import type { GameEvent } from "@/game/domain/core/events";
 import type { PlayerId } from "@/game/domain/core/ids";
 import { sideOf, validTeams } from "@/game/domain/core/teams";
@@ -106,6 +107,7 @@ export function newMatch({
   }));
   const state = createGame(preset.definition, roster, { seed, chargedAbilities });
   return {
+    rules: RULES_VERSION,
     state,
     stats: emptyStats(state.players),
     status: statusOf(state),
