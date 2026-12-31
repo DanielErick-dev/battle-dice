@@ -11,6 +11,7 @@ import { updateSteps } from "@/features/match/model/playback";
 import { DEFAULT_TIMINGS } from "@/features/shared/config";
 import { BOARD_PRESETS } from "@/features/shared/presets/boards";
 import { MAP_PRESETS } from "@/features/shared/presets/maps";
+import { promptedPlayer } from "@/game/domain/core/prompt";
 import { botMove } from "@/game/domain/bots/simpleBot";
 import type { GameCommand } from "@/game/domain/core/commands";
 import { applyCommand, createGame, currentPlayer } from "@/game/domain/core/engine";
@@ -59,13 +60,7 @@ export function catalog() {
 
 export function statusOf(state: GameState): Status {
   const finished = state.status === "finished";
-  const prompted =
-    state.pendingDiscard?.playerId ??
-    state.pendingWard?.playerId ??
-    state.pendingGrace?.playerId ??
-    state.pendingBluff?.playerId ??
-    state.pendingOmen?.playerId ??
-    state.pendingRaid?.owner;
+  const prompted = promptedPlayer(state);
   return {
     finished,
     winnerId: state.winnerId,
@@ -176,15 +171,8 @@ export function botCommand(state: GameState): GameCommand | null {
 export function timeoutCommand(state: GameState): GameCommand | null {
   const { waitingFor } = statusOf(state);
   if (waitingFor === null) return null;
-  const prompted =
-    state.pendingDiscard ??
-    state.pendingWard ??
-    state.pendingGrace ??
-    state.pendingBluff ??
-    state.pendingOmen ??
-    state.pendingRaid;
   // The Voodoo Doll is never spent for someone who ran out of time.
   if (state.pendingOmen?.kind === "doll" && state.pendingOmen.playerId === waitingFor && !state.pendingDiscard)
     return { type: "answerOmen", playerId: waitingFor };
-  return prompted ? botMove(state, waitingFor) : { type: "forfeitTurn", playerId: waitingFor };
+  return promptedPlayer(state) !== null ? botMove(state, waitingFor) : { type: "forfeitTurn", playerId: waitingFor };
 }

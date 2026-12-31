@@ -4,7 +4,7 @@ import { isUntouchable } from "../../core/playerStatus";
 import { moveTo, playerIn, type Draft } from "../../core/draft";
 import { pushPath, walkPath } from "../../board/paths";
 import { aimedAtClone } from "../warden/shadow";
-import { distanceBetween } from "../themis/cards";
+import { distanceBetween } from "../../board/march";
 import type { Board } from "../../board/types";
 import type { Player, PlayerId } from "../../core/state";
 import { dismiss, huntable, newBeastId, onMainPath, patchBeast, patchMorwen, progressOf } from "./beasts";

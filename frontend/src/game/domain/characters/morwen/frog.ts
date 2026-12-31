@@ -4,7 +4,7 @@ import { isUntouchable } from "../../core/playerStatus";
 import { moveTo, playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { pushPath } from "../../board/paths";
 import { resolveLanding } from "../../board/landing";
-import { advance } from "../themis/cards";
+import { advance } from "../../board/march";
 import type { Board, TileId } from "../../board/types";
 import type { Player, PlayerId } from "../../core/state";
 import { askOmen, beastsOf, dismiss, huntable, isOwnTurn, newBeastId, patchBeast, refusesFood } from "./beasts";

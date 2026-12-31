@@ -10,7 +10,7 @@ import { startReplay, type Replay } from "@/features/match/model/replay";
 import { LoadingCurtain } from "@/features/match/ui/hud/LoadingCurtain";
 import { MatchTable } from "@/features/match/ui/screen/MatchTable";
 import { usePreloadedRoster } from "@/features/match/ui/screen/usePreloadedRoster";
-import { MenuPage } from "@/features/menu/ui/MenuShell";
+import { MenuPage } from "@/features/shared/ui/MenuShell";
 import { boardPresetFor } from "@/features/shared/presets/boards";
 import { mapPresetFor } from "@/features/shared/presets/maps";
 import type { MatchRecording } from "@/game/application/replayGameClient";

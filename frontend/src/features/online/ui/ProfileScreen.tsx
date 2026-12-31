@@ -11,7 +11,7 @@ import { OrganizadorButton } from "@/features/account/ui/OrganizadorButton";
 import { useRequest } from "@/features/account/useRequest";
 import { useWaysIn } from "@/features/account/waysIn";
 import { CHARACTERS, parseCharacterList } from "@/features/characters";
-import { MenuPage } from "@/features/menu/ui/MenuShell";
+import { MenuPage } from "@/features/shared/ui/MenuShell";
 import { ColorDot } from "@/features/menu/ui/SetupControls";
 import { boardPresetFor } from "@/features/shared/presets/boards";
 import { teamLook } from "@/features/shared/teams";

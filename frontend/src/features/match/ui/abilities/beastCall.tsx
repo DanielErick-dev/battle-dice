@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { distanceBetween } from "@/game/domain/characters/themis/cards";
+import { distanceBetween } from "@/game/domain/board/march";
 import { huntable } from "@/game/domain/characters/morwen/beasts";
 import { MAX_FROGS } from "@/game/domain/characters/morwen/frog";
 import { callable } from "@/game/domain/characters/morwen/morwen";

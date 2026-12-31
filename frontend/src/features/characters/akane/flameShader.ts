@@ -1,4 +1,13 @@
-import { AdditiveBlending, DoubleSide, PlaneGeometry, ShaderMaterial } from "three";
+import {
+  AdditiveBlending,
+  DoubleSide,
+  InstancedBufferAttribute,
+  InstancedBufferGeometry,
+  PlaneGeometry,
+  ShaderMaterial,
+  Sphere,
+  Vector3,
+} from "three";
 import { uniform } from "@/features/shared/three/uniform";
 import { GLSL_NOISE } from "@/features/shared/three/glslNoise";
 
@@ -19,29 +28,50 @@ ${GLSL_NOISE}
 
 const FLAME_VERTEX = /* glsl */ `
   uniform float uTime;
+  uniform float uGlow;
   uniform float uLean;
   uniform float uStretch;
+  #ifdef MANY
+    attribute vec3 aFoot;
+    attribute vec3 aFlame;
+  #endif
   varying vec2 vUv;
+  varying float vTime;
+  varying float vGlow;
   void main() {
     vUv = uv;
+    vTime = uTime;
+    vGlow = uGlow;
+    #ifdef MANY
+      vTime += aFlame.y * SEED_SECONDS;
+      vGlow *= aFlame.z;
+    #endif
     vec3 p = position;
     // The tip bends most: it trails behind when the hand moves and sways on its own.
     float bend = pow(uv.y, 1.6);
-    p.x += (uLean + sin(uTime * 2.7) * 0.03 + sin(uTime * 4.3) * 0.02) * bend;
+    p.x += (uLean + sin(vTime * 2.7) * 0.03 + sin(vTime * 4.3) * 0.02) * bend;
     p.y *= 1.0 + uStretch;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+    #ifdef MANY
+      vec3 foot = (modelMatrix * vec4(aFoot, 1.0)).xyz;
+      vec2 facing = normalize(cameraPosition.xz - foot.xz);
+      foot.xz += vec2(facing.y, -facing.x) * p.x * aFlame.x * length(modelMatrix[0].xyz);
+      foot.y += p.y * aFlame.x * length(modelMatrix[1].xyz);
+      gl_Position = projectionMatrix * viewMatrix * vec4(foot, 1.0);
+    #else
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+    #endif
   }
 `;
 
 const FLAME_FRAGMENT = /* glsl */ `
-  uniform float uTime;
-  uniform float uGlow;
   varying vec2 vUv;
+  varying float vTime;
+  varying float vGlow;
   ${NOISE}
   void main() {
     vec2 p = vec2((vUv.x - 0.5) * 2.0, vUv.y);
-    float slow = fbm(vec2(p.x * 1.8, p.y * 2.2 - uTime * 1.9));
-    float fast = fbm(vec2(p.x * 3.6 + 4.0, p.y * 4.6 - uTime * 3.3));
+    float slow = fbm(vec2(p.x * 1.8, p.y * 2.2 - vTime * 1.9));
+    float fast = fbm(vec2(p.x * 3.6 + 4.0, p.y * 4.6 - vTime * 3.3));
     // Turbulence grows with height, so the base holds still and the tongues lick about.
     float x = p.x + ((slow - 0.5) * 0.7 + (fast - 0.5) * 0.35) * p.y;
     float width = 0.58 * pow(max(1.0 - p.y, 0.0), 0.85) * smoothstep(0.0, 0.16, p.y + 0.03);
@@ -57,12 +87,40 @@ const FLAME_FRAGMENT = /* glsl */ `
     color = mix(color, vec3(1.0, 0.95, 0.82), smoothstep(0.7, 0.95, heat));
     float alpha = smoothstep(0.02, 0.22, heat);
     // Only the white core crosses bloom's 1.0, so it glows without swallowing the figure.
-    gl_FragColor = vec4(color * alpha * uGlow * (0.85 + heat * 0.4), alpha);
+    gl_FragColor = vec4(color * alpha * vGlow * (0.85 + heat * 0.4), alpha);
   }
 `;
 
 /** A camera-facing flame card, 1 wide and FLAME_ASPECT tall with its foot at the origin: a live fire, not a sprite. */
 const FLAME_ASPECT = 1.7;
+
+/** How far apart in time each step of seed sets two flames, so neighbours never lick in step. */
+export const SEED_SECONDS = 17.3;
+
+/** One flame of many: its foot, how wide it burns, and how bright. */
+export interface Flame {
+  at: readonly [number, number, number];
+  width: number;
+  seed: number;
+  glow?: number;
+}
+
+/** Every flame of a place in one geometry, for `createFlameMaterial(true)`. */
+export function createFlames(flames: readonly Flame[]): InstancedBufferGeometry {
+  const card = createFlameGeometry();
+  const geometry = new InstancedBufferGeometry();
+  geometry.index = card.index;
+  geometry.setAttribute("position", card.getAttribute("position"));
+  geometry.setAttribute("uv", card.getAttribute("uv"));
+  const feet = new Float32Array(flames.flatMap(({ at }) => [...at]));
+  const each = new Float32Array(flames.flatMap(({ width, seed, glow = 1 }) => [width, seed, glow]));
+  geometry.setAttribute("aFoot", new InstancedBufferAttribute(feet, 3));
+  geometry.setAttribute("aFlame", new InstancedBufferAttribute(each, 3));
+  geometry.instanceCount = flames.length;
+  const reach = Math.max(0, ...flames.map(({ at, width }) => Math.hypot(...at) + width * (FLAME_ASPECT + 1)));
+  geometry.boundingSphere = new Sphere(new Vector3(), reach);
+  return geometry;
+}
 
 export function createFlameGeometry(): PlaneGeometry {
   const geometry = new PlaneGeometry(1, FLAME_ASPECT, 8, 16);
@@ -70,8 +128,10 @@ export function createFlameGeometry(): PlaneGeometry {
   return geometry;
 }
 
-export function createFlameMaterial(): ShaderMaterial {
+/** `many` draws every flame of createFlames, each turned to the camera, instead of a single card. */
+export function createFlameMaterial(many = false): ShaderMaterial {
   return new ShaderMaterial({
+    defines: many ? { MANY: "", SEED_SECONDS: SEED_SECONDS.toFixed(1) } : {},
     vertexShader: FLAME_VERTEX,
     fragmentShader: FLAME_FRAGMENT,
     uniforms: { uTime: { value: 0 }, uLean: { value: 0 }, uStretch: { value: 0 }, uGlow: { value: 1 } },

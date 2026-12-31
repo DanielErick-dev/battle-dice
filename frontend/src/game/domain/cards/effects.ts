@@ -1,4 +1,4 @@
-import { advance } from "../characters/themis/cards";
+import { advance } from "../board/march";
 import { breakCharm } from "../characters/enchantress/charm";
 import type { DanceStep } from "../characters/enchantress/types";
 import type { BeastKind } from "../characters/morwen/types";

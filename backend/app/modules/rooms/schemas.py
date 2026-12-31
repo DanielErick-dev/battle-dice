@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
 
+from app.contracts.game import Emote
 from app.modules.auth.schemas import PlayerName
 
 Id = Annotated[str, StringConstraints(min_length=1, max_length=40)]
@@ -17,7 +18,6 @@ RoomCode = Annotated[
 
 # Players per team (frontend: game/domain/core/teams.ts); 0 when everyone plays alone.
 TeamSize = Literal[0, 2, 3]
-Emote = Literal["wave", "laugh", "victory", "defeat", "kiss", "refuse", "signature"]
 
 
 class RoomIn(BaseModel):

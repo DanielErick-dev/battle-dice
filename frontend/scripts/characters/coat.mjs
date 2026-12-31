@@ -1,4 +1,4 @@
-// A long coat gets bones of its own, strips hung round the hips that the game swings (clothSprings.ts): Meshy ties the
+// A long coat gets bones of its own, strips hung round the hips that the game swings (core/strands.ts): Meshy ties the
 // cloth to the legs, and the two run as one.
 import { bindPlace, weldedTo, withoutCrumbs } from "./hair.mjs";
 import { edgeOf, partSkirt } from "./openSkirt.mjs";

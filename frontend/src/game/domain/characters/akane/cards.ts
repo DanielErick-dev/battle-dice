@@ -4,7 +4,7 @@ import { pushPath, walkPath } from "../../board/paths";
 import { opponentsInSpace } from "../../board/reach";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { aimWard, isUntouchable } from "../../core/playerStatus";
-import { advance, distanceBetween } from "../themis/cards";
+import { advance, distanceBetween } from "../../board/march";
 import { answerLove } from "../enchantress/charm";
 import { judgeAim } from "../themis/verdict";
 import { isBurning, lightScarlet, quench, setAblaze } from "./fire";

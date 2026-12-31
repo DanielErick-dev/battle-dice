@@ -13,6 +13,7 @@ const DRAWN = 1;
 /** From the wrist to the middle of the fist round the grip, and how far up the kunai that grip is (0: its tip). */
 const FIST = 0.1;
 const GRIP = 0.68;
+/** Share of its swing a kunai keeps each 1/60 s. */
 const GLIDE = 0.92;
 const GRAVITY = 16;
 /** Seconds to pass from the sash to the hand and back. */
@@ -60,6 +61,7 @@ export function SashKunai({
 }) {
   const { geometry, material } = useFittedProp("kunai");
   const meshes = useRef<(Mesh | null)[]>([]);
+  const lastStep = useRef(1 / 60);
   const rig = useMemo(() => {
     const hung = [0, 1, 2].flatMap((index): Hung[] => {
       const hook = bone(figure, `Sash_${index}`);
@@ -72,7 +74,7 @@ export function SashKunai({
   }, [figure]);
 
   useFrame((_, delta) => {
-    const step = Math.min(delta, 1 / 30);
+    const step = Math.max(1 / 240, Math.min(delta, 1 / 30));
     const { clip, seconds } = acting.current ?? { clip: null, seconds: 0 };
     const held =
       clip === "signature" ? Math.max(0, Math.min(1, (seconds - beats.from) / PASS, (beats.to - seconds) / PASS)) : 0;
@@ -95,7 +97,7 @@ export function SashKunai({
         before.copy(tip);
         kunai.started = true;
       }
-      swing.subVectors(tip, before).multiplyScalar(GLIDE);
+      swing.subVectors(tip, before).multiplyScalar((step / lastStep.current) * GLIDE ** (step * 60));
       before.copy(tip);
       tip.add(swing).addScaledVector(DOWN, GRAVITY * unit * step * step);
       // Never into the coat behind them, however a knee lifts it.
@@ -122,6 +124,7 @@ export function SashKunai({
       mesh.position.copy(top.applyMatrix4(inverse));
       mesh.quaternion.copy(figureTurn).invert().multiply(turn);
     });
+    lastStep.current = step;
   });
 
   return rig.hung.map((_, index) => (

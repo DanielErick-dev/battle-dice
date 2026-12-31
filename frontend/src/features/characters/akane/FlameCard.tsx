@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { Quaternion, Vector3, type Group } from "three";
-import { createFlameGeometry, createFlameMaterial, setUniforms } from "./flameShader";
+import { createFlameGeometry, createFlameMaterial, SEED_SECONDS, setUniforms } from "./flameShader";
 
 const UP = new Vector3(0, 1, 0);
 
@@ -41,7 +41,7 @@ export function FlameCard({
     scratch.facing.setFromAxisAngle(UP, Math.atan2(camera.position.x - scratch.at.x, camera.position.z - scratch.at.z));
     node.parent.getWorldQuaternion(scratch.parent);
     node.quaternion.copy(scratch.parent.invert().multiply(scratch.facing));
-    setUniforms(flame.material, { uTime: clock.elapsedTime + seed * 17.3, uGlow: glow });
+    setUniforms(flame.material, { uTime: clock.elapsedTime + seed * SEED_SECONDS, uGlow: glow });
   });
 
   return (

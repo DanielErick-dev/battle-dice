@@ -1,4 +1,5 @@
 import type { PlayerId } from "@/game/domain/core/ids";
+import { promptedPlayer } from "@/game/domain/core/prompt";
 import { canActivateAbility, canPlayCard, canRoll } from "./queries";
 import type { MatchView } from "./view";
 
@@ -18,23 +19,10 @@ export interface ViewerControls {
   waitingFor: PlayerId | null;
 }
 
-/** The player a pending prompt waits on, if any. */
-function promptOwner(view: MatchView): PlayerId | null {
-  return (
-    view.pendingDiscard?.playerId ??
-    view.pendingWard?.playerId ??
-    view.pendingGrace?.playerId ??
-    view.pendingBluff?.playerId ??
-    view.pendingOmen?.playerId ??
-    view.pendingRaid?.owner ??
-    null
-  );
-}
-
 /** Whoever of `seats` the match waits on, else the next of them to play, whose hand is worth reading meanwhile. */
 function shownSeat(view: MatchView, seats: readonly PlayerId[]): PlayerId {
   if (seats.length === 0) return view.activePlayerId;
-  const owner = promptOwner(view);
+  const owner = promptedPlayer(view);
   if (owner !== null && seats.includes(owner)) return owner;
   const turn = view.players.findIndex(({ id }) => id === view.activePlayerId);
   const upcoming = [...view.players.slice(Math.max(0, turn)), ...view.players.slice(0, Math.max(0, turn))];
@@ -60,7 +48,7 @@ export function viewerControls(
   const speaksFor = (id: PlayerId | undefined) =>
     !spectator && id !== undefined && !bots.includes(id) && (seats.length === 0 || seats.includes(id));
   const ownsTurn = speaksFor(view.activePlayerId);
-  const owner = promptOwner(view);
+  const owner = promptedPlayer(view);
   const waitingOn = owner ?? view.activePlayerId;
   return {
     viewerId: spectator || (seats.length === 0 && bots.includes(view.activePlayerId)) ? null : shownSeat(view, seats),

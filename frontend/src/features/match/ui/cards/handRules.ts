@@ -1,7 +1,5 @@
 import type { CardChoice } from "@/game/domain/cards/choice";
 import { CARD_CATALOG, type CardId } from "@/game/domain/cards/catalog";
-import { HAND_LIMIT, SACRIFICE_ENERGY } from "@/game/domain/cards/hand";
-import type { Player } from "@/game/domain/types";
 
 /** A full-screen pick a card still needs before it's played, in the order they're asked. */
 export type HandPick = "blessings" | "clauses" | "sacrifices" | "dance" | "beast";
@@ -21,15 +19,6 @@ export function missingPick(cardId: CardId, choice: CardChoice): HandPick | null
 export function needsChoiceToPlay(cardId: CardId): boolean {
   const { needsValue, targetsOpponent, targetsAlly, picksColour } = CARD_CATALOG[cardId];
   return Boolean(needsValue || targetsOpponent || targetsAlly || picksColour) || cardId === "elementalExchange";
-}
-
-/** The player can trade SACRIFICE_ENERGY for a card off the deck right now. */
-export function canSacrificeEnergy(player: Player): boolean {
-  return (
-    player.energy >= SACRIFICE_ENERGY &&
-    player.hand.length < HAND_LIMIT &&
-    player.deck.length + player.discard.length > 0
-  );
 }
 
 /** How far each card tucks under the one above, so a full hand (eight) still fits on screen. */

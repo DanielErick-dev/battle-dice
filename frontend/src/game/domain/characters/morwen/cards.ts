@@ -3,7 +3,7 @@ import { isUntouchable } from "../../core/playerStatus";
 import { playerIn, type Draft } from "../../core/draft";
 import { walkPath } from "../../board/paths";
 import { resolveLanding } from "../../board/landing";
-import { advance, distanceBetween } from "../themis/cards";
+import { advance, distanceBetween } from "../../board/march";
 import type { Board, TileId } from "../../board/types";
 import type { CardId } from "../../cards/catalog";
 import type { GameState, Player, PlayerId } from "../../core/state";

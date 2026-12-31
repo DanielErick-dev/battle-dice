@@ -125,7 +125,12 @@ export function withJutsu(
       }),
     durationMs: summons ? timings.summonMs : timings.kindleMs,
   };
+  // Told once: left on, it would speak over whatever else she does. The id stays, for the next jutsu's to differ.
+  const told: PlaybackStep = {
+    apply: (view) => withFx(view, { conjuring: view.fx.conjuring && { ...view.fx.conjuring, clip: null } }),
+    durationMs: 0,
+  };
   const [taking, ...rest] = steps;
   if (!taking) return steps;
-  return [gesture, summons ? { ...taking, durationMs: timings.susanooMs } : taking, ...rest];
+  return [gesture, summons ? { ...taking, durationMs: timings.susanooMs } : taking, ...rest, told];
 }

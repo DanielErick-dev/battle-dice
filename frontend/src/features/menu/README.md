@@ -13,7 +13,6 @@ O menu principal, a tela de montar a partida (modo, jogadores, personagens) e as
 | `SetupControls.tsx`     | `Toggle` (chave liga/desliga) e `ColorDot` da nova partida                          |
 | `seatSetup.ts`          | Contas dos assentos (quem é bot, remover jogador) e o link de "Começar" (com teste) |
 | `SettingsScreen.tsx`    | Configurações (`/configuracoes`): som, música, qualidade dos efeitos                |
-| `MenuShell.tsx`         | O céu noturno de fundo e o "esqueleto" das páginas secundárias (voltar + título)    |
 
 ## `stage/`: o palco 3D (React Three Fiber)
 

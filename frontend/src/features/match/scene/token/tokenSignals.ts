@@ -113,7 +113,7 @@ const BENDING_CLIPS = { earth: "quake", water: "tide", fire: "flare", wind: "gus
 /** A one-off clip the figure acts out: Akane's fury, Tenzai bending, punching a wall, the Grand Ball. */
 function outburstOf(view: MatchView, id: string, own: TileEffectView | null): TokenSignals["outburst"] {
   const { blaze, bending, conjuring } = view.fx;
-  if (conjuring?.playerId === id) return { id: 6000 + conjuring.id, clip: conjuring.clip };
+  if (conjuring?.playerId === id && conjuring.clip) return { id: 6000 + conjuring.id, clip: conjuring.clip };
   if (blaze?.playerId === id && blaze.act) return { id: blaze.id, clip: blaze.act };
   // The burst at a tile or on a bond's target is the element arriving, not him casting it.
   if (bending?.playerId === id && bending.tile === undefined && bending.targetId === undefined) {

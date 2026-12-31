@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { MenuBackdrop } from "@/features/menu/ui/MenuShell";
+import { MenuBackdrop } from "@/features/shared/ui/MenuShell";
 
 /** A full-screen message over the menu's night sky, with its way out (error, missing page, no WebGL). */
 export function NoticeScreen({

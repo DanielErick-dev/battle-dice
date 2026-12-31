@@ -1,4 +1,4 @@
-import { advance, moveOther } from "../characters/themis/cards";
+import { advance, moveOther } from "../board/march";
 import { sapMovement } from "../characters/alva/systems";
 import { gainEnergy } from "../core/energy";
 import { playerIn, updatePlayer, type Draft } from "../core/draft";

@@ -1,21 +1,13 @@
 import { abilityBlocker } from "@/game/domain/abilities/blocker";
 import { cardsPerTurn } from "@/game/domain/abilities/basic";
+import { promptedPlayer } from "@/game/domain/core/prompt";
 import type { CardTable } from "@/game/domain/cards/blocker";
 import type { BeastKind } from "@/game/domain/characters/morwen/types";
 import type { Board, Player } from "@/game/domain/types";
 import type { MatchView } from "./view";
 
 export function canRoll(view: MatchView): boolean {
-  return (
-    !view.isAnimating &&
-    view.winnerId === null &&
-    view.pendingDiscard === null &&
-    view.pendingWard === null &&
-    view.pendingGrace === null &&
-    view.pendingRaid === null &&
-    view.pendingBluff === null &&
-    view.pendingOmen === null
-  );
+  return !view.isAnimating && view.winnerId === null && promptedPlayer(view) === null;
 }
 
 export function activePlayerOf(view: MatchView): Player | undefined {

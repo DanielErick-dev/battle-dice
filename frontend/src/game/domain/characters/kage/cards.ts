@@ -4,7 +4,7 @@ import { getTile, pathReached } from "../../board/board";
 import { pushPath, walkPath } from "../../board/paths";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { inSusanoo, isUntouchable } from "../../core/playerStatus";
-import { advance } from "../themis/cards";
+import { advance } from "../../board/march";
 import { answerLove } from "../enchantress/charm";
 import { clipAtWalls } from "../tenzai/elements";
 import { ARMOUR_TURNS, flammableTiles, kindle, scorch, unburnableTiles } from "./flames";

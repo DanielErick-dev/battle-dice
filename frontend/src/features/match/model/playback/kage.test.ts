@@ -40,6 +40,10 @@ describe("Kage's Ocular Awakening", () => {
     expect(steps[at + 1]!.flames).toBe(1);
   });
 
+  it("is over once told, so whatever she does next shows", () => {
+    for (const jutsu of [armour, flames]) expect(played([awakening, jutsu]).at(-1)!.clip).toBeNull();
+  });
+
   it("isn't acted out when a card raises the armour", () => {
     expect(played([armour]).every(({ clip }) => clip === null)).toBe(true);
   });

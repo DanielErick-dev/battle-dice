@@ -3,7 +3,7 @@ import { pushPath } from "../../board/paths";
 import type { GameErrorCode } from "../../core/errors";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { isUntouchable } from "../../core/playerStatus";
-import { advance } from "../themis/cards";
+import { advance } from "../../board/march";
 import type { CardId } from "../../cards/catalog";
 import type { Player, PlayerId } from "../../core/state";
 import { handWeight, injectCorrupted, isOverloaded, memoryOverload } from "./systems";

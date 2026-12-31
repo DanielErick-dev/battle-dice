@@ -9,7 +9,7 @@ import { FORM } from "@/features/account/ui/formStyles";
 import type { Account } from "@/features/account/session";
 import { useRequest } from "@/features/account/useRequest";
 import { parseCharacterList } from "@/features/characters";
-import { MenuPage } from "@/features/menu/ui/MenuShell";
+import { MenuPage } from "@/features/shared/ui/MenuShell";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { parseRoomCode } from "@/features/shared/party/roomCode";
 import { boardPresetFor } from "@/features/shared/presets/boards";

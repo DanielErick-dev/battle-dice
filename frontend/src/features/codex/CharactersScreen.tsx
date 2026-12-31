@@ -23,7 +23,7 @@ import { lockedUntil, useLevel } from "@/features/unlocks/unlocks";
 import { cn } from "@/lib/utils";
 import { LazyCharacterStage as CharacterStage } from "@/features/menu/stage/LazyCharacterStage";
 import { FormToggle } from "@/features/menu/ui/FormToggle";
-import { MenuPage } from "@/features/menu/ui/MenuShell";
+import { MenuPage } from "@/features/shared/ui/MenuShell";
 import { ACT_EFFECTS } from "./ActEffects";
 import { AnimationList } from "./AnimationList";
 

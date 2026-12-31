@@ -24,13 +24,11 @@ import {
 } from "./channels.mjs";
 import {
   CHARACTER_MODELS,
-  HAIR,
   IN_PLACE_CLIPS,
   KEPT_TRAVEL,
   OPTIONAL_CLIPS,
   REQUIRED_CLIPS,
   SHARED_CLIPS,
-  SKIRTS,
 } from "./manifest.mjs";
 import { freeHair } from "./hair.mjs";
 import { simplifyKeepingFace } from "./face.mjs";
@@ -95,6 +93,8 @@ async function buildCharacter(model, output) {
     fringe,
     sleeves,
     coat,
+    armHair,
+    legSkirt,
     hairFall,
     hairStrands,
     velvet,
@@ -107,14 +107,14 @@ async function buildCharacter(model, output) {
   if (!basePath) throw new Error(`No export of ${folder} itself to take the mesh from`);
   const document = await io.read(basePath);
   const root = document.getRoot();
-  if (HAIR[folder]) console.log(`  ${await freeHair(document, HAIR[folder])} vertices of hair freed from the arms`);
+  if (armHair) console.log(`  ${await freeHair(document, armHair)} vertices of hair freed from the arms`);
   if (sleeves) await document.transform(freeSleeves(sleeves));
   if (hairFall) await document.transform(hangHair(hairFall));
   if (hairStrands) await document.transform(strandHair(hairStrands));
   if (coat) await document.transform(hangCoat(coat));
   if (handSkin) await document.transform(matchHands());
   if (velvet) await document.transform(dyeVelvet(velvet));
-  if (SKIRTS[folder]) console.log(`  ${drapeSkirt(document, SKIRTS[folder])} vertices of skirt shared by both legs`);
+  if (legSkirt) console.log(`  ${drapeSkirt(document, legSkirt)} vertices of skirt shared by both legs`);
   if (bodyTop) root.getDefaultScene().setExtras({ bodyHeight: bodyTop * restTop(root) });
   // Meshy adds a one-frame ".001" rest pose next to each clip; the clips are copied in below.
   root.listAnimations().forEach((animation) => animation.dispose());

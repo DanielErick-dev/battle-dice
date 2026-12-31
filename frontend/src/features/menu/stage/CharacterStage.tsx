@@ -120,7 +120,7 @@ export function CharacterStage({
         }}
       >
         <Canvas
-          dpr={[1, 2]}
+          dpr={[1, 1.5]}
           camera={{ position: [0, 1.25, 4.4], fov: CAMERA_FOV }}
           gl={{ alpha: true, powerPreference: "high-performance" }}
           // The Necromancer's dead are cut at the floor as they climb out of it (see BoneRise).
@@ -168,7 +168,14 @@ export function CharacterStage({
             <RisingMotes look={scenery?.motes ?? "embers"} color={color} count={quality === "high" ? 48 : 18} />
           )}
           <StageShake gust={gust} />
-          <ContactShadows position={[0, FLOOR_Y + 0.002, 0]} scale={3} blur={2.4} opacity={0.7} far={2} />
+          <ContactShadows
+            position={[0, FLOOR_Y + 0.002, 0]}
+            scale={3}
+            resolution={256}
+            blur={2.4}
+            opacity={0.7}
+            far={2}
+          />
         </Canvas>
       </div>
     </div>

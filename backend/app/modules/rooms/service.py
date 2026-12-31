@@ -146,7 +146,7 @@ class RoomService(RoomBase):
         if data.ready is not None:
             seat.ready = data.ready
         if data.emote is not None and (seat.emote_at is None or now() - seat.emote_at > EMOTE_EVERY):
-            seat.emote, seat.emote_at = data.emote, now()
+            seat.emote, seat.emote_at = data.emote.value, now()
         # The last one to say "ready" starts the match for everyone.
         if data.ready and self._waiting_on_nobody(room, user.id):
             await self._start(room)

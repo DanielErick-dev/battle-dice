@@ -1,14 +1,8 @@
+import { canSacrificeEnergy } from "@/game/domain/cards/hand";
 import { describe, expect, it } from "vitest";
 import { card, newGame, playerOf, withPlayer } from "@/game/domain/testing";
 import type { Player } from "@/game/domain/types";
-import {
-  canSacrificeEnergy,
-  corruptedSlots,
-  handOverlap,
-  missingPick,
-  needsChoiceToPlay,
-  togglePick,
-} from "./handRules";
+import { corruptedSlots, handOverlap, missingPick, needsChoiceToPlay, togglePick } from "./handRules";
 
 function player(patch: Partial<Player>): Player {
   const state = newGame({ size: 30, effects: {} }, { a: "doubleCast", b: "doubleCast" });

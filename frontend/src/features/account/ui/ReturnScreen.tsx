@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { MenuPage } from "@/features/menu/ui/MenuShell";
+import { MenuPage } from "@/features/shared/ui/MenuShell";
 import { session } from "../session";
 import { cameFrom } from "../trip";
 import { useRequest } from "../useRequest";

@@ -73,10 +73,10 @@ export function SnowBreath({
     const leaving = Math.min(1, Math.max(0, (t - beats.blownSeconds) / 0.25));
     placeInWorld(node, group, at, size * Math.max(0.01, grown * (1 - leaving)));
     if (t < beats.blownSeconds) {
-      from.copy(at);
       blown.current = null;
       return;
     }
+    if (!blown.current) from.copy(at);
     blown.current ??= { from, way: figure.getWorldDirection(new Vector3()), seconds: 0, size };
     blown.current.seconds = t - beats.blownSeconds;
   });

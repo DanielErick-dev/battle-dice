@@ -15,6 +15,7 @@ import {
 } from "three";
 import type { IntroCardBeats } from "..";
 import { useAge } from "@/features/shared/three/useAge";
+import { findBone } from "../core/bones";
 import { useGlowColor } from "../shared/glowColor";
 import { context2d } from "@/features/shared/three/canvasTexture";
 
@@ -285,13 +286,4 @@ function useCardTextures(): CanvasTexture[] {
 function roundedRect(context: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   context.beginPath();
   context.roundRect(x, y, w, h, r);
-}
-
-/** The rig's bone ending in `name` (the loader drops the "mixamorig:" colon). */
-function findBone(figure: Object3D, name: string): Object3D | null {
-  let bone: Object3D | null = null;
-  figure.traverse((node) => {
-    if (!bone && "isBone" in node && node.name.endsWith(name)) bone = node;
-  });
-  return bone;
 }

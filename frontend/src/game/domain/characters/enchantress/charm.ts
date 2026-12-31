@@ -8,7 +8,7 @@ import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { pathReached } from "../../board/board";
 import { throwOnPile } from "../../cards/decks";
 import { sameSpace } from "../../board/reach";
-import { distanceBetween } from "../themis/cards";
+import { distanceBetween } from "../../board/march";
 import type { Board } from "../../board/types";
 import type { CardInstance, Player, PlayerId } from "../../core/state";
 import type { Charm, CharmCause } from "./types";

@@ -50,8 +50,8 @@ export function HandScale({
     if (!group || !node || !hand) return;
     const now = acting.current;
     const { grown, tip, shine } = scaleAt(beats, now?.clip === "signature" ? now.seconds : -1);
-    group.visible = grown > 0;
-    const fist = group.visible && readFist();
+    const fist = grown > 0 ? readFist() : null;
+    group.visible = fist !== null;
     if (!fist) return;
     hand.localToWorld(scratch.at.copy(fist.grip));
     placeInWorld(node, group, scratch.at, size * grown, figure.getWorldQuaternion(scratch.turn));

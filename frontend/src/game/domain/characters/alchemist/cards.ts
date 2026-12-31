@@ -9,7 +9,7 @@ import { GameRuleError, type GameErrorCode } from "../../core/errors";
 import { moveTo, playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { isUntouchable } from "../../core/playerStatus";
 import { resolveLanding } from "../../board/landing";
-import { moveOther } from "../themis/cards";
+import { moveOther } from "../../board/march";
 import { clipAtWalls } from "../tenzai/elements";
 import type { CardInstance, Player, PlayerId } from "../../core/state";
 import {

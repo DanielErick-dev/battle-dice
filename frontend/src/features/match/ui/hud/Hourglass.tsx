@@ -37,7 +37,9 @@ export function useHourglass({
       const current = clock.current;
       current.remaining -= now - last;
       last = now;
-      setShown({ turnKey, left: Math.max(0, Math.ceil(current.remaining / 1000)) });
+      const left = Math.max(0, Math.ceil(current.remaining / 1000));
+      // The same object while the second lasts: the whole table renders with it.
+      setShown((before) => (before.turnKey === turnKey && before.left === left ? before : { turnKey, left }));
       if (current.remaining <= 0 && !current.timedOut) {
         current.timedOut = true;
         timeout.current();

@@ -7,6 +7,8 @@ const SERVER_ROUTES = ["auth", "me", "progress", "rooms", "parties", "matches", 
 const nextConfig: NextConfig = {
   // CLAUDE.md already guides agents; otherwise `next dev` regenerates AGENTS.md.
   agentRules: false,
+  // wawa-vfx carries its tuning panel along, half the match's weight in vendor code, for a debug mode never used here.
+  turbopack: { resolveAlias: { leva: "./src/lib/noLeva.ts" } },
   // Phones on the home network open the dev server by IP (party mode controller).
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
   rewrites: async () =>

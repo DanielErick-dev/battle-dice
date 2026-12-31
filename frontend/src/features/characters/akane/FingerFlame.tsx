@@ -78,10 +78,10 @@ export function FingerFlame({
       placeInWorld(node, group, tip, size * lit * (1 + (SWELL - 1) * drawn));
     }
     if (t < beats.blownSeconds) {
-      from.copy(tip);
       blown.current = null;
       return;
     }
+    if (!blown.current) from.copy(tip);
     blown.current ??= { from, way: figure.getWorldDirection(new Vector3()), seconds: 0, size };
     blown.current.seconds = t - beats.blownSeconds;
   });

@@ -10,7 +10,7 @@ import { preferences, usePreference } from "@/features/settings/preferences";
 import { LazyCharacterStage as CharacterStage } from "../stage/LazyCharacterStage";
 import { HAS_SERVER } from "@/lib/api/url";
 import { FormToggle } from "./FormToggle";
-import { MenuBackdrop } from "./MenuShell";
+import { MenuBackdrop } from "@/features/shared/ui/MenuShell";
 import { loadSavedMatch, matchHref } from "@/features/shared/savedMatch";
 
 /** Shown so the menu hints at where the game is going. */

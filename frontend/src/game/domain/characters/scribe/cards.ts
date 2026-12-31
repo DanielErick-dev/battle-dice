@@ -20,7 +20,7 @@ import { exchangeSource } from "../tenzai/cards";
 import { ELEMENTS } from "../tenzai/types";
 import { leadingOpponent } from "../akane/cards";
 import { aimedAtClone } from "../warden/shadow";
-import { advance, moveOther } from "../themis/cards";
+import { advance, moveOther } from "../../board/march";
 import { answerLove } from "../enchantress/charm";
 import { breakScroll, poisonCards } from "./contract";
 import {

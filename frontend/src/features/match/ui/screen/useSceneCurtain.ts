@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { characterIdFor } from "@/features/characters";
 import type { AbilityId, Player } from "@/game/domain/types";
+import { preloadChairs } from "@/features/characters/accessories/chairs";
+import { preloadCharacterModel } from "@/features/characters/core/CharacterModel";
 import { preloadRareProps } from "@/features/characters/core/rosterProps";
 import type { GameAudio } from "../../hooks/useGameAudio";
 import { loadingTips } from "../hud/loadingTips";
+import { chairsOf, modelsOf } from "./characterAssets";
 
 function castOf(castKey: string) {
   return castKey
@@ -27,7 +30,11 @@ export function useSceneCurtain(
     setReady(true);
     onSceneReady?.();
     // Second loading stage: what only an ability shows comes down while the first turn plays.
-    preloadRareProps(castOf(castKey));
+    const cast = castOf(castKey);
+    preloadRareProps(cast);
+    // Already here but for a fallen form's.
+    cast.flatMap(modelsOf).forEach(preloadCharacterModel);
+    preloadChairs(cast.flatMap(chairsOf));
     sounds.preloadVoices(abilitiesKey.split(",").filter((ability): ability is AbilityId => ability !== ""));
   }, [onSceneReady, castKey, abilitiesKey, sounds]);
   useEffect(() => {

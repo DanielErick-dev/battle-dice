@@ -3,6 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { AdditiveBlending, ShaderChunk, ShaderMaterial, SkinnedMesh, type Object3D } from "three";
+import { boundLoosely } from "@/features/shared/three/looseBounds";
 import { useAge } from "@/features/shared/three/useAge";
 import { setUniforms } from "./flameShader";
 
@@ -112,7 +113,7 @@ export function ClothFire({ figure, igniteAt = 0 }: { figure: Object3D; igniteAt
       const skin = new SkinnedMesh(node.geometry, material);
       skin.userData.clothFire = true;
       skin.bind(node.skeleton, node.bindMatrix);
-      skin.frustumCulled = false;
+      boundLoosely(skin);
       skin.renderOrder = 2;
       skins.push(skin);
       // About eight tongues of fire up his height, whatever units the model is in.

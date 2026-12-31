@@ -14,7 +14,8 @@ export function modelsOf(character: CharacterId): string[] {
   return fallenModel ? [model, fallenModel] : [model];
 }
 
-/** What the first frames show of a character, and so what the loading curtain waits for: models, chairs, worn props. */
+/** What the first frames show of a character, and so what the loading curtain waits for; a fallen form comes later. */
 export function firstFrameFiles(character: CharacterId): string[] {
-  return [...modelsOf(character), ...chairFiles(chairsOf(character)), ...wornPropFiles([character])];
+  const { model, chair }: CharacterDefinition = CHARACTERS[character];
+  return [model, ...chairFiles(chair ? [chair] : []), ...wornPropFiles([character])];
 }

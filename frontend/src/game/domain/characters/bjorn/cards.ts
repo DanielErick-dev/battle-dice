@@ -3,7 +3,7 @@ import { walkPath, pushPath } from "../../board/paths";
 import { gainEnergy } from "../../core/energy";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { isUntouchable } from "../../core/playerStatus";
-import { advance } from "../themis/cards";
+import { advance } from "../../board/march";
 import { raiseCrystals } from "./crystals";
 import { unleash } from "./untamed";
 import type { PlayerId } from "../../core/state";

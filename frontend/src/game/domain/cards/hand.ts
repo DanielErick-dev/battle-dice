@@ -3,7 +3,7 @@ import { randomItem, shuffle } from "../core/random";
 import { throwOnPile } from "./decks";
 import { GameRuleError } from "../core/errors";
 import { feedCondenser } from "../characters/alchemist/condenser";
-import type { CardInstance, PlayerId } from "../core/state";
+import type { CardInstance, Player, PlayerId } from "../core/state";
 
 export const HAND_LIMIT = 8;
 export const STARTING_HAND = 6;
@@ -18,6 +18,15 @@ export function drawCard(draft: Draft, playerId: PlayerId): void {
   if (!card) return;
   updatePlayer(draft, playerId, () => ({ deck }));
   giveCard(draft, playerId, card);
+}
+
+/** The player can trade SACRIFICE_ENERGY for a card off the deck right now. */
+export function canSacrificeEnergy(player: Player): boolean {
+  return (
+    player.energy >= SACRIFICE_ENERGY &&
+    player.hand.length < HAND_LIMIT &&
+    player.deck.length + player.discard.length > 0
+  );
 }
 
 /** Energy for a card: never into a discard prompt, and only while the deck or discard pile has one. */

@@ -14,7 +14,7 @@ import { GameRuleError } from "../../core/errors";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { randomId, randomItem, shuffle } from "../../core/random";
 import { isUntouchable } from "../../core/playerStatus";
-import { advance } from "../themis/cards";
+import { advance } from "../../board/march";
 import { dragIntoHell, dragTargets, isFallen, isSeraph } from "./seraph";
 import type { TileId, TimedBlessing } from "../../board/types";
 import type { CardInstance, Player, PlayerId } from "../../core/state";

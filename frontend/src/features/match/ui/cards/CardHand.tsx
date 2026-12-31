@@ -19,7 +19,8 @@ import { GiftButtons, type CardGift } from "./GiftButtons";
 import { HandOffers } from "./HandOffers";
 import { HandPickers, type PendingCard } from "./HandPickers";
 import { HandStatus } from "./HandStatus";
-import { canSacrificeEnergy, corruptedSlots, handOverlap, missingPick, needsChoiceToPlay } from "./handRules";
+import { canSacrificeEnergy } from "@/game/domain/cards/hand";
+import { corruptedSlots, handOverlap, missingPick, needsChoiceToPlay } from "./handRules";
 
 interface CardHandProps {
   /** The board and what covers its tiles (a portal under black fire or ice is no portal). */

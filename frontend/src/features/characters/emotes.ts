@@ -14,7 +14,7 @@ const EVERYONES: readonly EmoteChoice[] = [
   { id: "defeat", label: "Ficar triste" },
 ];
 
-/** One gesture that is only theirs, made in Blender (scripts/blender/signature.py). */
+/** One gesture that is only theirs, made in Blender (signature.py, or a script of their own, in scripts/blender). */
 const THEIR_OWN: Partial<Record<CharacterId, readonly EmoteChoice[]>> = {
   enchantress: [
     { id: "kiss", label: "Mandar beijo" },
@@ -29,13 +29,13 @@ const THEIR_OWN: Partial<Record<CharacterId, readonly EmoteChoice[]>> = {
   necromancer: [{ id: "signature", label: "Erguer os mortos" }],
   scribe: [{ id: "signature", label: "Assinar no ar" }],
   warden: [{ id: "signature", label: "Ninguém passa" }],
-  kage: [{ id: "signature", label: "Mão na espada" }],
-  fairy: [{ id: "signature", label: "Cortesia" }],
+  kage: [{ id: "signature", label: "Sacar a kunai" }],
+  fairy: [{ id: "signature", label: "Soprar neve" }],
   zephyr: [{ id: "signature", label: "Bola de ar" }],
   themis: [{ id: "signature", label: "Pesar na balança" }],
-  akane: [{ id: "signature", label: "Chamar pra briga" }],
+  akane: [{ id: "signature", label: "Fogo no dedo" }],
   bjorn: [{ id: "signature", label: "Bater no peito" }],
-  auric: [{ id: "signature", label: "De joelhos" }],
+  auric: [{ id: "signature", label: "Jogar a moeda" }],
   seraphiel: [{ id: "signature", label: "Louvar aos céus" }],
   cronos: [{ id: "signature", label: "Olhar o relógio" }],
   alva: [{ id: "signature", label: "Continência" }],

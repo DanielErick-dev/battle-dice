@@ -4,7 +4,7 @@ import { PROPS } from "./props";
 
 describe("the roster's props", () => {
   it("lists each prop once, only for the characters playing", () => {
-    expect(rosterProps(["themis", "themis", "monk"])).toEqual(["justiceSword", "greekColumn", "scaleBeam", "scalePan"]);
+    expect(rosterProps(["themis", "themis", "monk"])).toEqual(["justiceSword", "scaleBeam", "scalePan", "greekColumn"]);
     expect(rosterProps([])).toEqual([]);
   });
 
@@ -28,8 +28,8 @@ describe("the roster's props", () => {
 
 describe("staged roster props", () => {
   it("splits worn props (first frame) from rare ones (background)", () => {
-    expect(wornProps(["themis", "monk"])).toEqual(["justiceSword"]);
-    expect(rareProps(["themis", "monk"])).toEqual(["greekColumn", "scaleBeam", "scalePan"]);
+    expect(wornProps(["themis", "monk"])).toEqual(["justiceSword", "scaleBeam", "scalePan"]);
+    expect(rareProps(["themis", "monk"])).toEqual(["greekColumn"]);
   });
 
   it("never lists a prop in both stages", () => {

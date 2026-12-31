@@ -35,6 +35,33 @@ const GAME_IMPURE_RULES = {
   ],
 };
 
+/** Which features each folder may never import (docs/arquitetura.md); tests may reach for anything. */
+const LAYERS = {
+  shared: ["account", "characters", "codex", "match", "menu", "online", "party", "settings", "unlocks"],
+  characters: ["account", "codex", "match", "menu", "online", "party", "settings", "unlocks"],
+  match: ["codex", "menu", "online", "party"],
+  menu: ["codex", "match", "online", "party"],
+  settings: ["codex", "match", "menu", "online", "party"],
+  account: ["characters", "codex", "match", "menu", "online", "party", "settings", "unlocks"],
+  unlocks: ["codex", "match", "menu", "online", "party"],
+  party: ["codex", "online"],
+  codex: ["online", "party"],
+  online: ["codex", "party"],
+};
+
+const layerRules = Object.entries(LAYERS).map(([feature, forbidden]) => ({
+  files: [`src/features/${feature}/**`],
+  ignores: ["**/*.test.*"],
+  rules: {
+    "no-restricted-imports": noGameImports([
+      {
+        regex: `^(@/features|(\\.\\./)+)/?(${forbidden.join("|")})(/|$)`,
+        message: `${feature}/ can't import these features: see docs/arquitetura.md.`,
+      },
+    ]),
+  },
+}));
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -51,6 +78,7 @@ const eslintConfig = defineConfig([
       ]),
     },
   },
+  ...layerRules,
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

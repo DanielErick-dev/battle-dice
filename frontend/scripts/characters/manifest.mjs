@@ -44,7 +44,7 @@ export const OPTIONAL_CLIPS = [
   "defeat",
   "laugh",
   "wave",
-  // Dragged into hell, arms up; and diving into a portal (match_clips.py, as are Tenzai's bendings and the Fairy's wand).
+  // Dragged into hell, arms up; and diving into a portal (match_clips.py, as are Tenzai's bendings).
   "help",
   "leap",
   // Kage Rubra after her signs: throwing the black fire, and calling up the Susanoo (kage.py).
@@ -110,7 +110,6 @@ export const IN_PLACE_CLIPS = [
 /** Share of travel an in-place clip keeps: a dash lunges forward a little yet stays on its tile. */
 export const KEPT_TRAVEL = { dash: 0.4 };
 
-// `sequences` build a clip from files in parts/, played back to back (syntax: docs/assets.md).
 /** The edge of Kage's right upper lid, from the pupil, as shares of her height. */
 const LID = [
   [-0.0075, 0.0022],
@@ -134,6 +133,7 @@ const mirrored = (lid) => lid.map(([x, y]) => [-x, y]).reverse();
 /** How far round from the front the edges of the Enchantress's open skirt run, at the hem and at the waist (1 is all the way). */
 const SKIRT_EDGE = [0.222, 0.137];
 
+// `sequences` build a clip from files in parts/, played back to back (syntax: docs/assets.md).
 const MODELS = {
   zarek: {
     sequences: { knocked: ["fall@0-1.3:grounded", "stand-up@1.5-6.4*1.4:grounded"] },
@@ -192,7 +192,16 @@ const MODELS = {
   monk: {
     sequences: { intro: ["sway", "spin"], dash: ["lunge@0.4"], land: ["landing@0.85"] },
   },
-  archer: { vertices: 27_000, liftShadows: 1, keepFace: true, eyes: { good: -1, x: 0.0187, y: 0.9255, reach: 0.0175 } },
+  archer: {
+    // Long hair Meshy rigged to the arms, by its colour and how far from them it hangs (see hair.mjs).
+    armHair: { looks: ({ saturation, light }) => light > 0.45 && saturation < 0.2, off: 0.03, above: "elbow" },
+    // Long cloth hanging between the legs, by how far from their bones it starts (see skirt.mjs).
+    legSkirt: { off: 0.04 },
+    vertices: 27_000,
+    liftShadows: 1,
+    keepFace: true,
+    eyes: { good: -1, x: 0.0187, y: 0.9255, reach: 0.0175 },
+  },
   jester: {},
   // His entrance is made in Blender (casts.py, "raising").
   necromancer: { sequences: { intro: ["raising"] } },
@@ -307,7 +316,7 @@ const MODELS = {
     sequences: { intro: ["intro"], cast: ["cast"], guard: ["guard"], scoff: ["scoff"] },
   },
   // Akane: his intro gets up off his chair (the export sits still until 1.4 s and is up by 3.1) and snaps his fingers
-  // (the flick at 0.65 s; cut as the hand comes down, for idle to take over).
+  // (cut as the hand comes down, for idle to take over).
   akane: {
     vertices: 28_000,
     keepFace: true,
@@ -359,13 +368,3 @@ const MODELS = {
 };
 
 export const CHARACTER_MODELS = Object.fromEntries(Object.entries(MODELS).map(([id, model]) => [id, { id, ...model }]));
-
-/** Long hair Meshy rigged to the arms, by its colour and how far from them it hangs (see hair.mjs). */
-export const HAIR = {
-  archer: { looks: ({ saturation, light }) => light > 0.45 && saturation < 0.2, off: 0.03, above: "elbow" },
-};
-
-/** Long cloth hanging between the legs, by how far from their bones it starts (see skirt.mjs). */
-export const SKIRTS = {
-  archer: { off: 0.04 },
-};

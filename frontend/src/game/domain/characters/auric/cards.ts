@@ -4,7 +4,7 @@ import { getTile } from "../../board/board";
 import { resolveLanding } from "../../board/landing";
 import { pushPath, walkPath } from "../../board/paths";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
-import { advance } from "../themis/cards";
+import { advance } from "../../board/march";
 import type { Board, TileId } from "../../board/types";
 import type { Player, PlayerId } from "../../core/state";
 import {

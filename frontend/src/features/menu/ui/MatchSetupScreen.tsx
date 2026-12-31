@@ -10,7 +10,7 @@ import { openSeats, useLevel } from "@/features/unlocks/unlocks";
 import { LazyCharacterStage as CharacterStage } from "../stage/LazyCharacterStage";
 import { BoardAndMapPicker } from "./BoardAndMapPicker";
 import { CharacterGrid } from "./CharacterGrid";
-import { MenuPage } from "./MenuShell";
+import { MenuPage } from "@/features/shared/ui/MenuShell";
 import { SeatPicker, TeamSizePicker } from "./SeatPicker";
 import {
   botsWithoutSeat,

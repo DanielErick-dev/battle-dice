@@ -80,3 +80,17 @@ Linhas = código da própria pasta (sem subpastas e sem testes), contadas em 29/
 1. Escolha uma pasta ⬜ ou 🟡 e marque 🔄 com a data.
 2. Refatore sem mudar comportamento nem visual. Rode `npm run typecheck && npm run lint && npm test && npm run build`.
 3. Atualize a linha da tabela (status, linhas, feito e falta) e, se for uma etapa grande, registre no diário do [plano-refatoracao.md](plano-refatoracao.md).
+
+## Revisão de 2026-12-31: o que ficou para depois
+
+Quatro revisões (geral, performance, código e arquitetura) não acharam defeito grave. O que valia fazer na hora foi feito; falta:
+
+- **Versão das regras na partida online:** a partida gravada e a aba aberta não sabem de que versão são. Depois de um deploy que muda o estado, uma partida em andamento pode parar de aceitar jogadas. Fazer antes de hospedar.
+- **Limite de tentativas atrás do link público:** todos os amigos contam como um só endereço, e o WebSocket não limita comandos. Fazer antes de hospedar.
+- **Corpos leves para longe:** os personagens realistas têm ~47 mil triângulos; uma versão de 10 a 12 mil ajudaria com quatro na mesa.
+- **Neve encantada da Fada:** até 6 desenhos por casa; juntar como o `WinterIce` já faz.
+- **Relógio da ampulheta:** ainda redesenha a mesa uma vez por segundo; levar os segundos para dentro do painel.
+- **Scripts de personagem:** funções de malha, esqueleto e pintura repetidas entre `coat`, `hairFall`, `hairStrands`, `sleeves` e `velvet`; juntar em módulos comuns, conferindo os GLBs byte a byte.
+- **Adereços na ficha do personagem:** unir os campos `holds*`/`intro*` de `CharacterDefinition` em listas com `kind`, como `GestureBeats`.
+- **Tempos dos clipes:** copiados à mão do Blender para as fichas; o ideal é o script gravar um JSON que a ficha importa.
+- **Tipos da API REST:** o WebSocket já é gerado do TypeScript; os tipos de `features/online/api.ts` ainda são escritos à mão.

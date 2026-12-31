@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { EffectsQuality } from "@/features/shared/config";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { cn } from "@/lib/utils";
-import { MenuPage } from "./MenuShell";
+import { MenuPage } from "@/features/shared/ui/MenuShell";
 
 const QUALITY_OPTIONS: readonly { value: EffectsQuality; label: string; hint: string }[] = [
   { value: "high", label: "Alta", hint: "Brilho, reflexos e bordas suaves" },

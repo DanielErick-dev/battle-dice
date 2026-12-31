@@ -4,7 +4,7 @@ import { GameRuleError } from "../../core/errors";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { pushPath, walkPath } from "../../board/paths";
 import { resolveLanding } from "../../board/landing";
-import { advance, moveOther } from "../themis/cards";
+import { advance, moveOther } from "../../board/march";
 import type { Board, TileId } from "../../board/types";
 import type { Player, PlayerId } from "../../core/state";
 import { charm, charmedBy } from "./charm";

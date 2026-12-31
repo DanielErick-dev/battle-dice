@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { AdditiveBlending, type Group, type Sprite } from "three";
 import { TILE_HEIGHT, TILE_SIZE, type Vec3 } from "@/features/shared/board/boardLayout";
 import { SQUARE_SLAB, type SlabOutline } from "@/features/shared/board/slab";
@@ -9,7 +9,7 @@ import { useAge } from "@/features/shared/three/useAge";
 import { useEmberTexture } from "../kage/embers";
 import { COVER_HEIGHT, COVER_Y, useCoverGeometry } from "../shared/tileCover";
 import { useSoftDisc } from "../shared/softDisc";
-import { FlameCard } from "./FlameCard";
+import { Flames } from "./Flames";
 
 /** The fires on a tile, as shares of it: one in the middle, a lower ring licking round it. */
 const FIRES = [
@@ -38,6 +38,15 @@ export function ScarletFlameMark({
   const glow = useRef<Sprite>(null);
   const age = useAge();
   const seed = position[0] * 1.7 + position[2] * 2.3;
+  const flames = useMemo(
+    () =>
+      FIRES.map(({ x, z, width }, index) => ({
+        at: [x * TILE_SIZE, 0, z * TILE_SIZE] as const,
+        width: width * TILE_SIZE,
+        seed: seed + index * 3.1,
+      })),
+    [seed],
+  );
 
   useFrame(({ clock }) => {
     const t = Math.max(0, age(clock.elapsedTime) - delay);
@@ -61,14 +70,7 @@ export function ScarletFlameMark({
         <spriteMaterial map={disc} color="#ff6a1a" transparent depthWrite={false} blending={AdditiveBlending} />
       </sprite>
       <group ref={root} position-y={COVER_HEIGHT - 0.02}>
-        {FIRES.map(({ x, z, width }, index) => (
-          <FlameCard
-            key={index}
-            width={width * TILE_SIZE}
-            position={[x * TILE_SIZE, 0, z * TILE_SIZE]}
-            seed={seed + index * 3.1}
-          />
-        ))}
+        <Flames flames={flames} />
       </group>
     </group>
   );

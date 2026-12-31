@@ -7,7 +7,7 @@ import { AccountGate } from "@/features/account/ui/AccountGate";
 import { FORM } from "@/features/account/ui/formStyles";
 import { useRequest } from "@/features/account/useRequest";
 import { parseCharacterList } from "@/features/characters";
-import { MenuPage } from "@/features/menu/ui/MenuShell";
+import { MenuPage } from "@/features/shared/ui/MenuShell";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { openSeats, useLevel } from "@/features/unlocks/unlocks";
 import { onlineApi, type Room } from "../api";

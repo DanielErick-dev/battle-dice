@@ -1,4 +1,4 @@
-# What the clips made in Blender share (podium.py, signature.py, moves.py): reaching with the limbs, turning the trunk,
+# What the clips made in Blender share (podium.py, signature.py, casts.py…): reaching with the limbs, turning the trunk,
 # curling the fingers, and baking a clip from a function that says how the body stands at each frame.
 # Every script runs as:  PYTHONPATH=~/.local/share/blender-py blender -b --python <script>.py -- <idle.glb> <out.glb> <clip>
 import math

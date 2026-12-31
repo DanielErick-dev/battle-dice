@@ -6,7 +6,7 @@ import { handOverCards } from "../../cards/hand";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { shuffle } from "../../core/random";
 import { isUntouchable } from "../../core/playerStatus";
-import { advance } from "../themis/cards";
+import { advance } from "../../board/march";
 import type { PlayerId } from "../../core/state";
 import { ECLIPSE_TRAP_GAP, ghostTrap, plantSpecters, trapTilesAhead } from "./specters";
 import { fade, isUnseen, patchWarden, shatterClone } from "./shadow";

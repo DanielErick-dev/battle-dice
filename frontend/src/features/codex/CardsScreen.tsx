@@ -5,7 +5,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode 
 import { CARD_CATALOG, cardCost, type CardId, type Rarity } from "@/game/domain/cards/catalog";
 import { CardView } from "@/features/match/ui/cards/CardView";
 import { cardText, RARITY_LABEL } from "@/features/match/ui/cards/cardText";
-import { MenuPage } from "@/features/menu/ui/MenuShell";
+import { MenuPage } from "@/features/shared/ui/MenuShell";
 import { cn } from "@/lib/utils";
 import { cardGroups, filterGroups, fuses } from "./cardCollection";
 import { CARD_TIPS } from "./cardTips";
