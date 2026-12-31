@@ -24,7 +24,7 @@ function charmedIn(view: BoardFx["view"]) {
   return view.players.filter((player) => player.charm && !player.voidBound);
 }
 
-export function CharmThreads({ fx: { view, layout } }: { fx: BoardFx }) {
+export function CharmThreads({ fx: { view, board, layout } }: { fx: BoardFx }) {
   return charmedIn(view).map((player) => {
     const by = player.charm?.by ?? "";
     return (
@@ -33,8 +33,8 @@ export function CharmThreads({ fx: { view, layout } }: { fx: BoardFx }) {
         figures={FIGURES}
         from={by}
         to={player.id}
-        fallbackFrom={tokenPosition(view, layout, by)}
-        fallbackTo={tokenPosition(view, layout, player.id)}
+        fallbackFrom={tokenPosition(view, board, layout, by)}
+        fallbackTo={tokenPosition(view, board, layout, player.id)}
         // Through her Ball the threads go taut and bright: she's pulling them.
         pulled={view.fx.march?.playerId === by}
       />

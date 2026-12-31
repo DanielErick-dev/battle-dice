@@ -54,9 +54,10 @@ const FIRE = /* glsl */ `${HEAD}
     // Eaten away from the rim in and from the tail up.
     float heat = facing * 1.25 - vUv.x * 0.75 + (lick - 0.62) * 1.5;
     float body = smoothstep(0.0, 0.35, heat);
-    vec3 color = mix(vec3(0.7, 0.06, 0.0), vec3(1.0, 0.36, 0.04), smoothstep(0.05, 0.4, heat));
-    color = mix(color, vec3(1.0, 0.82, 0.38), smoothstep(0.4, 0.95, heat));
-    gl_FragColor = vec4(color * (1.0 + smoothstep(0.5, 1.0, heat) * 0.9), body * uBright);
+    // Deep, and pale only at the very core: the match's film look (AgX) washes bright orange out to cream.
+    vec3 color = mix(vec3(0.6, 0.03, 0.0), vec3(1.0, 0.28, 0.008), smoothstep(0.05, 0.4, heat));
+    color = mix(color, vec3(1.0, 0.64, 0.12), smoothstep(0.5, 0.95, heat));
+    gl_FragColor = vec4(color * (1.0 + smoothstep(0.7, 1.1, heat) * 0.5), body * uBright);
   }`;
 
 const WIND = /* glsl */ `${HEAD}

@@ -19,6 +19,8 @@ type Flowing = Exclude<Element, "earth">;
 /** Seconds it takes to well up at his hands, and to die down once it has flown its way. */
 const WELL_UP = 0.35;
 const DIE_DOWN = 0.45;
+/** The kick that opens his fire, at its height. */
+const KICK_SECONDS = 0.48;
 const SPENT: Readonly<Record<Flowing, SprayKind>> = { water: "drops", fire: "embers", wind: "motes" };
 
 /**
@@ -27,10 +29,14 @@ const SPENT: Readonly<Record<Flowing, SprayKind>> = { water: "drops", fire: "emb
  */
 export function ElementStreams({ figure, element, release }: { figure: Object3D; element: Flowing; release: number }) {
   const [left, right] = [useBone(figure, "LeftHand"), useBone(figure, "RightHand")];
+  const foot = useBone(figure, "RightFoot");
   return (
     <>
       {left && <Stream figure={figure} hand={left} side={-1} element={element} release={release} />}
       {right && <Stream figure={figure} hand={right} side={1} element={element} release={release} />}
+      {element === "fire" && foot && (
+        <Stream figure={figure} hand={foot} side={1} element={element} release={KICK_SECONDS} />
+      )}
     </>
   );
 }

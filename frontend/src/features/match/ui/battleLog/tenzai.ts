@@ -1,5 +1,5 @@
 import { cardText } from "../cards/cardText";
-import { ELEMENT_NAME } from "../hud/effectCopy/tenzai";
+import { ELEMENT_NAME, ELEMENT_WITH_ARTICLE } from "../hud/effectCopy/tenzai";
 import { plural, type LogLines } from "./lines";
 
 const leftOut = () => null;
@@ -27,7 +27,7 @@ export const tenzaiLines: LogLines<
   elementBent: (event, { who, line }) =>
     line(
       event.playerId,
-      `${who(event.playerId)} dobrou a ${ELEMENT_NAME[event.element]}${event.doubled ? " (dobrada)" : ""}`,
+      `${who(event.playerId)} dobrou ${ELEMENT_WITH_ARTICLE[event.element]}${event.doubled ? " (em dobro)" : ""}`,
     ),
   elementAttuned: (event, { who, line }) =>
     line(

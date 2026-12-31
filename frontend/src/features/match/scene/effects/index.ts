@@ -25,7 +25,7 @@ import { HandVial, VialThrow } from "./transmutation";
 import { HeldSword, JusticeMark, Verdict } from "./verdict";
 import { Hoe } from "./vinicius";
 import { BlownKisses, BorrowedHearts, CharmHearts, CharmRose, CharmThreads, CrimsonBallCircle } from "./enchantress";
-import { Bending, BendingHands, Combustion, GlowingEyes, HiddenBreeze, Orbit, StoneWalls, Tethers } from "./tenzai";
+import { Bending, BendingHands, Combustion, LitRunes, HiddenBreeze, Orbit, StoneWalls, Tethers } from "./tenzai";
 import { ApexPocket, LightBlades, Rifts, SmashedTraps, TheVoid, VoidAtWork } from "./void";
 import type { BoardEffect, FigureEffect, TokenEffect } from "./types";
 import { BackWings, WornCrown } from "./wings";
@@ -88,7 +88,7 @@ export const TOKEN_EFFECTS: {
     Juggling,
     OwnGesture,
     HungKunai,
-    GlowingEyes,
+    LitRunes,
     BendingHands,
   ],
 };

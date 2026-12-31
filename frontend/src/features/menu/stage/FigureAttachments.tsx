@@ -4,7 +4,8 @@ import { useFrame } from "@react-three/fiber";
 import { useState, type ReactNode, type RefObject } from "react";
 import type { Object3D, Vector3 } from "three";
 import type { CharacterDefinition } from "@/features/characters";
-import { ConvergenceEyes } from "@/features/characters/tenzai/ElementalVfx";
+import { RuneGlow } from "@/features/characters/tenzai/ElementalVfx";
+import { ELEMENTS } from "@/game/domain/characters/tenzai/types";
 import { HeldVial } from "@/features/characters/alchemist/HeldVial";
 import { Handbag } from "@/features/characters/enchantress/Handbag";
 import { ScreenKiss } from "@/features/characters/enchantress/ScreenKiss";
@@ -77,11 +78,7 @@ export function FigureAttachments({
     <>
       {character.energyBlades && <EnergyBlades figure={figure} color={character.color} active={hands.blades} />}
       {character.holdsStaff && <MorwenStaff figure={figure} color={character.color} active={hands.wand} />}
-      {character.meditates && (
-        <WhileHovering hovering={hovering}>
-          <ConvergenceEyes figure={figure} />
-        </WhileHovering>
-      )}
+      {character.meditates && <RuneGlow figure={figure} lit={() => (hovering.current ? ELEMENTS : [])} />}
       {character.introCards && (
         <JesterCards
           figure={figure}

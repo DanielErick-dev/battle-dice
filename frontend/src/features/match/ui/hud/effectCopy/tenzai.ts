@@ -9,6 +9,14 @@ export const ELEMENT_NAME: Readonly<Record<Element, string>> = {
   wind: "Vento",
 };
 
+/** The same after "dobra": "a Terra", "o Fogo". */
+export const ELEMENT_WITH_ARTICLE: Readonly<Record<Element, string>> = {
+  earth: "a Terra",
+  water: "a Água",
+  fire: "o Fogo",
+  wind: "o Vento",
+};
+
 const ELEMENT_TONE: Readonly<Record<Element, string>> = {
   earth: "text-amber-500",
   water: "text-sky-300",
@@ -28,7 +36,7 @@ export const tenzaiCopy = {
   elementBent: ({ element = "earth" }) => ({
     title: BENDING_TITLE[element],
     tone: ELEMENT_TONE[element],
-    subtitle: (_, name) => `${name} dobra a ${ELEMENT_NAME[element]}`,
+    subtitle: (_, name) => `${name} dobra ${ELEMENT_WITH_ARTICLE[element]}`,
   }),
   attuned: ({ element = "earth" }) => ({
     title: "DESPERTAR PRIMORDIAL",

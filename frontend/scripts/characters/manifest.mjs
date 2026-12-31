@@ -44,7 +44,7 @@ export const OPTIONAL_CLIPS = [
   "defeat",
   "laugh",
   "wave",
-  // Dragged into hell, arms up; and diving into a portal (match_clips.py, as are Tenzai's bendings).
+  // Dragged into hell, arms up; and diving into a portal (match_clips.py, Tenzai's bendings are tenzai.py's).
   "help",
   "leap",
   // Kage Rubra after her signs: throwing the black fire, and calling up the Susanoo (kage.py).
@@ -280,23 +280,19 @@ const MODELS = {
   },
   // Tenzai: he sits down into the lotus, then breathes in it (lotus) while he floats in his Convergence.
   zephyr: {
-    // The Runebound Acolyte body (body.glb); every clip was made on his first body, so all of them live in parts/.
-    body: "body",
+    // The grandmaster (2026-12-31). His bendings and his own gesture are made on this body (scripts/blender/tenzai.py,
+    // signature.py); what still lives in parts/ was made on his first ones.
+    vertices: 30_000,
+    keepFace: true,
+    stainedEdge: 0,
     retargetParts: true,
-    // His menu intro (his own export) hands over to the lotus, held floating (float); the bendings are match clips.
+    // His menu intro (his own export) hands over to the lotus, held floating (float).
     sequences: {
-      idle: ["idle"],
-      run: ["run"],
       punch: ["punch"],
       ouch: ["ouch"],
       limp: ["limp"],
       intro: ["intro"],
       float: ["lotus-breath"],
-      quake: ["quake*1.15"],
-      // Made in Blender.
-      tide: ["water-push"],
-      flare: ["fire-strikes"],
-      gust: ["air-spiral"],
       meditate: ["lotus-sit"],
       lotus: ["lotus-breath"],
       // From take-off to landing, quick enough to clear the wall at the tile's start within one step; its forward

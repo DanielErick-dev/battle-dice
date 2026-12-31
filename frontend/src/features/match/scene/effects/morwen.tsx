@@ -118,7 +118,7 @@ export function Shapes({ fx: { view, board, layout } }: { fx: BoardFx }) {
         {view.fx.shift?.playerId === player.id && (
           <ShadowSmoke
             key={view.fx.shift.id}
-            position={tokenPosition(view, layout, player.id)}
+            position={tokenPosition(view, board, layout, player.id)}
             seed={view.fx.shift.id}
             tint="#7a1220"
           />
@@ -128,16 +128,16 @@ export function Shapes({ fx: { view, board, layout } }: { fx: BoardFx }) {
   });
 }
 
-export function Doll({ fx: { view, layout } }: { fx: BoardFx }) {
+export function Doll({ fx: { view, board, layout } }: { fx: BoardFx }) {
   const doll = view.fx.doll;
   if (!doll) return null;
   return (
     <VoodooDoll
       key={`doll${doll.id}`}
       ownerId={doll.playerId}
-      ownerTile={onTile(tokenPosition(view, layout, doll.playerId))}
+      ownerTile={onTile(tokenPosition(view, board, layout, doll.playerId))}
       targetId={doll.targetId}
-      targetTile={onTile(tokenPosition(view, layout, doll.targetId))}
+      targetTile={onTile(tokenPosition(view, board, layout, doll.targetId))}
       failed={doll.failed}
       figures={figurePositions}
     />

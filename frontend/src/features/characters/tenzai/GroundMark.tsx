@@ -12,14 +12,24 @@ import { clamp01, easeOut } from "./palette";
 export type GroundMarkKind = "cracks" | "ripples" | "whorl" | "scorch";
 
 /** What a bending does to the ground under it: splits it, sends rings over it, sweeps it in a spiral, or sets it alight. */
-export function GroundMark({ kind, size, seconds }: { kind: GroundMarkKind; size: number; seconds: number }) {
+export function GroundMark({
+  kind,
+  size,
+  seconds,
+  delay = 0,
+}: {
+  kind: GroundMarkKind;
+  size: number;
+  seconds: number;
+  delay?: number;
+}) {
   const mesh = useRef<Mesh>(null);
   const material = useDisposable(useMemo(() => markMaterial(kind), [kind]));
   const age = useAge();
   useFrame(({ clock }) => {
     if (!mesh.current) return;
-    const t = age(clock.elapsedTime);
-    mesh.current.visible = t < seconds;
+    const t = age(clock.elapsedTime) - delay;
+    mesh.current.visible = t >= 0 && t < seconds;
     uniform(material, "uTime").value = t;
     uniform(material, "uSpread").value = easeOut(clamp01(t / (kind === "cracks" ? 0.5 : seconds)));
     uniform(material, "uBright").value = 1 - clamp01((t - seconds * 0.55) / (seconds * 0.45));

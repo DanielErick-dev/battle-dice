@@ -73,7 +73,7 @@ export function CardAction({
           <p className="text-[11px] font-bold tracking-wider text-zinc-300 uppercase">Vira qual elemento?</p>
           {elements.map((element) => (
             <button key={element} type="button" onClick={() => onPlay({ element })} className={button}>
-              {ELEMENT_NAME[element]} dobrado
+              {ELEMENT_NAME[element]} em dobro
             </button>
           ))}
         </>

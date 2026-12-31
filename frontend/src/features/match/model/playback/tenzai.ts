@@ -9,7 +9,7 @@ function bending(view: MatchView, fx: Omit<BendingView, "id">): MatchView {
 }
 
 /** How long each bending holds the camera on him: his whole gesture (quake/tide/flare/gust) and a beat after. */
-const BENDING_MS = { earth: 2700, water: 2850, fire: 2500, wind: 2600 } as const;
+const BENDING_MS = { earth: 2950, water: 2850, fire: 2450, wind: 2700 } as const;
 /** The camera's dart over to a wall's tile before it rises, and how long it watches it there. */
 const GLANCE_MS = 350;
 const WALL_WATCH_MS = 1800;

@@ -4,5 +4,5 @@ export { StoneWall } from "./StoneWall";
 export { WaterTether } from "./WaterTether";
 export { BreezeCoil, CombustionHands, ConvergenceAura, ElementOrbit } from "./ElementOrbit";
 export { BendingBurst, HeistStreak } from "./BendingBurst";
-export { ConvergenceEyes } from "./ConvergenceEyes";
+export { RuneGlow } from "./RuneGlow";
 export { BentElement, RELEASE_SECONDS } from "./BendingHands";

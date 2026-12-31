@@ -46,13 +46,12 @@ function pocketSpot(player: Player, view: MatchView, layout: BoardLayout): Vec3 
   return [x + Math.cos(angle) * spread, y, z + Math.sin(angle) * spread];
 }
 
-/** Where a player's figure is: on their tile (in the Void's pocket while swallowed), raised while they levitate. */
-export function tokenPosition(view: MatchView, layout: BoardLayout, playerId: string): Vec3 {
+/** Where a player's figure is, off to its side of a shared tile, raised while they levitate. */
+export function tokenPosition(view: MatchView, board: Board, layout: BoardLayout, playerId: string): Vec3 {
   const player = view.players.find((candidate) => candidate.id === playerId);
   if (!player) return [0, 0, 0];
-  if (player.voidBound) return pocketSpot(player, view, layout);
-  const [x, y, z] = layout.position(player.position);
-  return [x, y + (player.tenzai.converged > 0 ? LEVITATE_HEIGHT : 0), z];
+  const [x, y, z] = tokenTarget(player, view, board, layout);
+  return [x, y + (player.tenzai.converged > 0 && !player.voidBound ? LEVITATE_HEIGHT : 0), z];
 }
 
 /** Where a figure heads: its tile (shifted aside when shared), unless a trample places it. */

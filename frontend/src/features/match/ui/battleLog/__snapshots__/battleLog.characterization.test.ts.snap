@@ -762,7 +762,7 @@ exports[`battle log lines, one per branch > elementBent > case 0 1`] = `
 exports[`battle log lines, one per branch > elementBent > case 1 1`] = `
 {
   "actor": "p1",
-  "text": "J1 (Morwen) dobrou a Fogo (dobrada)",
+  "text": "J1 (Morwen) dobrou o Fogo (em dobro)",
 }
 `;
 

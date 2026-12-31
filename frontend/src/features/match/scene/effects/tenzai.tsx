@@ -1,14 +1,15 @@
 /** Tenzai: his walls, bonds and hidden breeze on the board, his orbit and Convergence on him, and each bending's burst. */
 import { sharesSecrets } from "@/game/domain/core/teams";
+import { ELEMENTS } from "@/game/domain/characters/tenzai/types";
 import {
   BendingBurst,
   BentElement,
   BreezeCoil,
   CombustionHands,
   ConvergenceAura,
-  ConvergenceEyes,
   ElementOrbit,
   HeistStreak,
+  RuneGlow,
   RELEASE_SECONDS,
   StoneWall,
   WaterTether,
@@ -36,39 +37,40 @@ export function StoneWalls({ fx: { view, board, layout, shown } }: { fx: BoardFx
     ));
 }
 
-export function Tethers({ fx: { view, layout } }: { fx: BoardFx }) {
+export function Tethers({ fx: { view, board, layout } }: { fx: BoardFx }) {
   return view.elementals.tethers.map((tether) => (
     <WaterTether
       key={`tether${tether.owner}`}
-      from={tokenPosition(view, layout, tether.target)}
-      to={tokenPosition(view, layout, tether.owner)}
+      from={tokenPosition(view, board, layout, tether.target)}
+      to={tokenPosition(view, board, layout, tether.owner)}
     />
   ));
 }
 
 /** Only the side of the one who set it sees his breeze (a projected party view never even carries another's). */
-export function HiddenBreeze({ fx: { view, layout, viewerId } }: { fx: BoardFx }) {
+export function HiddenBreeze({ fx: { view, board, layout, viewerId } }: { fx: BoardFx }) {
   return view.elementals.breezes
     .filter((breeze) => sharesSecrets(view.players, viewerId, breeze.owner))
     .map((breeze) => (
-      <group key={`breeze${breeze.owner}`} position={tokenPosition(view, layout, breeze.owner)}>
+      <group key={`breeze${breeze.owner}`} position={tokenPosition(view, board, layout, breeze.owner)}>
         <BreezeCoil />
       </group>
     ));
 }
 
 /** The burst of his latest bending, at his figure or at the tile it struck. */
-export function Bending({ fx: { view, layout } }: { fx: BoardFx }) {
+export function Bending({ fx: { view, board, layout } }: { fx: BoardFx }) {
   const bending = view.fx.bending;
   if (!bending) return null;
-  const at = bending.tile !== undefined ? layout.position(bending.tile) : tokenPosition(view, layout, bending.playerId);
+  const at =
+    bending.tile !== undefined ? layout.position(bending.tile) : tokenPosition(view, board, layout, bending.playerId);
   if (bending.kind === "heist") {
     if (!bending.targetId) return null;
     return (
       <HeistStreak
         key={`bending${bending.id}`}
-        from={tokenPosition(view, layout, bending.targetId)}
-        to={tokenPosition(view, layout, bending.playerId)}
+        from={tokenPosition(view, board, layout, bending.targetId)}
+        to={tokenPosition(view, board, layout, bending.playerId)}
       />
     );
   }
@@ -98,8 +100,11 @@ export function Orbit({ token }: { token: TokenFx }) {
   return orbit.length > 0 && <ElementOrbit elements={orbit} />;
 }
 
-export function GlowingEyes({ token, figure }: { token: TokenFx; figure: Object3D }) {
-  return token.player.tenzai.converged > 0 && <ConvergenceEyes figure={figure} />;
+/** His runes: those in his orbit lit, all four in the Convergence. */
+export function LitRunes({ token, figure }: { token: TokenFx; figure: Object3D }) {
+  if (token.character?.ability !== "fourElements") return null;
+  const { converged, orbit } = token.player.tenzai;
+  return <RuneGlow figure={figure} lit={() => (converged > 0 ? ELEMENTS : orbit)} />;
 }
 
 export function Combustion({ token }: { token: TokenFx }) {

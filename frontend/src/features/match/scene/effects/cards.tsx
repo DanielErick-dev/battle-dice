@@ -53,15 +53,15 @@ export function HealingHerbFx({ token }: { token: TokenFx }) {
   return token.cast?.card.cardId === "healingHerb" && <HealBurst key={`heal${token.cast.id}`} />;
 }
 
-export function ArcaneBlastFx({ fx: { view, layout } }: { fx: BoardFx }) {
+export function ArcaneBlastFx({ fx: { view, board, layout } }: { fx: BoardFx }) {
   const cast = view.fx.cast;
   return (
     cast?.card.cardId === "arcaneBlast" &&
     cast.targetId && (
       <ArcaneBeam
         key={`beam${cast.id}`}
-        from={tokenPosition(view, layout, cast.playerId)}
-        to={tokenPosition(view, layout, cast.targetId)}
+        from={tokenPosition(view, board, layout, cast.playerId)}
+        to={tokenPosition(view, board, layout, cast.targetId)}
       />
     )
   );

@@ -96,17 +96,17 @@ export function EmberFeet({ token }: { token: TokenFx }) {
 }
 
 /** Fireballs, bursts, the Impetus pillar and the Supernova, one at a time as they go off. */
-export function Blaze({ fx: { view, layout } }: { fx: BoardFx }) {
+export function Blaze({ fx: { view, board, layout } }: { fx: BoardFx }) {
   const blaze = view.fx.blaze;
   if (!blaze) return null;
-  const at = tokenPosition(view, layout, blaze.playerId);
+  const at = tokenPosition(view, board, layout, blaze.playerId);
   // Acted out with his strike, the fire waits for his hands to hit the ground.
   const strike = blaze.act === "strike" ? STRIKE_IMPACT : 0;
   const bolts = blaze.targetIds.map((id, index) => (
     <FireBolt
       key={id}
       from={at}
-      to={tokenPosition(view, layout, id)}
+      to={tokenPosition(view, board, layout, id)}
       delay={blaze.kind === "burst" ? strike + 0.2 + index * 0.08 : 0}
     />
   ));
