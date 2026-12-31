@@ -10,6 +10,7 @@ export const vinicius = {
   ability: "weeding",
   playable: true,
   holdsHoe: true,
+  introHoe: { from: 0.38, to: 3.7, blows: [1.5, 2.667] },
   shieldColor: "#b45309",
   stage: "farmPlot",
 } as const satisfies CharacterDefinition;

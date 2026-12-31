@@ -6,24 +6,37 @@ import { DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, PlaneGeo
 import { noise } from "@/features/characters/shared/hash";
 import { GLSL_NOISE } from "@/features/shared/three/glslNoise";
 import { uniform } from "@/features/shared/three/uniform";
-import { useDisposal } from "../kit/dispose";
-import type { Struck } from "../kit/struck";
-import { hatchedAt } from "./blaze";
+import { useDisposal } from "./dispose";
+import type { Struck } from "./struck";
 
 const SIZE = 0.105;
 
-/** Butterflies of ember, hatched out of the burning petals and fluttering round him from then on. */
-export function Butterflies({ count, struck }: { count: number; struck: Struck }) {
-  const parts = useMemo(() => ({ swarm: swarm(count), ember: emberMaterial() }), [count]);
+/** Butterflies that hatch one after another at the beat and flutter round the figure from then on. */
+export function Butterflies({
+  count,
+  struck,
+  hatchedAt,
+  wings,
+  size = SIZE,
+}: {
+  count: number;
+  struck: Struck;
+  /** How big one is, `lag` (0 to 1) telling it from the others. */
+  hatchedAt: (since: number | null, lag: number) => number;
+  /** GLSL that sets `color` from `shape` (0 at the wing's edge), `vAt`, `vSeed` and `uTime`. */
+  wings: string;
+  size?: number;
+}) {
+  const parts = useMemo(() => ({ swarm: swarm(count), dust: wingMaterial(wings, size) }), [count, wings, size]);
   useDisposal(parts);
   useFrame(({ clock }) => {
-    uniform(parts.ember, "uTime").value = clock.elapsedTime;
+    uniform(parts.dust, "uTime").value = clock.elapsedTime;
     const since = struck();
     const grown = parts.swarm.getAttribute("grown") as InstancedBufferAttribute;
     for (let index = 0; index < grown.count; index++) grown.setX(index, hatchedAt(since, noise(index >> 1)));
     grown.needsUpdate = true;
   });
-  return <mesh geometry={parts.swarm} material={parts.ember} frustumCulled={false} renderOrder={5} />;
+  return <mesh geometry={parts.swarm} material={parts.dust} frustumCulled={false} renderOrder={5} />;
 }
 
 /** Two wings a butterfly: which side each is, and the butterfly's seed. */
@@ -40,7 +53,7 @@ function swarm(count: number): InstancedBufferGeometry {
   return geometry;
 }
 
-function emberMaterial(): ShaderMaterial {
+function wingMaterial(wings: string, size: number): ShaderMaterial {
   return new ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -69,7 +82,7 @@ function emberMaterial(): ShaderMaterial {
         // Quick beats, with now and then a glide on wings held high.
         float beat = 0.5 + 0.95 * sin(uTime * (13.0 + 5.0 * wing.y) + wing.y * 30.0) * (0.45 + 0.55 * step(0.25, fract(uTime * 0.3 + wing.y * 9.0)));
         vec3 spread = side * wing.x * cos(beat) + above * sin(beat);
-        vec3 at = here + (spread * position.x + ahead * position.y) * ${SIZE.toFixed(3)} * (0.7 + 0.6 * wing.y) * grown;
+        vec3 at = here + (spread * position.x + ahead * position.y) * ${size.toFixed(3)} * (0.7 + 0.6 * wing.y) * grown;
         gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(at, 1.0);
       }`,
     fragmentShader: /* glsl */ `
@@ -87,12 +100,8 @@ function emberMaterial(): ShaderMaterial {
         float hind = lobe(vAt, vec2(0.33, 0.33), vec2(0.36, 0.24), -0.6);
         float shape = max(fore, hind) + 0.12 * (noise(vAt * 9.0 + vSeed * 20.0 + uTime) - 0.5);
         if (shape < 0.02) discard;
-        // Dark within like burnt paper, its edge and veins still alight.
-        float veins = pow(1.0 - abs(sin(atan(vAt.y - 0.5, vAt.x + 0.05) * 9.0)), 5.0);
-        float edge = smoothstep(0.34, 0.03, shape);
-        float heat = clamp(edge + veins * 0.7 + 0.25 * noise(vAt * 6.0 - uTime * 0.8), 0.0, 1.0);
-        vec3 color = mix(vec3(0.16, 0.01, 0.0), vec3(1.0, 0.24, 0.02), smoothstep(0.1, 0.6, heat));
-        color = mix(color, vec3(1.0, 0.72, 0.28), smoothstep(0.7, 1.0, heat));
+        vec3 color;
+        ${wings}
         gl_FragColor = vec4(color, 0.95);
       }`,
   });

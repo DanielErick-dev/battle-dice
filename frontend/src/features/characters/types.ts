@@ -85,6 +85,8 @@ export interface CharacterDefinition {
   holdsSword?: boolean;
   /** His hoe: stood beside him on the menu (PlantedHoe), out in the match only to hoe a trap out (HeldHoe). */
   holdsHoe?: boolean;
+  /** In both his hands between these seconds of his intro, biting the soil at each of `blows` (see WorkedHoe). */
+  introHoe?: { from: number; to: number; blows: readonly number[] };
   /** His fire, always: a live flame off each palm (see BodyFlames) and his clothes burning without burning up (ClothFire). */
   handFlame?: boolean;
   /** A prop made in code, held in the right hand in the moves that use it (see HeldVial). */

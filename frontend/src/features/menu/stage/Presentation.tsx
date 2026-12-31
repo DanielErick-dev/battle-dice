@@ -16,7 +16,6 @@ import { playAct, type Act } from "@/features/characters/core/playAct";
 import { PourStream } from "@/features/characters/alchemist/PourStream";
 import { SmokeCloud } from "@/features/characters/alchemist/SmokeCloud";
 import { ChairIntro } from "@/features/characters/akane/ChairIntro";
-import { PlantedHoe } from "@/features/characters/vinicius/HeldHoe";
 import { SCREEN_KISS_LANDS } from "@/features/characters/enchantress/kissToScreen";
 import { DESCENT_SECONDS, HeavenDescent, descentHeight } from "@/features/characters/seraphiel/HeavenDescent";
 import { ConvergenceAura } from "@/features/characters/tenzai/ElementalVfx";
@@ -267,6 +266,7 @@ export function Presentation({
           sounds.blownKiss(SCREEN_KISS_LANDS);
         },
         swordPlant: sounds.groundBreak,
+        hoe: sounds.groundBreak,
         tip: () => (tipped.current = true),
         pour: () => (pouring.current = true),
         smoke: () => setSmoke(performance.now()),
@@ -340,7 +340,6 @@ export function Presentation({
         </>
       )}
       {character.descends && <HeavenDescent size={FIGURE_HEIGHT} color={character.color} />}
-      {character.holdsHoe && <PlantedHoe size={FIGURE_HEIGHT} />}
       {character.introChair && <ChairIntro size={FIGURE_HEIGHT} riseSeconds={character.introChair.riseSeconds} />}
       {entrance && <WindGusts tips={tips} />}
       <group ref={stroll} position-z={character.introWalk ? -character.introWalk.distance * FIGURE_HEIGHT : 0}>

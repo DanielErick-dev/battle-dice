@@ -33,6 +33,10 @@ export const PROPS = {
   akaneLantern: { file: "akane/props/lantern.glb", vertices: 8_000, texture: 1024, sloppy: true },
   // 6.5M vertices of loose blossoms from Meshy (its remesh lost the pink): squeezed hard, the leaves kept apart.
   akaneTree: { file: "akane/props/tree.glb", vertices: 40_000, texture: 2048, sloppy: true },
+  // His yard, sculpted and animated by scripts/blender/beasts/chicken.py.
+  yardRooster: { file: "vinicius/props/rooster.glb", animated: true },
+  yardHen: { file: "vinicius/props/hen.glb", animated: true },
+  yardChick: { file: "vinicius/props/chick.glb", animated: true },
   viniciusHoe: { file: "vinicius/props/hoe.glb", vertices: 4_000, texture: 1024 },
   // Only 43k vertices after Meshy's remesh: kept whole, as squeezing it smears the texture across its UV seams.
   viniciusGarden: { file: "vinicius/props/garden.glb", vertices: 43_000, texture: 2048 },

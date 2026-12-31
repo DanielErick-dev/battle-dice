@@ -17,6 +17,7 @@ export type IntroCue =
   | "burst"
   | "voice"
   | "kiss"
+  | "hoe"
   | "swordPlant"
   | "tip"
   | "pour"
@@ -32,6 +33,7 @@ type IntroBeats = Pick<
   CharacterDefinition,
   | "introBurstSeconds"
   | "introFrost"
+  | "introHoe"
   | "introKiss"
   | "introPourSeconds"
   | "introSword"
@@ -56,6 +58,7 @@ export function introSchedule(character: IntroBeats, introSeconds: number, float
   if (character.introBurstSeconds) beats.push({ at: (character.introBurstSeconds / speed) * 1000, cue: "burst" });
   if (character.introVoice) beats.push({ at: (character.introVoice.seconds / speed) * 1000, cue: "voice" });
   if (character.introKiss) beats.push({ at: (character.introKiss.seconds / speed) * 1000, cue: "kiss" });
+  for (const blow of character.introHoe?.blows ?? []) beats.push({ at: (blow / speed) * 1000, cue: "hoe" });
   if (character.introSword) {
     beats.push({ at: (character.introSword.plantSeconds / speed) * 1000, cue: "swordPlant" });
   }

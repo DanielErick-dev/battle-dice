@@ -7,7 +7,7 @@ import { figureTurnInHand, handUnit, InHand } from "../core/inHand";
 import { Prop, usePropMesh } from "../core/props";
 
 /** The hoe's length in model units (he stands 1.7): short enough to stand under his hanging hand. */
-const HOE_LENGTH = 0.85;
+export const HOE_LENGTH = 0.85;
 /** The export's half length, along its x (PROP_HEIGHT units). */
 const HALF = 0.95;
 /** The export lies along x, blade at -x hanging to -y: gripped near the handle's top (+x) end. */
@@ -15,7 +15,7 @@ const GRIP_X = 0.7;
 /** The fist, in the hand bone's frame (Mixamo: +y along the fingers). */
 const HOLD = new Vector3(-0.025, 0.06, 0);
 /** Its axes in the figure's frame (+z ahead): the handle's top end (export +x) up, the blade (export -y) out that way. */
-const basis = (handleUp: Vector3, bladeOut: Vector3) =>
+export const hoeTurn = (handleUp: Vector3, bladeOut: Vector3) =>
   new Quaternion().setFromRotationMatrix(
     new Matrix4().makeBasis(
       handleUp,
@@ -24,13 +24,13 @@ const basis = (handleUp: Vector3, bladeOut: Vector3) =>
     ),
   );
 /** Chopping: the blade faces ahead. */
-const CHOPPING = basis(new Vector3(0, 1, 0), new Vector3(0, 0, 1));
+const CHOPPING = hoeTurn(new Vector3(0, 1, 0), new Vector3(0, 0, 1));
 /** Stood in the soil on the menu: the blade facing out to his right (seen edge-on from ahead), the top leaning in to him. */
-const STANDING = new Quaternion()
+export const STANDING = new Quaternion()
   .setFromAxisAngle(new Vector3(0, 0, 1), -0.08)
-  .multiply(basis(new Vector3(0, 1, 0), new Vector3(-1, 0, 0)));
+  .multiply(hoeTurn(new Vector3(0, 1, 0), new Vector3(-1, 0, 0)));
 /** Where the handle's top stands on the menu, in his model units: just outside his hanging right hand (measured). */
-const PLANTED_TOP = new Vector3(-0.33, 0.86, 0.07);
+export const PLANTED_TOP = new Vector3(-0.33, 0.86, 0.07);
 const PITCH = new Vector3(1, 0, 0);
 /** A chop: seconds for each blow, how many, where the blade bites the ground ahead and how far up it's raised from there. */
 const CHOP_SECONDS = 0.34;

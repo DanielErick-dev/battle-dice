@@ -12,8 +12,8 @@ import { preferences, usePreference } from "@/features/settings/preferences";
 import { useInlay } from "../kit/inlay";
 import { MirrorDais } from "../kit/MirrorDais";
 import { useStruck, type Struck } from "../kit/struck";
-import { wallAt } from "./blaze";
-import { Butterflies } from "./Butterflies";
+import { wallAt, hatchedAt } from "./blaze";
+import { Butterflies } from "../kit/Butterflies";
 import { EmberTrees } from "./EmberTrees";
 import { FireWall } from "./FireWall";
 import { FIRE_SIGN, PAVING } from "./painting";
@@ -22,6 +22,15 @@ import { SmoulderingCorner } from "./SmoulderingPage";
 import { CHARACTERS } from "@/features/characters";
 import type { SceneryProps } from "../types";
 import { itemAt } from "@/features/shared/collections/items";
+
+/** Burnt paper with its edge and veins still alight. */
+const EMBER_WINGS = /* glsl */ `
+  float veins = pow(1.0 - abs(sin(atan(vAt.y - 0.5, vAt.x + 0.05) * 9.0)), 5.0);
+  float edge = smoothstep(0.34, 0.03, shape);
+  float heat = clamp(edge + veins * 0.7 + 0.25 * noise(vAt * 6.0 - uTime * 0.8), 0.0, 1.0);
+  color = mix(vec3(0.16, 0.01, 0.0), vec3(1.0, 0.24, 0.02), smoothstep(0.1, 0.6, heat));
+  color = mix(color, vec3(1.0, 0.72, 0.28), smoothstep(0.7, 1.0, heat));
+`;
 
 /** The snap of his fingers in his intro, which sets it all alight. */
 const SNAP_SECONDS = CHARACTERS.akane.introChair.snapSeconds;
@@ -78,7 +87,7 @@ export function SakuraCourtyard({ intro, introSeconds }: SceneryProps) {
       <EmberTrees struck={struck} />
       <FallingPetals crowns={CROWNS} intro={intro} snapSeconds={SNAP_SECONDS} />
       <FireWall struck={struck} />
-      <Butterflies count={sparse ? 12 : 26} struck={struck} />
+      <Butterflies count={sparse ? 12 : 26} struck={struck} hatchedAt={hatchedAt} wings={EMBER_WINGS} />
       <Firelight struck={struck} />
       <StoneLantern />
       {/* An open notebook, one page lifting. */}

@@ -29,6 +29,7 @@ import { FrostSlam } from "@/features/characters/bjorn/FrostSlam";
 import { ScribeIntro } from "@/features/characters/scribe/ScribeIntro";
 import { JugglingBalls } from "@/features/characters/jester/JugglingBalls";
 import { SashKunai } from "@/features/characters/kage/SashKunai";
+import { WorkedHoe } from "@/features/characters/vinicius/WorkedHoe";
 import { JesterCards } from "@/features/characters/jester/JesterCards";
 import { LimbLightning } from "@/features/characters/monk/LimbLightning";
 import { MorwenStaff } from "@/features/characters/morwen/MorwenStaff";
@@ -106,6 +107,7 @@ export function FigureAttachments({
       {character.juggles && (
         <JugglingBalls figure={figure} size={FIGURE_HEIGHT} beats={character.juggles} acting={acting} />
       )}
+      {character.introHoe && <WorkedHoe figure={figure} beats={character.introHoe} acting={acting} />}
       {character.sashKunai && <SashKunai figure={figure} beats={character.sashKunai} acting={acting} />}
       {character.gesture && (
         <GestureProp gesture={character.gesture} figure={figure} size={FIGURE_HEIGHT} acting={acting} />
