@@ -2,48 +2,60 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { DoubleSide, MeshStandardMaterial, type Group } from "three";
-import { GROUND_RADIUS } from "../kit/geometry";
-import { usePropMesh } from "../kit/matchAssets";
+import { DoubleSide, MeshStandardMaterial, type Group, type PointLight } from "three";
 import { useCanvasTexture } from "@/features/shared/three/canvasTexture";
 import { FallingPetals, type Crown } from "./FallingPetals";
 import { Notebook } from "./Notebook";
-import { NOTEBOOK_SIZE } from "./layout";
-import { paintCourtyardFloor, paintNotebookPage } from "./textures";
-import { Courtyard, StoneLantern } from "./CourtyardPieces";
+import { DAIS, NOTEBOOK_SIZE, TREES } from "./layout";
+import { paintNotebookPage } from "./textures";
+import { preferences, usePreference } from "@/features/settings/preferences";
+import { useInlay } from "../kit/inlay";
+import { MirrorDais } from "../kit/MirrorDais";
+import { useStruck, type Struck } from "../kit/struck";
+import { wallAt } from "./blaze";
+import { Butterflies } from "./Butterflies";
+import { EmberTrees } from "./EmberTrees";
+import { FireWall } from "./FireWall";
+import { FIRE_SIGN, PAVING } from "./painting";
+import { StoneLantern } from "./StoneLantern";
 import { SmoulderingCorner } from "./SmoulderingPage";
-import { SnapFires } from "./SnapFires";
 import { CHARACTERS } from "@/features/characters";
 import type { SceneryProps } from "../types";
 import { itemAt } from "@/features/shared/collections/items";
 
-/** The petals in the air all catch at the snap of his fingers in his intro. */
-const SNAP_SECONDS = CHARACTERS.akane.introChair?.snapSeconds ?? 0;
+/** The snap of his fingers in his intro, which sets it all alight. */
+const SNAP_SECONDS = CHARACTERS.akane.introChair.snapSeconds;
 
-/** His own Meshy tree (ember blossoms on a trunk veined with magma, 2 tall in its export), one at each back corner. */
-const TREES = [
-  // Inside the courtyard's rim (its paving reaches about 0.95 out), roots on the stone.
-  { x: -0.7, z: -0.55, height: 2.4, turn: 0.4, sway: 0 },
-  { x: 0.7, z: -0.55, height: 2.25, turn: 2.6, sway: 1.7 },
-];
-/** The crown of each, where its petals fall from: tall and narrow, centred about 0.75 of the way up. */
-const CROWNS: readonly Crown[] = TREES.map(({ x, z, height }) => ({ x, y: height * 0.75, z, radius: height * 0.22 }));
+/** The crown of each tree, where its petals fall from: tall and narrow, about 0.75 of the way up. */
+const CROWNS: readonly Crown[] = TREES.map(({ x, z, height }) => ({ x, y: height * 0.7, z, radius: height * 0.24 }));
 
-/** Akane's stage: his fire is in the air (burning petals, the lantern's flame, smouldering pages). */
-export function SakuraCourtyard({ intro }: SceneryProps) {
-  const paving = useCanvasTexture({ size: 512, draw: paintCourtyardFloor, seed: 29, fadeFrom: 0.3 });
-  const treeMesh = usePropMesh("akaneTree");
+/** Banked embers in the carving until the snap; then fire runs out along it, and it burns on. */
+const CARVED = /* glsl */ `
+  float full = uStruck > 98.0 ? 0.0 : 1.0;
+  float reached = full * smoothstep(0.12, -0.05, reach - uStruck * 1.7);
+  float crawl = noise(vec2(turn * 4.0 + reach * 5.0, reach * 11.0 - uTime * 0.9));
+  float quick = noise(vec2(turn * 15.0, reach * 30.0 - uTime * 2.2));
+  float heat = clamp(0.1 + 0.16 * crawl + reached * (0.35 + 0.55 * crawl + 0.35 * (quick - 0.4) + 0.6 * exp(-uStruck * 0.7)), 0.0, 1.0);
+  vec3 fire = mix(vec3(0.1, 0.008, 0.0), vec3(1.0, 0.18, 0.01), smoothstep(0.1, 0.6, heat));
+  return mix(fire, vec3(1.0, 0.62, 0.16), smoothstep(0.7, 1.0, heat)) + vec3(1.0, 0.35, 0.05) * ring(reach) * full;
+`;
+
+/** Akane's stage: a courtyard of cherry trees where everything catches at the snap of his fingers. */
+export function SakuraCourtyard({ intro, introSeconds }: SceneryProps) {
+  const sparse = usePreference(preferences.effectsQuality) === "low";
+  const struck = useStruck(introSeconds, SNAP_SECONDS, intro);
+  const paving = useCanvasTexture(PAVING);
+  const sign = useCanvasTexture(FIRE_SIGN);
   const page = useCanvasTexture({ size: 128, draw: paintNotebookPage, seed: 7 });
   const materials = useMemo(
     () => ({
-      floor: new MeshStandardMaterial({ map: paving, transparent: true, roughness: 0.95, depthWrite: false }),
       page: new MeshStandardMaterial({ map: page, roughness: 0.9, side: DoubleSide }),
       paper: new MeshStandardMaterial({ color: "#efe9dc", roughness: 0.9 }),
       covers: ["#f4a6c6", "#9cc3e8", "#c7b3e6"].map((color) => new MeshStandardMaterial({ color, roughness: 0.7 })),
       pencil: new MeshStandardMaterial({ color: "#f2c14e", roughness: 0.6 }),
       lead: new MeshStandardMaterial({ color: "#d9b38c", roughness: 0.8 }),
     }),
-    [paving, page],
+    [page],
   );
   useEffect(
     () => () =>
@@ -52,47 +64,22 @@ export function SakuraCourtyard({ intro }: SceneryProps) {
         .forEach((material) => material.dispose()),
     [materials],
   );
-  const crowns = useRef<(Group | null)[]>([]);
   const leaf = useRef<Group>(null);
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
-    TREES.forEach(({ sway }, index) => {
-      const crown = crowns.current[index];
-      if (!crown) return;
-      crown.rotation.z = Math.sin(t * 0.6 + sway) * 0.012;
-      crown.rotation.x = Math.sin(t * 0.45 + 1 + sway) * 0.008;
-    });
     // A page lifting in the evening breeze and settling back.
     if (leaf.current) leaf.current.rotation.z = 0.04 + 0.6 * Math.max(0, Math.sin(t * 0.7)) ** 3;
   });
 
   return (
     <group>
-      <mesh material={materials.floor} rotation-x={-Math.PI / 2} position-y={0.001} renderOrder={-1}>
-        <circleGeometry args={[GROUND_RADIUS, 64]} />
-      </mesh>
-      {/* Each crown sways about its tree's foot. */}
-      {TREES.map((tree, index) => (
-        <group
-          key={index}
-          ref={(node) => {
-            crowns.current[index] = node;
-          }}
-          position={[tree.x, 0, tree.z]}
-          rotation-y={tree.turn}
-        >
-          <mesh
-            geometry={treeMesh.geometry}
-            material={treeMesh.material}
-            scale={tree.height / 2}
-            position-y={tree.height / 2}
-          />
-        </group>
-      ))}
+      <MirrorDais dais={DAIS} marble={paving} inlay={useInlay(sign, CARVED, struck)} shine={9} trim="#5a2a18" />
+      <EmberTrees struck={struck} />
       <FallingPetals crowns={CROWNS} intro={intro} snapSeconds={SNAP_SECONDS} />
-      <SnapFires key={intro} snapSeconds={SNAP_SECONDS} />
-      <Courtyard />
+      <FireWall struck={struck} />
+      <Butterflies count={sparse ? 12 : 26} struck={struck} />
+      <Firelight struck={struck} />
       <StoneLantern />
       {/* An open notebook, one page lifting. */}
       <group position={[0.44, 0, 0.3]} rotation-y={-0.5}>
@@ -134,4 +121,15 @@ export function SakuraCourtyard({ intro }: SceneryProps) {
       </group>
     </group>
   );
+}
+
+/** The fire's light on him and on the trees. */
+function Firelight({ struck }: { struck: Struck }) {
+  const light = useRef<PointLight>(null);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (light.current)
+      light.current.intensity = 0.8 + wallAt(struck()) * (9 + Math.sin(t * 9) + 0.8 * Math.sin(t * 17));
+  });
+  return <pointLight ref={light} position={[0, 0.9, -0.75]} color="#ff7a2c" distance={3.6} decay={2} />;
 }

@@ -30,7 +30,6 @@ export const PROPS = {
   greekColumn: "/models/props/themis/column.glb",
   scaleBeam: "/models/props/themis/scale-beam.glb",
   scalePan: "/models/props/themis/scale-pan.glb",
-  akaneCourtyard: "/models/props/akane/courtyard.glb",
   akaneLantern: "/models/props/akane/lantern.glb",
   akaneTree: "/models/props/akane/tree.glb",
   viniciusHoe: "/models/props/vinicius/hoe.glb",

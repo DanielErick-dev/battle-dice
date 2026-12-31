@@ -28,13 +28,15 @@ function noiseCode(hash: string, noise: string, seed: readonly [number, number])
 ${latticeCode(hash, noise)}`;
 }
 
+/** The corners go through floor(): folded into the hash's constants they'd round unlike their neighbours', and tear. */
 function latticeCode(hash: string, noise: string): string {
   return `float ${noise}(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
+  vec2 j = floor(i + 1.5);
   f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(${hash}(i), ${hash}(i + vec2(1.0, 0.0)), f.x),
-             mix(${hash}(i + vec2(0.0, 1.0)), ${hash}(i + vec2(1.0, 1.0)), f.x), f.y);
+  return mix(mix(${hash}(i), ${hash}(vec2(j.x, i.y)), f.x),
+             mix(${hash}(vec2(i.x, j.y)), ${hash}(j), f.x), f.y);
 }`;
 }
 

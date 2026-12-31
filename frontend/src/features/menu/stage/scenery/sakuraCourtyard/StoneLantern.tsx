@@ -7,49 +7,14 @@ import { useDisposal } from "../kit/dispose";
 import { FlameCard, usePropMesh, useSoftDisc } from "../kit/matchAssets";
 import { GLOW } from "../kit/materials";
 
-/** Meshy exports come out ±1 on their longest side, so these surface heights are measured in those units. */
-const COURTYARD_FLOOR = 0.035;
-const COURTYARD_LANTERNS: readonly (readonly [number, number])[] = [
-  [-0.77, -0.45],
-  [0.45, -0.77],
-  [0.73, 0.53],
-];
-const RIM_FIRE_BOX = 0.15;
 /** The garden lantern's fire box spans y -0.05 to 0.3 of its ±1 height. */
 const LANTERN_FIRE_FOOT = -0.02;
 const LANTERN_FIRE_MIDDLE = 0.12;
 
-/** Wide enough for the tree, the notebooks and the lantern to stand on it. */
-const COURTYARD_RADIUS = 1.35;
 /** The garden lantern at the front left, by the notebooks. */
-const LANTERN = { x: -0.88, z: 0.1, height: 0.62 };
+const LANTERN = { x: -0.95, z: 0.12, height: 0.62 };
 
 const HALO = new Color("#ffad5c");
-
-/** Akane's floor: a stone courtyard ringed by little lanterns, each with a live flame inside. Origin on the floor. */
-export function Courtyard() {
-  const courtyard = usePropMesh("akaneCourtyard");
-  const lift = (y: number) => (y - COURTYARD_FLOOR) * COURTYARD_RADIUS;
-  return (
-    <group>
-      <mesh
-        geometry={courtyard.geometry}
-        material={courtyard.material}
-        scale={COURTYARD_RADIUS}
-        position-y={lift(0)}
-        receiveShadow
-      />
-      {COURTYARD_LANTERNS.map(([x, z], index) => (
-        <LanternFire
-          key={index}
-          position={[x * COURTYARD_RADIUS, lift(RIM_FIRE_BOX) - 0.03, z * COURTYARD_RADIUS]}
-          width={0.03}
-          seed={index * 3.3}
-        />
-      ))}
-    </group>
-  );
-}
 
 /** The stone garden lantern, a flame burning in its fire box. */
 export function StoneLantern() {

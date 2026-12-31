@@ -1,45 +1,4 @@
-import { withDressing, type GroundDressing } from "../kit/groundDressing";
 import { type Painter } from "@/features/shared/three/canvasTexture";
-
-/** Pale pavers in staggered rows, mossy joints, the odd fallen petal; tinted by the dusk. */
-const paintPaving: Painter = (context, size, random) => {
-  context.fillStyle = "#2a2b26";
-  context.fillRect(0, 0, size, size);
-  const row = 84;
-  for (let y = 0; y < size; y += row) {
-    const offset = (y / row) % 2 ? row * 0.5 : 0;
-    for (let x = -offset; x < size;) {
-      const width = row * (0.8 + random() * 0.7);
-      const shade = 92 + random() * 26;
-      context.fillStyle = `rgb(${shade + 8},${shade},${shade + 2})`;
-      context.fillRect(x + 3, y + 3, width - 6, row - 6);
-      x += width;
-    }
-  }
-  for (let fleck = 0; fleck < 3000; fleck++) {
-    context.fillStyle = random() < 0.55 ? "rgba(40,36,38,0.3)" : "rgba(220,210,214,0.18)";
-    context.fillRect(random() * size, random() * size, 1 + random() * 2, 1 + random() * 2);
-  }
-  for (let tuft = 0; tuft < 90; tuft++) {
-    const y = Math.floor(random() * (size / row)) * row + (random() < 0.5 ? 0 : row - 3);
-    context.fillStyle = `rgba(70,96,52,${0.4 + random() * 0.3})`;
-    context.fillRect(random() * size, y - 1, 4 + random() * 10, 4);
-  }
-  for (let petal = 0; petal < 120; petal++) {
-    context.fillStyle = random() < 0.5 ? "rgba(160,18,40,0.9)" : "rgba(110,12,28,0.85)";
-    context.beginPath();
-    context.ellipse(
-      random() * size,
-      random() * size,
-      2.5 + random() * 2,
-      1.5 + random(),
-      random() * Math.PI,
-      0,
-      Math.PI * 2,
-    );
-    context.fill();
-  }
-};
 
 /** A ruled exercise-book page with a margin and lines of tidy notes. */
 export const paintNotebookPage: Painter = (context, size, random) => {
@@ -72,14 +31,3 @@ export const paintNotebookPage: Painter = (context, size, random) => {
     context.stroke();
   }
 };
-
-/** A stepping-stone path across the courtyard, crimson petals piling up under the trees. */
-const COURTYARD_GROUND: GroundDressing = {
-  wash: { colour: "#7f1d1d", alpha: 0.2 },
-  path: { kind: "slabs", colour: "#8e8577", edge: "#4d463d", width: [0.15, 0.24], wind: 0.04 },
-  litter: [
-    { shape: "petal", colours: ["#b5122b", "#7f0d1f", "#dc2626"], count: 260, size: 4, pile: [0, 0.5, 0, 0.55] },
-  ],
-};
-
-export const paintCourtyardFloor = withDressing(paintPaving, COURTYARD_GROUND);
