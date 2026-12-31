@@ -17,6 +17,7 @@ const WORN_PROPS: Partial<Record<CharacterId, readonly PropId[]>> = {
 /** Props only an ability or a later event shows: fetched in the background once the match is on screen. */
 const RARE_PROPS: Partial<Record<CharacterId, readonly PropId[]>> = {
   archer: ["elvenArrow"],
+  auric: ["leviathan"],
   bjorn: ["frostCluster", "frostSpire"],
   necromancer: ["skull", "skeletalHand", "skeleton"],
   seraphiel: ["fallenCrown", "fallenWings", "hellHand"],
