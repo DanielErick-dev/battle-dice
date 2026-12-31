@@ -1,18 +1,19 @@
 import type { CharacterDefinition } from "@/features/characters";
+import { BEGINS, releasedAt, STOMP } from "@/features/characters/tenzai/entrance";
+import { ELEMENTS } from "@/game/domain/characters/tenzai/types";
+import type { Element } from "@/game/domain/types";
 
-/** Without an intro, a levitating character stands a moment before rising, so the lift reads. */
-export const RISE_DELAY_MS = 600;
 // Intro pour (CharacterDefinition.introPourSeconds): tip, pour, and the drops' fall to the floor.
 const POUR_TIP_MS = 300;
 const POUR_MS = 1000;
 const POUR_DROP_MS = 550;
-/** Share of a meditating figure's intro after which it starts to levitate. */
-const MEDITATE_RISE_AT = 0.7;
 
 export type IntroCue =
   | "introEnd"
   | "showcase"
-  | "meditateRise"
+  | "bend"
+  | "stomp"
+  | "thunder"
   | "frostImpact"
   | "burst"
   | "voice"
@@ -27,6 +28,8 @@ export type IntroCue =
 export interface IntroBeat {
   at: number;
   cue: IntroCue;
+  /** Of a "bend": what he bends. */
+  element?: Element;
 }
 
 type IntroBeats = Pick<
@@ -39,21 +42,25 @@ type IntroBeats = Pick<
   | "introSword"
   | "introVoice"
   | "introSpeed"
-  | "meditates"
+  | "introBending"
+  | "introStrikeSeconds"
 >;
 
 /** When each intro beat fires (ms after the clips load), in the order they're scheduled: same-time beats keep it. */
-export function introSchedule(character: IntroBeats, introSeconds: number, floats: boolean): IntroBeat[] {
+export function introSchedule(character: IntroBeats, introSeconds: number): IntroBeat[] {
   const introMs = introSeconds * 1000;
   const speed = character.introSpeed ?? 1;
   // Straight on from the intro (it hands over before its end, see shownSeconds): a held last pose looks frozen.
   const beats: IntroBeat[] = [
     { at: introMs, cue: "introEnd" },
-    { at: introMs > 0 ? introMs : floats ? RISE_DELAY_MS : 0, cue: "showcase" },
+    { at: introMs, cue: "showcase" },
   ];
   if (introMs <= 0) return beats;
-  // Tenzai's intro ends crouched: he starts rising into his floating lotus before it's over, on his own.
-  if (character.meditates) beats.push({ at: introMs * MEDITATE_RISE_AT, cue: "meditateRise" });
+  if (character.introBending) {
+    beats.push(...ELEMENTS.map((element) => ({ at: releasedAt(element) * 1000, cue: "bend" as const, element })));
+    beats.push({ at: (BEGINS.earth + STOMP) * 1000, cue: "stomp" });
+  }
+  if (character.introStrikeSeconds) beats.push({ at: (character.introStrikeSeconds / speed) * 1000, cue: "thunder" });
   if (character.introFrost) beats.push({ at: character.introFrost.impactSeconds * 1000, cue: "frostImpact" });
   if (character.introBurstSeconds) beats.push({ at: (character.introBurstSeconds / speed) * 1000, cue: "burst" });
   if (character.introVoice) beats.push({ at: (character.introVoice.seconds / speed) * 1000, cue: "voice" });

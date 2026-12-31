@@ -9,48 +9,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gesture import act, bake, beat, clip
 
 # As in signature.py: wrists from the shoulder (out, ahead, up), hands as fingers then palm.
-OUT, WIDE, DOWN = (0.7, 0.3, -1), (1, 0.2, -0.4), (0.3, 0.6, -1)
-PALM_UP, PALM_DOWN, STOP = (0, 1, 0.1, 0, 0, 1), (0, 1, 0, 0, 0, -1), (0, 0.1, 1, 0, 1, 0)
+OUT, WIDE = (0.7, 0.3, -1), (1, 0.2, -0.4)
 FREE = (0,) * 6
-
-
-# Knuckles together before the belly, as he gathers the four elements.
-JOINED, JOINED_ELBOW, JOINED_HAND = (-0.1, 0.24, -0.33), (1, 0.25, -0.5), (-1, 0.25, 0, 0, -0.4, -1)
-SEATED = -0.82
-
-
-def lotus_sit():
-    """Crosses his ankles and folds down into the lotus, the fists coming together."""
-    return act(
-        52,
-        loop=True,
-        seat={0: 0.0, 8: 0.0, 40: 1.0, 52: 1.0},
-        lift={0: 0.0, 6: -0.03, 40: SEATED - 0.02, 46: SEATED, 52: SEATED},
-        spine={0: None, 20: (0.42, 0, 0), 38: (0.16, 0, 0), 46: (0.0, 0, 0), 52: (0.02, 0, 0)},
-        head={0: None, 20: (-0.16, 0, 0), 46: (0.12, 0, 0), 52: (0.1, 0, 0)},
-        **{side: {0: None, 18: (0.34, 0.26, -0.28), 34: (0.3, 0.3, -0.28), 48: JOINED, 52: JOINED} for side in "RL"},
-        **{side + "E": {0: None, 18: WIDE, 48: JOINED_ELBOW, 52: JOINED_ELBOW} for side in "RL"},
-        **{side + "H": {0: FREE, 34: FREE, 48: JOINED_HAND, 52: JOINED_HAND} for side in "RL"},
-        **{side + "F": {0: 0.4, 34: 0.4, 48: 1.45, 52: 1.45} for side in "RL"},
-    )
-
-
-def lotus_breath():
-    """Held there, breathing: a loop."""
-    high = (-0.1, 0.25, -0.31)
-    return act(
-        96,
-        loop=True,
-        seat={0: 1.0, 96: 1.0},
-        lift={0: SEATED, 48: SEATED + 0.006, 96: SEATED},
-        spine={0: (0.02, 0, 0), 48: (-0.05, 0, 0), 96: (0.02, 0, 0)},
-        head={0: (0.1, 0, 0), 48: (0.03, 0, 0), 96: (0.1, 0, 0)},
-        shoulder={0: 0.0, 48: 0.06, 96: 0.0},
-        **{side: {0: JOINED, 48: high, 96: JOINED} for side in "RL"},
-        **{side + "E": {0: JOINED_ELBOW, 96: JOINED_ELBOW} for side in "RL"},
-        **{side + "H": {0: JOINED_HAND, 96: JOINED_HAND} for side in "RL"},
-        **{side + "F": {0: 1.45, 96: 1.45} for side in "RL"},
-    )
 
 
 def call_for_help():
@@ -153,8 +113,6 @@ def chat():
 
 
 CLIPS = {
-    "lotus-sit": lotus_sit,
-    "lotus-breath": lotus_breath,
     "help": call_for_help,
     "leap": leap,
     "warm": warm_hands,

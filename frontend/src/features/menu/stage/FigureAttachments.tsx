@@ -1,10 +1,10 @@
 "use client";
 
-import { useFrame } from "@react-three/fiber";
-import { useState, type ReactNode, type RefObject } from "react";
+import type { RefObject } from "react";
 import type { Object3D, Vector3 } from "three";
 import type { CharacterDefinition } from "@/features/characters";
-import { RuneGlow } from "@/features/characters/tenzai/ElementalVfx";
+import { RuneGlow, TenzaiEntrance } from "@/features/characters/tenzai/ElementalVfx";
+import { releasedAt } from "@/features/characters/tenzai/entrance";
 import { ELEMENTS } from "@/game/domain/characters/tenzai/types";
 import { HeldVial } from "@/features/characters/alchemist/HeldVial";
 import { Handbag } from "@/features/characters/enchantress/Handbag";
@@ -32,9 +32,15 @@ import { SashKunai } from "@/features/characters/kage/SashKunai";
 import { WorkedHoe } from "@/features/characters/vinicius/WorkedHoe";
 import { JesterCards } from "@/features/characters/jester/JesterCards";
 import { LimbLightning } from "@/features/characters/monk/LimbLightning";
+import { StormStamp } from "@/features/characters/monk/StormStamp";
 import { MorwenStaff } from "@/features/characters/morwen/MorwenStaff";
 import { FIGURE_HEIGHT } from "./layout";
 import type { WingTips } from "./WindGusts";
+
+/** Tenzai's runes: in his entrance each lights as its element leaves him, and from then on all stay lit. */
+function litBy(now: Acting | null) {
+  return now?.clip === "intro" ? ELEMENTS.filter((element) => now.seconds >= releasedAt(element)) : ELEMENTS;
+}
 
 /** What the stage figure carries and casts, attached to its bones; the refs are driven by Presentation. */
 export function FigureAttachments({
@@ -45,7 +51,6 @@ export function FigureAttachments({
   hands,
   seated,
   bagOut,
-  hovering,
   stroke,
   tips,
   swordAway,
@@ -65,7 +70,6 @@ export function FigureAttachments({
   seated: RefObject<boolean>;
   /** Her handbag is on her arm (introBag). */
   bagOut: RefObject<boolean>;
-  hovering: RefObject<boolean>;
   stroke: RefObject<number | null>;
   /** Only during a winged entrance, whose gusts fly from them. */
   tips: WingTips | undefined;
@@ -75,11 +79,18 @@ export function FigureAttachments({
   mouth: RefObject<Vector3>;
   kissedAt: RefObject<number | null>;
 }) {
+  const strikeSeconds =
+    character.introStrikeSeconds === undefined ? undefined : character.introStrikeSeconds / (character.introSpeed ?? 1);
   return (
     <>
       {character.energyBlades && <EnergyBlades figure={figure} color={character.color} active={hands.blades} />}
       {character.holdsStaff && <MorwenStaff figure={figure} color={character.color} active={hands.wand} />}
-      {character.meditates && <RuneGlow figure={figure} lit={() => (hovering.current ? ELEMENTS : [])} />}
+      {character.introBending && (
+        <>
+          <TenzaiEntrance figure={figure} size={FIGURE_HEIGHT} acting={acting} />
+          <RuneGlow figure={figure} lit={() => litBy(acting.current)} />
+        </>
+      )}
       {character.introCards && (
         <JesterCards
           figure={figure}
@@ -127,12 +138,11 @@ export function FigureAttachments({
           size={FIGURE_HEIGHT}
           color={character.color}
           active={hands.lightning}
-          strikeSeconds={
-            character.introStrikeSeconds === undefined
-              ? undefined
-              : character.introStrikeSeconds / (character.introSpeed ?? 1)
-          }
+          strikeSeconds={strikeSeconds}
         />
+      )}
+      {strikeSeconds !== undefined && (
+        <StormStamp size={FIGURE_HEIGHT} color={character.color} at={strikeSeconds} acting={acting} />
       )}
       {character.wand && <FrostWand figure={figure} active={hands.wand} flourish={character.introWand} />}
       {character.wings && <Wings figure={figure} wings={character.wings} stroke={stroke} tips={tips} folded={seated} />}
@@ -164,13 +174,4 @@ export function FigureAttachments({
       )}
     </>
   );
-}
-
-/** Shows its children only once the figure floats (Tenzai's Convergence on the stage). */
-export function WhileHovering({ hovering, children }: { hovering: RefObject<boolean>; children: ReactNode }) {
-  const [shown, setShown] = useState(false);
-  useFrame(() => {
-    if (hovering.current !== shown) setShown(hovering.current);
-  });
-  return shown ? children : null;
 }

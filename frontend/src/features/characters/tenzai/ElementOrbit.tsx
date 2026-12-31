@@ -8,8 +8,8 @@ import type { Element } from "@/game/domain/types";
 import { ElementCharm } from "./ElementCharms";
 import { CONVERGENCE, ELEMENT_COLOR } from "./palette";
 
-/** In the Convergence he sits: they circle him low there, clear of his face and his chest. */
-const SEATED_HEIGHT = 0.28;
+/** In the Convergence they circle him wide and low, clear of his face and his chest. */
+const CONVERGED_HEIGHT = 0.5;
 
 /** The elements he has bent since his last Convergence, circling his waist. */
 export function ElementOrbit({ elements, bright = false }: { elements: readonly Element[]; bright?: boolean }) {
@@ -19,7 +19,7 @@ export function ElementOrbit({ elements, bright = false }: { elements: readonly 
     if (root.current) root.current.rotation.y += delta * (bright ? 2.4 : 1.2);
   });
   return (
-    <group ref={root} position-y={bright ? SEATED_HEIGHT : 0.95}>
+    <group ref={root} position-y={bright ? CONVERGED_HEIGHT : 0.95}>
       {elements.map((element, index) => {
         const angle = (index / Math.max(1, elements.length)) * Math.PI * 2;
         return (

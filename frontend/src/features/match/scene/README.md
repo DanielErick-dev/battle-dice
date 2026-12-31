@@ -50,7 +50,7 @@ A cada quadro o `PlayerToken` faz três passos, nesta ordem:
 
 **Passos** (`token/footfall.ts`). Enquanto corre, cada boneco conta os pés no mesmo compasso da poeira da corrida e avisa `onFootfall` a cada um; é aí que toca o som de passo (o Guardião invisível não avisa).
 
-Prioridade dos clipes, do mais forte ao mais fraco: `knocked` → `hop` → `shove` → `dash` → `land` → reação da Têmis (`guard` → `cast` → `scoff`) → `brake` → `run`/`float` → `sit` → `cast` → `rest`/`float`/`idle`.
+Prioridade dos clipes, do mais forte ao mais fraco: `knocked` → `hop` → `shove` → `dash` → `land` → reação da Têmis (`guard` → `cast` → `scoff`) → `brake` → `run` → `sit` → `cast` → `rest`/`idle`.
 
 O `CharacterModel` toca o clipe pedido. Como cada clipe toca (velocidade, se toca uma vez só) e quanto dura a transição entre dois clipes ficam em `features/characters/core/clipPlayback.ts`, numa tabela com uma linha por clipe: um clipe novo em `CharacterClip` não compila até ganhar a sua linha.
 
@@ -84,14 +84,14 @@ Eles ficam num arquivo por dono, com os mesmos nomes do domínio: `bjorn.tsx`, `
 
 O `effects/index.ts` junta tudo em listas, por lugar:
 
-| Lista                  | Onde aparece                                                    | Recebe             |
-| ---------------------- | --------------------------------------------------------------- | ------------------ |
-| `TOKEN_EFFECTS.aura`   | em volta do boneco, na escala dele, subindo junto quando levita | `token`            |
-| `TOKEN_EFFECTS.ground` | nos pés do boneco                                               | `token`            |
-| `TOKEN_EFFECTS.body`   | no corpo, girando junto com ele                                 | `token`            |
-| `TOKEN_EFFECTS.figure` | presos nos ossos do modelo (asas, varinha, frasco)              | `token` e `figure` |
-| `BOARD_EFFECTS`        | no tabuleiro, antes dos bonecos                                 | `fx`               |
-| `OVERLAY_EFFECTS`      | no tabuleiro, depois dos bonecos                                | `fx`               |
+| Lista                  | Onde aparece                                       | Recebe             |
+| ---------------------- | -------------------------------------------------- | ------------------ |
+| `TOKEN_EFFECTS.aura`   | em volta do boneco, na escala dele                 | `token`            |
+| `TOKEN_EFFECTS.ground` | nos pés do boneco                                  | `token`            |
+| `TOKEN_EFFECTS.body`   | no corpo, girando junto com ele                    | `token`            |
+| `TOKEN_EFFECTS.figure` | presos nos ossos do modelo (asas, varinha, frasco) | `token` e `figure` |
+| `BOARD_EFFECTS`        | no tabuleiro, antes dos bonecos                    | `fx`               |
+| `OVERLAY_EFFECTS`      | no tabuleiro, depois dos bonecos                   | `fx`               |
 
 - `token` (`TokenFx`): o jogador, a ficha do personagem, a cor, os sinais do `tokenSignals` e as refs que o `PlayerToken` atualiza a cada quadro (`live.seated`, `live.wandOut`…).
 - `fx` (`BoardFx`): a `MatchView`, o tabuleiro, o layout, quem está olhando e `shown(casa)` (se a trilha daquela casa está visível).

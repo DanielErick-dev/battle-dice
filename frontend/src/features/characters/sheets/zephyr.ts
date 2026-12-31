@@ -8,7 +8,7 @@ export const zephyr = {
   color: "#86efac",
   model: model("zephyr"),
   ability: "fourElements",
-  meditates: true,
+  introBending: true,
   // His bending clips are the show: no generic spin-and-hop on top of them.
   castsStill: true,
   playable: true,

@@ -1,6 +1,7 @@
 # Tenzai's bendings, each in its own martial art: water in tai chi, earth in a rooted stance, fire in kicks and
 # punches, wind turning on himself. The frame each element leaves his hands is RELEASE_SECONDS in BendingHands.tsx.
-#   tenzai.py -- <idle.glb> <out.glb> <tide|quake|flare|gust>   (see gesture.py)
+# His entrance runs all four together; the Convergence roots him to the ground and draws them in.
+#   tenzai.py -- <idle.glb> <out.glb> <tide|quake|flare|gust|intro|converge>   (see gesture.py)
 import math
 import os
 import sys
@@ -157,4 +158,79 @@ def gust():
     )
 
 
-bake(*{f.__name__: f for f in (tide, quake, flare, gust)}[clip]())
+def mixed(a, z, share):
+    """Everything two shapes hold, part of the way from one to the other."""
+    if isinstance(a, dict):
+        return {name: mixed(a[name], z[name], share) for name in a}
+    if isinstance(a, tuple):
+        return tuple(mixed(p, q, share) for p, q in zip(a, z))
+    return a + (z - a) * share
+
+
+# Frames over which one bending turns into the next, and how high a foot steps to its new place meanwhile.
+JOIN, STEP = 10, 0.07
+# Each bending of his entrance: the frame its own clip would have begun on, and the one it takes over at
+# (ENTRANCE in tenzai/entrance.ts).
+FLOW = ((tide, 0, 0), (quake, 37, 42), (flare, 79, 83), (gust, 111, 115))
+
+
+def intro():
+    """The four bendings in one breath: each grows out of the last one's follow-through, his feet stepping across."""
+    parts = [(bending()[0], begins, takes) for bending, begins, takes in FLOW]
+
+    def shape(f):
+        at = max(i for i, (_, _, takes) in enumerate(parts) if f >= takes)
+        moved, begins, takes = parts[at]
+        now = moved(f - begins)
+        if at > 0 and f < takes + JOIN:
+            share = (f - takes) / JOIN
+            before, began, _ = parts[at - 1]
+            old = before(f - began)
+            now, new = mixed(old, now, share * share * (3 - 2 * share)), now
+            for side in SIDES:
+                far = math.dist(old["feet"][side][:2], new["feet"][side][:2])
+                out_, ahead, up = now["feet"][side]
+                now["feet"][side] = (out_, ahead, up + min(STEP, far * 0.5) * math.sin(math.pi * share))
+        return now
+
+    return shape, FLOW[-1][1] + 62
+
+
+# Both fists come down and the elements answer (CONVERGE_SECONDS in tenzai/entrance.ts).
+CALLED = 36
+
+
+def converge():
+    """Plants himself wide, gathers everything from the ground to over his head, and brings it down into himself."""
+    low, side, crown, core = (0.2, 0.24, -0.44), (0.52, 0.1, 0.04), (0.04, 0.16, 0.44), (0.1, 0.16, -0.24)
+    strain = (0.005, 0.005, 0.008)
+    arms = {8: low, 18: side, 28: crown, CALLED: core, 52: core}
+    palms = {8: PALM_UP, 18: (1, 0.2, 0.3, 0, 0, 1), 28: (-0.6, 0.2, 0.8, 0, 0, -1), CALLED: PALM_UP, 52: PALM_UP, 62: FREE}
+    elbows = {8: WIDE, 28: WIDE, CALLED: (0.9, 0.7, -0.4), 52: (0.9, 0.7, -0.4)}
+    fists = {8: 0.2, 28: 0.15, CALLED - 3: 1.4, 54: 1.4}
+    return carried(
+        act(
+            70,
+            extra=beat(CALLED + 1, 52, 5, R=strain, L=strain),
+            living=True,
+            R=arms,
+            L=arms,
+            RE=elbows,
+            LE=elbows,
+            RH=palms,
+            LH=palms,
+            RF=fists,
+            LF=fists,
+            hips={8: (0.05, 0, 0), 28: (-0.04, 0, 0), CALLED: (0.06, 0, 0), 52: (0.05, 0, 0)},
+            spine={8: (0.24, 0, 0), 28: (-0.24, 0, 0), CALLED: (0.12, 0, 0), 52: (0.02, 0, 0)},
+            head={8: (0.08, 0, 0), 28: (-0.18, 0, 0), CALLED: (0.06, 0, 0), 52: (-0.08, 0, 0)},
+            lift={8: -0.17, 28: -0.05, CALLED: -0.24, 52: -0.21, 64: -0.04},
+            shoulder={28: 0.2, CALLED: 0.02},
+            fR={3: None, 6: (0.1, 0, 0.06), 9: (0.2, 0, 0), 56: (0.2, 0, 0), 60: (0.1, 0, 0.05), 64: None},
+            fL={9: None, 13: (0.1, 0, 0.06), 16: (0.2, 0, 0), 60: (0.2, 0, 0), 64: (0.1, 0, 0.05), 68: None},
+        ),
+        sway={6: (0.05, 0), 13: (-0.05, 0), 20: (0, 0), 58: (0.04, 0), 64: (-0.02, 0)},
+    )
+
+
+bake(*{f.__name__: f for f in (tide, quake, flare, gust, intro, converge)}[clip]())

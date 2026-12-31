@@ -14,7 +14,6 @@ export type CharacterClip =
   | "cast"
   | "intro"
   | "showcase"
-  | "float"
   | "dash"
   | "land"
   | "shove"
@@ -31,8 +30,7 @@ export type CharacterClip =
   | "tide"
   | "flare"
   | "gust"
-  | "meditate"
-  | "lotus"
+  | "converge"
   | "vault"
   | "punch"
   | "ouch"
@@ -135,8 +133,8 @@ export interface CharacterDefinition {
   introPourSeconds?: number;
   /** Her staff, out in the right hand through her intro and as she uses her ability (see MorwenStaff). */
   holdsStaff?: boolean;
-  /** Hovers on the menu stage in the lotus with his Convergence aura (Tenzai), no staff. */
-  meditates?: boolean;
+  /** Bends the four elements one after the other in his intro (Tenzai, see TenzaiEntrance). */
+  introBending?: boolean;
   /** Their menu intro is a descent out of heaven in a column of light, landing on the pedestal (see HeavenDescent). */
   descends?: boolean;
   /** Seconds into the intro when they break loose: the wings snap open and the ground cracks (see fallenEntrance). */
@@ -166,7 +164,7 @@ export interface CharacterDefinition {
   bodyEnergy?: { delaySeconds: number };
   /** Playback speed of their intro (1 by default); the intro's beats below are in the clip's own seconds. */
   introSpeed?: number;
-  /** Seconds into the intro when a bolt falls from the sky and runs down their legs (with limbLightning). */
+  /** Seconds into the intro when they stamp and lightning falls on them and around them (with limbLightning). */
   introStrikeSeconds?: number;
   /** Uses their ability without moving (no cast clip, no leap, no burst): the effect is the show. */
   castsStill?: boolean;

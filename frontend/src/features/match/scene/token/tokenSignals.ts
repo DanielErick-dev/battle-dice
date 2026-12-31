@@ -56,7 +56,6 @@ export function tokenSignals(view: MatchView, player: Player): TokenSignals {
     weeded: own?.kind === "weeded" ? effectKey(own) : null,
     // Only stepping onto a wall's tile mid-walk crosses it: a wall raised under someone, or a teleport onto it, doesn't.
     overWall: view.walkEnd?.playerId === id && view.elementals.walls.some((wall) => wall.tile === player.position),
-    meditating: player.tenzai.converged > 0,
     hauled: isHauled(view, id),
     gulped:
       view.fx.beast?.act === "attack" &&
@@ -108,8 +107,8 @@ function emoteOf(view: MatchView, id: string): TokenSignals["emote"] {
 /** Keeps trample hit ids apart from effect keys. */
 const TRAMPLE_HIT = 1_000_000;
 
-/** Tenzai's gesture for each element he bends. */
-const BENDING_CLIPS = { earth: "quake", water: "tide", fire: "flare", wind: "gust" } as const;
+/** Tenzai's gesture for each element he bends, and for all four at once. */
+const BENDING_CLIPS = { earth: "quake", water: "tide", fire: "flare", wind: "gust", convergence: "converge" } as const;
 
 /** A one-off clip the figure acts out: Akane's fury, Tenzai bending, punching a wall, the Grand Ball. */
 function outburstOf(view: MatchView, id: string, own: TileEffectView | null): TokenSignals["outburst"] {

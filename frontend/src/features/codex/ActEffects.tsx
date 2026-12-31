@@ -18,7 +18,7 @@ import { BallCircle } from "@/features/characters/enchantress/BallCircle";
 import { BlackFlameMark } from "@/features/characters/kage/BlackFlameMark";
 import { Susanoo } from "@/features/characters/kage/Susanoo";
 import { FrostStream } from "@/features/characters/fairy/FrostStream";
-import { BendingBurst, RELEASE_SECONDS } from "@/features/characters/tenzai/ElementalVfx";
+import { BendingBurst, burstDelay } from "@/features/characters/tenzai/ElementalVfx";
 import { AbilityFlash } from "@/features/match/scene/effects/abilities";
 import { PitchFire } from "@/features/match/scene/effects/akane";
 import { KnockedBurst, ShoveImpact, UntamedAura } from "@/features/match/scene/effects/bjorn";
@@ -73,8 +73,6 @@ const none = () => ({ current: 0 });
 function useStageToken({ character, act, acting }: ActShow): TokenFx | null {
   const player = useLonePlayer(character);
   const [live] = useState(() => ({
-    rise: none(),
-    levitating: off(),
     seated: off(),
     bladesOut: off(),
     crackling: off(),
@@ -86,7 +84,7 @@ function useStageToken({ character, act, acting }: ActShow): TokenFx | null {
   }));
   if (!player) return null;
   const during = (...clips: CharacterClip[]) => (act && clips.includes(act.clip) ? act.id : null);
-  const outburst = during("quake", "tide", "flare", "gust", "strike", "fume");
+  const outburst = during("quake", "tide", "flare", "gust", "converge", "strike", "fume");
   const hurt = during("ouch", "punch");
   return {
     player,
@@ -122,7 +120,6 @@ function useStageToken({ character, act, acting }: ActShow): TokenFx | null {
     emote: null,
     weeded: null,
     overWall: false,
-    meditating: false,
     hauled: false,
     gulped: false,
     hit: hurt === null || act?.clip === "punch" ? null : { id: hurt, strength: 0.7, recoil: true },
@@ -191,12 +188,12 @@ function Spell({
   clip: CharacterClip;
   body: RefObject<Object3D | null>;
 }): ReactNode {
-  if (clip in CLIP_ELEMENTS) {
-    const element = CLIP_ELEMENTS[clip as keyof typeof CLIP_ELEMENTS];
+  if (clip in CLIP_ELEMENTS || clip === "converge") {
+    const kind = clip === "converge" ? "convergence" : CLIP_ELEMENTS[clip as keyof typeof CLIP_ELEMENTS];
     return (
       <group position={FEET}>
-        <Delayed seconds={RELEASE_SECONDS[element]}>
-          <BendingBurst kind={element} />
+        <Delayed seconds={burstDelay(kind)}>
+          <BendingBurst kind={kind} />
         </Delayed>
       </group>
     );

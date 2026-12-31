@@ -35,8 +35,6 @@ export interface TokenActs {
   /** Jumping a wall: when it took off, and whether it's still on the wall's tile. */
   vaultStartedAt: number | null;
   onWall: boolean;
-  /** Sat into the lotus at this clock second (Tenzai's Convergence). */
-  meditateStartedAt: number | null;
   /** A gesture acted out (a verdict, an outburst), with the clips of it the model has; `idle`: an emote, aimed at no one. */
   reaction: { startedAt: number; clips: readonly CharacterClip[]; idle?: boolean } | null;
   sitStartedAt: number | null;
@@ -70,11 +68,9 @@ export interface PoseInput {
     | "outburst"
     | "emote"
     | "overWall"
-    | "meditating"
     | "hauled"
     | "gulped"
   >;
-  levitating: boolean;
   traits: ActTraits;
   lengths: ClipLengths;
   /** The model has a rest clip (and so a chair to sit on). */
@@ -138,7 +134,6 @@ export function createTokenActs(): TokenActs {
     runLinger: 0,
     vaultStartedAt: null,
     onWall: false,
-    meditateStartedAt: null,
     lastVerdict: null,
     lastOutburst: null,
     lastEmote: undefined,

@@ -1,12 +1,19 @@
 /** How the four elements of Tenzai's summit move: when each wakes, and the ways of the creatures that live there. */
 import type { Element } from "@/game/domain/types";
 import { clamp01, smoothstep } from "@/features/characters/shared/easing";
+import { releasedAt } from "@/features/characters/tenzai/entrance";
 import { noise } from "@/features/characters/shared/hash";
 import { wave } from "../kit/motion";
 import { POOL, VOLCANO } from "./layout";
 
-/** Seconds into his intro each element answers him, one after the other. */
-const WAKES: Readonly<Record<Element, number>> = { water: 0, earth: 0.4, fire: 0.8, wind: 1.2 };
+/** The first element answers him this far into his intro, as it leaves his hands; the others that long after it. */
+export const FIRST_WAKES = releasedAt("water");
+export const WAKES: Readonly<Record<Element, number>> = {
+  water: 0,
+  earth: releasedAt("earth") - FIRST_WAKES,
+  fire: releasedAt("fire") - FIRST_WAKES,
+  wind: releasedAt("wind") - FIRST_WAKES,
+};
 const RISE = 0.35;
 const EASE = 0.7;
 

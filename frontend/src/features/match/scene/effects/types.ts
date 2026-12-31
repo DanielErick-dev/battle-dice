@@ -58,8 +58,6 @@ export interface TokenSignals {
   weeded: number | null;
   /** On a wall's tile mid-walk: jumping over it (his own, or knocked back across one). */
   overWall: boolean;
-  /** Tenzai in his Convergence: sits into the lotus and floats. */
-  meditating: boolean;
   /** Dragged along by one of Morwen's beasts: off their feet, not running. */
   hauled: boolean;
   /** That beast is a frog, and they are going down its throat. */
@@ -70,9 +68,6 @@ export interface TokenSignals {
 
 /** Refs the token's frame loop fills every frame, for the effects that follow its motion. */
 interface TokenLive {
-  /** 0 on the ground, 1 hovering. */
-  rise: RefObject<number>;
-  levitating: RefObject<boolean>;
   seated: RefObject<boolean>;
   /** The cast clip itself is playing (not the hold after it). */
   bladesOut: RefObject<boolean>;

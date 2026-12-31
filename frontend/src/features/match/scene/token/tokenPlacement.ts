@@ -4,7 +4,6 @@ import { isRival } from "@/game/domain/core/teams";
 import type { Board, Player } from "@/game/domain/types";
 import type { MatchView } from "../../model/matchView";
 import { tileOffsetFor, TILE_SIZE, type BoardLayout, type Vec3 } from "@/features/shared/board/boardLayout";
-import { LEVITATE_HEIGHT } from "@/features/characters/core/figure";
 import { headingOf } from "./motion";
 
 /** How far ahead of the one he trampled Bjorn stands to shove them, face to face. */
@@ -46,12 +45,10 @@ function pocketSpot(player: Player, view: MatchView, layout: BoardLayout): Vec3 
   return [x + Math.cos(angle) * spread, y, z + Math.sin(angle) * spread];
 }
 
-/** Where a player's figure is, off to its side of a shared tile, raised while they levitate. */
+/** Where a player's figure is, off to its side of a shared tile. */
 export function tokenPosition(view: MatchView, board: Board, layout: BoardLayout, playerId: string): Vec3 {
   const player = view.players.find((candidate) => candidate.id === playerId);
-  if (!player) return [0, 0, 0];
-  const [x, y, z] = tokenTarget(player, view, board, layout);
-  return [x, y + (player.tenzai.converged > 0 && !player.voidBound ? LEVITATE_HEIGHT : 0), z];
+  return player ? tokenTarget(player, view, board, layout) : [0, 0, 0];
 }
 
 /** Where a figure heads: its tile (shifted aside when shared), unless a trample places it. */

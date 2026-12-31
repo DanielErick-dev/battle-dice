@@ -22,7 +22,7 @@ import {
 
 /** Steps every act by one frame (in this order: each reads what the ones before it decided) and picks the clip. */
 export function stepPose(acts: TokenActs, input: PoseInput): Pose {
-  const { now, delta, signals, levitating, traits, lengths, motion } = input;
+  const { now, delta, signals, traits, lengths, motion } = input;
   const current = motion.segment;
   // Sliding over on its own tile (someone came by), a seated figure stays seated.
   const moving = motion.travelling && current !== null && current.motion !== "slide";
@@ -107,7 +107,7 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
   const arriving = current?.motion === "run" && current.arriving;
   acts.runLinger = moving ? (arriving ? 0 : RUN_LINGER_SECONDS) : Math.max(0, acts.runLinger - delta);
   // Slowing onto the walk's last tile (with a brake clip): it stops there, no run lingers after.
-  const braking = moving && arriving && !levitating && lengths.brake !== undefined;
+  const braking = moving && arriving && lengths.brake !== undefined;
 
   if (signals.verdict !== null && signals.verdict !== acts.lastVerdict) {
     acts.lastVerdict = signals.verdict;
@@ -150,7 +150,7 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
         ? { clip: reactClip, seconds: now - acts.reaction.startedAt }
         : null;
 
-  const resting = input.canRest && signals.isResting && !levitating && !moving && !casting && !reeling && !gone;
+  const resting = input.canRest && signals.isResting && !moving && !casting && !reeling && !gone;
   // With a sit clip they sit down once the brake is over, and the chair grows in as they do.
   if (!resting) acts.sitStartedAt = null;
   else acts.sitStartedAt ??= lengths.sit === undefined ? -Infinity : now;
@@ -170,17 +170,6 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
     heading = headingOf(input.path) ?? heading;
     acts.runLinger = 0;
   }
-  // The Convergence: sits down into the lotus once, then holds it while floating.
-  if (!signals.meditating) acts.meditateStartedAt = null;
-  else acts.meditateStartedAt ??= now;
-  const meditateElapsed = elapsedSince(acts.meditateStartedAt, now);
-  const lotus =
-    signals.meditating && lengths.lotus !== undefined
-      ? meditateElapsed < (lengths.meditate ?? 0)
-        ? "meditate"
-        : "lotus"
-      : null;
-
   let clip: CharacterClip;
   if ((calling || hauled || eaten) && lengths.help !== undefined) clip = "help";
   else if (diving) clip = lengths.leap === undefined ? "run" : "leap";
@@ -194,12 +183,10 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
   else if (reactClip !== null && !moving) clip = reactClip;
   else if (braking) clip = "brake";
   // Landing on its chair it sits at once: the run's linger would carry it running through the chair.
-  else if (lotus === "lotus" && moving) clip = "lotus";
-  else if (moving || (acts.runLinger > 0 && !seated)) clip = levitating ? "float" : "run";
+  else if (moving || (acts.runLinger > 0 && !seated)) clip = "run";
   else if (sitting) clip = "sit";
   else if (casting && castClip !== undefined && !traits.castsStill) clip = "cast";
-  else if (lotus !== null) clip = lotus;
-  else clip = levitating ? "float" : seated ? "rest" : "idle";
+  else clip = seated ? "rest" : "idle";
 
   return {
     clip,
@@ -208,8 +195,7 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
     hidden,
     gone,
     sunk,
-    // Rising into a levitation is show enough.
-    spin: casting && castClip === undefined && !levitating && traits.spinsToCast ? castProgress : 0,
+    spin: casting && castClip === undefined && traits.spinsToCast ? castProgress : 0,
     lunge:
       lengths.shove === undefined && shoveElapsed < LUNGE_SECONDS
         ? Math.sin((Math.PI * shoveElapsed) / LUNGE_SECONDS) * LUNGE_DISTANCE

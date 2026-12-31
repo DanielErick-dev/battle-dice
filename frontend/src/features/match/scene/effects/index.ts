@@ -31,7 +31,7 @@ import type { BoardEffect, FigureEffect, TokenEffect } from "./types";
 import { BackWings, WornCrown } from "./wings";
 
 export const TOKEN_EFFECTS: {
-  /** Round the figure, scaled to its size and rising with it when it levitates. */
+  /** Round the figure, scaled to its size. */
   aura: readonly TokenEffect[];
   /** At its feet, unscaled. */
   ground: readonly TokenEffect[];

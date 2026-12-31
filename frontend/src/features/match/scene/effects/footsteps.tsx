@@ -11,5 +11,5 @@ export function FootDust({ token }: { token: TokenFx }) {
 
 /** The soft shadow right under the figure, fading with the body. */
 export function FootShadow({ token }: { token: TokenFx }) {
-  return <ContactShadow rise={token.live.rise} shown={token.live.shown} />;
+  return <ContactShadow shown={token.live.shown} />;
 }

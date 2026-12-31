@@ -31,7 +31,6 @@ const IDLE_SIGNALS: PoseInput["signals"] = {
   outburst: null,
   emote: null,
   overWall: false,
-  meditating: false,
   hauled: false,
   gulped: false,
 };
@@ -41,7 +40,6 @@ function input(now: number, overrides: Partial<PoseInput> = {}): PoseInput {
     now,
     delta: 1 / 60,
     signals: IDLE_SIGNALS,
-    levitating: false,
     traits: actTraits(null),
     lengths: {},
     canRest: true,
@@ -84,10 +82,9 @@ function leaping(progress: number): MotionFrame {
 }
 
 describe("the clip a figure plays", () => {
-  it("idles at rest, floats while levitating", () => {
+  it("idles at rest", () => {
     const acts = createTokenActs();
     expect(stepPose(acts, input(0)).clip).toBe("idle");
-    expect(stepPose(acts, input(0, { levitating: true })).clip).toBe("float");
   });
 
   it("runs while moving, lingers briefly after, but brakes onto the walk's last tile", () => {

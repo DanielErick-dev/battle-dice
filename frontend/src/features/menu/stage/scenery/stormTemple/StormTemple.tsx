@@ -17,8 +17,7 @@ import { StormClouds } from "./StormClouds";
 import { StormDragon } from "./StormDragon";
 
 /** The bolt comes down on him this far into his intro. */
-const { introStrikeSeconds, introSpeed } = CHARACTERS.monk;
-const STRIKE = introStrikeSeconds / introSpeed;
+const STRIKE = CHARACTERS.monk.introStrikeSeconds;
 
 /** Dull gold until the bolt fills it; from then on currents crawl through it, and it breathes. */
 const CHARGED = /* glsl */ `

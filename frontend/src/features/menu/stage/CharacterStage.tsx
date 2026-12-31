@@ -11,6 +11,7 @@ import { preferences, usePreference } from "@/features/settings/preferences";
 import { cn } from "@/lib/utils";
 import { useStageSounds } from "../audio/useStageSounds";
 import { Drawn } from "./Drawn";
+import { EntranceWarmup } from "./EntranceWarmup";
 import { FLOOR_Y } from "./layout";
 import { Presentation, type ActEffects } from "./Presentation";
 import { RisingMotes } from "./RisingMotes";
@@ -64,7 +65,8 @@ export function CharacterStage({
   /** What each clip shows besides the body and what it holds (see ActEffects). */
   effects?: ActEffects;
 }) {
-  const { color: accent, model, stage, descends, meditates }: CharacterDefinition = formOf(characterId, fallen);
+  const character: CharacterDefinition = formOf(characterId, fallen);
+  const { color: accent, model, stage, descends } = character;
   const scenery: Scenery | undefined = stage && SCENERY[stage];
   const dim = scenery?.dim ?? false;
   const color = scenery?.light ?? accent;
@@ -129,6 +131,9 @@ export function CharacterStage({
           <Ktx2Support />
           <StageLights dim={dim} color={color} level={lights} />
           <Suspense fallback={null}>
+            {(!stage || drawn === stage) && <EntranceWarmup key={model} character={character} />}
+          </Suspense>
+          <Suspense fallback={null}>
             {(!stage || drawn === stage) && (
               <Turntable angleRef={turn.angle} draggingRef={turn.dragging}>
                 <Presentation
@@ -155,7 +160,7 @@ export function CharacterStage({
               </Suspense>
             </group>
           ) : (
-            !meditates && <RunePedestal color={color} />
+            <RunePedestal color={color} />
           )}
           {!scenery?.weather && !dim && (
             <RisingMotes look={scenery?.motes ?? "embers"} color={color} count={quality === "high" ? 48 : 18} />

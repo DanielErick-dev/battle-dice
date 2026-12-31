@@ -9,11 +9,11 @@ import { useFittedProp } from "../core/props";
 import { jitter } from "../shared/hash";
 import { clamp01, easeOut } from "./palette";
 import { DustPuff } from "./DustPuff";
+import { STOMP } from "./entrance";
 import { GroundMark } from "./GroundMark";
 
 const STONES = 7;
-/** Seconds into the clip his foot comes down, between one stone tearing loose and the next, and for each to climb. */
-const STOMP = 0.52;
+/** Seconds between one stone tearing loose and the next, and for each to climb. */
 const APART = 0.05;
 const TEAR_SECONDS = 0.45;
 /** How long a stone driven off by his fists flies, how fast, and how much of its way to the side it keeps. */

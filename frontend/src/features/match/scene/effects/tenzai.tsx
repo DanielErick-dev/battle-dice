@@ -11,11 +11,10 @@ import {
   ElementOrbit,
   HeistStreak,
   RuneGlow,
-  RELEASE_SECONDS,
+  burstDelay,
   StoneWall,
   WaterTether,
 } from "@/features/characters/tenzai/ElementalVfx";
-import type { Element } from "@/game/domain/types";
 import { headingAlong, pathDirection, tokenPosition } from "../token/tokenPlacement";
 import type { Object3D } from "three";
 import type { BoardFx, TokenFx } from "./types";
@@ -75,7 +74,7 @@ export function Bending({ fx: { view, board, layout } }: { fx: BoardFx }) {
   const isOwn = bending.tile === undefined && bending.targetId === undefined;
   return (
     <group key={`bending${bending.id}`} position={at}>
-      <After seconds={isOwn && bending.kind in RELEASE_SECONDS ? RELEASE_SECONDS[bending.kind as Element] : 0}>
+      <After seconds={isOwn ? burstDelay(bending.kind) : 0}>
         <BendingBurst kind={bending.kind} />
       </After>
     </group>

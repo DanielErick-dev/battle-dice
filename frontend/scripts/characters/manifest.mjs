@@ -6,7 +6,6 @@ export const OPTIONAL_CLIPS = [
   "intro",
   "showcase",
   "cast",
-  "float",
   "dash",
   "land",
   "shove",
@@ -19,13 +18,12 @@ export const OPTIONAL_CLIPS = [
   "scoff",
   "strike",
   "fume",
-  // Tenzai's four bendings, his Convergence (sitting down, then held) and the reactions everyone borrows from him.
+  // Tenzai's four bendings, his Convergence and the reactions everyone borrows from him.
   "quake",
   "tide",
   "flare",
   "gust",
-  "meditate",
-  "lotus",
+  "converge",
   "vault",
   "punch",
   "ouch",
@@ -77,7 +75,6 @@ export const IN_PLACE_CLIPS = [
   "intro",
   "showcase",
   "cast",
-  "float",
   "land",
   "dash",
   "shove",
@@ -194,7 +191,8 @@ const MODELS = {
     keepFace: true,
     stainedEdge: 0,
     retargetParts: true,
-    sequences: { intro: ["sway", "spin"], dash: ["lunge@0.4"], land: ["landing@0.85"] },
+    // His intro and his cast are made in Blender (monk.py).
+    sequences: { dash: ["lunge@0.4"], land: ["landing@0.85"] },
   },
   archer: {
     // Long hair Meshy rigged to the arms, by its colour and how far from them it hangs (see hair.mjs).
@@ -276,22 +274,16 @@ const MODELS = {
     coat: { cut: 0.42, top: 0.55, hem: 0.405, opening: 0.3, strips: 10 },
     sequences: { intro: ["wand-intro"], cast: ["wand-point"], hop: ["hop"] },
   },
-  // Tenzai: he sits down into the lotus, then breathes in it (lotus) while he floats in his Convergence.
   zephyr: {
-    // The grandmaster (2026-12-31). His bendings and his own gesture are made on this body (scripts/blender/tenzai.py,
+    // The grandmaster (2026-12-31). His entrance, his bendings and his own gesture are made on this body (scripts/blender/tenzai.py,
     // signature.py); what still lives in parts/ was made on his first ones.
     vertices: 30_000,
     keepFace: true,
     stainedEdge: 0,
     retargetParts: true,
-    // His menu intro (his own export) hands over to the lotus, held floating (float).
     sequences: {
       punch: ["punch"],
       ouch: ["ouch"],
-      intro: ["intro"],
-      float: ["lotus-breath"],
-      meditate: ["lotus-sit"],
-      lotus: ["lotus-breath"],
       // From take-off to landing, quick enough to clear the wall at the tile's start within one step; its forward
       // travel is pinned (IN_PLACE_CLIPS), the walk carries him over.
       vault: ["vault@0.25-1.5*1.6"],

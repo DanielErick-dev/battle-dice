@@ -5,4 +5,6 @@ export { WaterTether } from "./WaterTether";
 export { BreezeCoil, CombustionHands, ConvergenceAura, ElementOrbit } from "./ElementOrbit";
 export { BendingBurst, HeistStreak } from "./BendingBurst";
 export { RuneGlow } from "./RuneGlow";
-export { BentElement, RELEASE_SECONDS } from "./BendingHands";
+export { BentElement } from "./BendingHands";
+export { burstDelay } from "./entrance";
+export { TenzaiEntrance } from "./TenzaiEntrance";

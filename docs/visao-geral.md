@@ -288,7 +288,6 @@ Os personagens são modelos 3D gerados no **Meshy AI**, com esqueleto e animaç�
 | `intro`           | Uma vez no menu, ao escolher o personagem | A "entrada" dele no palco, com efeitos sincronizados                         |
 | `showcase`        | No menu, em loop depois da intro          | Pose de vitrine. **Ninguém tem ainda** (usa o `idle`)                        |
 | `cast`            | Ao usar a habilidade                      | O gesto do poder; o efeito espera o momento do impacto                       |
-| `float`           | Enquanto levita                           | Tenzai na Convergência                                                       |
 | `dash` / `land`   | Impulso e pouso de um avanço relâmpago    | Só o Monge                                                                   |
 | `shove`           | Ao atropelar alguém                       | Empurrão com as duas mãos. Só o Bjorn                                        |
 | `knocked`         | Ao ser empurrado ou atingido              | Cai e se levanta. **Compartilhado por todos** (feito com o do Zarek)         |
@@ -303,30 +302,30 @@ Os personagens são modelos 3D gerados no **Meshy AI**, com esqueleto e animaç�
 
 Conferido nos arquivos dos modelos em 31/12/2026.
 
-| Personagem           | intro | cast | só dele                                                     |
-| -------------------- | ----- | ---- | ----------------------------------------------------------- |
-| Zarek                | ✅    | ✅   | limp, signature                                             |
-| Afrodite             | ✅    | ✅   | dance, kiss, limp, refuse                                   |
-| Morwen               | ✅    | ✅   | signature                                                   |
-| Alquimista Esmeralda | ✅    | ✅   | limp, signature                                             |
-| Monge Ancião         | ✅    | ✅   | dash, land, limp, signature                                 |
-| Arqueira Élfica      | ✅    | ✅   | limp, signature                                             |
-| Coringa Carmesim     | ✅    | ✅   | signature                                                   |
-| Necromante           | ✅    | ✅   | limp, signature                                             |
-| Escriba da Carne     | ✅    | ✅   | signature                                                   |
-| Guardião das Sombras | ✅    | ✅   | signature                                                   |
-| Kage Rubra           | ✅    | ✅   | ignite, signature, summon                                   |
-| Fada Cristalina      | ✅    | ✅   | hop, signature                                              |
-| Tenzai               | ✅    |      | flare, float, gust, lotus, meditate, quake, signature, tide |
-| Têmis                | ✅    | ✅   | guard, scoff, signature                                     |
-| Akane                | ✅    | ✅   | fume, signature, strike                                     |
-| Bjorn Presa-Gélida   | ✅    | ✅   | limp, shove, signature                                      |
-| Auric                | ✅    | ✅   | limp, signature                                             |
-| Seraphiel            | ✅    | ✅   | signature                                                   |
-| Seraphiel caído      | ✅    | ✅   | signature                                                   |
-| Cronos               | ✅    | ✅   | limp, signature                                             |
-| Unidade Alva         | ✅    | ✅   | signature                                                   |
-| Vinicius             | ✅    |      | limp, signature                                             |
+| Personagem           | intro | cast | só dele                                       |
+| -------------------- | ----- | ---- | --------------------------------------------- |
+| Zarek                | ✅    | ✅   | limp, signature                               |
+| Afrodite             | ✅    | ✅   | dance, kiss, limp, refuse                     |
+| Morwen               | ✅    | ✅   | signature                                     |
+| Alquimista Esmeralda | ✅    | ✅   | limp, signature                               |
+| Monge Ancião         | ✅    | ✅   | dash, land, limp, signature                   |
+| Arqueira Élfica      | ✅    | ✅   | limp, signature                               |
+| Coringa Carmesim     | ✅    | ✅   | signature                                     |
+| Necromante           | ✅    | ✅   | limp, signature                               |
+| Escriba da Carne     | ✅    | ✅   | signature                                     |
+| Guardião das Sombras | ✅    | ✅   | signature                                     |
+| Kage Rubra           | ✅    | ✅   | ignite, signature, summon                     |
+| Fada Cristalina      | ✅    | ✅   | hop, signature                                |
+| Tenzai               | ✅    |      | converge, flare, gust, quake, signature, tide |
+| Têmis                | ✅    | ✅   | guard, scoff, signature                       |
+| Akane                | ✅    | ✅   | fume, signature, strike                       |
+| Bjorn Presa-Gélida   | ✅    | ✅   | limp, shove, signature                        |
+| Auric                | ✅    | ✅   | limp, signature                               |
+| Seraphiel            | ✅    | ✅   | signature                                     |
+| Seraphiel caído      | ✅    | ✅   | signature                                     |
+| Cronos               | ✅    | ✅   | limp, signature                               |
+| Unidade Alva         | ✅    | ✅   | signature                                     |
+| Vinicius             | ✅    |      | limp, signature                               |
 
 Todos têm `chat`, `defeat`, `help`, `idle`, `intro`, `knocked`, `laugh`, `leap`, `ouch`, `punch`, `rest`, `run`, `triumph`, `vault`, `victory`, `warm`, `wave`.
 
@@ -395,7 +394,7 @@ Todos são jogáveis. Cada um tem: uma **cor** (anel no chão, HUD, menus, cor d
 
 - **Estilo:** um velho de aparência inofensiva que na verdade é muito forte (a graça é a surpresa). Raios e tempestade.
 - **Habilidade, Fúria Adormecida (carga 5):** a rolagem desta vez vale o **TRIPLO**, depois de todos os bônus. Ex.: Fúria Selvagem + Amuleto com 4 e 5 = (4+5+2)×3 = 33 casas.
-- **Animações:** intro: **ginga de capoeira** e um **salto giratório**, com raios seguindo cada movimento dos braços e pernas, e um raio que cai do céu aos 4,8 s. Ao usar, fica **parado carregando** (campo elétrico, raios nas mãos) até rolar. Depois: clipe `dash` (impulso), ele vira um **raio que cruza o caminho** e cai do céu no clipe `land` com onda de choque. O autor disse "ficou simplesmente perfeita".
+- **Animações:** intro: **a calma antes da tempestade**: mão nas costas, alisa a barba; abre os braços, junta a tempestade por cima da cabeça e dá **uma pisada só**, com raios caindo nele e em volta; depois agradece com a mão no punho, como se nada tivesse acontecido. Ao usar, fica **parado carregando** (campo elétrico, raios nas mãos) até rolar. Depois: clipe `dash` (impulso), ele vira um **raio que cruza o caminho** e cai do céu no clipe `land` com onda de choque.
 - **Cenário:** Templo da Tempestade (terraço de mosteiro, incensário, sino de bronze, bandeirinhas de oração, raios ao longe). **Trono:** trono da tempestade.
 
 ### 6. Arqueira Élfica
@@ -475,7 +474,7 @@ Todos são jogáveis. Cada um tem: uma **cor** (anel no chão, HUD, menus, cor d
 - **Estilo:** o **Senhor dos Quatro Elementos** (antes Zéfiro). Visual próprio: orbes dos elementos orbitando e runas no corpo, sem copiar nenhum personagem de outra obra.
 - **Habilidade, Domínio dos 4 Elementos (carga 5):** escolhe Terra (muralha), Água (laço), Fogo (dado de combustão) ou Vento (armadilha escondida que rouba um 6+), nunca o mesmo duas vezes seguidas. Regras completas em `regras.md` §13.
 - **Passiva, Despertar Primordial:** os 4 elementos na órbita despertam a Convergência (intocável 2 rodadas, +3 no dado, habilidade pronta).
-- **Animações:** só idle e run (falta intro dobrando os 4 elementos e cast).
+- **Animações:** intro: com os pés no chão, dobra **água, terra, fogo e vento** numa sequência só, e cada elemento sai mesmo das mãos dele, enquanto o canto daquele elemento acorda no cenário. Na partida, um gesto para cada dobra (`tide`, `quake`, `flare`, `gust`) e um para a Convergência (`converge`): finca os pés, junta tudo por cima da cabeça e puxa para si. **Ele não levita** (decisão do Daniel, 31/12): na Convergência anda e fica de pé, com os quatro elementos em volta.
 - **Cenário:** Pico do Vento (topo de montanha, grama dobrando, os 4 elementos orbitando, folhas em espiral, nuvens abaixo). **Trono:** trono elemental.
 
 ### 14. Têmis
@@ -617,7 +616,6 @@ O autor pediu que os poderes "sigam uma lógica". Hoje:
 - **Coringa:** mais apostas e um seletor de 3 apostas aleatórias.
 - **Necromante:** cartas subindo do chão em fogo verde-azulado.
 - **Fada:** flocos de neve saindo da varinha até as armadilhas.
-- **Tenzai:** modelo novo, intro dobrando os 4 elementos e arte das cartas.
 - **Falas de habilidade** para todos.
 - **Coroas** na cabeça de cada personagem (hoje só os anjos).
 

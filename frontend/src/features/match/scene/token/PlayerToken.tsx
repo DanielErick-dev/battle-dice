@@ -9,8 +9,7 @@ import type { CharacterClip, CharacterDefinition, ClipLengths } from "@/features
 import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { handsFull, type Acting } from "@/features/characters/core/acting";
 import { CharacterModel } from "@/features/characters/core/CharacterModel";
-import { EFFECT_SCALE, FIGURE_HEIGHT, LEVITATE_HEIGHT } from "@/features/characters/core/figure";
-import { levitationLift, stepLevitation } from "@/features/characters/tenzai/levitation";
+import { EFFECT_SCALE, FIGURE_HEIGHT } from "@/features/characters/core/figure";
 import { BEAST_MS } from "@/features/characters/morwen/beastTiming";
 import { NameTag } from "@/features/characters/shared/NameTag";
 import { RestChair } from "@/features/characters/accessories/RestChair";
@@ -70,7 +69,6 @@ interface PlayerTokenProps {
 /** Name tag height in the effects' units (a figure stands 1.9 tall); figures sharing a tile stack theirs on screen. */
 const TAG_HEIGHT = 2;
 const TURN_RATE = 12;
-const LEVITATE_BOB = 0.12;
 /** Where a card flying at the figure lands: about its chest. */
 const CHEST_HEIGHT = FIGURE_HEIGHT * 0.55;
 const projected = new Vector3();
@@ -94,7 +92,6 @@ export function PlayerToken({
   onFootfall,
 }: PlayerTokenProps) {
   const { isTeleporting, isArriving, isDashing, isFuryAwake, isActive } = signals;
-  const isLevitating = player.tenzai.converged > 0;
   const traits = actTraits(character);
   const fallen = isFallen(player);
   const group = useRef<Group>(null);
@@ -130,8 +127,6 @@ export function PlayerToken({
   const inertia = useRef(createInertia());
   const stillness = useRef(0);
   // Read by the effects every frame (TokenLive).
-  const rise = useRef(0);
-  const levitating = useRef(false);
   const seated = useRef(false);
   /** The tile it sat down on: a seated figure only slides over to make room there, never onto another tile. */
   const seatTile = useRef<number | null>(null);
@@ -159,7 +154,6 @@ export function PlayerToken({
   }, [player.id]);
 
   useFrame((state, delta) => {
-    levitating.current = isLevitating;
     const node = group.current;
     if (!node) return;
 
@@ -196,7 +190,6 @@ export function PlayerToken({
       now,
       delta,
       signals,
-      levitating: isLevitating,
       traits,
       lengths: clipLengths.current,
       canRest,
@@ -241,10 +234,7 @@ export function PlayerToken({
     if (ring.current) ring.current.visible = !pose.hidden;
     if (effects.current) effects.current.visible = !pose.hidden;
 
-    rise.current = stepLevitation(rise.current, isLevitating, delta);
-    const lift = levitationLift(rise.current);
-    figureFooting.set(player.id, shown.current > 0.5 && lift < 0.05 && pose.spin === 0 ? 1 : 0);
-    const hover = lift * LEVITATE_HEIGHT + Math.sin(now * 1.6) * LEVITATE_BOB * lift;
+    figureFooting.set(player.id, shown.current > 0.5 && pose.spin === 0 ? 1 : 0);
 
     if (way.heading !== null) yaw.current = turnTowards(yaw.current, way.heading + pose.turn, delta * TURN_RATE);
     // The body's weight: speed along its facing, read from where it was drawn last frame.
@@ -264,7 +254,7 @@ export function PlayerToken({
         now,
         own: idleSeed(player.id),
         yaw: yaw.current,
-        hover: hover + pose.hop,
+        hop: pose.hop,
         through: pose.through,
         spin: pose.spin,
         sunk: pose.sunk,
@@ -284,7 +274,6 @@ export function PlayerToken({
       );
       body.current.scale.set(...shape.scale).multiplyScalar(Math.max(1e-3, gulping.through));
     }
-    if (effects.current) effects.current.position.y = hover;
 
     // Last frame's matrices: a frame behind is fine for the cast overlay reading it once.
     projected.set(0, CHEST_HEIGHT, 0).applyMatrix4(node.matrixWorld).project(state.camera);
@@ -301,7 +290,7 @@ export function PlayerToken({
     color,
     charred: fallen && !character?.fallenModel,
     wandTip,
-    live: { rise, levitating, seated, bladesOut, crackling, charged, propHeld, wandOut, acting, stride, shown },
+    live: { seated, bladesOut, crackling, charged, propHeld, wandOut, acting, stride, shown },
     hopBurst,
     shoveAt,
     landing,

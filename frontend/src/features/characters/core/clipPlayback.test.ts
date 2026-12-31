@@ -51,8 +51,8 @@ describe("the clip a model plays", () => {
     expect(clipToPlay("run", has(["idle", "run"]), "idle")).toBe("run");
   });
 
-  it("idles for a missing showcase or float, and keeps the current clip for any other", () => {
-    expect(clipToPlay("float", has(["idle", "run"]), "run")).toBe("idle");
+  it("idles for a missing showcase, and keeps the current clip for any other", () => {
+    expect(clipToPlay("showcase", has(["idle", "run"]), "run")).toBe("idle");
     expect(clipToPlay("brake", has(["idle", "run"]), "run")).toBe("run");
     expect(clipToPlay("brake", has(["idle", "run"]), null)).toBe("idle");
   });

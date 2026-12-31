@@ -18,14 +18,13 @@ import { SmokeCloud } from "@/features/characters/alchemist/SmokeCloud";
 import { ChairIntro } from "@/features/characters/akane/ChairIntro";
 import { SCREEN_KISS_LANDS } from "@/features/characters/enchantress/kissToScreen";
 import { DESCENT_SECONDS, HeavenDescent, descentHeight } from "@/features/characters/seraphiel/HeavenDescent";
-import { ConvergenceAura } from "@/features/characters/tenzai/ElementalVfx";
-import { levitationLift, stepLevitation } from "@/features/characters/tenzai/levitation";
 import { bowShot } from "@/features/characters/archer/bowShot";
 import { approach } from "@/features/characters/shared/easing";
 import { useAge } from "@/features/shared/three/useAge";
 import type { SamplePlayback } from "@/features/shared/audio/audioEngine";
+import type { Element } from "@/game/domain/types";
 import type { StageSounds } from "../audio/stageSounds";
-import { FigureAttachments, WhileHovering } from "./FigureAttachments";
+import { FigureAttachments } from "./FigureAttachments";
 import { FIGURE_HEIGHT, FLOOR_Y } from "./layout";
 import { GUSTS, gustAt, wingStroke } from "./seraphielEntrance";
 import { walked } from "./walked";
@@ -33,15 +32,10 @@ import { WindGusts, type WingTips } from "./WindGusts";
 import { unchainedGust, unchainedStroke } from "./fallenEntrance";
 import { introSchedule, type IntroCue } from "./introSchedule";
 
-/** Tenzai's hover over the pedestal (on top of his float clip's own lift), from the very start of his intro, and its bob. */
-const MEDITATE_HEIGHT = 0.95;
-const HOVER_BOB = 0.035;
 const TIP_RATE = 7;
 
 /** Into her kiss clip, when the heart starts to swell on her lips. */
 const KISS_SECONDS = 1.03;
-/** Clips he floats through in his Convergence (Tenzai). */
-const AFLOAT: ReadonlySet<CharacterClip> = new Set(["float", "meditate", "lotus"]);
 /** Turned this far side-on (radians) to shoot, or the bow would hide her face. */
 const SHOT_TURN = 0.95;
 const SHOT_TURN_RATE = 4;
@@ -65,7 +59,7 @@ export interface ActShow {
   body: RefObject<Object3D | null>;
 }
 
-/** The figure's intro once (when it has one), then its showcase loop; a levitating one rises off the pedestal. */
+/** The figure's intro once (when it has one), then its showcase loop. */
 export function Presentation({
   characterId,
   fallen = false,
@@ -88,7 +82,7 @@ export function Presentation({
   onIntro: (at: number | null) => void;
   /** A clip to play over the intro and the showcase. */
   act?: Act | null;
-  /** Between clips it just breathes, instead of its showcase or its hover. */
+  /** Between clips it just breathes, instead of its showcase. */
   calm?: boolean;
   /** Told once a clip asked for has played out. */
   onActEnd?: (id: number) => void;
@@ -97,18 +91,13 @@ export function Presentation({
   effects?: ActEffects;
 }) {
   const character: CharacterDefinition = formOf(characterId, fallen);
-  const showcase: CharacterClip = character.meditates ? "float" : "showcase";
   const introVoice = character.introVoice;
   /** Read by timers set long before the viewer asks for calm. */
-  const resting = useRef<CharacterClip>(calm ? "idle" : showcase);
+  const resting = useRef<CharacterClip>(calm ? "idle" : "showcase");
   useEffect(() => {
-    resting.current = calm ? "idle" : showcase;
-  }, [calm, showcase]);
+    resting.current = calm ? "idle" : "showcase";
+  }, [calm]);
   const clip = useRef<CharacterClip>("intro");
-  const hovering = useRef(false);
-  const hover = useRef<Group>(null);
-  /** 0 on the pedestal, 1 hovering at MEDITATE_HEIGHT. */
-  const rise = useRef(0);
   const tilt = useRef(0);
   const tipped = useRef(false);
   const pouring = useRef(false);
@@ -157,10 +146,6 @@ export function Presentation({
       gustRef.current = unchainedGust(loose);
     }
     tilt.current += ((tipped.current ? 1 : 0) - tilt.current) * (1 - Math.exp(-TIP_RATE * delta));
-    if (!hover.current) return;
-    rise.current = stepLevitation(rise.current, hovering.current, delta);
-    const lift = levitationLift(rise.current);
-    hover.current.position.y = lift * MEDITATE_HEIGHT + Math.sin(state.clock.elapsedTime * 1.6) * HOVER_BOB * lift;
   });
   const clipLengths = useRef<ClipLengths>({});
   const inIntro = useRef(false);
@@ -228,20 +213,19 @@ export function Presentation({
       introLine.current?.stop();
       if (quiet) return;
       onIntro(performance.now() / 1000);
-      // Without an intro, straight to the showcase (a levitating one after a beat, to rise).
+      // Without an intro, straight to the showcase.
       const introMs = (lengths.intro ?? 0) * 1000;
       walk.current = {
         from: performance.now() / 1000,
         seconds: Math.min(character.introWalk?.seconds ?? 0, lengths.intro ?? 0) / (character.introSpeed ?? 1),
       };
       introFrom.current = introMs > 0 ? performance.now() / 1000 : null;
-      const floats = showcase === "float";
       inIntro.current = introMs > 0;
       playing.current = introMs > 0 ? { clip: "intro", from: performance.now() / 1000 } : null;
       propOut.current = introMs > 0;
       swordAway.current = false;
       kissedAt.current = null;
-      const actions: Record<IntroCue, () => void> = {
+      const actions: Record<IntroCue, (element: Element) => void> = {
         introEnd: () => {
           inIntro.current = false;
           playing.current = null;
@@ -249,10 +233,11 @@ export function Presentation({
         },
         showcase: () => {
           clip.current = resting.current;
-          hovering.current = resting.current === "float";
           if (cameWith) onActEnd?.(cameWith.id);
         },
-        meditateRise: () => (hovering.current = true),
+        bend: sounds.bend,
+        stomp: sounds.groundBreak,
+        thunder: sounds.thunder,
         frostImpact: sounds.groundBreak,
         burst: () => {
           sounds.groundBreak();
@@ -275,11 +260,11 @@ export function Presentation({
           tipped.current = false;
         },
       };
-      timers.current = introSchedule(character, lengths.intro ?? 0, floats).map(({ at, cue }) =>
-        window.setTimeout(actions[cue], at),
+      timers.current = introSchedule(character, lengths.intro ?? 0).map(({ at, cue, element = "earth" }) =>
+        window.setTimeout(() => actions[cue](element), at),
       );
     },
-    [showcase, character, sounds, introVoice, onIntro, onClips, onActEnd, cameWith, quiet],
+    [character, sounds, introVoice, onIntro, onClips, onActEnd, cameWith, quiet],
   );
   /** Whatever was left of the intro is over: its line, its props, the walk in and the descent. */
   const endIntro = useCallback(() => {
@@ -295,7 +280,6 @@ export function Presentation({
   useEffect(() => {
     if (!act || act.id === cameWith?.id || act.clip === "intro") return;
     endIntro();
-    hovering.current = AFLOAT.has(act.clip) && character.meditates === true;
     playing.current = { clip: act.clip, from: performance.now() / 1000 };
     if (act.clip === "kiss") {
       const kiss = window.setTimeout(() => {
@@ -306,7 +290,6 @@ export function Presentation({
     }
     return playAct(clip, act.clip, clipLengths.current[act.clip], () => {
       clip.current = resting.current;
-      hovering.current = resting.current === "float";
       playing.current = null;
       onActEnd?.(act.id);
     });
@@ -316,7 +299,6 @@ export function Presentation({
     if (!calm || act) return;
     endIntro();
     clip.current = "idle";
-    hovering.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only as the viewer opens, not as each clip ends
   }, [calm, endIntro]);
   // The next character's intro must not play over this one's line, even one still loading.
@@ -344,54 +326,46 @@ export function Presentation({
       {entrance && <WindGusts tips={tips} />}
       <group ref={stroll} position-z={character.introWalk ? -character.introWalk.distance * FIGURE_HEIGHT : 0}>
         <group ref={descent} position-y={character.descends ? descentHeight(0) * FIGURE_HEIGHT : 0}>
-          <group ref={hover}>
-            <group ref={aside}>
-              {character.meditates && (
-                <WhileHovering hovering={hovering}>
-                  <ConvergenceAura />
-                </WhileHovering>
+          <group ref={aside}>
+            {Effects && (
+              <Suspense fallback={null}>
+                <Effects.around {...show} />
+              </Suspense>
+            )}
+            <CharacterModel
+              url={character.model}
+              height={FIGURE_HEIGHT}
+              clip={clip}
+              onClipLengths={onClipLengths}
+              introSpeed={character.introSpeed}
+            >
+              {(figure) => (
+                <>
+                  {Effects && (
+                    <Suspense fallback={null}>
+                      <BodyRef bodyRef={body} figure={figure} />
+                      <Effects.held {...show} figure={figure} />
+                    </Suspense>
+                  )}
+                  <FigureAttachments
+                    figure={figure}
+                    character={character}
+                    inIntro={inIntro}
+                    acting={acting}
+                    hands={hands}
+                    seated={seated}
+                    bagOut={bagOut}
+                    stroke={stroke}
+                    tips={entrance ? tips : undefined}
+                    swordAway={swordAway}
+                    propOut={vialOut}
+                    tilt={tilt}
+                    mouth={mouth}
+                    kissedAt={kissedAt}
+                  />
+                </>
               )}
-              {Effects && (
-                <Suspense fallback={null}>
-                  <Effects.around {...show} />
-                </Suspense>
-              )}
-              <CharacterModel
-                url={character.model}
-                height={FIGURE_HEIGHT}
-                clip={clip}
-                onClipLengths={onClipLengths}
-                introSpeed={character.introSpeed}
-              >
-                {(figure) => (
-                  <>
-                    {Effects && (
-                      <Suspense fallback={null}>
-                        <BodyRef bodyRef={body} figure={figure} />
-                        <Effects.held {...show} figure={figure} />
-                      </Suspense>
-                    )}
-                    <FigureAttachments
-                      figure={figure}
-                      character={character}
-                      inIntro={inIntro}
-                      acting={acting}
-                      hands={hands}
-                      seated={seated}
-                      bagOut={bagOut}
-                      hovering={hovering}
-                      stroke={stroke}
-                      tips={entrance ? tips : undefined}
-                      swordAway={swordAway}
-                      propOut={vialOut}
-                      tilt={tilt}
-                      mouth={mouth}
-                      kissedAt={kissedAt}
-                    />
-                  </>
-                )}
-              </CharacterModel>
-            </group>
+            </CharacterModel>
           </group>
         </group>
       </group>

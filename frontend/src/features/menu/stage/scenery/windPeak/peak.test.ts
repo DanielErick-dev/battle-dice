@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GROUND, POOL } from "./layout";
-import { columnAt, serpentAt, sinceSplash, surgeOf } from "./peak";
+import { columnAt, serpentAt, sinceSplash, surgeOf, WAKES } from "./peak";
 
 const TIMES = Array.from({ length: 400 }, (_, step) => step * 0.05);
 
@@ -9,8 +9,8 @@ describe("the elements on Tenzai's summit", () => {
     expect(surgeOf("water", null)).toBe(0);
     expect(surgeOf("water", 0.35)).toBeGreaterThan(0.9);
     expect(surgeOf("wind", 0.35)).toBe(0);
-    expect(surgeOf("wind", 1.55)).toBeGreaterThan(0.9);
-    expect(surgeOf("fire", 12)).toBeLessThan(0.01);
+    expect(surgeOf("wind", WAKES.wind + 0.35)).toBeGreaterThan(0.9);
+    expect(surgeOf("fire", 14)).toBeLessThan(0.01);
   });
 
   it("send the serpent under the ground only at the pool", () => {

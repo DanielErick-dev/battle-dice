@@ -127,7 +127,7 @@ const SHOTS: Shot[] = [
         clip: (t) => (t > 0 ? "flare" : "idle"),
         bends: { element: "fire", from: 0.05 },
       },
-      { id: "morwen", track: (t) => [-2.1, 0.7 + Math.sin(t * 2) * 0.1, -1.9], turn: 0.4, clip: () => "float" },
+      { id: "morwen", track: (t) => [-2.1, 0.7 + Math.sin(t * 2) * 0.1, -1.9], turn: 0.4, clip: () => "idle" },
       { id: "fairy", track: (t) => [2.1, 0.55 + Math.sin(t * 2.3 + 1) * 0.12, -1.7], turn: -0.1, clip: () => "idle" },
       { id: "cronos", track: running(-3.6, -11), turn: 0, clip: run, dusty: true },
       { id: "necromancer", track: running(4.0, -11), turn: 0, clip: run, dusty: true },

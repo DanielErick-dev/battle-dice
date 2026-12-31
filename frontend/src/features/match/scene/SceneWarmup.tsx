@@ -3,7 +3,7 @@
 import { useGLTF } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
-import { compileWithHidden } from "./compileHidden";
+import { compileWithHidden } from "@/features/shared/three/compileHidden";
 
 /** Compiles shaders and uploads textures before `onReady`, so the match never stalls the first time something shows. */
 export function SceneWarmup({ models, onReady }: { models: readonly string[]; onReady: () => void }) {

@@ -1,5 +1,6 @@
 import { BEATS_PER_SECOND } from "@/features/characters/enchantress/kissToScreen";
 import type { AudioEngine, SamplePlayback } from "@/features/shared/audio/audioEngine";
+import type { Element } from "@/game/domain/types";
 import { playSfx, type Synth } from "@/features/shared/audio/synth";
 
 /** Sounds of the characters' intros on the menu stage, synthesized like the match's. */
@@ -75,6 +76,34 @@ export class StageSounds {
       synth.tone(at, 0.4, 90, 45, "sine", 0.55 * strength);
       synth.noiseBurst(at, 0.25, 260, 0.45 * strength);
       synth.noiseSweep(at, 1.1, 500, 1800, 0.35 * strength, 0.6);
+    });
+
+  /** An element leaving his hands: a splash, rock on rock, a roar of flame, or a rush of air. */
+  bend = (element: Element): void => {
+    if (element === "wind") return this.wingBeat(0.9);
+    this.play((synth, at) => {
+      if (element === "water") {
+        synth.noiseSweep(at, 0.9, 500, 2600, 0.4, 0.7);
+        for (let i = 0; i < 8; i++)
+          synth.tone(at + 0.1 + i * 0.06, 0.09, 520 + (i % 3) * 210, 900 + (i % 4) * 160, "sine", 0.09);
+      } else if (element === "fire") {
+        synth.tone(at, 0.45, 120, 48, "sine", 0.6);
+        synth.noiseSweep(at, 1, 260, 1300, 0.5, 0.6);
+        for (let i = 0; i < 6; i++) synth.noiseBurst(at + 0.2 + i * 0.09, 0.03, 3200 + (i % 3) * 700, 0.14);
+      } else {
+        synth.tone(at, 0.3, 130, 50, "sine", 0.6);
+        for (let i = 0; i < 5; i++) synth.noiseBurst(at + i * 0.05, 0.07, 500 + (i % 3) * 300, 0.4 - i * 0.05);
+      }
+    });
+  };
+
+  /** Lightning at his feet: the crack, and the thunder rolling away for seconds. */
+  thunder = (): void =>
+    this.play((synth, at) => {
+      for (let i = 0; i < 5; i++) synth.noiseBurst(at + i * 0.05, 0.09, 5200 - i * 700, 0.55 - i * 0.07);
+      synth.tone(at, 0.6, 95, 34, "sine", 0.9);
+      synth.noiseSweep(at + 0.05, 1.4, 900, 60, 0.45);
+      synth.noiseSweep(at + 0.9, 2.4, 60, 170, 0.3, 0.8);
     });
 
   private play(schedule: (synth: Synth, at: number) => void): void {

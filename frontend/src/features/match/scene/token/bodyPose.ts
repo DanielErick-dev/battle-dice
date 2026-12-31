@@ -19,8 +19,8 @@ export interface BodyPoseInput {
   /** The player's idleSeed. */
   own: number;
   yaw: number;
-  /** Levitation height and bob. */
-  hover: number;
+  /** Height of a hop through a portal. */
+  hop: number;
   spin: number;
   sunk: number;
   lunge: number;
@@ -42,7 +42,7 @@ export interface BodyPose {
 
 /** Where the figure sits within its token: hop and spin, sinking, lunges and hits, leaning into its weight, breathing. */
 export function bodyPose(input: BodyPoseInput): BodyPose {
-  const { now, own, yaw, hover, spin, sunk, lunge, through, reel, flinch, inertia, stillness } = input;
+  const { now, own, yaw, hop, spin, sunk, lunge, through, reel, flinch, inertia, stillness } = input;
   // A hit pushes the figure back along its facing, against any lunge.
   const forward = lunge - flinch.stagger;
   const breath = Math.sin(now * 1.7 + own * 6) * 0.007 * stillness;
@@ -51,7 +51,7 @@ export function bodyPose(input: BodyPoseInput): BodyPose {
     position: [
       Math.sin(yaw) * forward,
       Math.sin(Math.PI * spin) * HOP_HEIGHT +
-        hover -
+        hop -
         sunk * SINK_DEPTH -
         flinch.dip +
         (1 - through) * FIGURE_HEIGHT * 0.5,

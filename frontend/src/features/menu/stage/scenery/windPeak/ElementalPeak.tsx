@@ -16,7 +16,7 @@ import { DAIS, GROUND, POOL, VOLCANO, WHIRL } from "./layout";
 import { LeafSpiral } from "./LeafSpiral";
 import { LowClouds } from "./LowClouds";
 import { FOUR_SIGNS, JADE } from "./painting";
-import { surgeOf } from "./peak";
+import { FIRST_WAKES, surgeOf, WAKES } from "./peak";
 import { Pool } from "./Pool";
 import { Summit } from "./Summit";
 import { Volcano } from "./Volcano";
@@ -28,14 +28,11 @@ preloadProps(["tenzaiBoulder", "leviathan"]);
 /** No grass grows out of the water. */
 const POOL_BARE = { ...POOL, radius: POOL.radius * 1.2 };
 
-/** The first element answers him this far into his intro. */
-const FIRST_WAKES = 0.35;
-
 /** Each quarter lights in its element's colour as that element wakes (as in peak.ts), then glows on. */
 const QUARTERS = /* glsl */ `
   bool left = turn > 1.5708 || turn < -1.5708, back = turn > 0.0;
   vec3 own = left ? (back ? vec3(1.0, 0.3, 0.04) : vec3(0.1, 0.55, 0.95)) : (back ? vec3(0.62, 1.0, 0.84) : vec3(0.72, 0.62, 0.2));
-  float wakes = left ? (back ? 0.8 : 0.0) : (back ? 1.2 : 0.4);
+  float wakes = left ? (back ? ${WAKES.fire.toFixed(2)} : 0.0) : (back ? ${WAKES.wind.toFixed(2)} : ${WAKES.earth.toFixed(2)});
   float since = uStruck > 98.0 ? -1.0 : uStruck - wakes;
   float awake = smoothstep(0.0, 0.35, since);
   float flare = awake * exp(-max(since - 0.35, 0.0) * 0.8);

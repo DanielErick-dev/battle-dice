@@ -3,7 +3,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useRef, type ReactNode } from "react";
 import type { Group, Object3D } from "three";
-import { compileWithHidden } from "./compileHidden";
+import { compileWithHidden } from "@/features/shared/three/compileHidden";
 
 /** Counts the objects under `root`, the cheap sign that something new was mounted inside it. */
 function countNodes(root: Object3D): number {

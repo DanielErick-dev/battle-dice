@@ -14,7 +14,6 @@ export const CLIP_PLAYBACK: Readonly<Record<CharacterClip, ClipPlayback>> = {
   cast: { speed: 1, once: true },
   intro: { speed: 1, once: true },
   showcase: { speed: 1, once: false },
-  float: { speed: 1, once: false },
   dash: { speed: 1, once: true },
   land: { speed: 1, once: true },
   shove: { speed: 1, once: true },
@@ -31,8 +30,7 @@ export const CLIP_PLAYBACK: Readonly<Record<CharacterClip, ClipPlayback>> = {
   tide: { speed: 1, once: true },
   flare: { speed: 1, once: true },
   gust: { speed: 1, once: true },
-  meditate: { speed: 1, once: true },
-  lotus: { speed: 1, once: false },
+  converge: { speed: 1, once: true },
   vault: { speed: 1, once: true },
   punch: { speed: 1, once: true },
   ouch: { speed: 1.4, once: true },
@@ -117,7 +115,7 @@ export function crossfadeSeconds(previous: CharacterClip | null, next: Character
   return CROSSFADE_SECONDS;
 }
 
-/** A missing victory or triumph shows off, a missing showcase or float idles; any other missing clip keeps the current one going. */
+/** A missing victory or triumph shows off, a missing showcase idles; any other missing clip keeps the current one going. */
 export function clipToPlay(
   wanted: CharacterClip,
   has: (clip: CharacterClip) => boolean,
@@ -126,6 +124,6 @@ export function clipToPlay(
   if (has(wanted)) return wanted;
   const joy = wanted === "victory" || wanted === "triumph";
   if (joy && has("showcase")) return "showcase";
-  if (joy || wanted === "defeat" || wanted === "showcase" || wanted === "float") return "idle";
+  if (joy || wanted === "defeat" || wanted === "showcase") return "idle";
   return playing ?? "idle";
 }
