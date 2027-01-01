@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
-import { ANA, GUEST, logIn, Refusal, server, show } from "@/testing/screen";
+import { ANA, GUEST, logIn, Refusal, router, server, show } from "@/testing/screen";
 import { screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PlayedMatch } from "../api";
 import { ProfileScreen } from "./ProfileScreen";
+
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const played = (id: string, won: boolean): PlayedMatch => ({
   id,

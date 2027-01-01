@@ -55,9 +55,27 @@ async def overview(session: AsyncSession, hub: MatchHub, user: User) -> FriendsO
 
 async def ask(session: AsyncSession, user: User, username: str) -> None:
     """Asks for a friendship; if the other had already asked, this accepts it."""
+    await _ask(session, user, await session.scalar(select(User).where(User.username == username)))
+
+
+async def ask_in_room(session: AsyncSession, user: User, code: str, other_id: uuid.UUID) -> None:
+    """The same for somebody at the same table, whose @ nobody had to spell out."""
+    table = select(RoomSeat.room_id).join(Room).where(Room.code == code)
+    both = await session.scalars(
+        select(User)
+        .join(RoomSeat, RoomSeat.user_id == User.id)
+        .where(RoomSeat.room_id.in_(table), User.id.in_([user.id, other_id]))
+    )
+    seated = {person.id: person for person in both}
+    if user.id not in seated:
+        raise AppError(404, "NOT_IN_ROOM")
+    other = seated.get(other_id)
+    await _ask(session, user, None if other is None or other.is_guest else other)
+
+
+async def _ask(session: AsyncSession, user: User, other: User | None) -> None:
     if user.is_guest:
         raise AppError(403, "ACCOUNT_NEEDED")
-    other = await session.scalar(select(User).where(User.username == username))
     if other is None:
         raise AppError(404, "UNKNOWN_USERNAME")
     if other.id == user.id:

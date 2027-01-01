@@ -75,6 +75,8 @@ class SeatOut(BaseModel):
     id: uuid.UUID
     # Tells the lobby which friends are in already; null for a bot or a friend on someone's screen.
     user_id: uuid.UUID | None
+    # Can be asked for a friendship: someone with an account, not a guest.
+    has_account: bool
     name: str | None
     character: str
     is_bot: bool

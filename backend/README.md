@@ -81,7 +81,7 @@ O segredo tem 32 caracteres ou mais (`openssl rand -hex 32`) e é o mesmo dos do
 - Cada tela só recebe o que o seu assento pode ver. A semente do dado nunca sai do servidor.
 - **Amigos na mesma tela:** um assento sem conta pode ser o companheiro de alguém (`companion_of`). A tela dessa conta joga por todos eles e recebe a mão de cada um. Ficam prontos, caem e desistem junto com ela, e não entram no histórico nem no ranking.
 - Uma tela que manda mais de 80 mensagens em 10 s é desligada (`BATTLE_DICE_MESSAGES_PER_TEN_SECONDS`).
-- **Amigos:** só contas (convidado não). Achar alguém é pelo @ exato, com limite de 20 tentativas a cada 5 min; o e-mail nunca aparece para os outros. O convite some em 10 min ou quando a partida começa.
+- **Amigos:** só contas (convidado não). Achar alguém é pelo @ exato, ou por estar na mesma sala (`POST /rooms/{code}/friends`), com limite de 20 tentativas a cada 5 min; o e-mail nunca aparece para os outros. O convite some em 10 min ou quando a partida começa.
 - No online o assento é da **conta**; no modo festa é de quem toca primeiro, como numa mesa.
 - Em produção (`BATTLE_DICE_ENVIRONMENT=production`) ele não liga sem um `BATTLE_DICE_JWT_SECRET` próprio, e o cookie exige HTTPS.
 

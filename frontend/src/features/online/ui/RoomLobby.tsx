@@ -76,9 +76,7 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
           onRemove={(seat) => onChange(() => onlineApi.removeSeat(code, seat.id))}
           onAddBot={() => onChange(() => onlineApi.addBot(code, mine.character))}
         />
-        {seats.length < roomCapacity(room.team_size) && (
-          <InviteFriends code={code} seated={seats.map((seat) => seat.user_id)} />
-        )}
+        <InviteFriends code={code} seats={seats} full={seats.length >= roomCapacity(room.team_size)} />
         {seats.length < roomCapacity(room.team_size) && (
           <CompanionForm
             busy={busy}

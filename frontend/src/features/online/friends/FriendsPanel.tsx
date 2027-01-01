@@ -1,13 +1,16 @@
 "use client";
 
-import { Check, UserPlus, X } from "lucide-react";
+import { Check, Swords, UserPlus, X } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useState, type FormEvent, type ReactNode } from "react";
 import type { Account } from "@/features/account/session";
 import { FORM } from "@/features/account/ui/formStyles";
 import { useRequest } from "@/features/account/useRequest";
 import { CHARACTERS, parseCharacterList } from "@/features/characters";
 import { cn } from "@/lib/utils";
+import { onlineApi } from "../api";
+import { openRoom, roomHref } from "../openRoom";
 import { useLoad } from "../useLoad";
 import { friendsApi, FRIENDS_POLL_MS, type Friend, type Person } from "./api";
 import { PresenceDot } from "./PresenceDot";
@@ -40,6 +43,15 @@ export function FriendsPanel({ user }: { user: Account }) {
 function MyFriends({ username }: { username: string | null }) {
   const { data, error: lost, reload } = useLoad(friendsApi.all, FRIENDS_POLL_MS);
   const { busy, error, run } = useRequest();
+  const router = useRouter();
+  /** Calls them to the room this player already waits in, or to a new one, and goes there. */
+  const play = (friend: Friend) =>
+    void run(async () => {
+      const mine = await onlineApi.myRoom();
+      const { code } = mine?.status === "lobby" ? mine : await openRoom();
+      await friendsApi.invite(code, friend.id);
+      router.push(roomHref(code));
+    });
   const act = (request: () => Promise<void>) => run(request).then((done) => reload().then(() => done));
   return (
     <>
@@ -48,7 +60,7 @@ function MyFriends({ username }: { username: string | null }) {
           <span className="flex-1 text-sm font-bold">
             {from} chamou você para a sala <span className="font-mono tracking-widest text-amber-200">{code}</span>
           </span>
-          <Link href={`/sala?codigo=${encodeURIComponent(code)}`} className={cn(SMALL, "bg-orange-700")}>
+          <Link href={roomHref(code)} className={cn(SMALL, "bg-orange-700")}>
             Entrar
           </Link>
           <button type="button" disabled={busy} onClick={() => act(() => friendsApi.dismiss(code))} className={SMALL}>
@@ -97,6 +109,7 @@ function MyFriends({ username }: { username: string | null }) {
             key={friend.id}
             friend={friend}
             busy={busy}
+            onPlay={() => play(friend)}
             onRemove={() => act(() => friendsApi.remove(friend.id))}
           />
         ))}
@@ -167,7 +180,14 @@ function PersonName({ person }: { person: Person }) {
   );
 }
 
-function FriendRow({ friend, busy, onRemove }: { friend: Friend; busy: boolean; onRemove: () => void }) {
+interface FriendRowProps {
+  friend: Friend;
+  busy: boolean;
+  onPlay: () => void;
+  onRemove: () => void;
+}
+
+function FriendRow({ friend, busy, onPlay, onRemove }: FriendRowProps) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   return (
@@ -176,6 +196,11 @@ function FriendRow({ friend, busy, onRemove }: { friend: Friend; busy: boolean; 
       <span className="flex-1">
         <PresenceDot presence={friend.presence} />
       </span>
+      {friend.presence === "online" && (
+        <button type="button" disabled={busy} onClick={onPlay} className={cn(SMALL, "bg-orange-700")}>
+          <Swords className="size-3.5" /> Jogar
+        </button>
+      )}
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={SMALL}>
         Perfil
       </button>

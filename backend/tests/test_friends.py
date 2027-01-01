@@ -129,3 +129,21 @@ def test_calling_a_friend_to_the_room(api: TestClient) -> None:
     bia.call("PATCH", f"/rooms/{code}/me", {"ready": True})
     ana.call("POST", f"/rooms/{code}/start")
     assert ana.error("POST", f"/rooms/{code}/invites", {"friend_id": id_of(bia)}) == "MATCH_IN_PROGRESS"
+
+
+def test_asking_somebody_at_the_same_table(api: TestClient) -> None:
+    ana, bia, caio, guest_dan = named(api, "Ana"), named(api, "Bia"), named(api, "Caio"), guest(api, "Dan")
+    code = new_room(ana)
+    path = f"/rooms/{code}/friends"
+    assert bia.error("POST", path, {"friend_id": id_of(ana)}) == "NOT_IN_ROOM"
+    for player in (bia, guest_dan):
+        player.call("POST", f"/rooms/{code}/join", {"character": "archer"})
+    seats = ana.call("GET", f"/rooms/{code}")["seats"]
+    assert {seat["name"]: seat["has_account"] for seat in seats} == {"Ana": True, "Bia": True, "Dan": False}
+    assert ana.error("POST", path, {"friend_id": id_of(caio)}) == "UNKNOWN_USERNAME"
+    assert ana.error("POST", path, {"friend_id": id_of(guest_dan)}) == "UNKNOWN_USERNAME"
+    assert guest_dan.error("POST", path, {"friend_id": id_of(ana)}) == "ACCOUNT_NEEDED"
+    ana.call("POST", path, {"friend_id": id_of(bia)})
+    assert names(bia.call("GET", "/me/friends")["received"]) == ["Ana"]
+    bia.call("POST", path, {"friend_id": id_of(ana)})
+    assert names(ana.call("GET", "/me/friends")["friends"]) == ["Bia"]

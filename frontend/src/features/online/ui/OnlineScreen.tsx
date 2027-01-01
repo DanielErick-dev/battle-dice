@@ -8,20 +8,17 @@ import { AccountGate } from "@/features/account/ui/AccountGate";
 import { FORM } from "@/features/account/ui/formStyles";
 import type { Account } from "@/features/account/session";
 import { useRequest } from "@/features/account/useRequest";
-import { parseCharacterList } from "@/features/characters";
 import { MenuPage } from "@/features/shared/ui/MenuShell";
-import { preferences, usePreference } from "@/features/settings/preferences";
 import { parseRoomCode } from "@/features/shared/party/roomCode";
 import { boardPresetFor } from "@/features/shared/presets/boards";
 import { mapPresetFor } from "@/features/shared/presets/maps";
-import { openSeats, useLevel } from "@/features/unlocks/unlocks";
+import { useLevel } from "@/features/unlocks/unlocks";
 import { cn } from "@/lib/utils";
 import { onlineApi } from "../api";
+import { openRoom, roomHref } from "../openRoom";
 import { useLoad } from "../useLoad";
 import { FriendsPanel } from "../friends/FriendsPanel";
 import { PrivacyToggle } from "./PrivacyToggle";
-
-export const roomHref = (code: string) => `/sala?codigo=${encodeURIComponent(code)}`;
 
 /** Online: go back to a match, open a room, type a friend's code or pick a public room. */
 export function OnlineScreen() {
@@ -33,6 +30,8 @@ export function OnlineScreen() {
 }
 
 function Rooms({ user }: { user: Account }) {
+  // Asked for here, so a new room knows which characters are open.
+  useLevel();
   return (
     <div className="flex flex-col gap-6">
       <p className="text-sm text-zinc-300">
@@ -99,15 +98,11 @@ function MyRoom() {
 
 function CreateRoom() {
   const router = useRouter();
-  const board = usePreference(preferences.board);
-  const map = usePreference(preferences.map);
-  const [character] = openSeats(parseCharacterList(usePreference(preferences.players)), useLevel());
   const [isPublic, setPublic] = useState(false);
   const { busy, error, run } = useRequest();
   const create = () =>
     run(async () => {
-      const room = await onlineApi.create({ board, map, character, is_public: isPublic });
-      router.push(roomHref(room.code));
+      router.push(roomHref((await openRoom(isPublic)).code));
     });
   return (
     <section aria-labelledby="create-title" className={cn(FORM.card, "flex flex-col gap-4")}>

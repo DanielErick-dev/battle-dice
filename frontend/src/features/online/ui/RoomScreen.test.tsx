@@ -14,6 +14,7 @@ vi.mock("next/dynamic", () => ({ default: () => () => <p>Partida</p> }));
 const seat = (id: string, change: Partial<RoomSeat> = {}): RoomSeat => ({
   id,
   user_id: change.is_bot ? null : id,
+  has_account: !change.is_bot,
   name: id,
   character: "morwen",
   is_bot: false,

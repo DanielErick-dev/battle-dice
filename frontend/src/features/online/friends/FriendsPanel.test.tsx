@@ -1,11 +1,34 @@
 // @vitest-environment jsdom
-import { ANA, GUEST, logIn, Refusal, server, show } from "@/testing/screen";
+import { ANA, GUEST, logIn, Refusal, router, server, show } from "@/testing/screen";
 import { screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { RoomSeat } from "../api";
 import type { Friends } from "./api";
+import { FriendNotices } from "./FriendNotices";
 import { FriendsPanel } from "./FriendsPanel";
 import { InviteFriends } from "./InviteFriends";
 import { UsernameForm } from "./UsernameForm";
+
+let screenPath = "/";
+vi.mock("next/navigation", () => ({ useRouter: () => router, usePathname: () => screenPath }));
+
+const seat = (id: string, change: Partial<RoomSeat> = {}): RoomSeat => ({
+  id: `seat-${id}`,
+  user_id: id,
+  has_account: true,
+  name: id,
+  character: "morwen",
+  is_bot: false,
+  is_host: false,
+  is_me: false,
+  is_mine: false,
+  companion_of: null,
+  ready: false,
+  team: null,
+  emote: null,
+  emote_at: null,
+  ...change,
+});
 
 const BIA = { id: "bia", name: "Bia", username: "bia" };
 const list = (change: Partial<Friends> = {}): Friends => ({
@@ -86,11 +109,66 @@ describe("friends", () => {
         }),
       )
       .on("POST /rooms/ABCD/invites", undefined);
-    const { user } = show(<InviteFriends code="ABCD" seated={["ana", "caio", null]} />);
+    const { user } = show(
+      <InviteFriends code="ABCD" seats={[seat("ana", { is_me: true }), seat("caio")]} full={false} />,
+    );
     await user.click(await screen.findByRole("button", { name: /Chamar Bia/ }));
     expect(server.sentTo("POST /rooms/ABCD/invites")).toEqual([{ friend_id: "bia" }]);
     expect(await screen.findByRole("button", { name: /Convite enviado a Bia/ })).toBeDefined();
     expect(screen.queryByRole("button", { name: /Caio|Duda/ })).toBeNull();
+  });
+
+  it("adds whoever is at the table and isn't a friend yet, guests aside", async () => {
+    server
+      .on("GET /me/friends", list({ friends: [{ ...BIA, presence: "online" }] }))
+      .on("POST /rooms/ABCD/friends", undefined);
+    const seats = [seat("ana", { is_me: true }), seat("bia"), seat("Caio"), seat("Visita", { has_account: false })];
+    const { user } = show(<InviteFriends code="ABCD" seats={seats} full />);
+    const table = within(await screen.findByRole("group", { name: "Adicionar aos amigos" }));
+    expect(table.getAllByRole("button")).toHaveLength(1);
+    await user.click(table.getByRole("button", { name: "Adicionar Caio" }));
+    expect(server.sentTo("POST /rooms/ABCD/friends")).toEqual([{ friend_id: "Caio" }]);
+  });
+
+  it("calls a friend from the list to the room this player already waits in", async () => {
+    server
+      .on("GET /me/friends", list({ friends: [{ ...BIA, presence: "online" }] }))
+      .on("GET /me/room", { code: "WXYZ", status: "lobby" })
+      .on("POST /rooms/WXYZ/invites", undefined);
+    const { user } = show(<FriendsPanel user={ANA} />);
+    await user.click(await screen.findByRole("button", { name: "Jogar" }));
+    await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith("/sala?codigo=WXYZ"));
+    expect(server.sentTo("POST /rooms/WXYZ/invites")).toEqual([{ friend_id: "bia" }]);
+  });
+
+  it("opens a room for them when there is none", async () => {
+    server
+      .on("GET /me/friends", list({ friends: [{ ...BIA, presence: "online" }] }))
+      .on("GET /me/room", null)
+      .on("POST /rooms", { code: "NEWW" })
+      .on("POST /rooms/NEWW/invites", undefined);
+    const { user } = show(<FriendsPanel user={ANA} />);
+    await user.click(await screen.findByRole("button", { name: "Jogar" }));
+    await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith("/sala?codigo=NEWW"));
+  });
+
+  it("shows calls and requests over the menu, never over a match", async () => {
+    const waiting = list({
+      invites: [{ code: "ABCD", from_name: "Bia" }],
+      received: [{ ...BIA, id: "caio", name: "Caio" }],
+    });
+    server.on("GET /me/friends", waiting);
+    screenPath = "/";
+    const { user, unmount } = show(<FriendNotices />);
+    expect((await screen.findByRole("link", { name: "Entrar" })).getAttribute("href")).toBe("/sala?codigo=ABCD");
+    await user.click(screen.getByRole("button", { name: "Depois" }));
+    expect(screen.queryByText("Caio quer ser seu amigo")).toBeNull();
+    unmount();
+    server.asked.length = 0;
+    screenPath = "/partida";
+    show(<FriendNotices />);
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(server.asked).toEqual([]);
   });
 
   it("saves the @ without the sign, in small letters", async () => {

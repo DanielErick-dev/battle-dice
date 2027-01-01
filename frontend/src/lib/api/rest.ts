@@ -192,6 +192,7 @@ export type RoomStatus = "lobby" | "playing" | "closed";
 export interface SeatOut {
   id: string;
   user_id: string | null;
+  has_account: boolean;
   name: string | null;
   character: string;
   is_bot: boolean;

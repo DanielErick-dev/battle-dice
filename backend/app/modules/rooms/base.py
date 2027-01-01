@@ -175,13 +175,14 @@ class RoomBase:
             if level is not None and needed > level:
                 raise AppError(403, "CHARACTER_LOCKED")
 
-    async def _names(self, room: Room) -> dict[uuid.UUID, str]:
+    async def _people(self, room: Room) -> dict[uuid.UUID | None, User]:
         ids = [seat.user_id for seat in room.seats if seat.user_id]
-        rows = await self.session.execute(select(User.id, User.name).where(User.id.in_(ids)))
-        return {user_id: name for user_id, name in rows}
+        rows = await self.session.scalars(select(User).where(User.id.in_(ids)))
+        return {user.id: user for user in rows}
 
     async def _out(self, room: Room, user_id: uuid.UUID) -> RoomOut:
-        names = await self._names(room)
+        people = await self._people(room)
+        names = {id: person.name for id, person in people.items()}
         ready: dict[uuid.UUID | None, bool] = {s.user_id: s.ready for s in room.seats if s.user_id}
         return RoomOut(
             code=room.code or "",
@@ -198,6 +199,7 @@ class RoomBase:
                 SeatOut(
                     id=seat.id,
                     user_id=seat.user_id,
+                    has_account=seat.user_id in people and not people[seat.user_id].is_guest,
                     name=names.get(seat.user_id) if seat.user_id else seat.companion_name,
                     character=seat.character,
                     is_bot=seat.is_bot,

@@ -49,6 +49,12 @@ async def invite(code: Code, data: InviteIn, user: CurrentUser, session: Session
     await service.invite(session, user, code, data.friend_id)
 
 
+@router.post("/rooms/{code}/friends", status_code=204)
+async def ask_in_room(code: Code, data: InviteIn, user: CurrentUser, session: Session) -> None:
+    requests.take(str(user.id))
+    await service.ask_in_room(session, user, code, data.friend_id)
+
+
 @router.delete("/me/invites/{code}", status_code=204)
 async def dismiss(code: Code, user: CurrentUser, session: Session) -> None:
     await service.dismiss(session, user, code)

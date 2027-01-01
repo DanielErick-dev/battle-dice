@@ -16,6 +16,9 @@ export const friendsApi = {
   profile: (id: string) => call<FriendProfileOut>("GET", one(id)),
   invite: (code: string, friendId: string) =>
     call<void>("POST", `/rooms/${encodeURIComponent(code)}/invites`, { friend_id: friendId } satisfies InviteIn),
+  /** A friendship with somebody seated at the same table. */
+  askInRoom: (code: string, id: string) =>
+    call<void>("POST", `/rooms/${encodeURIComponent(code)}/friends`, { friend_id: id } satisfies InviteIn),
   dismiss: (code: string) => call<void>("DELETE", `/me/invites/${encodeURIComponent(code)}`),
 };
 

@@ -936,6 +936,10 @@
           ],
           "title": "User Id"
         },
+        "has_account": {
+          "type": "boolean",
+          "title": "Has Account"
+        },
         "name": {
           "anyOf": [
             {
@@ -1020,6 +1024,7 @@
       "required": [
         "id",
         "user_id",
+        "has_account",
         "name",
         "character",
         "is_bot",

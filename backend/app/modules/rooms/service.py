@@ -246,13 +246,13 @@ class RoomService(RoomBase):
         return await self._out(room, user.id)
 
     async def _start(self, room: Room) -> None:
-        names = await self._names(room)
+        people = await self._people(room)
         await self._deal(
             room,
             [
                 DealtSeat(
                     seat.character,
-                    names[seat.user_id] if seat.user_id else seat.companion_name,
+                    people[seat.user_id].name if seat.user_id else seat.companion_name,
                     seat.user_id,
                     seat.companion_of,
                     is_bot=seat.is_bot,
