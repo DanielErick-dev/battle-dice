@@ -42,7 +42,7 @@ const FUSED_TEXT: Readonly<Partial<Record<CardId, { name: string; description: s
   },
   healingHerb: {
     name: "Elixir da Vida",
-    description: `Sua energia enche até o máximo, a habilidade carrega +${FUSED_HERB_CHARGE} e cancela o “perde a vez”.`,
+    description: `Sua energia enche até o máximo e a habilidade carrega +${FUSED_HERB_CHARGE}.`,
   },
   luckyCharm: {
     name: "Trevo Dourado",
@@ -62,7 +62,7 @@ const FUSED_TEXT: Readonly<Partial<Record<CardId, { name: string; description: s
   },
   celestialLight: {
     name: "Aurora Divina",
-    description: "Energia cheia, habilidade pronta, e você se livra do “perde a vez” e da neve.",
+    description: "Energia cheia e habilidade pronta.",
   },
   heavenlyAegis: {
     name: "Santuário Celestial",

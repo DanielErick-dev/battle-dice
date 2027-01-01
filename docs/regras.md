@@ -329,6 +329,8 @@ Para quem quer o detalhe exato, nesta ordem:
 | **Ascensão**            | Relíquia      | **2**  | A habilidade fica pronta na hora.                                                                                                                                                                              |
 | **Dívida do Inferno**   | Só no inferno | **3**  | Mira, e só fora do inferno: passa para a alma de um oponente tudo o que o inferno tirou de você (ver [Dívida do Inferno](#a-dívida-do-inferno)). Não é relíquia do céu: Seraphiel não a escolhe nem a duplica. |
 
+O cancelamento das vezes perdidas (Erva Curativa, Elixir da Vida e Aurora Divina) quase nunca acontece, porque quem está preso não joga cartas. Por isso ele não aparece no texto dessas cartas.
+
 Cartas de **mira** escolhem um oponente no mesmo lugar (caminho principal ou o mesmo reino). Mirar num oponente protegido gasta a carta: ver [BLOQUEADO](#a-regra-do-bloqueado).
 
 ### Cartas de nível

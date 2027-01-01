@@ -65,8 +65,7 @@ export const auricSteps: StepHandlers<
           whirlpool: {
             id: nextFxId(view.fx.whirlpool),
             playerId: event.playerId,
-            tile: event.tile,
-            pulled: event.pulled,
+            tiles: [event.tile],
           },
         }),
       durationMs: timings.noticeMs,

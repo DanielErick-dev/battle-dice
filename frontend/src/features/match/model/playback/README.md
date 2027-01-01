@@ -22,6 +22,7 @@ O `matchStore` executa os passos um atrás do outro e, no fim, encaixa a tela no
 - `types.ts`: `PlaybackStep` e o tipo `StepHandlers`, que obriga a existir um handler por evento.
 - `helpers.ts`: pequenas funções reaproveitadas, como "efeito em cima da casa do jogador".
 - Por tema: `turn.ts` (dado, andar, turnos), `tiles.ts` (casas e armadilhas), `cards.ts`, `abilities.ts`.
+- `together.ts`: o que acontece igual com vários jogadores seguidos (empurrões, redemoinhos do Dilúvio, vezes perdidas no salto do Leviatã) toca num passo só, não um por um.
 - Por personagem (os mesmos nomes de `game/domain/`): `fairy.ts`, `seraphiel.ts`, `bjorn.ts`, `kage.ts`, `specters.ts`, `seals.ts`, `arrowRain.ts`, `cardGamble.ts`.
 
 ## Exemplo de leitura

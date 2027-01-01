@@ -4,7 +4,7 @@ import type { GameEvent } from "@/game/domain/core/events";
 import type { GameState, PlayerId } from "@/game/domain/types";
 import { riftsOf } from "@/game/domain/characters/zarek/rifts";
 import type { PlaybackTimings } from "@/features/shared/config";
-import { sealViews, specterViews, withPlayerAt, type MatchView } from "../matchView";
+import { sealViews, specterViews, type MatchView } from "../matchView";
 import { turnSteps } from "./turn";
 import { tilesSteps } from "./tiles";
 import { cardsSteps } from "./cards";
@@ -31,6 +31,7 @@ import { alvaSteps } from "./alva";
 import { enchantressSteps } from "./enchantress";
 import { morwenSteps } from "./morwen";
 import { withHeldFrame } from "./heldFrame";
+import { playedTogether } from "./together";
 import type { PlaybackStep, StepHandlers } from "./types";
 
 export type { PlaybackStep } from "./types";
@@ -84,20 +85,19 @@ export function updateSteps(events: readonly GameEvent[], state: GameState, timi
     if (event.type === "crimsonBallDanced") dancing = true;
     if (event.type === "crimsonBallEnded") dancing = false;
     // Danced back, each is seen in turn instead of all at once.
-    const together = dancing ? [] : pushedTogether(events, index);
-    if (together.length > 1) {
-      unlogged.push(...together.slice(1));
-      index += together.length - 1;
+    const together = dancing ? null : playedTogether(events, index, timings);
+    if (together) {
+      unlogged.push(...events.slice(index + 1, index + together.count));
+      index += together.count - 1;
     }
-    const played =
-      together.length > 1
-        ? pushSteps(together, timings)
-        : withJutsu(
-            event,
-            causeOf(events, index),
-            withHeldFrame(event, eventToSteps(event, pacedFor(event, events[index - 1], timings)), timings),
-            timings,
-          );
+    const played = together
+      ? together.steps
+      : withJutsu(
+          event,
+          causeOf(events, index),
+          withHeldFrame(event, eventToSteps(event, pacedFor(event, events[index - 1], timings)), timings),
+          timings,
+        );
     if (event.type === "playerMoved" && watched !== null && event.playerId !== watched)
       played.unshift(lookAt(event.playerId, timings));
     // The camera stays on the one danced back: the tile they stopped on acts next.
@@ -137,35 +137,6 @@ function lookAt(playerId: PlayerId, timings: PlaybackTimings): PlaybackStep {
 export function pacedFor(event: GameEvent, previous: GameEvent | undefined, timings: PlaybackTimings): PlaybackTimings {
   if (event.type !== "turnChanged" || previous?.type !== "playerMoved" || previous.dash) return timings;
   return { ...timings, turnHandoffMs: Math.min(timings.turnHandoffMs, timings.settledHandoffMs) };
-}
-
-type PushedEvent = Extract<GameEvent, { type: "playerPushed" }>;
-
-/** The run of pushes by one player starting at `index` (an Arrow Rain's volley), knocked back side by side. */
-function pushedTogether(events: readonly GameEvent[], index: number): PushedEvent[] {
-  const first = events[index];
-  if (first?.type !== "playerPushed") return [];
-  const run: PushedEvent[] = [first];
-  for (let next = index + 1; next < events.length; next++) {
-    const event = events[next];
-    if (event?.type !== "playerPushed" || event.by !== first.by || run.some((push) => push.playerId === event.playerId))
-      break;
-    run.push(event);
-  }
-  return run;
-}
-
-/** Every pushed player takes their next tile on the same beat, instead of one after another. */
-function pushSteps(pushes: readonly PushedEvent[], timings: PlaybackTimings): PlaybackStep[] {
-  const longest = Math.max(...pushes.map((push) => push.path.length));
-  return Array.from({ length: longest }, (_, step) => ({
-    apply: (view: MatchView) =>
-      pushes.reduce((next, push) => {
-        const tile = push.path[step];
-        return tile === undefined ? next : withPlayerAt(next, push.playerId, tile);
-      }, view),
-    durationMs: timings.pushStepMs,
-  }));
 }
 
 /** `step`, writing `events` into the battle log first: the log never runs ahead of the board, nor slows it. */

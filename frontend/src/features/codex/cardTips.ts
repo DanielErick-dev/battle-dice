@@ -7,7 +7,7 @@ export const CARD_TIPS: Readonly<Record<CardId, readonly string[]>> = {
     "Ótima para sair de perto de quem ataca de perto.",
   ],
   healingHerb: [
-    "Guarde para quando for perder a vez: ela devolve o turno e ainda paga outra carta.",
+    "Devolve bem mais energia do que custa: jogue antes de uma carta cara, na mesma vez.",
     "Três Ervas fundidas viram o Elixir da Vida, o único que quebra o encanto da Afrodite.",
   ],
   arcaneShield: ["Jogue antes de um trecho cheio de armadilhas, não depois de cair na primeira."],

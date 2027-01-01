@@ -29,7 +29,7 @@ export function Flooding({ fx: { view, layout, shown } }: { fx: BoardFx }) {
 
 export function Whirlpools({ fx: { view, layout } }: { fx: BoardFx }) {
   const pool = view.fx.whirlpool;
-  return pool ? <Whirlpool key={`pool${pool.id}`} position={layout.position(pool.tile)} /> : null;
+  return pool?.tiles.map((tile) => <Whirlpool key={`pool${pool.id}:${tile}`} position={layout.position(tile)} />);
 }
 
 /** How long and how high the Sea Dragon flies over the board. */

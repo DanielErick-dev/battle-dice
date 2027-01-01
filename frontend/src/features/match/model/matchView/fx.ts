@@ -146,8 +146,8 @@ export interface MatchFx {
   march: { playerId: PlayerId } | null;
   /** Tenzai bending: a burst of the element at his figure (or at `tile`), `targetId` for a bond or a heist. */
   bending: BendingView | null;
-  /** A whirlpool spinning on `tile`, dragging `pulled` in. */
-  whirlpool: { id: number; playerId: PlayerId; tile: TileId; pulled: readonly PlayerId[] } | null;
+  /** Whirlpools spinning on `tiles`. */
+  whirlpool: { id: number; playerId: PlayerId; tiles: readonly TileId[] } | null;
   /** Auric's Sea Dragon leaping over the board, its wave breaking on `tiles`. */
   leviathan: { id: number; playerId: PlayerId; tiles: readonly TileId[] } | null;
   /** The Shadow Warden fading into (or out of) the dark, or his clone turning to smoke on `tile`. */

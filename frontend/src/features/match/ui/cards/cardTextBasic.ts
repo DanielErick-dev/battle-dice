@@ -10,7 +10,7 @@ export const BASIC_CARD_TEXT = {
   windStep: { name: "Passo do Vento", description: "Avance 3 casas. A casa onde parar tem efeito." },
   healingHerb: {
     name: "Erva Curativa",
-    description: `Recupere ${HEALING_HERB_ENERGY} de energia e cancele o “perde a vez”.`,
+    description: `Recupere ${HEALING_HERB_ENERGY} de energia.`,
   },
   arcaneShield: {
     name: "Escudo Arcano",

@@ -63,7 +63,8 @@ export const boardCopy = {
   skipTurn: {
     title: "PERDE A VEZ!",
     tone: "text-slate-200",
-    subtitle: (_, name) => `${name} fica fora da próxima rodada`,
+    subtitle: ({ count = 1 }, name) =>
+      count > 1 ? `${count} jogadores ficam fora da próxima rodada` : `${name} fica fora da próxima rodada`,
   },
   turnSkipped: { title: "VEZ PULADA", tone: "text-slate-300", subtitle: (_, name) => `${name} descansa esta rodada` },
   teleport: { title: "TELETRANSPORTE!", tone: "text-sky-300", subtitle: ({ from, to }) => `Casa ${from} → ${to}` },

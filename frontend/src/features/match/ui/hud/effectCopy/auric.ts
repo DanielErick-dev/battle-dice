@@ -23,7 +23,7 @@ export const auricCopy = {
   soaked: {
     title: "ENCHARCADO!",
     tone: "text-cyan-200",
-    subtitle: (_, name) => `O próximo dado de ${name} sai pela metade`,
+    subtitle: ({ count = 1 }, name) => `O próximo dado de ${count > 1 ? `${count} rivais` : name} sai pela metade`,
   },
   tideToll: {
     title: "PEDÁGIO DA MARÉ!",
