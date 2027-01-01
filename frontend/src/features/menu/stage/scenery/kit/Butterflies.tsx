@@ -70,7 +70,11 @@ function wingMaterial(wings: string, size: number): ShaderMaterial {
         float turn = seed * 6.2832 + t * (0.22 + 0.16 * fract(seed * 7.0)) * (fract(seed * 13.0) < 0.5 ? 1.0 : -1.0);
         float out_ = 0.72 + 0.5 * fract(seed * 29.0) + 0.1 * sin(t * 0.8 + seed * 40.0);
         float up = 0.45 + 1.7 * fract(seed * 53.0) + 0.14 * sin(t * 1.3 + seed * 60.0) + 0.05 * sin(t * 5.0 + seed * 90.0);
-        return vec3(cos(turn) * out_, up, sin(turn) * out_ * 0.8 - 0.1);
+        vec3 at = vec3(cos(turn) * out_, up, sin(turn) * out_ * 0.8 - 0.1);
+        // Crossing in front, they dip below the figure's face.
+        float crossing = smoothstep(0.0, 0.3, at.z) * (1.0 - smoothstep(0.12, 0.5, abs(at.x)));
+        at.y = mix(at.y, 1.05, crossing * smoothstep(1.1, 1.3, up) * (1.0 - smoothstep(2.0, 2.15, up)));
+        return at;
       }
       void main() {
         vAt = uv;

@@ -22,8 +22,8 @@ const DOVES = [
 /** White doves that ride her columns up out of the floor, take fright as they lock home, and settle on them again. */
 export function Doves({ struck }: { struck: Struck }) {
   const parts = useMemo(() => {
-    const parts = birdParts("#f4efe6");
-    parts.material.setValues({ emissive: "#3a3430", clippingPlanes: ABOVE_FLOOR });
+    const parts = birdParts("#cfc8bb");
+    parts.material.setValues({ emissive: "#14110e", clippingPlanes: ABOVE_FLOOR });
     return parts;
   }, []);
   useDisposables(parts);
