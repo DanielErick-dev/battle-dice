@@ -1,4 +1,5 @@
 import { getTile } from "../../board/board";
+import { takesSnow } from "../../board/cover";
 import { playerIn, type Draft } from "../../core/draft";
 import type { TileId } from "../../board/types";
 import type { PlayerId } from "../../core/state";
@@ -24,13 +25,7 @@ function harmfulAhead(draft: Draft, from: TileId, count: number): TileId[] {
   const found: TileId[] = [];
   let tile = getTile(board, from).next;
   while (tile !== null && found.length < count) {
-    // Snow can't settle on black fire: fire beats frost.
-    const burning =
-      draft.blackFlames.some((flame) => flame.tile === tile) ||
-      draft.scarletFlames.some((flame) => flame.tile === tile);
-    if (isHarmful(draft, tile) && !burning && !draft.enchantedTiles.some((enchanted) => enchanted.tile === tile)) {
-      found.push(tile);
-    }
+    if (isHarmful(draft, tile) && takesSnow({ ...draft, board }, tile)) found.push(tile);
     tile = getTile(board, tile).next;
   }
   return found;

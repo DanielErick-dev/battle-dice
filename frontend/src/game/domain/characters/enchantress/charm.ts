@@ -3,7 +3,7 @@ import { announceReady, chargeInDraft } from "../../abilities/charge";
 import type { AbilityId } from "../../abilities/ability";
 import type { CardId } from "../../cards/catalog";
 import { gainEnergy } from "../../core/energy";
-import { aimWard } from "../../core/playerStatus";
+import { aimWard, isUntouchable } from "../../core/playerStatus";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { pathReached } from "../../board/board";
 import { throwOnPile } from "../../cards/decks";
@@ -32,6 +32,11 @@ export function isEnchantress(player: Player): boolean {
 /** Opponents under `playerId`'s charm, in turn order. */
 export function charmedBy(players: readonly Player[], playerId: PlayerId): Player[] {
   return rivalsOf(players, playerId).filter((player) => player.charm?.by === playerId);
+}
+
+/** Who her Ball can move: a ward raised since doesn't break the charm, but holds them where they are. */
+export function dancersOf(players: readonly Player[], playerId: PlayerId): Player[] {
+  return charmedBy(players, playerId).filter((player) => !isUntouchable(player));
 }
 
 /** How far along the race, for picking the leader among her charmed. */

@@ -35,7 +35,7 @@ import { harmGround, spellGround } from "../characters/zarek/ground";
 
 import { BALL_REACH } from "../characters/enchantress/ball";
 import { rouletteVictims } from "../characters/jester/cards";
-import { charmedBy } from "../characters/enchantress/charm";
+import { dancersOf } from "../characters/enchantress/charm";
 import type { DanceStep } from "../characters/enchantress/types";
 import { getTile, pathReached } from "../board/board";
 import { sameSpace } from "../board/reach";
@@ -231,7 +231,7 @@ function playCard(state: GameState, me: Player): GameCommand | null {
       // More clauses on a prophecy of its own: those it hasn't got yet.
       clauses: BOT_CLAUSES.filter((clause) => !target?.prophecy?.clauses.includes(clause)).slice(0, clauses),
       blessings: TIMED_BLESSINGS.slice(0, CARD_CATALOG[card.cardId].blessingPicks ?? 0),
-      dance: botDance(state, me, CARD_CATALOG[card.cardId].danceReach ?? 0, dancersOf(state, me)),
+      dance: botDance(state, me, CARD_CATALOG[card.cardId].danceReach ?? 0, unwarded(state, me)),
       ...(sacrifices > 0 && {
         sacrificeUids: me.hand
           .filter((other) => other.uid !== card.uid)
@@ -330,7 +330,7 @@ function preferredChoices(state: GameState, me: Player): Choice[] {
     case "beastCall":
       return beastCalls(state, me);
     case "crimsonBall":
-      return [{ dance: botDance(state, me, BALL_REACH, charmedBy(state.players, me.id)) }];
+      return [{ dance: botDance(state, me, BALL_REACH, dancersOf(state.players, me.id)) }];
     case "arrowRain":
       return [{ volley: "opponents" }];
     case "cardGamble":
@@ -411,8 +411,8 @@ function botDance(state: GameState, me: Player, reach: number, dancers: readonly
 }
 
 /** Every rival not warded, plus those already under my charm: who a Grand Ball dances. */
-function dancersOf(state: GameState, me: Player): Player[] {
-  return rivalsOf(state.players, me.id).filter((player) => !aimWard(player) || player.charm?.by === me.id);
+function unwarded(state: GameState, me: Player): Player[] {
+  return rivalsOf(state.players, me.id).filter((player) => !aimWard(player));
 }
 
 /** The opponent furthest ahead, but never the Enchantress I'm charmed by (an attack on her is lost). */

@@ -39,6 +39,8 @@ export function cardTable(view: MatchView, board: Board): CardTable {
     pinnedTraps: view.pinnedTraps,
     enchantedTiles: view.enchantedTiles,
     scarletFlames: view.scarletFlames,
+    seals: view.seals,
+    voidScars: view.voidScars,
     players: view.players,
     elementals: view.elementals,
     floodedTiles: view.floodedTiles,

@@ -1,8 +1,10 @@
 import { isRival } from "../core/teams";
 import { getTile, pathReached } from "./board";
+import { coverOf } from "./cover";
 import { HIDDEN_TRAP_PUSH, relocateHiddenTrap } from "./hiddenTraps";
 import { loseEnergy } from "../core/energy";
 import { moveTo, playerIn, updatePlayer, type Draft } from "../core/draft";
+import { isUntouchable } from "../core/playerStatus";
 import { pushPath } from "./paths";
 import { swallow } from "../characters/zarek/void";
 import { takeRandomCard } from "../cards/hand";
@@ -14,10 +16,12 @@ import type { PlayerId } from "../core/state";
 
 export const TRAP_DRAIN_ENERGY = 2;
 
-/** Null too when the harm is smashed, pinned by Arrow Rain or enchanted. */
+/** Null too when the harm is smashed, pinned by Arrow Rain or under something else. */
 export function threatAt(draft: Draft, tile: TileId): Threat | null {
   if (draft.pinnedTraps.includes(tile)) return null;
-  if (draft.enchantedTiles.some((enchanted) => enchanted.tile === tile)) return null;
+  const cover = coverOf({ ...draft, board: draft.state.board }, tile);
+  // A seal only breaks under its writer's rivals: for him what's beneath is still there.
+  if (cover !== null && cover !== "seal") return null;
   if (draft.hiddenTraps.includes(tile)) return "hiddenTrap";
   if (draft.destroyedTraps.includes(tile)) return null;
   const { kind } = getTile(draft.state.board, tile).effect;
@@ -29,6 +33,15 @@ export function resolveWard(draft: Draft, playerId: PlayerId, tile: TileId, thre
   if (use) swallow(draft, playerId, tile, threat);
   else if (threat === "skipTurn") loseTurns(draft, playerId, tile);
   else strike(draft, playerId, tile, threat);
+}
+
+/** One prison at a time: taken off the board, they leave snow and chains behind, lost turns included. */
+export function breakLoose(draft: Draft, playerId: PlayerId): void {
+  updatePlayer(draft, playerId, ({ skipTurns, snowbound, chained }) => ({
+    skipTurns: Math.max(0, skipTurns - (snowbound?.rounds ?? 0) - chained),
+    snowbound: null,
+    chained: 0,
+  }));
 }
 
 /** A doubled rift takes two. */
@@ -82,9 +95,16 @@ function tileCurse(draft: Draft, playerId: PlayerId, tile: TileId, curse: TrapCu
   tallyWound(draft, playerId, tile, curse === "discard" ? "card" : "energy");
 }
 
-/** A tile the Void marked purple: its harm strikes all but Zarek's side, doubled if he paid for it; the Arcane Shield stops a trap. */
+/**
+ * A tile the Void marked purple: its harm strikes all but Zarek's side and the protected, doubled if he paid for it;
+ * the Arcane Shield stops a trap.
+ */
 export function strikeScar(draft: Draft, playerId: PlayerId, scar: VoidScar): void {
   if (!isRival(draft.players, playerId, scar.owner)) return;
+  if (isUntouchable(playerIn(draft, playerId))) {
+    draft.events.push({ type: "armourHeld", playerId, tile: scar.tile });
+    return;
+  }
   const times = scar.doubled ? 2 : 1;
   const { harm, tile } = scar;
   if (harm.kind === "skipTurn") {

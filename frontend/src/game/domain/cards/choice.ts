@@ -5,6 +5,7 @@ import { GameRuleError } from "../core/errors";
 import { opponentsInSpace } from "../board/reach";
 import type { Draft } from "../core/draft";
 import { DICE_SIDES } from "../core/dice";
+import { isOffBoard } from "../core/playerStatus";
 import { dragTargets } from "../characters/seraphiel/seraph";
 import { riftBehind, type HarmTable } from "./exclusive";
 import { mirageFire } from "../characters/kage/cards";
@@ -46,8 +47,9 @@ export function cardTargets(
   cardId: CardId,
 ): Player[] {
   const { board, blackFlames } = table;
-  // A hand to a teammate reaches them wherever they are.
-  if (CARD_CATALOG[cardId].targetsAlly) return alliesOf(players, playerId);
+  // A hand to a teammate reaches them wherever they are, but there's no walking while off the board.
+  if (CARD_CATALOG[cardId].targetsAlly)
+    return alliesOf(players, playerId).filter((ally) => cardId !== "friendlyShove" || !isOffBoard(ally));
   // A Warden out of sight with no decoy can't be picked at all.
   const inSpace = opponentsInSpace(board, players, playerId).filter((player) => !isOutOfSight(player));
   // Only those close enough to her snow or ice can slide onto it.

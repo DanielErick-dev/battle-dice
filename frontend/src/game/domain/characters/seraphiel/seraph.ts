@@ -7,6 +7,7 @@ import { DIVINE_CARDS, type CardId } from "../../cards/catalog";
 import { GameRuleError } from "../../core/errors";
 import { giveCard } from "../../cards/hand";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
+import { isOffBoard } from "../../core/playerStatus";
 import { grantBlessing, TIMED_BLESSINGS } from "../../board/blessings";
 import { aimAbility } from "../../abilities/aim";
 import type { Board, TileId, TimedBlessing } from "../../board/types";
@@ -87,7 +88,7 @@ export function receiveGrace(
 /** Anyone not already in a realm; armoured ones too, who then turn it away. */
 export function dragTargets(board: Board, players: readonly Player[], playerId: PlayerId): Player[] {
   if (!board.tracks.some((track) => track.realm === "infernal")) return [];
-  return rivalsOf(players, playerId).filter((player) => !player.swallowed && !inRealm(board, player.position));
+  return rivalsOf(players, playerId).filter((player) => !isOffBoard(player) && !inRealm(board, player.position));
 }
 
 /** Hell costs the target time and curses, not ground; with nobody to pull down it stays unusable (see abilityBlocker). */

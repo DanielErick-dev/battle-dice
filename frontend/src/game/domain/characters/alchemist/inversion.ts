@@ -1,6 +1,8 @@
 import { isRival } from "../../core/teams";
 import { at } from "../../core/invariant";
+import { breakThrough, meetBarrier } from "../../board/barriers";
 import { getTile } from "../../board/board";
+import type { CoverTable } from "../../board/cover";
 import { pushPath, walkPath } from "../../board/paths";
 import { applyCurse, moveHiddenTrap, threatAt, TRAP_DRAIN_ENERGY } from "../../board/harm";
 import { HIDDEN_TRAP_PUSH } from "../../board/hiddenTraps";
@@ -8,9 +10,7 @@ import { drawCard, discardRandom } from "../../cards/hand";
 import { gainEnergy } from "../../core/energy";
 import { moveTo, playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { isUntouchable } from "../../core/playerStatus";
-import { cutAtCrystal, shatterCrystal } from "../bjorn/crystals";
-import { cutAtFrog, meetFrog } from "../morwen/frog";
-import { walkThroughWalls } from "../tenzai/elements";
+import { portalBar } from "../morwen/portalBar";
 import { crossSpecters } from "../warden/specters";
 import { stepsBack } from "../zarek/void";
 import type { Blessing, Board, RealmKind, TileId, TrapCurse } from "../../board/types";
@@ -44,25 +44,22 @@ export function wearInversion(draft: Draft, owner: PlayerId): void {
   draft.events.push({ type: "inversionEnded", playerId: owner });
 }
 
-/** What the tile reading looks at: the board and what has emptied or covered its tiles (hidden traps if known). */
+/** What the tile reading looks at: the board and what has emptied its tiles (hidden traps if known). */
 export interface TileTable {
   board: Board;
   pinnedTraps: readonly TileId[];
-  enchantedTiles: readonly { tile: TileId }[];
   destroyedTraps: readonly TileId[];
   /** Only the rules know them; a screen leaves them out. */
   hiddenTraps?: readonly TileId[];
 }
 
-export function tableOf(draft: Draft): TileTable {
+export function tableOf(draft: Draft): TileTable & CoverTable {
   return { ...draft, board: draft.state.board };
 }
 
-/** A harm on the tile right now: a trap, curse or hidden trap still there, a lost turn, or hell's gate. */
+/** A harm on the tile itself, whatever may cover it: a trap, curse or hidden trap still there, a lost turn, or hell's gate. */
 export function isNegativeTile(table: TileTable, tile: TileId): boolean {
-  if (table.pinnedTraps.includes(tile) || table.enchantedTiles.some((enchanted) => enchanted.tile === tile)) {
-    return false;
-  }
+  if (table.pinnedTraps.includes(tile)) return false;
   if (table.hiddenTraps?.includes(tile)) return true;
   const { effect } = getTile(table.board, tile);
   if (effect.kind === "trap" || effect.kind === "curse" || effect.kind === "skipTurn") {
@@ -71,7 +68,7 @@ export function isNegativeTile(table: TileTable, tile: TileId): boolean {
   return effect.kind === "portal" && effect.realm === "infernal";
 }
 
-/** A gift on the tile: an advance, an extra turn, a card draw, a blessing, or heaven's gate. */
+/** A gift on the tile itself, whatever may cover it: an advance, an extra turn, a card draw, a blessing, or heaven's gate. */
 export function isPositiveTile(table: TileTable, tile: TileId): boolean {
   if (isNegativeTile(table, tile)) return false;
   const { effect } = getTile(table.board, tile);
@@ -145,7 +142,7 @@ export function turnInHerFavour(draft: Draft, playerId: PlayerId, tile: TileId):
     return true;
   }
   if (effect.kind === "portal" && effect.realm === "infernal") {
-    if (enterRealm(draft, playerId, "celestial")) {
+    if (enterRealm(draft, playerId, "celestial", tile)) {
       draft.events.push({ type: "tileInverted", playerId, tile, outcome: "heaven" });
     }
     return true;
@@ -188,7 +185,7 @@ export function corruptGift(draft: Draft, playerId: PlayerId, tile: TileId, owne
       return;
     }
     case "portal":
-      if (enterRealm(draft, playerId, "infernal")) event("hell");
+      if (enterRealm(draft, playerId, "infernal", tile)) event("hell");
       return;
     default:
       return;
@@ -222,31 +219,28 @@ function blessInstead(draft: Draft, playerId: PlayerId, tile: TileId, curse: Tra
  * would a roll's (it loses what's left of the walk, crumbling if that's more than its hp).
  */
 function advance(draft: Draft, playerId: PlayerId, tile: TileId, tiles: number): void {
-  const player = playerIn(draft, playerId);
-  const mouth = cutAtFrog(draft, playerId, walkPath(draft.state.board, player.position, tiles, player.realmEntry));
-  const { path: way, crystal } = cutAtCrystal(draft, playerId, mouth.path);
+  const { position, realmEntry } = playerIn(draft, playerId);
   const announceAt = draft.events.length;
-  const walked = walkThroughWalls(draft, playerId, way, (stretch) =>
+  const cut = breakThrough(draft, playerId, walkPath(draft.state.board, position, tiles, realmEntry), (stretch) =>
     draft.events.push({ type: "playerMoved", playerId, path: [...stretch] }),
   );
+  const amount = cut.path.length;
   // Announced ahead of the walk and any blow on a wall, with how far she really got.
-  draft.events.splice(announceAt, 0, {
-    type: "tileInverted",
-    playerId,
-    tile,
-    outcome: "advance",
-    amount: walked.length,
-  });
-  crossSpecters(draft, playerId, walked);
-  if (crystal !== null && walked.at(-1) === crystal) shatterCrystal(draft, playerId, crystal);
-  else if (mouth.frog && walked.at(-1) === mouth.frog.tile) meetFrog(draft, playerId, mouth.frog, mouth.rest);
-  else if (walked.length > 0) moveTo(draft, playerId, walked.at(-1) ?? player.position);
+  draft.events.splice(announceAt, 0, { type: "tileInverted", playerId, tile, outcome: "advance", amount });
+  crossSpecters(draft, playerId, cut.path);
+  moveTo(draft, playerId, cut.path.at(-1) ?? position);
+  meetBarrier(draft, playerId, cut);
 }
 
-/** Into the first tile of `realm`, coming back out where they were taken from; false without that realm. */
-function enterRealm(draft: Draft, playerId: PlayerId, realm: RealmKind): boolean {
+/** Into the first tile of `realm`, back out where they were taken from; false without that realm, or held out of it. */
+function enterRealm(draft: Draft, playerId: PlayerId, realm: RealmKind, tile: TileId): boolean {
   const track = draft.state.board.tracks.find((candidate) => candidate.realm === realm);
   if (!track) return false;
+  const beast = portalBar(draft.beasts, playerId, true);
+  if (beast) {
+    draft.events.push({ type: "portalBarred", playerId, tile, beast });
+    return false;
+  }
   const from = playerIn(draft, playerId).position;
   const to = at(track.tiles, 0);
   updatePlayer(draft, playerId, () => ({ position: to, realmEntry: { portal: from, exit: from } }));

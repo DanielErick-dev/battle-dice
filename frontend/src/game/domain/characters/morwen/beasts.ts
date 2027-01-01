@@ -2,6 +2,7 @@ import { rivalsOf } from "../../core/teams";
 import { getTile, pathReached } from "../../board/board";
 import { randomId } from "../../core/random";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
+import { isOffBoard } from "../../core/playerStatus";
 import { isOutOfSight } from "../warden/shadow";
 import type { Board } from "../../board/types";
 import type { Player, PlayerId } from "../../core/state";
@@ -53,10 +54,10 @@ export function progressOf(board: Board, player: Player): number {
   return pathReached(board, player.position, player.realmEntry);
 }
 
-/** Rivals a beast could go after, leader first: on the main path, in sight, not inside a frog. */
+/** Rivals a beast could go after, leader first: on the main path, in sight, not off the board. */
 export function huntable(board: Board, players: readonly Player[], owner: PlayerId): Player[] {
   return rivalsOf(players, owner)
-    .filter((player) => onMainPath(board, player) && !player.swallowed && !isOutOfSight(player))
+    .filter((player) => onMainPath(board, player) && !isOffBoard(player) && !isOutOfSight(player))
     .sort((a, b) => progressOf(board, b) - progressOf(board, a));
 }
 

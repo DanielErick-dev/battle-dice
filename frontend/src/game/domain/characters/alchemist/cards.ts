@@ -1,4 +1,3 @@
-import { cutAtCrystal, shatterCrystal } from "../bjorn/crystals";
 import { crossSpecters } from "../warden/specters";
 import { rivalsOf } from "../../core/teams";
 import { looseCards } from "../../cards/hand";
@@ -8,9 +7,11 @@ import { throwOnPile } from "../../cards/decks";
 import { GameRuleError, type GameErrorCode } from "../../core/errors";
 import { moveTo, playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { isUntouchable } from "../../core/playerStatus";
+import { isCovered, type CoverTable } from "../../board/cover";
 import { resolveLanding } from "../../board/landing";
+import { cutWalk, meetBarrier, stopsDead } from "../../board/barriers";
 import { moveOther } from "../../board/march";
-import { clipAtWalls } from "../tenzai/elements";
+import type { TileId } from "../../board/types";
 import type { CardInstance, Player, PlayerId } from "../../core/state";
 import {
   corruptGift,
@@ -30,19 +31,23 @@ export const ALCHEMY_REACH = 12;
 export const RAIDER_PICKS = 2;
 export const OPUS_PICKS = 3;
 
+type AlchemyTable = TileTable & CoverTable;
+
+/** A tile under fire, snow, a seal or a mark has neither harm nor gift to work with. */
+const harmInReach = (table: AlchemyTable, tile: TileId) => !isCovered(table, tile) && isNegativeTile(table, tile);
+const giftInReach = (table: AlchemyTable, tile: TileId) => !isCovered(table, tile) && isPositiveTile(table, tile);
+
 /** Why one of her cards can't be played right now (the board, not the target: see strictEquivalence). */
 export function alchemyBlocker(
-  table: TileTable & { players: readonly Player[] },
+  table: AlchemyTable & { players: readonly Player[] },
   player: Player,
   cardId: CardId,
 ): GameErrorCode | null {
   switch (cardId) {
     case "catalyticStep":
-      return tileAhead(table.board, player, ALCHEMY_REACH, (tile) => isNegativeTile(table, tile))
-        ? null
-        : "NO_HARM_TILE_AHEAD";
+      return harmAhead(table, player) ? null : "NO_HARM_TILE_AHEAD";
     case "strictEquivalence":
-      return isNegativeTile(table, player.position) ? null : "NOT_ON_HARM_TILE";
+      return harmInReach(table, player.position) ? null : "NOT_ON_HARM_TILE";
     case "graveyardRaider":
       return raidPiles(table.players, { owner: player.id, picks: RAIDER_PICKS, own: false }).picks > 0
         ? null
@@ -54,25 +59,28 @@ export function alchemyBlocker(
 
 /** Why one of her aimed cards can't be thrown at `target` right now. */
 export function alchemyAimBlocker(
-  table: TileTable,
+  table: AlchemyTable,
   player: Player,
   target: Player,
   cardId: CardId,
 ): GameErrorCode | null {
   if (cardId === "polarityContamination") return giftAhead(table, target) ? null : "NO_GIFT_TILE_AHEAD";
   if (cardId !== "strictEquivalence") return null;
-  if (!isNegativeTile(table, player.position)) return "NOT_ON_HARM_TILE";
-  return isNegativeTile(table, target.position) ? "TARGET_ON_HARM_TILE" : null;
+  if (!harmInReach(table, player.position)) return "NOT_ON_HARM_TILE";
+  return harmInReach(table, target.position) ? "TARGET_ON_HARM_TILE" : null;
 }
 
-function giftAhead(table: TileTable, target: Player) {
-  return tileAhead(table.board, target, ALCHEMY_REACH, (tile) => isPositiveTile(table, tile));
+function harmAhead(table: AlchemyTable, player: Player) {
+  return tileAhead(table.board, player, ALCHEMY_REACH, (tile) => harmInReach(table, tile));
+}
+
+function giftAhead(table: AlchemyTable, target: Player) {
+  return tileAhead(table.board, target, ALCHEMY_REACH, (tile) => giftInReach(table, tile));
 }
 
 /** Catalytic Step: on to the first harm ahead, which turns into its opposite boon for her. */
 export function catalyticStep(draft: Draft, playerId: PlayerId): void {
-  const table = tableOf(draft);
-  const found = tileAhead(table.board, playerIn(draft, playerId), ALCHEMY_REACH, (tile) => isNegativeTile(table, tile));
+  const found = harmAhead(tableOf(draft), playerIn(draft, playerId));
   if (!found) throw new GameRuleError("NO_HARM_TILE_AHEAD");
   if (!walkTo(draft, playerId, found.path)) return;
   turnInHerFavour(draft, playerId, found.tile);
@@ -135,17 +143,14 @@ function bestCard(hand: readonly CardInstance[]): CardInstance | null {
   return [...hand].sort((a, b) => score(b) - score(a))[0] ?? null;
 }
 
-/** Walks `path`, stopped by Tenzai's walls and Bjorn's crystals, through shadow traps; true when it reached its end. */
+/** Walks `path` through shadow traps, as far as nothing stands in the way; true when it reached its end. */
 function walkTo(draft: Draft, playerId: PlayerId, path: readonly number[]): boolean {
-  const { path: walked, crystal } = cutAtCrystal(draft, playerId, clipAtWalls(draft, playerId, path).path);
-  if (walked.length > 0) {
-    draft.events.push({ type: "playerMoved", playerId, path: walked });
-    moveTo(draft, playerId, walked.at(-1) ?? playerIn(draft, playerId).position);
-    crossSpecters(draft, playerId, walked);
+  const cut = cutWalk(draft, playerId, path);
+  if (cut.path.length > 0) {
+    draft.events.push({ type: "playerMoved", playerId, path: cut.path });
+    moveTo(draft, playerId, cut.path.at(-1) ?? playerIn(draft, playerId).position);
+    crossSpecters(draft, playerId, cut.path);
   }
-  if (crystal !== null) {
-    shatterCrystal(draft, playerId, crystal);
-    return false;
-  }
-  return walked.length === path.length;
+  meetBarrier(draft, playerId, cut);
+  return !stopsDead(cut) && cut.path.length === path.length;
 }

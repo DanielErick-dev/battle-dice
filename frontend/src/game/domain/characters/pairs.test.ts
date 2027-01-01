@@ -1,15 +1,35 @@
 import { describe, expect, it } from "vitest";
+import type { AbilityId } from "../abilities/ability";
 import { linkRift } from "../board/board";
 import { POWER_TOURNAMENT_BOARD } from "../board/presets";
-import type { GameState } from "../core/state";
+import type { TileEffect } from "../board/types";
+import type { GameState, Player } from "../core/state";
 import { MAX_ENERGY } from "../core/energy";
+import { playerIn } from "../core/draft";
 import { GameRuleError } from "../core/errors";
 import { projectState } from "../core/projection";
-import { cards, draftOf, newGame, onTurnOf, play, playerOf, roll, send, withPlayer, withPlayers } from "../testing";
+import { NO_AKANE } from "./akane/types";
+import type { Frog, Spider } from "./morwen/types";
+import {
+  card,
+  cards,
+  draftOf,
+  eventsOfType,
+  hasEvent,
+  newGame,
+  onTurnOf,
+  play,
+  playerOf,
+  roll,
+  send,
+  withPlayer,
+  withPlayers,
+} from "../testing";
 import { leviathanLeap } from "./auric/tide";
 import { CRYSTAL_PUSH } from "./bjorn/crystals";
 import { glacialHunt } from "./bjorn/cards";
 import { FLAME_PUSH } from "./kage/flames";
+import { voidApex } from "./zarek/apex";
 import { openRift } from "./zarek/rifts";
 
 // Two characters' powers meeting on the same tile: what neither of their own tests would catch.
@@ -169,4 +189,142 @@ it("an unseen Warden's way into a realm is nobody's to know", () => {
   });
   expect(playerOf(projectState(state, "other"), "warden").realmEntry).toBeNull();
   expect(playerOf(projectState(state, "warden"), "warden").realmEntry).toEqual(LAST_ENTRY);
+});
+
+const pond = (tile: number, patch: Partial<Frog> = {}): Frog => ({
+  id: "frog",
+  kind: "frog",
+  owner: "morwen",
+  form: "grown",
+  tile,
+  roundsLeft: 4,
+  eaten: [],
+  ...patch,
+});
+
+describe("one prison at a time", () => {
+  const snowed = { position: 30, skipTurns: 2, snowbound: { owner: "fairy", rounds: 2 } };
+
+  it("whistled into a frog, they leave the snow and its lost turns behind", () => {
+    const start = newGame(PLAIN, { morwen: "beastCall", other: null, fairy: "fairyBloom" });
+    const state = {
+      ...withPlayers(start, { morwen: { hand: [card("whistle")], energy: 10 }, other: snowed }),
+      beasts: [pond(35)],
+    };
+    const after = play(state, "morwen", "test:whistle", { beastId: "frog", targetId: "other" }).state;
+    expect(playerOf(after, "other")).toMatchObject({ position: 35, skipTurns: 1, snowbound: null });
+    expect(playerOf(after, "other").swallowed).not.toBeNull();
+  });
+
+  it("as when a teammate shoves them into one", () => {
+    const start = newGame(PLAIN, { ally: null, other: null, fairy: "fairyBloom", morwen: "beastCall" });
+    const teams = { fairy: { team: 1 }, morwen: { team: 1 } };
+    const state = {
+      ...withPlayers(start, {
+        ...teams,
+        ally: { team: 0, hand: [card("friendlyShove")], energy: 10 },
+        other: { team: 0, ...snowed },
+      }),
+      beasts: [pond(32)],
+    };
+    const after = play(state, "ally", "test:friendlyShove", { targetId: "other" }).state;
+    expect(playerOf(after, "other")).toMatchObject({ position: 32, skipTurns: 1, snowbound: null });
+  });
+
+  it("nor does the snow follow anyone into the Void", () => {
+    const start = newGame(PLAIN, { zarek: "theVoid", other: null, fairy: "fairyBloom" });
+    const draft = draftOf(withPlayer(start, "other", snowed));
+    voidApex(draft, "zarek");
+    expect(playerIn(draft, "other")).toMatchObject({ skipTurns: 0, snowbound: null });
+    expect(playerIn(draft, "other").voidBound).not.toBeNull();
+  });
+});
+
+describe("the Necromancer in Morwen's web", () => {
+  const web: Spider = {
+    id: "spider",
+    kind: "spider",
+    owner: "morwen",
+    targets: ["necro", "other"],
+    roundsLeft: 4,
+    calm: 0,
+    stirred: false,
+    yanked: false,
+    spots: { necro: 30, other: 29 },
+    cub: null,
+  };
+  const tied = (tile: number, patch: Partial<Player> = {}) => {
+    const board = { size: 200, effects: { 31: { kind: "trap", to: 28 } } } as const;
+    const start = newGame(board, { necro: "raiseDead", other: null, morwen: "beastCall" });
+    return {
+      ...withPlayers(start, { necro: { position: 30, energy: 10, hand: [], ...patch }, other: { position: 29 } }),
+      dead: [{ id: "bones", owner: "necro", tile, of: "other" }],
+      beasts: [web],
+    };
+  };
+
+  it("gets up in another body out of it, and drags no one along", () => {
+    const { state, events } = roll(tied(38), "necro", 1);
+    expect(playerOf(state, "necro").position).toBe(38);
+    expect(playerOf(state, "other").position).toBe(29);
+    expect(eventsOfType(events, "beastLeft")).toMatchObject([{ beast: "spider", snapped: true }]);
+  });
+
+  it("as with a Body Swap", () => {
+    const { state } = play(tied(50, { hand: [card("bodySwap")] }), "necro", "test:bodySwap", { beastId: "bones" });
+    expect([playerOf(state, "necro").position, playerOf(state, "other").position]).toEqual([50, 29]);
+    expect(state.beasts).toEqual([]);
+  });
+});
+
+describe("the Fairy's snow under a teammate", () => {
+  const stops = (effect: TileEffect, patch: Partial<GameState> = {}) => {
+    const start = newGame({ size: 200, effects: { 12: effect } }, { ally: null, fairy: "fairyBloom", rival: null });
+    const teams = { ally: { position: 10, team: 0, hand: [] }, fairy: { team: 0 }, rival: { team: 1 } };
+    const state = { ...withPlayers(start, teams), enchantedTiles: [{ tile: 12, owner: "fairy" }], ...patch };
+    return playerOf(roll(state, "ally", 2).state, "ally");
+  };
+
+  it("lets them have what's good on the tile, and keeps what's bad from them", () => {
+    expect(stops({ kind: "advance", to: 18 }).position).toBe(18);
+    expect(stops({ kind: "portal", to: 25 }).position).toBe(25);
+    expect(stops({ kind: "card" }).hand).toHaveLength(1);
+    expect(stops({ kind: "trap", to: 5 }).position).toBe(12);
+    expect(stops({ kind: "skipTurn" }).skipTurns).toBe(0);
+  });
+
+  it("but not once the Alchemist has turned it against them", () => {
+    expect(stops({ kind: "advance", to: 18 }, { inversion: { owner: "rival", turnsLeft: 2 } }).position).toBe(12);
+  });
+});
+
+describe("a walk stopped by a frog", () => {
+  const facing = (ability: AbilityId, patch: Partial<Player>, frog: Partial<Frog> = {}) => {
+    const start = newGame(PLAIN, { walker: ability, morwen: "beastCall", prey: null });
+    const spots = { walker: { position: 10, energy: 10, hand: [], ...patch }, morwen: { position: 80 } };
+    return {
+      ...withPlayers(start, { ...spots, prey: { position: 11 } }),
+      beasts: [pond(13, frog)],
+      scarletFlames: [{ tile: 13, owner: "walker", turnsLeft: 3 }],
+    };
+  };
+  const onEmbers = { akane: { ...NO_AKANE, emberStep: true } };
+
+  it("goes no further until the toll is settled, not even by the Ember Step or the Avalanche", () => {
+    const asked = roll(facing("fireZone", onEmbers, { eaten: ["walker"] }), "walker", 5).state;
+    expect(asked.pendingOmen?.kind).toBe("toll");
+    expect(playerOf(asked, "walker")).toMatchObject({ position: 13, akane: { emberStep: true } });
+
+    const rush = facing("untamed", { hand: [card("avalanche")] }, { eaten: ["walker"] });
+    const { state } = play(rush, "walker", "test:avalanche");
+    expect(state.pendingOmen?.kind).toBe("toll");
+    expect(playerOf(state, "walker").position).toBe(13);
+  });
+
+  it("nobody slides on from inside it", () => {
+    const { state, events } = roll(facing("fireZone", onEmbers), "walker", 5);
+    expect(playerOf(state, "walker").position).toBe(13);
+    expect(playerOf(state, "walker").swallowed).not.toBeNull();
+    expect(hasEvent(events, "emberSlid")).toBe(false);
+  });
 });

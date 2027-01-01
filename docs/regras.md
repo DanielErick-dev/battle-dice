@@ -114,9 +114,12 @@ Energia paga as cartas. Também vem de casas de energia (+2), da Fonte de Luz (+
 ### Movimento
 
 - **Andar** (dado, Passo do Vento, casa de avanço) é ir casa por casa para a frente. A casa onde você **para** tem efeito. Passar por cima normalmente não faz nada, mas aparições, o atropelo do Bjorn e as flechas da Arqueira olham o caminho inteiro.
+- **Quem anda esbarra; quem é levado, não.** Andar é dado, passo de carta, surfe do Auric, laço e brisa do Tenzai e o dado de quem está no Vazio. Quem anda para no que aparece primeiro no caminho. Na mesma casa, a ordem é: **muralha, cristal, sapo, chão**. No surfe, no laço, na brisa e no Vazio a pessoa para uma casa antes do obstáculo; no dado e nas cartas ela bate no cristal ou entra no sapo (da muralha, sempre fica uma casa antes).
 - **Ser empurrado** é voltar casa por casa, mas a casa onde você cai **não tem efeito**.
 - **Destinos não encadeiam.** O destino de um portal, de uma armadilha ou de um avanço nunca dispara outro efeito.
 - Teleportes (Troca de Destinos, ser arrastado ao inferno) também não ativam a casa de chegada. O Portal Místico é a exceção: ele atravessa o portal de chegada.
+- **Uma prisão por vez.** Dentro de um sapo ou do Vazio, a pessoa está **fora do tabuleiro**: não anda (nem por laço, brisa ou Passo de Brasa), não é alvo de ninguém, e a neve e as correntes que a seguravam ficam para trás.
+- **Só vale o que está por cima.** Fogo, neve ou gelo, selo e marca do Vazio cobrem a casa: o que está embaixo não existe enquanto isso, nem para cartas que procuram armadilha ou portal.
 
 ### Tipos de casa
 
@@ -182,7 +185,7 @@ Os portais saltam de 8 a 20 casas para a frente. Toda casa de destino (de portal
 
 - De 2 a 4 duplas, ou 2 trios (até 8 jogadores). As vezes **se alternam entre os times**: A, B, A, B.
 - **Vence o time de quem chegar primeiro**: um só na chegada basta.
-- **Não há fogo amigo.** Colega não é oponente: não pode ser mirado por ataques, e os perigos que você deixa no chão (fogo, neve, fendas, selos, aparições) não pegam nele. O Bjorn também não o atropela.
+- **Não há fogo amigo.** Colega não é oponente: não pode ser mirado por ataques, e os perigos que você deixa no chão (fogo, neve, fendas, selos, aparições) não pegam nele. O Bjorn também não o atropela. Na neve de uma Fada colega, a casa boa de baixo continua dando o que tem; a ruim, não.
 - **Exceção:** o que um **rival** desvia ou força pode acertar um colega de quem atacou: o Escudo do Amor, a dança da Afrodite e o Espasmo do Escriba.
 - **Segredos são do time:** colegas veem os selos, as armadilhas das sombras, a brisa e os disfarces um do outro. A mão continua só de cada um.
 - **Desistir** só encerra a partida quando não sobra nenhum colega jogando; aí vence o time do rival mais bem colocado.
@@ -248,12 +251,12 @@ Para quem quer o detalhe exato, nesta ordem:
    1. A casa tem a **Kage Rubra com Susanoo**? Você é jogado **1** casa para trás e nada mais acontece.
    2. Se _você_ é a Kage com Susanoo, empurra quem está na casa **1** para a frente.
    3. **É a Morwen numa casa ruim?** Sob a Lua Carmesim, nada acontece; com o Boneco de Vodu na mão, o jogo pergunta quem sofre.
-   4. Seraphiel pisando no inferno **cai** (vira o Anjo Caído).
+   4. Seraphiel pisando no inferno **cai** (vira o Anjo Caído). No ombro do **Colosso**, o Necromante ignora tudo de ruim daqui para baixo.
    5. **Fogo negro** ou **fogo escarlate** na casa: só o fogo age.
-   6. **Neve da Fada** ou **gelo do Inverno Eterno** na casa: só a neve age (o gelo é a mesma neve).
-   7. **Selo** na casa: o selo quebra e nada mais acontece.
-   8. **Marca do Vazio** na casa: só ela age (nunca contra o Zarek).
-   9. **Ameaça** (armadilha, escondida, maldição) ou **perde a vez**. A fenda do próprio Zarek não o atinge, e o Vinicius capina a armadilha antes de tudo. Quem protege, nesta ordem: Anjo Caído no inferno, Indomável, Susanoo (não contra a escondida), Auréola (não contra perde a vez), o Vazio do Zarek (ele escolhe; também engole o perde a vez), Escudo Arcano (só armadilhas).
+   6. **Neve da Fada** ou **gelo do Inverno Eterno** na casa: só a neve age (o gelo é a mesma neve). Para um colega dela, a casa boa de baixo age.
+   7. **Selo** na casa: o selo quebra e nada mais acontece (quem o escreveu, seus colegas e os protegidos ficam com a casa de baixo).
+   8. **Marca do Vazio** na casa: só ela age (nunca contra o Zarek nem contra protegidos).
+   9. **Ameaça** (armadilha, escondida, maldição) ou **perde a vez**. A fenda do próprio Zarek não o atinge, a armadura barra a fenda de um rival, e o Vinicius capina a armadilha antes de tudo. Quem protege, nesta ordem: Anjo Caído no inferno, Indomável, Susanoo (não contra a escondida), Auréola (não contra perde a vez), o Vazio do Zarek (ele escolhe; também engole o perde a vez), Escudo Arcano (só armadilhas).
    10. Senão, o efeito normal da casa (portal, bênção, carta…).
 3. **Depois**: as armadilhas presas por flechas que você atravessou voltam a funcionar.
 
@@ -292,7 +295,8 @@ Para quem quer o detalhe exato, nesta ordem:
 - Falta energia.
 - **Escudo Arcano** quando o escudo já está erguido.
 - Uma carta de **lançamento** quando outra ainda espera a rolagem.
-- **Portal Místico** sem portal à frente no caminho principal.
+- **Portal Místico** sem portal à frente no caminho principal, ou com uma fera da Morwen barrando: a teia barra qualquer portal, o lobo barra os do céu e do inferno. O mesmo vale para o **Portal do Firmamento**.
+- **Empurrão Amigo** com todos os aliados fora do tabuleiro (num sapo ou no Vazio).
 - **Luz Celestial** com a energia cheia.
 - **Ascensão** com a habilidade já pronta (ou sem habilidade).
 - **Chamado do Abismo** num tabuleiro sem inferno.
@@ -348,10 +352,10 @@ A meta é **5 cartas próprias** por personagem. A lista do que já está no jog
 
 | Carta                    | Dono  | Raridade        | Custo               | Efeito                                                                                                                                                                                                                                                                                                                                                |
 | ------------------------ | ----- | --------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Justiça Cega**         | Têmis | Comum           | 1                   | Ela anda **8** casas e todos os outros **4** (colegas de time também), um depois do outro (começando por ela, na ordem dos turnos), sem dado e sem ninguém poder jogar carta. A casa onde cada um parar tem efeito (os outros não ganham jogar de novo nem prompt; se alguém cruzar a chegada assim, vence).                                          |
+| **Justiça Cega**         | Têmis | Comum           | 1                   | Ela anda **8** casas e todos os outros **4** (colegas de time também; rivais protegidos ficam parados), um depois do outro (começando por ela, na ordem dos turnos), sem dado e sem ninguém poder jogar carta. A casa onde cada um parar tem efeito (os outros não ganham jogar de novo nem prompt; se alguém cruzar a chegada assim, vence).         |
 | **Confisco de Bens**     | Têmis | Incomum         | 2                   | Mira: pega **2** cartas aleatórias da mão do oponente para a dela.                                                                                                                                                                                                                                                                                    |
-| **Marca da Justiça**     | Têmis | Incomum         | 2                   | Todos os oponentes recebem **1** Marca da Justiça.                                                                                                                                                                                                                                                                                                    |
-| **Decreto de Contenção** | Têmis | Rara            | 3                   | Nas próximas **3** rolagens de cada oponente, o dado não passa de **3** (4–6 viram 1–3; a Runa do Destino vale no máximo 3). Bônus somam normalmente.                                                                                                                                                                                                 |
+| **Marca da Justiça**     | Têmis | Incomum         | 2                   | Todos os oponentes sem proteção recebem **1** Marca da Justiça.                                                                                                                                                                                                                                                                                       |
+| **Decreto de Contenção** | Têmis | Rara            | 3                   | Nas próximas **3** rolagens de cada oponente sem proteção, o dado não passa de **3** (4–6 viram 1–3; a Runa do Destino vale no máximo 3). Bônus somam normalmente.                                                                                                                                                                                    |
 | **Julgamento Final**     | Têmis | Épica (Triunfo) | 5 + queimar 1 carta | Mira um oponente (não é ataque: nada bloqueia nem marca). Ela anda (distância entre os dois ÷ **3**, arredondando para cima) × um **Dado da Justiça** (1–6). O alvo fica parado.                                                                                                                                                                      |
 | **Sangue Quente**        | Akane | Comum           | 1                   | Gasta as Chamas Internas: todo oponente a até **7** casas (à frente ou atrás) volta **3** casas por chama (máx. 9). Sem chamas, não dá para jogar. Não é mirada.                                                                                                                                                                                      |
 | **Passo de Brasa**       | Akane | Comum           | 1                   | Neste turno, se a rolagem parar numa casa em chamas, ele desliza mais **5** casas (a nova casa tem efeito).                                                                                                                                                                                                                                           |
@@ -401,18 +405,18 @@ Só as cartas dessa tabela fundem. O baralho tem 3 cópias de Passo do Vento, Er
 
 ### As proteções
 
-| Proteção                  | De onde vem                              | Duração                     | O que bloqueia                                                                                                                                                                                                                       | O que **não** bloqueia                                                           |
-| ------------------------- | ---------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| **Escudo Arcano**         | Carta; Égide Arcana; Santuário Celestial | Até a próxima armadilha     | Uma armadilha (comum, escondida ou do inferno), e aí se gasta                                                                                                                                                                        | Maldições, perde a vez, nada mirado                                              |
-| **Armadura Espectral**    | Égide Arcana (4); Égide Celestial (3/9)  | Rodadas, contando a atual   | Tudo o que os **outros** fazem contra você: cartas e habilidades miradas, selos, aparições, neve e gelo da Fada, fogo negro, atropelo, o empurrão do Susanoo quando a Kage para na sua casa, Chuva de Flechas, Pulso Eletromagnético | Armadilhas, maldições e perde a vez do tabuleiro                                 |
-| **Égide Celestial**       | Relíquia                                 | 3 rodadas (9 fundida)       | O mesmo que a Armadura Espectral (ela vem junto)                                                                                                                                                                                     | O mesmo                                                                          |
-| **Susanoo**               | Despertar Ocular da Kage Rubra           | 3 rodadas                   | Tudo o que a Armadura bloqueia, **mais** armadilhas, maldições e perde a vez do tabuleiro. Ninguém para na casa dela.                                                                                                                | A **armadilha escondida** e o **fogo negro** de outra pessoa (atacam por dentro) |
-| **Indomável**             | Habilidade do Bjorn                      | 3 rodadas                   | Tudo o que a Armadura bloqueia, **mais** armadilhas (escondidas também), maldições e perde a vez. Desfaz o tempo invertido.                                                                                                          | Bênçãos continuam valendo (é bom)                                                |
-| **Convergência**          | Passiva do Tenzai (4 elementos)          | 2 rodadas, contando a atual | O mesmo que o Indomável                                                                                                                                                                                                              | Bênçãos continuam valendo                                                        |
-| **Auréola Sagrada**       | Bênção do céu                            | 3 rodadas                   | Armadilhas (escondidas também) e maldições                                                                                                                                                                                           | Perde a vez, nada mirado                                                         |
-| **Lua Carmesim**          | Triunfo da Morwen                        | 2 rodadas                   | Tudo que mira ou empurra, casas ruins e o portal do inferno                                                                                                                                                                          | As casas boas continuam valendo                                                  |
-| **Anjo Caído no inferno** | Passiva                                  | Sempre                      | Maldições, armadilhas e perde a vez **do inferno**                                                                                                                                                                                   | Fora do inferno, nada                                                            |
-| **O Vazio**               | Habilidade do Zarek                      | Reativa                     | Armadilha (escondida também), maldição ou perde a vez, à escolha dele: vai para o Vazio                                                                                                                                              | Nada mirado; com o Vazio cheio, não é oferecido                                  |
+| Proteção                  | De onde vem                              | Duração                     | O que bloqueia                                                                                                                                                                                                                                                 | O que **não** bloqueia                                                           |
+| ------------------------- | ---------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Escudo Arcano**         | Carta; Égide Arcana; Santuário Celestial | Até a próxima armadilha     | Uma armadilha (comum, escondida ou do inferno), e aí se gasta                                                                                                                                                                                                  | Maldições, perde a vez, nada mirado                                              |
+| **Armadura Espectral**    | Égide Arcana (4); Égide Celestial (3/9)  | Rodadas, contando a atual   | Tudo o que os **outros** fazem contra você: cartas e habilidades miradas, selos, aparições, fendas e marcas do Zarek, neve e gelo da Fada, fogo negro, atropelo, o empurrão do Susanoo quando a Kage para na sua casa, Chuva de Flechas, Pulso Eletromagnético | Armadilhas, maldições e perde a vez do tabuleiro                                 |
+| **Égide Celestial**       | Relíquia                                 | 3 rodadas (9 fundida)       | O mesmo que a Armadura Espectral (ela vem junto)                                                                                                                                                                                                               | O mesmo                                                                          |
+| **Susanoo**               | Despertar Ocular da Kage Rubra           | 3 rodadas                   | Tudo o que a Armadura bloqueia, **mais** armadilhas, maldições e perde a vez do tabuleiro. Ninguém para na casa dela.                                                                                                                                          | A **armadilha escondida** e o **fogo negro** de outra pessoa (atacam por dentro) |
+| **Indomável**             | Habilidade do Bjorn                      | 3 rodadas                   | Tudo o que a Armadura bloqueia, **mais** armadilhas (escondidas também), maldições e perde a vez. Desfaz o tempo invertido.                                                                                                                                    | Bênçãos continuam valendo (é bom)                                                |
+| **Convergência**          | Passiva do Tenzai (4 elementos)          | 2 rodadas, contando a atual | O mesmo que o Indomável                                                                                                                                                                                                                                        | Bênçãos continuam valendo                                                        |
+| **Auréola Sagrada**       | Bênção do céu                            | 3 rodadas                   | Armadilhas (escondidas também) e maldições                                                                                                                                                                                                                     | Perde a vez, nada mirado                                                         |
+| **Lua Carmesim**          | Triunfo da Morwen                        | 2 rodadas                   | Tudo que mira ou empurra, casas ruins e o portal do inferno                                                                                                                                                                                                    | As casas boas continuam valendo                                                  |
+| **Anjo Caído no inferno** | Passiva                                  | Sempre                      | Maldições, armadilhas e perde a vez **do inferno**                                                                                                                                                                                                             | Fora do inferno, nada                                                            |
+| **O Vazio**               | Habilidade do Zarek                      | Reativa                     | Armadilha (escondida também), maldição ou perde a vez, à escolha dele: vai para o Vazio                                                                                                                                                                        | Nada mirado; com o Vazio cheio, não é oferecido                                  |
 
 Detalhes:
 
@@ -426,7 +430,7 @@ Detalhes:
 2. Mirar num protegido **gasta** a carta (energia e tudo) ou a habilidade (carga zerada), não faz nada e mostra o aviso **BLOQUEADO!**.
 3. Quem barra, nesta ordem: Indomável → Convergência → Susanoo → Armadura Espectral → Égide Celestial.
 4. **Oponentes em outro reino não podem ser alvo.** Eles nem aparecem na lista (do céu, o Cronos não alcança o tabuleiro).
-5. Efeitos **em área**, que não escolhem alvo (Chuva de Flechas nos oponentes, o PEM e a Sobrecarga de Memória da Unidade Alva, o atropelo do Bjorn), simplesmente pulam os protegidos, sem BLOQUEADO.
+5. Efeitos **em área**, que não escolhem alvo (Chuva de Flechas nos oponentes, o PEM e a Sobrecarga de Memória da Unidade Alva, o atropelo do Bjorn, a Justiça Cega, a Marca da Justiça e o Decreto da Têmis, o Baile da Afrodite, o veneno do Grimório Vivo, a Correnteza Reversa), simplesmente pulam os protegidos, sem BLOQUEADO. Duas exceções: a **profecia** do Escriba só escreve, e quem já deve ao **Inferno** paga.
 6. Exceção da Aposta do Coringa: sem ninguém para roubar no mesmo lugar, ela lista **todos** os oponentes e oferece o **Lance da Sorte** (ver a ficha do Coringa).
 
 > no código: `core/playerStatus.ts` (`aimWard`, `isUntouchable`, `inSusanoo`), `board/reach.ts` (`opponentsInSpace`, `sameSpace`), `cards/play.ts`
@@ -491,7 +495,7 @@ _O Cavaleiro do Vazio_
 
 - Com o Vazio pronto e com espaço, o botão **absorve** o feitiço de outro jogador numa casa: **fogo negro, neve, gelo que a Fada escolheu ou selo** (a carga zera). Vale no caminho principal e no inferno. As armadilhas das sombras ele não enxerga.
 - O feitiço **sai da casa e vai para o Vazio** (conta no limite de 4). Na sua vez você o **solta onde quiser**, quantos quiser, e ele passa a ser seu. O gelo da Fada entra como neve.
-- A casa de onde ele saiu vira uma **armadilha roxa sua** (marca do Vazio): quem para nela volta **4** casas; ela **nunca te atinge**. O Escudo Arcano a bloqueia; a água do Auric a lava.
+- A casa de onde ele saiu vira uma **armadilha roxa sua** (marca do Vazio): quem para nela volta **4** casas; ela **nunca te atinge**, nem a um protegido. O Escudo Arcano a bloqueia; a água do Auric a lava.
 
 **Detalhes e exceções**
 
@@ -526,7 +530,7 @@ _A Encantadora Carmesim_
 **Detalhes e exceções**
 
 - O encanto **acumula**: cada novo encanto soma as rodadas dele às que faltam. As rodadas contam no fim de cada vez do encantado (inclusive a vez perdida).
-- **Proteções** (Indomável, Convergência, Susanoo, armadura, Égide) impedem o encanto de pegar, mas não quebram um que já pegou.
+- **Proteções** (Indomável, Convergência, Susanoo, armadura, Égide) impedem o encanto de pegar, mas não quebram um que já pegou. Enquanto durar a proteção, o encantado não dança no Baile, não fica tonto e não empresta energia.
 - A Erva Curativa não quebra o encanto. **Só o Elixir da Vida** (3 Ervas fundidas) quebra.
 - A Têmis julga antes: um ataque que cai no Veredito não chega à Afrodite. Só na Aposta é ao contrário: a Afrodite responde antes do dado, e a Têmis só julga a aposta ganha.
 - **Exceções:** o **All-in** e a **Roleta** do Coringa acertam a Afrodite mesmo vindo de um encantado, e não encantam ninguém.
@@ -550,7 +554,7 @@ _A Bruxa Carmesim_
 **Lobo**
 
 1. Sai de um portal 1 casa à frente dela, corre até o **líder** entre os rivais, morde e o arrasta **4** casas para trás.
-2. Fica sentado ao lado da estrada e ataca de novo quando a vez do líder termina, por **3 rodadas** (a chegada é a primeira). A conta é **por líder**: se outro assume a ponta, ele muda de presa e guarda a conta do anterior. Vai embora quando completa 3 com o mesmo.
+2. Fica sentado ao lado da estrada e ataca de novo quando a vez do líder termina, por **3 rodadas** (a chegada é a primeira). A conta é **por líder**: se outro assume a ponta, ele muda de presa e guarda a conta do anterior. Vai embora quando completa 3 com o mesmo. Líder preso por várias vezes é mordido **uma vez só**, quando a última acaba; só ela conta como rodada do lobo.
 3. Na própria vez, o líder pode **alimentar** o lobo com **4 de energia**: nessa rodada ele não ataca (mas a rodada conta).
 4. Quem é caçado não entra no portal do céu nem no do inferno. O atalho comum continua valendo, e o lobo pula junto.
 5. Quem está **protegido** não é mordido nem arrastado, e a rodada conta. Vale a proteção com que a pessoa **começou a vez**: o lobo ataca no fim dela, e a última rodada da proteção ainda segura. No **Susanoo** da Kage, o lobo leva um soco, é jogado para trás, cai gemendo e volta a seguir o líder (o Susanoo não gasta nada).
@@ -562,7 +566,7 @@ _A Bruxa Carmesim_
 2. Amarrado não entra em **nenhum** portal.
 3. Se passam **2 rodadas sem ninguém andar para trás**, ela puxa os dois **5** casas (uma vez por aranha). Um passo atrás em qualquer momento da jogada, por armadilha ou carta, zera essa conta.
 4. **Um só rival** (no 1 contra 1, sem dois rivais a até 10 casas, ou com um dos dois protegido): ela amarra só ele, sem portais e com cada rolagem **1** casa mais curta. Se ele está protegido, a habilidade se perde.
-5. Se um amarrado for levado ao céu ou ao inferno, o fio arrebenta e a aranha vai embora.
+5. Se um amarrado for levado ao céu ou ao inferno, ou se o Necromante acorda em outro corpo, o fio arrebenta e a aranha vai embora.
 
 **Sapo**
 
@@ -573,7 +577,7 @@ _A Bruxa Carmesim_
 
 **Cartas dela**
 
-- **Assobio** (1): uma fera dela age fora da hora, sem gastar rodada.
+- **Assobio** (1): uma fera dela age fora da hora, sem gastar rodada. Engolindo quem está preso na neve, o sapo o tira de lá: fica só a prisão dele.
 - **Cheiro de Presa** (2): um segundo lobo sai de dentro do primeiro e caça o mesmo líder por 2 rodadas. Só aceita **6** de energia.
 - **Metamorfose** (3, no lugar do dado): **Lobo**, corre até 20 casas e para atrás do rival à frente (sem ninguém ao alcance, 10); **Sapo**, salta para a próxima casa de sapo; **Aranha**, gruda por 2 rodadas no próximo rival a até 10 casas e é levada junto, no máximo 3 atrás. A casa onde ela termina faz efeito.
 - **Ninhada** (3): cada espécie em campo ganha um filhote por 2 rodadas. O lobinho arrasta o 2º colocado 2 casas, a aranhinha amarra mais um rival, o girino engole e cospe 5 casas atrás.
@@ -608,7 +612,8 @@ _Mestra da Grande Inversão_
 **Detalhes e exceções**
 
 - A inversão age antes de escudos e defesas: para ela não há nada a defender; um oponente intocável (Indomável, Convergência) não sofre nada na casa estragada.
-- Neve da fada, fogo, selos e marcas do Vazio continuam cobrindo a casa como antes.
+- Neve da fada, fogo, selos e marcas do Vazio continuam cobrindo a casa como antes, e as cartas dela não enxergam a casa coberta.
+- O portal virado também é portal: a teia da Morwen barra, e o lobo barra (ele leva ao céu ou ao inferno).
 - A escolha no cemitério pausa o jogo até ela escolher, mesmo fora do turno dela.
 
 **Cartas exclusivas**
@@ -735,16 +740,16 @@ _Quem cai trabalha para ele_
 2. No máximo **6** esqueletos: passou disso, os mais atrasados viram pó.
 3. No começo de cada vez dele, todos andam **3 casas**. Na chegada, viram pó.
 
-**Duelo:** o rival que **para** na casa de um esqueleto joga o dado contra ele. Tirou mais: quebra o esqueleto. Empatou ou tirou menos: pega a **Praga**. Passar por cima não faz nada, e quem está protegido não duela.
+**Duelo:** o rival que **anda** e **para** na casa de um esqueleto joga o dado contra ele. Tirou mais: quebra o esqueleto. Empatou ou tirou menos: pega a **Praga**. Passar por cima não faz nada, quem foi empurrado, arrastado ou teleportado até ali não duela, e quem está protegido também não.
 
 **Praga:** dura **4 rodadas**. Cada casa em que o doente termina a vez ganha uma alma. Passando por outro rival do Necromante, ele se cura e o outro fica com as rodadas que faltavam.
 
-**Corpo reserva:** se algo manda o Necromante para trás ou para o inferno, ele renasce no esqueleto mais próximo, até **20 casas** de onde caiu, desde que seja melhor do que onde a queda o deixou. A casa em que acorda não faz nada.
+**Corpo reserva:** se algo manda o Necromante para trás ou para o inferno, ele renasce no esqueleto mais próximo, até **20 casas** de onde caiu, desde que seja melhor do que onde a queda o deixou. A casa em que acorda não faz nada, e a teia da Morwen fica no corpo antigo.
 
 **Cartas:** Sopro da Praga, Trocar de Corpo, Mãos da Cova, Colosso de Ossos e Noite dos Mortos (ver a tabela de exclusivas).
 
 - **Mãos da Cova:** a armadilha precisa estar visível e valendo: coberta por fogo ou neve, não conta. Ninguém termina à frente de onde estava.
-- **Colosso de Ossos:** segura as casas ruins do tabuleiro.
+- **Colosso de Ossos:** segura tudo o que está no chão: casas ruins, fogo, neve, selos, marcas, aparições, água, portal do inferno, casa virada pela Inversão, sapos e cristais. As muralhas do Tenzai ainda o param, e o que miram nele ainda pega.
 - **Noite dos Mortos:** no fim, ele só renasce no esqueleto mais adiantado se ele estiver à frente.
 
 > no código: `characters/necromancer/` (`dead.ts` almas e esqueletos, `falls.ts` o que conta como queda, duelo e Praga, `cards.ts` as 5 cartas)
@@ -785,7 +790,7 @@ _O que ele escreve, você paga_
 - **Selos de Sangue e Cinza** (rara, 2): 2 selos iguais em casas lisas ao acaso até 12 casas à frente ou atrás. Carne: quem parar volta 5 casas e tem 1 carta envenenada. Cinza: blefe; quem parar (ou a água do Auric que o lavar) dá ao Escriba +2 gotas e +1 de energia.
 - **Cláusula Adulterada** (épica, 3): num oponente sob profecia, +2 cláusulas secretas (até 4) e as cartas na mão do Escriba custam 1 a menos; sem profecia, escreve uma de 2 cláusulas na hora, sem gastar tinta. Não passa por proteções (só escreve).
 - **Espasmo da Mão Maldita** (épica, 3): o oponente joga na hora 1 carta aleatória da mão, de graça, contra um oponente dele ao acaso. Envenenada, vira contra ele; um pergaminho é rasgado de graça; o que não puder funcionar só é descartado, e o que a carta perguntaria (elemento, bênçãos, cor) sai ao acaso. Conta como carta jogada. Tudo é da vítima: a bênção da casa em que ela cair fica com ela; uma vez extra se perde, porque não é a vez dela.
-- **Juízo Final do Grimório Vivo** (triunfo, 5): 2 cartas de cada oponente envenenam; por carta envenenada ou pergaminho nas mãos deles, +1 de energia e +2 casas (até 8); as gotas enchem (sem gastar) e uma profecia de 3 cláusulas cai no oponente mais à frente.
+- **Juízo Final do Grimório Vivo** (triunfo, 5): 2 cartas de cada oponente sem proteção envenenam; por carta envenenada ou pergaminho nas mãos deles, +1 de energia e +2 casas (até 8); as gotas enchem (sem gastar) e uma profecia de 3 cláusulas cai no oponente mais à frente.
 
 > no código: `characters/scribe/` (`prophecy.ts`, `contract.ts`, `seals.ts`, `cards.ts`)
 
@@ -936,9 +941,9 @@ _O Senhor dos Quatro Elementos_ (antes chamado Zéfiro; no código continua `zep
 
 1. Ao usar, escolha **um elemento**. Nunca o mesmo da última vez (pode voltar a ele depois de usar outro).
 2. **Terra, Muralha Tectônica:** ergue uma muralha de **8 de vida** numa casa livre (sem jogador, portal ou outra muralha) até 6 casas à frente de qualquer jogador no caminho principal. Na rolagem, a muralha **come o que sobra do movimento** de quem chega nela, até a vida dela. Se sobrar mais que a vida, ela cai e a pessoa **continua andando** com o resto (ex.: muralha de 4 a 2 casas, tirou 18: anda 2, gasta 4 na muralha e anda mais 12). Se não sobrar, a pessoa para na casa antes e a muralha perde o que sobrou. Só ele atravessa as próprias muralhas. No máximo **2** muralhas dele: a terceira derruba a mais antiga.
-3. **Água, Laço de Correnteza:** mira um oponente no mesmo lugar e o prende por **3 rodadas**. Sempre que o alvo anda para a frente (rolagem, Passo do Vento, marcha), Tenzai é puxado **metade** do que ele andou, arredondando para baixo. A casa onde ele cai não tem efeito, e as muralhas dos outros também o param. Alvo protegido: BLOQUEADO.
+3. **Água, Laço de Correnteza:** mira um oponente no mesmo lugar e o prende por **3 rodadas**. Sempre que o alvo anda para a frente (rolagem, Passo do Vento, marcha), Tenzai é puxado **metade** do que ele andou, arredondando para baixo. A casa onde ele cai não tem efeito, e muralhas dos outros, cristais e sapos o param uma casa antes. Alvo protegido: BLOQUEADO.
 4. **Fogo, Dado de Combustão:** encanta o dado desta vez. Se a face for **5 ou 6** (antes dos bônus), a rolagem inteira vale **o dobro**; ao parar, o dado explode e empurra **6 casas** quem estiver a até **3 casas** dele (protegidos ficam de fora), e ele ganha uma **vez extra**.
-5. **Vento, Sequestro de Brisa:** arma uma armadilha **escondida** (só ele sabe que está armada). Na próxima rolagem de um oponente que dê **6 ou mais** (já com os bônus), o oponente **não anda** e Tenzai anda esse valor; a casa onde ele cai não tem efeito. Oponente protegido: a brisa escorrega e continua armada. Só 1 brisa dele por vez.
+5. **Vento, Sequestro de Brisa:** arma uma armadilha **escondida** (só ele sabe que está armada). Na próxima rolagem de um oponente que dê **6 ou mais** (já com os bônus), o oponente **não anda** e Tenzai anda esse valor; a casa onde ele cai não tem efeito, e ela **nunca dá a vitória**: ele para no máximo uma casa antes da chegada. Oponente protegido: a brisa escorrega e continua armada. Só 1 brisa dele por vez.
 
 **Passiva: Despertar Primordial**
 
@@ -948,6 +953,7 @@ _O Senhor dos Quatro Elementos_ (antes chamado Zéfiro; no código continua `zep
 **Detalhes e exceções**
 
 - Muralhas param qualquer andar para a frente que não seja rolagem (cartas, casa de avanço, laço, brisa). Só a rolagem tira vida delas e pode atravessá-las. Exceção: o avanço de uma casa ruim invertida pela Grande Inversão da Alquimista bate na muralha como uma rolagem (tira vida e atravessa se sobrar). Empurrões, teleportes e o tempo invertido passam por elas.
+- Com o Tenzai dentro de um sapo ou do Vazio, o laço não o puxa e a brisa continua armada, esperando.
 - Mira de Água virada pelo Veredito da Têmis prende o próprio Tenzai nela.
 
 > no código: `characters/tenzai/` (`elements.ts`, `cards.ts`), `handlers/turnCommands.ts` (muralha, brisa, combustão e laço na rolagem)
@@ -1071,7 +1077,7 @@ _Senhor das marés douradas_
 **Passiva, Nado Hidrodinâmico**
 
 - Armadilhas e lentidão o atingem normalmente.
-- Cada vez que a caminhada dele **entra** num trecho de casas alagadas (vindo de terra seca), ele surfa **+3** casas no fim do movimento (uma vez por trecho). Vale para o dado e para cartas que andam.
+- Cada vez que a caminhada dele **entra** num trecho de casas alagadas (vindo de terra seca), ele surfa **+3** casas no fim do movimento (uma vez por trecho). Vale para o dado e para cartas que andam. Muralha, cristal ou sapo na frente o param uma casa antes.
 - O oponente que **parar** numa casa alagada fica encharcado: o próximo dado anda a **metade** (para baixo, no mínimo 1). Depois desse dado, o Auric tira **1** de energia dele e ganha **+1** de carga.
 - Quem está protegido não se encharca.
 
@@ -1089,7 +1095,7 @@ _Senhor das marés douradas_
 **Cartas exclusivas**
 
 - **Ressaca Purificadora** (incomum, 1): alaga a casa dele e as 2 à frente, +2 de carga.
-- **Correnteza Reversa** (rara, 3): por 3 rodadas, o oponente que rolar em cima de uma casa alagada anda para trás.
+- **Correnteza Reversa** (rara, 3): por 3 rodadas, o oponente que rolar em cima de uma casa alagada anda para trás (protegidos não).
 - **Túnel das Correntezas** (épica, 3): numa casa alagada, emerge na casa alagada mais distante até 30 à frente, surfa e deixa um redemoinho que puxa todos os oponentes a até 6 casas para onde ele estava.
 - **Mergulho do Dragão Marinho** (épica, 3): o Leviatã salta agora e a cada 6 turnos dele: todos os oponentes desprotegidos perdem 1 rodada, e a onda alaga a casa do líder e as 2 à frente.
 - **Dilúvio do Reino Submerso** (triunfo, 5): lava os feitiços dos oponentes no mapa inteiro (até 6 dessas casas, as mais perto dele, viram água), puxa cada oponente em terra seca para a água mais próxima, faz o Leviatã saltar (e o desperta, se ainda dormia) e, no Reino Submerso, ele surfa +7.

@@ -25,7 +25,7 @@ const WAIT_REASONS: Partial<Record<string, string>> = {
   NO_SOULS: "Nenhuma alma no mapa para erguer",
   NO_STAKE: `Você precisa de 1 carta e ${CARD_GAMBLE_ENERGY} de energia para apostar`,
   HAND_FULL: "Sua mão está cheia",
-  NO_CHARMED: "Ninguém encantado",
+  NO_CHARMED: "Ninguém para dançar",
   NO_DRAG_TARGET: "Ninguém ao alcance para arrastar",
   NO_PREY: "Nenhum rival no caminho para caçar",
   BEASTS_STAY_OUT: "As feras não entram no céu nem no inferno",

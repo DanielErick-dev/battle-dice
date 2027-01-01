@@ -1,6 +1,7 @@
 import { rivalsOf } from "../../core/teams";
 import { chargeAbility } from "../../abilities/charge";
 import { getTile } from "../../board/board";
+import { takesSnow, type CoverTable } from "../../board/cover";
 import { entryOn, pushPath, walkPath } from "../../board/paths";
 import { isRegularMainTile, isSpellGround } from "../../board/tileGround";
 import { handOverCards, looseCards } from "../../cards/hand";
@@ -8,7 +9,7 @@ import { gainEnergy } from "../../core/energy";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { isUntouchable } from "../../core/playerStatus";
 import { ENCHANT_FREEZE, stirEnchantment } from "./snow";
-import { frozenTiles, isFrozen, pushFrontier } from "./winter";
+import { frozenTiles, pushFrontier } from "./winter";
 import type { Board, TileId } from "../../board/types";
 import type { GameState, Player, PlayerId } from "../../core/state";
 
@@ -26,11 +27,10 @@ export const ZERO_WINTER_PUSH = 16;
 export const ZERO_TRAPS = 6;
 export const ZERO_RANDOM_TILES = 1;
 
-type SnowTable = Pick<GameState, "board" | "enchantedTiles" | "winter" | "blackFlames" | "scarletFlames">;
+type SnowTable = Pick<GameState, "board" | "enchantedTiles" | "winter">;
 
-function snowTable(draft: Draft): SnowTable {
-  const { enchantedTiles, winter, blackFlames, scarletFlames } = draft;
-  return { board: draft.state.board, enchantedTiles, winter, blackFlames, scarletFlames };
+function coverTable(draft: Draft): CoverTable {
+  return { ...draft, board: draft.state.board };
 }
 
 /** Her snow and her winter's ice, wherever they lie. */
@@ -41,19 +41,13 @@ export function ownSnowTiles(table: SnowTable, fairyId: PlayerId): Set<TileId> {
 }
 
 /** Frost Breath: the tile she stands on, if snow can settle there (not burning, not snowed or frozen yet). */
-export function frostBreathTile(table: SnowTable, fairy: Player): TileId | null {
+export function frostBreathTile(table: CoverTable, fairy: Player): TileId | null {
   const tile = getTile(table.board, fairy.position);
-  if (!isSpellGround(tile)) return null;
-  const covered =
-    table.enchantedTiles.some((enchanted) => enchanted.tile === tile.id) ||
-    isFrozen(table.winter, table.board.startTile, tile.id) ||
-    table.blackFlames.some((flame) => flame.tile === tile.id) ||
-    table.scarletFlames.some((flame) => flame.tile === tile.id);
-  return covered ? null : tile.id;
+  return isSpellGround(tile) && takesSnow(table, tile.id) ? tile.id : null;
 }
 
 export function frostBreath(draft: Draft, playerId: PlayerId): void {
-  const tile = frostBreathTile(snowTable(draft), playerIn(draft, playerId));
+  const tile = frostBreathTile(coverTable(draft), playerIn(draft, playerId));
   if (tile !== null) enchant(draft, playerId, [tile]);
   const before = playerIn(draft, playerId);
   let player = before;
@@ -81,7 +75,7 @@ export function slideTile(table: SnowTable, fairyId: PlayerId, target: Player): 
 /** Slippery Track, after the card's ward and verdict checks: the target slides onto her snow and is snowed in. */
 export function slipperyTrack(draft: Draft, playerId: PlayerId, targetId: PlayerId): void {
   const target = playerIn(draft, targetId);
-  const tile = slideTile(snowTable(draft), playerId, target);
+  const tile = slideTile(coverTable(draft), playerId, target);
   if (tile === null) return;
   draft.events.push({ type: "cardTeleported", playerId: targetId, from: target.position, to: tile });
   updatePlayer(draft, targetId, () => ({
@@ -100,7 +94,7 @@ export function wingsTile(table: SnowTable, fairy: Player): TileId | null {
 /** Crystal Wings: she flies onto that snow and it carries her on, as if her roll had stopped there. */
 export function crystalWings(draft: Draft, playerId: PlayerId): void {
   const fairy = playerIn(draft, playerId);
-  const tile = wingsTile(snowTable(draft), fairy);
+  const tile = wingsTile(coverTable(draft), fairy);
   if (tile === null) return;
   draft.events.push({ type: "cardTeleported", playerId, from: fairy.position, to: tile });
   updatePlayer(draft, playerId, () => ({ position: tile }));
@@ -173,13 +167,7 @@ function coverableTiles(draft: Draft, board: Board, test: (tile: TileId) => bool
   return board.tiles
     .filter((tile) => !tile.track && tile.role !== "start" && tile.role !== "finish" && test(tile.id))
     .map(({ id }) => id)
-    .filter(
-      (tile) =>
-        !draft.enchantedTiles.some((enchanted) => enchanted.tile === tile) &&
-        !isFrozen(draft.winter, board.startTile, tile) &&
-        !draft.blackFlames.some((flame) => flame.tile === tile) &&
-        !draft.scarletFlames.some((flame) => flame.tile === tile),
-    );
+    .filter((tile) => takesSnow(coverTable(draft), tile));
 }
 
 function isHarm(draft: Draft, tile: TileId): boolean {

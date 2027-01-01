@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BoardDefinition } from "../../board/board";
+import type { CardId } from "../../cards/catalog";
 import type { GameState, Player } from "../../core/state";
 import {
   activate,
@@ -192,6 +193,22 @@ describe("the wolf", () => {
     expect(at(state, "ana")).toBe(tile - 4);
   });
 
+  it("bars the Mystic Gate to a realm portal and the Firmament Portal, before they are spent", () => {
+    const hunted = (id: CardId, position: number, patch: Partial<Player> = {}) =>
+      play(onTurnOf(table({ ana: { position, hand: [card(id)], ...patch } }, [wolf()]), "ana"), "ana", `test:${id}`);
+    expectRuleError(() => hunted("mysticGate", 40), "CAUGHT_IN_WEB");
+    expect(at(hunted("mysticGate", 46).state, "ana")).toBe(54);
+    expectRuleError(() => hunted("firmamentPortal", 40, { ability: "seraphielBlessing" }), "CAUGHT_IN_WEB");
+  });
+
+  it("the Inversion's portals are barred as the others are", () => {
+    const inversion = { owner: "bia", turnsLeft: 3 };
+    const corrupted = { ...table({ ana: { position: 45 } }, [wolf()]), inversion };
+    const { state, events } = roll(onTurnOf(corrupted, "ana"), "ana", 1);
+    expect(eventsOfType(events, "portalBarred")).toMatchObject([{ tile: 46, beast: "wolf" }]);
+    expect(at(state, "ana")).toBe(46 - 4);
+  });
+
   it("leaves the shortcut portal open", () => {
     const { state } = roll(onTurnOf(table({ ana: { position: 47 } }, [wolf()]), "ana"), "ana", 1);
     expect(at(state, "ana")).toBe(54 - 4);
@@ -207,6 +224,18 @@ describe("the wolf", () => {
     const { state, events } = roll(table({ ana: { position: 50, skipTurns: 1 } }, [wolf()]), "morwen", 1);
     expect(eventsOfType(events, "wolfBit")).toHaveLength(1);
     expect(at(state, "ana")).toBe(46);
+  });
+
+  it("bites once per imprisonment, as it ends, however many turns it takes", () => {
+    let state = table({ ana: { position: 50, skipTurns: 3 } }, [wolf()]);
+    const bitten: number[] = [];
+    for (let turn = 1; turn <= 3; turn++) {
+      const missed = roll(onTurnOf(state, "morwen"), "morwen", 1);
+      bitten.push(eventsOfType(missed.events, "wolfBit").length);
+      state = missed.state;
+    }
+    expect(bitten).toEqual([0, 0, 1]);
+    expect(wolfOf(state)?.rounds).toEqual({ ana: 2 });
   });
 });
 
@@ -262,6 +291,19 @@ describe("the spider", () => {
     const { state, events } = roll(onTurnOf(start, "ana"), "ana", 1);
     expect(at(state, "ana")).toBe(48);
     expect(eventsOfType(events, "portalBarred")).toMatchObject([{ beast: "spider" }]);
+  });
+
+  it("bars the Firmament Portal and the Alchemist's inverted hell, as any portal", () => {
+    const winged = { ana: { position: 40, ability: "seraphielBlessing", hand: [card("firmamentPortal")] } } as const;
+    const praying = onTurnOf(caught(winged, { spots: { ana: 40, bia: 50 } }), "ana");
+    expectRuleError(() => play(praying, "ana", "test:firmamentPortal"), "CAUGHT_IN_WEB");
+
+    const spots = { ana: 43, bia: 42 };
+    const near = { ana: { position: 43, ability: "grandInversion" as const }, bia: { position: 42 } };
+    const turned = { ...caught(near, { spots }), inversion: { owner: "ana", turnsLeft: 3 } };
+    const { state, events } = roll(onTurnOf(turned, "ana"), "ana", 1);
+    expect(eventsOfType(events, "portalBarred")).toMatchObject([{ tile: 44, beast: "spider" }]);
+    expect(at(state, "ana")).toBe(44);
   });
 
   it("after two rounds with nobody going back, pulls both five back, only once", () => {

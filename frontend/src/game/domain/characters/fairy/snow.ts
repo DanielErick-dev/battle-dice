@@ -1,5 +1,6 @@
 import { isRival } from "../../core/teams";
 import { chargeAbility } from "../../abilities/charge";
+import { getTile } from "../../board/board";
 import { MAX_ENERGY } from "../../core/energy";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { walkPath } from "../../board/paths";
@@ -27,14 +28,14 @@ export function snowOwner(draft: Draft, tile: TileId): PlayerId | null {
 }
 
 /**
- * True on snow or ice, so nothing else on it happens; the owner is carried, an opponent snowed in.
+ * True on snow or ice, so nothing else on it happens; the owner is carried, an opponent snowed in, a teammate given
+ * what's good on the tile.
  */
 export function stirEnchantment(draft: Draft, playerId: PlayerId, tile: TileId): boolean {
   const owner = snowOwner(draft, tile);
   if (!owner) return false;
   const own = ownSnow(draft, playerId, owner);
-  // A teammate stands on it as on plain ground.
-  if (!own && !isRival(draft.players, owner, playerId)) return true;
+  if (!own && !isRival(draft.players, owner, playerId)) return !givesThrough(draft, playerId, tile);
   if (!own && isUntouchable(playerIn(draft, playerId))) {
     draft.events.push({ type: "armourHeld", playerId, tile });
     return true;
@@ -51,6 +52,14 @@ export function stirEnchantment(draft: Draft, playerId: PlayerId, tile: TileId):
   stir(draft, playerId, owner, tile, frozen);
   if (own) carryOnSnow(draft, playerId, tile);
   return true;
+}
+
+/** A teammate's snow lets what's good on the tile through, unless a rival Alchemist has turned it into a harm. */
+function givesThrough(draft: Draft, playerId: PlayerId, tile: TileId): boolean {
+  const { effect } = getTile(draft.state.board, tile);
+  if (draft.inversion && isRival(draft.players, draft.inversion.owner, playerId)) return false;
+  if (effect.kind === "portal") return effect.realm !== "infernal";
+  return ["advance", "extraTurn", "blessing", "card"].includes(effect.kind);
 }
 
 /** How far her snow carries her from `tile`: less off hell ice the fire has half melted. */

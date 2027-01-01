@@ -2,6 +2,7 @@ import { ERROR_MESSAGES } from "../../model/matchStore";
 import { cardBlocker, type CardTable } from "@/game/domain/cards/blocker";
 import { cardTargets } from "@/game/domain/cards/choice";
 import { CARD_CATALOG, instanceCost } from "@/game/domain/cards/catalog";
+import { alliesOf } from "@/game/domain/core/teams";
 import type { CardInstance, Element, Player } from "@/game/domain/types";
 import { exchangeSource } from "@/game/domain/characters/tenzai/cards";
 import { ELEMENTS } from "@/game/domain/characters/tenzai/types";
@@ -84,11 +85,13 @@ export function cardBlockReason(context: CardPlayContext, card: CardInstance): s
     case "BEASTS_STAY_OUT":
       return "Só no caminho principal, fora do céu e do inferno";
     case "CAUGHT_IN_WEB":
-      return "Preso na teia: você não entra em portais";
+      return "Uma fera da Morwen não deixa você entrar nesse portal";
     case "NO_ONE_HERE":
       return "Nenhum oponente no mesmo lugar que você";
     case "NO_ALLY":
-      return "Só em partidas de time: precisa de um aliado";
+      return alliesOf(table.players, player.id).length > 0
+        ? "Seu aliado está fora do tabuleiro"
+        : "Só em partidas de time: precisa de um aliado";
     case "STILL_IN_HELL":
       return "Só depois de sair do Inferno";
     case "NO_HELL_WOUNDS":

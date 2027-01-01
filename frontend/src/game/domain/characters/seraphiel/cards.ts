@@ -1,4 +1,4 @@
-import { isCovered, type CoverTable } from "../../cards/blocker";
+import { isCovered, type CoverTable } from "../../board/cover";
 import { isRival, rivalsOf } from "../../core/teams";
 import { announceReady, chargeInDraft } from "../../abilities/charge";
 import { getTile, pathReached } from "../../board/board";
@@ -13,7 +13,7 @@ import { loseEnergy } from "../../core/energy";
 import { GameRuleError } from "../../core/errors";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { randomId, randomItem, shuffle } from "../../core/random";
-import { isUntouchable } from "../../core/playerStatus";
+import { isUntouchable, onColossus } from "../../core/playerStatus";
 import { advance } from "../../board/march";
 import { dragIntoHell, dragTargets, isFallen, isSeraph } from "./seraph";
 import type { TileId, TimedBlessing } from "../../board/types";
@@ -216,7 +216,7 @@ export function fallThroughGate(draft: Draft, playerId: PlayerId, tile: TileId):
   const gate = draft.hellGates.find(
     (candidate) => candidate.tile === tile && isRival(draft.players, playerId, candidate.owner),
   );
-  if (!gate || isUntouchable(playerIn(draft, playerId))) return false;
+  if (!gate || isUntouchable(playerIn(draft, playerId)) || onColossus(playerIn(draft, playerId))) return false;
   draft.hellGates = draft.hellGates.filter((candidate) => candidate !== gate);
   if (!draft.state.board.tracks.some((track) => track.realm === "infernal")) return false;
   dragIntoHell(draft, gate.owner, playerId);

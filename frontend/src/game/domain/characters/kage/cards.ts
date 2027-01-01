@@ -1,12 +1,12 @@
 import { rivalsOf } from "../../core/teams";
 import { chargeAbility } from "../../abilities/charge";
+import { cutWalk } from "../../board/barriers";
 import { getTile, pathReached } from "../../board/board";
 import { entryOn, pushPath, walkPath } from "../../board/paths";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { inSusanoo, isUntouchable } from "../../core/playerStatus";
 import { advance } from "../../board/march";
 import { answerLove } from "../enchantress/charm";
-import { clipAtWalls } from "../tenzai/elements";
 import { ARMOUR_TURNS, flammableTiles, kindle, scorch, unburnableTiles } from "./flames";
 import type { Board, TileId } from "../../board/types";
 import type { Player, PlayerId } from "../../core/state";
@@ -104,7 +104,7 @@ export function susanooSword(draft: Draft, playerId: PlayerId): void {
     return;
   }
   const { board } = draft.state;
-  const { path } = clipAtWalls(draft, playerId, walkPath(board, self.position, SWORD_SUSANOO_STEP, self.realmEntry));
+  const { path } = cutWalk(draft, playerId, walkPath(board, self.position, SWORD_SUSANOO_STEP, self.realmEntry));
   // Whoever stands where she stops is swept by the Susanoo itself (sweptBySusanoo), not by the sword.
   const passed = new Set(path.slice(0, -1));
   const struck = rivalsOf(draft.players, playerId).filter(

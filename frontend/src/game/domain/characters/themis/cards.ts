@@ -1,4 +1,5 @@
-import { rivalsOf } from "../../core/teams";
+import { isUntouchable } from "../../core/playerStatus";
+import { isRival, rivalsOf } from "../../core/teams";
 import type { DiceRoller } from "../../core/dice";
 import { handOverCards, looseCards } from "../../cards/hand";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
@@ -23,9 +24,17 @@ export function containedFace(face: number): number {
   return ((face - 1) % CONTAINED_DIE) + 1;
 }
 
+/** What she does to every rival at once passes by the protected. */
+function openRivals(draft: Draft, playerId: PlayerId): PlayerId[] {
+  return rivalsOf(draft.players, playerId).flatMap((rival) => (isUntouchable(rival) ? [] : [rival.id]));
+}
+
 /** Blind Justice: from Themis on, in turn order, everyone walks JUSTICE_MARCH tiles (she JUSTICE_MARCH_OWN) with no roll and no say. */
 export function blindJustice(draft: Draft, playerId: PlayerId): void {
-  const ids = draft.players.map((player) => player.id);
+  const open = openRivals(draft, playerId);
+  const ids = draft.players
+    .map(({ id }) => id)
+    .filter((id) => open.includes(id) || !isRival(draft.players, playerId, id));
   const first = ids.indexOf(playerId);
   const order = [...ids.slice(first), ...ids.slice(0, first)];
   draft.events.push({ type: "justiceMarched", playerId, tiles: JUSTICE_MARCH, own: JUSTICE_MARCH_OWN, order });
@@ -52,12 +61,12 @@ export function confiscate(draft: Draft, playerId: PlayerId, targetId: PlayerId)
 
 /** The Mark of Justice card: every opponent one mark further. */
 export function markEveryone(draft: Draft, playerId: PlayerId): void {
-  for (const rival of rivalsOf(draft.players, playerId)) markForJustice(draft, playerId, rival.id);
+  for (const id of openRivals(draft, playerId)) markForJustice(draft, playerId, id);
 }
 
 /** The Containment Decree: on every opponent, longer if one was already running. */
 export function issueDecree(draft: Draft, playerId: PlayerId): void {
-  const targetIds = rivalsOf(draft.players, playerId).map((player) => player.id);
+  const targetIds = openRivals(draft, playerId);
   for (const id of targetIds) {
     updatePlayer(draft, id, (player) => ({ containedRolls: Math.max(player.containedRolls, DECREE_ROLLS) }));
   }

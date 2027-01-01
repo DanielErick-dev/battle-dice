@@ -9,7 +9,7 @@ export const AIM_WARDS: Readonly<Record<AimWard | "away", string>> = {
   armour: "estava de armadura",
   aegis: "estava sob a Égide",
   moon: "estava sob a Lua Carmesim",
-  swallowed: "estava dentro do sapo",
+  swallowed: "estava fora do tabuleiro",
   away: "estava fora de alcance",
 };
 

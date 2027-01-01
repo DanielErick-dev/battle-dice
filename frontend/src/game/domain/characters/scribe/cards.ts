@@ -9,6 +9,7 @@ import { deliverCard } from "../../cards/play";
 import { nextPortalAhead } from "../../cards/blocker";
 import { harmTableOf } from "../../cards/exclusive";
 import { gainEnergy } from "../../core/energy";
+import { isUntouchable } from "../../core/playerStatus";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { pushPath } from "../../board/paths";
 import { randomItem, shuffle } from "../../core/random";
@@ -159,7 +160,7 @@ function choicesAtRandom(draft: Draft, playerId: PlayerId, { cardId }: CardInsta
 /** Final Judgment of the Living Grimoire: poison, a walk on it, full ink and a prophecy on the leader. */
 export function finalGrimoire(draft: Draft, playerId: PlayerId, clauses: readonly Clause[] | undefined): void {
   const picked = validClauses(clauses, JUDGMENT_CLAUSES);
-  const opponents = rivalsOf(draft.players, playerId);
+  const opponents = rivalsOf(draft.players, playerId).filter((rival) => !isUntouchable(rival));
   for (const opponent of opponents) poisonCards(draft, opponent.id, playerId, JUDGMENT_POISON);
   const cursed = rivalsOf(draft.players, playerId)
     .flatMap((player) => player.hand)

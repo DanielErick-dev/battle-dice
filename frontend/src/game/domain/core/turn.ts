@@ -134,5 +134,6 @@ function loseTurn(draft: Draft, index: number): void {
   drainSnow(draft, skipped.id);
   wearCharm(draft, skipped.id);
   wearPlague(draft, skipped.id, false);
-  huntAtTurnEnd(draft, skipped.id);
+  // Stuck for several turns, they are bitten once: as they get out.
+  if (playerIn(draft, skipped.id).skipTurns === 0) huntAtTurnEnd(draft, skipped.id);
 }

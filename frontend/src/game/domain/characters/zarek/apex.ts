@@ -1,9 +1,10 @@
 import { rivalsOf } from "../../core/teams";
+import { clipWalk } from "../../board/barriers";
+import { breakLoose } from "../../board/harm";
 import { walkPath } from "../../board/paths";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
-import { isUntouchable } from "../../core/playerStatus";
+import { isOffBoard, isUntouchable } from "../../core/playerStatus";
 import { shuffle } from "../../core/random";
-import { clipAtWalls } from "../tenzai/elements";
 import type { PlayerId } from "../../core/state";
 import type { Threat, TileId } from "../../board/types";
 import { riftsOf } from "./rifts";
@@ -26,6 +27,7 @@ export interface VoidBound {
 export function voidApex(draft: Draft, playerId: PlayerId): void {
   const victims = rivalsOf(draft.players, playerId).filter((player) => !isUntouchable(player));
   for (const victim of victims) {
+    breakLoose(draft, victim.id);
     updatePlayer(draft, victim.id, () => ({ voidBound: { owner: playerId, turns: APEX_TURNS } }));
   }
   draft.events.push({ type: "voidApex", playerId, victims: victims.map((victim) => victim.id) });
@@ -61,12 +63,16 @@ function pullScar(draft: Draft, playerId: PlayerId, tile: TileId): void {
   draft.events.push({ type: "voidSwallowed", playerId, tile, item: scar.harm, hidden: false });
 }
 
-/** A roll thrown from inside the Void walks its owner instead (the tile he stops on does nothing). True if taken. */
+/**
+ * A roll thrown from inside the Void walks its owner instead (the tile he stops on does nothing), unless he's off the
+ * board himself. True if taken.
+ */
 export function takeVoidRoll(draft: Draft, rollerId: PlayerId, value: number): boolean {
   const bound = playerIn(draft, rollerId).voidBound;
   if (!bound) return false;
   const owner = playerIn(draft, bound.owner);
-  const { path } = clipAtWalls(draft, owner.id, walkPath(draft.state.board, owner.position, value, owner.realmEntry));
+  const way = isOffBoard(owner) ? [] : walkPath(draft.state.board, owner.position, value, owner.realmEntry);
+  const path = clipWalk(draft, owner.id, way);
   updatePlayer(draft, owner.id, () => ({ position: path.at(-1) ?? owner.position }));
   draft.events.push({ type: "voidRollTaken", playerId: owner.id, victimId: rollerId, value, path });
   return true;

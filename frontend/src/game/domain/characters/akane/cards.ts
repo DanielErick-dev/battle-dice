@@ -4,7 +4,7 @@ import { pushPath, walkPath } from "../../board/paths";
 import { opponentsInSpace } from "../../board/reach";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { aimWard, isUntouchable } from "../../core/playerStatus";
-import { advance, distanceBetween } from "../../board/march";
+import { advance, canWalk, distanceBetween } from "../../board/march";
 import { answerLove } from "../enchantress/charm";
 import { judgeAim } from "../themis/verdict";
 import { isBurning, lightScarlet, quench, setAblaze } from "./fire";
@@ -57,7 +57,8 @@ export function emberStep(draft: Draft, playerId: PlayerId): void {
 export function slideOnEmbers(draft: Draft, playerId: PlayerId): void {
   const { akane, position } = playerIn(draft, playerId);
   const ready = akane.emberStep;
-  if (!ready || !draft.scarletFlames.some((flame) => flame.tile === position)) return;
+  const onFire = draft.scarletFlames.some((flame) => flame.tile === position);
+  if (!ready || !onFire || !canWalk(draft, playerId)) return;
   updatePlayer(draft, playerId, (p) => ({ akane: { ...p.akane, emberStep: false } }));
   draft.events.push({ type: "emberSlid", playerId, tile: position });
   advance(draft, playerId, EMBER_SLIDE);

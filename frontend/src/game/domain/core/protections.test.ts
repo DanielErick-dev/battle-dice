@@ -3,15 +3,19 @@ import {
   activate,
   card,
   eventsOfType,
+  expectRuleError,
   newGame,
+  onTurnOf,
   play,
   playerOf,
   readyAbility,
+  roll,
   withPlayer,
   withPlayers,
 } from "../testing";
 import { CHARM_ROUNDS, LOVE_ENERGY } from "../characters/enchantress/charm";
-import type { BoardDefinition } from "../board/board";
+import { linkRift, type BoardDefinition } from "../board/board";
+import { openRift } from "../characters/zarek/rifts";
 import type { GameState, Player } from "./state";
 import type { AimWard } from "./playerStatus";
 
@@ -115,5 +119,79 @@ describe("Kage in her Susanoo against the Enchantress", () => {
     const { state } = BLAST(start);
     expect(playerOf(state, "third").position).toBe(35);
     expect(playerOf(state, "target").position).toBe(40);
+  });
+});
+
+describe("what strikes every rival at once passes by the protected", () => {
+  const charm = { by: "foe", rounds: 3, dizzy: false };
+  const shielding = wards.filter(({ ward }) => ward !== "aegis");
+
+  it.each(["containmentDecree", "blindJustice", "justiceMark"] as const)("Themis's %s", (id) => {
+    const change = (start: GameState) => [playerOf(playing(id, {})(start).state, "target"), playerOf(start, "target")];
+    const [after, before] = change(against("silentVerdict", "doubleCast"));
+    expect(after).not.toEqual(before);
+    for (const { kit, patch } of shielding) {
+      const [held, was] = change(against("silentVerdict", kit, patch));
+      expect(held).toEqual(was);
+    }
+  });
+
+  it("the Borrowed Heart takes none of their energy", () => {
+    const borrow = (kit: Kit, patch: Patch) =>
+      playing("borrowedHeart", {})(withPlayer(against("crimsonBall", kit, { charm, ...patch }), "foe", { energy: 2 }));
+    expect(playerOf(borrow("doubleCast", {}).state, "target").energy).toBe(0);
+    for (const { kit, patch } of shielding) expectRuleError(() => borrow(kit, patch), "NO_CHARMED_ENERGY");
+  });
+
+  it("the Crimson Ball leaves them where they stand, and stays ready with no one else to dance", () => {
+    const ball = (state: GameState) =>
+      activate(readyAbility(state, "foe"), "foe", { dance: [{ targetId: "target", steps: 3 }] });
+    expect(playerOf(ball(against("crimsonBall", "doubleCast", { charm })).state, "target").position).toBe(43);
+    const held = against("crimsonBall", "doubleCast", { charm, spectralArmour: 2 });
+    expectRuleError(() => ball(held), "NO_CHARMED");
+    const both = ball(withPlayer(held, "third", { charm }));
+    expect(playerOf(both.state, "target")).toMatchObject({ position: 40, charm: { dizzy: false } });
+    expect(playerOf(both.state, "third").charm?.dizzy).toBe(true);
+  });
+
+  it("the Living Grimoire poisons none of their cards", () => {
+    const grimoire = (patch: Patch) =>
+      playerOf(
+        playing("livingGrimoire", { clauses: ["hasty", "restless", "ambition"] })(
+          against("poisonedContract", "doubleCast", patch),
+        ).state,
+        "target",
+      ).hand.filter((held) => held.poisoned).length;
+    expect([grimoire({}), grimoire({ spectralArmour: 2 })]).toEqual([2, 0]);
+  });
+
+  it("the Reverse Current lets them walk ahead", () => {
+    const rolled = (patch: Patch) => {
+      const start = against("abyssalDominion", "doubleCast", patch);
+      const auric = { ...playerOf(start, "foe").auric, reverseRounds: 2 };
+      const state = onTurnOf({ ...withPlayer(start, "foe", { auric }), floodedTiles: [40] }, "target");
+      return playerOf(roll(state, "target", 4).state, "target").position;
+    };
+    expect([rolled({}), rolled({ spectralArmour: 2 })]).toEqual([36, 44]);
+  });
+
+  it("nor do Zarek's rifts and marks touch them", () => {
+    const marked = (patch: Patch) => {
+      const start = against("theVoid", "doubleCast", patch);
+      const harm = { kind: "trap", back: 4 } as const;
+      const state = onTurnOf({ ...start, voidScars: [{ tile: 42, owner: "foe", harm, doubled: false }] }, "target");
+      return playerOf(roll(state, "target", 2).state, "target").position;
+    };
+    expect([marked({}), marked({ spectralArmour: 2 }), marked({ untamed: 2 })]).toEqual([38, 42, 42]);
+
+    const opened = (patch: Patch) => {
+      const start = against("theVoid", "doubleCast", patch);
+      const rift = openRift(start.board, 41, "foe", { kind: "trap", back: 4 }, false);
+      const state = onTurnOf({ ...start, board: linkRift(start.board, rift) }, "target");
+      return [playerOf(roll(state, "target", 2).state, "target").position, rift.id];
+    };
+    const [thrown, rift] = opened({});
+    expect(thrown).not.toBe(rift);
+    expect(opened({ spectralArmour: 2 })).toEqual([rift, rift]);
   });
 });

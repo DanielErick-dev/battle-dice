@@ -91,11 +91,13 @@ import {
 import { goAllIn, plantBluff, rigLuck, spinRoulette, tossCoin } from "../characters/jester/cards";
 import type { RouletteColour } from "../characters/jester/types";
 import { brood, metamorphose, morwenBlocker, raiseMoon, scentPrey, whistle } from "../characters/morwen/cards";
+import { portalBar } from "../characters/morwen/portalBar";
 import type { BeastKind } from "../characters/morwen/types";
 import { callNight, necromancerBlocker, openGraves, raiseColossus, swapBody } from "../characters/necromancer/cards";
 import { infect } from "../characters/necromancer/falls";
 import { VERDICT_MULTIPLIER } from "../characters/themis/verdict";
 import { opponentsInSpace } from "../board/reach";
+import type { CoverTable } from "../board/cover";
 import { grandBall } from "../characters/enchantress/ball";
 import type { DanceStep } from "../characters/enchantress/types";
 import type { CardInstance, GameState, Player, PlayerId } from "../core/state";
@@ -115,6 +117,7 @@ export type HarmTable = Pick<
   | "pinnedTraps"
   | "enchantedTiles"
   | "scarletFlames"
+  | "voidScars"
   | "players"
   | "elementals"
   | "floodedTiles"
@@ -122,7 +125,8 @@ export type HarmTable = Pick<
   | "beasts"
   | "souls"
   | "dead"
->;
+> &
+  CoverTable;
 
 /** A character's own card in someone else's hand (stolen) is dead; some need something more. */
 export function exclusiveBlocker(table: HarmTable, player: Player, cardId: CardId): GameErrorCode | null {
@@ -192,7 +196,8 @@ export function exclusiveBlocker(table: HarmTable, player: Player, cardId: CardI
     case "currentTunnel":
       return tunnelExit(table, player) !== null ? null : "NO_WATER_AHEAD";
     case "firmamentPortal":
-      return firmamentPortal(table, player) !== null ? null : "NO_HEAVEN_AHEAD";
+      if (firmamentPortal(table, player) === null) return "NO_HEAVEN_AHEAD";
+      return portalBar(table.beasts, player.id, true) ? "CAUGHT_IN_WEB" : null;
     case "abyssRift":
       return table.board.tracks.some((track) => track.realm === "infernal") ? null : "NO_HELL";
     case "forcedWaltz":
@@ -560,6 +565,8 @@ export function harmTableOf(draft: Draft): HarmTable {
     pinnedTraps: draft.pinnedTraps,
     enchantedTiles: draft.enchantedTiles,
     scarletFlames: draft.scarletFlames,
+    seals: draft.seals,
+    voidScars: draft.voidScars,
     players: draft.players,
     elementals: draft.elementals,
     floodedTiles: draft.floodedTiles,
