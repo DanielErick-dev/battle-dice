@@ -143,9 +143,9 @@ def test_the_host_level_opens_the_cards_of_bots_and_guests_have_their_own(
     dealt: list[object] = []
     deal = api.app.state.engine.new_match
 
-    async def spy(board, characters, names, teams, levels, **rest):  # type: ignore[no-untyped-def]
+    async def spy(board, characters, names, teams, levels, looks, **rest):  # type: ignore[no-untyped-def]
         dealt.append(levels)
-        return await deal(board, characters, names, teams, levels, **rest)
+        return await deal(board, characters, names, teams, levels, looks, **rest)
 
     monkeypatch.setattr(api.app.state.engine, "new_match", spy)
     guest(api, "Ana").call("POST", "/parties", SETUP | {"characters": ["morwen", "monk"], "bots": [1]})

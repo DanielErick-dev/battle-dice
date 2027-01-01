@@ -97,7 +97,7 @@ class RoomService(RoomBase):
             map=data.map,
             is_public=data.is_public,
             hourglass=data.hourglass,
-            seats=[RoomSeat(position=0, user_id=user.id, character=data.character)],
+            seats=[RoomSeat(position=0, user_id=user.id, character=data.character, look=data.look)],
         )
         await self._store_with_code(room)
         return await self._out(room, user.id)
@@ -109,7 +109,7 @@ class RoomService(RoomBase):
         room = await self._room(code, lock=True)
         if seat_of(room, user.id) is None:
             self._require_lobby(room)
-            await self._take_seat(room, RoomSeat(user_id=user.id, character=data.character))
+            await self._take_seat(room, RoomSeat(user_id=user.id, character=data.character, look=data.look))
             await self._save(room)
             await self._leave_lobbies(user.id, stay_in=room.id)
         return await self._out(room, user.id)
@@ -162,7 +162,11 @@ class RoomService(RoomBase):
             raise AppError(403, "NOT_IN_ROOM")
         # Always ready: whoever's screen it is answers for both.
         friend = RoomSeat(
-            companion_of=user.id, companion_name=data.name, character=data.character, ready=True
+            companion_of=user.id,
+            companion_name=data.name,
+            character=data.character,
+            look=data.look,
+            ready=True,
         )
         await self._take_seat(room, friend)
         await self._save(room)
@@ -257,6 +261,7 @@ class RoomService(RoomBase):
                     seat.companion_of,
                     is_bot=seat.is_bot,
                     team=seat.team,
+                    look=seat.look,
                 )
                 for seat in room.seats
             ],
@@ -278,7 +283,7 @@ class RoomService(RoomBase):
 
     async def _change(self, room: Room, seat: RoomSeat, data: BotPatch) -> None:
         if data.character is not None:
-            seat.character = data.character
+            seat.character, seat.look = data.character, data.look
         if data.team is not None:
             teams.move(room, seat, data.team, (await self.engine.catalog()).max_players)
 

@@ -4,6 +4,8 @@ import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { characterFor, playerColor } from "@/features/characters";
 import { preferences, usePreference } from "@/features/settings/preferences";
+import { characterIdFor } from "@/features/characters";
+import { lookOf } from "@/features/characters/looks";
 import { isFallen } from "@/game/domain/characters/seraphiel/seraph";
 import { teamLook, winnerNames } from "@/features/shared/teams";
 import { standingsOf } from "@/game/domain/stats/standings";
@@ -44,6 +46,7 @@ export function ChampionScreen({
     () =>
       standingsOf(final.board, final.players, winnerId).flatMap(({ playerId, place }) => {
         const player = final.players.find(({ id }) => id === playerId);
+        const who = characterIdFor(playerId);
         return player
           ? [
               {
@@ -53,6 +56,7 @@ export function ChampionScreen({
                 color: playerColor(playerId),
                 character: characterFor(playerId),
                 fallen: isFallen(player),
+                look: who && lookOf(who, player.look, isFallen(player)),
               },
             ]
           : [];

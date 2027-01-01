@@ -35,12 +35,13 @@ export const onlineApi = {
   myRoom: () => call<RoomOut | null>("GET", "/me/room"),
   create: (room: RoomIn) => call<RoomOut>("POST", "/rooms", room),
   room: (code: string) => call<RoomOut>("GET", at(code)),
-  join: (code: string, character: string) => call<RoomOut>("POST", `${at(code)}/join`, { character } satisfies JoinIn),
+  join: (code: string, character: string, look: string | null) =>
+    call<RoomOut>("POST", `${at(code)}/join`, { character, look } satisfies JoinIn),
   leave: (code: string) => call<void>("POST", `${at(code)}/leave`),
   update: (code: string, patch: RoomPatch) => call<RoomOut>("PATCH", at(code), patch),
   updateMe: (code: string, patch: SeatPatch) => call<RoomOut>("PATCH", `${at(code)}/me`, patch),
-  addCompanion: (code: string, name: string, character: string) =>
-    call<RoomOut>("POST", `${at(code)}/companions`, { name, character } satisfies CompanionIn),
+  addCompanion: (code: string, name: string, character: string, look: string | null) =>
+    call<RoomOut>("POST", `${at(code)}/companions`, { name, character, look } satisfies CompanionIn),
   updateCompanion: (code: string, seat: string, patch: BotPatch) =>
     call<RoomOut>("PATCH", `${at(code)}/companions/${seat}`, patch),
   addBot: (code: string, character: string) =>

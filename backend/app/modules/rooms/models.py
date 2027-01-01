@@ -58,6 +58,8 @@ class RoomSeat(WithId, Base):
     companion_of: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     companion_name: Mapped[str | None] = mapped_column(String(40))
     character: Mapped[str] = mapped_column(String(40))
+    # The outfit they wear; null for the character's original.
+    look: Mapped[str | None] = mapped_column(String(20))
     ready: Mapped[bool] = mapped_column(default=False)
     team: Mapped[int | None]
     # The last gesture this player made in the lobby, for the others' next poll.

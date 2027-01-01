@@ -1,10 +1,11 @@
 import { Color, Mesh, MeshStandardMaterial, type Object3D } from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { withWetness } from "@/features/shared/three/wetness";
+import { withDye, type Stain } from "../looks/dye";
 import { boundLoosely } from "@/features/shared/three/looseBounds";
 
-/** A private copy (own skeleton) casting shadows; with `ghost`, a see-through rim-lit shadow casting none. */
-export function prepareFigure(source: Object3D, ghost?: string, fallen = false) {
+/** A private copy (own skeleton) casting shadows, in the colours of `stains`; with `ghost`, a see-through rim-lit shadow casting none. */
+export function prepareFigure(source: Object3D, ghost?: string, fallen = false, stains?: readonly Stain[]) {
   const figure = cloneSkinned(source);
   const ghostMaterial = ghost ? shadowMaterial(ghost) : null;
   figure.traverse((node) => {
@@ -13,7 +14,10 @@ export function prepareFigure(source: Object3D, ghost?: string, fallen = false) 
     else if (fallen && node.material instanceof MeshStandardMaterial)
       node.material = withWetness(charredMaterial(node.material), 0.8);
     // Its own copy, so a hit flashing one figure doesn't light up another wearing the same model; soaked in rain.
-    else if (node.material instanceof MeshStandardMaterial) node.material = withWetness(node.material.clone(), 0.8);
+    else if (node.material instanceof MeshStandardMaterial) {
+      node.material = withWetness(node.material.clone(), 0.8);
+      if (stains) withDye(node, node.material, stains);
+    }
     node.castShadow = !ghostMaterial;
     // The bind-pose bounds don't follow the animated bones: grown, so a running figure isn't culled by mistake.
     boundLoosely(node);

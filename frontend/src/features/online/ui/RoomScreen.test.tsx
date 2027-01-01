@@ -17,6 +17,7 @@ const seat = (id: string, change: Partial<RoomSeat> = {}): RoomSeat => ({
   has_account: !change.is_bot,
   name: id,
   character: "morwen",
+  look: null,
   is_bot: false,
   is_host: false,
   is_me: false,
@@ -70,7 +71,7 @@ describe("RoomScreen", () => {
     expect(await screen.findByText("Na sala: Ana, bot.")).toBeDefined();
     server.on("GET /rooms/ABCD", room());
     await user.click(await button("Entrar na sala"));
-    expect(server.sentTo("POST /rooms/ABCD/join")).toEqual([{ character: "archer" }]);
+    expect(server.sentTo("POST /rooms/ABCD/join")).toEqual([{ character: "archer", look: null }]);
     expect(await button("Acenar")).toBeDefined();
   });
 
@@ -148,7 +149,7 @@ describe("RoomLobby", () => {
     await user.click(await button(/Computador/));
     expect(screen.getByRole("heading", { name: "Personagem do bot" })).toBeDefined();
     await user.click(screen.getByRole("radio", { name: /Arqueira|Archer|Lyra/i }));
-    expect(server.sentTo("PATCH /rooms/ABCD/bots/bot")).toEqual([{ character: "archer" }]);
+    expect(server.sentTo("PATCH /rooms/ABCD/bots/bot")).toEqual([{ character: "archer", look: null }]);
     expect(server.sentTo("PATCH /rooms/ABCD/me")).toEqual([]);
 
     await user.click(await button("Tirar o bot da sala"));
@@ -163,7 +164,7 @@ describe("RoomLobby", () => {
     server.on("GET /rooms/ABCD", room()).on("PATCH /rooms/ABCD/me", room());
     const { user } = show(<RoomScreen code="ABCD" />);
     await user.click(await screen.findByRole("radio", { name: /Arqueira|Archer|Lyra/i }));
-    expect(server.sentTo("PATCH /rooms/ABCD/me")).toEqual([{ character: "archer" }]);
+    expect(server.sentTo("PATCH /rooms/ABCD/me")).toEqual([{ character: "archer", look: null }]);
     expect(preferences.players.get()).toBe("archer,monk");
   });
 
@@ -208,7 +209,7 @@ describe("a friend on this computer", () => {
     expect((await button("Adicionar")).disabled).toBe(true);
     await user.type(screen.getByRole("textbox", { name: "Nome de quem vai jogar com você" }), " Caio ");
     await user.click(await button("Adicionar"));
-    expect(server.sentTo("POST /rooms/ABCD/companions")).toEqual([{ name: "Caio", character: "morwen" }]);
+    expect(server.sentTo("POST /rooms/ABCD/companions")).toEqual([{ name: "Caio", character: "morwen", look: null }]);
   });
 
   it("is moved and taken out by whoever's screen it is, host or not", async () => {

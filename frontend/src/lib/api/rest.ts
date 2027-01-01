@@ -2,6 +2,7 @@
 
 export interface BotPatch {
   character?: string | null;
+  look?: string | null;
   team?: number | null;
 }
 
@@ -13,6 +14,7 @@ export interface CharacterRecord {
 
 export interface CompanionIn {
   character: string;
+  look?: string | null;
   name: string;
 }
 
@@ -63,6 +65,7 @@ export interface InviteOut {
 
 export interface JoinIn {
   character: string;
+  look?: string | null;
 }
 
 export type Json = Record<string, unknown>;
@@ -149,6 +152,7 @@ export interface RoomIn {
   board: string;
   map: string;
   character: string;
+  look?: string | null;
   is_public?: boolean;
   hourglass?: boolean;
 }
@@ -195,6 +199,7 @@ export interface SeatOut {
   has_account: boolean;
   name: string | null;
   character: string;
+  look: string | null;
   is_bot: boolean;
   is_host: boolean;
   is_me: boolean;
@@ -208,6 +213,7 @@ export interface SeatOut {
 
 export interface SeatPatch {
   character?: string | null;
+  look?: string | null;
   team?: number | null;
   ready?: boolean | null;
   emote?: Emote | null;

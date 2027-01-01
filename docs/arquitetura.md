@@ -25,6 +25,7 @@ frontend/src/
 │   ├── account/             ← quem está logado neste navegador (convidado, login, cadastro, Organizador)
 │   ├── online/              ← salas, partida online, perfil e replay (`/online`, `/sala`, `/perfil`, `/replay`)
 │   ├── unlocks/             ← personagens bloqueados pelo nível do Organizador
+│   ├── wardrobe/            ← trajes de cada personagem: abrir jogando, escolher, vestir
 │   ├── codex/               ← tela Personagens (`/personagens`): estilo, habilidade, cartas e dicas de cada um
 │   └── settings/            ← configurações
 ├── app/                     ← rotas do Next.js (/, /jogar, /partida, /mesa, /controle, /online, /sala, /entrar, /perfil, /replay, /configuracoes, /personagens, /cartas)
@@ -32,7 +33,7 @@ frontend/src/
 └── lib/                     ← utilitários
 ```
 
-**Direção das dependências em `features/`:** `menu` e `match` importam `characters`, que importa `shared`. `characters` e `shared` não importam `menu` nem `match`, e `match` não importa `menu`. `menu` e `settings` não importam `match`. `party` importa `match` (reusa o `MatchTable` e o `MatchStore`); ninguém importa `party`. `codex` importa `menu` e `match` (o palco do personagem e as cartas); ninguém importa `codex`. `online` importa `match`, `menu` e `account`; ninguém importa `online`. `account` só importa `lib` e `shared`. `unlocks` importa `account`, `characters` e `settings`; `menu`, `match`, `online` e `codex` o usam. O código da sala fica em `shared/party/`, para o menu e o celular usarem.
+**Direção das dependências em `features/`:** `menu` e `match` importam `characters`, que importa `shared`. `characters` e `shared` não importam `menu` nem `match`, e `match` não importa `menu`. `menu` e `settings` não importam `match`. `party` importa `match` (reusa o `MatchTable` e o `MatchStore`); ninguém importa `party`. `codex` importa `menu` e `match` (o palco do personagem e as cartas); ninguém importa `codex`. `online` importa `match`, `menu` e `account`; ninguém importa `online`. `account` só importa `lib` e `shared`. `unlocks` importa `account`, `characters` e `settings`; `menu`, `match`, `online` e `codex` o usam, e o mesmo vale para `wardrobe`. O código da sala fica em `shared/party/`, para o menu e o celular usarem.
 
 O ESLint (`LAYERS`, em `eslint.config.mjs`) recusa imports na direção errada.
 

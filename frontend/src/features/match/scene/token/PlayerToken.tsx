@@ -5,7 +5,8 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Vector3, type Group, type Mesh } from "three";
 import { isFallen } from "@/game/domain/characters/seraphiel/seraph";
 import type { Player } from "@/game/domain/types";
-import type { CharacterClip, CharacterDefinition, ClipLengths } from "@/features/characters";
+import { characterIdFor, type CharacterClip, type CharacterDefinition, type ClipLengths } from "@/features/characters";
+import { lookOf } from "@/features/characters/looks";
 import type { Vec3 } from "@/features/shared/board/boardLayout";
 import { handsFull, type Acting } from "@/features/characters/core/acting";
 import { CharacterModel } from "@/features/characters/core/CharacterModel";
@@ -296,6 +297,8 @@ export function PlayerToken({
     landing,
     hasShoveClip,
   };
+  const characterId = characterIdFor(player.id);
+  const look = characterId && lookOf(characterId, player.look, fallen);
   const model = character && (fallen && character.fallenModel ? character.fallenModel : character.model);
 
   return (
@@ -327,6 +330,7 @@ export function PlayerToken({
               clip={clip}
               onClipLengths={onClipLengths}
               fallen={token.charred}
+              look={look}
               speed={animationSpeed}
               flash={flash}
             >

@@ -17,6 +17,9 @@ RoomCode = Annotated[
     ),
 ]
 
+# Only how a character is drawn, so the browser answers for it; an unknown one is shown as the original.
+Look = Annotated[str, StringConstraints(pattern=r"^[a-z][a-zA-Z]{1,19}$")]
+
 # Players per team (frontend: game/domain/core/teams.ts); 0 when everyone plays alone.
 TeamSize = Literal[0, 2, 3]
 
@@ -25,6 +28,7 @@ class RoomIn(BaseModel):
     board: Id
     map: Id
     character: Id
+    look: Look | None = None
     is_public: bool = False
     hourglass: bool = True
 
@@ -39,6 +43,7 @@ class RoomPatch(BaseModel):
 
 class JoinIn(BaseModel):
     character: Id
+    look: Look | None = None
 
 
 class CompanionIn(JoinIn):
@@ -46,7 +51,9 @@ class CompanionIn(JoinIn):
 
 
 class BotPatch(BaseModel):
+    # A change of character takes its outfit along: none sent is the original.
     character: Id | None = None
+    look: Look | None = None
     team: Annotated[int, Field(ge=0)] | None = None
 
 
@@ -79,6 +86,7 @@ class SeatOut(BaseModel):
     has_account: bool
     name: str | None
     character: str
+    look: str | None
     is_bot: bool
     is_host: bool
     is_me: bool

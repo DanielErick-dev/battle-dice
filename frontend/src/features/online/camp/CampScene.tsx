@@ -84,6 +84,7 @@ export default function CampScene({ seats }: { seats: readonly RoomSeat[] }) {
                 <Suspense key={`${seat.id}:${characterId}`} fallback={null}>
                   <CampFigure
                     characterId={characterId}
+                    look={seat.look}
                     spot={spot}
                     neighbour={neighbourOf(spot, spots.values())}
                     color={teamLook(seat.team)?.color ?? (seat.ready ? READY : "#ffffff")}

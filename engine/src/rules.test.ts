@@ -40,6 +40,11 @@ describe("engine service", () => {
     expect(has).toEqual([false, true]);
   });
 
+  it("dresses whoever brought an outfit", () => {
+    const { state } = newMatch({ board: "training", characters: ["morwen", "monk"], looks: [null, "jade"], seed: 7 });
+    expect(state.players.map(({ look }) => look)).toEqual([undefined, "jade"]);
+  });
+
   it("refuses a board or character it doesn't know", () => {
     expect(() => newMatch({ board: "nope", characters: ["morwen"], seed: 1 })).toThrow(BadRequest);
     expect(() => open(["nope"])).toThrow(BadRequest);

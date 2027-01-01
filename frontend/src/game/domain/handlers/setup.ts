@@ -30,6 +30,8 @@ export interface NewPlayer {
   team?: number | null;
   /** Their level in the Organizador, which opens cards for their deck (see characterDeck). */
   level?: number | null;
+  /** The outfit they wear (see Player.look). */
+  look?: string | null;
 }
 
 /** A fresh match on `board`: players dealt in seat order first, then the hidden traps placed. */
@@ -90,7 +92,7 @@ interface Deal {
 }
 
 function dealPlayer(
-  { id, name, ability = null, team = null }: NewPlayer,
+  { id, name, ability = null, team = null, look }: NewPlayer,
   { startTile, cards, random, playsFirst }: Deal,
 ): Player {
   const deck = buildDeck(cards, random);
@@ -109,6 +111,7 @@ function dealPlayer(
     diceBoost: null,
     diceBonuses: [],
     ability,
+    ...(look && { look }),
     team,
     abilityCharge: ability && playsFirst && !isPassive(ability) ? 1 : 0,
     silencedTurns: 0,

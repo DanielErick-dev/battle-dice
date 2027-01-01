@@ -11,6 +11,7 @@ import {
 } from "@/features/characters";
 import { Outfit } from "@/features/characters/accessories/Outfit";
 import { CharacterModel } from "@/features/characters/core/CharacterModel";
+import { lookOf } from "@/features/characters/looks";
 import { playAct } from "@/features/characters/core/playAct";
 import { jitter } from "@/features/characters/shared/hash";
 import { PlantedHoe } from "@/features/characters/vinicius/HeldHoe";
@@ -23,6 +24,7 @@ import { nextMood } from "./moods";
 interface CampFigureProps {
   characterId: CharacterId;
   spot: CampSpot;
+  look: string | null;
   /** Who stands beside them, to talk to. */
   neighbour: CampSpot | null;
   /** Of the light at their feet, brighter once they're ready. */
@@ -34,7 +36,7 @@ interface CampFigureProps {
 }
 
 /** Someone waiting by the fire, with what they always wear, making the gestures they're asked for. */
-export function CampFigure({ characterId, spot, neighbour, color, ready, emote, emoteAt }: CampFigureProps) {
+export function CampFigure({ characterId, look, spot, neighbour, color, ready, emote, emoteAt }: CampFigureProps) {
   const character: CharacterDefinition = CHARACTERS[characterId];
   const clip = useRef<CharacterClip>("idle");
   const lengths = useRef<ClipLengths>({});
@@ -92,6 +94,7 @@ export function CampFigure({ characterId, spot, neighbour, color, ready, emote, 
         clip={clip}
         speed={pace}
         onClipLengths={onClipLengths}
+        look={lookOf(characterId, look)}
       >
         {(figure) => (
           <>

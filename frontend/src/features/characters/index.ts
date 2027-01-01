@@ -116,6 +116,8 @@ export interface RosterEntry {
   team?: number | null;
   /** Their level in the Organizador (see NewPlayer). */
   level?: number | null;
+  /** The outfit they wear (see looks/). */
+  look?: string | null;
 }
 
 /** The player id is seat and character (`p2:morwen`), so the same character can be played more than once. */

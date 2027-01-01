@@ -1,6 +1,7 @@
 import { parseCharacterList } from "@/features/characters";
 import { preferences } from "@/features/settings/preferences";
 import { openSeats } from "@/features/unlocks/unlocks";
+import { wornLook } from "@/features/wardrobe/wardrobe";
 import { onlineApi, type Room } from "./api";
 
 export const roomHref = (code: string) => `/sala?codigo=${encodeURIComponent(code)}`;
@@ -12,6 +13,7 @@ export function openRoom(isPublic = false): Promise<Room> {
     board: preferences.board.get(),
     map: preferences.map.get(),
     character,
+    look: wornLook(character),
     is_public: isPublic,
   });
 }

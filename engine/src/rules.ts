@@ -79,6 +79,8 @@ export interface NewMatch {
   teams?: readonly (number | null)[];
   /** Each player's level in the Organizador, which opens cards for their deck; null opens them all. */
   levels?: readonly (number | null)[];
+  /** The outfit each player wears; null for the original. */
+  looks?: readonly (string | null)[];
   seed: number;
   chargedAbilities?: boolean;
 }
@@ -89,6 +91,7 @@ export function newMatch({
   names = [],
   teams = [],
   levels = [],
+  looks = [],
   seed,
   chargedAbilities = false,
 }: NewMatch) {
@@ -104,6 +107,7 @@ export function newMatch({
     name: names[index] ?? entry.name,
     team: sides[index],
     level: levels[index],
+    look: looks[index],
   }));
   const state = createGame(preset.definition, roster, { seed, chargedAbilities });
   return {

@@ -15,6 +15,18 @@
           ],
           "title": "Character"
         },
+        "look": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z]{1,19}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Look"
+        },
         "team": {
           "anyOf": [
             {
@@ -61,6 +73,18 @@
           "maxLength": 40,
           "minLength": 1,
           "title": "Character"
+        },
+        "look": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z]{1,19}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Look"
         },
         "name": {
           "type": "string",
@@ -290,6 +314,18 @@
           "maxLength": 40,
           "minLength": 1,
           "title": "Character"
+        },
+        "look": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z]{1,19}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Look"
         }
       },
       "type": "object",
@@ -701,6 +737,18 @@
           "minLength": 1,
           "title": "Character"
         },
+        "look": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z]{1,19}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Look"
+        },
         "is_public": {
           "type": "boolean",
           "title": "Is Public",
@@ -955,6 +1003,17 @@
           "type": "string",
           "title": "Character"
         },
+        "look": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Look"
+        },
         "is_bot": {
           "type": "boolean",
           "title": "Is Bot"
@@ -1027,6 +1086,7 @@
         "has_account",
         "name",
         "character",
+        "look",
         "is_bot",
         "is_host",
         "is_me",
@@ -1053,6 +1113,18 @@
             }
           ],
           "title": "Character"
+        },
+        "look": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-zA-Z]{1,19}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Look"
         },
         "team": {
           "anyOf": [

@@ -11,6 +11,7 @@ import {
   type ClipLengths,
 } from "@/features/characters";
 import { CharacterModel } from "@/features/characters/core/CharacterModel";
+import type { LookStyle } from "@/features/characters/looks";
 import { handsFull, type Acting } from "@/features/characters/core/acting";
 import { playAct, type Act } from "@/features/characters/core/playAct";
 import { PourStream } from "@/features/characters/alchemist/PourStream";
@@ -71,6 +72,7 @@ export function Presentation({
   onActEnd,
   onClips,
   effects: Effects,
+  look,
 }: {
   characterId: CharacterId;
   /** In their second form (see formOf). */
@@ -89,6 +91,8 @@ export function Presentation({
   /** Told which clips this figure has, and how long each one is. */
   onClips?: (lengths: ClipLengths) => void;
   effects?: ActEffects;
+  /** The outfit they wear. */
+  look?: LookStyle | null;
 }) {
   const character: CharacterDefinition = formOf(characterId, fallen);
   const introVoice = character.introVoice;
@@ -338,6 +342,7 @@ export function Presentation({
               clip={clip}
               onClipLengths={onClipLengths}
               introSpeed={character.introSpeed}
+              look={look}
             >
               {(figure) => (
                 <>

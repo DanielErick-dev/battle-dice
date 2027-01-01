@@ -7,6 +7,8 @@ import type { AmbientLight, DirectionalLight, SpotLight } from "three";
 import { formOf, type CharacterDefinition, type CharacterId, type ClipLengths } from "@/features/characters";
 import { preloadCharacterModel } from "@/features/characters/core/CharacterModel";
 import type { Act } from "@/features/characters/core/playAct";
+import { lookOf } from "@/features/characters/looks";
+import { useWornLook } from "@/features/wardrobe/wardrobe";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { cn } from "@/lib/utils";
 import { useStageSounds } from "../audio/useStageSounds";
@@ -50,6 +52,7 @@ export function CharacterStage({
   onActEnd,
   onClips,
   effects,
+  look,
 }: {
   characterId: CharacterId;
   /** In their second form, on its own stage (see formOf). */
@@ -67,12 +70,16 @@ export function CharacterStage({
   onClips?: (lengths: ClipLengths) => void;
   /** What each clip shows besides the body and what it holds (see ActEffects). */
   effects?: ActEffects;
+  /** The outfit to show: the one worn on this browser unless one is being tried on (null, the original). */
+  look?: string | null;
 }) {
   const character: CharacterDefinition = formOf(characterId, fallen);
   const { color: accent, model, stage, descends } = character;
   const scenery: Scenery | undefined = stage && SCENERY[stage];
   const dim = scenery?.dim ?? false;
   const color = scenery?.light ?? accent;
+  const worn = useWornLook(characterId);
+  const outfit = lookOf(characterId, look === undefined ? worn : look, fallen);
   const quality = usePreference(preferences.effectsQuality);
   const sounds = useStageSounds(silent);
   const pace = useStagePace();
@@ -153,6 +160,7 @@ export function CharacterStage({
                   onActEnd={onActEnd}
                   onClips={onClips}
                   effects={effects}
+                  look={outfit}
                 />
               </Turntable>
             )}

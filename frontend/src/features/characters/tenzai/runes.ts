@@ -1,4 +1,4 @@
-import { Mesh, MeshStandardMaterial, Vector4, type Object3D } from "three";
+import { MeshStandardMaterial, SkinnedMesh, Vector4, type Object3D } from "three";
 import type { Element } from "@/game/domain/types";
 
 /** How brightly each element's runes burn on a figure, and the element in his hands right now. */
@@ -30,7 +30,8 @@ export function runesOf(figure: Object3D): Runes {
   const runes: Runes = { light: new Vector4(), bending: null };
   figure.userData.runes = runes;
   figure.traverse((node) => {
-    if (!(node instanceof Mesh) || !(node.material instanceof MeshStandardMaterial)) return;
+    // Only his body: what hangs from his hands may share its material with another figure, patched over and over.
+    if (!(node instanceof SkinnedMesh) || !(node.material instanceof MeshStandardMaterial)) return;
     const material = node.material;
     const [compile, key] = [material.onBeforeCompile, material.customProgramCacheKey.bind(material)];
     // Read before the patch below: three's own key is the source of whatever onBeforeCompile is by then.

@@ -2,7 +2,8 @@
 
 import type { BoardDefinition } from "@/game/domain/board/board";
 import type { RosterEntry } from "@/features/characters";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { GameState } from "@/game/domain/types";
 import { createLocalMatch, type LocalMatchOptions } from "../model/createLocalMatch";
 import type { MatchStore } from "../model/matchStore";
 import type { MatchView } from "../model/matchView";
@@ -33,6 +34,8 @@ export function useMatch(
   roster: readonly RosterEntry[],
   options?: LocalMatchOptions,
   autosave?: Autosave,
+  /** Told once how a match played here ended; never about one that was over already, nor a replay. */
+  onFinished?: (state: GameState) => void,
 ): UseMatchResult {
   const [match] = useState(() => createLocalMatch(board, roster, { fast: preferences.fastPace.get(), ...options }));
   useEffect(() => {
@@ -46,6 +49,18 @@ export function useMatch(
       autosave(recording, match.finished());
     });
   }, [match, autosave]);
+  const told = useRef(false);
+  useEffect(() => {
+    if (!onFinished) return;
+    return match.store.subscribe(() => {
+      // A rematch deals again and may end again: one end per deal.
+      if (!match.finished()) told.current = false;
+      else if (!told.current) {
+        told.current = true;
+        onFinished(match.state());
+      }
+    });
+  }, [match, onFinished]);
   const [replay, setReplay] = useState<Replay | null>(null);
 
   useEffect(() => {

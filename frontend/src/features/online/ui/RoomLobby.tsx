@@ -13,6 +13,8 @@ import { preferences } from "@/features/settings/preferences";
 import { TURN_SECONDS } from "@/features/shared/config";
 import { boardPresetFor } from "@/features/shared/presets/boards";
 import { mapPresetFor } from "@/features/shared/presets/maps";
+import { LookPicker } from "@/features/wardrobe/LookPicker";
+import { wornLook } from "@/features/wardrobe/wardrobe";
 import { onlineApi, type Room, type RoomSeat } from "../api";
 import { evenTeams, roomCapacity, splitScreen } from "../model/lobbyTeams";
 import { InviteFriends } from "../friends/InviteFriends";
@@ -80,7 +82,9 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
         {seats.length < roomCapacity(room.team_size) && (
           <CompanionForm
             busy={busy}
-            onAdd={(name) => onChange(() => onlineApi.addCompanion(code, name, mine.character))}
+            onAdd={(name) =>
+              onChange(() => onlineApi.addCompanion(code, name, mine.character, wornLook(mineCharacter)))
+            }
           />
         )}
         {splitScreen(seats) && (
@@ -151,13 +155,26 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
         <h2 id="character-title" className={FORM.heading}>
           {picking.is_me ? "Seu personagem" : `Personagem ${picking.is_bot ? "do bot" : `de ${picking.name}`}`}
         </h2>
+        {!picking.is_bot && (
+          <LookPicker
+            characterId={character}
+            onWear={(look) =>
+              onChange(() =>
+                picking.is_me
+                  ? onlineApi.updateMe(code, { character, look })
+                  : updateOther(code, picking, { character, look }),
+              )
+            }
+          />
+        )}
         <CharacterGrid
           characterId={character}
           onPick={(id) =>
             onChange(() => {
-              if (!picking.is_me) return updateOther(code, picking, { character: id });
+              if (!picking.is_me)
+                return updateOther(code, picking, { character: id, look: picking.is_bot ? null : wornLook(id) });
               rememberCharacter(id);
-              return onlineApi.updateMe(code, { character: id });
+              return onlineApi.updateMe(code, { character: id, look: wornLook(id) });
             })
           }
         />
@@ -196,7 +213,11 @@ export function RoomLobby({ room, busy, error, onChange, onPlaying }: RoomLobbyP
 }
 
 /** A change to a seat of mine that isn't me: a friend's on this screen, or a bot's. */
-function updateOther(code: string, seat: RoomSeat, patch: { character?: string; team?: number }): Promise<Room> {
+function updateOther(
+  code: string,
+  seat: RoomSeat,
+  patch: { character?: string; look?: string | null; team?: number },
+): Promise<Room> {
   return seat.is_bot ? onlineApi.updateBot(code, seat.id, patch) : onlineApi.updateCompanion(code, seat.id, patch);
 }
 

@@ -19,6 +19,9 @@ export function energize(
   flow: "rise" | "ripple" = "rise",
 ) {
   const copy = material.clone();
+  // A clone leaves these behind, and the original may be dyed or wet.
+  const { onBeforeCompile: previous } = material;
+  const previousKey = material.customProgramCacheKey();
   // Each machine at its own pace, so their flows never line up.
   const speed = 1.2 + Math.random() * 1.8;
   const phase = Math.random() * 10;
@@ -28,7 +31,8 @@ export function energize(
   copy.emissive = new Color("#ffffff");
   copy.emissiveIntensity = 0;
   copy.userData.glow = glow;
-  copy.onBeforeCompile = (shader) => {
+  copy.onBeforeCompile = (shader, renderer) => {
+    previous.call(copy, shader, renderer);
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vEnergyWorld;")
@@ -56,7 +60,7 @@ export function energize(
       );
   };
   // Keeps three from reusing the plain material's compiled program for it.
-  copy.customProgramCacheKey = () => `energized:${flow}:${speed}:${phase}:${gate}`;
+  copy.customProgramCacheKey = () => `${previousKey}|energized:${flow}:${speed}:${phase}:${gate}`;
   return { material: copy, uniforms };
 }
 

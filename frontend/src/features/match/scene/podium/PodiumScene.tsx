@@ -5,6 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import { BackSide, Vector3 } from "three";
 import type { CharacterDefinition } from "@/features/characters";
+import type { LookStyle } from "@/features/characters/looks";
 import { AdditiveMaterial } from "@/features/characters/shared/additive";
 import { beamTexture } from "@/features/characters/shared/beamTexture";
 import { useCanvasTexture } from "@/features/characters/shared/canvas";
@@ -24,6 +25,8 @@ export interface PodiumPlayer {
   color: string;
   character: CharacterDefinition | null;
   fallen: boolean;
+  /** The outfit they played in. */
+  look: LookStyle | null;
 }
 
 const GOLD = "#e0a526";
@@ -134,7 +137,13 @@ function Stand({ player, spot, seat }: { player: PodiumPlayer; spot: PodiumSpot;
       {/* Turned a little towards the middle of the stage. */}
       <group position-y={spot.step} rotation-y={-spot.x * 0.09}>
         {player.character ? (
-          <PodiumFigure character={player.character} fallen={player.fallen} champion={champion} seat={seat} />
+          <PodiumFigure
+            character={player.character}
+            fallen={player.fallen}
+            look={player.look}
+            champion={champion}
+            seat={seat}
+          />
         ) : (
           <mesh position-y={0.8} castShadow>
             <capsuleGeometry args={[0.28, 0.9, 8, 24]} />

@@ -2,7 +2,7 @@
 
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
+import { Suspense, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import {
   AnimationMixer,
   type AnimationClip,
@@ -16,6 +16,9 @@ import {
 } from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type { CharacterClip, ClipLengths } from "..";
+import { HeadCrown } from "../accessories/HeadCrown";
+import type { LookStyle } from "../looks";
+import { LookSparks } from "../looks/LookSparks";
 import { CHARACTER_CLIPS, CLIP_PLAYBACK, clipToPlay, crossfadeSeconds, shownSeconds } from "./clipPlayback";
 import { ClipBlend } from "./clipBlend";
 import { bodyOf, FarBody, farTriangles } from "./farBody";
@@ -40,6 +43,8 @@ interface CharacterModelProps {
   ghost?: string;
   /** Charred and smouldering: Seraphiel after the Fall, until he has a model of his own. */
   fallen?: boolean;
+  /** The outfit they wear (see looks/); their original without one. Keep it the same object between renders. */
+  look?: LookStyle | null;
   /** Animation speed on top of each clip's own, read every frame (a hit's freeze, a run slowing to a stop). */
   speed?: RefObject<number>;
   /** The light a hit throws on the figure (0 to 1), read every frame. */
@@ -57,12 +62,13 @@ export function CharacterModel({
   introSpeed = 1,
   ghost,
   fallen = false,
+  look = null,
   speed,
   flash,
   children,
 }: CharacterModelProps) {
   const { scene: source, animations } = useGLTF(url);
-  const figure = useMemo(() => prepareFigure(source, ghost, fallen), [source, ghost, fallen]);
+  const figure = useMemo(() => prepareFigure(source, ghost, fallen, look?.stains), [source, ghost, fallen, look]);
   const scale = useMemo(() => height / modelHeight(source), [source, height]);
   const lift = useMemo(() => soleLift(source, animations), [source, animations]);
   const mixer = useMemo(() => new AnimationMixer(figure), [figure]);
@@ -171,6 +177,12 @@ export function CharacterModel({
   return (
     <primitive object={figure} scale={scale} position-y={lift * scale} name="personagem">
       {children?.(figure)}
+      {look?.sparks && <LookSparks color={look.sparks} />}
+      {look?.crown && (
+        <Suspense fallback={null}>
+          <HeadCrown figure={figure} crown={look.crown} />
+        </Suspense>
+      )}
     </primitive>
   );
 }

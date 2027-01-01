@@ -37,6 +37,7 @@ class DealtSeat:
     companion_of: uuid.UUID | None = None
     is_bot: bool = False
     team: int | None = None
+    look: str | None = None
 
 
 class RoomBase:
@@ -80,6 +81,7 @@ class RoomBase:
             [seat.name for seat in seats],
             [seat.team for seat in seats],
             await self._levels(room, seats),
+            [seat.look for seat in seats],
             seed=secrets.randbelow(2**32),
             charged=charged,
         )
@@ -202,6 +204,7 @@ class RoomBase:
                     has_account=seat.user_id in people and not people[seat.user_id].is_guest,
                     name=names.get(seat.user_id) if seat.user_id else seat.companion_name,
                     character=seat.character,
+                    look=seat.look,
                     is_bot=seat.is_bot,
                     is_host=seat.user_id == room.host_id,
                     is_me=seat.user_id == user_id,

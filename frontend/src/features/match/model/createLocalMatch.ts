@@ -4,6 +4,7 @@ import type { MatchRecording } from "@/game/application/replayGameClient";
 import { createGame } from "@/game/domain/core/engine";
 import type { PlayerId } from "@/game/domain/core/ids";
 import type { BoardDefinition } from "@/game/domain/board/board";
+import type { GameState } from "@/game/domain/types";
 import type { RosterEntry } from "@/features/characters";
 import { MatchStore } from "./matchStore";
 import { driveBots } from "./bots";
@@ -29,6 +30,8 @@ export interface LocalMatch {
   recording: () => MatchRecording;
   /** Someone has won (by the rules, before the screen has played it out). */
   finished: () => boolean;
+  /** The match as the rules see it now. */
+  state: () => GameState;
 }
 
 /** A saved match played back to where it stopped; null if a rule change since makes one of its commands illegal. */
@@ -56,6 +59,7 @@ export function createLocalMatch(
   return {
     store,
     recording: () => client.recording,
+    state: () => client.current,
     finished: () => client.current.status === "finished",
     startBots: () =>
       driveBots(

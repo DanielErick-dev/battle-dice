@@ -18,6 +18,7 @@ const seat = (id: string, change: Partial<RoomSeat> = {}): RoomSeat => ({
   has_account: true,
   name: id,
   character: "morwen",
+  look: null,
   is_bot: false,
   is_host: false,
   is_me: false,

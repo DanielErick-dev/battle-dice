@@ -36,6 +36,7 @@ describe("OnlineScreen", () => {
         board: preferences.board.fallback,
         map: preferences.map.fallback,
         character: "archer",
+        look: null,
         is_public: true,
       },
     ]);

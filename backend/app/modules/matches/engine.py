@@ -102,6 +102,7 @@ class RulesEngine:
         names: list[str | None],
         teams: list[int | None],
         levels: list[int | None],
+        looks: list[str | None],
         seed: int,
         charged: bool,
     ) -> NewMatch:
@@ -111,6 +112,7 @@ class RulesEngine:
             "names": names,
             "teams": teams,
             "levels": levels,
+            "looks": looks,
             "seed": seed,
             "chargedAbilities": charged,
         }

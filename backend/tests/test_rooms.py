@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
+import psycopg
 from fastapi.testclient import TestClient
 
 from tests.helpers import Player, account, guest, new_room, open_screen, play_out, start_duel
@@ -332,3 +333,19 @@ def test_a_friend_on_the_same_screen(api: TestClient) -> None:
     bia.call("POST", f"/rooms/{code}/companions", friend)
     bia.call("POST", f"/rooms/{code}/leave")
     assert seats(ana.call("GET", f"/rooms/{code}")) == [("Ana", "morwen", False)]
+
+
+def test_an_outfit_goes_with_its_character_into_the_match(api: TestClient, db: psycopg.Connection) -> None:
+    ana, bia = account(api, "Ana"), account(api, "Bia")
+    code = new_room(ana, look="jade")
+    bia.call("POST", f"/rooms/{code}/join", {"character": "archer", "look": "autumn"})
+    ana.call("PATCH", f"/rooms/{code}/me", {"ready": False})
+    looks = [seat["look"] for seat in ana.call("GET", f"/rooms/{code}")["seats"]]
+    assert looks == ["jade", "autumn"]
+    # Another character comes as they are, unless an outfit of theirs is sent along.
+    ana.call("PATCH", f"/rooms/{code}/me", {"character": "monk"})
+    assert ana.call("GET", f"/rooms/{code}")["seats"][0]["look"] is None
+    for player in (bia, ana):
+        player.call("PATCH", f"/rooms/{code}/me", {"ready": True})
+    row = db.execute("SELECT opening FROM matches ORDER BY created_at DESC LIMIT 1").fetchone()
+    assert row and [player.get("look") for player in row[0]["players"]] == [None, "autumn"]

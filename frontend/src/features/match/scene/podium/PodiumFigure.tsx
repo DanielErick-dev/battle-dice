@@ -5,6 +5,7 @@ import { useCallback, useRef } from "react";
 import type { Group } from "three";
 import type { CharacterClip, CharacterDefinition, ClipLengths } from "@/features/characters";
 import { Outfit } from "@/features/characters/accessories/Outfit";
+import type { LookStyle } from "@/features/characters/looks";
 import { CharacterModel } from "@/features/characters/core/CharacterModel";
 import { jitter } from "@/features/characters/shared/hash";
 import { PlantedHoe } from "@/features/characters/vinicius/HeldHoe";
@@ -22,13 +23,14 @@ interface PodiumFigureProps {
   character: CharacterDefinition;
   /** Seraphiel ended the match fallen. */
   fallen: boolean;
+  look: LookStyle | null;
   champion: boolean;
   /** Where in the finishing order they stand, from 0. */
   seat: number;
 }
 
 /** A character standing on the podium with what they always wear; the champion celebrates. */
-export function PodiumFigure({ character, fallen, champion, seat }: PodiumFigureProps) {
+export function PodiumFigure({ character, fallen, look, champion, seat }: PodiumFigureProps) {
   const clip = useRef<CharacterClip>(champion ? "victory" : "defeat");
   // Standing figures breathing in step would look like copies.
   const pace = useRef(seat === 0 ? 1 : 0.85 + jitter(seat, 1) * 0.25);
@@ -69,6 +71,7 @@ export function PodiumFigure({ character, fallen, champion, seat }: PodiumFigure
           speed={pace}
           onClipLengths={onClipLengths}
           fallen={fallen && !character.fallenModel}
+          look={look}
         >
           {(figure) => <Outfit figure={figure} character={character} fallen={fallen} />}
         </CharacterModel>

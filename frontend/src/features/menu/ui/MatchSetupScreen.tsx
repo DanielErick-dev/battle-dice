@@ -7,6 +7,7 @@ import { CHARACTERS, MAX_LOCAL_PLAYERS, parseCharacterList } from "@/features/ch
 import { PAUSES_PER_PLAYER, TURN_SECONDS } from "@/features/shared/config";
 import { preferences, usePreference } from "@/features/settings/preferences";
 import { openSeats, useLevel } from "@/features/unlocks/unlocks";
+import { LookPicker } from "@/features/wardrobe/LookPicker";
 import { LazyCharacterStage as CharacterStage } from "../stage/LazyCharacterStage";
 import { BoardAndMapPicker } from "./BoardAndMapPicker";
 import { CharacterGrid } from "./CharacterGrid";
@@ -43,6 +44,8 @@ export function MatchSetupScreen() {
   const [picking, setPicking] = useState(0);
   const seat = Math.min(picking, seats.length - 1);
   const characterId = seats[seat] ?? seats[0];
+  /** An outfit on the stage without being worn (still locked). */
+  const [tried, setTried] = useState<string | undefined>(undefined);
   const setSeats = (next: readonly string[]) => preferences.players.set(next.join(","));
   /** Party mode: the TV opens a room and each player joins from a phone (/mesa draws the room code). */
   const [party, setParty] = useState(false);
@@ -200,8 +203,10 @@ export function MatchSetupScreen() {
               while scrolling, room for the canvas's top bleed (a fifth of at most 72dvh), so tall scenery isn't cut. */}
             <CharacterStage
               characterId={characterId}
+              look={tried}
               className="mx-auto h-72 w-64 md:sticky md:top-8 md:h-96 md:w-72 xl:col-start-1 xl:row-span-6 xl:row-start-1 xl:top-[15dvh] xl:mx-0 xl:mt-16 xl:aspect-[5/6] xl:h-auto xl:w-[min(80%,calc(72dvh*5/6))] xl:self-start xl:justify-self-start"
             />
+            <LookPicker characterId={characterId} onTry={setTried} className="xl:col-start-2" />
             <CharacterGrid
               characterId={characterId}
               onPick={(id) => setSeats(seats.map((other, index) => (index === seat ? id : other)))}

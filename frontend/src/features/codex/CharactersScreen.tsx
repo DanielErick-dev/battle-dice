@@ -20,6 +20,7 @@ import { CHARACTER_GUIDES } from "@/features/characters/guide";
 import { CardView } from "@/features/match/ui/cards/CardView";
 import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
 import { lockedUntil, useLevel } from "@/features/unlocks/unlocks";
+import { LookPicker } from "@/features/wardrobe/LookPicker";
 import { cn } from "@/lib/utils";
 import { LazyCharacterStage as CharacterStage } from "@/features/menu/stage/LazyCharacterStage";
 import { FormToggle } from "@/features/menu/ui/FormToggle";
@@ -27,10 +28,11 @@ import { MenuPage } from "@/features/shared/ui/MenuShell";
 import { ACT_EFFECTS } from "./ActEffects";
 import { AnimationList } from "./AnimationList";
 
-type Tab = "style" | "ability" | "cards" | "tips" | "clips";
+type Tab = "style" | "looks" | "ability" | "cards" | "tips" | "clips";
 
 const TABS: readonly { id: Tab; label: string }[] = [
   { id: "style", label: "Estilo" },
+  { id: "looks", label: "Trajes" },
   { id: "ability", label: "Habilidade" },
   { id: "cards", label: "Cartas" },
   { id: "tips", label: "Dicas" },
@@ -48,6 +50,8 @@ export function CharactersScreen({ initial }: { initial?: string }) {
   const [act, setAct] = useState<Act | null>(null);
   /** Never starts over: the stage tells one ask from another by its id, across characters too. */
   const asked = useRef(0);
+  /** An outfit on the stage without being worn (still locked). */
+  const [tried, setTried] = useState<string | undefined>(undefined);
   const [clips, setClips] = useState<ClipLengths>({});
   const onClips = useCallback((lengths: ClipLengths) => setClips(lengths), []);
   const onActEnd = useCallback((id: number) => setAct((last) => (last?.id === id ? null : last)), [setAct]);
@@ -103,6 +107,7 @@ export function CharactersScreen({ initial }: { initial?: string }) {
           <CharacterStage
             characterId={selected}
             fallen={fallenForm}
+            look={tab === "looks" ? tried : undefined}
             act={act}
             calm={tab === "clips"}
             onActEnd={onActEnd}
@@ -153,6 +158,8 @@ export function CharactersScreen({ initial }: { initial?: string }) {
 
           <div role="tabpanel" id="codex-tabpanel" aria-labelledby={`codex-tab-${tab}`} className="flex flex-col gap-4">
             {tab === "style" && <p className="text-sm leading-relaxed text-zinc-200">{guide.style}</p>}
+
+            {tab === "looks" && <LookPicker key={selected} characterId={selected} onTry={setTried} detailed />}
 
             {tab === "ability" && (
               <div className="flex flex-col gap-2">

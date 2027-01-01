@@ -5,9 +5,13 @@ import { boardPresetFor, type BoardPreset } from "@/features/shared/presets/boar
 import type { MapId } from "@/features/shared/presets/maps";
 import { rosterOf, type CharacterId, type RosterEntry } from "@/features/characters";
 import { preferences } from "@/features/settings/preferences";
+import { countMatch, wornLook } from "@/features/wardrobe/wardrobe";
+import { OpenedLooks } from "@/features/wardrobe/OpenedLooks";
+import { sideOf } from "@/game/domain/core/teams";
 import { useMatch, type Autosave } from "../hooks/useMatch";
 import { chooseMatch } from "../model/chooseMatch";
 import { clearSavedMatch, saveMatch, type MatchSetup } from "@/features/shared/savedMatch";
+import type { GameState } from "@/game/domain/types";
 import type { MatchRecording } from "@/game/application/replayGameClient";
 import { useGameAudio, type GameAudio } from "../hooks/useGameAudio";
 import { useMatchAudio } from "../hooks/useMatchAudio";
@@ -57,6 +61,7 @@ export function MatchScreen({
       name: bots.includes(index) ? `${entry.name} · bot` : entry.name,
       // One device, one level: its owner's opens the cards of the whole table.
       level: preferences.level.get(),
+      look: bots.includes(index) ? null : wornLook(entry.character),
     })),
   );
   const seatId = roster.find(({ id }) => id.split(":")[0] === seat)?.id ?? null;
@@ -80,6 +85,9 @@ export function MatchScreen({
   );
 }
 
+/** Rounds a match must have had to count towards the outfits. */
+const MIN_ROUNDS = 3;
+
 interface MatchProps {
   preset: BoardPreset;
   mapId: MapId;
@@ -100,11 +108,24 @@ function Match({ preset, mapId, roster, chargedAbilities, seat, hourglass, audio
     (recording, finished) => (finished ? clearSavedMatch() : setup && saveMatch(setup, recording)),
     [setup],
   );
+  const [opened, setOpened] = useState<ReturnType<typeof countMatch>>([]);
+  const onFinished = useCallback(
+    (state: GameState) => {
+      setOpened([]);
+      // Given up before it really began: nothing was played.
+      if (state.turn < roster.length * MIN_ROUNDS) return;
+      const winners = state.winnerId ? sideOf(state.players, state.winnerId).map(({ id }) => id) : [];
+      const people = roster.filter((_, index) => !bots.includes(index));
+      setOpened(countMatch(people.map(({ id, character }) => ({ character, won: winners.includes(id) }))));
+    },
+    [roster, bots],
+  );
   const { store, view, replaying, watchReplay, leaveReplay, onSceneReady } = useMatch(
     preset.definition,
     roster,
     { chargedAbilities, seat, bots, resume: saved },
     setup ? autosave : undefined,
+    onFinished,
   );
   useMatchAudio(store, audio.sounds);
   if (!view || !store.board) {
@@ -148,6 +169,7 @@ function Match({ preset, mapId, roster, chargedAbilities, seat, hourglass, audio
       onReplay={watchReplay}
       onReady={onSceneReady}
     >
+      {view.winnerId !== null && !view.isAnimating && !replaying && <OpenedLooks opened={opened} />}
       {replaying && (
         <div className="pointer-events-auto absolute top-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full bg-black/70 py-1.5 pr-1.5 pl-4 ring-1 ring-white/15">
           <span className="flex items-center gap-2 text-xs font-black tracking-[0.3em] text-red-400 uppercase">

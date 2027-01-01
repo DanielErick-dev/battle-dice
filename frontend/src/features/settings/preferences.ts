@@ -124,6 +124,28 @@ export const preferences = {
     (stored) => stored,
     (value) => value,
   ),
+  /** The outfit each character wears here, as "zarek:blood,morwen:jade" (see features/wardrobe). */
+  looks: createPreference(
+    "battle-dice:looks",
+    "",
+    (stored) => stored,
+    (value) => value,
+  ),
+  /** Matches finished and won with each character: on this screen, and the last count heard from the server. */
+  localMastery: createPreference(
+    "battle-dice:mastery",
+    "",
+    (stored) => stored,
+    (value) => value,
+  ),
+  onlineMastery: createPreference(
+    "battle-dice:online-mastery",
+    "",
+    (stored) => stored,
+    (value) => value,
+  ),
+  /** Test mode: every outfit can be worn. */
+  allLooks: booleanPreference("battle-dice:all-looks", false),
   board: choicePreference(
     "battle-dice:board",
     DEFAULT_BOARD_ID,
