@@ -5,6 +5,7 @@ import { botMove } from "../bots/simpleBot";
 import type { BoardDefinition } from "../board/board";
 import { INK_MAX } from "../characters/scribe/prophecy";
 import type { Frog, Spider, Wolf } from "../characters/morwen/types";
+import type { Undead } from "../characters/necromancer/types";
 import { GameRuleError, type GameErrorCode } from "../core/errors";
 import type { CardInstance, GameState, Player } from "../core/state";
 import type { GameTransition } from "../handlers/types";
@@ -94,6 +95,9 @@ const spider = (targets: string[], spots: Record<string, number>): Spider => {
   const web = { roundsLeft: 4, calm: 0, stirred: false, yanked: false, cub: null };
   return { id: "spider", kind: "spider", owner: "me", targets, spots, ...web };
 };
+const bones = (...tiles: number[]): { dead: Undead[] } => ({
+  dead: tiles.map((tile) => ({ id: `dead${tile}`, owner: "me", tile, of: "foe" })),
+});
 const HOLDS_TRAP = ofMine("theVoid", "zarek", { hold: [{ kind: "trap", back: 4 }] });
 
 const CASES: Readonly<Record<CardId, CardCase>> = {
@@ -1031,6 +1035,70 @@ const CASES: Readonly<Record<CardId, CardCase>> = {
   crimsonMoon: {
     cost: 5,
     plays: [{ after: { me: { morwen: { doll: 0, moon: 2, cling: null } } } }],
+  },
+  plagueBreath: {
+    cost: 1,
+    plays: [
+      {
+        foe: { position: 14 },
+        other: { position: 12 },
+        choice: AIMED,
+        after: { foe: { plague: { by: "me", rounds: 4 } }, other: { plague: null } },
+      },
+    ],
+    refused: [
+      [{ foe: { position: 16 } }, "INVALID_TARGET"],
+      [{ foe: { position: 16 }, other: { position: 60 } }, "NO_TARGET_NEAR"],
+    ],
+  },
+  bodySwap: {
+    cost: 2,
+    plays: [
+      {
+        choice: { beastId: "dead25" },
+        table: () => bones(2, 25),
+        after: { me: { position: 25 } },
+        check: ({ dead }) =>
+          expect(dead.map(({ tile, of }) => [tile, of])).toEqual([
+            [2, "foe"],
+            [5, "me"],
+          ]),
+      },
+    ],
+    refused: [
+      [{ table: () => bones(26) }, "NO_BODY_NEAR"],
+      [{ choice: { beastId: "dead40" } }, "INVALID_BODY"],
+    ],
+  },
+  graveHands: {
+    cost: 3,
+    plays: [
+      {
+        foe: { position: 10 },
+        after: { foe: { position: 8 }, other: { position: 8 } },
+        check: ({ souls }) => expect(souls.length).toBeGreaterThan(0),
+      },
+    ],
+    refused: [[ELSEWHERE, "NO_TRAP_TO_PULL_TO"]],
+  },
+  boneColossus: {
+    cost: 3,
+    plays: [
+      {
+        table: () => bones(2, 3, 4, 90),
+        after: { me: { necromancer: { colossus: 3, night: 0 } } },
+        check: ({ dead }) => expect(dead.map(({ tile }) => tile)).toEqual([90]),
+      },
+    ],
+    refused: [
+      [{ table: () => bones(7, 20) }, "NOT_ENOUGH_DEAD"],
+      [{ me: { necromancer: { colossus: 1, night: 0 } } }, "COLOSSUS_ALREADY_UP"],
+    ],
+  },
+  nightOfTheDead: {
+    cost: 5,
+    plays: [{ table: () => bones(20), after: { me: { necromancer: { colossus: 0, night: 3 } } } }],
+    refused: [[{ table: () => bones() }, "NO_DEAD"]],
   },
   tectonicFortification: {
     cost: 1,

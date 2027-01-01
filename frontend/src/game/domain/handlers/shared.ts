@@ -7,6 +7,7 @@ import { tallyCommand } from "../characters/scribe/prophecy";
 import { feedTheVoid } from "../characters/zarek/feed";
 import { drainCondenser } from "../characters/alchemist/condenser";
 import { tugWebs } from "../characters/morwen/spider";
+import { stirTheDead } from "../characters/necromancer/falls";
 import type { Omen, PendingOmen } from "../characters/morwen/types";
 import type { RandomSource } from "../core/random";
 import type { GameState, Held, Player, PlayerId } from "../core/state";
@@ -80,6 +81,7 @@ export function settle(
 ): GameTransition {
   const { state } = draft;
   tugWebs(draft);
+  stirTheDead(draft);
   crownAndFall(draft);
   tallyCommand(draft);
   feedTheVoid(draft);

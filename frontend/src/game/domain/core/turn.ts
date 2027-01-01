@@ -23,6 +23,8 @@ import { tugWebs } from "../characters/morwen/spider";
 import { aimWard } from "./playerStatus";
 import { huntAtTurnEnd, retargetWolves } from "../characters/morwen/wolf";
 import { payHellDebt } from "../cards/hellDebt";
+import { tickDead } from "../characters/necromancer/dead";
+import { stirTheDead, wearPlague } from "../characters/necromancer/falls";
 
 /** Returns the next player's index. Timed effects wear off as their owner's turn ends; charge and energy come as one starts. */
 export function endTurn(draft: Draft, earnedExtraTurn: boolean): number {
@@ -56,6 +58,7 @@ export function endTurn(draft: Draft, earnedExtraTurn: boolean): number {
   wearImpact(draft, ending.id);
   wearCharm(draft, ending.id);
   payHellDebt(draft, ending.id);
+  wearPlague(draft, ending.id, true);
 
   // Stuck by this very turn, the extra turn still owed is spent as the first lost one.
   const passes = !extraTurn || playerIn(draft, ending.id).skipTurns > 0;
@@ -113,6 +116,9 @@ export function endTurn(draft: Draft, earnedExtraTurn: boolean): number {
   meltCrystals(draft, next.id);
   spreadPoison(draft, next.id);
   tickMorwen(draft, next.id);
+  tickDead(draft, next.id);
+  // Whatever fell between the two turns: a wolf's bite, a debt collected, the web's pull.
+  stirTheDead(draft);
   return index;
 }
 
@@ -127,5 +133,6 @@ function loseTurn(draft: Draft, index: number): void {
   // Stuck in the snow, the lost turn feeds the fairy.
   drainSnow(draft, skipped.id);
   wearCharm(draft, skipped.id);
+  wearPlague(draft, skipped.id, false);
   huntAtTurnEnd(draft, skipped.id);
 }

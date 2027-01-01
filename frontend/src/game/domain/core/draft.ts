@@ -10,6 +10,7 @@ import type { Inversion } from "../characters/alchemist/types";
 import type { IceCrystal } from "../characters/bjorn/types";
 import type { HellGate } from "../characters/seraphiel/types";
 import type { Beast, Omen } from "../characters/morwen/types";
+import type { Soul, Undead } from "../characters/necromancer/types";
 import type { GameEvent } from "./events";
 import type { CardInstance, GameState, Player, PlayerId } from "./state";
 import type { RandomSource } from "./random";
@@ -44,6 +45,15 @@ export interface Draft {
   crystals: IceCrystal[];
   hellGates: HellGate[];
   beasts: Beast[];
+  souls: Soul[];
+  dead: Undead[];
+  /** What stirTheDead has read of this command so far, and where it left everyone. */
+  afterlife?: {
+    read: number;
+    spots: Readonly<Record<PlayerId, TileId>>;
+    /** Turns each one still had to sit out. */
+    skips: Readonly<Record<PlayerId, number>>;
+  };
   /** Asked during this command; settle turns it into a PendingOmen. */
   omen: Omen | null;
   /** For reshuffles and moving sprung hidden traps. */
@@ -91,6 +101,8 @@ export function startDraft(state: GameState, random: RandomSource): Draft {
     crystals: [...state.crystals],
     hellGates: [...state.hellGates],
     beasts: [...state.beasts],
+    souls: [...state.souls],
+    dead: [...state.dead],
     omen: null,
     random,
   };
@@ -117,6 +129,8 @@ export function draftState(draft: Draft): GameState {
     crystals: draft.crystals,
     hellGates: draft.hellGates,
     beasts: draft.beasts,
+    souls: draft.souls,
+    dead: draft.dead,
   };
 }
 

@@ -10,7 +10,7 @@ import { lightFlames, raiseArmour } from "../characters/kage/flames";
 import { loseArrowRain } from "../characters/archer/arrowRain";
 import { empPulse } from "../characters/alva/systems";
 import { playCardGamble } from "../characters/jester/cardGamble";
-import { resurrectCards } from "../characters/necromancer/resurrection";
+import { raiseDead } from "../characters/necromancer/dead";
 import { seize } from "../characters/zarek/seize";
 import { seraphielBlessing } from "../characters/seraphiel/blessing";
 import { stealFace } from "../characters/warden/faceTheft";
@@ -47,7 +47,7 @@ export const ABILITY_EFFECTS: Readonly<Record<AbilityId, AbilityEffect | null>> 
   timeWarp: (draft, playerId, { power, targetId }) => timeWarp(draft, playerId, power, targetId),
   empPulse: (draft, playerId) => empPulse(draft, playerId),
   grandInversion: (draft, playerId) => startInversion(draft, playerId, INVERSION_TURNS),
-  resurrection: (draft, playerId, { cardUids = [] }) => resurrectCards(draft, playerId, cardUids),
+  raiseDead: (draft, playerId) => raiseDead(draft, playerId),
   poisonedContract: (draft, playerId, { targetId }) => signContract(draft, playerId, targetId),
   faceTheft: (draft, playerId, { targetId }) => stealFace(draft, playerId, targetId),
   arrowRain: (draft, playerId, { volley }) => loseArrowRain(draft, playerId, volley),

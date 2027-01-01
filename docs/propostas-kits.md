@@ -27,27 +27,9 @@ Escritas pelo Claude em 28/12/2026 para o Daniel escolher. **Nada aqui foi imple
 **Muda a partida porque** o líder passa a olhar o próprio eco: avançar rápido deixa o eco longe e vira risco.
 **Perguntas:** o eco do alvo no céu ou no inferno vale? (sugiro que sim) · 3 rodadas é o tempo certo? · A habilidade antiga (parar e inverter) sai de vez?
 
-## 2. Necromante: o exército que ele levanta
+## 2. Necromante
 
-**Ideia central:** a desgraça dos outros vira **almas**, e as almas viram mortos que andam e lutam no tabuleiro.
-
-- **Passiva, Colheita:** ganha 1 alma sempre que um rival cai em armadilha, é empurrado ou entra no inferno. Guarda até 8.
-- **Habilidade, Erguer os Mortos (carga 5):** gasta almas para levantar um morto na casa onde ele está.
-  - **Esqueleto (2 almas):** fica de guarda. O próximo rival que passar para ali e luta: ele perde 1 de energia e o esqueleto se desfaz.
-  - **Cavaleiro (4 almas):** cavalga 6 casas por rodada atrás do rival mais próximo à frente e o derruba 6 casas para trás. Dura 4 rodadas.
-  - **Colosso de Ossos (7 almas):** ocupa 3 casas por 3 rodadas. Ninguém passa por ele; só o Necromante. Três rivais batendo nele o derrubam antes.
-
-| Carta                   | Custo               | Efeito                                                                                                                      |
-| ----------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **Cova Aberta**         | 1                   | Abre uma cova na sua casa. O primeiro rival que parar ali fica devendo 2 almas a você.                                      |
-| **Voz do Além**         | 2                   | Joga agora, de graça, uma carta comum do descarte de **qualquer** jogador. É a Ressurreição antiga, maior.                  |
-| **Troca de Corpos**     | 2                   | Troca de lugar com um dos seus mortos, em qualquer ponto do caminho.                                                        |
-| **Escudo de Ossos**     | 3                   | Por 3 rodadas, o que mandaria você para trás desfaz um dos seus mortos no seu lugar.                                        |
-| **Procissão** (triunfo) | 5 + queimar 1 carta | Um esqueleto para cada 4 cartas do seu descarte (até 5) marcha 8 casas por rodada, por 3 rodadas, e empurra quem encontrar. |
-
-**Na tela:** já existem o esqueleto, os crânios e as mãos saindo do chão da entrada dele. O cavaleiro e o colosso saem das mesmas peças.
-**Muda a partida porque** o caminho passa a ter bloqueios e caçadores, e bater nos outros alimenta o Necromante.
-**Perguntas:** parceiro de dupla passa livre pelos mortos? (sugiro que sim) · O colosso trancar o caminho é demais para partidas de 2?
+Feito em 01/01/2027: ver [necromante-kit.md](necromante-kit.md).
 
 ## 3. Arqueira: a caçada anunciada
 

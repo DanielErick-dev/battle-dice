@@ -18,7 +18,7 @@ const REST_Y = TILE_HEIGHT / 2 + HALF;
 /** Where the die is released, relative to its landing spot (towards the camera, to the left). */
 const THROW_FROM = new Vector3(-2.4, 2.4, 2.2);
 
-interface DicePalette {
+export interface DicePalette {
   body: string;
   pip: string;
   /** The single pip on the 1. */
@@ -75,6 +75,23 @@ function pipGeometry(values: readonly number[], radius: number): BufferGeometry 
 
 const ACE = pipGeometry([1], SIZE * 0.12);
 const DOTS = pipGeometry([2, 3, 4, 5, 6], SIZE * 0.085);
+
+/** A die's body and pips, `SIZE` across. */
+export function DieBody({ palette }: { palette: DicePalette }) {
+  return (
+    <>
+      <RoundedBox args={[SIZE, SIZE, SIZE]} radius={0.09} smoothness={4} castShadow>
+        <meshStandardMaterial color={palette.body} roughness={0.6} metalness={0} />
+      </RoundedBox>
+      <mesh geometry={DOTS}>
+        <meshStandardMaterial color={palette.pip} emissive={palette.glow} roughness={0.5} />
+      </mesh>
+      <mesh geometry={ACE}>
+        <meshStandardMaterial color={palette.ace} emissive={palette.glow} roughness={0.5} />
+      </mesh>
+    </>
+  );
+}
 
 interface Throw {
   id: number;
@@ -146,15 +163,7 @@ export function DiceThrow({ roll, landing, onImpact, realm }: DiceThrowProps) {
 
   return (
     <group ref={group} visible={false}>
-      <RoundedBox args={[SIZE, SIZE, SIZE]} radius={0.09} smoothness={4} castShadow>
-        <meshStandardMaterial color={palette.body} roughness={0.6} metalness={0} />
-      </RoundedBox>
-      <mesh geometry={DOTS}>
-        <meshStandardMaterial color={palette.pip} emissive={palette.glow} roughness={0.5} />
-      </mesh>
-      <mesh geometry={ACE}>
-        <meshStandardMaterial color={palette.ace} emissive={palette.glow} roughness={0.5} />
-      </mesh>
+      <DieBody palette={palette} />
     </group>
   );
 }

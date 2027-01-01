@@ -277,6 +277,13 @@ exports[`battle log lines, one per branch > bluffCalled > case 2 1`] = `
 
 exports[`battle log lines, one per branch > bluffPlanted > case 0 1`] = `null`;
 
+exports[`battle log lines, one per branch > bodySwapped > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "💀 J1 (Morwen) trocou de corpo e acordou na casa 12",
+}
+`;
+
 exports[`battle log lines, one per branch > breathShared > case 0 1`] = `
 {
   "actor": "p1",
@@ -402,20 +409,6 @@ exports[`battle log lines, one per branch > cardsPoisoned > case 1 1`] = `
 }
 `;
 
-exports[`battle log lines, one per branch > cardsResurrected > case 0 1`] = `
-{
-  "actor": "p1",
-  "text": "J1 (Morwen) ressuscitou 1 carta",
-}
-`;
-
-exports[`battle log lines, one per branch > cardsResurrected > case 1 1`] = `
-{
-  "actor": "p1",
-  "text": "J1 (Morwen) ressuscitou 2 cartas",
-}
-`;
-
 exports[`battle log lines, one per branch > cardsStolen > case 0 1`] = `
 {
   "actor": "p1",
@@ -494,6 +487,20 @@ exports[`battle log lines, one per branch > coinTossed > case 1 1`] = `
 {
   "actor": "p1",
   "text": "J1 (Morwen) tirou coroa e recua 3 casas",
+}
+`;
+
+exports[`battle log lines, one per branch > colossusFell > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "🦴 O Colosso de J1 (Morwen) desmoronou",
+}
+`;
+
+exports[`battle log lines, one per branch > colossusRose > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "🦴 J1 (Morwen) subiu no ombro do Colosso de Ossos por 3 rodadas",
 }
 `;
 
@@ -619,6 +626,50 @@ exports[`battle log lines, one per branch > dataCollapsed > case 0 1`] = `
 {
   "actor": "p1",
   "text": "⚡ Colapso de Dados: as 8 cartas de J2 (Bjorn) viraram peso e o arremessaram para trás",
+}
+`;
+
+exports[`battle log lines, one per branch > deadCrumbled > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "💀 Um esqueleto de J1 (Morwen) virou pó",
+}
+`;
+
+exports[`battle log lines, one per branch > deadCrumbled > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "💀 2 esqueletos de J1 (Morwen) viraram pó",
+}
+`;
+
+exports[`battle log lines, one per branch > deadDuel > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "🎲 J1 (Morwen) quebrou um esqueleto de J2 (Bjorn) (5 contra 2)",
+}
+`;
+
+exports[`battle log lines, one per branch > deadDuel > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "🎲 J1 (Morwen) perdeu o duelo para um esqueleto de J2 (Bjorn) (2 contra 2)",
+}
+`;
+
+exports[`battle log lines, one per branch > deadMarched > case 0 1`] = `null`;
+
+exports[`battle log lines, one per branch > deadRaised > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "💀 J1 (Morwen) ergueu 1 esqueleto",
+}
+`;
+
+exports[`battle log lines, one per branch > deadRaised > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "💀 J1 (Morwen) ergueu 2 esqueletos",
 }
 `;
 
@@ -1010,6 +1061,20 @@ exports[`battle log lines, one per branch > gameRestarted > case 0 1`] = `null`;
 
 exports[`battle log lines, one per branch > graceOffered > case 0 1`] = `null`;
 
+exports[`battle log lines, one per branch > graveHandsRose > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "🦴 As Mãos da Cova não pegaram ninguém",
+}
+`;
+
+exports[`battle log lines, one per branch > graveHandsRose > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "🦴 As Mãos da Cova arrastaram J2 (Bjorn) até uma armadilha",
+}
+`;
+
 exports[`battle log lines, one per branch > graveyardOpened > case 0 1`] = `
 {
   "actor": "p1",
@@ -1303,12 +1368,54 @@ exports[`battle log lines, one per branch > moveDebtPaid > case 1 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > necromancerReborn > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "💀 J1 (Morwen) renasceu em um esqueleto na casa 12",
+}
+`;
+
+exports[`battle log lines, one per branch > nightOfDeadEnded > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "🌑 A Noite dos Mortos acabou",
+}
+`;
+
+exports[`battle log lines, one per branch > nightOfDeadFell > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "🌑 A Noite dos Mortos de J1 (Morwen) caiu por 3 rodadas",
+}
+`;
+
 exports[`battle log lines, one per branch > omenAsked > case 0 1`] = `null`;
 
 exports[`battle log lines, one per branch > pillarRaised > case 0 1`] = `
 {
   "actor": "p1",
   "text": "J1 (Morwen) ergueu o Pilar de Luz Sagrada",
+}
+`;
+
+exports[`battle log lines, one per branch > plagueCaught > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "☣️ J1 (Morwen) pegou a Praga por 4 rodadas",
+}
+`;
+
+exports[`battle log lines, one per branch > plagueCaught > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "☣️ J3 (Zarek) passou a Praga para J1 (Morwen)",
+}
+`;
+
+exports[`battle log lines, one per branch > plagueEnded > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "☣️ J1 (Morwen) está curado da Praga",
 }
 `;
 
@@ -1607,6 +1714,13 @@ exports[`battle log lines, one per branch > soulPaid > case 3 1`] = `
 {
   "actor": "p1",
   "text": "Dívida do Inferno: J1 (Morwen) não tinha o que pagar e recuou 2 casas (faltam 1)",
+}
+`;
+
+exports[`battle log lines, one per branch > soulReleased > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "👻 A alma de J1 (Morwen) ficou na casa 12",
 }
 `;
 

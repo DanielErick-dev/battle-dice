@@ -1,11 +1,11 @@
 /** Morwen's beasts, doll and shapes. Everyone a beast drags is moved here; the beasts themselves live on the view. */
-import type { Beast, Dragged, MorwenEvent } from "@/game/domain/characters/morwen/types";
+import type { Beast, MorwenEvent } from "@/game/domain/characters/morwen/types";
 import { FROG_ROUNDS, TADPOLE_ROUNDS } from "@/game/domain/characters/morwen/frog";
 import { WEB_ROUNDS } from "@/game/domain/characters/morwen/spider";
 import type { PlayerId } from "@/game/domain/types";
 import { nextFxId, withFx, withPlayer, withPlayerAt, type BeastActView, type MatchView } from "../matchView";
 import { BEAST_MS } from "@/features/characters/morwen/beastTiming";
-import { nameIn, playerTileEffect, tileOf } from "./helpers";
+import { dragSteps, nameIn, playerTileEffect, tileOf } from "./helpers";
 import type { PlaybackStep, StepHandlers } from "./types";
 
 type Banner = Omit<NonNullable<NonNullable<MatchView["effect"]>["beast"]>, "act">;
@@ -30,19 +30,6 @@ const lookAt = (playerId: PlayerId): PlaybackStep => ({
   durationMs: BEAST_MS.look,
 });
 const lookAway: PlaybackStep = { apply: (view) => ({ ...view, movingPlayerId: null }), durationMs: BEAST_MS.look };
-
-/** Dragged tile by tile, the one furthest from done setting the pace: everyone moves on the same beat. */
-function dragSteps(dragged: readonly Dragged[], stepMs: number): PlaybackStep[] {
-  const longest = Math.max(0, ...dragged.map(({ path }) => path.length));
-  return Array.from({ length: longest }, (_, step) => ({
-    apply: (view: MatchView) =>
-      dragged.reduce((next, { playerId, path }) => {
-        const tile = path[step];
-        return tile === undefined ? next : withPlayerAt(next, playerId, tile);
-      }, view),
-    durationMs: stepMs,
-  }));
-}
 
 export const morwenSteps: StepHandlers<MorwenEvent["type"]> = {
   wolfSummoned: (event) => [

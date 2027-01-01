@@ -1,6 +1,7 @@
 import type { AbilityId } from "@/game/domain/abilities/ability";
 import { DEFAULT_TIMINGS } from "@/features/shared/config";
 import type { MatchView, TileEffectKind, TileEffectView } from "../model/matchView";
+import type { DeadSound } from "./deadSounds";
 import type { MatchSounds } from "./soundEffects";
 import { BJORN_VOICES, CARD_VOICES, KAGE_VOICES, SERAPH_VOICES, SNOW_VOICES, WINTER_VOICES } from "./voices";
 
@@ -233,6 +234,19 @@ const EFFECT_SOUNDS: Record<TileEffectKind, EffectSound> = {
     else if (effect.beast?.act === "morwenClung") sounds.beast("spider", "pull");
     else if (effect.beast?.act === "spiderlingTied") sounds.beast("spider", "arrive");
   },
+  // The skeletons themselves are heard as they act (see playNecromancer).
+  undead: (sounds, effect) => {
+    const sound = effect.undead && DEAD_EFFECT_SOUNDS[effect.undead.act];
+    if (sound) sounds.dead(sound);
+  },
+};
+
+const DEAD_EFFECT_SOUNDS: Partial<Record<NonNullable<TileEffectView["undead"]>["act"], DeadSound>> = {
+  soulReleased: "soul",
+  colossusRose: "colossus",
+  colossusFell: "colossusFall",
+  nightOfDeadFell: "night",
+  nightOfDeadEnded: "dawn",
 };
 
 function abilityOf(view: MatchView, playerId: string | undefined): AbilityId | null {
@@ -248,6 +262,19 @@ function playMorwen(previous: MatchView, next: MatchView, sounds: MatchSounds): 
   if (doll && doll.id !== previous.fx.doll?.id) sounds.morwen(doll.failed ? "charred" : "pins");
   if (shift && shift.id !== previous.fx.shift?.id) sounds.morwen("shift");
   if (next.effect !== previous.effect && next.effect?.beast?.act === "crimsonMoonRose") sounds.morwen("moon");
+}
+
+function playNecromancer(previous: MatchView, next: MatchView, sounds: MatchSounds): void {
+  const { dead, plague, graveHands, rebirth } = next.fx;
+  const before = previous.fx;
+  // A skeleton beaten in a duel already fell apart to that sound.
+  const beaten = dead?.act === "crumble" && before.dead?.act === "duel" && before.dead.ids[0] === dead.ids[0];
+  if (dead && dead.id !== before.dead?.id && !beaten)
+    sounds.dead(dead.act === "duel" ? (dead.won ? "duelWon" : "duelLost") : dead.act);
+  if (plague && plague.id !== before.plague?.id) sounds.dead("plague");
+  if (graveHands && graveHands.id !== before.graveHands?.id) sounds.dead("hands");
+  if (rebirth && rebirth.phase !== (before.rebirth?.id === rebirth.id ? before.rebirth.phase : null))
+    sounds.dead(rebirth.phase === "fall" ? "fall" : "wake");
 }
 
 function playKage(previous: MatchView, next: MatchView, sounds: MatchSounds, rate: number): void {
@@ -276,6 +303,7 @@ function playTransition(previous: MatchView, next: MatchView, sounds: MatchSound
   if (next.fx.dash?.arrived && !previous.fx.dash?.arrived) sounds.thunder();
   if (next.fx.held && !previous.fx.held) sounds.heldFrame();
   playMorwen(previous, next, sounds);
+  playNecromancer(previous, next, sounds);
   playKage(previous, next, sounds, rate);
   if (next.fx.drag && next.fx.drag.id !== previous.fx.drag?.id) sounds.hellGrasp();
   if (next.fx.volley && next.fx.volley.id !== previous.fx.volley?.id)

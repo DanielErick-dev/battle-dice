@@ -32,7 +32,8 @@ const IDLE_SIGNALS: PoseInput["signals"] = {
   emote: null,
   overWall: false,
   hauled: false,
-  gulped: false,
+  gripped: false,
+  duelling: false,
 };
 
 function input(now: number, overrides: Partial<PoseInput> = {}): PoseInput {
@@ -155,6 +156,14 @@ describe("the clip a figure plays", () => {
     const over = at(3 + CAST_HOLD_SECONDS);
     expect(over.clip).toBe("idle");
     expect(over.heading).toBe(0);
+  });
+
+  it("squares up to the skeleton it duels for as long as the dice roll, then faces the path again", () => {
+    const acts = createTokenActs();
+    const faceToward: [number, number, number] = [1, 0, 0];
+    const at = (duelling: boolean) => stepPose(acts, input(0, { signals: signals({ duelling }), faceToward }));
+    expect(at(true).heading).toBeCloseTo(Math.PI / 2);
+    expect(at(false).heading).toBe(0);
   });
 
   it("sits down, the chair coming in partway, then rests", () => {

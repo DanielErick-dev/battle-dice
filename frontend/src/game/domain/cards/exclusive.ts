@@ -9,7 +9,7 @@ import { rivalsOf } from "../core/teams";
 import type { GameErrorCode } from "../core/errors";
 import { playerIn, updatePlayer, type Draft } from "../core/draft";
 import { pushPath, walkPath } from "../board/paths";
-import { isFrozen } from "../characters/fairy/winter";
+import { visibleHarm } from "../board/visibleHarm";
 import { resolveLanding } from "../board/landing";
 import { blindJustice, confiscate, finalJudgment, issueDecree, markEveryone } from "../characters/themis/cards";
 import {
@@ -92,6 +92,8 @@ import { goAllIn, plantBluff, rigLuck, spinRoulette, tossCoin } from "../charact
 import type { RouletteColour } from "../characters/jester/types";
 import { brood, metamorphose, morwenBlocker, raiseMoon, scentPrey, whistle } from "../characters/morwen/cards";
 import type { BeastKind } from "../characters/morwen/types";
+import { callNight, necromancerBlocker, openGraves, raiseColossus, swapBody } from "../characters/necromancer/cards";
+import { infect } from "../characters/necromancer/falls";
 import { VERDICT_MULTIPLIER } from "../characters/themis/verdict";
 import { opponentsInSpace } from "../board/reach";
 import { grandBall } from "../characters/enchantress/ball";
@@ -118,6 +120,8 @@ export type HarmTable = Pick<
   | "floodedTiles"
   | "bonusTurn"
   | "beasts"
+  | "souls"
+  | "dead"
 >;
 
 /** A character's own card in someone else's hand (stolen) is dead; some need something more. */
@@ -200,6 +204,12 @@ export function exclusiveBlocker(table: HarmTable, player: Player, cardId: CardI
     case "metamorphosis":
     case "brood":
       return morwenBlocker(table, player, cardId);
+    case "plagueBreath":
+    case "bodySwap":
+    case "graveHands":
+    case "boneColossus":
+    case "nightOfTheDead":
+      return necromancerBlocker(table, player, cardId);
     default:
       return null;
   }
@@ -213,18 +223,6 @@ function harmAhead(table: HarmTable, player: Player): { tile: TileId; threat: Th
     if (threat) return { tile, threat };
   }
   return null;
-}
-
-function visibleHarm(table: HarmTable, tile: TileId): Threat | null {
-  const covered =
-    table.destroyedTraps.includes(tile) ||
-    table.pinnedTraps.includes(tile) ||
-    table.enchantedTiles.some((enchanted) => enchanted.tile === tile) ||
-    table.blackFlames.some((flame) => flame.tile === tile) ||
-    isFrozen(table.winter, table.board.startTile, tile);
-  if (covered) return null;
-  const { kind } = getTile(table.board, tile).effect;
-  return kind === "trap" || kind === "curse" || kind === "skipTurn" ? kind : null;
 }
 
 /** The nearest rift of `owner`'s behind `target`, where the Rift Call drags them. */
@@ -313,6 +311,21 @@ export function playExclusive(
       return;
     case "crimsonMoon":
       raiseMoon(draft, playerId);
+      return;
+    case "plagueBreath":
+      if (targetId !== null) infect(draft, targetId, playerId);
+      return;
+    case "bodySwap":
+      swapBody(draft, playerId, beastId);
+      return;
+    case "graveHands":
+      openGraves(draft, playerId);
+      return;
+    case "boneColossus":
+      raiseColossus(draft, playerId);
+      return;
+    case "nightOfTheDead":
+      callNight(draft, playerId);
       return;
     case "blindJustice":
       blindJustice(draft, playerId);
@@ -552,6 +565,8 @@ export function harmTableOf(draft: Draft): HarmTable {
     floodedTiles: draft.floodedTiles,
     bonusTurn: draft.state.bonusTurn,
     beasts: draft.beasts,
+    souls: draft.souls,
+    dead: draft.dead,
   };
 }
 

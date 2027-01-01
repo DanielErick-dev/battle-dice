@@ -27,6 +27,7 @@ const VERDICT_UNDOES: readonly CardId[] = [
   "scarletMirage",
   "slipperyTrack",
   "enchantedKiss",
+  "plagueBreath",
 ];
 
 /** Movement cards resolve the tile they end on, like a roll would. */

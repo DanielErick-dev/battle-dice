@@ -26,10 +26,12 @@ describe("the rune medallion over the number", () => {
 
   it("shows on special tiles that have no 3D ornament", () => {
     expect(showsRune(tile("curse"), theme("curse"))).toBe(true);
+    expect(showsRune(tile("none"), theme("trapZone"))).toBe(true);
   });
 
   it("is left off plain tiles and tiles whose ornament already says what they do", () => {
     expect(showsRune(tile("none"), theme("regular"))).toBe(false);
+    expect(showsRune(tile("curse"), theme("destroyed"))).toBe(false);
     expect(showsRune(tile("portal"), theme("portal"))).toBe(false);
     expect(showsRune(tile("card"), theme("card"))).toBe(false);
   });

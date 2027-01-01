@@ -34,6 +34,14 @@ export function runePath(ctx: CanvasRenderingContext2D, { theme, arrowAngle }: T
     case "trapZone":
     case "destroyed":
       if (arrowAngle !== null) chevrons(1, 70);
+      // On its medallion, with no road to point along: something may be hiding here.
+      else if (theme.kind === "trapZone") {
+        ctx.beginPath();
+        ctx.arc(CENTER, CENTER - 48, 52, Math.PI * 0.95, Math.PI * 2.28);
+        ctx.quadraticCurveTo(CENTER, CENTER + 8, CENTER, CENTER + 42);
+        ctx.stroke();
+        dot(CENTER, CENTER + 98, 15);
+      }
       return;
     case "advance":
       chevrons(3, 80);

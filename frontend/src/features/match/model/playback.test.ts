@@ -173,14 +173,29 @@ describe("playback of rule events", () => {
     expect(steps[1]?.players[0]?.hand).toContainEqual(card);
   });
 
-  it("lifts each resurrected card off the discard pile, shows it, then puts it in the hand", () => {
-    const card = { uid: "p1:3", cardId: "healingHerb" as const };
-    const table = { ...initial(), players: [{ ...itemAt(initial().players, 0), discard: [card] }] };
-    const steps = replay(table, { type: "cardsResurrected", playerId: "p1", cards: [card] });
-    expect(steps[0]?.fx.drawing?.card).toEqual(card);
-    expect(steps[0]?.players[0]?.discard).toEqual([]);
-    expect(steps[1]?.players[0]?.hand).toContainEqual(card);
-    expect(steps[1]?.fx.drawing).toBeNull();
+  it("leaves a soul where someone fell, and raises it into a skeleton", () => {
+    const [fallen] = replay(initial(), { type: "soulReleased", playerId: "p1", tile: 6 });
+    expect(fallen?.souls).toEqual([{ tile: 6, of: "p1" }]);
+    const bones = { id: "d1", owner: "p1", tile: 6, of: "p1" };
+    const raised = replay(
+      { ...initial(), souls: [{ tile: 6, of: "p1" }] },
+      { type: "deadRaised", playerId: "p1", dead: [bones] },
+    );
+    expect(raised[0]?.fx.dead).toMatchObject({ act: "rise", ids: ["d1"] });
+    expect(raised.at(-1)).toMatchObject({ souls: [], dead: [bones] });
+  });
+
+  it("spins a duel's dice before telling who won", () => {
+    const bones = { id: "d1", owner: "p2", tile: 1, of: "p1" };
+    const table = { ...initial(), dead: [bones] };
+    const duel = { playerId: "p1", owner: "p2", deadId: "d1", tile: 1, dice: [5, 2], won: true } as const;
+    const steps = replay(table, { type: "deadDuel", ...duel });
+    const told = steps.flatMap(({ effect }) => (effect?.undead ? [effect.undead] : []));
+    expect(told[0]).toMatchObject({ act: "deadDuel", dice: [5, 2] });
+    expect(told.map(({ won }) => won).slice(0, 2)).toEqual([undefined, true]);
+    expect(steps.at(-1)?.fx.dead).toMatchObject({ act: "duel" });
+    const lost = replay(table, { type: "deadDuel", ...duel, dice: [2, 2], won: false });
+    expect(lost.at(-1)?.fx.dead).toBeNull();
   });
 
   it("puts written seals on the board with their kinds hidden, and breaks one open with its banner", () => {

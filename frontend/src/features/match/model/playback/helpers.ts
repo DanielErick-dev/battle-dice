@@ -9,7 +9,7 @@ import type { PlaybackStep } from "./types";
 const LONG_CASTS: ReadonlySet<AbilityId> = new Set([
   "untamed",
   "beastCall",
-  "resurrection",
+  "raiseDead",
   "abyssalDominion",
   "cardGamble",
   "seraphielBlessing",
@@ -66,3 +66,19 @@ export function carried(playerId: PlayerId, path: readonly TileId[], timings: Pl
 
 /** A player's name in the view, if they're in it. */
 export const nameIn = (view: MatchView, id: PlayerId) => view.players.find((player) => player.id === id)?.name;
+
+/** Dragged tile by tile, the one furthest from done setting the pace: everyone moves on the same beat. */
+export function dragSteps(
+  dragged: readonly { playerId: PlayerId; path: readonly TileId[] }[],
+  stepMs: number,
+): PlaybackStep[] {
+  const longest = Math.max(0, ...dragged.map(({ path }) => path.length));
+  return Array.from({ length: longest }, (_, step) => ({
+    apply: (view: MatchView) =>
+      dragged.reduce((next, { playerId, path }) => {
+        const tile = path[step];
+        return tile === undefined ? next : withPlayerAt(next, playerId, tile);
+      }, view),
+    durationMs: stepMs,
+  }));
+}

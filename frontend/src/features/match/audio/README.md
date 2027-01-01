@@ -6,6 +6,7 @@ Quase todo o som é **sintetizado no navegador** (Web Audio API), sem arquivos d
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `soundEffects.ts` | Cada efeito do jogo (dado, passo, armadilha…) montado com o `synth`                                                                                                            |
 | `beastSounds.ts`  | As vozes das feras da Morwen: uivo, rosnado e mordida do lobo, patas e fio da aranha, coaxo, língua e engolida do sapo                                                         |
+| `deadSounds.ts`   | Os mortos do Necromante: alma, ossos, dados do duelo, praga, mãos da cova, Colosso e a Noite dos Mortos                                                                        |
 | `music.ts`        | Toca a música de fundo, gerada nota a nota                                                                                                                                     |
 | `score.ts`        | A partitura: o que soa em cada passo (bordão, acordes, sinos e batida em ré frígio), sem Web Audio, testada                                                                    |
 | `ambience.ts`     | O ambiente: mar, chuva e, nos mapas com fogo aceso (masmorra e terra devastada), braseiros estalando                                                                           |

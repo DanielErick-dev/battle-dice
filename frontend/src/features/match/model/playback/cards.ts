@@ -44,7 +44,6 @@ export const cardsSteps: StepHandlers<
   | "deckReshuffled"
   | "cardsFused"
   | "cardTeleported"
-  | "cardsResurrected"
   | "energySacrificed"
   | "cardGiven"
 > = {
@@ -97,16 +96,6 @@ export const cardsSteps: StepHandlers<
         durationMs: timings.gateTravelMs,
       },
     ];
-  },
-  cardsResurrected: (event, timings) => {
-    return event.cards.flatMap((card) =>
-      revealThenDeal(
-        event.playerId,
-        card,
-        (player) => ({ discard: player.discard.filter((discarded) => discarded.uid !== card.uid) }),
-        timings,
-      ),
-    );
   },
   cardsFused: (event, timings) => {
     return [

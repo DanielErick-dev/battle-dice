@@ -6,8 +6,8 @@ export type HandPick = "blessings" | "clauses" | "sacrifices" | "dance" | "beast
 
 /** The first pick `choice` still lacks for this card, or null when it can be played as it is. */
 export function missingPick(cardId: CardId, choice: CardChoice): HandPick | null {
-  const { blessingPicks, clauses, sacrifices, danceReach, picksBeast, picksForm } = CARD_CATALOG[cardId];
-  if ((picksBeast && !choice.beastId) || (picksForm && !choice.form)) return "beast";
+  const { blessingPicks, clauses, sacrifices, danceReach, picksBeast, picksBody, picksForm } = CARD_CATALOG[cardId];
+  if (((picksBeast || picksBody) && !choice.beastId) || (picksForm && !choice.form)) return "beast";
   if (blessingPicks && !choice.blessings) return "blessings";
   if (clauses && !choice.clauses) return "clauses";
   if (sacrifices && !choice.sacrificeUids) return "sacrifices";

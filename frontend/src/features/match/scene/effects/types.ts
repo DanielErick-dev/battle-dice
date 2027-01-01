@@ -40,8 +40,11 @@ export interface TokenSignals {
   knocked: number | null;
   /** A fresh id per hop on the Crystal Fairy's own snow. */
   hop: number | null;
-  /** Hell's Drag on this figure: held, dragged under, then climbing back out in hell (`over`). */
-  dragged: { id: number; phase: "grab" | "sink" | "over" } | null;
+  /**
+   * Hell's Drag on this figure: held, dragged under, then climbing back out in hell (`over`). `willing`: the
+   * Necromancer leaving one body for another the same way, without a cry for help.
+   */
+  dragged: { id: number; phase: "grab" | "sink" | "over"; willing?: boolean } | null;
   /** Diving into the Mystic Gate's portal, then out of the one at the far end. */
   gate: { id: number; phase: "in" | "out" } | null;
   /** The card this player just cast. */
@@ -60,10 +63,12 @@ export interface TokenSignals {
   weeded: number | null;
   /** On a wall's tile mid-walk: jumping over it (his own, or knocked back across one). */
   overWall: boolean;
-  /** Dragged along by one of Morwen's beasts: off their feet, not running. */
+  /** Dragged along by one of Morwen's beasts or by hands out of the grave: off their feet, not running. */
   hauled: boolean;
-  /** That beast is a frog, and they are going down its throat. */
-  gulped: boolean;
+  /** Held so fast (down a frog's throat, in hands of bone) that they cry for help even while not moved. */
+  gripped: boolean;
+  /** Squaring up to a skeleton, dice in the air. */
+  duelling: boolean;
   /** The latest hit taken or blast dealt (see token/impact). */
   hit: Hit | null;
 }

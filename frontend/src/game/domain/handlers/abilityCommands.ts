@@ -51,6 +51,7 @@ export const abilityCommands: CommandHandlers<
       board: draft.state.board,
       players: draft.players,
       beasts: draft.beasts,
+      souls: draft.souls,
     });
     if (blocker || !player.ability) throw new GameRuleError(blocker ?? "NO_ABILITY");
 

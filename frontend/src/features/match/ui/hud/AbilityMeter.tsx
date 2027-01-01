@@ -22,7 +22,7 @@ interface AbilityMeterProps {
 /** Why a charged ability can't be used right now, from the player's own state. */
 const WAIT_REASONS: Partial<Record<string, string>> = {
   ENERGY_FULL: "Sua energia já está no máximo",
-  EMPTY_DISCARD: "Nenhuma carta foi jogada ainda",
+  NO_SOULS: "Nenhuma alma no mapa para erguer",
   NO_STAKE: `Você precisa de 1 carta e ${CARD_GAMBLE_ENERGY} de energia para apostar`,
   HAND_FULL: "Sua mão está cheia",
   NO_CHARMED: "Ninguém encantado",

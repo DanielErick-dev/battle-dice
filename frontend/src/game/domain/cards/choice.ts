@@ -15,6 +15,7 @@ import type { DanceStep } from "../characters/enchantress/types";
 import type { RouletteColour } from "../characters/jester/types";
 import type { TimedBlessing } from "../board/types";
 import type { BeastKind } from "../characters/morwen/types";
+import { breathTargets } from "../characters/necromancer/cards";
 import { isOutOfSight } from "../characters/warden/shadow";
 import type { CardInstance, Player, PlayerId } from "../core/state";
 
@@ -31,7 +32,7 @@ export interface CardChoice {
   dance?: readonly DanceStep[];
   /** The Roulette: the tiles bet on. */
   colour?: RouletteColour;
-  /** The Whistle. */
+  /** The Whistle's beast, or the Body Swap's skeleton. */
   beastId?: string;
   /** The Metamorphosis. */
   form?: BeastKind;
@@ -56,6 +57,12 @@ export function cardTargets(
     return inSpace.filter((player) => mirageFire(board, blackFlames, playerId, player) !== null);
   // Only those with one of the player's rifts somewhere behind them can be called back to it.
   if (cardId === "riftCall") return inSpace.filter((player) => riftBehind(board, player, playerId) !== null);
+  // The Plague Breath only carries so far.
+  if (cardId === "plagueBreath") {
+    const me = players.find(({ id }) => id === playerId);
+    const near = me ? breathTargets({ board, players }, me) : [];
+    return inSpace.filter((player) => near.includes(player));
+  }
   // Nothing to bluff in an empty hand, or one bluffed through.
   if (cardId === "bluff")
     return inSpace.filter((player) => looseCards(player.hand).some((card) => card.bluffedBy === undefined));

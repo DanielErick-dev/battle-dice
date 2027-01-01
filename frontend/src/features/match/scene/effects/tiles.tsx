@@ -3,13 +3,15 @@ import { useState } from "react";
 import { effectKey } from "../vfx/effectKey";
 import { HiddenTrapBurst } from "../vfx/HiddenTrapBurst";
 import { RealmGate } from "../realm/RealmGate";
-import { TILE_HEIGHT, type Vec3 } from "@/features/shared/board/boardLayout";
+import type { RealmKind } from "@/game/domain/types";
+import { TILE_HEIGHT, type BoardLayout, type Vec3 } from "@/features/shared/board/boardLayout";
 import { DEFAULT_TIMINGS } from "@/features/shared/config";
 import { MysticPortal } from "../vfx/MysticPortal";
 import { GATE_AHEAD, GATE_DIVE_SECONDS, GATE_OPEN_SECONDS } from "../token/gateDive";
 import { figurePositions } from "../token/figureTrack";
 import { GATES } from "../token/tokenSignals";
 import { pathDirection } from "../token/tokenPlacement";
+import type { TileEffectView } from "../../model/matchView";
 import type { BoardFx } from "./types";
 
 /** Where a pooled tile effect waits while nothing plays: hidden, so any spot will do. */
@@ -21,27 +23,30 @@ export function Gate({ fx: { view, board, layout } }: { fx: BoardFx }) {
   const realms = [...new Set(board.tracks.map((track) => track.realm))];
   return realms.map((realm) => {
     const playing = gate?.realm === realm ? gate : null;
-    return (
-      <RealmGate
-        key={realm}
-        realm={realm}
-        position={playing ? layout.position(playing.from) : IDLE}
-        trigger={playing ? effectKey(playing) : null}
-      />
-    );
+    return <PooledGate key={realm} realm={realm} playing={playing} layout={layout} />;
   });
+}
+
+function PooledGate(props: { realm: RealmKind; playing: TileEffectView | null; layout: BoardLayout }) {
+  const { realm, playing, layout } = props;
+  const position = useLastSpot(playing, layout);
+  return <RealmGate realm={realm} position={position} trigger={playing ? effectKey(playing) : null} />;
+}
+
+/** Where `effect` plays, or last played: it's still dying down there when the next thing takes the banner. */
+function useLastSpot(effect: TileEffectView | null, layout: BoardLayout): Vec3 {
+  const [tile, setTile] = useState<number | null>(null);
+  if (effect && effect.from !== tile) setTile(effect.from);
+  const spot = effect?.from ?? tile;
+  return spot === null ? IDLE : layout.position(spot);
 }
 
 /** Pooled on boards with hidden traps: replayed on each trap sprung. */
 export function HiddenTrap({ fx: { view, board, layout } }: { fx: BoardFx }) {
   const effect = view.effect?.kind === "hiddenTrap" ? view.effect : null;
+  const position = useLastSpot(effect, layout);
   return (
-    board.trapZones.length > 0 && (
-      <HiddenTrapBurst
-        position={effect ? layout.position(effect.from) : IDLE}
-        trigger={effect ? effectKey(effect) : null}
-      />
-    )
+    board.trapZones.length > 0 && <HiddenTrapBurst position={position} trigger={effect ? effectKey(effect) : null} />
   );
 }
 

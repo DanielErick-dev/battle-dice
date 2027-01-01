@@ -178,5 +178,13 @@ export const CARD_TIPS: Readonly<Record<CardId, readonly string[]>> = {
   graveyardRaider: ["Olhe os cemitérios dos rivais: a melhor carta pode estar neles."],
   strictEquivalence: ["Pare numa casa ruim de propósito e troque com o líder."],
   catalyticStep: ["O Inferno invertido vira Céu: um portal ruim a até 12 casas é o melhor alvo."],
+  plagueBreath: ["Mire em quem lidera sozinho: sem ninguém por perto para passar, a Praga rende uma alma por rodada."],
+  bodySwap: ["Um esqueleto à sua frente é um atalho: seus mortos andam 3 casas por rodada."],
+  graveHands: ["Jogue antes de Erguer os Mortos: cada rival arrastado deixa uma alma no mapa."],
+  boneColossus: ["Use para atravessar o trecho cheio de armadilhas perto do final."],
+  nightOfTheDead: [
+    "Conte com 24 casas de corrida: o esqueleto mais à frente é onde você vai acordar.",
+    "Quem chega ao fim do caminho vira pó: perto demais da chegada, a carta não rende.",
+  ],
   magnumOpus: ["Jogue com a mão quase vazia: ela é queimada inteira."],
 };

@@ -20,6 +20,7 @@ import { NO_BJORN } from "../characters/bjorn/types";
 import { NO_SERAPH } from "../characters/seraphiel/cards";
 import { NO_ENCHANTRESS } from "../characters/enchantress/types";
 import { NO_MORWEN } from "../characters/morwen/types";
+import { NO_NECROMANCER } from "../characters/necromancer/types";
 import type { GameState, Player, PlayerId } from "../core/state";
 
 export interface NewPlayer {
@@ -79,6 +80,8 @@ export function openingState(
     pendingRaid: null,
     pendingBluff: null,
     beasts: [],
+    souls: [],
+    dead: [],
     pendingOmen: null,
   };
 }
@@ -149,6 +152,8 @@ function dealPlayer(
     charm: null,
     enchantress: NO_ENCHANTRESS,
     morwen: NO_MORWEN,
+    necromancer: NO_NECROMANCER,
+    plague: null,
     swallowed: null,
     luckRigged: false,
     hellWounds: [],

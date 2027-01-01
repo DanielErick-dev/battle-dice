@@ -46,7 +46,7 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
   const crackling = launching || landElapsed < traits.landImpactSeconds + LAND_CRACKLE_SECONDS;
 
   const sunk = stepDrag(acts, signals.dragged, now, motion.settled);
-  const calling = signals.dragged !== null && signals.dragged.phase !== "over";
+  const calling = signals.dragged !== null && signals.dragged.phase !== "over" && !signals.dragged.willing;
   const gate = stepGateDive(acts.gate, signals.gate, now, motion.settled);
   acts.gate = gate.dive;
   const diving = gate.dive?.stage === "diving";
@@ -135,7 +135,10 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
       heading = headingOf(input.path) ?? heading;
     } else reactClip = step.clip;
   }
-  if (acts.reaction !== null && !acts.reaction.idle && input.faceToward) {
+  const squared = signals.duelling && !moving;
+  if (acts.squared && !squared) heading = headingOf(input.path) ?? heading;
+  acts.squared = squared;
+  if (((acts.reaction !== null && !acts.reaction.idle) || squared) && input.faceToward) {
     const [tx, , tz] = input.faceToward;
     const [px, , pz] = input.position;
     heading = headingOf([tx - px, 0, tz - pz]) ?? heading;
@@ -165,13 +168,13 @@ export function stepPose(acts: TokenActs, input: PoseInput): Pose {
   const vaulting = acts.vaultStartedAt !== null;
   // Pulled off their feet: still facing the road ahead, leaning against it.
   const hauled = signals.hauled && moving;
-  const eaten = signals.hauled && signals.gulped;
+  const gripped = signals.hauled && signals.gripped;
   if (hauled) {
     heading = headingOf(input.path) ?? heading;
     acts.runLinger = 0;
   }
   let clip: CharacterClip;
-  if ((calling || hauled || eaten) && lengths.help !== undefined) clip = "help";
+  if ((calling || hauled || gripped) && lengths.help !== undefined) clip = "help";
   else if (diving) clip = lengths.leap === undefined ? "run" : "leap";
   else if (gate.dive?.stage === "emerging") clip = "run";
   else if (reeling && lengths.knocked !== undefined) clip = "knocked";

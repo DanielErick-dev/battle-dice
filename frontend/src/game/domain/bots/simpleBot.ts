@@ -3,7 +3,7 @@ import { raidPiles } from "../characters/alchemist/condenser";
 import { isAbilityReady } from "../abilities/charge";
 import { isOverloaded } from "../characters/alva/systems";
 import { isReactive } from "../abilities/ability";
-import { CARD_CATALOG, DIVINE_CARDS, rarityLevel } from "../cards/catalog";
+import { CARD_CATALOG, DIVINE_CARDS, rarityLevel, type CardId } from "../cards/catalog";
 import { applyCommand } from "../core/engine";
 import type { AbilityChoice, GameCommand } from "../core/commands";
 import type { GameState, Player, PlayerId } from "../core/state";
@@ -25,8 +25,10 @@ import { shapes, whistleOptions } from "../characters/morwen/cards";
 import { huntable, refusesFood } from "../characters/morwen/beasts";
 import type { BeastKind, PendingOmen } from "../characters/morwen/types";
 import type { Board, TileId } from "../board/types";
-import { RESURRECTION_CARDS } from "../characters/necromancer/resurrection";
-import { HAND_LIMIT, looseCards } from "../cards/hand";
+import { deadOf, NIGHT_STEP } from "../characters/necromancer/dead";
+import { COLOSSUS_DEAD, NIGHT_ROUNDS, swapBodies } from "../characters/necromancer/cards";
+import type { Undead } from "../characters/necromancer/types";
+import { looseCards } from "../cards/hand";
 import { ELEMENTS, type Element } from "../characters/tenzai/types";
 import { isHarm } from "../characters/zarek/void";
 import { harmGround, spellGround } from "../characters/zarek/ground";
@@ -41,6 +43,10 @@ import { pushPath, walkPath } from "../board/paths";
 import { aimWard } from "../core/playerStatus";
 
 type Choice = AbilityChoice;
+
+const BODY_GAIN = 4;
+/** What the Night must be worth: about what three rounds of rolls walk, and a little more. */
+const NIGHT_GAIN = 16;
 
 /** Answers prompts, plays its rarest working card, uses its ability with the plainest choice, then rolls; else null. */
 export function botMove(state: GameState, playerId: PlayerId): GameCommand | null {
@@ -201,6 +207,7 @@ function playCard(state: GameState, me: Player): GameCommand | null {
   const ally = furthest(state.board, alliesOf(state.players, me.id));
   const byRarity = [...me.hand].sort((a, b) => rarityLevel(b.cardId) - rarityLevel(a.cardId));
   for (const card of byRarity) {
+    if (wastesTheDead(state, me, card.cardId)) continue;
     const sacrifices = CARD_CATALOG[card.cardId].sacrifices ?? 0;
     const { targetsAlly, targetsOpponent, clauses = 0 } = CARD_CATALOG[card.cardId];
     const targets = targetsAlly ? [ally] : targetsOpponent ? rivals : [null];
@@ -216,6 +223,7 @@ function playCard(state: GameState, me: Player): GameCommand | null {
       cardUid: card.uid,
       ...(target && { targetId: target.id }),
       ...(stirred && { beastId: stirred.beast.id, targetId: stirred.targets[0]?.id }),
+      ...(card.cardId === "bodySwap" && { beastId: bestBody(state, me)?.id }),
       ...(form && { form }),
       value: 6,
       element,
@@ -239,6 +247,22 @@ function playCard(state: GameState, me: Player): GameCommand | null {
     }
   }
   return null;
+}
+
+/** The skeleton furthest along he could wake up in, when it takes him at least a die's worth ahead. */
+function bestBody(state: GameState, me: Player): Undead | null {
+  const [best] = swapBodies(state, me).sort((a, b) => b.tile - a.tile);
+  return best && best.tile - me.position >= BODY_GAIN ? best : null;
+}
+
+/** A body further back, a Colossus made of those ahead of him or a Night that wouldn't catch him up: better kept. */
+function wastesTheDead(state: GameState, me: Player, cardId: CardId): boolean {
+  const at = progress(state.board, me);
+  const mine = deadOf(state.dead, me.id);
+  if (cardId === "bodySwap") return bestBody(state, me) === null;
+  if (cardId === "boneColossus") return mine.filter(({ tile }) => tile <= at).length < COLOSSUS_DEAD;
+  if (cardId === "nightOfTheDead") return !mine.some(({ tile }) => tile + NIGHT_ROUNDS * NIGHT_STEP > at + NIGHT_GAIN);
+  return false;
 }
 
 /** Half the time either colour comes up: the one with more opponents standing on it. */
@@ -300,18 +324,13 @@ function choices(state: GameState, me: Player): Choice[] {
   ];
 }
 
-/** The plainest choice often passes but wastes the kit: Resurrection needs cards, the Archer a volley at people. */
+/** The plainest choice often passes but wastes the kit: the Archer needs a volley at people. */
 function preferredChoices(state: GameState, me: Player): Choice[] {
   switch (me.ability) {
     case "beastCall":
       return beastCalls(state, me);
     case "crimsonBall":
       return [{ dance: botDance(state, me, BALL_REACH, charmedBy(state.players, me.id)) }];
-    case "resurrection": {
-      const room = Math.min(RESURRECTION_CARDS, HAND_LIMIT - me.hand.length);
-      const rarest = [...me.discard].sort((a, b) => rarityLevel(b.cardId) - rarityLevel(a.cardId)).slice(0, room);
-      return rarest.length > 0 ? [{ cardUids: rarest.map((card) => card.uid) }] : [];
-    }
     case "arrowRain":
       return [{ volley: "opponents" }];
     case "cardGamble":

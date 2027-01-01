@@ -1,17 +1,10 @@
 import { cardName, cardText } from "../cards/cardText";
 import { AIM_WARDS } from "./abilities";
-import { plural, type LogLines } from "./lines";
+import type { LogLines } from "./lines";
 
 /** Cards played, turned away or changed. */
 export const cardsLines: LogLines<
-  | "cardPlayed"
-  | "cardBlocked"
-  | "cardDiscarded"
-  | "cardTeleported"
-  | "cardsFused"
-  | "cardsResurrected"
-  | "energySacrificed"
-  | "cardGiven"
+  "cardPlayed" | "cardBlocked" | "cardDiscarded" | "cardTeleported" | "cardsFused" | "energySacrificed" | "cardGiven"
 > = {
   cardPlayed: (event, { who, line }) =>
     line(
@@ -34,8 +27,6 @@ export const cardsLines: LogLines<
     ),
   cardsFused: (event, { who, line }) =>
     line(event.playerId, `${who(event.playerId)} fundiu cartas em ${cardText(event.card.cardId, true).name}`),
-  cardsResurrected: (event, { who, line }) =>
-    line(event.playerId, `${who(event.playerId)} ressuscitou ${plural(event.cards.length, "carta", "cartas")}`),
   cardGiven: (event, { who, line }) =>
     line(event.playerId, `${who(event.playerId)} passou uma carta para ${who(event.targetId)}`),
   energySacrificed: (event, { who, line }) =>

@@ -140,7 +140,7 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
             inUse={controls.ownsTurn && view.abilityInUse !== null && view.abilityInUse === me.ability}
             onActivate={ability.activateAbility}
             canActivate={controls.canActivateAbility}
-            reach={{ board, players: view.players, beasts: view.beasts }}
+            reach={{ board, players: view.players, beasts: view.beasts, souls: view.souls }}
           />
           <WolfFeeding
             player={me}

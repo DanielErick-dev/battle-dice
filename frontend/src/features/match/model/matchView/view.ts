@@ -5,6 +5,7 @@ import type { GameEvent } from "@/game/domain/core/events";
 import type { MatchStats } from "@/game/domain/stats/matchStats";
 import type { IceCrystal } from "@/game/domain/characters/bjorn/types";
 import type { Beast, PendingOmen } from "@/game/domain/characters/morwen/types";
+import type { Soul, Undead } from "@/game/domain/characters/necromancer/types";
 import type { HellGate } from "@/game/domain/characters/seraphiel/types";
 import type {
   BlackFlame,
@@ -117,6 +118,10 @@ export interface MatchView {
   pendingBluff: PendingBluff | null;
   /** Morwen's wolves, spiders and frogs. */
   beasts: readonly Beast[];
+  /** What falls left behind, for a Necromancer to raise. */
+  souls: readonly Soul[];
+  /** The Necromancer's skeletons out on the path. */
+  dead: readonly Undead[];
   /** What her magic asks someone. */
   pendingOmen: PendingOmen | null;
   /** The Alchemist's Great Inversion while it lasts (shown from its cast on). */

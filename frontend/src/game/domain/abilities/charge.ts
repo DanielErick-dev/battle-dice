@@ -34,7 +34,7 @@ const ABILITY_CYCLES: Readonly<Record<AbilityId, number>> = {
   beastCall: BEAST_CALL_CYCLE,
   dormantFury: LONG_ABILITY_CYCLE,
   arrowRain: LONG_ABILITY_CYCLE,
-  resurrection: LONG_ABILITY_CYCLE,
+  raiseDead: LONG_ABILITY_CYCLE,
   poisonedContract: LONG_ABILITY_CYCLE,
   faceTheft: FACE_THEFT_CYCLE,
   fairyBloom: LONG_ABILITY_CYCLE,

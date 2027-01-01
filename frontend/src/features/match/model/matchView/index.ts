@@ -1,6 +1,7 @@
 export type { TileEffectKind, TileEffectView } from "./effect";
 export type {
   BeastActView,
+  DeadActView,
   BlazeView,
   CardCastView,
   CardDrawView,

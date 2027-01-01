@@ -158,7 +158,7 @@ class Pose:
         self.clear()
 
     def clear(self):
-        self.turns, self.moves, self.aims, self.reaches, self.scales = {}, {}, {}, {}, {}
+        self.turns, self.moves, self.aims, self.reaches, self.scales, self.pins = {}, {}, {}, {}, {}, {}
 
     def turn(self, bone, x=0.0, y=0.0, z=0.0):
         """Degrees round the beast's own axes: x nods (positive looks up, facing -y), y rolls, z yaws."""
@@ -178,6 +178,10 @@ class Pose:
     def reach(self, upper, lower, target, pole):
         """Bends two bones so the lower one ends at `target`, the joint pushed towards `pole`."""
         self.reaches[upper] = (lower, Vector(target), Vector(pole))
+
+    def pin(self, bone, head, facing):
+        """Puts a bone there whatever its parent does: a piece that has come loose."""
+        self.pins[bone] = (Vector(head), facing)
 
     def scale(self, bone, factor):
         self.scales[bone] = Vector((factor, factor, factor)) if isinstance(factor, (int, float)) else Vector(factor)
@@ -206,11 +210,14 @@ class Pose:
             if name in self.aims:
                 current = facing @ Vector((0, 1, 0))
                 facing = current.rotation_difference(self.aims[name]) @ facing
+            if name in self.pins:
+                head, facing = self.pins[name]
             size = self.scales.get(name, Vector((1, 1, 1)))
             made = Matrix.Translation(head) @ facing.to_matrix().to_4x4()
             basis[name] = (inherited.inverted() @ made, size)
             placed[name] = made @ Matrix.Diagonal((*size, 1.0))
         self.clear()
+        self.placed = placed
         return basis
 
 

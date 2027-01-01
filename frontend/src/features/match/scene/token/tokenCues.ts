@@ -2,6 +2,7 @@ import type { Board, Player } from "@/game/domain/types";
 import { INNER_FLAME_MAX } from "@/game/domain/characters/akane/fire";
 import type { BoardLayout, Vec3 } from "@/features/shared/board/boardLayout";
 import type { MatchView } from "../../model/matchView";
+import { deadStand } from "../effects/deadPlaces";
 import { frogMouth } from "../effects/morwenPlaces";
 import type { GulpSignal } from "./gulp";
 import type { MaulSignal } from "./maul";
@@ -28,9 +29,13 @@ export function kissTarget(view: MatchView, playerId: string): string | null {
 }
 
 /** Where a figure turns to face: the attacker Themis judges, or whoever the Enchantress blows a kiss at. */
-export function facingCue(view: MatchView, layout: BoardLayout, playerId: string): Vec3 | null {
+export function facingCue(view: MatchView, board: Board, layout: BoardLayout, playerId: string): Vec3 | null {
   const judged = judgedBy(view, layout, playerId);
   if (judged) return judged;
+  // Whoever duels a skeleton squares up to it.
+  const duel = view.fx.dead?.act === "duel" && view.fx.dead.playerId === playerId ? view.fx.dead : null;
+  const foe = duel && view.dead.find(({ id }) => id === duel.ids[0]);
+  if (foe) return deadStand(board, layout, foe, view.dead);
   const kissed = view.players.find((player) => player.id === kissTarget(view, playerId));
   return kissed ? layout.position(kissed.position) : null;
 }

@@ -1,6 +1,7 @@
 import type { HellWound } from "@/game/domain/cards/hellDebt";
 import type { RouletteColour } from "@/game/domain/characters/jester/types";
 import type { BeastKind, DollHarm, MorwenEvent, Wolf } from "@/game/domain/characters/morwen/types";
+import type { NecromancerEvent } from "@/game/domain/characters/necromancer/types";
 import type { InvertedOutcome } from "@/game/domain/characters/alchemist/types";
 import type { AbilityId } from "@/game/domain/abilities/ability";
 import type { AimWard } from "@/game/domain/core/playerStatus";
@@ -231,7 +232,9 @@ export type TileEffectKind =
   | "soulMarked"
   | "soulPaid"
   /** Morwen's beasts, doll and shapes: `beast` tells what happened. */
-  | "beast";
+  | "beast"
+  /** The Necromancer's dead, plague and cards: `undead` tells what happened. */
+  | "undead";
 
 /** A tile effect or turn notice; without travel, `from` and `to` are the same tile. */
 export interface TileEffectView {
@@ -286,6 +289,15 @@ export interface TileEffectView {
     /** The wolf's round on this prey. */
     round?: number;
     tile?: TileId;
+  };
+  /** The Necromancer's magic: the event told, and what its line needs. */
+  undead?: {
+    act: NecromancerEvent["type"];
+    otherName?: string;
+    count?: number;
+    /** The duel: theirs, then the skeleton's. */
+    dice?: readonly [number, number];
+    won?: boolean;
   };
   /** Tiles Cleansing Tide washed, tiles a trample knocked back, or Time Warp's rounds. */
   count?: number;

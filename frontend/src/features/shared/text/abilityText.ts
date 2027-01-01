@@ -69,7 +69,8 @@ import {
 } from "@/game/domain/characters/auric/tide";
 import { BRUTE_ENERGY, BRUTE_PUSH, TRAMPLE_PUSH } from "@/game/domain/characters/bjorn/untamed";
 import { TIME_ROUNDS } from "@/game/domain/characters/cronos/timeWarp";
-import { RESURRECTION_CARDS } from "@/game/domain/characters/necromancer/resurrection";
+import { DEAD_STEP, MAX_DEAD, REBIRTH_REACH } from "@/game/domain/characters/necromancer/dead";
+import { PLAGUE_ROUNDS } from "@/game/domain/characters/necromancer/falls";
 import { FADE_EVERY, FADE_ROUNDS } from "@/game/domain/characters/warden/shadow";
 import { PICKPOCKET_ENERGY } from "@/game/domain/characters/warden/pickpocket";
 import { STOLEN_SLOTS } from "@/game/domain/characters/warden/faceTheft";
@@ -181,10 +182,10 @@ export const ABILITY_TEXT: Readonly<Record<AbilityId, { name: string; descriptio
     description: `Carrega em ${abilityCycle("cardGamble")} turnos e pede pelo menos 1 carta na mão e ${CARD_GAMBLE_ENERGY} de energia. Ao usar, escolha o oponente e role o dado da sorte, que decide cartas e energia de uma vez. De 1 a ${CARD_GAMBLE_LOSES_UP_TO}: ele leva ${CARD_GAMBLE_LOST} carta aleatória e ${CARD_GAMBLE_ENERGY} de energia suas. De ${CARD_GAMBLE_LOSES_UP_TO + 1} a ${CARD_GAMBLE_JACKPOT - 1}: você rouba ${CARD_GAMBLE_STOLEN} cartas aleatórias e até ${CARD_GAMBLE_ENERGY} de energia. No ${CARD_GAMBLE_JACKPOT}: rouba ${CARD_GAMBLE_STOLEN} cartas, épicas primeiro, e até ${CARD_GAMBLE_JACKPOT_ENERGY} de energia. Sozinho: o azar descarta 1 carta e tira ${CARD_GAMBLE_ENERGY} de energia; a sorte compra ${CARD_GAMBLE_DRAWS} cartas e dá +${CARD_GAMBLE_ENERGY}; o ${CARD_GAMBLE_JACKPOT} dá ${CARD_GAMBLE_EPICS} épicas e +${CARD_GAMBLE_JACKPOT_ENERGY}. Se a carta roubada for exclusiva de outro personagem, você a falsifica: ela vai para o descarte do dono e você ganha uma carta do baralho comum da mesma raridade. Dá para apostar contra quem está protegido ou fora de alcance: ganhando, é bloqueado; perdendo, 1 carta e ${CARD_GAMBLE_ENERGY} de energia suas vão fora. Sem nenhum oponente ao alcance, você também pode tentar o Lance da Sorte: compra tantas cartas quanto o dado mostrar.`,
     active: "Os dados da sorte rolaram",
   },
-  resurrection: {
-    name: "Ressurreição",
-    description: `Carrega em ${abilityCycle("resurrection")} turnos. Ao usar, escolha até ${RESURRECTION_CARDS} cartas entre as que você já jogou ou descartou: elas voltam para a sua mão, mas viram pó quando saírem dela de novo.`,
-    active: "Cartas trazidas de volta",
+  raiseDead: {
+    name: "Erguer os Mortos",
+    description: `Passiva, Almas Penadas: sempre que um rival cai em armadilha, é jogado para trás, vai para o inferno ou perde a vez, a alma dele fica flutuando naquela casa. Carrega em ${abilityCycle("raiseDead")} turnos. Ao usar, cada alma do mapa vira um esqueleto seu, e mais um se ergue na sua casa (no máximo ${MAX_DEAD}). Eles andam ${DEAD_STEP} casas por rodada. O rival que parar na casa de um esqueleto duela no dado com ele: tirando mais, quebra o esqueleto; empatando ou perdendo, pega a Praga por ${PLAGUE_ROUNDS} rodadas, e cada casa em que ele parar ganha uma alma. Ele se livra da Praga passando por outro rival seu, que fica com ela. E, quando você é mandado para trás ou para o inferno, renasce no esqueleto mais próximo, a até ${REBIRTH_REACH} casas.`,
+    active: "Os mortos se ergueram",
   },
   poisonedContract: {
     name: "Contrato Envenenado",

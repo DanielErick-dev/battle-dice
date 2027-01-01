@@ -79,11 +79,12 @@ export const CHARACTER_GUIDES: Readonly<Record<CharacterId, CharacterGuide>> = {
     ],
   },
   necromancer: {
-    role: "Cartas · reaproveitamento",
-    style: "Traz de volta as melhores cartas que já jogou.",
+    role: "Invocação · praga",
+    style: "Transforma cada queda dos rivais em um esqueleto que anda pelo mapa e luta por ele.",
     tips: [
-      "Jogue suas melhores cartas cedo: a Ressurreição as devolve depois.",
-      "As cartas ressuscitadas viram pó ao sair da mão de novo: use-as bem.",
+      "Espere ter algumas almas no mapa antes de erguer os mortos: cada uma vira um esqueleto.",
+      "Com um esqueleto seu por perto, cair não dói: você acorda no corpo dele.",
+      "Praga em quem lidera: cada casa em que ele para vira mais uma alma sua.",
     ],
   },
   scribe: {

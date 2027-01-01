@@ -1,4 +1,4 @@
-import { Quaternion, Vector3 } from "three";
+import { Matrix4, Quaternion, Vector3 } from "three";
 
 /** A drop, then bounces losing height; durations in seconds. */
 const BOUNCES = [
@@ -54,6 +54,17 @@ export function restingRotation(value: number, yaw: number): Quaternion {
   const turn = new Quaternion().setFromAxisAngle(UP, yaw);
   const face = FACES[value];
   return face ? turn.multiply(new Quaternion().setFromUnitVectors(face.normal, UP)) : turn;
+}
+
+const basis = new Matrix4();
+const shown = new Quaternion();
+
+/** Turns the die so `value`, upright, looks the way `facing` does (a camera's own orientation: it looks back at it). */
+export function facingRotation(value: number, facing: Quaternion, out: Quaternion): Quaternion {
+  const face = FACES[value];
+  if (!face) return out.copy(facing);
+  shown.setFromRotationMatrix(basis.makeBasis(face.u, face.v, face.normal)).invert();
+  return out.copy(facing).multiply(shown);
 }
 
 /** Which bounce segment `elapsed` falls in (0 = the drop, past the end = resting) and how far into it. */

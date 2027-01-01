@@ -26,7 +26,7 @@ import { DashLanding } from "@/features/match/scene/effects/dormantFury";
 import { SnowHop } from "@/features/match/scene/effects/fairy";
 import { HitBurst } from "@/features/match/scene/effects/impact";
 import { Presence } from "@/features/match/scene/effects/morwen";
-import { Resurrection } from "@/features/match/scene/effects/necromancer";
+import { GraveCall } from "@/features/match/scene/effects/necromancer";
 import { BendingHands, CLIP_ELEMENTS } from "@/features/match/scene/effects/tenzai";
 import { VialThrow } from "@/features/match/scene/effects/transmutation";
 import type { TokenEffect, TokenFx } from "@/features/match/scene/effects/types";
@@ -38,7 +38,7 @@ import { DEFAULT_TIMINGS } from "@/features/shared/config";
 import { TILE_HEIGHT, type Vec3 } from "@/features/shared/board/boardLayout";
 
 /** The match's own effects, as they'd go off on a figure alone in a match. */
-const AURA: readonly TokenEffect[] = [AbilityFlash, ShoveImpact, KnockedBurst, SnowHop, Resurrection, Presence];
+const AURA: readonly TokenEffect[] = [AbilityFlash, ShoveImpact, KnockedBurst, SnowHop, GraveCall, Presence];
 const GROUND: readonly TokenEffect[] = [DashLanding, HitBurst];
 const BODY: readonly TokenEffect[] = [VialThrow];
 
@@ -122,7 +122,8 @@ function useStageToken({ character, act, acting }: ActShow): TokenFx | null {
     weeded: null,
     overWall: false,
     hauled: false,
-    gulped: false,
+    gripped: false,
+    duelling: false,
     hit: hurt === null || act?.clip === "punch" ? null : { id: hurt, strength: 0.7, recoil: true },
     live: { ...live, acting },
   };

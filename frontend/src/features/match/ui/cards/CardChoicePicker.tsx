@@ -65,7 +65,7 @@ interface CardChoicePickerProps {
   cancelLabel?: string;
 }
 
-/** Picks up to `max` cards (exactly `max` when `required`): Resurrection's graveyard, Spectral Plunder's hand. */
+/** Picks up to `max` cards (exactly `max` when `required`): Graveyard Raider's piles, Spectral Plunder's hand. */
 export function CardChoicePicker({
   title,
   subtitle,

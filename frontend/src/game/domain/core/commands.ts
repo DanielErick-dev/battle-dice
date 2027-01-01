@@ -33,7 +33,7 @@ export type GameCommand =
       dance?: readonly DanceStep[];
       /** The Jester's Roulette. */
       colour?: RouletteColour;
-      /** Morwen's Whistle: which of her beasts acts (a frog also needs `targetId`). */
+      /** Morwen's Whistle: which of her beasts acts (a frog also needs `targetId`); the Body Swap: which skeleton. */
       beastId?: string;
       /** Morwen's Metamorphosis. */
       form?: BeastKind;
@@ -81,8 +81,6 @@ export type GameCommand =
 
 /** What an activated ability asks for, each field for the abilities named. */
 export interface AbilityChoice {
-  /** Discard pile cards (Resurrection). */
-  cardUids?: readonly string[];
   /** Card Gamble (random when absent), Time Warp, Hell's Drag and Face Theft. */
   targetId?: PlayerId;
   /** Arrow Rain; traps by default. */

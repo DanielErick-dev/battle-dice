@@ -21,6 +21,7 @@ import { enchantressCopy } from "./enchantress";
 import { alliesCopy } from "./allies";
 import { hellDebtCopy } from "./hellDebt";
 import { morwenCopy } from "./morwen";
+import { necromancerCopy } from "./necromancer";
 import type { Copy, CopyEntry } from "./types";
 
 const EFFECT_COPY: Readonly<Record<TileEffectKind, CopyEntry>> = {
@@ -46,6 +47,7 @@ const EFFECT_COPY: Readonly<Record<TileEffectKind, CopyEntry>> = {
   ...alliesCopy,
   ...hellDebtCopy,
   ...morwenCopy,
+  ...necromancerCopy,
 };
 
 /** What the banner says for this effect. */

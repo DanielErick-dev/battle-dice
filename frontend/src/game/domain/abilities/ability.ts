@@ -17,7 +17,7 @@ export type AbilityId =
   | "dormantFury" // this turn's roll times DORMANT_FURY_MULTIPLIER, card modifiers included
   | "arrowRain" // characters/archer/
   | "cardGamble" // characters/jester/
-  | "resurrection" // characters/necromancer/
+  | "raiseDead" // the Necromancer's: souls of the fallen get up as skeletons, his spare bodies (characters/necromancer/)
   | "poisonedContract" // the Flesh Scribe's: sealed scrolls that poison a hand (characters/scribe/)
   | "faceTheft" // the Shadow Warden's: takes an opponent's ability to fire later (characters/warden/)
   | "fairyBloom" // characters/fairy/
@@ -26,10 +26,6 @@ export type AbilityId =
 
 /** Ocular Awakening's flames or armour, Time Warp's halt or reverse, Card Gamble's "fortune" (thrown for cards). */
 export type AbilityPower = "flames" | "armour" | "halt" | "reverse" | "fortune";
-
-export function needsDiscardChoice(ability: AbilityId | null): boolean {
-  return ability === "resurrection";
-}
 
 /** Offered by the board rather than used from the button (the Void's stealing aside, see abilityBlocker). */
 export function isReactive(ability: AbilityId): boolean {

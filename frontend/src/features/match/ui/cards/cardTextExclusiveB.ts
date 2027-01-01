@@ -7,6 +7,9 @@ import {
   WHISTLE_YANK,
 } from "@/game/domain/characters/morwen/cards";
 import { TADPOLE_SPIT, TONGUE_REACH } from "@/game/domain/characters/morwen/frog";
+import { NIGHT_STEP, REBIRTH_REACH } from "@/game/domain/characters/necromancer/dead";
+import { PLAGUE_ROUNDS } from "@/game/domain/characters/necromancer/falls";
+import { COLOSSUS_DEAD, COLOSSUS_ROUNDS, NIGHT_ROUNDS, PLAGUE_REACH } from "@/game/domain/characters/necromancer/cards";
 import { CUB_DRAG, TWIN_FOOD, TWIN_ROUNDS } from "@/game/domain/characters/morwen/wolf";
 import {
   ALL_IN_JACKPOT_STOLEN,
@@ -279,5 +282,26 @@ export const EXCLUSIVE_CARD_TEXT_B = {
   crimsonMoon: {
     name: "Lua Carmesim",
     description: `Triunfo. Queime outra carta da mão. Por ${MOON_ROUNDS} rodadas, nada atinge você: nem casas ruins, nem rivais. Você joga dois dados e escolhe qual vale, e as suas feras recusam comida.`,
+  },
+  plagueBreath: {
+    name: "Sopro da Praga",
+    description: `Um rival a até ${PLAGUE_REACH} casas pega a Praga por ${PLAGUE_ROUNDS} rodadas: cada casa em que ele parar ganha uma alma. Ele se livra dela passando por outro rival seu, que fica com ela.`,
+  },
+  bodySwap: {
+    name: "Trocar de Corpo",
+    description: `Abandone seu corpo e acorde em um esqueleto seu a até ${REBIRTH_REACH} casas. O corpo que você deixou vira um esqueleto.`,
+  },
+  graveHands: {
+    name: "Mãos da Cova",
+    description:
+      "Mãos de osso arrastam todos os rivais até a armadilha mais próxima: a da frente ou, se não houver, a de trás. A armadilha dispara, ninguém ganha casas com isso, e cada um deixa uma alma.",
+  },
+  boneColossus: {
+    name: "Colosso de Ossos",
+    description: `Funda ${COLOSSUS_DEAD} esqueletos seus em um gigante. Por ${COLOSSUS_ROUNDS} rodadas você anda no ombro dele, e nenhuma casa ruim toca em você.`,
+  },
+  nightOfTheDead: {
+    name: "Noite dos Mortos",
+    description: `Triunfo. Queime outra carta da mão. Por ${NIGHT_ROUNDS} rodadas seus esqueletos correm ${NIGHT_STEP} casas por rodada. Quando ela acaba, você renasce no que estiver mais à frente.`,
   },
 } satisfies Partial<Record<CardId, { name: string; description: string }>>;

@@ -22,7 +22,6 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
 
 - **Alquimista:** muitas vezes não tem carta para transmutar. Opções: ingredientes da mão OU do descarte; 2 de energia como ingrediente; "Pedra Filosofal" (uma armadilha à frente vira bênção).
 - **Coringa:** mais apostas e o seletor de 3 apostas aleatórias (hoje só existe o Roubo de Cartas).
-- ~~**Necromante:** na Ressurreição, as cartas sobem do chão em fogo verde-azulado.~~ _Feito em 24/12/2026 (`necromancer/RisenCards.tsx`), falta ver na tela._
 - **Fada / Inverno Eterno:**
   - O Bjorn ganha vantagem no gelo?
   - A onda de gelo pega primeiro quem está atrás (favorece o líder). Isso é intencional?

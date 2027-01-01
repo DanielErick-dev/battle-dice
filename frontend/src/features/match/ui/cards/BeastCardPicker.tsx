@@ -8,6 +8,8 @@ import {
   whistleOptions,
 } from "@/game/domain/characters/morwen/cards";
 import type { Beast, BeastKind } from "@/game/domain/characters/morwen/types";
+import { swapBodies } from "@/game/domain/characters/necromancer/cards";
+import { progressOf } from "@/game/domain/characters/necromancer/dead";
 import type { CardInstance, PlayerId } from "@/game/domain/types";
 import { TargetPicker } from "../hud/TargetPicker";
 import { BEAST_TEXT, WOLF_TEXT } from "../morwenText";
@@ -27,7 +29,7 @@ const SHAPE_DETAIL: Readonly<Record<BeastKind, string>> = {
   spider: `gruda no próximo rival por ${CLING_ROUNDS} rodadas`,
 };
 
-/** Morwen's cards that ask about a beast: which one the Whistle stirs, or which one she turns into. */
+/** Cards that ask about one of their own creatures: which beast Morwen stirs or turns into, which body he wakes in. */
 export function BeastCardPicker({ card, table, playerId, onPick, onCancel }: BeastCardPickerProps) {
   const title = cardText(card.cardId).name;
   if (card.cardId === "metamorphosis") {
@@ -46,6 +48,24 @@ export function BeastCardPicker({ card, table, playerId, onPick, onCancel }: Bea
             : form === "spider"
               ? "nenhum rival perto à frente"
               : "sem casa de sapo à frente",
+        }))}
+        onCancel={onCancel}
+      />
+    );
+  }
+  if (card.cardId === "bodySwap") {
+    const player = table.players.find(({ id }) => id === playerId);
+    const at = player ? Math.floor(progressOf(table.board, player)) : 0;
+    const bodies = player ? swapBodies(table, player).toSorted((a, b) => b.tile - a.tile) : [];
+    return (
+      <TargetPicker
+        title={title}
+        tone="text-teal-300"
+        subtitle="Em qual esqueleto você acorda?"
+        alternatives={bodies.map(({ id, tile }) => ({
+          label: `💀 Casa ${tile}`,
+          detail: tile > at ? `${tile - at} à frente` : `${at - tile} atrás`,
+          onPick: () => onPick({ beastId: id }),
         }))}
         onCancel={onCancel}
       />

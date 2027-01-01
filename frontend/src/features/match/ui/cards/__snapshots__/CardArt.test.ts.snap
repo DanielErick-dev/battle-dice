@@ -44,6 +44,10 @@ exports[`CardArt > bloodTear 1`] = `"<link rel="preload" as="image" href="/cards
 
 exports[`CardArt > bluff 1`] = `"<link rel="preload" as="image" href="/cards/bluff.webp"/><img src="/cards/bluff.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
+exports[`CardArt > bodySwap 1`] = `"<link rel="preload" as="image" href="/cards/bodySwap.webp"/><img src="/cards/bodySwap.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > boneColossus 1`] = `"<link rel="preload" as="image" href="/cards/boneColossus.webp"/><img src="/cards/boneColossus.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
 exports[`CardArt > borrowedHeart 1`] = `"<link rel="preload" as="image" href="/cards/borrowedHeart.webp"/><img src="/cards/borrowedHeart.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > brood 1`] = `"<link rel="preload" as="image" href="/cards/brood.webp"/><img src="/cards/brood.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
@@ -118,6 +122,8 @@ exports[`CardArt > graceFlight 1`] = `"<link rel="preload" as="image" href="/car
 
 exports[`CardArt > grandBall 1`] = `"<link rel="preload" as="image" href="/cards/grandBall.webp"/><img src="/cards/grandBall.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
+exports[`CardArt > graveHands 1`] = `"<link rel="preload" as="image" href="/cards/graveHands.webp"/><img src="/cards/graveHands.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
 exports[`CardArt > graveyardRaider 1`] = `"<link rel="preload" as="image" href="/cards/graveyardRaider.webp"/><img src="/cards/graveyardRaider.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > healingHerb 1`] = `"<link rel="preload" as="image" href="/cards/healingHerb.webp"/><img src="/cards/healingHerb.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
@@ -154,9 +160,13 @@ exports[`CardArt > metamorphosis 1`] = `"<link rel="preload" as="image" href="/c
 
 exports[`CardArt > mysticGate 1`] = `"<link rel="preload" as="image" href="/cards/mysticGate.webp"/><img src="/cards/mysticGate.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
+exports[`CardArt > nightOfTheDead 1`] = `"<link rel="preload" as="image" href="/cards/nightOfTheDead.webp"/><img src="/cards/nightOfTheDead.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
 exports[`CardArt > oracleEye 1`] = `"<link rel="preload" as="image" href="/cards/oracleEye.webp"/><img src="/cards/oracleEye.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > overloadThruster 1`] = `"<link rel="preload" as="image" href="/cards/overloadThruster.webp"/><img src="/cards/overloadThruster.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
+
+exports[`CardArt > plagueBreath 1`] = `"<link rel="preload" as="image" href="/cards/plagueBreath.webp"/><img src="/cards/plagueBreath.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 
 exports[`CardArt > polarityContamination 1`] = `"<link rel="preload" as="image" href="/cards/polarityContamination.webp"/><img src="/cards/polarityContamination.webp" alt="" draggable="false" class="h-full w-full object-cover" aria-hidden="true"/>"`;
 

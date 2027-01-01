@@ -17,6 +17,7 @@ const { players } = createGame(
 type Fields = Readonly<Record<string, unknown>>;
 
 const card = { uid: "c1", cardId: "windStep" };
+const bones = (id: string) => ({ id, owner: "p1", tile: 12, of: "p2" });
 const fused = { uid: "c2", cardId: "windStep", fused: true };
 const none = [{}];
 
@@ -190,7 +191,29 @@ const CASES: Readonly<Record<GameEvent["type"], readonly Fields[]>> = {
   ],
   armourRaised: [{ turns: 1 }, { turns: 2 }],
   armourHeld: none,
-  cardsResurrected: [{ cards: [card] }, { cards: [card, card] }],
+  soulReleased: [{ tile: 12 }],
+  deadRaised: [{ dead: [bones("a")] }, { dead: [bones("a"), bones("b")] }],
+  deadCrumbled: [
+    { owner: "p1", ids: ["a"] },
+    { owner: "p1", ids: ["a", "b"] },
+  ],
+  deadMarched: [{ owner: "p1", marches: [{ id: "a", path: [13, 14] }] }],
+  deadDuel: [
+    { owner: "p2", deadId: "a", tile: 12, dice: [5, 2], won: true },
+    { owner: "p2", deadId: "a", tile: 12, dice: [2, 2], won: false },
+  ],
+  plagueCaught: [
+    { by: "p2", rounds: 4, from: null },
+    { by: "p2", rounds: 2, from: "p3" },
+  ],
+  plagueEnded: none,
+  necromancerReborn: [{ deadId: "a", from: 30, to: 12 }],
+  bodySwapped: [{ deadId: "a", from: 30, to: 12 }],
+  graveHandsRose: [{ dragged: [] }, { dragged: [{ playerId: "p2", path: [11, 12] }] }],
+  colossusRose: [{ ids: ["a", "b", "c"], rounds: 3 }],
+  colossusFell: none,
+  nightOfDeadFell: [{ rounds: 3 }],
+  nightOfDeadEnded: none,
   hiddenTrapSprung: none,
   soulMarked: [
     { by: "p2", wounds: ["card"] },

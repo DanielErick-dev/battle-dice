@@ -32,6 +32,8 @@ export interface TokenActs {
   lastOutburst: number | null;
   /** Undefined until the first frame: a gesture made before the figure came in isn't news. */
   lastEmote: number | null | undefined;
+  /** Turned to whoever they duel, to face the path again once it is over. */
+  squared: boolean;
   /** Jumping a wall: when it took off, and whether it's still on the wall's tile. */
   vaultStartedAt: number | null;
   onWall: boolean;
@@ -69,7 +71,8 @@ export interface PoseInput {
     | "emote"
     | "overWall"
     | "hauled"
-    | "gulped"
+    | "gripped"
+    | "duelling"
   >;
   traits: ActTraits;
   lengths: ClipLengths;
@@ -137,6 +140,7 @@ export function createTokenActs(): TokenActs {
     lastVerdict: null,
     lastOutburst: null,
     lastEmote: undefined,
+    squared: false,
     reaction: null,
     sitStartedAt: null,
   };

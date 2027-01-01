@@ -42,6 +42,8 @@ export const PROPS = {
   beastWolf: "/models/props/morwen/wolf.glb",
   beastSpider: "/models/props/morwen/spider.glb",
   beastFrog: "/models/props/morwen/frog.glb",
+  undead: "/models/props/necromancer/skeleton-rigged.glb",
+  boneColossus: "/models/props/necromancer/colossus.glb",
   hellHand: "/models/props/seraphiel/hell-hand.glb",
   fairyWings: "/models/props/fairy/wings.glb",
   seraphWings: "/models/props/seraphiel/wings.glb",

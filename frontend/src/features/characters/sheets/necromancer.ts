@@ -2,12 +2,12 @@ import { model, type CharacterDefinition } from "../types";
 
 export const necromancer = {
   name: "Necromante",
-  epithet: "O que foi jogado não morre",
+  epithet: "Quem cai, serve",
   // Ghostly teal, the glow of spirits called back.
   color: "#2dd4bf",
   model: model("necromancer"),
   chair: "necromancerThrone",
-  ability: "resurrection",
+  ability: "raiseDead",
   // His claws tear free of the ground.
   castImpactSeconds: 1.5,
   playable: true,

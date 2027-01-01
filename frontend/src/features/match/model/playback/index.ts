@@ -30,6 +30,7 @@ import { alchemistSteps } from "./alchemist";
 import { alvaSteps } from "./alva";
 import { enchantressSteps } from "./enchantress";
 import { morwenSteps } from "./morwen";
+import { necromancerSteps } from "./necromancer";
 import { withHeldFrame } from "./heldFrame";
 import { playedTogether } from "./together";
 import type { PlaybackStep, StepHandlers } from "./types";
@@ -62,6 +63,7 @@ const HANDLERS: StepHandlers<GameEvent["type"]> = {
   ...alvaSteps,
   ...enchantressSteps,
   ...morwenSteps,
+  ...necromancerSteps,
 };
 
 export function eventToSteps(event: GameEvent, timings: PlaybackTimings): PlaybackStep[] {
@@ -190,6 +192,8 @@ function syncStep(state: GameState): PlaybackStep {
       pendingRaid: state.pendingRaid,
       pendingBluff: state.pendingBluff,
       beasts: state.beasts,
+      souls: state.souls,
+      dead: state.dead,
       pendingOmen: state.pendingOmen,
       inversion: state.inversion,
       elementals: state.elementals,

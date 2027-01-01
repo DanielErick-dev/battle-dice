@@ -7,6 +7,7 @@ import { VoiceSlot } from "@/features/shared/audio/voiceSlot";
 import type { BeastKind } from "@/game/domain/characters/morwen/types";
 import type { BeastActView } from "../model/matchView";
 import { beastSound, morwenSound, type MorwenSound } from "./beastSounds";
+import { deadSound, type DeadSound } from "./deadSounds";
 import { SKIP_RATE } from "../model/matchStore";
 import { ABILITY_VOICES, voiceFilesOf, voiceTake, type VoiceLine } from "./voices";
 
@@ -62,6 +63,7 @@ export interface MatchSounds {
   beast: (kind: BeastKind, act: BeastActView["act"]) => void;
   /** Her doll's needles, her moon rising, her change of shape. */
   morwen: (sound: MorwenSound) => void;
+  dead: (sound: DeadSound) => void;
   win: () => void;
 }
 
@@ -221,6 +223,8 @@ export class SynthSounds implements MatchSounds {
 
   morwen = (sound: MorwenSound): void => this.play(morwenSound(sound));
 
+  dead = (sound: DeadSound): void => this.play(deadSound(sound));
+
   win = (): void =>
     this.play((synth, at) => {
       const notes = [523.25, 659.25, 783.99, 1046.5];
@@ -350,6 +354,22 @@ const CARD_SIGNATURES: Partial<Record<CardId, (synth: Synth, at: number) => void
     );
   },
   crimsonMoon: (synth, at) => synth.tone(at, 1.4, 73.4, 55, "sawtooth", 0.2, { lowpass: 420, attack: 0.3 }),
+  // A rasping breath drawn in before it's let out.
+  plagueBreath: (synth, at) => {
+    synth.noiseSweep(at, 0.7, 1800, 600, 0.22, 2);
+    synth.tone(at, 0.7, 82, 98, "sawtooth", 0.12, { lowpass: 300, attack: 0.3 });
+  },
+  bodySwap: (synth, at) => synth.tone(at, 1.1, 196, 98, "sine", 0.22, { attack: 0.15, detune: 11 }),
+  graveHands: (synth, at) => {
+    synth.tone(at, 1.2, 52, 41, "sawtooth", 0.22, { lowpass: 260, attack: 0.4 });
+    synth.noiseSweep(at + 0.2, 1, 120, 420, 0.3);
+  },
+  boneColossus: (synth, at) => {
+    [0, 0.28, 0.56].forEach((beat) => synth.tone(at + beat, 0.25, 74, 36, "sine", 0.55));
+  },
+  nightOfTheDead: (synth, at) => {
+    [98, 198, 268].forEach((pitch) => synth.tone(at, 1.8, pitch, pitch * 0.99, "sine", 0.14));
+  },
   ancientScroll: (synth, at) => {
     synth.noiseSweep(at, 0.5, 600, 2400, 0.2, 0.8);
     synth.tone(at + 0.2, 0.6, 392, 523.25, "triangle", 0.1);

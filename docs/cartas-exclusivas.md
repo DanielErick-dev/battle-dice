@@ -99,14 +99,15 @@ As 5 cartas estão em `docs/regras.md` §4 e em `characters/alchemist/cards.ts`:
 | Olho de Águia     | Rara · 2         | Lançamento: role 3 dados e fique com o maior.                                  |
 | Flecha Envenenada | Épica · 3        | Mira: o oponente perde 3 de energia.                                           |
 
-### Necromante (Ressurreição)
+### Necromante (Erguer os Mortos) · implementadas 01/01/2027
 
-| Carta             | Raridade · custo | Efeito                                                                  |
-| ----------------- | ---------------- | ----------------------------------------------------------------------- |
-| Ossos do Chão     | Comum · 1        | Uma carta do descarte volta para o topo do baralho.                     |
-| Pacto Sombrio     | Incomum · 2      | +1 de carga na habilidade e +1 de energia.                              |
-| Toque da Morte    | Rara · 2         | Mira: o oponente descarta a carta mais cara da mão.                     |
-| Exército de Ossos | Épica · 3        | Bônus: +1 na próxima rolagem para cada carta no seu descarte (máx. +5). |
+| Carta            | Raridade · custo    | Efeito                                                                                                                                                     |
+| ---------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sopro da Praga   | Comum · 1           | Mira: um rival a até 10 casas pega a Praga por 4 rodadas.                                                                                                  |
+| Trocar de Corpo  | Incomum · 2         | Acorda em um esqueleto seu a até 20 casas; o corpo antigo vira esqueleto.                                                                                  |
+| Mãos da Cova     | Épica · 3           | Arrasta todos os rivais até a armadilha visível mais próxima à frente (sem nenhuma, a de trás). Ela dispara, ninguém ganha casas e cada um deixa uma alma. |
+| Colosso de Ossos | Épica · 3           | Funde 3 esqueletos num gigante: por 3 rodadas ele anda no ombro e nenhuma casa ruim toca nele.                                                             |
+| Noite dos Mortos | Épica · 5 (triunfo) | Queima outra carta. Por 3 rodadas os esqueletos correm 8 casas; no fim ele renasce no mais adiantado.                                                      |
 
 ### Escriba da Carne (Contrato Envenenado) — implementado 22/11
 

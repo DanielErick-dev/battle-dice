@@ -9,7 +9,7 @@ const CHARACTERS_DIR = path.resolve("src/features/characters");
 /** Not a character's: what all of them share. */
 const SHARED = ["core", "shared", "sheets", "accessories"];
 /** Only their entrances on the menu show these. */
-const MENU_ONLY: readonly PropId[] = ["enchantressHandbag"];
+const MENU_ONLY: readonly PropId[] = ["enchantressHandbag", "skull", "skeleton"];
 
 function sources(folder: string): string[] {
   return readdirSync(folder, { recursive: true, encoding: "utf8" })

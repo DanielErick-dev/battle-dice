@@ -88,7 +88,7 @@ const ORNAMENTED: readonly Tile["effect"]["kind"][] = ["portal", "trap", "advanc
 
 /** Whether a tile's plaque carries its rune on a medallion: special tiles without a 3D ornament. */
 export function showsRune(tile: Tile, theme: TileTheme): boolean {
-  return theme.kind !== "regular" && !ORNAMENTED.includes(tile.effect.kind);
+  return theme.kind !== "regular" && theme.kind !== "destroyed" && !ORNAMENTED.includes(tile.effect.kind);
 }
 
 /** How far over the number plaque's middle the medallion's middle sits, along the plaque's lean. */

@@ -1,5 +1,5 @@
 import { isRival } from "../core/teams";
-import { getTile } from "./board";
+import { getTile, pathReached } from "./board";
 import { HIDDEN_TRAP_PUSH, relocateHiddenTrap } from "./hiddenTraps";
 import { loseEnergy } from "../core/energy";
 import { moveTo, playerIn, updatePlayer, type Draft } from "../core/draft";
@@ -39,8 +39,11 @@ export function loseTurns(draft: Draft, playerId: PlayerId, tile: TileId): void 
   tallyWound(draft, playerId, tile, "turn");
 }
 
-/** The Arcane Shield blocks traps but not curses; a found hidden trap moves, blocked or not. */
-export function strike(draft: Draft, playerId: PlayerId, tile: TileId, threat: Threat): void {
+/**
+ * The Arcane Shield blocks traps but not curses; a found hidden trap moves, blocked or not.
+ * `limit`: whoever was dragged to the trap never ends up past it.
+ */
+export function strike(draft: Draft, playerId: PlayerId, tile: TileId, threat: Threat, limit?: TileId): void {
   const { board } = draft.state;
   const effect = getTile(board, tile).effect;
 
@@ -65,8 +68,9 @@ export function strike(draft: Draft, playerId: PlayerId, tile: TileId, threat: T
     return;
   }
   if (effect.kind !== "trap") return;
-  draft.events.push({ type: "trapTriggered", playerId, from: tile, to: effect.to });
-  moveTo(draft, playerId, effect.to);
+  const to = limit !== undefined && pathReached(board, limit) < effect.to ? limit : effect.to;
+  draft.events.push({ type: "trapTriggered", playerId, from: tile, to });
+  moveTo(draft, playerId, to);
   // A trap only stokes Akane's Inner Flame.
   kindle(draft, playerId);
   if (effect.curse) tileCurse(draft, playerId, tile, effect.curse, curses);

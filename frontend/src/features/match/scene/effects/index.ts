@@ -13,7 +13,17 @@ import { ArmourShell, BlackFlames, Eclipse, HungKunai, SusanooArmour, SwordCuts,
 import { Beasts, Doll, Moon, Presence, Shapes } from "./morwen";
 import { Juggling, OwnGesture } from "./gestures";
 import { SummonStaff } from "./summonStaff";
-import { Resurrection } from "./necromancer";
+import {
+  Colossi,
+  Dead,
+  DeadOfNight,
+  GraveCall,
+  GraveGrip,
+  LostSouls,
+  PlagueCloud,
+  Rebirth,
+  Sickness,
+} from "./necromancer";
 import { Seals } from "./seals";
 import { Fall, HeavenChains, HellsDrag, HellGates } from "./seraphiel";
 import { ShadowTraps, WardenSmoke } from "./specters";
@@ -67,7 +77,8 @@ export const TOKEN_EFFECTS: {
     Eclipse,
     Trance,
     Presence,
-    Resurrection,
+    GraveCall,
+    Sickness,
     GearClock,
     AbilityFlash,
   ],
@@ -124,6 +135,13 @@ export const BOARD_EFFECTS: readonly BoardEffect[] = [
   Beasts,
   Shapes,
   Doll,
+  LostSouls,
+  Dead,
+  Colossi,
+  GraveGrip,
+  PlagueCloud,
+  Rebirth,
+  DeadOfNight,
   Whirlpools,
   LeviathanLeap,
   Seals,

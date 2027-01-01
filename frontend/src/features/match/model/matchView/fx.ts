@@ -158,6 +158,14 @@ export interface MatchFx {
   doll: { id: number; playerId: PlayerId; targetId: PlayerId; failed: boolean } | null;
   /** Morwen in a beast's shape until she stops. */
   shift: { id: number; playerId: PlayerId; form: BeastKind } | null;
+  /** The Necromancer's skeletons doing something (see characters/necromancer/Skeleton). */
+  dead: DeadActView | null;
+  /** The Necromancer leaving one body (`fall`) and getting up in another (`rise`). */
+  rebirth: { id: number; playerId: PlayerId; phase: "fall" | "rise"; from: TileId; to: TileId } | null;
+  /** Hands of bone holding these players on their way to a trap. */
+  graveHands: { id: number; playerIds: readonly PlayerId[] } | null;
+  /** The Plague breathed out by, or jumping from, `from` to `to`. */
+  plague: { id: number; from: PlayerId; to: PlayerId } | null;
   /** The camera darts over to `tile` and watches it (Tenzai's wall going up there). */
   glance: { tile: TileId } | null;
   /** Time stopped just before an ability's blow (see heldFrame.ts). */
@@ -172,6 +180,18 @@ export interface BeastActView {
   beastId: string;
   act: "arrive" | "attack" | "recoil" | "punched" | "pull" | "love" | "howl" | "tongue" | "spit" | "leave";
   playerId?: PlayerId;
+}
+
+export interface DeadActView {
+  id: number;
+  /** `merge`: torn apart to build the Colossus. */
+  act: "rise" | "duel" | "crumble" | "merge";
+  ids: readonly string[];
+  /** Who it is done to (or by). */
+  playerId?: PlayerId;
+  /** The duel's dice, theirs first, and whether they won. */
+  dice?: readonly [number, number];
+  won?: boolean;
 }
 
 export interface BendingView {
@@ -208,6 +228,10 @@ export const NO_FX: MatchFx = {
   beast: null,
   doll: null,
   shift: null,
+  dead: null,
+  rebirth: null,
+  graveHands: null,
+  plague: null,
   glance: null,
   held: null,
   emotes: {},

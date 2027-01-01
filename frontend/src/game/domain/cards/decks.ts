@@ -67,9 +67,9 @@ export function buildDeck(cards: readonly CardId[], random: RandomSource): CardI
   );
 }
 
-/** Risen cards (Resurrection) crumble instead, gone from the game, and so do Sealed Scrolls; poison and stars wash off. */
+/** Sealed Scrolls are gone from the game instead; poison and stars wash off. */
 export function throwOnPile(pile: readonly CardInstance[], cards: readonly CardInstance[]): CardInstance[] {
-  return [...pile, ...cards.filter((card) => !card.risen && !card.scroll).map((card) => cleanCopy(card))];
+  return [...pile, ...cards.filter((card) => !card.scroll).map((card) => cleanCopy(card))];
 }
 
 /** A card back on the pile loses what a hand put on it: the poison, a prophecy's stars and a bluff. */

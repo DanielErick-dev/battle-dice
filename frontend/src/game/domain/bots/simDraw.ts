@@ -17,7 +17,7 @@ export const ABILITIES: readonly AbilityId[] = [
   "dormantFury",
   "arrowRain",
   "cardGamble",
-  "resurrection",
+  "raiseDead",
   "poisonedContract",
   "faceTheft",
   "fairyBloom",

@@ -129,7 +129,13 @@ export type CardId =
   | "preyScent"
   | "metamorphosis"
   | "brood"
-  | "crimsonMoon";
+  | "crimsonMoon"
+  // The Necromancer's own (see characters/necromancer/cards.ts).
+  | "plagueBreath"
+  | "bodySwap"
+  | "graveHands"
+  | "boneColossus"
+  | "nightOfTheDead";
 
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
 
@@ -186,6 +192,8 @@ export interface CardDefinition {
   picksColour?: boolean;
   /** Asks which of one's beasts acts (the Whistle). */
   picksBeast?: boolean;
+  /** Asks which skeleton to wake up in (the Body Swap). */
+  picksBody?: boolean;
   /** Asks which beast to turn into (the Metamorphosis). */
   picksForm?: boolean;
   /** Played face down: the others only see that a card was played (the Love Shield, the Bluff). */
@@ -355,6 +363,13 @@ export const CARD_CATALOG: Readonly<Record<CardId, CardDefinition>> = {
   brood: card("brood", "epic", { exclusive: "beastCall", needsOpponent: true }),
   // Her trump: nothing reaches her, she picks her dice and her beasts take no food.
   crimsonMoon: card("crimsonMoon", "epic", { exclusive: "beastCall", cost: 5, sacrifices: 1 }),
+
+  plagueBreath: card("plagueBreath", "common", { exclusive: "raiseDead", targetsOpponent: true }),
+  bodySwap: card("bodySwap", "uncommon", { exclusive: "raiseDead", picksBody: true }),
+  graveHands: card("graveHands", "epic", { exclusive: "raiseDead", needsOpponent: true }),
+  boneColossus: card("boneColossus", "epic", { exclusive: "raiseDead" }),
+  // His trump: the horde runs for three rounds, and he gets up in whichever of them is furthest along.
+  nightOfTheDead: card("nightOfTheDead", "epic", { exclusive: "raiseDead", cost: 5, sacrifices: 1 }),
 
   tectonicFortification: card("tectonicFortification", "common", { exclusive: "fourElements" }),
   riptideLash: card("riptideLash", "common", { exclusive: "fourElements", cost: 2, needsOpponent: true }),

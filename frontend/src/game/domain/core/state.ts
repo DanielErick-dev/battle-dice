@@ -20,6 +20,7 @@ import type { AlvaState } from "../characters/alva/types";
 import type { VoidBound } from "../characters/zarek/apex";
 import type { Charm, EnchantressState } from "../characters/enchantress/types";
 import type { Beast, MorwenState, PendingOmen, Swallowed } from "../characters/morwen/types";
+import type { NecromancerState, Plague, Soul, Undead } from "../characters/necromancer/types";
 
 export type { PlayerId };
 
@@ -119,6 +120,9 @@ export interface Player {
   enchantress: EnchantressState;
   /** Morwen's doll, Crimson Moon and spider's cling; NO_MORWEN for everyone else. */
   morwen: MorwenState;
+  /** The Necromancer's Colossus and Night of the Dead; NO_NECROMANCER for everyone else. */
+  necromancer: NecromancerState;
+  plague: Plague | null;
   /** Inside one of a Morwen's frogs. */
   swallowed: Swallowed | null;
   /** The Jester's Marked Card waiting for the next die of fortune. */
@@ -147,8 +151,6 @@ export interface PendingBluff extends Held {
 export interface CardInstance {
   uid: string;
   cardId: CardId;
-  /** Brought back by Resurrection: gone for good once it leaves the hand. */
-  risen?: boolean;
   /** See cards/fusion.ts. */
   fused?: boolean;
   /** Poisoned by the Flesh Scribe: played, it turns on its player (see poisonBacklash). Only its holder sees it. */
@@ -261,6 +263,9 @@ export interface GameState {
   pendingBluff: PendingBluff | null;
   /** The wolves, spiders and frogs out on the board. */
   beasts: readonly Beast[];
+  /** Where rivals of a Necromancer fell, waiting to be raised. */
+  souls: readonly Soul[];
+  dead: readonly Undead[];
   /** A question Morwen's magic asks someone. */
   pendingOmen: PendingOmen | null;
   /** Every die and shuffle draws from here, so a stateless server can resolve any command. */

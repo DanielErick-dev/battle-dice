@@ -96,6 +96,24 @@ export function playerBadges(
     title: "Lua Carmesim: nada a atinge, e ela escolhe entre dois dados",
     tone: "bg-red-600/30 text-red-100",
   });
+  add(player.plague, {
+    id: "plague",
+    label: `🤢 Praga ×${player.plague?.rounds ?? 0}`,
+    title: "Com a Praga: cada casa em que para ganha uma alma. Passa para o próximo rival por quem ele passar",
+    tone: "bg-lime-600/25 text-lime-200",
+  });
+  add(player.necromancer.colossus > 0, {
+    id: "colossus",
+    label: `🦴 Colosso ×${player.necromancer.colossus}`,
+    title: "No ombro do Colosso de Ossos: nenhuma casa ruim toca nele",
+    tone: "bg-teal-500/20 text-teal-200",
+  });
+  add(player.necromancer.night > 0, {
+    id: "night",
+    label: `🌑 Noite ×${player.necromancer.night}`,
+    title: "Noite dos Mortos: os esqueletos dele correm. No fim, renasce no que estiver mais à frente",
+    tone: "bg-teal-600/30 text-teal-100",
+  });
   add(player.morwen.cling, {
     id: "cling",
     label: `🕷️ Grudada ×${player.morwen.cling?.rounds ?? 0}`,

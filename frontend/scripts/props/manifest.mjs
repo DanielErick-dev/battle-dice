@@ -234,5 +234,8 @@ export const PROPS = {
   beastWolf: { file: "morwen/props/wolf.glb", animated: true },
   beastSpider: { file: "morwen/props/spider.glb", animated: true },
   beastFrog: { file: "morwen/props/frog.glb", animated: true },
+  // The Necromancer's dead and their giant, rigged bone by bone by scripts/blender/beasts.
+  undead: { file: "necromancer/props/skeleton-rigged.glb", animated: true, texture: 512 },
+  boneColossus: { file: "necromancer/props/colossus.glb", animated: true, texture: 512 },
   gravestone: { file: "necromancer/props/gravestone.glb", vertices: 6_000, texture: 1024, sloppy: true },
 };

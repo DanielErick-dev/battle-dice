@@ -164,6 +164,7 @@ export const SHOTS: Record<TileEffectKind, Shot> = {
   soulMarked: { closeUp: { distance: 0.75, seconds: 1.6 }, trauma: 0.5 },
   soulPaid: { trauma: 0.4 },
   beast: {},
+  undead: {},
 };
 
 /** Morwen's beasts share one effect: each thing they do is filmed its own way. */
@@ -187,11 +188,30 @@ const BEAST_SHOTS: Partial<Record<NonNullable<TileEffectView["beast"]>["act"], S
   crimsonMoonRose: { closeUp: { distance: 0.85, seconds: 2.6 }, trauma: 0.4, fovKick: 1 },
 };
 
+/** And so do the Necromancer's dead. */
+const DEAD_SHOTS: Partial<Record<NonNullable<TileEffectView["undead"]>["act"], Shot>> = {
+  soulReleased: { closeUp: { distance: 0.8, seconds: 1 } },
+  deadRaised: { closeUp: { distance: 0.95, seconds: 2 }, trauma: 0.45 },
+  deadDuel: { closeUp: { distance: 0.68, seconds: 3.1 } },
+  plagueCaught: { closeUp: { distance: 0.95, seconds: 1.8 } },
+  necromancerReborn: { closeUp: { distance: 0.8, seconds: 1.8 }, trauma: 0.55 },
+  bodySwapped: { closeUp: { distance: 0.8, seconds: 1.8 }, trauma: 0.55 },
+  graveHandsRose: { closeUp: { distance: 0.85, seconds: 2.2 }, trauma: 0.7 },
+  // Pulled back for the whole giant to fit, its roar included.
+  colossusRose: { closeUp: { distance: 1.35, seconds: 3.4 }, trauma: 0.9, fovKick: 0.6 },
+  colossusFell: { closeUp: { distance: 1.25, seconds: 2 }, trauma: 0.8 },
+  nightOfDeadFell: { closeUp: { distance: 1.6, seconds: 3.2 }, trauma: 0.8, fovKick: 1 },
+};
+/** The second a duel's blow lands, its dice long stopped. */
+const DUEL_STRUCK: Shot = { closeUp: { distance: 0.68, seconds: 1.4 }, trauma: 0.6 };
+
 /** Wide, to hold both the Susanoo and the wolf it sent flying. */
 const WOLF_PUNCHED: Shot = { closeUp: { distance: 1.12, seconds: 2.6 }, trauma: 0.7 };
 
 export function shotOf(effect: TileEffectView): Shot {
   if (effect.beast?.act === "wolfRepelled" && effect.beast.ward === "susanoo") return WOLF_PUNCHED;
+  if (effect.undead?.act === "deadDuel" && effect.undead.won !== undefined) return DUEL_STRUCK;
+  if (effect.undead) return DEAD_SHOTS[effect.undead.act] ?? SHOTS.undead;
   return (effect.beast && BEAST_SHOTS[effect.beast.act]) ?? SHOTS[effect.kind];
 }
 

@@ -104,6 +104,18 @@ function resolveTile(
     });
     return;
   }
+  // Up on the Colossus the ground can't get at him; it steps on a hidden trap all the same.
+  if (harm && playerIn(draft, playerId).necromancer.colossus > 0) {
+    if (threat === "hiddenTrap") moveHiddenTrap(draft, landed);
+    draft.events.push({
+      type: "trapBlocked",
+      playerId,
+      tile: landed,
+      ward: "colossus",
+      hidden: threat === "hiddenTrap",
+    });
+    return;
+  }
   // Inside a Susanoo the board's harm can't reach her, all but a hidden trap's spike from below.
   if (harm && harm !== "hiddenTrap" && inSusanoo(playerIn(draft, playerId))) {
     draft.events.push({ type: "trapBlocked", playerId, tile: landed, ward: "susanoo", hidden: false });

@@ -87,13 +87,13 @@ Por fim, **rola o dado**: anda, resolve a casa onde parou e a vez passa. **Rolar
 - Três habilidades seguram a carga depois de usadas: **Indomável** (Bjorn), **Engrenagem do Tempo** (Cronos) e **Zona de Incêndio** (Akane).
 - Há um **modo teste** ("Habilidades carregadas") que começa com todas prontas.
 
-| Ciclo | Habilidades                                                                                                                                                                                                          |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 3     | Conjuração Dupla, Bênção do Serafim, Transmutação, Aposta do Coringa                                                                                                                                                 |
-| 4     | O Vazio (+1 por armadilha), Veredito Silencioso (reativo, carga secreta)                                                                                                                                             |
-| 5     | Fúria Adormecida, Chuva de Flechas, Ressurreição, Escritura dos 4 Selos, Aparições Espectrais, Florescimento Feérico, Maré Purificadora, Zona de Incêndio, Indomável, Pulso Eletromagnético, Domínio dos 4 Elementos |
-| 6     | Despertar Ocular                                                                                                                                                                                                     |
-| 7     | Arrastar ao Inferno, Engrenagem do Tempo                                                                                                                                                                             |
+| Ciclo | Habilidades                                                                                                                                                                                                              |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 3     | Conjuração Dupla, Bênção do Serafim, Transmutação, Aposta do Coringa                                                                                                                                                     |
+| 4     | O Vazio (+1 por armadilha), Veredito Silencioso (reativo, carga secreta)                                                                                                                                                 |
+| 5     | Fúria Adormecida, Chuva de Flechas, Erguer os Mortos, Escritura dos 4 Selos, Aparições Espectrais, Florescimento Feérico, Maré Purificadora, Zona de Incêndio, Indomável, Pulso Eletromagnético, Domínio dos 4 Elementos |
+| 6     | Despertar Ocular                                                                                                                                                                                                         |
+| 7     | Arrastar ao Inferno, Engrenagem do Tempo                                                                                                                                                                                 |
 
 ### Jogando sozinho
 
@@ -250,7 +250,7 @@ Com **3 cópias** da mesma carta na mão, você pode fundi-las numa **carta fund
 | Égide Celestial   | **Santuário Celestial** | Égide por 9 rodadas + Escudo Arcano                                               |
 | Ascensão          | **Apoteose**            | Habilidade pronta e uma vez extra                                                 |
 
-Só essas fundem. O baralho tem 3 cópias de Passo, Erva e Amuleto, mas só 2 de Escudo, Pergaminho e Rajada: a terceira tem que vir de outro jeito (Transmutação, roubo, Ressurreição). O autor quer as fundidas **bem fortes** ("roubadas").
+Só essas fundem. O baralho tem 3 cópias de Passo, Erva e Amuleto, mas só 2 de Escudo, Pergaminho e Rajada: a terceira tem que vir de outro jeito (Transmutação, roubo). O autor quer as fundidas **bem fortes** ("roubadas").
 
 ### Quando uma carta não pode ser jogada
 
@@ -342,7 +342,7 @@ Todos são jogáveis. Cada um tem: uma **cor** (anel no chão, HUD, menus, cor d
 | 5   | Monge Ancião           | A calma antes da tempestade   | Fúria Adormecida                        | 5     | amarelo             |
 | 6   | Arqueira Élfica        | Flechas que caem do céu       | Chuva de Flechas                        | 5     | verde-folha         |
 | 7   | Coringa Carmesim       | Quem aposta, arrisca          | Aposta do Coringa                       | 3     | carmesim            |
-| 8   | Necromante             | O que foi jogado não morre    | Ressurreição                            | 5     | verde-água fantasma |
+| 8   | Necromante             | Quem cai trabalha para ele    | Erguer os Mortos                        | 5     | verde-água fantasma |
 | 9   | Escriba da Carne       | O que ele escreve, você paga  | Escritura dos 4 Selos                   | 5     | fúcsia              |
 | 10  | Guardião das Sombras   | Sem rosto, sem rastro         | Aparições Espectrais                    | 5     | azul fantasma       |
 | 11  | Kage Rubra             | O olhar que queima            | Despertar Ocular                        | 6     | escarlate           |
@@ -419,9 +419,9 @@ Todos são jogáveis. Cada um tem: uma **cor** (anel no chão, HUD, menus, cor d
 ### 8. Necromante
 
 - **Estilo:** xamã de ossos, sombrio e realista (o autor recusou um visual "fofinho").
-- **Habilidade, Ressurreição (carga 5):** traz de volta para a mão 1 ou 2 cartas da **sua pilha de descarte**. Elas voltam "ressuscitadas": quando saírem da mão de novo, **viram pó** e somem do jogo.
+- **Passiva, Almas Penadas:** quem cai em armadilha, é empurrado, vai para o inferno ou perde a vez deixa a alma na casa.
+- **Habilidade, Erguer os Mortos (carga 5):** as almas viram esqueletos que andam, duelam no dado e servem de corpo reserva para ele.
 - **Animações:** intro: ergue os braços e o chão desperta; **mãos esqueléticas** rompem a terra, **esqueletos** escalam para fora atrás dele, **caveiras** com olhos de fogo verde-pálido flutuam em volta da cabeça e se desfazem em fumaça escura.
-- **Ideia:** na Ressurreição, as cartas subirem do chão em fogo verde-azulado (não feito).
 - **Cenário:** Cemitério (terra revirada, lápides, cruz de madeira, covas, névoa escura). **Trono:** trono do necromante.
 
 ### 9. Escriba da Carne
@@ -614,7 +614,6 @@ O autor pediu que os poderes "sigam uma lógica". Hoje:
 
 - **Alquimista** sem cartas para transmutar: usar cartas da mão **ou do descarte**; pagar 2 de energia como ingrediente; "Pedra Filosofal" (uma armadilha à frente vira bênção).
 - **Coringa:** mais apostas e um seletor de 3 apostas aleatórias.
-- **Necromante:** cartas subindo do chão em fogo verde-azulado.
 - **Fada:** flocos de neve saindo da varinha até as armadilhas.
 - **Falas de habilidade** para todos.
 - **Coroas** na cabeça de cada personagem (hoje só os anjos).

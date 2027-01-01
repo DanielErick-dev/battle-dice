@@ -132,7 +132,12 @@
         "preyScent",
         "metamorphosis",
         "brood",
-        "crimsonMoon"
+        "crimsonMoon",
+        "plagueBreath",
+        "bodySwap",
+        "graveHands",
+        "boneColossus",
+        "nightOfTheDead"
       ]
     },
     "Clause": {
@@ -491,7 +496,7 @@
             },
             "beastId": {
               "type": "string",
-              "description": "Morwen's Whistle: which of her beasts acts (a frog also needs `targetId`)."
+              "description": "Morwen's Whistle: which of her beasts acts (a frog also needs `targetId`); the Body Swap: which skeleton."
             },
             "form": {
               "$ref": "#/definitions/BeastKind",
@@ -593,13 +598,6 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "cardUids": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "description": "Discard pile cards (Resurrection)."
-            },
             "targetId": {
               "$ref": "#/definitions/PlayerId",
               "description": "Card Gamble (random when absent), Time Warp, Hell's Drag and Face Theft."
@@ -680,13 +678,6 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "cardUids": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "description": "Discard pile cards (Resurrection)."
-            },
             "targetId": {
               "$ref": "#/definitions/PlayerId",
               "description": "Card Gamble (random when absent), Time Warp, Hell's Drag and Face Theft."
@@ -1095,7 +1086,6 @@
         "ABILITY_NOT_READY",
         "ENERGY_FULL",
         "ABILITY_ALREADY_READY",
-        "EMPTY_DISCARD",
         "NO_STAKE",
         "HAND_FULL",
         "NO_CARDS_LEFT",
@@ -1178,6 +1168,15 @@
         "INVALID_FORM",
         "FROGS_FULL",
         "NO_BEAST",
+        "NO_SOULS",
+        "NO_DEAD",
+        "NOT_ENOUGH_DEAD",
+        "NO_BODY_NEAR",
+        "INVALID_BODY",
+        "NO_TARGET_NEAR",
+        "NO_TRAP_TO_PULL_TO",
+        "COLOSSUS_ALREADY_UP",
+        "NIGHT_ALREADY_FALLEN",
         "NO_WOLF",
         "TWIN_ALREADY_OUT",
         "NOT_HUNGRY",

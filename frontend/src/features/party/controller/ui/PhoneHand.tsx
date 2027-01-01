@@ -156,11 +156,6 @@ export function PhoneHand({
                     Envenenada
                   </span>
                 )}
-                {card.risen && (
-                  <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 rounded-full bg-teal-500 px-1.5 py-0.5 text-[8px] font-black tracking-wider whitespace-nowrap text-white uppercase">
-                    Vira pó
-                  </span>
-                )}
               </button>
             </li>
           ))}

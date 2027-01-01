@@ -138,6 +138,11 @@ class CardId(StrEnum):
     metamorphosis = 'metamorphosis'
     brood = 'brood'
     crimson_moon = 'crimsonMoon'
+    plague_breath = 'plagueBreath'
+    body_swap = 'bodySwap'
+    grave_hands = 'graveHands'
+    bone_colossus = 'boneColossus'
+    night_of_the_dead = 'nightOfTheDead'
 
 
 class Clause(StrEnum):
@@ -220,7 +225,6 @@ class GameErrorCode(StrEnum):
     ability_not_ready = 'ABILITY_NOT_READY'
     energy_full = 'ENERGY_FULL'
     ability_already_ready = 'ABILITY_ALREADY_READY'
-    empty_discard = 'EMPTY_DISCARD'
     no_stake = 'NO_STAKE'
     hand_full = 'HAND_FULL'
     no_cards_left = 'NO_CARDS_LEFT'
@@ -303,6 +307,15 @@ class GameErrorCode(StrEnum):
     invalid_form = 'INVALID_FORM'
     frogs_full = 'FROGS_FULL'
     no_beast = 'NO_BEAST'
+    no_souls = 'NO_SOULS'
+    no_dead = 'NO_DEAD'
+    not_enough_dead = 'NOT_ENOUGH_DEAD'
+    no_body_near = 'NO_BODY_NEAR'
+    invalid_body = 'INVALID_BODY'
+    no_target_near = 'NO_TARGET_NEAR'
+    no_trap_to_pull_to = 'NO_TRAP_TO_PULL_TO'
+    colossus_already_up = 'COLOSSUS_ALREADY_UP'
+    night_already_fallen = 'NIGHT_ALREADY_FALLEN'
     no_wolf = 'NO_WOLF'
     twin_already_out = 'TWIN_ALREADY_OUT'
     not_hungry = 'NOT_HUNGRY'
@@ -590,7 +603,7 @@ class GameCommandPlayCard(BaseModel):
         str | None,
         Field(
             alias='beastId',
-            description="Morwen's Whistle: which of her beasts acts (a frog also needs `targetId`).",
+            description="Morwen's Whistle: which of her beasts acts (a frog also needs `targetId`); the Body Swap: which skeleton.",
         ),
     ] = None
     form: BeastKind | None = None
@@ -641,9 +654,6 @@ class GameCommandActivateAbility(BaseModel):
         extra='forbid',
         populate_by_name=True,
     )
-    card_uids: Annotated[
-        list[str] | None, Field(alias='cardUids', description='Discard pile cards (Resurrection).')
-    ] = None
     target_id: Annotated[str | None, Field(alias='targetId')] = None
     volley: Annotated[Volley | None, Field(description='Arrow Rain; traps by default.')] = None
     power: AbilityPower | None = None
@@ -671,9 +681,6 @@ class GameCommandUseStolenAbility(BaseModel):
         extra='forbid',
         populate_by_name=True,
     )
-    card_uids: Annotated[
-        list[str] | None, Field(alias='cardUids', description='Discard pile cards (Resurrection).')
-    ] = None
     target_id: Annotated[str | None, Field(alias='targetId')] = None
     volley: Annotated[Volley | None, Field(description='Arrow Rain; traps by default.')] = None
     power: AbilityPower | None = None

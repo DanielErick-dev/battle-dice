@@ -32,7 +32,7 @@ import { stepGulp, type Gulp, type GulpSignal } from "./gulp";
 import { isDown, mauledClip, stepMaul, type Maul, type MaulSignal } from "./maul";
 import { bodyPose, idleSeed } from "./bodyPose";
 import { Placeholder, TokenEffects } from "./TokenParts";
-import { figureFooting, figurePositions } from "./figureTrack";
+import { figureFooting, figureMounts, figurePositions } from "./figureTrack";
 import { CaughtLeg } from "./CaughtLeg";
 import { FigureJoints } from "./FigureJoints";
 import { FigureShadow } from "./FigureShadow";
@@ -171,7 +171,13 @@ export function PlayerToken({
       target,
       pathDirection,
       {
-        travel: isDashing ? "dash" : signals.gate ? "gate" : isTeleporting ? "teleport" : "walk",
+        travel: isDashing
+          ? "dash"
+          : signals.gate || signals.dragged?.willing
+            ? "gate"
+            : isTeleporting
+              ? "teleport"
+              : "walk",
         seated: seated.current && seatTile.current === player.position,
         // Not Bjorn's step up to the one he shoves: that must land on the playback's beat, not brake.
         arriving: isArriving && signals.shove === null,
@@ -212,9 +218,11 @@ export function PlayerToken({
     if (pose.landingAt !== null) setLanding(pose.landingAt);
     if (pose.shoveAt !== null) setShoveAt(pose.shoveAt);
     if (pose.hopBurst !== null) setHopBurst(pose.hopBurst);
-    clip.current = mauled.current ? mauledClip(mauled.current, pose.clip) : pose.clip;
+    const mount = figureMounts.get(player.id);
+    clip.current = mauled.current ? mauledClip(mauled.current, pose.clip) : mount?.seated ? "rest" : pose.clip;
     animationSpeed.current = flinch.timeScale * (pose.clip === "run" ? pace.current : 1);
-    stride.current = pose.clip === "run" && !pose.hidden ? pace.current * flinch.timeScale : 0;
+    // Carried, it is the creature under them that walks.
+    stride.current = pose.clip === "run" && !pose.hidden && !mount ? pace.current * flinch.timeScale : 0;
     const footfall = stepFootfall(untilFootfall.current, delta, stride.current);
     untilFootfall.current = footfall.left;
     if (footfall.fell) onFootfall?.();
@@ -233,11 +241,16 @@ export function PlayerToken({
     if (body.current) body.current.visible = !pose.hidden && !pose.gone && gulping.through > 0;
     shown.current = pose.hidden || pose.gone || isDashing ? 0 : Math.min(1 - pose.sunk, pose.through, gulping.through);
     if (ring.current) ring.current.visible = !pose.hidden;
-    if (effects.current) effects.current.visible = !pose.hidden;
+    if (effects.current) {
+      effects.current.visible = !pose.hidden;
+      if (mount) effects.current.position.copy(mount.offset);
+      else effects.current.position.set(0, 0, 0);
+    }
 
     figureFooting.set(player.id, shown.current > 0.5 && pose.spin === 0 ? 1 : 0);
 
-    if (way.heading !== null) yaw.current = turnTowards(yaw.current, way.heading + pose.turn, delta * TURN_RATE);
+    if (mount) yaw.current = mount.yaw;
+    else if (way.heading !== null) yaw.current = turnTowards(yaw.current, way.heading + pose.turn, delta * TURN_RATE);
     // The body's weight: speed along its facing, read from where it was drawn last frame.
     const along =
       moving > 0
@@ -245,7 +258,7 @@ export function PlayerToken({
             (node.position.z - lastShown.current.z) * Math.cos(yaw.current)) /
           moving
         : 0;
-    const free = travelled.segment?.motion === "run" || (pose.clip === "brake" && !pose.seated);
+    const free = !mount && (travelled.segment?.motion === "run" || (pose.clip === "brake" && !pose.seated));
     inertia.current = stepInertia(inertia.current, free ? along : 0, yaw.current, moving, free && !pose.hidden);
     if (body.current) {
       // Standing still it breathes and shifts its weight now and then, each figure on its own rhythm.
@@ -267,6 +280,7 @@ export function PlayerToken({
       });
       const [x, y, z] = gulping.offset;
       body.current.position.set(shape.position[0] + x, shape.position[1] + y, shape.position[2] + z);
+      if (mount) body.current.position.add(mount.offset);
       body.current.rotation.order = "YXZ";
       body.current.rotation.set(shape.rotation[0] + gulping.pitch, shape.rotation[1], shape.rotation[2]);
       body.current.scale.set(...shape.scale).multiplyScalar(Math.max(1e-3, gulping.through));

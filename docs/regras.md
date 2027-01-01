@@ -95,15 +95,15 @@ Energia paga as cartas. Também vem de casas de energia (+2), da Fonte de Luz (+
 - Atalhos: a **casa de habilidade** dá +1 de carga; a **Inspiração Divina** carrega em dobro; a carta **Ascensão** deixa a habilidade pronta na hora (e, se a carga encher de novo na mesma vez, dá para usar outra vez).
 - Três habilidades seguram a carga depois de usadas (Indomável, Engrenagem do Tempo e Zona de Incêndio; ver as fichas). Mesmo assim, a casa de habilidade sempre carrega.
 
-| Ciclo | Habilidades                                                                                                                                                                                                       |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **2** | Fúria Indomável (só carrega depois que acaba)                                                                                                                                                                     |
-| **3** | Bênção do Serafim, Aposta do Coringa                                                                                                                                                                              |
-| **4** | O Vazio (mais +1 por armadilha disparada, destruída ou presa), Veredito Silencioso (reativo, carga secreta), Roubo de Face, Domínio Abissal                                                                       |
-| **5** | Fúria Adormecida, Chuva de Flechas, Ressurreição, Contrato Envenenado, Florescimento Feérico, Zona de Incêndio, Pulso Eletromagnético, Domínio dos 4 Elementos, Baile Carmesim (mais +1 por rolagem de encantado) |
-| **6** | Despertar Ocular                                                                                                                                                                                                  |
-| **7** | Arrastar ao Inferno, Engrenagem do Tempo                                                                                                                                                                          |
-| **8** | Grande Inversão                                                                                                                                                                                                   |
+| Ciclo | Habilidades                                                                                                                                                                                                           |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **2** | Fúria Indomável (só carrega depois que acaba)                                                                                                                                                                         |
+| **3** | Bênção do Serafim, Aposta do Coringa                                                                                                                                                                                  |
+| **4** | O Vazio (mais +1 por armadilha disparada, destruída ou presa), Veredito Silencioso (reativo, carga secreta), Roubo de Face, Domínio Abissal                                                                           |
+| **5** | Fúria Adormecida, Chuva de Flechas, Erguer os Mortos, Contrato Envenenado, Florescimento Feérico, Zona de Incêndio, Pulso Eletromagnético, Domínio dos 4 Elementos, Baile Carmesim (mais +1 por rolagem de encantado) |
+| **6** | Despertar Ocular                                                                                                                                                                                                      |
+| **7** | Arrastar ao Inferno, Engrenagem do Tempo                                                                                                                                                                              |
+| **8** | Grande Inversão                                                                                                                                                                                                       |
 
 > no código: `abilities/charge.ts` (ciclos), `abilities/basic.ts`, `core/turn.ts` (fim da vez), `handlers/turnCommands.ts` (rolagem), `core/energy.ts` (energia)
 
@@ -285,7 +285,6 @@ Para quem quer o detalhe exato, nesta ordem:
 - Cartas jogadas ou descartadas vão para a **pilha de descarte**. Quando o baralho acaba, o descarte é embaralhado e vira o novo baralho. Se os dois estão vazios, você não compra nada.
 - **Mão cheia (fila de descarte):** se uma carta chega com a mão cheia (8), o jogo pausa e você **escolhe uma** carta para descartar, entre as da mão e a que chegou. Se chegam várias de uma vez (Pergaminho, roubo), elas entram numa **fila** e cada uma pede o seu descarte, uma de cada vez. Nenhuma carta se perde sem você escolher.
 - Exceção: cartas **criadas do nada** (Transmutação com mão pequena, jackpot da Aposta jogando sozinho) vão direto para o descarte se a mão estiver cheia, sem perguntar.
-- Cartas **ressuscitadas** (Necromante) viram pó ao sair da mão: não voltam para o descarte.
 
 ### Quando uma carta não pode ser jogada
 
@@ -392,7 +391,7 @@ Com **3 cópias** comuns (não fundidas) da mesma carta na mão, você pode fund
 
 A regra dos números: juntar 3 cartas tem que valer bem mais do que jogar as 3 separadas, mais ou menos o **dobro da soma**.
 
-Só as cartas dessa tabela fundem. O baralho tem 3 cópias de Passo do Vento, Erva e Amuleto, mas só 2 de Escudo, Pergaminho e Rajada: a terceira tem que vir de outro jeito (Transmutação, roubo, Ressurreição).
+Só as cartas dessa tabela fundem. O baralho tem 3 cópias de Passo do Vento, Erva e Amuleto, mas só 2 de Escudo, Pergaminho e Rajada: a terceira tem que vir de outro jeito (Transmutação, roubo).
 
 > no código: `cards/catalog.ts` (catálogo), `cards/play.ts` (jogar), `cards/effects.ts` (efeitos e números), `cards/blocker.ts`, `cards/choice.ts`, `cards/fusion.ts`, `cards/decks.ts`, `cards/hand.ts` (compra e mão cheia)
 
@@ -447,7 +446,7 @@ Todas as fichas seguem o mesmo modelo: **habilidade**, **carga**, **o que faz**,
 | 5   | Monge Ancião                | Fúria Adormecida                        | 5     |
 | 6   | Arqueira Élfica             | Chuva de Flechas                        | 5     |
 | 7   | Coringa Carmesim            | Aposta do Coringa                       | 3     |
-| 8   | Necromante                  | Ressurreição                            | 5     |
+| 8   | Necromante                  | Erguer os Mortos                        | 5     |
 | 9   | Escriba da Carne            | Contrato Envenenado                     | 5     |
 | 10  | Guardião das Sombras        | Roubo de Face                           | 4     |
 | 11  | Kage Rubra                  | Despertar Ocular                        | 6     |
@@ -720,24 +719,35 @@ _Quem aposta, arrisca_
 
 ### 8. Necromante
 
-_O que foi jogado não morre_
+_Quem cai trabalha para ele_
 
-**Habilidade:** Ressurreição · **Carga:** 5
+**Passiva:** Almas Penadas · **Habilidade:** Erguer os Mortos · **Carga:** 5
 
-**O que faz**
+**Almas Penadas (passiva)**
 
-1. Escolha de **1 a 2** cartas da **sua pilha de descarte** (cartas que você jogou ou descartou).
-2. Elas voltam para a sua mão, na ordem escolhida.
-3. Voltam **ressuscitadas**: quando saírem da mão de novo (jogadas ou descartadas, até por maldição), **viram pó** e somem do jogo.
+- Um rival que **cai em armadilha** (também a escondida), é **empurrado ou atropelado para trás**, vai para o **inferno** ou **perde a vez** (por casa, carta, neve, sapo ou correntes) deixa a alma flutuando na casa, à vista de todos.
+- Uma alma por casa: a segunda vai para a casa livre mais próxima. No máximo **12** no mapa; passou disso, some a mais antiga.
+- Ele mesmo e os parceiros de equipe não deixam alma.
 
-**Detalhes e exceções**
+**Erguer os Mortos (habilidade)**
 
-- Precisa ter algo no descarte e espaço na mão: não pode ser usada com a mão cheia, e só traz quantas couberem.
-- Uma carta fundida volta fundida.
+1. Toda alma no mapa vira **esqueleto** onde está, e mais um se levanta na casa dele.
+2. No máximo **6** esqueletos: passou disso, os mais atrasados viram pó.
+3. No começo de cada vez dele, todos andam **3 casas**. Na chegada, viram pó.
 
-> no código: `characters/necromancer/resurrection.ts`, `cards/decks.ts` (`throwOnPile`)
+**Duelo:** o rival que **para** na casa de um esqueleto joga o dado contra ele. Tirou mais: quebra o esqueleto. Empatou ou tirou menos: pega a **Praga**. Passar por cima não faz nada, e quem está protegido não duela.
 
----
+**Praga:** dura **4 rodadas**. Cada casa em que o doente termina a vez ganha uma alma. Passando por outro rival do Necromante, ele se cura e o outro fica com as rodadas que faltavam.
+
+**Corpo reserva:** se algo manda o Necromante para trás ou para o inferno, ele renasce no esqueleto mais próximo, até **20 casas** de onde caiu, desde que seja melhor do que onde a queda o deixou. A casa em que acorda não faz nada.
+
+**Cartas:** Sopro da Praga, Trocar de Corpo, Mãos da Cova, Colosso de Ossos e Noite dos Mortos (ver a tabela de exclusivas).
+
+- **Mãos da Cova:** a armadilha precisa estar visível e valendo: coberta por fogo ou neve, não conta. Ninguém termina à frente de onde estava.
+- **Colosso de Ossos:** segura as casas ruins do tabuleiro.
+- **Noite dos Mortos:** no fim, ele só renasce no esqueleto mais adiantado se ele estiver à frente.
+
+> no código: `characters/necromancer/` (`dead.ts` almas e esqueletos, `falls.ts` o que conta como queda, duelo e Praga, `cards.ts` as 5 cartas)
 
 ### 9. Escriba da Carne
 
@@ -1258,4 +1268,3 @@ Personagem de zoeira (o primo do Daniel), com a enxada sempre na mão.
 | **Fila de descarte** | Cartas que chegaram com a mão cheia, cada uma esperando você descartar.    |
 | **Fundida**          | Carta feita de 3 cópias iguais, muito mais forte.                          |
 | **Relíquia**         | Carta divina, só achada no céu.                                            |
-| **Ressuscitada**     | Carta trazida pelo Necromante. Some ao sair da mão.                        |

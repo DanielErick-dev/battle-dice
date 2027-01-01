@@ -3,7 +3,6 @@ import { applyCommand, createGame } from "../core/engine";
 import { botMove } from "./simpleBot";
 import { CLASSIC_BOARD } from "../board/presets";
 import type { GameState } from "../core/state";
-import { CARD_CATALOG, rarityLevel, type CardId } from "../cards/catalog";
 import { newGame, playerOf, readyAbility, withPlayer, withPlayers } from "../testing";
 
 const players = [
@@ -58,17 +57,6 @@ describe("the bot with a Sealed Scroll in hand", () => {
 describe("the bot plays each kit for what it is", () => {
   const BOARD = { size: 80, effects: {} };
 
-  it("raises its rarest discarded cards with Resurrection", () => {
-    let state = readyAbility(newGame(BOARD, { necro: "resurrection", rival: null }), "necro");
-    const discard = [
-      { uid: "x1", cardId: "windStep" as const },
-      { uid: "x2", cardId: rarest() },
-    ];
-    state = withPlayer(state, "necro", { hand: [], discard });
-    const move = botMove(state, "necro");
-    expect(move).toMatchObject({ type: "activateAbility", cardUids: expect.arrayContaining(["x2"]) });
-  });
-
   it("looses the Arrow Rain at opponents in reach rather than at traps", () => {
     let state = readyAbility(newGame(BOARD, { archer: "arrowRain", rival: null }), "archer");
     state = withPlayers(state, { archer: { position: 10, hand: [] }, rival: { position: 13 } });
@@ -96,9 +84,3 @@ describe("the bot plays each kit for what it is", () => {
     expect((move as { tile: number }).tile).toBeGreaterThan(20);
   });
 });
-
-function rarest() {
-  return (Object.keys(CARD_CATALOG) as CardId[])
-    .filter((id) => !CARD_CATALOG[id].exclusive)
-    .sort((a, b) => rarityLevel(b) - rarityLevel(a))[0]!;
-}
