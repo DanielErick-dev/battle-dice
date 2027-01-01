@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AccountGate } from "@/features/account/ui/AccountGate";
+import { ProfileBadge } from "@/features/account/ui/ProfileBadge";
 import { FORM } from "@/features/account/ui/formStyles";
 import type { Account } from "@/features/account/session";
 import { useRequest } from "@/features/account/useRequest";
@@ -34,13 +35,7 @@ function Rooms({ user }: { user: Account }) {
   useLevel();
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-sm text-zinc-300">
-        Jogando como <span className="font-bold text-white">{user.name}</span>
-        {user.is_guest && " (convidado)"} ·{" "}
-        <Link href="/perfil" className="font-bold text-amber-300/90 hover:text-amber-200">
-          perfil e histórico
-        </Link>
-      </p>
+      <ProfileBadge />
       <MyRoom />
       <div className="grid gap-6 md:grid-cols-2">
         <CreateRoom />

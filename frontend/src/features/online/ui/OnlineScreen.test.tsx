@@ -18,8 +18,7 @@ describe("OnlineScreen", () => {
   it("says who is playing and that there is no room yet", async () => {
     await logIn(GUEST);
     show(<OnlineScreen />);
-    expect(screen.getByText("Visita")).toBeDefined();
-    expect(screen.getByText(/\(convidado\)/)).toBeDefined();
+    expect(screen.getByRole("link", { name: "Perfil de Visita (convidado)" }).getAttribute("href")).toBe("/perfil");
     expect(await screen.findByText(/Nenhuma sala aberta/)).toBeDefined();
     expect(screen.queryByLabelText("Sua sala")).toBeNull();
   });

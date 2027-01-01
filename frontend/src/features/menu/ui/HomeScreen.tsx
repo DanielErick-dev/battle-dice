@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ProfileBadge } from "@/features/account/ui/ProfileBadge";
 import { formOf, hasFallenForm, parseCharacterList } from "@/features/characters";
 import { ABILITY_TEXT } from "@/features/shared/text/abilityText";
 import { openSeats, useLevel } from "@/features/unlocks/unlocks";
@@ -53,14 +54,17 @@ export function HomeScreen() {
   return (
     <main className="relative flex min-h-dvh w-full items-center overflow-hidden bg-[#05060b] text-white">
       <MenuBackdrop />
-      <Link
-        href="/configuracoes"
-        aria-label="Configurações"
-        title="Configurações"
-        className="absolute top-4 right-4 z-20 grid size-11 place-items-center rounded-full bg-black/40 text-zinc-200 ring-1 ring-white/15 transition hover:rotate-45 hover:bg-white/10 hover:text-white sm:top-6 sm:right-6"
-      >
-        <Settings className="size-5" />
-      </Link>
+      <div className="absolute top-4 right-4 z-20 flex items-center gap-3 sm:top-6 sm:right-6">
+        {HAS_SERVER && <ProfileBadge compact />}
+        <Link
+          href="/configuracoes"
+          aria-label="Configurações"
+          title="Configurações"
+          className="grid size-11 place-items-center rounded-full bg-black/40 text-zinc-200 ring-1 ring-white/15 transition hover:rotate-45 hover:bg-white/10 hover:text-white"
+        >
+          <Settings className="size-5" />
+        </Link>
+      </div>
 
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-10 sm:px-10 md:grid-cols-[1fr_auto] xl:max-w-[100rem] xl:gap-16 2xl:px-20">
         <section className="flex flex-col gap-8">

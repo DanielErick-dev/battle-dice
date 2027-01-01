@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { server, show } from "@/testing/screen";
+import { ANA, logIn, logOut, server, show } from "@/testing/screen";
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { CharactersScreen } from "@/features/codex/CharactersScreen";
@@ -42,6 +42,16 @@ describe("HomeScreen", () => {
     expect(screen.getByText("Arrasto Infernal")).toBeDefined();
     await user.click(screen.getByRole("button", { name: "Anjo de Luz" }));
     expect(onStage()).toBe("seraphiel");
+  });
+
+  it("leads to the profile of whoever is playing, or to the way in", async () => {
+    await logIn(ANA);
+    const { unmount } = show(<HomeScreen />);
+    expect(href(/Perfil de Ana/)).toBe("/perfil");
+    unmount();
+    await logOut();
+    show(<HomeScreen />);
+    expect(href(/^Entrar$/)).toBe("/perfil");
   });
 
   it("offers the match left halfway", () => {
