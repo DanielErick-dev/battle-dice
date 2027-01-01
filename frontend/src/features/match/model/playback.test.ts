@@ -198,6 +198,15 @@ describe("playback of rule events", () => {
     expect(lost.at(-1)?.fx.dead).toBeNull();
   });
 
+  it("goes over to the Necromancer as his Colossus falls apart or his Night ends, on someone else's heels", () => {
+    for (const type of ["colossusFell", "nightOfDeadEnded"] as const) {
+      const views = replay(initial(), { type, playerId: "p1" });
+      const telling = views.findIndex((view) => view.effect?.undead?.act === type);
+      expect(views.slice(0, telling + 1).every((view) => view.movingPlayerId === "p1")).toBe(true);
+      expect(views.at(-1)?.movingPlayerId).toBeNull();
+    }
+  });
+
   it("puts written seals on the board with their kinds hidden, and breaks one open with its banner", () => {
     const [written] = replay(initial(), { type: "sealsWritten", playerId: "p1", tiles: [3, 9] });
     expect(written?.seals).toEqual([3, 9].map((tile) => ({ tile, owner: "p1", kind: HIDDEN })));

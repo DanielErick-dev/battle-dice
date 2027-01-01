@@ -196,7 +196,9 @@ export const necromancerSteps: StepHandlers<NecromancerEvent["type"]> = {
     },
     lookAway,
   ],
+  // Both end as his turn comes round, with the camera still on whoever played before him.
   colossusFell: ({ playerId, type }) => [
+    lookAt(playerId),
     {
       apply: (view) =>
         told(
@@ -206,6 +208,7 @@ export const necromancerSteps: StepHandlers<NecromancerEvent["type"]> = {
         ),
       durationMs: DEAD_MS.colossusFall,
     },
+    lookAway,
   ],
   nightOfDeadFell: ({ playerId, rounds, type }) => [
     {
@@ -220,6 +223,7 @@ export const necromancerSteps: StepHandlers<NecromancerEvent["type"]> = {
     },
   ],
   nightOfDeadEnded: ({ playerId, type }) => [
+    lookAt(playerId),
     {
       apply: (view) =>
         told(
@@ -229,5 +233,6 @@ export const necromancerSteps: StepHandlers<NecromancerEvent["type"]> = {
         ),
       durationMs: DEAD_MS.dawn,
     },
+    lookAway,
   ],
 };
