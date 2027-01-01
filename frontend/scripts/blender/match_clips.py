@@ -112,10 +112,72 @@ def chat():
     )
 
 
+# Face down on the ground (model units): hips this low, the legs straight out behind.
+PRONE = -0.8
+FLAT = 1.5
+
+
+def dragged():
+    """Hauled off by one ankle, face down: the free leg kicks, the hands claw at the ground going by. A loop."""
+    far, near = (0.1, 0.52, -0.02), (0.24, 0.22, -0.04)
+    claw = (0, 1, -0.2, 0, -0.3, -1)
+    turns = lambda one, other: {0: one, 12: other, 24: one, 36: other, 48: one}
+    still = lambda value: {0: value, 48: value}
+    return act(
+        48,
+        loop=True,
+        R=turns(far, near),
+        L=turns(near, far),
+        RE=still((1, 0.2, 0.5)),
+        LE=still((1, 0.2, 0.5)),
+        RH=still(claw),
+        LH=still(claw),
+        RF=turns(0.15, 1.0),
+        LF=turns(1.0, 0.15),
+        lift=still(PRONE),
+        hips=turns((FLAT, 0.1, 0.07), (FLAT, -0.1, -0.07)),
+        spine=turns((-0.2, 0.06, 0.12), (-0.2, -0.06, -0.12)),
+        head=turns((-0.75, 0, 0.2), (-0.6, 0, -0.25)),
+        fR=still((-0.04, -0.84, 0.28)),
+        fL={0: (0.1, -0.8, 0.1), 8: (0.16, -0.62, 0.3), 16: (0.1, -0.82, 0.06), 28: (0.18, -0.56, 0.34), 38: (0.1, -0.82, 0.08), 48: (0.1, -0.8, 0.1)},
+        toes=still(1.3),
+        extra=beat(0, 48, 8, head=(0.02, 0.03, 0), spine=(0.015, 0, 0.01)),
+    )
+
+
+def get_up():
+    """Off the ground after the drag, and it costs them: the arms give way once, then up by way of hands and knees,
+    a hand pushing on the good knee, bent over the bitten leg before they stand straight."""
+    ahead, under = (0.1, 0.5, -0.02), (0.2, 0.06, -0.1)
+    floor = (0, 1, -0.1, 0, 0, -1)
+    knee, thigh = (0.02, 0.3, -0.34), (0.06, 0.16, -0.46)
+    onto = (0, 0.7, -0.7, -0.3, -0.4, -0.5)
+    return act(
+        112,
+        R={0: ahead, 12: under, 26: (0.18, 0.12, -0.34), 34: (0.24, 0.1, -0.14), 40: (0.24, 0.1, -0.14), 54: (0.12, 0.06, -0.5), 66: (0.14, 0.1, -0.5), 78: thigh, 94: thigh, 106: None},
+        L={0: (0.24, 0.22, -0.04), 12: under, 26: (0.18, 0.12, -0.34), 34: (0.24, 0.1, -0.14), 40: (0.24, 0.1, -0.14), 54: (0.12, 0.06, -0.5), 64: knee, 80: knee, 94: None},
+        **{side + "E": {0: (1, 0.2, 0.5), 26: (1, 0.9, 0.3), 54: (0.8, 1, 0), 70: (0.8, 0.7, 0), 100: None} for side in "RL"},
+        RH={0: floor, 66: floor, 78: onto, 94: onto, 106: FREE},
+        LH={0: floor, 54: floor, 64: onto, 80: onto, 92: FREE},
+        RF={0: 0.6, 12: 0.1, 66: 0.1, 78: 0.5},
+        LF={0: 0.6, 12: 0.1, 54: 0.1, 64: 0.5},
+        lift={0: PRONE, 14: PRONE, 26: PRONE + 0.06, 34: PRONE, 42: PRONE, 54: -0.46, 64: -0.44, 72: -0.4, 84: -0.12, 94: -0.08, 112: 0.0},
+        hips={0: (FLAT, 0, 0), 14: (FLAT, 0, 0), 26: (1.34, 0.05, 0), 34: (FLAT, 0.04, 0), 42: (FLAT, 0, 0), 54: (1.15, 0, 0), 64: (0.75, 0.06, 0), 72: (0.6, 0.06, 0), 84: (0.36, 0.08, 0), 96: (0.2, 0.05, 0), 112: None},
+        spine={0: (-0.2, 0, 0), 14: (-0.1, 0, 0), 26: (-0.5, 0.05, 0.05), 34: (0, 0, 0.1), 42: (0, 0, 0), 54: (0.05, 0, 0), 66: (0.25, 0.05, 0), 84: (0.5, 0.06, -0.08), 96: (0.3, 0.05, -0.04), 112: None},
+        head={0: (-0.6, 0, 0), 14: (-0.2, 0, 0), 26: (-0.6, 0, 0.1), 34: (0.1, 0.1, 0.3), 42: (0, 0.1, 0.25), 54: (-0.1, 0, 0), 66: (-0.3, 0, 0.1), 84: (0.15, 0, -0.1), 96: (0.1, 0, -0.1), 112: None},
+        fR={0: (-0.02, -0.8, 0.1), 42: (-0.02, -0.8, 0.1), 54: (0, -0.4, 0.09), 72: (0, -0.4, 0.09), 84: (0, -0.14, 0.02), 92: None},
+        fL={0: (0.08, -0.8, 0.1), 42: (0.08, -0.8, 0.1), 54: (0, -0.4, 0.09), 63: (0.02, 0.14, 0.06), 67: (0.02, 0.16, 0), 84: (0.02, 0.1, 0), 98: None},
+        toes={0: 1.3, 42: 1.3, 54: 1.0, 72: 0.8, 84: 0.2, 92: 0.0},
+        extra=lambda f, now: (beat(16, 30, 4, spine=(0.03, 0.02, 0), lift=0.006)(f, now), beat(44, 90, 8, spine=(0.02, 0.015, 0), head=(0.02, 0, 0))(f, now)),
+    )
+
+
 CLIPS = {
     "help": call_for_help,
     "leap": leap,
     "warm": warm_hands,
     "chat": chat,
+    "dragged": dragged,
+    "getUp": get_up,
 }
 bake(*CLIPS[clip]())

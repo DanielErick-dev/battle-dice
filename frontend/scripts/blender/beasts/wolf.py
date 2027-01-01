@@ -387,6 +387,37 @@ def howling(pose, t):
     tail(pose, -9, 4, t * math.tau)
 
 
+def thrown(pose, t):
+    """Struck out of the air: it tumbles onto its side, lies there whimpering, then drags itself up and shakes it off."""
+    fly = smooth(0, 0.06, t) * (1 - smooth(0.15, 0.24, t))
+    down = smooth(0.03, 0.2, t) * (1 - smooth(0.6, 0.8, t))
+    lying = smooth(0.2, 0.28, t) * (1 - smooth(0.56, 0.66, t))
+    whimper = lying * math.sin(t * math.tau * 15)
+    push = pulse(t, 0.58, 0.86)
+    shiver = pulse(t, 0.84, 0.99) * math.sin(t * math.tau * 26)
+    # Only as low as its legs let it while it rolls over, or the paws go through the ground.
+    roll = math.radians(84 * down)
+    pose.move("hip", z=1.95 * math.cos(roll) + 0.45 * math.sin(roll) - 1.95 + 0.12 * math.sin(2 * roll), x=0.35 * down)
+    pose.turn("hip", y=84 * down + 7 * shiver, x=-20 * fly)
+    pose.turn("chest", x=-16 * fly - 5 * lying, z=10 * lying + 1.5 * whimper, y=-9 * shiver)
+    pose.turn("neck", x=34 * fly - 12 * lying - 16 * push, z=8 * lying)
+    pose.turn("head", x=30 * fly + 9 * lying + 3 * whimper - 10 * push, y=18 * shiver, z=2 * whimper)
+    pose.turn("jaw", x=-5 - 34 * fly - lying * (11 + 5 * whimper))
+    kick = math.sin(t * math.tau * 13)
+    for leg in LEGS:
+        front, left = leg[0] == "F", leg[1] == "L"
+        way = (1 if front else -1) * (1 if left else -1)
+        if down > 0.02:
+            # Off the ground its legs go with the body: held half bent, flailing in the air and twitching on the floor.
+            upper, lower, *_ = LEGS[leg]
+            swing = way * kick * (34 * fly + 4 * lying)
+            pose.turn(upper, x=(24 if front else -24) * down + swing)
+            pose.turn(lower, x=(-46 if front else 40) * down - swing * 0.6)
+        else:
+            plant(pose, leg)
+    tail(pose, -14 * lying + 12 * fly - 6 * push, 6, t * 20)
+
+
 record(rig, "idle", 5.0, watching)
 record(rig, "love", 3.0, loving)
 record(rig, "run", 0.62, running)
@@ -394,4 +425,5 @@ record(rig, "walk", 1.2, prowling)
 record(rig, "attack", 1.9, biting, loop=False)
 record(rig, "howl", 2.6, howling, loop=False)
 record(rig, "haul", 0.7, hauling)
+record(rig, "thrown", 3.4, thrown, loop=False)
 export(beast, rig, out)

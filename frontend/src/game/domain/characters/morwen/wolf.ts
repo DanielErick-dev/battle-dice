@@ -1,5 +1,5 @@
 import { GameRuleError } from "../../core/errors";
-import { aimWard } from "../../core/playerStatus";
+import { aimWard, type AimWard } from "../../core/playerStatus";
 import { moveTo, playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { pushPath, walkPath } from "../../board/paths";
 import { aimedAtClone } from "../warden/shadow";
@@ -57,13 +57,16 @@ export function callWolf(draft: Draft, owner: PlayerId, form: Wolf["form"], from
   return wolf;
 }
 
-/** Drags its prey back; the tile they are dropped on does nothing. `counts` as one of its rounds on them. */
-export function bite(draft: Draft, wolf: Wolf, counts: boolean): void {
+/**
+ * Drags its prey back; the tile they are dropped on does nothing. `counts` as one of its rounds on them.
+ * `guarded` is what protected them, when the turn just ending has already worn it down.
+ */
+export function bite(draft: Draft, wolf: Wolf, counts: boolean, guarded: AimWard | null = null): void {
   if (wolf.prey === null) return;
   const prey = playerIn(draft, wolf.prey);
   const round = (wolf.rounds[prey.id] ?? 0) + (counts ? 1 : 0);
   if (!aimedAtClone(draft, wolf.owner, prey.id)) {
-    const ward = aimWard(prey);
+    const ward = guarded ?? aimWard(prey);
     if (ward) {
       draft.events.push({ type: "wolfRepelled", playerId: prey.id, by: wolf.owner, beastId: wolf.id, ward });
     } else {
@@ -81,8 +84,11 @@ function endRound(draft: Draft, wolf: Wolf, preyId: PlayerId, round: number): vo
   if (wolf.form === "grown" && round >= WOLF_ROUNDS) dismiss(draft, next);
 }
 
-/** `playerId`'s turn is over: the wolves after them bite, or let them be if fed or no longer in the lead. */
-export function huntAtTurnEnd(draft: Draft, playerId: PlayerId): void {
+/**
+ * `playerId`'s turn is over: the wolves after them bite, or let them be if fed or no longer in the lead.
+ * `guarded`: the protection they had during the turn, its last round included.
+ */
+export function huntAtTurnEnd(draft: Draft, playerId: PlayerId, guarded: AimWard | null = null): void {
   // Settled before the first bite, which may cost them the lead: the pack still bites as one.
   const pack = wolvesAfter(draft.beasts, playerId).filter(
     (wolf) => preyOf(draft.state.board, draft.players, wolf) === playerId,
@@ -93,7 +99,7 @@ export function huntAtTurnEnd(draft: Draft, playerId: PlayerId): void {
     if (wolf.fed) {
       draft.events.push({ type: "wolfSated", playerId, owner: wolf.owner, beastId: wolf.id });
       endRound(draft, wolf, playerId, (wolf.rounds[playerId] ?? 0) + 1);
-    } else bite(draft, wolf, true);
+    } else bite(draft, wolf, true, guarded);
   }
 }
 

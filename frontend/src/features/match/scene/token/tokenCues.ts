@@ -5,7 +5,6 @@ import type { MatchView } from "../../model/matchView";
 import { frogMouth } from "../effects/morwenPlaces";
 import type { GulpSignal } from "./gulp";
 import type { MaulSignal } from "./maul";
-import { pathDirection } from "./tokenPlacement";
 
 /** Only figures sharing a tile lift their tags apart; one alone keeps its tag right over its head. */
 export function tileSeat(players: readonly Player[], seat: number): number {
@@ -46,14 +45,12 @@ export function gulpCue(view: MatchView, board: Board, layout: BoardLayout, play
   return { phase: player.swallowed ? "held" : "in", mouth: frogMouth(board, layout, frog) };
 }
 
-/** The wolf's teeth on this player: which bite, and which way it drags them; null out of its jaws. */
-export function maulCue(view: MatchView, board: Board, layout: BoardLayout, player: Player): MaulSignal | null {
+/** The wolf's teeth on this player: which bite; null out of its jaws. */
+export function maulCue(view: MatchView, player: Player): MaulSignal | null {
   const { beast: act } = view.fx;
   if (act?.act !== "attack" || act.playerId !== player.id) return null;
   if (view.beasts.find((beast) => beast.id === act.beastId)?.kind !== "wolf") return null;
-  const [x, , z] = pathDirection(board, layout, player.position);
-  const length = Math.hypot(x, z) || 1;
-  return { id: act.id, way: [-x / length, 0, -z / length] };
+  return { id: act.id };
 }
 
 /** Fire worth seeing at a glance over a figure: rounds left on fire, or Akane's Inner Flame. */

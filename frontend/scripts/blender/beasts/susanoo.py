@@ -178,6 +178,20 @@ def strike(pose, t):
     arm(pose, "L", Vector((0.2, 0.25, 0.0)) * (back + through), 14 + 30 * back)
 
 
+def punch(pose, t):
+    """Its right fist drawn back by the jaw, then straight down and ahead into whatever is leaping at her."""
+    back = smooth(0.0, 0.3, t) * (1 - smooth(0.32, 0.42, t))
+    hit = smooth(0.32, 0.42, t) * (1 - smooth(0.58, 0.95, t))
+    jolt = pulse(t, 0.42, 0.52) * math.sin(t * 190)
+    pose.turn("spine", z=-24 * back + 26 * hit, x=4 * back - 7 * hit)
+    pose.turn("chest", z=-26 * back + 30 * hit, x=6 * back - 9 * hit)
+    pose.turn("neck", z=18 * back - 20 * hit)
+    pose.turn("head", z=24 * back - 26 * hit, x=-6 * back + 6 * hit + jolt)
+    pose.turn("jaw", x=-6 - 30 * smooth(0.26, 0.4, t) * (1 - smooth(0.6, 0.9, t)))
+    arm(pose, "R", Vector((-0.42, 0.62, 0.5)) * back + Vector((0.3, -0.62, -0.34)) * hit, 14 + 62 * max(back, hit))
+    arm(pose, "L", Vector((0.1, 0.35, 0.05)) * (back + hit), 14 + 40 * max(back, hit))
+
+
 def fade(pose, t):
     """Its time is over: the head drops and the arms fall as it burns away."""
     sunk = smooth(0.0, 0.9, t)
@@ -208,6 +222,7 @@ rig = armature({name: bone[:3] for name, bone in BONES.items()})
 record(rig, "idle", 6.0, idle)
 record(rig, "rise", 2.6, rise, loop=False)
 record(rig, "strike", 1.5, strike, loop=False)
+record(rig, "punch", 1.5, punch, loop=False)
 record(rig, "fade", 1.0, fade, loop=False)
 body.name = "Susanoo"
 export(body, rig, out)

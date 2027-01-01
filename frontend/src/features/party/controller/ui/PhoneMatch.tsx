@@ -79,7 +79,7 @@ function PhoneTable({ store, view, plainBoard, room, onLeave }: PhoneTableProps)
   const nameOf = (id: string | null) => view.players.find((player) => player.id === id)?.name ?? null;
   const myMove = controls.waitingFor === null && view.winnerId === null;
   useTurnBuzz(myMove && !view.isAnimating, `${view.turnCount}:${view.pendingDiscard?.drawn.uid ?? ""}`);
-  const event = lastEvent(view.log, view.players);
+  const event = lastEvent(view.log, view.players, board);
   const character = me ? characterFor(me.id) : null;
   const { placement, picking } = ability;
 

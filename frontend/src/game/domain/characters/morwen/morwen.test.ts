@@ -174,6 +174,18 @@ describe("the wolf", () => {
     expect(wolfOf(state)).toMatchObject({ rounds: { ana: 2 } });
   });
 
+  it("is punched away by a Susanoo even on its last round, and only bites once it is gone", () => {
+    const kage = { position: 50, ability: "ocularAwakening", spectralArmour: 1 } as const;
+    const first = roll(onTurnOf(table({ ana: kage }, [wolf()]), "ana"), "ana", 3);
+    expect(at(first.state, "ana")).toBe(53);
+    expect(playerOf(first.state, "ana").spectralArmour).toBe(0);
+    expect(eventsOfType(first.events, "wolfRepelled")).toMatchObject([{ playerId: "ana", ward: "susanoo" }]);
+    expect(wolfOf(first.state)).toMatchObject({ prey: "ana" });
+    const next = roll(onTurnOf(first.state, "ana"), "ana", 2);
+    expect(at(next.state, "ana")).toBe(55 - 4);
+    expect(hasEvent(next.events, "wolfBit")).toBe(true);
+  });
+
   it.each([44, 46])("keeps its prey out of the realm portal on %i", (tile) => {
     const { state, events } = roll(onTurnOf(table({ ana: { position: tile - 1 } }, [wolf()]), "ana"), "ana", 1);
     expect(eventsOfType(events, "portalBarred")).toMatchObject([{ tile, beast: "wolf" }]);

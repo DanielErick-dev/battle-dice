@@ -38,6 +38,6 @@ export const seraphCardsLines: LogLines<
     ),
   apocalypseFallen: (event, { who, line }) =>
     line(event.playerId, `${who(event.playerId)} jogou ${plural(event.victims.length, "rival", "rivais")} no Inferno`),
-  hellGateOpened: (event, { who, line }) =>
-    line(event.playerId, `${who(event.playerId)} abriu um portal para o Inferno na casa ${event.tile}`),
+  hellGateOpened: (event, { who, line, tile }) =>
+    line(event.playerId, `${who(event.playerId)} abriu um portal para o Inferno na ${tile(event.tile)}`),
 };

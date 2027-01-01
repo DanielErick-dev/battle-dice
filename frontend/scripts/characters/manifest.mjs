@@ -50,6 +50,9 @@ export const OPTIONAL_CLIPS = [
   // Waiting round the camp's fire: warming their hands, talking to whoever is beside them (match_clips.py).
   "warm",
   "chat",
+  // Hauled off by the wolf, face down, and the hard way back to their feet (match_clips.py).
+  "dragged",
+  "getUp",
 ];
 
 // Clips borrowed by everyone without their own (one fall and one way of sitting fit every body).
@@ -68,6 +71,8 @@ export const SHARED_CLIPS = {
   leap: "zarek",
   warm: "zarek",
   chat: "zarek",
+  dragged: "zarek",
+  getUp: "zarek",
 };
 
 /** Clips played on one spot (menu stage, ability), so the figure never wanders off it. A `dance` steps round and back. */
@@ -101,6 +106,8 @@ export const IN_PLACE_CLIPS = [
   "leap",
   "warm",
   "chat",
+  "dragged",
+  "getUp",
 ];
 /** Share of travel an in-place clip keeps: a dash lunges forward a little yet stays on its tile. */
 export const KEPT_TRAVEL = { dash: 0.4 };

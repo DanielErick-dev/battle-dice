@@ -13,7 +13,7 @@ const MODELS: Record<BeastKind, PropId> = { wolf: "beastWolf", spider: "beastSpi
 
 /** What each beast's clips are called (see scripts/blender/beasts). */
 export type BeastClip =
-  "idle" | "love" | "run" | "walk" | "haul" | "attack" | "howl" | "hang" | "spit" | "tongue" | "leap";
+  "idle" | "love" | "run" | "walk" | "haul" | "thrown" | "attack" | "howl" | "hang" | "spit" | "tongue" | "leap";
 
 /** One beast's own copy of its model, played and tinted from its frame loop. */
 export interface BeastRig extends ClipPlayer<BeastClip> {

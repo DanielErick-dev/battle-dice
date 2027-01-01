@@ -45,6 +45,8 @@ const CLIP_LABEL: Readonly<Record<CharacterClip, string>> = {
   leap: "Pulo no portal",
   warm: "Mãos no fogo",
   chat: "Conversando",
+  dragged: "Arrastado pelo lobo",
+  getUp: "Levantando com dificuldade",
 };
 
 interface AnimationListProps {

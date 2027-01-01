@@ -102,6 +102,7 @@ function useStageToken({ character, act, acting }: ActShow): TokenFx | null {
     shove: during("shove"),
     shoveAt: during("shove"),
     repels: null,
+    punches: null,
     slashes: null,
     eclipsed: null,
     entranced: false,

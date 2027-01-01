@@ -187,7 +187,11 @@ const BEAST_SHOTS: Partial<Record<NonNullable<TileEffectView["beast"]>["act"], S
   crimsonMoonRose: { closeUp: { distance: 0.85, seconds: 2.6 }, trauma: 0.4, fovKick: 1 },
 };
 
+/** Wide, to hold both the Susanoo and the wolf it sent flying. */
+const WOLF_PUNCHED: Shot = { closeUp: { distance: 1.12, seconds: 2.6 }, trauma: 0.7 };
+
 export function shotOf(effect: TileEffectView): Shot {
+  if (effect.beast?.act === "wolfRepelled" && effect.beast.ward === "susanoo") return WOLF_PUNCHED;
   return (effect.beast && BEAST_SHOTS[effect.beast.act]) ?? SHOTS[effect.kind];
 }
 

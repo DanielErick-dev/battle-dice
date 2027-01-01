@@ -1,5 +1,6 @@
 import type { GameEvent } from "@/game/domain/core/events";
-import type { Player, PlayerId } from "@/game/domain/types";
+import type { Board, Player, PlayerId } from "@/game/domain/types";
+import { tileName } from "../tileName";
 import { turnLines } from "./turn";
 import { tilesLines } from "./tiles";
 import { cardsLines } from "./cards";
@@ -60,7 +61,11 @@ const LINES: LogLines<GameEvent["type"]> = {
 };
 
 /** What `event` reads like in the log, or null for those it leaves out (walks, draws, prompts). */
-export function battleLogLine(event: GameEvent, players: readonly Player[]): LogLine | null {
+export function battleLogLine(
+  event: GameEvent,
+  players: readonly Player[],
+  board: Board | null = null,
+): LogLine | null {
   const who = (id: PlayerId): string => {
     const seat = players.findIndex((player) => player.id === id);
     const player = players[seat];
@@ -68,5 +73,5 @@ export function battleLogLine(event: GameEvent, players: readonly Player[]): Log
   };
   const line = (actor: PlayerId, text: string): LogLine => ({ actor, text });
   const write = LINES[event.type] as (event: GameEvent, tools: LogTools) => LogLine | null;
-  return write(event, { who, line });
+  return write(event, { who, line, tile: (id) => tileName(board, id) });
 }

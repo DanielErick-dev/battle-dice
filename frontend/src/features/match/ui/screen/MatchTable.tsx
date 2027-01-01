@@ -224,7 +224,7 @@ export function MatchTable({
             </div>
           )}
           <div className="pointer-events-auto max-sm:hidden">
-            <BattleLog log={shown.log} players={view.players} />
+            <BattleLog log={shown.log} players={view.players} board={board} />
           </div>
         </header>
 

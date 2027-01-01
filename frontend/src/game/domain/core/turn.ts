@@ -20,6 +20,7 @@ import { meltCrystals } from "../characters/bjorn/crystals";
 import { wearCharm } from "../characters/enchantress/charm";
 import { tickMorwen } from "../characters/morwen/morwen";
 import { tugWebs } from "../characters/morwen/spider";
+import { aimWard } from "./playerStatus";
 import { huntAtTurnEnd, retargetWolves } from "../characters/morwen/wolf";
 import { payHellDebt } from "../cards/hellDebt";
 
@@ -61,7 +62,7 @@ export function endTurn(draft: Draft, earnedExtraTurn: boolean): number {
   if (passes) {
     // The wolves wait for the whole turn, extra ones included.
     if (extraTurn) loseTurn(draft, currentPlayerIndex);
-    else huntAtTurnEnd(draft, ending.id);
+    else huntAtTurnEnd(draft, ending.id, aimWard(ending));
     index = (currentPlayerIndex + 1) % draft.players.length;
     // Terminates: every pass consumes one lost turn.
     while (at(draft.players, index).skipTurns > 0) {

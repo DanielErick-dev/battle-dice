@@ -28,7 +28,12 @@ export function ArmourShell({ token }: { token: TokenFx }) {
 export function SusanooArmour({ token }: { token: TokenFx }) {
   return (
     token.character?.armourLook === "susanoo" && (
-      <Susanoo active={token.player.spectralArmour > 0} strike={token.repels ?? token.slashes} />
+      <Susanoo
+        active={token.player.spectralArmour > 0}
+        strike={token.repels ?? token.slashes}
+        punch={token.punches}
+        ownerId={token.player.id}
+      />
     )
   );
 }

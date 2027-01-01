@@ -65,7 +65,7 @@ export function PlayerTokens({ view, board, layout, seerId, hiddenIds, wandTips,
               wandTip={wandTips.get(player.id)}
               faceToward={facingCue(view, layout, player.id)}
               gulp={gulpCue(view, board, layout, player)}
-              maul={maulCue(view, board, layout, player)}
+              maul={maulCue(view, player)}
               // An unseen Warden's steps would give him away.
               onFootfall={hiddenIds.has(player.id) ? undefined : onFootfall}
             />

@@ -29,10 +29,11 @@ import {
 } from "./motion";
 import { stepPose } from "./pose";
 import { stepGulp, type Gulp, type GulpSignal } from "./gulp";
-import { isDown, stepMaul, type Maul, type MaulSignal } from "./maul";
+import { isDown, mauledClip, stepMaul, type Maul, type MaulSignal } from "./maul";
 import { bodyPose, idleSeed } from "./bodyPose";
 import { Placeholder, TokenEffects } from "./TokenParts";
 import { figureFooting, figurePositions } from "./figureTrack";
+import { CaughtLeg } from "./CaughtLeg";
 import { FigureJoints } from "./FigureJoints";
 import { FigureShadow } from "./FigureShadow";
 import { GroundMark } from "./GroundMark";
@@ -203,16 +204,15 @@ export function PlayerToken({
     const gulping = stepGulp(gulped.current, gulp, [node.position.x, node.position.y, node.position.z], now);
     gulped.current = gulping.gulp;
     way.heading = gulp ? (headingOf(gulping.gulp?.way ?? pathDirection) ?? pose.heading) : pose.heading;
-    // The drag's direction turns with the road, so the live one is used while they are in its jaws.
-    const mauling = stepMaul(mauled.current, maul, travelled.travelling, now);
-    mauled.current = mauling.maul && maul ? { ...mauling.maul, way: maul.way } : mauling.maul;
+    mauled.current = stepMaul(mauled.current, maul, travelled.travelling, now, clipLengths.current.getUp ?? 0);
     const down = isDown(mauled.current);
     const inJaws = down || mauled.current?.stage === "caught";
-    if (inJaws && mauled.current) way.heading = headingOf(mauled.current.way) ?? pose.heading;
+    // Taken from behind: facing the road ahead all along, so they end up facing it too.
+    if (inJaws) way.heading = headingOf(pathDirection) ?? pose.heading;
     if (pose.landingAt !== null) setLanding(pose.landingAt);
     if (pose.shoveAt !== null) setShoveAt(pose.shoveAt);
     if (pose.hopBurst !== null) setHopBurst(pose.hopBurst);
-    clip.current = down ? (clipLengths.current.help === undefined ? "idle" : "help") : pose.clip;
+    clip.current = mauled.current ? mauledClip(mauled.current, pose.clip) : pose.clip;
     animationSpeed.current = flinch.timeScale * (pose.clip === "run" ? pace.current : 1);
     stride.current = pose.clip === "run" && !pose.hidden ? pace.current * flinch.timeScale : 0;
     const footfall = stepFootfall(untilFootfall.current, delta, stride.current);
@@ -265,14 +265,10 @@ export function PlayerToken({
         inertia: inertia.current,
         stillness: stillness.current,
       });
-      const [x, y, z] = down ? mauling.offset : gulping.offset;
+      const [x, y, z] = gulping.offset;
       body.current.position.set(shape.position[0] + x, shape.position[1] + y, shape.position[2] + z);
       body.current.rotation.order = "YXZ";
-      body.current.rotation.set(
-        shape.rotation[0] + gulping.pitch + mauling.pitch,
-        shape.rotation[1],
-        shape.rotation[2] + mauling.roll,
-      );
+      body.current.rotation.set(shape.rotation[0] + gulping.pitch, shape.rotation[1], shape.rotation[2]);
       body.current.scale.set(...shape.scale).multiplyScalar(Math.max(1e-3, gulping.through));
     }
 
@@ -337,6 +333,7 @@ export function PlayerToken({
               {(figure) => (
                 <>
                   <FigureJoints id={player.id} figure={figure} />
+                  <CaughtLeg id={player.id} figure={figure} />
                   <FigureShadow figure={figure} />
                   {TOKEN_EFFECTS.figure.map((Effect, index) => (
                     <Suspense key={index} fallback={null}>

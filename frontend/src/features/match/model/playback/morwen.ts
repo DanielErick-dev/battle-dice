@@ -87,16 +87,33 @@ export const morwenSteps: StepHandlers<MorwenEvent["type"]> = {
       durationMs: 0,
     },
     ...dragSteps([{ playerId: event.playerId, path: event.path }], BEAST_MS.haulStep),
-    { ...lookAway, durationMs: BEAST_MS.rise },
+    // Watched until they are on their feet again.
+    { apply: (view) => view, durationMs: BEAST_MS.rise },
+    { ...lookAway, durationMs: 0 },
   ],
-  wolfRepelled: (event, timings) => [
-    lookAt(event.playerId),
-    {
-      apply: (view) => told(acting(view, event.beastId, "recoil", event.playerId), event.playerId, event.type),
-      durationMs: timings.noticeMs,
-    },
-    lookAway,
-  ],
+  wolfRepelled: (event, timings) => {
+    const { ward } = event;
+    if (ward !== "susanoo")
+      return [
+        lookAt(event.playerId),
+        {
+          apply: (view) =>
+            told(acting(view, event.beastId, "recoil", event.playerId), event.playerId, event.type, { ward }),
+          durationMs: timings.noticeMs,
+        },
+        lookAway,
+      ];
+    return [
+      lookAt(event.playerId),
+      {
+        apply: (view) => acting(view, event.beastId, "punched", event.playerId),
+        durationMs: BEAST_MS.runUp + BEAST_MS.lunge,
+      },
+      // Told as the fist lands.
+      { apply: (view) => told(view, event.playerId, event.type, { ward }), durationMs: BEAST_MS.thrown },
+      { ...lookAway, durationMs: 0 },
+    ];
+  },
   wolfSated: (event, timings) => [
     lookAt(event.playerId),
     {

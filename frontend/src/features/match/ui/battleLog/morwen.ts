@@ -17,7 +17,9 @@ export const morwenLines: LogLines<MorwenEvent["type"]> = {
   wolfBit: (event, { who, line }) =>
     line(event.by, `🐺 O lobo mordeu ${who(event.playerId)} e o arrastou ${tiles(event.path.length)} para trás`),
   wolfRepelled: (event, { who, line }) =>
-    line(event.by, `🐺 O lobo atacou ${who(event.playerId)}, mas não funcionou: ${AIM_WARDS[event.ward]}`),
+    event.ward === "susanoo"
+      ? line(event.by, `🐺 O lobo saltou sobre ${who(event.playerId)} e levou um soco do Susanoo`)
+      : line(event.by, `🐺 O lobo atacou ${who(event.playerId)}, mas não funcionou: ${AIM_WARDS[event.ward]}`),
   wolfSated: (event, { who, line }) => line(event.owner, `🐺 Alimentado, o lobo deixou ${who(event.playerId)} em paz`),
   beastFed: (event, { who, line }) =>
     line(
@@ -37,12 +39,12 @@ export const morwenLines: LogLines<MorwenEvent["type"]> = {
       event.playerId,
       `🐸 ${event.frogs[0]?.cub ? "Girino" : event.frogs.length > 1 ? "Sapos" : "Sapo"} de ${who(event.playerId)} na casa ${event.frogs.map(({ tile }) => tile).join(" e na ")}`,
     ),
-  frogSwallowed: (event, { who, line }) =>
+  frogSwallowed: (event, { who, line, tile }) =>
     line(
       event.owner,
       event.path
         ? `🐸 O sapo puxou ${who(event.playerId)} com a língua e o engoliu`
-        : `🐸 O sapo da casa ${event.tile} engoliu ${who(event.playerId)}`,
+        : `🐸 O sapo da ${tile(event.tile)} engoliu ${who(event.playerId)}`,
     ),
   frogSpat: (event, { who, line }) =>
     line(event.owner, `🐸 O sapo cuspiu ${who(event.playerId)} ${tiles(event.path.length)} para trás`),
@@ -75,8 +77,8 @@ export const morwenLines: LogLines<MorwenEvent["type"]> = {
       event.playerId,
       `${BEAST_TEXT[event.form].emoji} ${who(event.playerId)} virou ${BEAST_TEXT[event.form].name.toLowerCase()}`,
     ),
-  morwenLeapt: (event, { who, line }) =>
-    line(event.playerId, `🐸 ${who(event.playerId)} saltou para a casa ${event.to}`),
+  morwenLeapt: (event, { who, line, tile }) =>
+    line(event.playerId, `🐸 ${who(event.playerId)} saltou para a ${tile(event.to)}`),
   morwenClung: (event, { who, line }) =>
     line(event.playerId, `🕷️ ${who(event.playerId)} se grudou em ${who(event.targetId)}`),
   morwenTowed: (event, { who, line }) =>

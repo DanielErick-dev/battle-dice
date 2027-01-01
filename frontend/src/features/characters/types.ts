@@ -46,6 +46,8 @@ export type CharacterClip =
   | "laugh"
   | "wave"
   | "help"
+  | "dragged"
+  | "getUp"
   | "leap"
   | "warm"
   | "chat";

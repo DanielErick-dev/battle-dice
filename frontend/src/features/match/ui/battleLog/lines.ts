@@ -1,5 +1,5 @@
 import type { GameEvent } from "@/game/domain/core/events";
-import type { PlayerId } from "@/game/domain/types";
+import type { PlayerId, TileId } from "@/game/domain/types";
 
 /** One battle log line (pt-BR): `actor` colours it, `divider` marks a new turn. */
 export interface LogLine {
@@ -11,6 +11,8 @@ export interface LogLine {
 export interface LogTools {
   /** A player by seat and character: "J2 (Bjorn)". */
   who: (id: PlayerId) => string;
+  /** "casa 12", "casa 3 do Inferno". */
+  tile: (id: TileId) => string;
   line: (actor: PlayerId, text: string) => LogLine;
 }
 

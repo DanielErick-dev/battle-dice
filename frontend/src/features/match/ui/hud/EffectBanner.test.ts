@@ -85,6 +85,7 @@ const CASES: Readonly<Record<TileEffectKind, readonly Details[]>> = {
     { beast: { act: "morwenClung", otherName: "Ana", count: 2 } },
     { beast: { act: "crimsonMoonRose", count: 2 } },
     { beast: { act: "crimsonMoonSet" } },
+    { beast: { act: "wolfRepelled", ward: "susanoo" } },
   ],
   gamble: [
     { gamble: { value: 1, won: true, fortune: true } },

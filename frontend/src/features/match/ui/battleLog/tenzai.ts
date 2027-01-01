@@ -39,16 +39,16 @@ export const tenzaiLines: LogLines<
       event.playerId,
       `✨ ${who(event.playerId)} entrou na Convergência: intocável por ${plural(event.turns, "rodada", "rodadas")}`,
     ),
-  wallRaised: (event, { who, line }) =>
-    line(event.playerId, `🪨 ${who(event.playerId)} ergueu uma muralha na casa ${event.tile} (${event.hp} de vida)`),
-  wallStrengthened: (event, { line }) =>
-    line(event.playerId, `🪨 A muralha da casa ${event.tile} agora aguenta ${event.hp}`),
-  wallHit: (event, { who, line }) =>
+  wallRaised: (event, { who, line, tile }) =>
+    line(event.playerId, `🪨 ${who(event.playerId)} ergueu uma muralha na ${tile(event.tile)} (${event.hp} de vida)`),
+  wallStrengthened: (event, { line, tile }) =>
+    line(event.playerId, `🪨 A muralha da ${tile(event.tile)} agora aguenta ${event.hp}`),
+  wallHit: (event, { who, line, tile }) =>
     line(
       event.playerId,
-      `${who(event.playerId)} bateu na muralha da casa ${event.tile} (${event.damage} de dano, restam ${event.hp})`,
+      `${who(event.playerId)} bateu na muralha da ${tile(event.tile)} (${event.damage} de dano, restam ${event.hp})`,
     ),
-  wallCrumbled: (event, { line }) => line(event.owner, `A muralha da casa ${event.tile} caiu`),
+  wallCrumbled: (event, { line, tile }) => line(event.owner, `A muralha da ${tile(event.tile)} caiu`),
   tetherBound: (event, { who, line }) =>
     line(
       event.playerId,

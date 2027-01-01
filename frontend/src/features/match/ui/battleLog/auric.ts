@@ -33,8 +33,8 @@ export const auricLines: LogLines<
       event.playerId,
       `${who(event.playerId)} inverteu a correnteza por ${plural(event.rounds, "rodada", "rodadas")}`,
     ),
-  tunnelDived: (event, { who, line }) =>
-    line(event.playerId, `${who(event.playerId)} mergulhou na casa ${event.from} e emergiu na ${event.to}`),
+  tunnelDived: (event, { who, line, tile }) =>
+    line(event.playerId, `${who(event.playerId)} mergulhou na ${tile(event.from)} e emergiu na ${tile(event.to)}`),
   leviathanLeapt: (event, { who, line }) =>
     line(
       event.playerId,

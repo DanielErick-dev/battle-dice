@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { CLASSIC_BOARD } from "@/game/domain/board/presets";
+import { CLASSIC_BOARD, POWER_TOURNAMENT_BOARD } from "@/game/domain/board/presets";
 import { createGame } from "@/game/domain/core/engine";
+import { createBoard } from "@/game/domain/board/board";
+import type { GameEvent } from "@/game/domain/core/events";
 import { battleLogLine } from ".";
 
 const { players } = createGame(
@@ -12,6 +14,18 @@ const { players } = createGame(
   ],
   { seed: 1 },
 );
+
+describe("tiles in the log", () => {
+  it("numbers a realm's tiles within the realm, never past the board's last", () => {
+    const board = createBoard(POWER_TOURNAMENT_BOARD);
+    const hell = board.tracks.find((track) => track.realm === "infernal");
+    const to = hell?.tiles[2] ?? 0;
+    expect(to).toBeGreaterThan(board.finishTile);
+    const trapped = { type: "trapTriggered", playerId: "p1", from: to, to } as unknown as GameEvent;
+    expect(battleLogLine(trapped, players, board)?.text).toContain("casa 3 do Inferno");
+    expect(battleLogLine({ ...trapped, to: 12 } as GameEvent, players, board)?.text).toMatch(/casa 12$/);
+  });
+});
 
 describe("battle log lines", () => {
   it("names players by seat and character", () => {

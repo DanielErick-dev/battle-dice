@@ -148,8 +148,9 @@ export function BoardTiles({
         </FaceAtlasContext>
       </SlabMaskContext>
       {mapId === "island" && <TileNumbers plaques={numberPlaques} />}
-      {picking?.picked.map(({ tile, tag, color }) => (
-        <PickedTileMark key={`picked${tile}`} position={layout.position(tile)} tag={tag} color={color} />
+      {picking?.picked.map(({ tile, tag, color }, pick) => (
+        // The same tile can be picked twice.
+        <PickedTileMark key={`${pick}:${tile}`} position={layout.position(tile)} tag={tag} color={color} />
       ))}
       <TileLinks board={board} layout={layout} activeFrom={view.effect?.from ?? null} />
       {board.tracks.map((track) => (

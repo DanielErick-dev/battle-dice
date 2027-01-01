@@ -1923,7 +1923,7 @@ exports[`battle log lines, one per branch > trapWeeded > case 1 1`] = `
 exports[`battle log lines, one per branch > tunnelDived > case 0 1`] = `
 {
   "actor": "p1",
-  "text": "J1 (Morwen) mergulhou na casa 3 e emergiu na 9",
+  "text": "J1 (Morwen) mergulhou na casa 3 e emergiu na casa 9",
 }
 `;
 

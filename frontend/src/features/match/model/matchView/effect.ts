@@ -281,6 +281,8 @@ export interface TileEffectView {
     name?: string;
     otherName?: string;
     count?: number;
+    /** What kept the wolf off. */
+    ward?: AimWard;
     /** The wolf's round on this prey. */
     round?: number;
     tile?: TileId;

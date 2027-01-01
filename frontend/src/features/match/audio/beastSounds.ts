@@ -64,6 +64,15 @@ function gulp(synth: Synth, at: number, up = false): void {
 const quiet: Sound = () => undefined;
 const LUNGE = BEAST_MS.lunge / 1000;
 
+const FIST = (BEAST_MS.runUp + BEAST_MS.lunge) / 1000;
+
+/** A dog's cry: up, then a long fall. */
+function whimper(synth: Synth, at: number, pitch: number, volume: number): void {
+  synth.tone(at, 0.1, pitch * 0.8, pitch, "triangle", volume, { attack: 0.03 });
+  synth.tone(at + 0.08, 0.34, pitch, pitch * 0.62, "triangle", volume, { attack: 0.02, detune: 8 });
+  synth.tone(at + 0.08, 0.34, pitch * 2.01, pitch * 1.25, "sine", volume * 0.35, { attack: 0.02 });
+}
+
 const BEAST_SOUNDS: Record<BeastKind, Partial<Record<BeastActView["act"], Sound>>> = {
   wolf: {
     arrive: (synth, at) => {
@@ -79,6 +88,19 @@ const BEAST_SOUNDS: Record<BeastKind, Partial<Record<BeastActView["act"], Sound>
       growl(synth, at, LUNGE * 0.75, 82, 0.24);
       synth.tone(at + LUNGE, 0.6, 880, 620, "sine", 0.22);
       synth.tone(at + LUNGE + 0.1, 0.32, 620, 380, "triangle", 0.2);
+    },
+    // The run, the fist, the ground, and the whimpering until it is back on its feet.
+    punched: (synth, at) => {
+      growl(synth, at + 0.1, FIST * 0.85, 84, 0.26);
+      synth.noiseSweep(at + FIST - 0.3, 0.32, 300, 1900, 0.35);
+      synth.tone(at + FIST, 0.5, 120, 30, "sine", 0.85);
+      synth.noiseBurst(at + FIST, 0.22, 520, 0.7);
+      whimper(synth, at + FIST + 0.05, 980, 0.3);
+      synth.tone(at + FIST + 0.7, 0.3, 80, 34, "sine", 0.5);
+      synth.noiseBurst(at + FIST + 0.7, 0.25, 340, 0.4);
+      [1.15, 1.6, 2.1].forEach((after, index) =>
+        whimper(synth, at + FIST + after, 760 - index * 70, 0.2 - index * 0.04),
+      );
     },
     love: (synth, at) => {
       [0, 0.22, 0.4].forEach((beat, index) =>

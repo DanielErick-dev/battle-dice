@@ -20,8 +20,12 @@ export const BEAST_MS = {
   spit: 800,
   spitStep: 120,
   leave: 1200,
-  /** The wolf letting go and its prey getting back up. */
-  rise: 1300,
+  /** The wolf letting go and its prey getting back up, which costs them (the getUp clip). */
+  rise: 4800,
+  /** Round behind a Susanoo for a run at it, before the lunge. */
+  runUp: 900,
+  /** Struck out of the air: thrown, down, whimpering, up again (the wolf's thrown clip). */
+  thrown: 3200,
   /** The needles going into the doll. */
   pins: 2000,
   shift: 1500,
@@ -31,17 +35,10 @@ export const BEAST_MS = {
 
 /** Its prey still for this long, the wolf's drag is over and it lets go. */
 export const LET_GO_SECONDS = 0.45;
-/** How high the wolf holds the leg it drags them by. */
-export const JAWS_HEIGHT = 0.62;
-/** A heave of the wolf's haul clip (two to a cycle). */
-const HEAVE_SECONDS = 0.35;
-const HEAVE = 0.16;
-
-/** How far a heave has pulled wolf and prey ahead of their even pace, `seconds` after the bite. */
-export function tugAt(seconds: number): number {
-  const phase = ((seconds / HEAVE_SECONDS) % 1) * Math.PI * 2;
-  return HEAVE * (Math.sin(phase) + 0.3 * Math.sin(phase * 2));
-}
+/** From the start of the Susanoo's punch to its fist landing, the blend into the clip included. */
+export const PUNCH_LANDS_SECONDS = 0.74;
+/** How far ahead of her its fist lands. */
+export const PUNCH_REACH = 2.5;
 
 /** From the frog moving to its jaws shutting over them (within `gulp`). */
 export const FROG_BITE_SECONDS = 0.62;

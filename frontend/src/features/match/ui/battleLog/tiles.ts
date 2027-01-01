@@ -43,10 +43,10 @@ export const tilesLines: LogLines<
         : BASIC_BLESSINGS[event.blessing as keyof typeof BASIC_BLESSINGS];
     return line(event.playerId, `${who(event.playerId)} recebeu a bênção: ${name}`);
   },
-  trapTriggered: (event, { who, line }) =>
-    line(event.playerId, `${who(event.playerId)} caiu numa armadilha e voltou para a casa ${event.to}`),
-  advanceTriggered: (event, { who, line }) =>
-    line(event.playerId, `${who(event.playerId)} avançou até a casa ${event.to}`),
+  trapTriggered: (event, { who, line, tile }) =>
+    line(event.playerId, `${who(event.playerId)} caiu numa armadilha e voltou para a ${tile(event.to)}`),
+  advanceTriggered: (event, { who, line, tile }) =>
+    line(event.playerId, `${who(event.playerId)} avançou até a ${tile(event.to)}`),
   trapCursed: (event, { who, line }) => {
     if (event.curse === "discard") {
       return line(
@@ -60,10 +60,10 @@ export const tilesLines: LogLines<
   },
   trapBlocked: (event, { who, line }) =>
     line(event.playerId, `${who(event.playerId)} escapou da armadilha ${TRAP_WARDS[event.ward]}`),
-  trapDestroyed: (event, { who, line }) =>
+  trapDestroyed: (event, { who, line, tile }) =>
     line(
       event.playerId,
-      `${who(event.playerId)} destruiu ${event.hidden ? "uma armadilha escondida" : `a armadilha da casa ${event.tile}`}`,
+      `${who(event.playerId)} destruiu ${event.hidden ? "uma armadilha escondida" : `a armadilha da ${tile(event.tile)}`}`,
     ),
   hiddenTrapSprung: (event, { who, line }) =>
     line(event.playerId, `${who(event.playerId)} pisou numa armadilha escondida`),

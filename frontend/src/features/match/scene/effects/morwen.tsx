@@ -56,6 +56,7 @@ export function Beasts({ fx: { view, board, layout, footing } }: { fx: BoardFx }
             elder={elder?.id ?? null}
             wolves={wolves}
             crossing={footing.crossing}
+            ground={footing.height}
             Portal={BloodPortal}
           />
         );

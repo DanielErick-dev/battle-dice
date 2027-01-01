@@ -1,6 +1,6 @@
 import { ChevronDown, ScrollText } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Player } from "@/game/domain/types";
+import type { Board, Player } from "@/game/domain/types";
 import { cn } from "@/lib/utils";
 import { playerColor } from "@/features/characters";
 import type { LogEntry } from "../../model/matchView";
@@ -12,21 +12,22 @@ const SHOWN_LINES = 80;
 interface BattleLogProps {
   log: readonly LogEntry[];
   players: readonly Player[];
+  board: Board;
 }
 
 /** What happened so far, in words, so nobody gets lost in the chaos on the board. Follows the latest line. */
-export function BattleLog({ log, players }: BattleLogProps) {
+export function BattleLog({ log, players, board }: BattleLogProps) {
   const [open, setOpen] = useState(true);
   const listRef = useRef<HTMLOListElement>(null);
   const lines = useMemo(
     () =>
       log
         .flatMap((entry) => {
-          const line = battleLogLine(entry.event, players);
+          const line = battleLogLine(entry.event, players, board);
           return line ? [{ id: entry.id, ...line }] : [];
         })
         .slice(-SHOWN_LINES),
-    [log, players],
+    [log, players, board],
   );
 
   useEffect(() => {

@@ -170,7 +170,7 @@ export interface MatchFx {
 export interface BeastActView {
   id: number;
   beastId: string;
-  act: "arrive" | "attack" | "recoil" | "pull" | "love" | "howl" | "tongue" | "spit" | "leave";
+  act: "arrive" | "attack" | "recoil" | "punched" | "pull" | "love" | "howl" | "tongue" | "spit" | "leave";
   playerId?: PlayerId;
 }
 

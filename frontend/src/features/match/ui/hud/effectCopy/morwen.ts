@@ -8,7 +8,14 @@ const tiles = (count = 0) => (count === 1 ? "1 casa" : `${count} casas`);
 
 /** What each of Morwen's events puts on the banner. */
 function copyOf({ beast }: TileEffectView): Copy {
-  const { act, form = "grown", count, otherName = "alguém", harm = "trap" } = beast ?? { act: "beastLeft" as const };
+  const {
+    act,
+    form = "grown",
+    count,
+    otherName = "alguém",
+    harm = "trap",
+    ward,
+  } = beast ?? { act: "beastLeft" as const };
   const kind = beast?.beast ?? "wolf";
   const say = (title: string, subtitle: (name: string) => string, tone = CRIMSON): Copy => ({
     title,
@@ -24,6 +31,8 @@ function copyOf({ beast }: TileEffectView): Copy {
     case "wolfBit":
       return say("MORDIDA!", (name) => `O lobo arrasta ${name} ${tiles(count)} para trás`);
     case "wolfRepelled":
+      if (ward === "susanoo")
+        return say("SOCO DO SUSANOO!", (name) => `O Susanoo de ${name} jogou o lobo para longe`, "text-red-400");
       return say("BLOQUEADO!", (name) => `O lobo não conseguiu morder ${name}`, "text-sky-300");
     case "wolfSated":
       return say("LOBO SATISFEITO", (name) => `De barriga cheia, ele deixa ${name} em paz`, "text-pink-300");

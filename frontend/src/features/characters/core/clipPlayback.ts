@@ -49,6 +49,8 @@ export const CLIP_PLAYBACK: Readonly<Record<CharacterClip, ClipPlayback>> = {
   leap: { speed: 1, once: true },
   warm: { speed: 1, once: true },
   chat: { speed: 1, once: true },
+  dragged: { speed: 1, once: false },
+  getUp: { speed: 1, once: true },
 };
 
 /** Clips lent to every body without its own (SHARED_CLIPS in scripts/characters/manifest.mjs). */
@@ -67,6 +69,8 @@ export const SHARED_CLIPS: ReadonlySet<CharacterClip> = new Set([
   "leap",
   "warm",
   "chat",
+  "dragged",
+  "getUp",
 ]);
 
 export const CHARACTER_CLIPS = Object.keys(CLIP_PLAYBACK) as readonly CharacterClip[];

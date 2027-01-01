@@ -554,7 +554,8 @@ _A Bruxa Carmesim_
 2. Fica sentado ao lado da estrada e ataca de novo quando a vez do líder termina, por **3 rodadas** (a chegada é a primeira). A conta é **por líder**: se outro assume a ponta, ele muda de presa e guarda a conta do anterior. Vai embora quando completa 3 com o mesmo.
 3. Na própria vez, o líder pode **alimentar** o lobo com **4 de energia**: nessa rodada ele não ataca (mas a rodada conta).
 4. Quem é caçado não entra no portal do céu nem no do inferno. O atalho comum continua valendo, e o lobo pula junto.
-5. Quem assume a ponta na própria vez só é mordido no fim da vez **seguinte**, para ter chance de alimentar.
+5. Quem está **protegido** não é mordido nem arrastado, e a rodada conta. Vale a proteção com que a pessoa **começou a vez**: o lobo ataca no fim dela, e a última rodada da proteção ainda segura. No **Susanoo** da Kage, o lobo leva um soco, é jogado para trás, cai gemendo e volta a seguir o líder (o Susanoo não gasta nada).
+6. Quem assume a ponta na própria vez só é mordido no fim da vez **seguinte**, para ter chance de alimentar.
 
 **Aranha**
 
@@ -853,6 +854,7 @@ _O olhar que queima_
 - Passar pelo fogo não queima: só parar.
 - **Fogo vence neve:** acender sobre a neve da Fada derrete a neve para sempre, e a Fada não consegue nevar sobre o fogo.
 - **Inverno vence fogo:** o gelo do Inverno Eterno apaga o fogo negro onde chega, e não dá para acender fogo no gelo.
+- O **lobo** da Morwen leva um soco do Susanoo, inclusive na última rodada dele. Sem o Susanoo, a Kage líder é mordida e arrastada como qualquer um.
 - O fogo negro dos outros e a **armadilha escondida** atravessam o Susanoo. A Armadura comum e o Indomável ignoram o fogo.
 - A água do Auric apaga o fogo.
 

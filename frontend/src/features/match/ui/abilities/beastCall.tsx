@@ -8,6 +8,7 @@ import { WOLF_DRAG } from "@/game/domain/characters/morwen/wolf";
 import type { BeastKind } from "@/game/domain/characters/morwen/types";
 import { TargetPicker } from "../hud/TargetPicker";
 import { BEAST_TEXT } from "../morwenText";
+import { tileName } from "../tileName";
 import { seated } from "./seated";
 import type { AbilityContext, AbilityFlow } from "./types";
 
@@ -45,7 +46,7 @@ function BeastPicker({ ctx }: { ctx: AbilityContext }) {
         }
         detail={(target) => (
           <span className="font-mono">
-            {tied ? `a ${distanceBetween(board, tied, target)} de distância` : `casa ${target.position}`}
+            {tied ? `a ${distanceBetween(board, tied, target)} de distância` : tileName(board, target.position)}
           </span>
         )}
         onPick={(targetId) => {
