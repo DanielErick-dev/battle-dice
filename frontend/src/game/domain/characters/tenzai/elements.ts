@@ -1,12 +1,13 @@
 import { isRival, rivalsOf } from "../../core/teams";
 import { abilityCycle } from "../../abilities/charge";
 import { aimAbility } from "../../abilities/aim";
+import { clipWalk } from "../../board/barriers";
 import { getTile } from "../../board/board";
 import { pushPath, walkPath } from "../../board/paths";
 import { opponentsInSpace, sameSpace } from "../../board/reach";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { GameRuleError } from "../../core/errors";
-import { isUntouchable } from "../../core/playerStatus";
+import { isOffBoard, isUntouchable } from "../../core/playerStatus";
 import type { Board, TileId } from "../../board/types";
 import type { GameState, Player, PlayerId } from "../../core/state";
 import { ELEMENTS, type Element, type Elementals, type StoneWall } from "./types";
@@ -96,32 +97,6 @@ export function hitWall(draft: Draft, playerId: PlayerId, wall: StoneWall, damag
   );
 }
 
-/**
- * Walks `path` through walls that aren't the walker's: each one eats what's left of the walk, up to its hp.
- * Left with more than that, the wall crumbles and the walk goes on; otherwise it stops behind the wall.
- * `walk(tiles)` emits the moves of each stretch; the whole path walked is returned.
- */
-export function walkThroughWalls(
-  draft: Draft,
-  playerId: PlayerId,
-  path: readonly TileId[],
-  walk: (tiles: readonly TileId[]) => void,
-): TileId[] {
-  const walked: TileId[] = [];
-  let rest = [...path];
-  for (;;) {
-    const { path: stretch, wall } = clipAtWalls(draft, playerId, rest);
-    if (stretch.length > 0) walk(stretch);
-    walked.push(...stretch);
-    if (!wall) return walked;
-    const left = rest.length - stretch.length;
-    hitWall(draft, playerId, wall, Math.min(left, wall.hp));
-    if (left <= wall.hp) return walked;
-    // The steps spent on the wall come off the end: the walk resumes from right before it.
-    rest = rest.slice(stretch.length, rest.length - wall.hp);
-  }
-}
-
 function crumble(draft: Draft, wall: StoneWall): void {
   setWalls(draft, (walls) => walls.filter((candidate) => candidate.tile !== wall.tile));
   draft.events.push({ type: "wallCrumbled", owner: wall.owner, tile: wall.tile });
@@ -161,13 +136,13 @@ export function snapTether(draft: Draft, owner: PlayerId): void {
   draft.events.push({ type: "tetherSnapped", playerId: owner, targetId: tether.target });
 }
 
-/** `targetId` walked `steps` forward: whoever bound them is pulled their share (walls still stop him). */
+/** `targetId` walked `steps` forward: whoever bound them is pulled their share (stopped by whatever is in his way). */
 export function pullTethered(draft: Draft, targetId: PlayerId, steps: number): void {
   for (const tether of draft.elementals.tethers.filter((candidate) => candidate.target === targetId)) {
     const owner = playerIn(draft, tether.owner);
     const tiles = Math.floor(steps * tether.share);
-    if (tiles <= 0) continue;
-    const { path } = clipAtWalls(draft, owner.id, walkPath(draft.state.board, owner.position, tiles, owner.realmEntry));
+    if (tiles <= 0 || isOffBoard(owner)) continue;
+    const path = clipWalk(draft, owner.id, walkPath(draft.state.board, owner.position, tiles, owner.realmEntry));
     if (path.length === 0) continue;
     updatePlayer(draft, owner.id, () => ({ position: path.at(-1) ?? owner.position }));
     draft.events.push({ type: "tetherPulled", playerId: owner.id, targetId, path });
@@ -223,7 +198,9 @@ export function detonate(draft: Draft, playerId: PlayerId, push: number): void {
  */
 export function stealRoll(draft: Draft, rollerId: PlayerId, value: number): boolean {
   if (value < BREEZE_THRESHOLD) return false;
-  const breeze = draft.elementals.breezes.find(({ owner }) => isRival(draft.players, rollerId, owner));
+  const breeze = draft.elementals.breezes.find(
+    ({ owner }) => isRival(draft.players, rollerId, owner) && !isOffBoard(playerIn(draft, owner)),
+  );
   if (!breeze) return false;
   if (isUntouchable(playerIn(draft, rollerId))) {
     draft.events.push({ type: "breezeResisted", playerId: breeze.owner, victimId: rollerId });
@@ -235,7 +212,11 @@ export function stealRoll(draft: Draft, rollerId: PlayerId, value: number): bool
   };
   const owner = playerIn(draft, breeze.owner);
   const tiles = value * (breeze.doubled ? 2 : 1);
-  const { path } = clipAtWalls(draft, owner.id, walkPath(draft.state.board, owner.position, tiles, owner.realmEntry));
+  // Someone else's die never wins him the match: he stops a tile short of the finish.
+  const way = walkPath(draft.state.board, owner.position, tiles, owner.realmEntry).filter(
+    (tile) => tile !== draft.state.board.finishTile,
+  );
+  const path = clipWalk(draft, owner.id, way);
   updatePlayer(draft, owner.id, () => ({ position: path.at(-1) ?? owner.position }));
   draft.events.push({ type: "breezeStolen", playerId: owner.id, victimId: rollerId, value, path });
   return true;

@@ -4,7 +4,7 @@ import { breakSeal } from "../characters/scribe/seals";
 import { canSwallow, offerSwallow } from "../characters/zarek/void";
 import { fallIfInHell, inHell, isFallen } from "../characters/seraphiel/seraph";
 import { getTile } from "./board";
-import { inSusanoo } from "../core/playerStatus";
+import { inSusanoo, isUntouchable, onColossus } from "../core/playerStatus";
 import { isBlessed } from "./blessings";
 import { moveHiddenTrap, strike, strikeScar, threatAt } from "./harm";
 import { moveTo, playerIn, type Draft } from "../core/draft";
@@ -15,7 +15,7 @@ import { weedOut } from "../characters/vinicius/weeding";
 import { invertedLanding } from "../characters/alchemist/inversion";
 import { soak } from "../characters/auric/tide";
 import { charmOnLanding } from "../characters/enchantress/charm";
-import { morwenLanding } from "../characters/morwen/doll";
+import { morwenLanding, shrugOff } from "../characters/morwen/doll";
 import { fallThroughGate } from "../characters/seraphiel/cards";
 import type { Threat, TileId } from "./types";
 import type { PlayerId } from "../core/state";
@@ -45,7 +45,8 @@ function resolveTile(
   const { effect, rift } = getTile(board, landed);
   moveTo(draft, playerId, landed);
   if (morwenLanding(draft, playerId, landed, dollAsked)) return;
-  if (!dry && playerIn(draft, playerId).morwen.moon === 0) soak(draft, playerId, landed);
+  const walker = playerIn(draft, playerId);
+  if (!dry && walker.morwen.moon === 0 && !onColossus(walker)) soak(draft, playerId, landed);
   // The Fallen Angel's gate opens under whoever else stops on it.
   if (fallThroughGate(draft, playerId, landed)) return;
 
@@ -54,6 +55,7 @@ function resolveTile(
   // She herself sweeps anyone off the tile she stops on, then the tile acts on her as usual.
   sweptBySusanoo(draft, playerId, landed);
   fallIfInHell(draft, playerId);
+  if (onColossus(walker) && shrugOff(draft, playerId, landed, "colossus")) return;
 
   // Under black fire the tile is gone for now: only the fire is there.
   if (draft.blackFlames.some((flame) => flame.tile === landed)) {
@@ -104,21 +106,14 @@ function resolveTile(
     });
     return;
   }
-  // Up on the Colossus the ground can't get at him; it steps on a hidden trap all the same.
-  if (harm && playerIn(draft, playerId).necromancer.colossus > 0) {
-    if (threat === "hiddenTrap") moveHiddenTrap(draft, landed);
-    draft.events.push({
-      type: "trapBlocked",
-      playerId,
-      tile: landed,
-      ward: "colossus",
-      hidden: threat === "hiddenTrap",
-    });
-    return;
-  }
   // Inside a Susanoo the board's harm can't reach her, all but a hidden trap's spike from below.
   if (harm && harm !== "hiddenTrap" && inSusanoo(playerIn(draft, playerId))) {
     draft.events.push({ type: "trapBlocked", playerId, tile: landed, ward: "susanoo", hidden: false });
+    return;
+  }
+  // A rift is a rival's doing, not the board's: armour holds it too.
+  if (harm && rift && isUntouchable(playerIn(draft, playerId))) {
+    draft.events.push({ type: "armourHeld", playerId, tile: landed });
     return;
   }
   // Heaven's Halo keeps the harm off: no need to spend a ward on it.

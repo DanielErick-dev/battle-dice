@@ -11,7 +11,7 @@ import { CARD_CATALOG } from "@/game/domain/cards/catalog";
 import type { CardChoice } from "@/game/domain/cards/choice";
 import { aimWard } from "@/game/domain/core/playerStatus";
 import { BALL_REACH, danceTiles } from "@/game/domain/characters/enchantress/ball";
-import { charmedBy } from "@/game/domain/characters/enchantress/charm";
+import { dancersOf } from "@/game/domain/characters/enchantress/charm";
 import { playerColor } from "@/features/characters";
 import type { PickCursor } from "../../scene/board/pickCursor";
 import { isVoidHarm, voidItemName } from "../voidText";
@@ -166,8 +166,8 @@ function danceOf(
 ): PlacementSpec {
   const reach = card ? (CARD_CATALOG.grandBall.danceReach ?? BALL_REACH) : BALL_REACH;
   const dancers = card
-    ? rivalsOf(view.players, player.id).filter((other) => !aimWard(other) || other.charm?.by === player.id)
-    : charmedBy(view.players, player.id);
+    ? rivalsOf(view.players, player.id).filter((other) => !aimWard(other))
+    : dancersOf(view.players, player.id);
   const reachOf = (index: number) => {
     const dancer = dancers[index];
     return dancer ? danceTiles(board, dancer, reach) : [];

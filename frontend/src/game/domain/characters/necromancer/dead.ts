@@ -5,6 +5,8 @@ import { isRival } from "../../core/teams";
 import type { GameErrorCode } from "../../core/errors";
 import type { Board, TileId } from "../../board/types";
 import type { GameState, Player, PlayerId } from "../../core/state";
+import { dismiss } from "../morwen/beasts";
+import { websOn } from "../morwen/spider";
 import type { March, NecromancerState, Soul, Undead } from "./types";
 
 export const MAX_DEAD = 6;
@@ -124,9 +126,15 @@ export function tickDead(draft: Draft, playerId: PlayerId): void {
   }
 }
 
+/** The spider's thread holds the body he leaves behind, not him: it snaps. */
+export function leaveWebs(draft: Draft, playerId: PlayerId): void {
+  for (const spider of websOn(draft.beasts, playerId)) dismiss(draft, spider, { snapped: true });
+}
+
 /** He leaves the body he had and gets up in `undead`'s; the tile does nothing. */
 export function rebirth(draft: Draft, playerId: PlayerId, undead: Undead, from: TileId): void {
   draft.dead = draft.dead.filter(({ id }) => id !== undead.id);
+  leaveWebs(draft, playerId);
   updatePlayer(draft, playerId, () => ({ position: undead.tile, realmEntry: null }));
   draft.events.push({ type: "necromancerReborn", playerId, deadId: undead.id, from, to: undead.tile });
 }

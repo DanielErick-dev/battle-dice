@@ -1,39 +1,35 @@
 import { playerIn, type Draft } from "../core/draft";
+import { isOffBoard } from "../core/playerStatus";
 import type { Player, PlayerId } from "../core/state";
 import { unpinPassed } from "../characters/archer/arrowRain";
 import { surf } from "../characters/auric/tide";
-import { cutAtCrystal, shatterCrystal } from "../characters/bjorn/crystals";
 import { walkTrampling } from "../characters/bjorn/untamed";
-import { cutAtFrog, meetFrog } from "../characters/morwen/frog";
 import { receiveGrace } from "../characters/seraphiel/seraph";
-import { clipAtWalls, pullTethered } from "../characters/tenzai/elements";
+import { pullTethered } from "../characters/tenzai/elements";
 import { crossSpecters } from "../characters/warden/specters";
+import { cutWalk, meetBarrier, stopsDead } from "./barriers";
 import { getTile } from "./board";
 import { resolveWard } from "./harm";
 import { resolveLanding } from "./landing";
 import { pushPath, walkPath } from "./paths";
 import type { Board, TimedBlessing } from "./types";
 
-/** Walks `tiles` ahead like a roll would (trampling, specters, crystals) and resolves the landing; returns who it trampled. */
+/** Off the board, or held where something waits for their answer, nobody walks on. */
+export function canWalk(draft: Draft, playerId: PlayerId): boolean {
+  return !isOffBoard(playerIn(draft, playerId)) && draft.omen?.playerId !== playerId;
+}
+
+/** Walks `tiles` ahead like a roll would (trampling, specters, barriers) and resolves the landing; returns who it trampled. */
 export function advance(draft: Draft, playerId: PlayerId, tiles: number, push?: number): PlayerId[] {
-  const { position, realmEntry, swallowed } = playerIn(draft, playerId);
-  // Inside a frog nobody goes anywhere.
-  if (swallowed) return [];
-  const mouth = cutAtFrog(draft, playerId, walkPath(draft.state.board, position, tiles, realmEntry));
-  const clipped = clipAtWalls(draft, playerId, mouth.path).path;
-  const { path: walked, crystal } = cutAtCrystal(draft, playerId, clipped);
-  const thrown = walkTrampling(draft, playerId, walked, false, push);
-  const frog = mouth.frog && crystal === null && walked.at(-1) === mouth.frog.tile ? mouth.frog : null;
-  const path = crystal === null && !frog ? [...walked, ...surf(draft, playerId, position, walked)] : walked;
+  if (!canWalk(draft, playerId)) return [];
+  const { position, realmEntry } = playerIn(draft, playerId);
+  const cut = cutWalk(draft, playerId, walkPath(draft.state.board, position, tiles, realmEntry));
+  const thrown = walkTrampling(draft, playerId, cut.path, false, push);
+  const path = [...cut.path, ...(stopsDead(cut) ? [] : surf(draft, playerId, position, cut.path))];
   crossSpecters(draft, playerId, path);
-  if (crystal !== null) {
-    shatterCrystal(draft, playerId, crystal);
+  if (stopsDead(cut)) {
     unpinPassed(draft, path);
-    return thrown;
-  }
-  if (frog) {
-    unpinPassed(draft, path);
-    meetFrog(draft, playerId, frog, mouth.rest);
+    meetBarrier(draft, playerId, cut);
     return thrown;
   }
   // Stopped dead by a wall: the tile they already stood on has had its say.
@@ -45,7 +41,7 @@ export function advance(draft: Draft, playerId: PlayerId, tiles: number, push?: 
 
 /** Moves someone outside their own turn: they have none to answer prompts in, nor to take an extra one. */
 export function moveOther(draft: Draft, playerId: PlayerId, move: () => void): void {
-  if (playerIn(draft, playerId).swallowed) return;
+  if (isOffBoard(playerIn(draft, playerId))) return;
   // Turned back on whoever is playing, it's their turn after all.
   if (draft.players[draft.state.currentPlayerIndex]?.id === playerId) {
     move();

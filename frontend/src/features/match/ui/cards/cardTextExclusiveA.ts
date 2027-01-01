@@ -58,7 +58,7 @@ import { FORCED_TAILWIND_BONUS, FORTIFY_NEW_HP, LASH_TETHER_TURNS } from "@/game
 export const EXCLUSIVE_CARD_TEXT_A = {
   blindJustice: {
     name: "Justiça Cega",
-    description: `Você anda ${JUSTICE_MARCH_OWN} casas e todos os outros ${JUSTICE_MARCH}, um depois do outro, sem dado. A casa onde cada um parar tem efeito.`,
+    description: `Você anda ${JUSTICE_MARCH_OWN} casas e cada um dos outros sem proteção, ${JUSTICE_MARCH}, sem dado. A casa onde cada um parar tem efeito.`,
   },
   confiscation: {
     name: "Confisco de Bens",
@@ -66,11 +66,12 @@ export const EXCLUSIVE_CARD_TEXT_A = {
   },
   justiceMark: {
     name: "Marca da Justiça",
-    description: "Todos os oponentes recebem a Marca da Justiça: o próximo ataque deles pode cair no seu Veredito.",
+    description:
+      "Todos os oponentes sem proteção recebem a Marca da Justiça: o próximo ataque deles pode cair no seu Veredito.",
   },
   containmentDecree: {
     name: "Decreto de Contenção",
-    description: `Nas próximas ${DECREE_ROLLS} rolagens de cada oponente, o dado não passa de ${CONTAINED_DIE}.`,
+    description: `Nas próximas ${DECREE_ROLLS} rolagens de cada oponente sem proteção, o dado não passa de ${CONTAINED_DIE}.`,
   },
   finalJudgment: {
     name: "Julgamento Final",

@@ -15,7 +15,7 @@ export function pickPockets(draft: Draft, playerId: PlayerId, path: readonly Til
   if (!isWarden(warden) || !isUnseen(warden)) return;
   const passed = draft.players
     .filter((rival) => isRival(draft.players, playerId, rival.id) && path.includes(rival.position))
-    .filter((rival) => !isUntouchable(rival) && !rival.swallowed && !isUnseen(rival))
+    .filter((rival) => !isUntouchable(rival) && !isUnseen(rival))
     .sort((a, b) => path.indexOf(a.position) - path.indexOf(b.position));
   for (const { id } of passed) {
     const energy = loseEnergy(draft, id, PICKPOCKET_ENERGY);

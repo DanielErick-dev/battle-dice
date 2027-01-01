@@ -6,7 +6,7 @@ import { handOverCards } from "../../cards/hand";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { randomItem, shuffle } from "../../core/random";
 import { isPlainTile, sealedTiles } from "../scribe/seals";
-import { isUntouchable } from "../../core/playerStatus";
+import { isUntouchable, onColossus } from "../../core/playerStatus";
 import { pickPockets } from "./pickpocket";
 import type { SpecterKind } from "./types";
 import type { Board, RealmEntry, TileId } from "../../board/types";
@@ -58,6 +58,10 @@ export function crossSpecters(draft: Draft, playerId: PlayerId, path: readonly T
     // Spectral Armour turns the trap away; it stays.
     if (isUntouchable(playerIn(draft, playerId))) {
       draft.events.push({ type: "armourHeld", playerId, tile });
+      continue;
+    }
+    if (onColossus(playerIn(draft, playerId))) {
+      draft.events.push({ type: "trapBlocked", playerId, tile, ward: "colossus", hidden: false });
       continue;
     }
     draft.specters = draft.specters.filter((candidate) => candidate !== specter);

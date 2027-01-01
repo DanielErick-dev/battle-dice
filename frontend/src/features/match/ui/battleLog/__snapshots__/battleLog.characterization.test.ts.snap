@@ -38,7 +38,7 @@ exports[`battle log lines, one per branch > abilityBlocked > case 4 1`] = `
 exports[`battle log lines, one per branch > abilityBlocked > case 5 1`] = `
 {
   "actor": "p1",
-  "text": "J1 (Morwen) usou Chamado das Feras em J2 (Bjorn), mas não funcionou: estava dentro do sapo",
+  "text": "J1 (Morwen) usou Chamado das Feras em J2 (Bjorn), mas não funcionou: estava fora do tabuleiro",
 }
 `;
 
@@ -685,7 +685,7 @@ exports[`battle log lines, one per branch > deckReshuffled > case 0 1`] = `null`
 exports[`battle log lines, one per branch > decreeIssued > case 0 1`] = `
 {
   "actor": "p1",
-  "text": "⚖ Decreto de Contenção: nas próximas 2 rolagens, o dado dos oponentes não passa de 3",
+  "text": "⚖ Decreto de Contenção: nas próximas 2 rolagens, o dado dos oponentes sem proteção não passa de 3",
 }
 `;
 

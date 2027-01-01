@@ -1,5 +1,6 @@
 import { isRival, rivalsOf } from "../../core/teams";
 import { announceReady, chargeInDraft } from "../../abilities/charge";
+import { clipWalk } from "../../board/barriers";
 import { getTile, pathReached } from "../../board/board";
 import { relocateHiddenTrap } from "../../board/hiddenTraps";
 import { pushPath, walkPath } from "../../board/paths";
@@ -9,7 +10,6 @@ import { moveTo, playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { isUntouchable } from "../../core/playerStatus";
 import { drownScarlet } from "../akane/fire";
 import { sealsWashed } from "../scribe/seals";
-import { clipAtWalls } from "../tenzai/elements";
 import type { Board, TileId } from "../../board/types";
 import type { GameState, Player, PlayerId } from "../../core/state";
 import type { AuricState } from "./types";
@@ -167,9 +167,9 @@ export function payTideToll(draft: Draft, playerId: PlayerId, owner: PlayerId): 
   if (becameReady) announceReady(draft, owner);
 }
 
-/** Reverse Current: an opponent rolling from the water walks back while one of their Aurics has it running. */
+/** Reverse Current: an unprotected opponent rolling from the water walks back while one of their Aurics has it running. */
 export function rollsBackward(draft: Draft, player: Player): boolean {
-  if (!draft.floodedTiles.includes(player.position)) return false;
+  if (!draft.floodedTiles.includes(player.position) || !swept(player)) return false;
   return rivalsOf(draft.players, player.id).some((other) => isAuric(other) && other.auric.reverseRounds > 0);
 }
 
@@ -201,12 +201,7 @@ export function ride(draft: Draft, playerId: PlayerId, tiles: number, from?: Til
   if (tiles <= 0) return [];
   const player = playerIn(draft, playerId);
   const start = from ?? player.position;
-  // The current can't carry him through a wall or onto someone's ice crystal: it stops just short.
-  const free = clipAtWalls(draft, playerId, walkPath(draft.state.board, start, tiles, player.realmEntry)).path;
-  const iced = free.findIndex((tile) =>
-    draft.crystals.some((crystal) => crystal.tile === tile && isRival(draft.players, playerId, crystal.owner)),
-  );
-  const extra = iced < 0 ? free : free.slice(0, iced);
+  const extra = clipWalk(draft, playerId, walkPath(draft.state.board, start, tiles, player.realmEntry));
   if (extra.length === 0) return [];
   draft.events.push({ type: "tideSurfed", playerId, path: extra });
   moveTo(draft, playerId, extra.at(-1) ?? start);

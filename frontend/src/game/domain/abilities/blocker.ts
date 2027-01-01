@@ -2,7 +2,7 @@ import type { GameErrorCode } from "../core/errors";
 import type { GameState, Player } from "../core/state";
 import { dragTargets } from "../characters/seraphiel/seraph";
 import { hasStake } from "../characters/jester/cardGamble";
-import { charmedBy } from "../characters/enchantress/charm";
+import { dancersOf } from "../characters/enchantress/charm";
 import { isPassive } from "./ability";
 import { isAbilityReady } from "./charge";
 import { isBlackedOut } from "../characters/alva/systems";
@@ -23,7 +23,7 @@ export function abilityBlocker(player: Player, reach?: AbilityReach): GameErrorC
   if (!isAbilityReady(player)) return "ABILITY_NOT_READY";
   if (player.ability === "cardGamble" && !hasStake(player)) return "NO_STAKE";
   if (player.ability === "faceTheft" && player.warden.stolen.length >= STOLEN_SLOTS) return "STOLEN_SLOTS_FULL";
-  if (player.ability === "crimsonBall" && reach && charmedBy(reach.players, player.id).length === 0) {
+  if (player.ability === "crimsonBall" && reach && dancersOf(reach.players, player.id).length === 0) {
     return "NO_CHARMED";
   }
   if (player.ability === "beastCall" && reach) return beastCallBlocker(reach, player);

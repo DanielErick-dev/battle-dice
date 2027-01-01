@@ -79,9 +79,9 @@ export const ERROR_MESSAGES: Record<GameErrorCode, string> = {
   NO_ONE_HERE: "Nenhum oponente no mesmo lugar que você.",
   BLUFF_PENDING: "Esperando a carta que o blefe cobrou.",
   NO_BLUFF_PENDING: "Nenhum blefe para pagar.",
-  NO_CHARMED: "Ninguém encantado para dançar.",
+  NO_CHARMED: "Nenhum encantado sem proteção para dançar.",
   NOT_ENOUGH_CHARMED: "A valsa precisa de dois encantados.",
-  NO_CHARMED_ENERGY: "Nenhum encantado tem energia para emprestar.",
+  NO_CHARMED_ENERGY: "Nenhum encantado sem proteção tem energia para emprestar.",
   LOVE_SHIELD_UP: "O Escudo de Amor já está armado.",
   INVALID_DANCE: "Passos do baile inválidos.",
   NO_DRAG_TARGET: "Ninguém ao alcance para arrastar ao inferno.",
@@ -99,7 +99,7 @@ export const ERROR_MESSAGES: Record<GameErrorCode, string> = {
   NO_TRAP_TO_PULL_TO: "Nenhum oponente desprotegido com uma armadilha por perto.",
   COLOSSUS_ALREADY_UP: "Você já está no ombro do Colosso.",
   NIGHT_ALREADY_FALLEN: "A Noite dos Mortos já caiu.",
-  NO_ALLY: "Você não tem aliados nesta partida.",
+  NO_ALLY: "Nenhum aliado seu pode receber isso agora.",
   STILL_IN_HELL: "Esta carta só funciona depois de sair do Inferno.",
   NO_HELL_WOUNDS: "O Inferno ainda não tirou nada de você para cobrar.",
   NO_STAR_TARGET: "Nenhum oponente à frente ao alcance da estrela.",
@@ -134,7 +134,7 @@ export const ERROR_MESSAGES: Record<GameErrorCode, string> = {
   TWIN_ALREADY_OUT: "O segundo lobo já está no mapa.",
   NOT_HUNGRY: "Esse lobo não está atrás de comida agora.",
   REFUSES_FOOD: "Sob a Lua Carmesim, as feras recusam comida.",
-  CAUGHT_IN_WEB: "Preso na teia da aranha: você não entra em portais.",
+  CAUGHT_IN_WEB: "As feras da Morwen não deixam você entrar nesse portal.",
 };
 
 /** How fast playback runs (see setPace); the scene's clock follows playbackRate so 3D and timers stay together. */

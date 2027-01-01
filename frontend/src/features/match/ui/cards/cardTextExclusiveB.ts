@@ -153,7 +153,7 @@ export const EXCLUSIVE_CARD_TEXT_B = {
   },
   livingGrimoire: {
     name: "Juízo Final do Grimório Vivo",
-    description: `Triunfo. ${JUDGMENT_POISON} cartas de cada oponente são envenenadas. Por carta envenenada ou pergaminho nas mãos deles, +1 de energia e +${JUDGMENT_STEP} casas (até ${JUDGMENT_MAX_WALK}). Sua tinta enche e uma profecia de ${JUDGMENT_CLAUSES} cláusulas cai no líder.`,
+    description: `Triunfo. ${JUDGMENT_POISON} cartas de cada oponente sem proteção são envenenadas. Por carta envenenada ou pergaminho nas mãos deles, +1 de energia e +${JUDGMENT_STEP} casas (até ${JUDGMENT_MAX_WALK}). Sua tinta enche e uma profecia de ${JUDGMENT_CLAUSES} cláusulas cai no líder.`,
   },
   sealedScroll: {
     name: "Pergaminho Selado",
@@ -231,7 +231,7 @@ export const EXCLUSIVE_CARD_TEXT_B = {
   },
   borrowedHeart: {
     name: "Coração Emprestado",
-    description: `Tire até ${BORROWED_ENERGY} de energia do encantado mais rico. Não conta como a carta do turno: use a energia para pagar outra.`,
+    description: `Tire até ${BORROWED_ENERGY} de energia do encantado sem proteção mais rico. Não gasta a carta do turno: pague outra com ela.`,
   },
   loveShield: {
     name: "Escudo de Amor",
@@ -298,7 +298,7 @@ export const EXCLUSIVE_CARD_TEXT_B = {
   },
   boneColossus: {
     name: "Colosso de Ossos",
-    description: `Funda ${COLOSSUS_DEAD} esqueletos seus em um gigante. Por ${COLOSSUS_ROUNDS} rodadas você anda no ombro dele, e nenhuma casa ruim toca em você.`,
+    description: `Funda ${COLOSSUS_DEAD} esqueletos seus em um gigante. Por ${COLOSSUS_ROUNDS} rodadas você anda no ombro dele, e nada no chão atinge você: casa ruim, fogo, neve, sapo ou portal do inferno.`,
   },
   nightOfTheDead: {
     name: "Noite dos Mortos",

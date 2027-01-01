@@ -15,7 +15,9 @@ import {
   roll,
   send,
   withPlayers,
+  withTileEffect,
 } from "../../testing";
+import type { Frog } from "../morwen/types";
 import { openRift } from "../zarek/rifts";
 import { COLOSSUS_ROUNDS, NIGHT_ROUNDS } from "./cards";
 import { DEAD_STEP, MAX_DEAD, MAX_SOULS, NIGHT_STEP, REBIRTH_REACH } from "./dead";
@@ -173,6 +175,15 @@ describe("the duel", () => {
     const friend = roll(onTurnOf(table({}, { dead: [bones(52)] }, { necro: 0, ana: 0, bia: 1 }), "ana"), "ana", 2);
     const armoured = roll(onTurnOf(table({ ana: { spectralArmour: 2 } }, { dead: [bones(52)] }), "ana"), "ana", 2);
     for (const { events } of [past, friend, armoured]) expect(hasEvent(events, "deadDuel")).toBe(false);
+  });
+
+  it("nor does anyone carried onto one: pushed, thrown back or swapped", () => {
+    const pushed = table({ necro: holding("arcaneBlast"), ana: { position: 50 } }, { dead: [bones(43)] });
+    const after = play(pushed, "necro", "test:arcaneBlast", { targetId: "ana" });
+    expect(at(after.state, "ana")).toBe(43);
+    const thrown = roll(onTurnOf(table({ ana: { position: 58 } }, { dead: [bones(54)] }), "ana"), "ana", 2);
+    expect(at(thrown.state, "ana")).toBe(54);
+    for (const { events } of [after, thrown]) expect(hasEvent(events, "deadDuel")).toBe(false);
   });
 });
 
@@ -349,6 +360,65 @@ describe("Bone Colossus", () => {
       ward: "colossus",
       hidden: false,
     });
+  });
+
+  it("nothing lying on the ground gets at him, whoever put it there", () => {
+    const up = { necro: { position: 10, necromancer: { colossus: 2, night: 0 } }, bia: { position: 90 } };
+    const stops = (patch: Partial<GameState>, tile = 11) => {
+      const state = { ...withPlayers(table(up), { necro: { position: tile - 1 } }), ...patch };
+      const { state: after, events } = roll(state, "necro", 1);
+      const { position, energy, skipTurns, burning, soakedBy, hand } = playerOf(after, "necro");
+      expect({ tile, position, skipTurns, burning, soakedBy, hand }).toEqual({
+        tile,
+        position: tile,
+        skipTurns: 0,
+        burning: 0,
+        soakedBy: null,
+        hand: [],
+      });
+      expect(energy).toBeGreaterThanOrEqual(10);
+      return eventsOfType(events, "trapBlocked").map(({ ward }) => ward);
+    };
+    const { board } = table();
+    const on = (tile: number) => ({ tile, owner: "ana" });
+    expect(stops({ blackFlames: [{ ...on(11), turnsLeft: 3, burnsLeft: 2 }] })).toEqual(["colossus"]);
+    expect(stops({ scarletFlames: [{ ...on(11), turnsLeft: 3 }] })).toEqual(["colossus"]);
+    expect(stops({ enchantedTiles: [on(11)] })).toEqual(["colossus"]);
+    expect(stops({ seals: [{ ...on(11), kind: "flesh" }] })).toEqual(["colossus"]);
+    expect(stops({ voidScars: [{ ...on(11), harm: { kind: "trap", back: 4 }, doubled: false }] })).toEqual([
+      "colossus",
+    ]);
+    expect(stops({ specters: [{ ...on(11), kind: "eclipse" }] })).toEqual(["colossus"]);
+    expect(stops({}, 44)).toEqual(["colossus"]);
+    expect(stops({ hellGates: [on(11)] })).toEqual([]);
+
+    const inversion = { owner: "ana", turnsLeft: 2 };
+    const gift = withTileEffect({ ...table(), board }, 11, { kind: "advance", to: 15 });
+    expect(stops({ board: gift.board, inversion })).toEqual(["colossus"]);
+    const heaven = withTileEffect({ ...table(), board }, 11, { kind: "portal", to: 20, realm: "celestial" });
+    expect(stops({ board: heaven.board, inversion })).toEqual(["colossus"]);
+
+    const auric = { ana: { ability: "abyssalDominion" as const } };
+    expect(stops({ floodedTiles: [11], players: withPlayers(table(up), auric).players })).toEqual([]);
+  });
+
+  it("walks over frogs and crystals, but a wall still stops him", () => {
+    const up = { necro: { position: 10, necromancer: { colossus: 2, night: 0 } } };
+    const frog: Frog = {
+      id: "frog",
+      kind: "frog",
+      owner: "ana",
+      form: "grown",
+      tile: 11,
+      roundsLeft: 4,
+      eaten: [],
+      alight: null,
+    };
+    const crystals = [{ tile: 13, owner: "ana", roundsLeft: 3 }];
+    expect(at(roll({ ...table(up), beasts: [frog], crystals }, "necro", 5).state, "necro")).toBe(15);
+    const start = table(up);
+    const walls = [{ tile: 13, owner: "ana", hp: 9, maxHp: 9 }];
+    expect(at(roll({ ...start, elementals: { ...start.elementals, walls } }, "necro", 5).state, "necro")).toBe(12);
   });
 
   it("comes apart when its rounds are up", () => {

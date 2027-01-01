@@ -13,7 +13,7 @@ import { isOutOfSight } from "../warden/shadow";
 import type { TileId } from "../../board/types";
 import type { CardId } from "../../cards/catalog";
 import type { Player, PlayerId } from "../../core/state";
-import { deadOf, onMainPath, patchNecromancer, progressOf, REBIRTH_REACH, type DeadTable } from "./dead";
+import { deadOf, leaveWebs, onMainPath, patchNecromancer, progressOf, REBIRTH_REACH, type DeadTable } from "./dead";
 import type { Undead } from "./types";
 
 export const PLAGUE_REACH = 10;
@@ -69,6 +69,7 @@ export function swapBody(draft: Draft, playerId: PlayerId, deadId: string | unde
   if (!body) throw new GameRuleError("INVALID_BODY");
   const from = Math.floor(progressOf(draft.state.board, player));
   draft.dead = draft.dead.map((undead) => (undead.id === body.id ? { ...undead, tile: from, of: playerId } : undead));
+  leaveWebs(draft, playerId);
   moveTo(draft, playerId, body.tile);
   draft.events.push({ type: "bodySwapped", playerId, deadId: body.id, from, to: body.tile });
 }

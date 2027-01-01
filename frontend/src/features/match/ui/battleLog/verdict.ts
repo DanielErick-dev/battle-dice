@@ -28,7 +28,7 @@ export const verdictLines: LogLines<
   decreeIssued: (event, { line }) =>
     line(
       event.playerId,
-      `⚖ Decreto de Contenção: nas próximas ${event.rolls} rolagens, o dado dos oponentes não passa de ${event.cap}`,
+      `⚖ Decreto de Contenção: nas próximas ${event.rolls} rolagens, o dado dos oponentes sem proteção não passa de ${event.cap}`,
     ),
   finalJudgment: (event, { who, line }) =>
     line(

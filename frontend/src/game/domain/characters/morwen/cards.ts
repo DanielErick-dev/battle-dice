@@ -1,6 +1,7 @@
 import { GameRuleError, type GameErrorCode } from "../../core/errors";
 import { isUntouchable } from "../../core/playerStatus";
 import { playerIn, type Draft } from "../../core/draft";
+import { breakLoose } from "../../board/harm";
 import { walkPath } from "../../board/paths";
 import { resolveLanding } from "../../board/landing";
 import { advance, distanceBetween } from "../../board/march";
@@ -119,8 +120,10 @@ export function whistle(draft: Draft, playerId: PlayerId, beastId?: string, targ
   draft.events.push({ type: "beastWhistled", playerId, beastId: beast.id, beast: beast.kind });
   if (beast.kind === "wolf") bite(draft, beast, false);
   else if (beast.kind === "spider") yank(draft, beast, WHISTLE_YANK);
-  else if (victim)
+  else if (victim) {
+    breakLoose(draft, victim.id);
     swallow(draft, victim.id, beast, walkPath(draft.state.board, victim.position, reachOf(draft, victim, beast.tile)));
+  }
 }
 
 function reachOf(draft: Draft, victim: Player, tile: TileId): number {

@@ -7,7 +7,7 @@ import { resolveLanding } from "../../board/landing";
 import { advance, moveOther } from "../../board/march";
 import type { Board, TileId } from "../../board/types";
 import type { Player, PlayerId } from "../../core/state";
-import { charm, charmedBy } from "./charm";
+import { charm, dancersOf } from "./charm";
 import type { CharmCause, DanceStep } from "./types";
 
 /** Tiles each charmed one may be danced by the Crimson Ball, forward or back. */
@@ -23,17 +23,17 @@ export function validDance(
   dance: readonly DanceStep[] | undefined,
   reach: number,
 ): DanceStep[] {
-  const charmed = charmedBy(draft.players, playerId);
+  const dancers = dancersOf(draft.players, playerId);
   const picked = new Map<PlayerId, number>();
   for (const { targetId, steps } of dance ?? []) {
     const fits = Number.isInteger(steps) && Math.abs(steps) <= reach;
     if (!fits || picked.has(targetId)) throw new GameRuleError("INVALID_DANCE");
     picked.set(targetId, steps);
   }
-  return charmed.map((player) => ({ targetId: player.id, steps: picked.get(player.id) ?? 0 }));
+  return dancers.map((player) => ({ targetId: player.id, steps: picked.get(player.id) ?? 0 }));
 }
 
-/** The Crimson Ball: every charmed one walks their steps, then is left dizzy; the charm runs on as it was. */
+/** The Crimson Ball: every charmed one not protected walks their steps, then is left dizzy; the charm runs on as it was. */
 export function crimsonBall(draft: Draft, playerId: PlayerId, dance: readonly DanceStep[] | undefined): void {
   const steps = validDance(draft, playerId, dance, BALL_REACH);
   danceAll(draft, playerId, steps, false);

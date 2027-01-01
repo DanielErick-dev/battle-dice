@@ -6,7 +6,7 @@ import { HIDDEN_TRAP_PUSH } from "../../board/hiddenTraps";
 import { pushPath } from "../../board/paths";
 import { sameSpace } from "../../board/reach";
 import { GameRuleError } from "../../core/errors";
-import { aimWard, isUntouchable } from "../../core/playerStatus";
+import { aimWard, isOffBoard, isUntouchable } from "../../core/playerStatus";
 import { moveTo, playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { isPositiveTile, corruptGift, tableOf } from "../alchemist/inversion";
 import { isAkane, setAblaze } from "../akane/fire";
@@ -30,11 +30,15 @@ interface Ground {
   owner: PlayerId | null;
 }
 
-/** Hell and the way into it are never the doll's business, nor anything that couldn't touch her anyway. */
+/** Hell and the way into it are never the doll's business. */
+function dollGround(draft: Draft, playerId: PlayerId, tile: TileId): Ground | null {
+  return getTile(draft.state.board, tile).track?.realm === "infernal" ? null : badGround(draft, playerId, tile);
+}
+
+/** What on `tile` would harm `playerId`, leaving out what couldn't touch them anyway. */
 function badGround(draft: Draft, playerId: PlayerId, tile: TileId): Ground | null {
   const { board } = draft.state;
-  const { track, effect, rift } = getTile(board, tile);
-  if (track?.realm === "infernal") return null;
+  const { effect, rift } = getTile(board, tile);
   const hostile = (harm: DollHarm, owner: PlayerId): Ground | null =>
     isRival(draft.players, playerId, owner) ? { harm, owner } : null;
   // In the order the tile itself would act (see resolveLanding): what covers it hides the rest.
@@ -59,8 +63,9 @@ function badGround(draft: Draft, playerId: PlayerId, tile: TileId): Ground | nul
   const threat = threatAt(draft, tile);
   if (rift && !isRival(draft.players, playerId, rift.owner)) return null;
   if (threat && threat !== "skipTurn")
-    return isBlessed(board, playerIn(draft, playerId), "halo") ? null : { harm: threat, owner: null };
-  if (effect.kind === "skipTurn" && !draft.destroyedTraps.includes(tile)) return { harm: "skipTurn", owner: null };
+    return isBlessed(board, playerIn(draft, playerId), "halo") ? null : { harm: threat, owner: rift?.owner ?? null };
+  if (effect.kind === "skipTurn" && !draft.destroyedTraps.includes(tile))
+    return { harm: "skipTurn", owner: rift?.owner ?? null };
   const auric = draft.floodedTiles.includes(tile) && rivalsOf(draft.players, playerId).find(isAuric);
   return auric && playerIn(draft, playerId).soakedBy === null ? { harm: "water", owner: auric.id } : null;
 }
@@ -70,7 +75,7 @@ function dollTargets(board: Board, players: readonly Player[], playerId: PlayerI
   const her = players.find((player) => player.id === playerId);
   if (!her) return [];
   return rivalsOf(players, playerId).filter(
-    (player) => sameSpace(board, player.position, her.position) && !player.swallowed && !isOutOfSight(player),
+    (player) => sameSpace(board, player.position, her.position) && !isOffBoard(player) && !isOutOfSight(player),
   );
 }
 
@@ -83,9 +88,9 @@ function pinnable(draft: Draft, playerId: PlayerId, ground: Ground): Player[] {
 /** Before anything on the tile acts on her: true when it is dealt with here. */
 export function morwenLanding(draft: Draft, playerId: PlayerId, tile: TileId, asked: boolean): boolean {
   const her = playerIn(draft, playerId);
-  if (her.morwen.moon > 0) return shrugOff(draft, playerId, tile);
+  if (her.morwen.moon > 0) return shrugOff(draft, playerId, tile, "moon", dollGround(draft, playerId, tile));
   if (asked || !isMorwen(her) || her.morwen.doll > 0 || !isOwnTurn(draft, playerId)) return false;
-  const ground = badGround(draft, playerId, tile);
+  const ground = dollGround(draft, playerId, tile);
   // Her armour turns away what the others do to her, not the board's own traps.
   if (ground?.owner && isUntouchable(her)) return false;
   const targetIds = ground ? pinnable(draft, playerId, ground).map(({ id }) => id) : [];
@@ -94,21 +99,36 @@ export function morwenLanding(draft: Draft, playerId: PlayerId, tile: TileId, as
   return true;
 }
 
-/** Under the Crimson Moon neither a bad tile nor hell's gate touches her; the good ones still give. */
-function shrugOff(draft: Draft, playerId: PlayerId, tile: TileId): boolean {
-  const { effect } = getTile(draft.state.board, tile);
-  const ground = badGround(draft, playerId, tile);
-  // Water only soaks (which the moon keeps off too): whatever else is on the tile goes on.
-  if (!(ground && ground.harm !== "water") && !(effect.kind === "portal" && effect.realm === "infernal")) return false;
+/**
+ * Under the Crimson Moon, or up on a Bone Colossus, neither a bad tile nor the way down to hell touches them; the good
+ * ones still give. A hidden trap is stepped on all the same, and moves.
+ */
+export function shrugOff(
+  draft: Draft,
+  playerId: PlayerId,
+  tile: TileId,
+  ward: "moon" | "colossus",
+  ground = badGround(draft, playerId, tile),
+): boolean {
+  // Water only soaks (which both keep off too): whatever else is on the tile goes on.
+  if (!(ground && ground.harm !== "water") && !leadsToHell(draft, playerId, tile)) return false;
   const hidden = ground?.harm === "hiddenTrap";
   if (hidden) moveHiddenTrap(draft, tile);
-  draft.events.push({ type: "trapBlocked", playerId, tile, ward: "moon", hidden });
+  draft.events.push({ type: "trapBlocked", playerId, tile, ward, hidden });
   return true;
+}
+
+/** Hell's own portal, or heaven's turned against them by a rival Alchemist. */
+function leadsToHell(draft: Draft, playerId: PlayerId, tile: TileId): boolean {
+  const { effect } = getTile(draft.state.board, tile);
+  if (effect.kind !== "portal" || !effect.realm) return false;
+  const turned = draft.inversion !== null && isRival(draft.players, playerId, draft.inversion.owner);
+  return effect.realm === "infernal" || turned;
 }
 
 /** The doll is spent either way; false when `targetId` was protected and the harm is still hers. */
 export function pinDoll(draft: Draft, playerId: PlayerId, tile: TileId, targetId: PlayerId): boolean {
-  const ground = badGround(draft, playerId, tile);
+  const ground = dollGround(draft, playerId, tile);
   const target = ground && pinnable(draft, playerId, ground).find(({ id }) => id === targetId);
   if (!ground || !target) throw new GameRuleError("INVALID_TARGET");
   patchMorwen(draft, playerId, { doll: DOLL_RETURNS });

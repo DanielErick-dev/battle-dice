@@ -50,7 +50,7 @@ const BRIEFS: Readonly<Partial<Record<CardId, string>>> = {
   plagueBreath: "Um rival a até 10 casas fica doente: cada casa em que ele parar ganha uma alma.",
   bodySwap: "Acorde em um esqueleto seu, a até 20 casas. O corpo antigo fica lá.",
   graveHands: "Arrasta cada rival à armadilha mais próxima.",
-  boneColossus: "Funde 3 esqueletos num gigante. Por 3 rodadas você anda no ombro dele, e casa ruim não te toca.",
+  boneColossus: "Funde 3 esqueletos num gigante. Por 3 rodadas você anda no ombro dele, e nada no chão te atinge.",
   nightOfTheDead:
     "Triunfo. Queime outra carta. Por 3 rodadas seus esqueletos correm 8 casas, e você renasce no da frente.",
   hellDebt: "Fora do Inferno: um oponente paga, um por turno, cada castigo que você sofreu lá.",

@@ -1,13 +1,13 @@
 import { isRival } from "../../core/teams";
 import { getTile } from "../../board/board";
 import { inHellTrack, isSpellGround } from "../../board/tileGround";
-import { frozenTiles } from "../fairy/winter";
+import { isCovered, type CoverTable } from "../../board/cover";
 import type { Draft } from "../../core/draft";
 import type { Board, TileId } from "../../board/types";
-import type { GameState, Player, PlayerId } from "../../core/state";
+import type { Player, PlayerId } from "../../core/state";
 
 /** The board and the spells on it, as the state or the screen holds them. */
-export type SpellBoard = Pick<GameState, "board" | "blackFlames" | "enchantedTiles" | "winter" | "voidScars"> & {
+export type SpellBoard = CoverTable & {
   players: readonly Pick<Player, "id" | "team">[];
   seals: readonly { tile: TileId; owner: PlayerId }[];
   specters: readonly { tile: TileId; owner: PlayerId }[];
@@ -19,6 +19,7 @@ export function draftView(draft: Draft): SpellBoard {
     board: draft.state.board,
     players: draft.players,
     blackFlames: draft.blackFlames,
+    scarletFlames: draft.scarletFlames,
     enchantedTiles: draft.enchantedTiles,
     winter: draft.winter,
     seals: draft.seals,
@@ -34,21 +35,12 @@ function riftAnchors(board: Board): TileId[] {
     .map(({ id }) => id);
 }
 
-function occupied(state: SpellBoard): Set<TileId> {
-  return new Set([
-    ...spellTiles(state),
-    ...frozenTiles(state.winter, state.board.startTile),
-    ...state.voidScars.map(({ tile }) => tile),
-  ]);
-}
-
-/** Regular main-path and hell tiles free of every spell and mark, where a spell taken by the Void may land. */
+/**
+ * Regular main-path and hell tiles free of every spell and mark in plain sight, where a spell taken by the Void may
+ * land. Refusing one over a hidden shadow trap would give the trap away.
+ */
 export function spellGround(state: SpellBoard): TileId[] {
-  const taken = occupied(state);
-  return state.board.tiles
-    .filter(isSpellGround)
-    .filter(({ id }) => !taken.has(id))
-    .map(({ id }) => id);
+  return state.board.tiles.filter((tile) => isSpellGround(tile) && !isCovered(state, tile.id)).map(({ id }) => id);
 }
 
 /** A rival's spell, on the main path or in hell, that the ready Void may absorb (heaven keeps none). */
@@ -68,18 +60,7 @@ export function seizableTiles(state: SpellBoard, owner: PlayerId): TileId[] {
 
 /** Where a held harm may go: a rift after a main-path tile, or a mark on a free hell tile. */
 export function harmGround(state: SpellBoard): TileId[] {
-  const taken = occupied(state);
   // A track has no room for a new tile, so harms mark one there.
-  const hell = state.board.tiles.filter((tile) => inHellTrack(tile) && !taken.has(tile.id));
+  const hell = state.board.tiles.filter((tile) => inHellTrack(tile) && !isCovered(state, tile.id));
   return [...riftAnchors(state.board), ...hell.map(({ id }) => id)];
-}
-
-/** Tiles holding a spell in plain sight. Refusing one over a hidden shadow trap would give the trap away. */
-function spellTiles(state: Omit<SpellBoard, "board">) {
-  return [
-    ...state.blackFlames.map(({ tile }) => tile),
-    ...state.enchantedTiles.map(({ tile }) => tile),
-    ...(state.winter?.iced ?? []),
-    ...state.seals.map(({ tile }) => tile),
-  ];
 }

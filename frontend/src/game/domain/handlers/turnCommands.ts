@@ -5,6 +5,8 @@ import { walkTrampling } from "../characters/bjorn/untamed";
 import { blessingCount, WINGS_BONUS } from "../board/blessings";
 import type { DiceRoller } from "../core/dice";
 import { playerIn, startDraft, updatePlayer } from "../core/draft";
+import { isOffBoard } from "../core/playerStatus";
+import { breakThrough, meetBarrier, stopsDead, type WalkCut } from "../board/barriers";
 import { pushPath, walkPath } from "../board/paths";
 import type { GameEvent } from "../core/events";
 import { resolveLanding } from "../board/landing";
@@ -13,7 +15,6 @@ import { crossSpecters } from "../characters/warden/specters";
 import { walkClone } from "../characters/warden/shadow";
 import { tallyDie } from "../characters/scribe/prophecy";
 import { payDebt } from "../characters/bjorn/cards";
-import { cutAtCrystal, shatterCrystal } from "../characters/bjorn/crystals";
 import { openHellGate, pillarBonus } from "../characters/seraphiel/cards";
 import { payTideToll, rollsBackward, soakedRoll, surf } from "../characters/auric/tide";
 import { CONTAINED_DIE, containedFace } from "../characters/themis/cards";
@@ -22,13 +23,7 @@ import { takeVoidRoll } from "../characters/zarek/apex";
 import { burntRoll, prepareRoll, settleRoll } from "../characters/akane/fire";
 import { slideOnEmbers } from "../characters/akane/cards";
 import type { DiceBoost, GameState, PlayerId } from "../core/state";
-import {
-  walkThroughWalls,
-  combustionMultiplier,
-  detonate,
-  pullTethered,
-  stealRoll,
-} from "../characters/tenzai/elements";
+import { combustionMultiplier, detonate, pullTethered, stealRoll } from "../characters/tenzai/elements";
 import { openingState } from "./setup";
 import { feedOnRoll, takeDizziness } from "../characters/enchantress/charm";
 import { GameRuleError } from "../core/errors";
@@ -36,7 +31,6 @@ import { standingsOf } from "../stats/standings";
 import { assertCanAct, crownWinner, KEEPS_TURN, settle } from "./shared";
 import type { CommandHandlers, GameDependencies, GameTransition } from "./types";
 import { askOmen } from "../characters/morwen/beasts";
-import { cutAtFrog, meetFrog } from "../characters/morwen/frog";
 import { webDrag } from "../characters/morwen/spider";
 
 export const turnCommands: CommandHandlers<"rollDice" | "forfeitTurn" | "giveUp" | "restart"> = {
@@ -139,32 +133,23 @@ export function rollWith(
     ? pushPath(state.board, player.position, rolled.value, player.realmEntry)
     : walkPath(state.board, player.position, rolled.value, player.realmEntry);
   const dash = rolled.multiplier !== undefined;
-  let crystal: number | null = null;
-  let mouth: ReturnType<typeof cutAtFrog> | null = null;
-  if (reversed)
-    draft.events.push({ ...rolled, reversed }, { type: "playerMoved", playerId, path, ...(dash && { dash }) });
+  let cut: WalkCut | null = null;
+  draft.events.push(reversed ? { ...rolled, reversed } : rolled);
+  // From inside the Void any roll walks Zarek, forward; Tenzai's breeze takes the whole roll for him.
+  if (takeVoidRoll(draft, playerId, rolled.value) || (!reversed && stealRoll(draft, playerId, rolled.value))) path = [];
+  else if (reversed) draft.events.push({ type: "playerMoved", playerId, path, ...(dash && { dash }) });
   else {
-    draft.events.push(rolled);
-    // Tenzai's breeze takes the whole roll for him; otherwise walls in the way eat part of the walk.
-    if (takeVoidRoll(draft, playerId, rolled.value) || stealRoll(draft, playerId, rolled.value)) path = [];
-    else {
-      mouth = cutAtFrog(draft, playerId, path);
-      const cut = cutAtCrystal(draft, playerId, mouth.path);
-      crystal = cut.crystal;
-      path = walkThroughWalls(draft, playerId, cut.path, (tiles) => void walkTrampling(draft, playerId, tiles, dash));
-    }
+    cut = breakThrough(draft, playerId, path, (tiles) => void walkTrampling(draft, playerId, tiles, dash));
+    path = cut.path;
+    if (!stopsDead(cut)) path = [...path, ...surf(draft, playerId, player.position, path)];
   }
-  // Walls and crystals may have stopped them short of the frog.
-  const frog = mouth?.frog && crystal === null && path.at(-1) === mouth.frog.tile ? mouth.frog : null;
-  if (!reversed && crystal === null && !frog) path = [...path, ...surf(draft, playerId, player.position, path)];
   crossSpecters(draft, playerId, path);
-  // A crystal hit means the walk ended thrown back off it, landing nowhere.
-  if (crystal !== null && path.at(-1) === crystal) shatterCrystal(draft, playerId, crystal);
-  else if (frog) meetFrog(draft, playerId, frog, mouth?.rest ?? 0);
+  if (cut && stopsDead(cut)) meetBarrier(draft, playerId, cut);
   else if (path.length > 0) resolveLanding(draft, playerId, path.at(-1) ?? player.position);
   unpinPassed(draft, path);
   if (!reversed) pullTethered(draft, playerId, path.length);
-  if (combustion > 1 && player.tenzai.combustion) detonate(draft, playerId, player.tenzai.combustion.push);
+  if (combustion > 1 && player.tenzai.combustion && !isOffBoard(playerIn(draft, playerId)))
+    detonate(draft, playerId, player.tenzai.combustion.push);
   slideOnEmbers(draft, playerId);
   const face = thrown.best ? Math.max(...thrown.dice) : thrown.dice.reduce((sum, die) => sum + die, 0);
   settleRoll(draft, playerId, face, boost?.kind === "fixed");

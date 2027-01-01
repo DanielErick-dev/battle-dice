@@ -18,7 +18,7 @@ export const PLAGUE_ROUNDS = 4;
 interface Move {
   playerId: PlayerId;
   to: TileId | undefined;
-  /** Walked on their own feet: what the Plague spreads by. */
+  /** Walked on their own feet: what the Plague spreads by, and the only way to come upon a skeleton. */
   walked?: readonly TileId[];
   /** Where the soul stays, when it isn't where they ended up. */
   soul?: TileId;
@@ -56,10 +56,8 @@ function movesIn(event: GameEvent, playing: PlayerId): Move[] {
       ];
     case "breezeStolen":
     case "voidRollTaken":
-    case "morwenTowed":
-      return [{ playerId: event.playerId, to: event.path.at(-1), walked: event.path }];
     case "tetherPulled":
-      return [{ playerId: event.targetId, to: event.path.at(-1), shoved: true }];
+      return [{ playerId: event.playerId, to: event.path.at(-1), walked: event.path }];
     case "spiderSummoned":
     case "spiderlingTied":
     case "webYanked":
@@ -79,6 +77,8 @@ function movesIn(event: GameEvent, playing: PlayerId): Move[] {
     case "necromancerReborn":
     case "bodySwapped":
       return [{ playerId: event.playerId, to: event.to }];
+    case "morwenTowed":
+      return [{ playerId: event.playerId, to: event.path.at(-1) }];
     default:
       return [];
   }
@@ -86,7 +86,7 @@ function movesIn(event: GameEvent, playing: PlayerId): Move[] {
 
 /**
  * Reads whatever happened since it last ran: falls leave souls and wake him in another body, the Plague jumps to
- * whoever its carrier walks past, and rivals who stopped on a skeleton fight it.
+ * whoever its carrier walks past, and rivals who walked onto a skeleton fight it.
  */
 export function stirTheDead(draft: Draft): void {
   if (!draft.dead.length && !draft.players.some((player) => player.ability === "raiseDead" || player.plague)) return;
@@ -98,6 +98,7 @@ export function stirTheDead(draft: Draft): void {
   const { board } = draft.state;
   const spots = { ...seen.spots };
   const sentBack = new Map<PlayerId, TileId>();
+  const afoot = new Set<PlayerId>();
   const fresh = draft.events.slice(seen.read);
   for (const event of fresh) {
     for (const move of movesIn(event, playing)) {
@@ -105,6 +106,9 @@ export function stirTheDead(draft: Draft): void {
       if (move.walked) passPlague(draft, move.playerId, move.walked, spots);
       const back = move.to !== undefined && pathReached(board, move.to) < pathReached(board, before);
       if (move.to !== undefined) spots[move.playerId] = move.to;
+      // Only the last of their moves counts: thrown somewhere else after the walk, they were carried there.
+      if (move.walked) afoot.add(move.playerId);
+      else afoot.delete(move.playerId);
       if (!move.fell && !(move.shoved && back)) continue;
       const fallen = playerIn(draft, move.playerId);
       if (event.type === "realmEntered" && isFallen(fallen)) continue;
@@ -122,7 +126,7 @@ export function stirTheDead(draft: Draft): void {
     if (skipTurns + satOut > (seen.skips[id] ?? 0)) releaseSoul(draft, id, position);
   }
   for (const [playerId, from] of sentBack) wakeElsewhere(draft, playerId, from);
-  for (const { id, position } of [...draft.players]) if (position !== seen.spots[id]) duel(draft, id);
+  for (const { id, position } of [...draft.players]) if (afoot.has(id) && position !== seen.spots[id]) duel(draft, id);
   draft.afterlife = {
     read: draft.events.length,
     ...whereabouts(draft.players),

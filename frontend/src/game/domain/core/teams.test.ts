@@ -141,6 +141,13 @@ describe("cards for teammates", () => {
     expect(() => play(state, "a1", "test:friendlyShove", { targetId: "b1" })).toThrow("INVALID_TARGET");
   });
 
+  it("Friendly Shove can't be spent on a teammate off the board", () => {
+    const inside = withPlayer(holding("friendlyShove"), "a2", { skipTurns: 1, swallowed: { beastId: "x", back: 10 } });
+    expect(() => play(inside, "a1", "test:friendlyShove", { targetId: "a2" })).toThrow("NO_ALLY");
+    const shared = withPlayer(holding("sharedBreath"), "a2", { skipTurns: 1, swallowed: { beastId: "x", back: 10 } });
+    expect(playerOf(play(shared, "a1", "test:sharedBreath", { targetId: "a2" }).state, "a2").skipTurns).toBe(0);
+  });
+
   it("Friendly Shove over the finish wins it for the team", () => {
     const { finishTile } = duos().board;
     const state = withPlayer(holding("friendlyShove"), "a2", { position: finishTile - 2 });

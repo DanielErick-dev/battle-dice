@@ -1,12 +1,11 @@
 import { gainEnergy, loseEnergy, MAX_ENERGY } from "../../core/energy";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { sameSpace } from "../../board/reach";
-import { isUntouchable } from "../../core/playerStatus";
 import type { GameErrorCode } from "../../core/errors";
 import type { Board } from "../../board/types";
 import type { CardId } from "../../cards/catalog";
 import type { CardInstance, Player, PlayerId } from "../../core/state";
-import { charm, charmedBy, progressOf } from "./charm";
+import { charm, dancersOf, progressOf } from "./charm";
 
 /** Rounds the Enchanted Kiss charms for. */
 export const KISS_ROUNDS = 4;
@@ -17,15 +16,15 @@ export const BORROWED_ENERGY = 5;
 export function waltzPartners(board: Board, players: readonly Player[], playerId: PlayerId): Player[] {
   const her = players.find((player) => player.id === playerId);
   if (!her) return [];
-  return charmedBy(players, playerId)
-    .filter((player) => !isUntouchable(player) && sameSpace(board, player.position, her.position))
+  return dancersOf(players, playerId)
+    .filter((player) => sameSpace(board, player.position, her.position))
     .sort((a, b) => progressOf(board, b) - progressOf(board, a));
 }
 
-/** The charmed one with the most energy, for the Borrowed Heart. */
+/** The charmed one with the most energy, for the Borrowed Heart; never a protected one. */
 export function heartDonor(players: readonly Player[], playerId: PlayerId): Player | null {
   return (
-    charmedBy(players, playerId)
+    dancersOf(players, playerId)
       .filter((player) => player.energy > 0)
       .sort((a, b) => b.energy - a.energy)[0] ?? null
   );
