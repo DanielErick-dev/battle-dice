@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type ReactNode } from "react";
 import { Matrix4, Quaternion, Vector3, type Group, type Object3D } from "three";
 import { figureTurnInHand, handUnit, InHand } from "../core/inHand";
+import { useMitten } from "../core/mitten";
 import { Prop, usePropMesh } from "../core/props";
 
 /** The hoe's length in model units (he stands 1.7): short enough to stand under his hanging hand. */
@@ -12,6 +13,8 @@ export const HOE_LENGTH = 0.85;
 const HALF = 0.95;
 /** The export lies along x, blade at -x hanging to -y: gripped near the handle's top (+x) end. */
 const GRIP_X = 0.7;
+/** How tightly his hand closes on it. */
+const GRASP = 0.8;
 /** The fist, in the hand bone's frame (Mixamo: +y along the fingers). */
 const HOLD = new Vector3(-0.025, 0.06, 0);
 /** Its axes in the figure's frame (+z ahead): the handle's top end (export +x) up, the blade (export -y) out that way. */
@@ -65,6 +68,7 @@ function Grip({
   chop: number | null;
   children: ReactNode;
 }) {
+  const fist = useMitten(figure, "Right");
   const group = useRef<Group>(null);
   const swing = useRef<Group>(null);
   const scratch = useMemo(
@@ -97,6 +101,7 @@ function Grip({
     if (!node.visible) return;
     const unit = handUnit(hand, figure, scratch) * shown;
     node.scale.setScalar(unit);
+    fist?.close(GRASP * shown);
     node.position.copy(HOLD).multiplyScalar(unit);
     const blow = elapsed / CHOP_SECONDS;
     // Swung up ahead of him, then brought down hard so the blade bites the ground in front.

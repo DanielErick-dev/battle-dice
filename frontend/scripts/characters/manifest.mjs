@@ -184,7 +184,12 @@ const MODELS = {
       lips: { x: 0, y: 0.8835, half: 0.0165, colour: [206, 20, 40], line: [0.14, 0.08] },
     },
   },
-  morwen: { vertices: 16_000, liftShadows: 1 },
+  morwen: {
+    vertices: 16_000,
+    liftShadows: 1,
+    // Fingers to close round her staff (see mittens.mjs).
+    mittens: { knuckles: 0.092, middle: 0.13, thumb: { from: 0.05, beyond: 0.042 } },
+  },
   alchemist: {},
   monk: {
     vertices: 30_000,
@@ -364,7 +369,10 @@ const MODELS = {
   // Unidade Alva: switched off, head bowed. Only the bowed stretch of the export (it bows from 0 to 0.87 s and lifts
   // back after 2.1), slowed into a ~1.5 s hold; the intro's crossfade then lifts the neck straight into the idle.
   alva: { sequences: { intro: ["power-on@0.9-1.7*0.45"] } },
-  vinicius: {},
+  vinicius: {
+    // Fingers to close round the hoe (see mittens.mjs).
+    mittens: { knuckles: 0.105, middle: 0.145, thumb: { from: 0.035, beyond: 0.038 } },
+  },
 };
 
 export const CHARACTER_MODELS = Object.fromEntries(Object.entries(MODELS).map(([id, model]) => [id, { id, ...model }]));

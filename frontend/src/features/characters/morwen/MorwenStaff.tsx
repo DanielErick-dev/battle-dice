@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type RefObject } from "react";
 import { Quaternion, Vector3, type Group, type MeshBasicMaterial, type Object3D } from "three";
 import { useConjured } from "../core/conjured";
+import { useMitten } from "../core/mitten";
 import { figureTurnInHand, InHand } from "../core/inHand";
 import { AdditiveMaterial } from "../shared/additive";
 import { growOrFade } from "../shared/easing";
@@ -13,8 +14,9 @@ import { useFittedProp } from "../core/props";
 /** Staff length, and how far below its middle the hand grips it, in model units (Meshy figures stand 1.7). */
 const STAFF_LENGTH = 1.55;
 const GRIP = 0.73;
-/** In her fist, ahead of the wrist (figure frame: faces +z, right hand on -x). */
-const HOLD_OFFSET = new Vector3(0.01, 0, 0.09);
+/** Where it crosses her palm, in the hand's lengths (see Mitten), and how tightly her fingers close on it. */
+const IN_FIST = [-0.08, 0.3] as const;
+const GRASP = 0.8;
 /** Leans the head of the staff a little out from the body. */
 const LEAN = 0.05;
 /** How quickly the staff appears, and the slower fade once it's put away. */
@@ -55,9 +57,10 @@ function Staff({
   const crystal = useRef<Group>(null);
   const shards = useRef<Group>(null);
   const halo = useRef<MeshBasicMaterial>(null);
+  const fist = useMitten(figure, "Right");
   const strength = useRef(0);
   const glow = useGlowColor(color, 1.7);
-  const { material, form } = useConjured(staff.material, useGlowColor(color, 4), 1);
+  const { material, form } = useConjured(staff.material, useGlowColor(color, 2), 1);
   const scratch = useMemo(
     () => ({
       figure: new Quaternion(),
@@ -83,11 +86,8 @@ function Staff({
     figure.getWorldQuaternion(scratch.figure);
     hand.getWorldScale(scratch.handScale);
     figure.getWorldScale(scratch.figureScale);
-    scratch.hold
-      .copy(HOLD_OFFSET)
-      .multiplyScalar(scratch.figureScale.x)
-      .applyQuaternion(scratch.figure)
-      .add(hand.getWorldPosition(node.position));
+    fist?.close(GRASP * amount);
+    fist?.palmAt(scratch.hold, ...IN_FIST);
     node.position.copy(hand.worldToLocal(scratch.hold));
     figureTurnInHand(hand, figure, node.quaternion, scratch.turn).multiply(scratch.lean);
     node.scale.setScalar(scratch.figureScale.x / scratch.handScale.x);
@@ -96,7 +96,7 @@ function Staff({
 
     if (crystal.current) {
       crystal.current.rotation.y = time * 1.2;
-      crystal.current.position.y = STAFF_LENGTH * (1 - GRIP) - 0.06 + Math.sin(time * 2.2) * 0.012;
+      crystal.current.position.y = STAFF_LENGTH * (1 - GRIP) - 0.115 + Math.sin(time * 2.2) * 0.012;
     }
     if (shards.current) shards.current.rotation.y = -time * 2;
     if (halo.current) halo.current.opacity = (0.4 + Math.sin(time * 5) * 0.1) * amount;
@@ -114,7 +114,7 @@ function Staff({
       />
       <group ref={crystal}>
         <mesh>
-          <sphereGeometry args={[0.1, 16, 12]} />
+          <sphereGeometry args={[0.115, 20, 14]} />
           <AdditiveMaterial ref={halo} color={glow} />
         </mesh>
         <group ref={shards}>

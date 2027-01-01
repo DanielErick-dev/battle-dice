@@ -22,6 +22,7 @@ Scripts Node que pegam os arquivos baixados do Meshy e geram os GLBs leves que o
 | `characters/hairTips.mjs`                    | Escurece as pontas de mecha que a Meshy pintou de pele (`hairTips` no manifest)                                                                         |
 | `characters/closeUps.mjs`                    | Repinta íris e lábios em alta resolução (`closeUps` no manifest: Kage e Afrodite)                                                                       |
 | `characters/hairStrands.mjs`                 | Cabelo em mechas soltas, cada uma com ossos próprios que o jogo balança (`hairStrands` no manifest)                                                     |
+| `characters/mittens.mjs` | Juntas de dedos para corpos que vieram sem: nós dos dedos, meio e polegar, que o jogo fecha em volta do que a mão segura (`mittens` no manifest, medidas em metros a partir do pulso) |
 | `characters/openSkirt.mjs`                   | Abre a saia fundida na frente das pernas (Afrodite)                                                                                                     |
 | `characters/velvet.mjs`                      | Tinge e escurece o tecido do vestido (`velvet` no manifest)                                                                                             |
 | `characters/handSkin.mjs`                    | Iguala a cor das mãos à do rosto (`handSkin` no manifest)                                                                                               |

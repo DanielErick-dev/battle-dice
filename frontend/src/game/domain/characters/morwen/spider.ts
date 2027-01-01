@@ -57,9 +57,13 @@ export function callSpider(draft: Draft, owner: PlayerId, targetIds: readonly Pl
   // Whoever is protected slips out: the web closes on the other one alone, or is lost.
   const caught: PlayerId[] = [];
   let weaver = owner;
-  for (const id of wanted) {
+  let judged = false;
+  // One cast is one attack to Themis; with her in the web, it's the one aimed at her.
+  const isJudge = (id: PlayerId) => playerIn(draft, id).ability === "silentVerdict";
+  for (const id of wanted.sort((a, b) => Number(isJudge(b)) - Number(isJudge(a)))) {
     if (aimedAtClone(draft, owner, id)) continue;
-    const aim = aimAbility(draft, owner, playerIn(draft, id), "beastCall");
+    const aim = aimAbility(draft, owner, playerIn(draft, id), "beastCall", { judged });
+    judged = true;
     if (!aim) continue;
     // Turned by Themis, the web is hers and closes on Morwen.
     if (aim.turned) {

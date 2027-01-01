@@ -167,7 +167,7 @@ const CASES: Readonly<Record<TileEffectKind, readonly Details[]>> = {
     {},
   ],
   battleCried: [{ count: 3 }, {}],
-  marched: [{ count: 3 }, {}],
+  marched: [{ count: 4, march: { own: 8 } }, {}],
   decree: [{ count: 3 }, {}],
   judgment: [{ count: 4, judgment: { die: 2, distance: 2 } }, {}],
   timedOut: [{}],

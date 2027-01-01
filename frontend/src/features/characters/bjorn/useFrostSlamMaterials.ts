@@ -16,7 +16,7 @@ export function useFrostSlamMaterials() {
       chunkB: brokenStone(8),
       chunkC: brokenStone(14),
       ice: new MeshStandardMaterial({
-        color: "#c4e2f6",
+        color: "#7db6dd",
         emissive: "#2f6f9e",
         emissiveIntensity: 0.18,
         roughness: 0.28,

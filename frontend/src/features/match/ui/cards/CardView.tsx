@@ -44,7 +44,9 @@ export function CardView({
   const palette = CARD_PALETTE[cardId];
   const text = cardText(cardId, fused);
   const rules = expanded ? text.description : cardBrief(cardId, fused);
-  const wordy = !expanded && !compact && rules.length > 90;
+  // A long name takes a second line off the text.
+  const filled = rules.length + (text.name.length > 17 ? 15 : 0);
+  const wordy = !expanded && !compact && filled > 90;
   const cost = instanceCost({ cardId, surcharge });
   // A single long word can't wrap: it has to shrink to clear the cost orbs.
   const long = text.name.length > 12 || text.name.split(" ").some((word) => word.length > 9);
@@ -146,7 +148,7 @@ export function CardView({
               ? "text-[max(11px,6cqw)] leading-snug"
               : cn(
                   "overflow-hidden leading-tight",
-                  rules.length > 60 ? "text-[max(8px,6.5cqw)]" : "text-[max(10px,7.4cqw)] @max-[130px]:text-[8.5px]",
+                  filled > 60 ? "text-[max(8px,6.5cqw)]" : "text-[max(10px,7.4cqw)] @max-[130px]:text-[8.5px]",
                   "@max-[130px]:mt-1 @max-[130px]:py-0.5",
                 ),
           )}

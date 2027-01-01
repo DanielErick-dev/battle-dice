@@ -311,6 +311,8 @@ export interface TileEffectView {
   verdict?: { judgeName: string; defendedName?: string; cardId?: CardId; ability?: AbilityId };
   /** The Final Judgment: the Die of Justice and the distance it was multiplied by. */
   judgment?: { die: number; distance: number };
+  /** The Blind Justice: how far she walks, against everyone else's `count`. */
+  march?: { own: number };
   /** A wound of Hell's Debt paid, `spared` with nothing to pay it with; `left` still to come. */
   debt?: { wound: HellWound; energyLost: number; spared: boolean; left: number };
   /** Shared Breath: who gave it, and whether it won a lost turn back. */

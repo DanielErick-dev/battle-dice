@@ -64,7 +64,7 @@ export const verdictSteps: StepHandlers<
     {
       apply: (view) => ({
         ...withFx(view, { march: { playerId: event.playerId } }),
-        effect: { ...playerTileEffect(view, event.playerId, "marched"), count: event.tiles },
+        effect: { ...playerTileEffect(view, event.playerId, "marched"), count: event.tiles, march: { own: event.own } },
       }),
       durationMs: timings.noticeMs,
     },

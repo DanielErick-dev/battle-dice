@@ -34,7 +34,7 @@ export const themisCopy = {
   marched: {
     title: "JUSTIÇA CEGA!",
     tone: "text-amber-200",
-    subtitle: ({ count }) => `Todos andam ${count ?? 0} casas, um depois do outro`,
+    subtitle: ({ count, march }, name) => `${name} anda ${march?.own ?? 0} casas; todos os outros, ${count ?? 0}`,
   },
   decree: {
     title: "DECRETO DE CONTENÇÃO!",

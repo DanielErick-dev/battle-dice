@@ -2,7 +2,7 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import type { Group, Material, PointLight } from "three";
+import { Mesh, type Group, type Material, type PointLight } from "three";
 import { clamp01, easeOutCubic } from "@/features/characters/shared/easing";
 import { useDisposables } from "@/features/characters/shared/disposal";
 import { Flames } from "../kit/matchAssets";
@@ -126,7 +126,13 @@ export function RisingColumns({
 function raise(pair: Group | null, since: number, height: number, t: number) {
   if (!pair) return;
   const up = clamp01(since / RISE_SECONDS);
-  // Never hidden, only sunk (the marble is cut at the floor): a light showing up would recompile the whole scene.
+  // Sunk, and then out of the floor's mirror too; its lights never hide, or showing up they'd recompile the whole scene.
+  if (pair.userData.shown !== up > 0) {
+    pair.userData.shown = up > 0;
+    pair.traverse((piece) => {
+      if (piece instanceof Mesh) piece.visible = up > 0;
+    });
+  }
   pair.position.y = -height * (1 - easeOutCubic(up));
   const shudder = up > 0 && up < 1 ? SHUDDER * (1 - up) : 0;
   pair.children.forEach((column, index) => {

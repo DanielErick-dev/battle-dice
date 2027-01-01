@@ -4,10 +4,12 @@ import { findBone } from "./bones";
 
 /** How far the fingers' two joints and the thumb turn on a fist closed all the way (radians). */
 const FIST = [1.15, 1.45, 0.85] as const;
+/** A hand doing nothing is never flat: how closed it hangs. */
+const AT_REST = 0.2;
 
 /** A hand whose fingers bend together (scripts/characters/mittens.mjs): no clip moves them, the game does. */
 export interface Mitten {
-  /** Closes it: 0 as it was modelled, 1 a fist. */
+  /** Closes it: 0 hanging at rest, 1 a fist. */
   close: (amount: number) => void;
   /** Into `out` (world): `ahead` of the knuckles along the open hand and `deep` out of its palm, in the hand's own lengths. */
   palmAt: (out: Vector3, ahead: number, deep: number) => Vector3;
@@ -42,9 +44,10 @@ export function useMitten(figure: Object3D, side: "Left" | "Right"): Mitten | nu
     const length = first.position.length();
     return {
       close(amount) {
-        first.quaternion.setFromAxisAngle(curl, FIST[0] * amount);
-        second.quaternion.setFromAxisAngle(curl, FIST[1] * amount);
-        thumb.quaternion.setFromAxisAngle(thumbCurl, FIST[2] * amount);
+        const closed = AT_REST + (1 - AT_REST) * amount;
+        first.quaternion.setFromAxisAngle(curl, FIST[0] * closed);
+        second.quaternion.setFromAxisAngle(curl, FIST[1] * closed);
+        thumb.quaternion.setFromAxisAngle(thumbCurl, FIST[2] * closed);
       },
       palmAt: (out, ahead, deep) =>
         hand.localToWorld(

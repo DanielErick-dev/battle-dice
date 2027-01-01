@@ -22,7 +22,7 @@ export interface Spear {
 /** Spears to a clump. */
 const CLUMP = 4;
 
-/** Spears in clumps round the back of the floe, a great one in each with smaller ones splayed about it, tallest behind him. */
+/** Spears in clumps round the back of the floe, a great one in each with smaller ones splayed about it, never as high as his ears. */
 export function spears(count: number): Spear[] {
   const random = seededRandom(73);
   const clumps = Math.ceil(count / CLUMP);
@@ -40,7 +40,7 @@ export function spears(count: number): Spear[] {
     return {
       x,
       z,
-      tall: (0.75 + 0.85 * behind + random() * 0.25) * share,
+      tall: (0.75 + 0.4 * behind + random() * 0.25) * share,
       thick: (0.13 + random() * 0.05) * (0.45 + 0.55 * share),
       lean: 0.12 + random() * 0.14 + 0.07 * lesser,
       facing: angle + splay * 3.2,

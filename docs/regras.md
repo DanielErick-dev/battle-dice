@@ -951,6 +951,7 @@ _A Juíza Vendada_
 - Todo oponente que **mirar** uma carta ou habilidade em alguém ganha **1 marca**, e o ataque acontece normalmente (menos quando mira nela com o Veredito armado: aí ele volta, ver abaixo). As marcas se acumulam.
 - Quem está marcado tem um **anel de runas dourado** girando nos pés (mais rápido e mais forte a cada marca) e o selo "⚖ Marcado ×N" no painel.
 - Contam só os ataques **mirados**: Rajada Arcana, Clarão Ofuscante, Chamado do Abismo, Troca de Destinos, Chamado da Fenda, Engrenagem do Tempo, Arrastar ao Inferno, o roubo da Aposta. Chuva de Flechas, atropelo do Bjorn, selos, aparições, neve, gelo, fogo e fendas não marcam.
+- Um lance só é um ataque só: a Aranha da Morwen mira dois rivais e conta **uma** vez (se um deles for a Têmis, vale a mira nela).
 - A Têmis nunca é marcada. Sem a Têmis na partida, ninguém é marcado.
 
 **O que faz o Veredito**

@@ -7,7 +7,7 @@ export const DAIS = { radius: 1.22, lower: 1.44, step: 0.1 };
 export const TREE = { x: 0.62, z: -0.8 };
 
 /** The stag at her other side, its antlers `height` up. */
-export const STAG = { x: -0.8, z: -0.52, turn: 0.42, height: 1.42 };
+export const STAG = { x: -0.86, z: -0.5, turn: 0.1, height: 1.42 };
 
 export const MUSHROOM_CLUSTERS = [
   { x: 0.2, z: -0.72, count: 5 },

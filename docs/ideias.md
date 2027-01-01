@@ -106,6 +106,10 @@ Hoje há só 4 bênçãos fixas e 3 relíquias, sem decisões. Candidatas:
 - _(feito em 25/12)_ **Animações no pódio** (feitas no Blender): o primeiro lugar pula de alegria, o segundo fica com cara de tristeza.
 - _(feito em 25/12)_ **Emotes na partida:** alguns por personagem, para provocar os outros. Exemplo: a Afrodite manda alguém para o Inferno e, enquanto a pessoa olha para ela, manda um beijinho.
 
+## Roleta diária (Daniel, 31/12/2026)
+
+Uma roleta que cada jogador gira uma vez por dia e ganha alguma coisa: um traje, um acessório, um emote. Depende do inventário de trajes por personagem, que vem antes. O sorteio precisa ser do servidor, para não dar para girar de novo limpando o navegador.
+
 ## Ficou em aberto das listas antigas (apagadas em 31/12/2026)
 
 - **Filme da tela de carregamento** (`public/videos/charge`): o Daniel acha o atual abaixo do nível e sente falta de som. Direção dele (25/12): gerar em pedaços com IA e juntar num vídeo só, com trilha; ele começou os clipes no Gemini.

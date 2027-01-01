@@ -209,6 +209,24 @@ describe("the spider", () => {
     expect(eventsOfType(events, "spiderSummoned")).toMatchObject([{ targetIds: ["ana", "bia"] }]);
   });
 
+  it("is one attack to Themis: the cast that marks Morwen is never the one judged", () => {
+    const seats = table(
+      { ana: { position: 52 }, bia: { position: 50 }, judge: { position: 10 } },
+      [],
+      ["ana", "bia", "judge"],
+    );
+    const judge = { ...seats.players.find(({ id }) => id === "judge")!, ability: "silentVerdict" as const };
+    const start = readyAbility(
+      { ...seats, players: seats.players.map((p) => (p.id === "judge" ? judge : p)) },
+      "judge",
+    );
+    const { state, events } = activate(start, "morwen", { beast: "spider", targetIds: ["ana", "bia"] });
+    expect(eventsOfType(events, "justiceMarked")).toMatchObject([{ playerId: "morwen", marks: 1 }]);
+    expect(eventsOfType(events, "verdictPassed")).toEqual([]);
+    expect(eventsOfType(events, "spiderSummoned")).toMatchObject([{ targetIds: ["ana", "bia"] }]);
+    expect(state.players.find(({ id }) => id === "morwen")!.justiceMarks).toBe(1);
+  });
+
   it("takes both when both can be tied, and refuses those too far apart", () => {
     const near = table({ ana: { position: 58 }, bia: { position: 50 } });
     expectRuleError(() => activate(near, "morwen", { beast: "spider", targetIds: ["ana"] }), "INVALID_TARGET");

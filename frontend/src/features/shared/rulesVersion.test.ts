@@ -30,7 +30,7 @@ describe("RULES_VERSION", () => {
   // Either way, write the new fingerprint here.
   it("is bumped with the rules", () => {
     expect({ version: RULES_VERSION, fingerprint: fingerprint() }).toEqual({
-      version: 7,
+      version: 8,
       fingerprint: "afdf9a4c2636e6ef",
     });
   });

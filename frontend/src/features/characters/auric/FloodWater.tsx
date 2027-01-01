@@ -8,8 +8,8 @@ import { glslValueNoise } from "@/features/shared/three/glslNoise";
 import { useDisposable } from "../shared/disposal";
 import { jitter } from "../shared/hash";
 
-/** How far the water stands over the tile's top, and the sheet it's cut from (the ragged edge stays on the slab). */
-const WATER_RISE = 0.035;
+/** How far the water stands over the tile's top (clear of one raised for being in reach, see TileMesh), and the sheet it's cut from (the ragged edge stays on the slab). */
+const WATER_RISE = 0.07;
 const WATER_SIZE = TILE_SIZE;
 /** Room for the whole board's water in one draw. */
 const MAX_TILES = 256;

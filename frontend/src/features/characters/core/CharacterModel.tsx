@@ -21,6 +21,7 @@ import { ClipBlend } from "./clipBlend";
 import { bodyOf, FarBody, farTriangles } from "./farBody";
 import { prepareFigure } from "./figureMaterials";
 import { withStruckLight } from "./struckLight";
+import { useMitten } from "./mitten";
 import { steadyNeck } from "./steadyNeck";
 import { strandsOf } from "./strands";
 import { enableKtx2 } from "@/features/shared/three/ktx2";
@@ -75,6 +76,8 @@ export function CharacterModel({
   const strands = useMemo(() => strandsOf(figure), [figure]);
   const flashing = useMemo(() => flashable(figure), [figure]);
   const flashShown = useRef(0);
+  const leftHand = useMitten(figure, "Left");
+  const rightHand = useMitten(figure, "Right");
 
   /** Asked for on every switch, not kept: `uncacheRoot` on a remount (dev double-mount) recreates actions. */
   const actionFor = (name: CharacterClip): AnimationAction | undefined => {
@@ -152,6 +155,9 @@ export function CharacterModel({
     blend.step(step);
     mixer.update(step);
     strands?.step(step);
+    // At rest until whatever is in them closes them, later in the frame.
+    leftHand?.close(0);
+    rightHand?.close(0);
     const glow = flash?.current ?? 0;
     if (glow !== flashShown.current) {
       flashShown.current = glow;
