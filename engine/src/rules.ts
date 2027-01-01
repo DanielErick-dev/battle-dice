@@ -177,8 +177,9 @@ export function botCommand(state: GameState): GameCommand | null {
 export function timeoutCommand(state: GameState): GameCommand | null {
   const { waitingFor } = statusOf(state);
   if (waitingFor === null) return null;
-  // The Voodoo Doll is never spent for someone who ran out of time.
-  if (state.pendingOmen?.kind === "doll" && state.pendingOmen.playerId === waitingFor && !state.pendingDiscard)
+  const omen = state.pendingDiscard ? null : state.pendingOmen;
+  // Neither the Voodoo Doll nor the energy a burning frog costs is ever spent for someone who ran out of time.
+  if (omen?.playerId === waitingFor && (omen.kind === "doll" || omen.kind === "douse"))
     return { type: "answerOmen", playerId: waitingFor };
   return promptedPlayer(state) !== null ? botMove(state, waitingFor) : { type: "forfeitTurn", playerId: waitingFor };
 }

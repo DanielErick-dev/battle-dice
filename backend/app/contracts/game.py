@@ -805,7 +805,7 @@ class GameCommandAnswerOmen(BaseModel):
         populate_by_name=True,
     )
     target_id: Annotated[str | None, Field(alias='targetId')] = None
-    pay: Annotated[bool | None, Field(description='toll')] = None
+    pay: Annotated[bool | None, Field(description='toll, douse')] = None
     beast_id: Annotated[str | None, Field(alias='beastId', description='farewell: the frog that leaves.')] = (
         None
     )

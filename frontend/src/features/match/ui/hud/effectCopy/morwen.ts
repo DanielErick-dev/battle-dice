@@ -60,6 +60,12 @@ function copyOf({ beast }: TileEffectView): Copy {
       return say("ENGOLIDO!", (name) => `${name} foi parar na barriga do sapo`);
     case "frogSpat":
       return say("CUSPIDO!", (name) => `${name} volta ${tiles(count)}`);
+    case "frogIgnited":
+      return say("SAPO EM CHAMAS!", () => `O fogo da casa ${beast?.tile ?? "?"} pegou o sapo`, "text-orange-400");
+    case "frogsDoused":
+      return say("FOGO ARRANCADO!", (name) => `${name} salvou o sapo das chamas`);
+    case "beastLeft":
+      return say("VIROU CINZAS", () => "O sapo não resistiu ao fogo", "text-orange-300");
     case "dollStruck":
       return say("BONECO DE VODU!", () => `${otherName} sofre ${HARM_TEXT[harm]} no lugar dela`);
     case "dollFailed":

@@ -18,6 +18,7 @@ import { spreadPoison } from "../characters/scribe/contract";
 import { wearImpact } from "../characters/bjorn/cards";
 import { meltCrystals } from "../characters/bjorn/crystals";
 import { wearCharm } from "../characters/enchantress/charm";
+import { burnUpFrogs } from "../characters/morwen/frog";
 import { tickMorwen } from "../characters/morwen/morwen";
 import { tugWebs } from "../characters/morwen/spider";
 import { aimWard } from "./playerStatus";
@@ -50,6 +51,7 @@ export function endTurn(draft: Draft, earnedExtraTurn: boolean): number {
   };
   burnDown(draft, ending.id);
   burnDownScarlet(draft, ending.id);
+  burnUpFrogs(draft, ending.id);
   wearTethers(draft, ending.id);
   wearInversion(draft, ending.id);
   wearVoidBound(draft, ending.id);

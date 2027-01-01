@@ -1,7 +1,7 @@
 /** Morwen's beasts, doll and moon, made from tones and noise like the rest (see soundEffects.ts). */
 import type { BeastKind } from "@/game/domain/characters/morwen/types";
 import type { Synth } from "@/features/shared/audio/synth";
-import { BEAST_MS } from "@/features/characters/morwen/beastTiming";
+import { BEAST_MS, FLEE_CROUCH_SECONDS, FLEE_HOPS } from "@/features/characters/morwen/beastTiming";
 import type { BeastActView } from "../model/matchView";
 
 type Sound = (synth: Synth, at: number) => void;
@@ -163,6 +163,34 @@ const BEAST_SOUNDS: Record<BeastKind, Partial<Record<BeastActView["act"], Sound>
     leave: (synth, at) => {
       croak(synth, at, 90, 0.14);
       synth.noiseSweep(at + 0.35, 0.6, 300, 1800, 0.25);
+    },
+    // Fire whooshing up under it, then a croak pitched into a cry.
+    ignite: (synth, at) => {
+      synth.noiseSweep(at, 0.5, 200, 2400, 0.4);
+      synth.tone(at, 0.8, 70, 38, "sine", 0.4);
+      croak(synth, at + 0.3, 150, 0.26);
+      croak(synth, at + 0.72, 172, 0.22);
+    },
+    flee: (synth, at) => {
+      const hop = (BEAST_MS.flee / 1000 - FLEE_CROUCH_SECONDS) / FLEE_HOPS;
+      for (let index = 0; index < FLEE_HOPS; index++) {
+        const off = at + FLEE_CROUCH_SECONDS + index * hop;
+        croak(synth, off, 150 + index * 9, 0.13);
+        synth.noiseSweep(off, hop * 0.8, 500, 1500, 0.14);
+        synth.tone(off + hop * 0.95, 0.2, 84, 36, "sine", 0.5);
+      }
+    },
+    // The flames sucked off it with a hiss, and a deep sigh of relief.
+    douse: (synth, at) => {
+      synth.noiseSweep(at, 0.55, 3200, 260, 0.34);
+      synth.noiseBurst(at + 0.55, 0.7, 5200, 0.16);
+      croak(synth, at + 1.0, 78, 0.16);
+    },
+    ash: (synth, at) => {
+      synth.noiseSweep(at, 1.1, 260, 1900, 0.34);
+      croak(synth, at + 0.15, 120, 0.2);
+      croak(synth, at + 0.6, 70, 0.12);
+      synth.noiseSweep(at + 1.1, 0.9, 1800, 160, 0.22);
     },
   },
 };

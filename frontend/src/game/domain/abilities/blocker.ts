@@ -1,6 +1,5 @@
 import type { GameErrorCode } from "../core/errors";
-import type { Player } from "../core/state";
-import type { Board } from "../board/types";
+import type { GameState, Player } from "../core/state";
 import { dragTargets } from "../characters/seraphiel/seraph";
 import { hasStake } from "../characters/jester/cardGamble";
 import { charmedBy } from "../characters/enchantress/charm";
@@ -10,17 +9,10 @@ import { isBlackedOut } from "../characters/alva/systems";
 import { STOLEN_SLOTS } from "../characters/warden/faceTheft";
 
 import { beastCallBlocker } from "../characters/morwen/morwen";
-import type { Beast } from "../characters/morwen/types";
 import { raiseBlocker } from "../characters/necromancer/dead";
-import type { Soul } from "../characters/necromancer/types";
 
 /** Where the others stand, for abilities that need someone in reach. */
-export interface AbilityReach {
-  board: Board;
-  players: readonly Player[];
-  beasts: readonly Beast[];
-  souls: readonly Soul[];
-}
+export type AbilityReach = Pick<GameState, "board" | "players" | "beasts" | "souls" | "blackFlames" | "scarletFlames">;
 
 /** Shared by the UI's button and the engine; charged again the same turn (Ascension), it can be reused. */
 export function abilityBlocker(player: Player, reach?: AbilityReach): GameErrorCode | null {

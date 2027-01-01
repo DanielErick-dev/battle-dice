@@ -8,20 +8,34 @@ import type { GameState, Player, PlayerId } from "../../core/state";
 import type { AbilityChoice } from "../../core/commands";
 import { beastsOf, huntable, onMainPath, patchMorwen } from "./beasts";
 import { pinDoll } from "./doll";
-import { bidFarewell, callFrogs, freeLilies, frogRoom, payToll, spitOut, swallow, tickFrogs } from "./frog";
+import {
+  askDouse,
+  bidFarewell,
+  callFrogs,
+  douseFrogs,
+  freeLilies,
+  frogRoom,
+  payToll,
+  pondsOf,
+  spitOut,
+  swallow,
+  tickFrogs,
+  type Ponds,
+} from "./frog";
 import { callSpider, tickSpider, tugWebs } from "./spider";
 import { callWolf, retargetWolves } from "./wolf";
 import { BEASTS, type BeastKind, type Frog, type Omen, type OmenAnswer } from "./types";
 
-type Table = Pick<GameState, "board" | "players" | "beasts">;
+type Table = Ponds & Pick<GameState, "players">;
 
 /** The beasts she could call now: only from the main path, and those that hunt need someone out there. */
-export function callable({ board, players, beasts }: Table, playerId: PlayerId): BeastKind[] {
+export function callable(table: Table, playerId: PlayerId): BeastKind[] {
+  const { board, players, beasts } = table;
   const her = players.find((player) => player.id === playerId);
   if (!her || !onMainPath(board, her)) return [];
   return BEASTS.filter((kind) =>
     kind === "frog"
-      ? frogRoom(beasts, playerId) > 0 && freeLilies(board, beasts).length > 0
+      ? frogRoom(beasts, playerId) > 0 && freeLilies(table).length > 0
       : huntable(board, players, playerId).length > 0,
   );
 }
@@ -32,7 +46,7 @@ export function beastCallBlocker(table: Table, player: Player): GameErrorCode | 
 }
 
 export function callBeast(draft: Draft, playerId: PlayerId, { beast, targetIds, frogTiles }: AbilityChoice): void {
-  const table = { board: draft.state.board, players: draft.players, beasts: draft.beasts };
+  const table = { ...pondsOf(draft), players: draft.players };
   if (!beast || !callable(table, playerId).includes(beast)) throw new GameRuleError("INVALID_BEAST");
   if (beast === "wolf") callWolf(draft, playerId, "grown");
   else if (beast === "spider") callSpider(draft, playerId, targetIds);
@@ -93,6 +107,10 @@ export function answerOmen(draft: Draft, omen: Omen, answer: OmenAnswer): void {
     }
     case "farewell":
       bidFarewell(draft, omen.beastIds, answer.beastId);
+      askDouse(draft, playerId);
+      return;
+    case "douse":
+      if (answer.pay) douseFrogs(draft, playerId, omen.beastIds, omen.cost);
       return;
     case "dice":
       return;

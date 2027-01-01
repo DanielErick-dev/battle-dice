@@ -31,6 +31,7 @@ Conversa com o Daniel em 25/12/2026. **Implementado em 26/12/2026** (`game/domai
 - **2** sapos em 2 lugares, em casas fixas (20, 40, 60…), de boca aberta. No máximo 2.
 - Quem passar é engolido: some do tabuleiro e perde a próxima vez; na seguinte é cuspido **10** casas para trás.
 - Ao fim do prazo, a Morwen escolhe qual sapo sai; o que fica dura mais 4 rodadas.
+- Fogo na casa dele (decidido em 01/01/2027): cospe quem estiver dentro e foge em chamas para a casa de sapo livre mais próxima. Ela arranca o fogo na vez dela por 6 de energia (preço do Daniel: barato ficaria mole), ou ele vira cinzas no fim daquela vez.
 
 ## Respostas do Daniel (25/12, valem sobre o que está acima)
 

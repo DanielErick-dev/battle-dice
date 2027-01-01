@@ -132,7 +132,7 @@ function tug(draft: Draft, spider: Spider): boolean {
   const caught = spider.targets.map((id) => playerIn(draft, id));
   // Taken to heaven or hell, they tear the thread and the spider is gone.
   if (caught.some((player) => !onMainPath(board, player))) {
-    dismiss(draft, spider, true);
+    dismiss(draft, spider, { snapped: true });
     return false;
   }
   const shift = (player: Player) =>

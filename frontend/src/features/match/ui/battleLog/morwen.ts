@@ -48,12 +48,21 @@ export const morwenLines: LogLines<MorwenEvent["type"]> = {
     ),
   frogSpat: (event, { who, line }) =>
     line(event.owner, `🐸 O sapo cuspiu ${who(event.playerId)} ${tiles(event.path.length)} para trás`),
+  frogIgnited: (event, { line, tile }) => line(event.owner, `🔥 O sapo da ${tile(event.tile)} pegou fogo`),
+  frogFled: (event, { line, tile }) => line(event.owner, `🐸 O sapo em chamas fugiu para a ${tile(event.to)}`),
+  frogsDoused: (event, { who, line }) =>
+    line(
+      event.playerId,
+      `🪄 ${who(event.playerId)} arrancou o fogo ${event.beastIds.length > 1 ? "dos sapos" : "do sapo"}`,
+    ),
   beastLeft: (event, { line }) =>
     line(
       event.owner,
-      event.snapped
-        ? "🕷️ O fio arrebentou e a aranha foi embora"
-        : `${BEAST_TEXT[event.beast].emoji} ${BEAST_TEXT[event.beast].name} foi embora`,
+      event.burnt
+        ? "🔥 O sapo virou cinzas"
+        : event.snapped
+          ? "🕷️ O fio arrebentou e a aranha foi embora"
+          : `${BEAST_TEXT[event.beast].emoji} ${BEAST_TEXT[event.beast].name} foi embora`,
     ),
   omenAsked: () => null,
   dollStruck: (event, { who, line }) =>

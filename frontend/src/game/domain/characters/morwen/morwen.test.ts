@@ -18,7 +18,7 @@ import {
   withPlayers,
   withTileEffect,
 } from "../../testing";
-import { FROG_FOOD, FROG_ROUNDS, lilyTiles } from "./frog";
+import { DOUSE_COST, FROG_FOOD, FROG_ROUNDS, freeLilies, lilyTiles } from "./frog";
 import { WOLF_FOOD } from "./wolf";
 import { NO_MORWEN, type Beast, type Frog, type OmenAnswer, type Spider, type Wolf } from "./types";
 
@@ -81,6 +81,7 @@ const frog = (patch: Partial<Frog> = {}): Frog => ({
   tile: 60,
   roundsLeft: 4,
   eaten: [],
+  alight: null,
   ...patch,
 });
 
@@ -407,6 +408,85 @@ describe("the frogs", () => {
     const after = answer(state, "morwen", { beastId: "frog" }).state;
     expect(after.beasts).toMatchObject([{ id: "other", roundsLeft: FROG_ROUNDS }]);
     expect(after.players[after.currentPlayerIndex]?.id).toBe("morwen");
+  });
+
+  describe("on fire", () => {
+    const burning = (patch: Partial<Frog> = {}) => frog({ alight: { fire: "black", doomed: false }, ...patch });
+    /** Kage's turn, with a frog of Morwen's on 60 and whatever `patches` say. */
+    const withKage = (patches: Patches = {}, beasts: Beast[] = [frog()]) => {
+      const seats = { kage: "ocularAwakening", morwen: "beastCall", ana: null } as const;
+      const start = newGame(BOARD, seats);
+      const spots: Patches = { kage: { position: 50 }, morwen: { position: 5 }, ana: { position: 30 } };
+      const laid = withPlayers(
+        { ...start, hiddenTraps: [], beasts },
+        Object.fromEntries(start.players.map(({ id }) => [id, { hand: [], energy: 8, ...spots[id], ...patches[id] }])),
+      );
+      return readyAbility(laid, "kage");
+    };
+    const light = (state: GameState, ...flameTiles: number[]) => activate(state, "kage", { flameTiles });
+    const ready = (state: GameState) => roll(onTurnOf(state, "ana"), "ana", 1).state;
+
+    it("flees to the nearest free lily, spitting out whoever it held", () => {
+      const inside = { position: 60, skipTurns: 1, swallowed: { beastId: "frog", back: 10 } };
+      const { state, events } = light(withKage({ ana: inside }), 60, 40);
+      expect(eventsOfType(events, "frogIgnited")).toMatchObject([{ tile: 60, fire: "black" }]);
+      expect(playerOf(state, "ana")).toMatchObject({ position: 50, swallowed: null });
+      expect(eventsOfType(events, "frogFled")).toMatchObject([{ from: 60, to: 80 }]);
+      expect(state.beasts).toMatchObject([{ tile: 80, alight: { fire: "black", doomed: false } }]);
+    });
+
+    it("has nowhere to go with every lily taken or burning: it's gone to ash", () => {
+      const scarlet = [20, 40].map((tile) => ({ tile, owner: "ana", turnsLeft: 3 }));
+      const pond = [frog(), frog({ id: "other", tile: 80 })];
+      const { state, events } = light({ ...withKage({}, pond), scarletFlames: scarlet }, 60);
+      expect(eventsOfType(events, "beastLeft")).toMatchObject([{ beastId: "frog", burnt: true }]);
+      expect(state.beasts).toMatchObject([{ id: "other", alight: null }]);
+    });
+
+    it("swallows nobody, and its tongue stays in", () => {
+      const walked = roll(onTurnOf(duel({ ana: { position: 58 } }, [burning()]), "ana"), "ana", 5);
+      expect(playerOf(walked.state, "ana")).toMatchObject({ position: 63, swallowed: null });
+      const whistling = onTurnOf(
+        duel({ morwen: { hand: cards("whistle") }, ana: { position: 58 } }, [burning()]),
+        "morwen",
+      );
+      expectRuleError(() => play(whistling, "morwen", "c0", { beastId: "frog", targetId: "ana" }), "NO_BEAST");
+    });
+
+    it("is put out on her turn for a good part of her energy, and hunts again", () => {
+      const asked = ready(duel({}, [burning()]));
+      expect(asked.pendingOmen).toMatchObject({ kind: "douse", beastIds: ["frog"], cost: DOUSE_COST });
+      const energy = playerOf(asked, "morwen").energy;
+      const { state } = answer(asked, "morwen", { pay: true });
+      expect(state.beasts).toMatchObject([{ id: "frog", alight: null }]);
+      expect(playerOf(state, "morwen").energy).toBe(energy - DOUSE_COST);
+      expect(roll(state, "morwen", 1).state.beasts).toHaveLength(1);
+    });
+
+    it("is ash as her turn ends if she lets it burn, or can't pay", () => {
+      const left = answer(ready(duel({}, [burning()])), "morwen", { pay: false }).state;
+      expect(left.beasts).toHaveLength(1);
+      const over = roll(left, "morwen", 1);
+      expect(over.state.beasts).toEqual([]);
+      expect(eventsOfType(over.events, "beastLeft")).toMatchObject([{ burnt: true }]);
+
+      const broke = ready(duel({ morwen: { energy: DOUSE_COST - 1, energyCharge: 0 } }, [burning()]));
+      expect(broke.pendingOmen).toBeNull();
+      expect(roll(broke, "morwen", 1).state.beasts).toEqual([]);
+    });
+
+    it("both at once cost her a single spell, and neither is asked to leave", () => {
+      const asked = ready(duel({}, [burning(), burning({ id: "other", tile: 80 })]));
+      expect(asked.pendingOmen).toMatchObject({ beastIds: ["frog", "other"], cost: DOUSE_COST });
+      expect(answer(asked, "morwen", { pay: true }).state.beasts).toMatchObject([{ alight: null }, { alight: null }]);
+    });
+
+    it("keeps her from calling another where the ground burns", () => {
+      const fire = [{ tile: 40, owner: "ana", turnsLeft: 5, burnsLeft: 2 }];
+      const lit = { ...duel(), blackFlames: fire };
+      expect(freeLilies(lit)).toEqual([20, 60, 80]);
+      expectRuleError(() => activate(lit, "morwen", { beast: "frog", frogTiles: [40] }), "INVALID_LILY");
+    });
   });
 
   it("spit out whoever is inside as they leave", () => {

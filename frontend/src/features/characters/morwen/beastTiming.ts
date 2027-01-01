@@ -20,6 +20,13 @@ export const BEAST_MS = {
   spit: 800,
   spitStep: 120,
   leave: 1200,
+  /** Fire catching a frog, its flight to another lily (the camera leaves with it once it has `bolt`ed), her spell on its way, the fire torn off it, and its end. */
+  ignite: 1300,
+  flee: 3000,
+  bolt: 1000,
+  spell: 1100,
+  douse: 1700,
+  ash: 2200,
   /** The wolf letting go and its prey getting back up, which costs them (the getUp clip). */
   rise: 4800,
   /** Round behind a Susanoo for a run at it, before the lunge. */
@@ -40,5 +47,8 @@ export const PUNCH_LANDS_SECONDS = 0.74;
 /** How far ahead of her its fist lands. */
 export const PUNCH_REACH = 2.5;
 
+/** Seconds of the flight spent crouched before the first hop, and how many hops take it there. */
+export const FLEE_CROUCH_SECONDS = 0.35;
+export const FLEE_HOPS = 4;
 /** From the frog moving to its jaws shutting over them (within `gulp`). */
 export const FROG_BITE_SECONDS = 0.62;

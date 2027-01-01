@@ -15,6 +15,7 @@ import type { AbilityId } from "../abilities/ability";
 import type { PlayerId } from "../core/state";
 import { raidGraveyard } from "../characters/alchemist/condenser";
 import { placeVoid } from "../characters/zarek/place";
+import { pondsOf } from "../characters/morwen/frog";
 import { answerOmen } from "../characters/morwen/morwen";
 import { feedWolf } from "../characters/morwen/wolf";
 import { rollWith } from "./turnCommands";
@@ -47,12 +48,7 @@ export const abilityCommands: CommandHandlers<
     assertCanAct(state, playerId);
     const draft = startDraft(state, deps.random);
     const player = playerIn(draft, playerId);
-    const blocker = abilityBlocker(player, {
-      board: draft.state.board,
-      players: draft.players,
-      beasts: draft.beasts,
-      souls: draft.souls,
-    });
+    const blocker = abilityBlocker(player, { ...pondsOf(draft), players: draft.players, souls: draft.souls });
     if (blocker || !player.ability) throw new GameRuleError(blocker ?? "NO_ABILITY");
 
     updatePlayer(draft, playerId, () => ({ abilityCharge: 0 }));

@@ -3,7 +3,21 @@ import type { Vector3 } from "three";
 /** What a beast is doing right now; a new id starts it over. */
 export interface BeastAct {
   id: number;
-  act: "arrive" | "attack" | "recoil" | "punched" | "pull" | "love" | "howl" | "tongue" | "spit" | "leave";
+  act:
+    | "arrive"
+    | "attack"
+    | "recoil"
+    | "punched"
+    | "pull"
+    | "love"
+    | "howl"
+    | "tongue"
+    | "spit"
+    | "ignite"
+    | "flee"
+    | "douse"
+    | "ash"
+    | "leave";
   playerId?: string;
 }
 

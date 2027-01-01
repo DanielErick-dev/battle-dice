@@ -207,6 +207,26 @@ describe("playback of rule events", () => {
     }
   });
 
+  it("sets a frog alight, moves it as it flees, and takes the fire off it or the frog off the board", () => {
+    const frog = { id: "f", kind: "frog", owner: "p1", form: "grown", tile: 9, roundsLeft: 3, eaten: [], alight: null };
+    const pond = { ...initial(), beasts: [frog as MatchView["beasts"][number]] };
+    const lit = replay(pond, { type: "frogIgnited", owner: "p1", beastId: "f", tile: 9, fire: "black" });
+    expect(lit.at(-1)?.beasts).toMatchObject([{ tile: 9, alight: { fire: "black" } }]);
+    const fled = replay(lit.at(-1), { type: "frogFled", owner: "p1", beastId: "f", from: 9, to: 4 });
+    expect(fled.map(({ fx }) => fx.glance?.tile)).toEqual([9, 9, 4, undefined]);
+    expect(fled.at(-1)).toMatchObject({ beasts: [{ tile: 4 }], fx: { beast: { act: "flee" } } });
+
+    const before = fled.at(-1)?.players[0]?.energy ?? 0;
+    const doused = replay(fled.at(-1), { type: "frogsDoused", playerId: "p1", beastIds: ["f"], energy: 1 });
+    expect(doused[0]).toMatchObject({ fx: { conjuring: { playerId: "p1", clip: "cast" } } });
+    expect(doused.at(-1)).toMatchObject({ beasts: [{ alight: null }], players: [{ energy: before - 1 }] });
+    expect(doused.at(-1)?.fx).toMatchObject({ glance: null, conjuring: null });
+
+    const burnt = replay(fled.at(-1), { type: "beastLeft", owner: "p1", beastId: "f", beast: "frog", burnt: true });
+    expect(burnt[0]).toMatchObject({ fx: { beast: { act: "ash" }, glance: { tile: 4 } } });
+    expect(burnt.at(-1)).toMatchObject({ beasts: [], fx: { glance: null } });
+  });
+
   it("puts written seals on the board with their kinds hidden, and breaks one open with its banner", () => {
     const [written] = replay(initial(), { type: "sealsWritten", playerId: "p1", tiles: [3, 9] });
     expect(written?.seals).toEqual([3, 9].map((tile) => ({ tile, owner: "p1", kind: HIDDEN })));

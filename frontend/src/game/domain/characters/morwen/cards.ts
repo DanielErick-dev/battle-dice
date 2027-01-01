@@ -8,7 +8,7 @@ import type { Board, TileId } from "../../board/types";
 import type { CardId } from "../../cards/catalog";
 import type { GameState, Player, PlayerId } from "../../core/state";
 import { beastsOf, huntable, isOwnTurn, onMainPath, patchMorwen, progressOf } from "./beasts";
-import { freeLilies, lilyTiles, placeFrogs, swallow, tongueTargets } from "./frog";
+import { freeLilies, lilyTiles, placeFrogs, pondsOf, swallow, tongueTargets } from "./frog";
 import { spiderlingTarget, tieSpiderling, tugWebs, yank } from "./spider";
 import { bite, callWolf, retargetWolves } from "./wolf";
 import { BEASTS, type Beast, type BeastKind } from "./types";
@@ -22,10 +22,13 @@ export const CLING_REACH = 10;
 export const CLING_ROUNDS = 2;
 export const MOON_ROUNDS = 2;
 
-type Table = Pick<GameState, "board" | "players" | "beasts">;
+type Table = Pick<GameState, "board" | "players" | "beasts" | "blackFlames" | "scarletFlames">;
 
 /** Each of her beasts the Whistle can stir now, with whom a frog could reach. */
-export function whistleOptions({ board, players, beasts }: Table, playerId: PlayerId) {
+export function whistleOptions(
+  { board, players, beasts }: Pick<Table, "board" | "players" | "beasts">,
+  playerId: PlayerId,
+) {
   return beasts
     .filter((beast) => beast.owner === playerId)
     .map((beast) => ({ beast, targets: beast.kind === "frog" ? tongueTargets(board, players, beast) : [] }))
@@ -44,11 +47,11 @@ export function broodKinds(table: Table, playerId: PlayerId): BeastKind[] {
     if (kind === "spider") return webFor(table, playerId) !== null;
     const young = pack.some((beast) => beast.kind !== "spider" && beast.form === "cub");
     if (young) return false;
-    return kind === "wolf" ? huntable(board, players, playerId).length > 0 : freeLilies(board, beasts).length > 0;
+    return kind === "wolf" ? huntable(board, players, playerId).length > 0 : freeLilies(table).length > 0;
   });
 }
 
-function webFor({ board, players, beasts }: Table, playerId: PlayerId) {
+function webFor({ board, players, beasts }: Pick<Table, "board" | "players" | "beasts">, playerId: PlayerId) {
   for (const spider of beastsOf(beasts, playerId, "spider")) {
     const targetId = spider.cub ? null : spiderlingTarget(board, players, spider);
     if (targetId) return { spider, targetId };
@@ -101,7 +104,7 @@ export function morwenBlocker(table: Table, player: Player, cardId: CardId): Gam
   }
 }
 
-const tableOf = (draft: Draft): Table => ({ board: draft.state.board, players: draft.players, beasts: draft.beasts });
+const tableOf = (draft: Draft): Table => ({ ...pondsOf(draft), players: draft.players });
 
 /** One of her beasts acts out of turn, without spending any of its rounds. */
 export function whistle(draft: Draft, playerId: PlayerId, beastId?: string, targetId?: PlayerId): void {
@@ -145,7 +148,7 @@ export function brood(draft: Draft, playerId: PlayerId): void {
 /** On the first free lily ahead of the leader, where someone is about to pass; else the last free one. */
 function hatchTadpole(draft: Draft, playerId: PlayerId): void {
   const { board } = draft.state;
-  const free = freeLilies(board, draft.beasts);
+  const free = freeLilies(pondsOf(draft));
   const [leader] = huntable(board, draft.players, playerId);
   const tile = free.find((lily) => leader && lily > progressOf(board, leader)) ?? free.at(-1);
   if (tile !== undefined) placeFrogs(draft, playerId, [tile], "cub");

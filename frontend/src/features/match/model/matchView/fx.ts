@@ -132,8 +132,8 @@ export interface MatchFx {
   voidRift: VoidRiftView | null;
   verdict: VerdictView | null;
   blaze: BlazeView | null;
-  /** Kage's jutsu after her signs (or out of a `card`): throwing the black fire, or calling up the Susanoo. */
-  conjuring: { id: number; playerId: PlayerId; clip: "ignite" | "summon" | null; card?: true } | null;
+  /** Kage's jutsu after her signs (or out of a `card`): black fire or the Susanoo; Morwen's `cast` tears fire off a frog. */
+  conjuring: { id: number; playerId: PlayerId; clip: "ignite" | "summon" | "cast" | null; card?: true } | null;
   /** The Susanoo's sword cutting ahead of her. */
   slash: { id: number; playerId: PlayerId } | null;
   /** Her breeze over every black fire. */
@@ -178,7 +178,21 @@ export interface MatchFx {
 export interface BeastActView {
   id: number;
   beastId: string;
-  act: "arrive" | "attack" | "recoil" | "punched" | "pull" | "love" | "howl" | "tongue" | "spit" | "leave";
+  act:
+    | "arrive"
+    | "attack"
+    | "recoil"
+    | "punched"
+    | "pull"
+    | "love"
+    | "howl"
+    | "tongue"
+    | "spit"
+    | "ignite"
+    | "flee"
+    | "douse"
+    | "ash"
+    | "leave";
   playerId?: PlayerId;
 }
 

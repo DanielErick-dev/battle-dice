@@ -50,7 +50,11 @@ export interface Frog extends Creature {
   roundsLeft: number;
   /** Swallowed once already: they may pay their way past it. */
   eaten: readonly PlayerId[];
+  /** On fire it swallows nobody; `doomed` once her turn came and the fire stayed: ash as that turn ends. */
+  alight: { fire: FrogFire; doomed: boolean } | null;
 }
+
+export type FrogFire = "black" | "scarlet";
 
 export type Beast = Wolf | Spider | Frog;
 
@@ -95,6 +99,8 @@ export type Omen =
   | { kind: "toll"; playerId: PlayerId; beastId: string; rest: number; cost: number }
   /** Which of her two frogs leaves. */
   | { kind: "farewell"; playerId: PlayerId; beastIds: readonly string[] }
+  /** Tear the fire off her burning frogs, or let them go to ash. */
+  | { kind: "douse"; playerId: PlayerId; beastIds: readonly string[]; cost: number }
   /** Under the Crimson Moon: which of the two dice counts. */
   | { kind: "dice"; playerId: PlayerId; dice: readonly number[] };
 
@@ -103,7 +109,7 @@ export type PendingOmen = Omen & Held & { endsTurn: boolean; extraTurn: boolean 
 export interface OmenAnswer {
   /** doll: who takes the harm; left out, she does. */
   targetId?: PlayerId;
-  /** toll */
+  /** toll, douse */
   pay?: boolean;
   /** farewell: the frog that leaves. */
   beastId?: string;
@@ -163,8 +169,12 @@ export type MorwenEvent =
       path?: readonly TileId[];
     }
   | { type: "frogSpat"; playerId: PlayerId; owner: PlayerId; beastId: string; path: readonly TileId[] }
-  /** `snapped`: the web broke before its time. */
-  | { type: "beastLeft"; owner: PlayerId; beastId: string; beast: BeastKind; snapped?: boolean }
+  /** Fire lit under it; whoever is inside comes out next. */
+  | { type: "frogIgnited"; owner: PlayerId; beastId: string; tile: TileId; fire: FrogFire }
+  | { type: "frogFled"; owner: PlayerId; beastId: string; from: TileId; to: TileId }
+  | { type: "frogsDoused"; playerId: PlayerId; beastIds: readonly string[]; energy: number }
+  /** `snapped`: the web broke before its time; `burnt`: gone to ash. */
+  | { type: "beastLeft"; owner: PlayerId; beastId: string; beast: BeastKind; snapped?: boolean; burnt?: boolean }
   | { type: "omenAsked"; playerId: PlayerId; omen: Omen }
   /** The doll took the pins: `targetId` suffers the harm of her `tile`. */
   | { type: "dollStruck"; playerId: PlayerId; targetId: PlayerId; tile: TileId; harm: DollHarm }

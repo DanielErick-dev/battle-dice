@@ -570,6 +570,9 @@ _A Bruxa Carmesim_
 2. Quem passa por ele é **engolido**: some, perde a próxima vez e, na seguinte, é cuspido **10** casas para trás e joga normalmente.
 3. Quem já foi engolido por aquele sapo paga **3 de energia** para passar, ou é engolido de novo.
 4. Depois de **3 rodadas**, a Morwen escolhe qual sapo sai; o outro fica mais 3.
+5. **Fogo na casa do sapo** (o negro da Kage ou o escarlate do Akane): ele cospe quem estiver dentro e **foge em chamas** para a casa de sapo livre mais próxima. Sem nenhuma livre, vira cinzas. A casa de onde fugiu fica só com o fogo.
+6. Em chamas, ele **não engole ninguém**. Na vez dela, a Morwen pode **arrancar o fogo** com uma magia por **6 de energia** (uma magia serve para todos os sapos em chamas). Se ela não quiser ou não puder pagar, ele **vira cinzas no fim daquela vez**.
+7. Casa em chamas não recebe sapo novo.
 
 **Cartas dela**
 
@@ -862,6 +865,7 @@ _O olhar que queima_
 
 - O fogo negro **toma a casa**: enquanto queima, só o fogo existe ali (uma armadilha ou um portal debaixo dele não agem). **Nenhum fogo negro queima a Kage Rubra**, nem o que o Zarek absorveu e soltou: é o elemento dela.
 - Passar pelo fogo não queima: só parar.
+- **Sapo da Morwen** na casa: pega fogo e foge em chamas (ver Morwen).
 - **Fogo vence neve:** acender sobre a neve da Fada derrete a neve para sempre, e a Fada não consegue nevar sobre o fogo.
 - **Inverno vence fogo:** o gelo do Inverno Eterno apaga o fogo negro onde chega, e não dá para acender fogo no gelo.
 - O **lobo** da Morwen leva um soco do Susanoo, inclusive na última rodada dele. Sem o Susanoo, a Kage líder é mordida e arrastada como qualquer um.
@@ -1023,6 +1027,7 @@ _O Prodígio Escarlate_
 - A **Erva Curativa** também apaga o fogo de quem a joga.
 - O fogo escarlate **nunca queima o Akane**. Passar por cima não queima: só parar. Quem está protegido (Indomável, armadura) não pega fogo do chão.
 - A Kage não acende fogo negro numa casa com fogo escarlate.
+- **Sapo da Morwen** na zona: pega fogo, cospe quem estiver dentro (que não queima por esse fogo) e foge em chamas (ver Morwen).
 
 > no código: `characters/akane/fire.ts` (fogo, queimadura, Ímpeto), `characters/akane/cards.ts` (cartas)
 

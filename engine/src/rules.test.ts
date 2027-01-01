@@ -108,6 +108,8 @@ describe("engine service", () => {
     const doll = asking({ kind: "doll", playerId, tile: 3, harm: "trap", targetIds: ["p2:archer"] });
     expect(statusOf(doll).waitingFor).toBe(playerId);
     expect(timeoutCommand(doll)).toEqual({ type: "answerOmen", playerId });
+    const douse = asking({ kind: "douse", playerId, beastIds: ["a"], cost: 6 });
+    expect(timeoutCommand(douse)).toEqual({ type: "answerOmen", playerId });
     expect(timeoutCommand(asking({ kind: "dice", playerId, dice: [2, 5] }))).toMatchObject({ value: 5 });
     expect(timeoutCommand(asking({ kind: "farewell", playerId, beastIds: ["a", "b"] }))).toMatchObject({
       beastId: "a",

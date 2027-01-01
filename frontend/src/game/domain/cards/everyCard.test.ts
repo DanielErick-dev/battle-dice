@@ -89,7 +89,7 @@ const wolf = (form: Wolf["form"] = "grown"): Wolf => ({
   roundsLeft: form === "grown" ? null : 2,
 });
 const frog = (tile: number): Frog => {
-  return { id: "frog", kind: "frog", owner: "me", form: "grown", tile, roundsLeft: 4, eaten: [] };
+  return { id: "frog", kind: "frog", owner: "me", form: "grown", tile, roundsLeft: 4, eaten: [], alight: null };
 };
 const spider = (targets: string[], spots: Record<string, number>): Spider => {
   const web = { roundsLeft: 4, calm: 0, stirred: false, yanked: false, cub: null };

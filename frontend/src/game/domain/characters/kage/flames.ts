@@ -4,6 +4,7 @@ import { GameRuleError } from "../../core/errors";
 import { getTile } from "../../board/board";
 import { byDistanceFrom, isRegularMainTile } from "../../board/tileGround";
 import { frozenTiles } from "../fairy/winter";
+import { igniteFrogs } from "../morwen/frog";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { pushPath, walkPath } from "../../board/paths";
 import { inSusanoo, isUntouchable } from "../../core/playerStatus";
@@ -61,6 +62,7 @@ export function kindle(draft: Draft, owner: PlayerId, tiles: readonly TileId[]):
   // Fire beats frost: the fairy's snow under it melts away for good.
   draft.enchantedTiles = draft.enchantedTiles.filter((enchanted) => !tiles.includes(enchanted.tile));
   draft.events.push({ type: "flamesLit", playerId: owner, tiles: [...tiles] });
+  igniteFrogs(draft, tiles, "black");
 }
 
 export function raiseArmour(draft: Draft, playerId: PlayerId): void {

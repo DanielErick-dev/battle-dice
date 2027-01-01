@@ -74,7 +74,7 @@ export function HandColumn({
                   inUse={controls.ownsTurn && view.abilityInUse !== null && view.abilityInUse === player.ability}
                   onActivate={onActivateAbility}
                   canActivate={controls.canActivateAbility}
-                  reach={{ board, players: view.players, beasts: view.beasts, souls: view.souls }}
+                  reach={{ ...view, board }}
                 />
                 <WolfFeeding
                   player={player}

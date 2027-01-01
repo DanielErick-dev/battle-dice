@@ -95,6 +95,9 @@ export function Beasts({ fx: { view, board, layout, footing } }: { fx: BoardFx }
             figures={figurePositions}
             act={actOf(beast.id)}
             cub={beast.form === "cub"}
+            fire={beast.alight?.fire ?? null}
+            ownerId={beast.owner}
+            ground={footing.height}
           />
         );
       }

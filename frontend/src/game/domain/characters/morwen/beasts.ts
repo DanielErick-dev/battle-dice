@@ -33,14 +33,14 @@ export function patchMorwen(draft: Draft, playerId: PlayerId, patch: Partial<Mor
   updatePlayer(draft, playerId, (player) => ({ morwen: { ...player.morwen, ...patch } }));
 }
 
-export function dismiss(draft: Draft, beast: Beast, snapped = false): void {
+export function dismiss(draft: Draft, beast: Beast, how: { snapped?: true; burnt?: true } = {}): void {
   draft.beasts = draft.beasts.filter((candidate) => candidate.id !== beast.id);
   draft.events.push({
     type: "beastLeft",
     owner: beast.owner,
     beastId: beast.id,
     beast: beast.kind,
-    ...(snapped && { snapped }),
+    ...how,
   });
 }
 

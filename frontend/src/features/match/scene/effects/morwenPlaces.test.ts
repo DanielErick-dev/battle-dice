@@ -76,7 +76,16 @@ describe("where Morwen's beasts stand", () => {
   });
 
   it("keeps the frog on its own tile", () => {
-    const frog = { id: "f", owner: "p1", kind: "frog", form: "grown", tile: 20, roundsLeft: 4, eaten: [] } as const;
+    const frog = {
+      id: "f",
+      owner: "p1",
+      kind: "frog",
+      form: "grown",
+      tile: 20,
+      roundsLeft: 4,
+      eaten: [],
+      alight: null,
+    } as const;
     expect(flat(frogSpot(board, layout, frog).at, layout.position(20))).toBeLessThan(1);
   });
 
@@ -110,7 +119,16 @@ describe("where Morwen's beasts stand", () => {
   });
 
   it("opens the frog's mouth towards the road", () => {
-    const frog = { id: "f", owner: "p1", kind: "frog", form: "grown", tile: 20, roundsLeft: 4, eaten: [] } as const;
+    const frog = {
+      id: "f",
+      owner: "p1",
+      kind: "frog",
+      form: "grown",
+      tile: 20,
+      roundsLeft: 4,
+      eaten: [],
+      alight: null,
+    } as const;
     const mouth = frogMouth(board, layout, frog);
     const before = layout.position(19);
     expect(flat(mouth, before)).toBeLessThan(flat(frogSpot(board, layout, frog).at, before));

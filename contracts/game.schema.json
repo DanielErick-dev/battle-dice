@@ -979,7 +979,7 @@
             },
             "pay": {
               "type": "boolean",
-              "description": "toll"
+              "description": "toll, douse"
             },
             "beastId": {
               "type": "string",

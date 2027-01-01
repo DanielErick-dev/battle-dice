@@ -58,7 +58,7 @@ function BeastPicker({ ctx }: { ctx: AbilityContext }) {
       />
     );
   }
-  const able = callable({ board, players: view.players, beasts: view.beasts }, player.id);
+  const able = callable({ ...view, board }, player.id);
   const start: Readonly<Record<BeastKind, () => void>> = {
     wolf: () => ctx.use({ beast: "wolf" }),
     spider: () => setWeaving(true),

@@ -4,6 +4,7 @@ import { walkPath } from "../../board/paths";
 import { playerIn, updatePlayer, type Draft } from "../../core/draft";
 import { isUntouchable } from "../../core/playerStatus";
 import { thaw } from "../fairy/winter";
+import { igniteFrogs } from "../morwen/frog";
 import { MAX_ENERGY } from "../../core/energy";
 import type { TileId } from "../../board/types";
 import type { DiceBoost, Player, PlayerId } from "../../core/state";
@@ -74,9 +75,11 @@ export function lightScarlet(
   } as const;
   draft.events.push(zone ? { ...event, zone } : event);
   for (const player of rivalsOf(draft.players, owner)) {
-    if (spare.includes(player.id) || !lit.includes(player.position)) continue;
+    if (spare.includes(player.id) || player.swallowed || !lit.includes(player.position)) continue;
     setAblaze(draft, player.id, owner, { tile: player.position });
   }
+  // Last, so whoever a frog spits out falls after the fire has caught the rest.
+  igniteFrogs(draft, lit, "scarlet");
 }
 
 /**

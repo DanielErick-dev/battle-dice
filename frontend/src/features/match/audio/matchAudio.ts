@@ -280,7 +280,7 @@ function playNecromancer(previous: MatchView, next: MatchView, sounds: MatchSoun
 function playKage(previous: MatchView, next: MatchView, sounds: MatchSounds, rate: number): void {
   const { conjuring, emotes } = next.fx;
   // Out of a card, the card's own line is still being spoken.
-  if (conjuring?.clip && conjuring.id !== previous.fx.conjuring?.id && !conjuring.card)
+  if (conjuring?.clip && conjuring.clip !== "cast" && conjuring.id !== previous.fx.conjuring?.id && !conjuring.card)
     sounds.voice(KAGE_VOICES[conjuring.clip], rate);
   if (emotes === previous.fx.emotes) return;
   for (const { id: playerId, ability } of next.players) {

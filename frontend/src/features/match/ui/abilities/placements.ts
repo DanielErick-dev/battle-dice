@@ -112,7 +112,7 @@ export function placementOf(placement: Placement, scene: AbilityScene): Placemen
         send: activating(([wallTile]) => ({ element: "earth", wallTile })),
       };
     case "frogs": {
-      const lilies = freeLilies(board, view.beasts);
+      const lilies = freeLilies({ ...view, board });
       return {
         title: "Sapos",
         tone: "text-lime-400",

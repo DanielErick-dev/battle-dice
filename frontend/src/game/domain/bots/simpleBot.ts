@@ -45,6 +45,8 @@ import { aimWard } from "../core/playerStatus";
 type Choice = AbilityChoice;
 
 const BODY_GAIN = 4;
+/** Energy it wants left after tearing the fire off its frogs. */
+const DOUSE_SPARE = 2;
 /** What the Night must be worth: about what three rounds of rolls walk, and a little more. */
 const NIGHT_GAIN = 16;
 
@@ -128,6 +130,9 @@ function answerOmen(state: GameState, omen: PendingOmen): GameCommand {
       return { ...answer, pay: playerOf(state, omen.playerId).energy >= FROG_FOOD };
     case "farewell":
       return { ...answer, beastId: omen.beastIds[0] };
+    case "douse":
+      // Not with its last energy: a card is worth more than a frog then.
+      return { ...answer, pay: playerOf(state, omen.playerId).energy >= omen.cost + DOUSE_SPARE };
     case "dice":
       return { ...answer, value: Math.max(...omen.dice) };
   }
@@ -144,11 +149,12 @@ function feedWolves(state: GameState, me: Player): GameCommand | null {
 }
 
 /** Morwen's calls, best first: a wolf while there is none, frogs ahead of the pack, then the web. */
-function beastCalls({ board, players, beasts }: GameState, me: Player): Choice[] {
+function beastCalls(state: GameState, me: Player): Choice[] {
+  const { board, players, beasts } = state;
   const prey = huntable(board, players, me.id);
   const mine = (kind: BeastKind) => beasts.filter((beast) => beast.owner === me.id && beast.kind === kind).length;
   const last = prey.at(-1);
-  const lilies = freeLilies(board, beasts);
+  const lilies = freeLilies(state);
   const ahead = lilies.filter((tile) => last && tile > progress(board, last));
   const frogTiles = [...ahead, ...lilies.filter((tile) => !ahead.includes(tile))].slice(0, frogRoom(beasts, me.id));
   const pair = webPairs(board, players, me.id)[0]?.map(({ id }) => id);

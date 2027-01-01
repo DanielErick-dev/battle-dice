@@ -194,6 +194,13 @@ exports[`battle log lines, one per branch > beastLeft > case 0 1`] = `
 exports[`battle log lines, one per branch > beastLeft > case 1 1`] = `
 {
   "actor": "p1",
+  "text": "🔥 O sapo virou cinzas",
+}
+`;
+
+exports[`battle log lines, one per branch > beastLeft > case 2 1`] = `
+{
+  "actor": "p1",
   "text": "🕷️ O fio arrebentou e a aranha foi embora",
 }
 `;
@@ -973,6 +980,20 @@ exports[`battle log lines, one per branch > flamesScorched > case 1 1`] = `
 }
 `;
 
+exports[`battle log lines, one per branch > frogFled > case 0 1`] = `
+{
+  "actor": "p2",
+  "text": "🐸 O sapo em chamas fugiu para a casa 40",
+}
+`;
+
+exports[`battle log lines, one per branch > frogIgnited > case 0 1`] = `
+{
+  "actor": "p2",
+  "text": "🔥 O sapo da casa 20 pegou fogo",
+}
+`;
+
 exports[`battle log lines, one per branch > frogSpat > case 0 1`] = `
 {
   "actor": "p2",
@@ -991,6 +1012,20 @@ exports[`battle log lines, one per branch > frogSwallowed > case 1 1`] = `
 {
   "actor": "p2",
   "text": "🐸 O sapo puxou J1 (Morwen) com a língua e o engoliu",
+}
+`;
+
+exports[`battle log lines, one per branch > frogsDoused > case 0 1`] = `
+{
+  "actor": "p1",
+  "text": "🪄 J1 (Morwen) arrancou o fogo do sapo",
+}
+`;
+
+exports[`battle log lines, one per branch > frogsDoused > case 1 1`] = `
+{
+  "actor": "p1",
+  "text": "🪄 J1 (Morwen) arrancou o fogo dos sapos",
 }
 `;
 

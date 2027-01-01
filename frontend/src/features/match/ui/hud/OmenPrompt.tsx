@@ -12,7 +12,7 @@ interface OmenPromptProps {
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** Whatever Morwen's magic is asking: the doll, a frog's toll, the frog that leaves or which die counts. */
+/** Whatever Morwen's magic is asking: the doll, a frog's toll or fire, the frog that leaves or which die counts. */
 export function OmenPrompt({ view, onAnswer }: OmenPromptProps) {
   const omen = view.pendingOmen;
   if (!omen) return null;
@@ -68,6 +68,24 @@ export function OmenPrompt({ view, onAnswer }: OmenPromptProps) {
           )}
         />
       );
+    case "douse": {
+      const many = omen.beastIds.length > 1;
+      return (
+        <TargetPicker
+          title={many ? "Seus sapos estão em chamas" : "Seu sapo está em chamas"}
+          tone="text-orange-400"
+          subtitle={`Arranque o fogo agora, ou ${many ? "eles viram" : "ele vira"} cinzas no fim desta vez.`}
+          alternatives={[
+            { label: "Arrancar o fogo", detail: `${omen.cost} de energia`, onPick: () => onAnswer({ pay: true }) },
+            {
+              label: "Deixar queimar",
+              detail: many ? "os sapos somem" : "o sapo some",
+              onPick: () => onAnswer({ pay: false }),
+            },
+          ]}
+        />
+      );
+    }
     case "dice":
       return (
         <TargetPicker

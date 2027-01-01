@@ -404,8 +404,12 @@ const CASES: Readonly<Record<GameEvent["type"], readonly Fields[]>> = {
     { owner: "p2", tile: 20, path: [19, 20] },
   ],
   frogSpat: [{ owner: "p2", path: [19, 18] }],
+  frogIgnited: [{ owner: "p2", tile: 20, fire: "black" }],
+  frogFled: [{ owner: "p2", from: 20, to: 40 }],
+  frogsDoused: [{ beastIds: ["a"] }, { beastIds: ["a", "b"] }],
   beastLeft: [
     { owner: "p1", beast: "frog" },
+    { owner: "p1", beast: "frog", burnt: true },
     { owner: "p1", beast: "spider", snapped: true },
   ],
   omenAsked: none,

@@ -1,8 +1,8 @@
 /** Morwen's beasts, doll and shapes. Everyone a beast drags is moved here; the beasts themselves live on the view. */
-import type { Beast, MorwenEvent } from "@/game/domain/characters/morwen/types";
+import type { Beast, Frog, MorwenEvent } from "@/game/domain/characters/morwen/types";
 import { FROG_ROUNDS, TADPOLE_ROUNDS } from "@/game/domain/characters/morwen/frog";
 import { WEB_ROUNDS } from "@/game/domain/characters/morwen/spider";
-import type { PlayerId } from "@/game/domain/types";
+import type { PlayerId, TileId } from "@/game/domain/types";
 import { nextFxId, withFx, withPlayer, withPlayerAt, type BeastActView, type MatchView } from "../matchView";
 import { BEAST_MS } from "@/features/characters/morwen/beastTiming";
 import { dragSteps, nameIn, playerTileEffect, tileOf } from "./helpers";
@@ -23,6 +23,16 @@ function acting(view: MatchView, beastId: string, act: BeastActView["act"], play
 function patchBeast(view: MatchView, beastId: string, patch: (beast: Beast) => Beast): MatchView {
   return { ...view, beasts: view.beasts.map((beast) => (beast.id === beastId ? patch(beast) : beast)) };
 }
+
+function patchFrog(view: MatchView, beastId: string, patch: Partial<Frog>): MatchView {
+  return patchBeast(view, beastId, (beast) => (beast.kind === "frog" ? { ...beast, ...patch } : beast));
+}
+
+const watch = (tile: TileId): PlaybackStep => ({
+  apply: (view) => withFx(view, { glance: { tile } }),
+  durationMs: BEAST_MS.look,
+});
+const stopWatching: PlaybackStep = { apply: (view) => withFx(view, { glance: null }), durationMs: 0 };
 
 /** The camera on `playerId` for a beat before anything happens to them. */
 const lookAt = (playerId: PlayerId): PlaybackStep => ({
@@ -229,6 +239,7 @@ export const morwenSteps: StepHandlers<MorwenEvent["type"]> = {
           tile,
           roundsLeft: cub ? TADPOLE_ROUNDS : FROG_ROUNDS,
           eaten: [],
+          alight: null,
         };
         const out = acting({ ...view, beasts: [...view.beasts, frog] }, beastId, "arrive");
         return told(withFx(out, { glance: { tile } }), event.playerId, event.type, { tile, cub });
@@ -293,9 +304,77 @@ export const morwenSteps: StepHandlers<MorwenEvent["type"]> = {
     },
     lookAway,
   ],
+  frogIgnited: (event) => [
+    watch(event.tile),
+    {
+      apply: (view) =>
+        told(
+          patchFrog(acting(view, event.beastId, "ignite"), event.beastId, {
+            alight: { fire: event.fire, doomed: false },
+          }),
+          event.owner,
+          event.type,
+          { tile: event.tile },
+        ),
+      durationMs: BEAST_MS.ignite,
+    },
+    stopWatching,
+  ],
+  frogFled: (event) => [
+    watch(event.from),
+    {
+      apply: (view) => patchFrog(acting(view, event.beastId, "flee"), event.beastId, { tile: event.to }),
+      durationMs: BEAST_MS.bolt,
+    },
+    // The camera lets it bolt first, then gets to the other tile along with it.
+    {
+      apply: (view) => withFx(view, { glance: { tile: event.to } }),
+      durationMs: BEAST_MS.flee - BEAST_MS.bolt,
+    },
+    stopWatching,
+  ],
+  frogsDoused: (event) => [
+    {
+      apply: (view) =>
+        told(
+          withFx(
+            {
+              ...withPlayer(view, event.playerId, (her) => ({ energy: her.energy - event.energy })),
+              movingPlayerId: event.playerId,
+            },
+            { conjuring: { id: nextFxId(view.fx.conjuring), playerId: event.playerId, clip: "cast" } },
+          ),
+          event.playerId,
+          event.type,
+        ),
+      durationMs: BEAST_MS.spell,
+    },
+    ...event.beastIds.map((beastId): PlaybackStep => ({
+      apply: (view) => {
+        const frog = view.beasts.find((beast) => beast.id === beastId);
+        const tile = frog?.kind === "frog" ? frog.tile : null;
+        const doused = patchFrog(acting(view, beastId, "douse", event.playerId), beastId, { alight: null });
+        return withFx({ ...doused, movingPlayerId: null }, { glance: tile === null ? null : { tile } });
+      },
+      durationMs: BEAST_MS.douse,
+    })),
+    { apply: (view) => withFx(view, { glance: null, conjuring: null }), durationMs: 0 },
+  ],
   beastLeft: (event) => [
-    { apply: (view) => acting(view, event.beastId, "leave"), durationMs: BEAST_MS.leave },
-    { apply: (view) => ({ ...view, beasts: view.beasts.filter(({ id }) => id !== event.beastId) }), durationMs: 0 },
+    {
+      apply: (view) => {
+        const going = acting(view, event.beastId, event.burnt ? "ash" : "leave");
+        const beast = view.beasts.find(({ id }) => id === event.beastId);
+        if (!event.burnt || beast?.kind !== "frog") return going;
+        return told(withFx(going, { glance: { tile: beast.tile } }), event.owner, event.type, { beast: "frog" });
+      },
+      durationMs: event.burnt ? BEAST_MS.ash : BEAST_MS.leave,
+    },
+    {
+      apply: (view) =>
+        withFx({ ...view, beasts: view.beasts.filter(({ id }) => id !== event.beastId) }, { glance: null }),
+      durationMs: 0,
+    },
   ],
   // The question itself comes up with the final sync, once the board is still.
   omenAsked: () => [],
