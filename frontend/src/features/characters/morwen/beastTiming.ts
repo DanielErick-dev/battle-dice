@@ -24,7 +24,7 @@ export const BEAST_MS = {
   ignite: 1300,
   flee: 3000,
   bolt: 1000,
-  spell: 1100,
+  spell: 1750,
   douse: 1700,
   ash: 2200,
   /** The wolf letting go and its prey getting back up, which costs them (the getUp clip). */
